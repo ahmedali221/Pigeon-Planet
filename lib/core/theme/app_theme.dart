@@ -25,7 +25,7 @@ class AppTheme {
         actionsIconTheme: const IconThemeData(color: Colors.white),
         titleTextStyle: GoogleFonts.cairo(
           color: Colors.white,
-          fontSize: 18,
+          fontSize: 16,
           fontWeight: FontWeight.bold,
         ),
       ),
@@ -38,7 +38,7 @@ class AppTheme {
             borderRadius: BorderRadius.circular(12),
           ),
           textStyle: GoogleFonts.cairo(
-            fontSize: 16,
+            fontSize: 14,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -69,11 +69,11 @@ class AppTheme {
         ),
         hintStyle: GoogleFonts.cairo(
           color: AppColors.textHint,
-          fontSize: 14,
+          fontSize: 13,
         ),
         errorStyle: GoogleFonts.cairo(
           color: AppColors.error,
-          fontSize: 12,
+          fontSize: 11,
         ),
       ),
       checkboxTheme: CheckboxThemeData(

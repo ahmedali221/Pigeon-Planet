@@ -15,10 +15,6 @@ class BadgesLoadRequested extends BadgesEvent {
   const BadgesLoadRequested();
 }
 
-class BadgesIncludeExpiredToggled extends BadgesEvent {
-  const BadgesIncludeExpiredToggled();
-}
-
 // ── States ────────────────────────────────────────────────────────────────────
 
 enum BadgesStatus { initial, loading, loaded, error }
@@ -26,32 +22,36 @@ enum BadgesStatus { initial, loading, loaded, error }
 class BadgesState extends Equatable {
   final BadgesStatus status;
   final List<BadgeAwardModel> badges;
-  final bool includeExpired;
+  final List<BadgeCatalogItem> catalog;
   final String? errorMessage;
 
   const BadgesState({
     this.status = BadgesStatus.initial,
     this.badges = const [],
-    this.includeExpired = false,
+    this.catalog = const [],
     this.errorMessage,
   });
+
+  List<BadgeCatalogItem> get unearnedCatalog => catalog
+      .where((c) => !badges.any((b) => b.badgeType == c.badgeType))
+      .toList();
 
   BadgesState copyWith({
     BadgesStatus? status,
     List<BadgeAwardModel>? badges,
-    bool? includeExpired,
+    List<BadgeCatalogItem>? catalog,
     String? errorMessage,
     bool clearError = false,
   }) =>
       BadgesState(
         status: status ?? this.status,
         badges: badges ?? this.badges,
-        includeExpired: includeExpired ?? this.includeExpired,
+        catalog: catalog ?? this.catalog,
         errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       );
 
   @override
-  List<Object?> get props => [status, badges, includeExpired, errorMessage];
+  List<Object?> get props => [status, badges, catalog, errorMessage];
 }
 
 // ── Bloc ──────────────────────────────────────────────────────────────────────
@@ -63,7 +63,6 @@ class BadgesBloc extends Bloc<BadgesEvent, BadgesState> {
       : _datasource = datasource,
         super(const BadgesState()) {
     on<BadgesLoadRequested>(_onLoad);
-    on<BadgesIncludeExpiredToggled>(_onToggleExpired);
   }
 
   Future<void> _onLoad(
@@ -72,31 +71,15 @@ class BadgesBloc extends Bloc<BadgesEvent, BadgesState> {
   ) async {
     emit(state.copyWith(status: BadgesStatus.loading, clearError: true));
     try {
-      final badges = await _datasource.fetchMyBadges(
-        includeExpired: state.includeExpired,
-      );
-      emit(state.copyWith(status: BadgesStatus.loaded, badges: badges));
-    } catch (e) {
+      final results = await Future.wait([
+        _datasource.fetchMyBadges(includeExpired: false),
+        _datasource.fetchBadgeCatalog(),
+      ]);
       emit(state.copyWith(
-        status: BadgesStatus.error,
-        errorMessage: e.toString(),
+        status: BadgesStatus.loaded,
+        badges: results[0] as List<BadgeAwardModel>,
+        catalog: results[1] as List<BadgeCatalogItem>,
       ));
-    }
-  }
-
-  Future<void> _onToggleExpired(
-    BadgesIncludeExpiredToggled event,
-    Emitter<BadgesState> emit,
-  ) async {
-    final next = !state.includeExpired;
-    emit(state.copyWith(
-      includeExpired: next,
-      status: BadgesStatus.loading,
-      clearError: true,
-    ));
-    try {
-      final badges = await _datasource.fetchMyBadges(includeExpired: next);
-      emit(state.copyWith(status: BadgesStatus.loaded, badges: badges));
     } catch (e) {
       emit(state.copyWith(
         status: BadgesStatus.error,

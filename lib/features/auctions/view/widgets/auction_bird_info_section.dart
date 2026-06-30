@@ -27,7 +27,11 @@ class AuctionBirdInfoSection extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('🔥', style: TextStyle(fontSize: 12)),
+                  const Icon(
+                    Icons.local_fire_department_rounded,
+                    color: Colors.white,
+                    size: 14,
+                  ),
                   const SizedBox(width: 4),
                   Text(l.limitedOffer,
                       style: const TextStyle(
@@ -74,7 +78,11 @@ class AuctionBirdInfoSection extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    const Text('🕐', style: TextStyle(fontSize: 14)),
+                    const Icon(
+                      Icons.schedule_rounded,
+                      color: AppColors.blue,
+                      size: 16,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       l.limitedOfferRareOpportunity,
@@ -90,7 +98,11 @@ class AuctionBirdInfoSection extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    const Text('👤', style: TextStyle(fontSize: 13)),
+                    const Icon(
+                      Icons.person_rounded,
+                      color: AppColors.blue,
+                      size: 15,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       l.ownTodaysChampionWinTomorrow,

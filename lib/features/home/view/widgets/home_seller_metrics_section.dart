@@ -8,21 +8,11 @@ import '../../../../l10n/app_localizations.dart';
 
 class HomeSellerMetricsSection extends StatelessWidget {
   final SellerHomeSummary? summary;
-  final String? displayName;
 
   HomeSellerMetricsSection({
     super.key,
     this.summary,
-    this.displayName,
   });
-
-  String _greeting(AppLocalizations l) {
-    final n = summary?.nickname.trim().isNotEmpty == true
-        ? summary!.nickname.trim()
-        : (displayName ?? '').trim();
-    if (n.isEmpty) return l.welcomeBackGeneric;
-    return l.welcomeWithName(n);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,108 +25,46 @@ class HomeSellerMetricsSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ── Greeting header ───────────────────────────────────────────────
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [AppColors.primaryDark, AppColors.primary],
-                begin: Alignment.centerRight,
-                end: Alignment.centerLeft,
-              ),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+          Row(
+            children: [
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryLight,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          _greeting(l),
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        SizedBox(height: 3),
-                        Text(
-                          l.currentPackage,
-                          style: TextStyle(color: Colors.white70, fontSize: 11),
-                        ),
-                      ],
-                    ),
-                    Spacer(),
-                    Container(
-                      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: Colors.white38),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.workspace_premium_rounded,
-                            color: Colors.amber,
-                            size: 14,
-                          ),
-                          SizedBox(width: 4),
-                          Text(
-                            pkg,
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
+                    Icon(Icons.workspace_premium_rounded, color: AppColors.orange, size: 14),
+                    SizedBox(width: 4),
+                    Text(
+                      pkg,
+                      style: TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
-                SizedBox(height: 12),
-                GestureDetector(
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => SellerStatsPage(summary: s),
-                    ),
-                  ),
-                  child: Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.white30),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(Icons.bar_chart_rounded, color: Colors.white, size: 16),
-                        SizedBox(width: 8),
-                        Text(
-                          l.viewAllStats,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        Spacer(),
-                        Icon(Icons.chevron_right, color: Colors.white70, size: 18),
-                      ],
-                    ),
-                  ),
+              ),
+              Spacer(),
+              GestureDetector(
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => SellerStatsPage(summary: s)),
                 ),
-              ],
-            ),
+                child: Row(
+                  children: [
+                    Icon(Icons.bar_chart_rounded, color: AppColors.primary, size: 16),
+                    SizedBox(width: 4),
+                    Text(
+                      l.viewAllStats,
+                      style: TextStyle(fontSize: 13, color: AppColors.primary, fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-
           // ── Engagement / trust quick-stats ────────────────────────────────
           if (s != null &&
               (s.followersCount > 0 ||

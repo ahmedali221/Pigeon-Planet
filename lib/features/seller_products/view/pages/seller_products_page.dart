@@ -342,6 +342,13 @@ class _Body extends StatelessWidget {
     List<SellerProductModel> products,
     SellerProductsState state,
   ) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final crossAxisCount = screenWidth > 600 ? 3 : 2;
+    const hPad = 24.0; // 12 left + 12 right
+    const spacing = 10.0;
+    final cardW = (screenWidth - hPad - (crossAxisCount - 1) * spacing) / crossAxisCount;
+    final mainAxisExtent = cardW * 0.75 + 144.0; // image (4:3) + info area
+
     return CustomScrollView(
       slivers: [
         SliverPadding(
@@ -358,10 +365,10 @@ class _Body extends StatelessWidget {
               childCount: products.length,
             ),
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: 10,
-              mainAxisSpacing: 10,
-              childAspectRatio: 0.62,
+              crossAxisCount: crossAxisCount,
+              crossAxisSpacing: spacing,
+              mainAxisSpacing: spacing,
+              mainAxisExtent: mainAxisExtent,
             ),
           ),
         ),
@@ -511,27 +518,32 @@ class _CategorySection extends StatelessWidget {
         ),
 
         // ── Horizontal scroll of cards ────────────────────────────────────
-        SizedBox(
-          height: 242,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            padding: EdgeInsetsDirectional.only(start: 16, end: 8),
-            itemCount: products.length,
-            itemBuilder: (ctx, i) => Padding(
-              padding: EdgeInsetsDirectional.only(end: 10),
-              child: SizedBox(
-                width: 150,
-                child: SellerProductGridCard(
-                  product: products[i],
-                  onEdit: () => onEdit(products[i]),
-                  onTransfer: products[i].category == 'birds'
-                      ? () => onTransfer(products[i])
-                      : null,
+        Builder(builder: (context) {
+          final screenWidth = MediaQuery.of(context).size.width;
+          final cardWidth = (screenWidth * 0.40).clamp(130.0, 180.0);
+          final sectionHeight = cardWidth * 0.75 + 124.0;
+          return SizedBox(
+            height: sectionHeight,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsetsDirectional.only(start: 16, end: 8),
+              itemCount: products.length,
+              itemBuilder: (ctx, i) => Padding(
+                padding: EdgeInsetsDirectional.only(end: 10),
+                child: SizedBox(
+                  width: cardWidth,
+                  child: SellerProductGridCard(
+                    product: products[i],
+                    onEdit: () => onEdit(products[i]),
+                    onTransfer: products[i].category == 'birds'
+                        ? () => onTransfer(products[i])
+                        : null,
+                  ),
                 ),
               ),
             ),
-          ),
-        ),
+          );
+        }),
 
         SizedBox(height: 4),
       ],

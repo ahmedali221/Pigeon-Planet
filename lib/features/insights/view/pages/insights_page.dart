@@ -3,6 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
+import '../../../chat/view/pages/conversations_page.dart';
+import '../../../home/view/pages/seller_my_auctions_page.dart';
+import '../../../seller_products/view/pages/seller_products_page.dart';
+import '../../../subscription/view/pages/packages_page.dart';
 import '../../viewmodel/insights_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
@@ -76,6 +80,10 @@ class _InsightsView extends StatelessWidget {
             iconBg: AppColors.blueLight,
             iconColor: AppColors.blue,
             title: AppLocalizations.of(context).auctions,
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => SellerMyAuctionsPage()),
+            ),
             children: [
               _StatRow(
                   label: AppLocalizations.of(context).active2,
@@ -106,6 +114,10 @@ class _InsightsView extends StatelessWidget {
             iconBg: AppColors.primaryLight,
             iconColor: AppColors.primary,
             title: AppLocalizations.of(context).market,
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => SellerProductsPage()),
+            ),
             children: [
               _StatRow(
                   label: AppLocalizations.of(context).listedProducts,
@@ -134,6 +146,10 @@ class _InsightsView extends StatelessWidget {
             iconBg: Color(0xFFF3EEFE),
             iconColor: AppColors.purple,
             title: AppLocalizations.of(context).engagement,
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => ConversationsPage()),
+            ),
             children: [
               _StatRow(
                   label: AppLocalizations.of(context).totalFollowers,
@@ -161,31 +177,14 @@ class _InsightsView extends StatelessWidget {
           ),
           SizedBox(height: 12),
           _SectionCard(
-            icon: Icons.verified_rounded,
-            iconBg: Color(0xFFFFF8E1),
-            iconColor: Color(0xFFF9A825),
-            title: AppLocalizations.of(context).trust,
-            children: [
-              _StatRow(
-                  label: AppLocalizations.of(context).averageRating,
-                  value: insights.trustSummary.averageRating.toStringAsFixed(1)),
-              _StatRow(
-                  label: AppLocalizations.of(context).ratingsCount,
-                  value: '${insights.trustSummary.ratingsCount}'),
-              _StatRow(
-                  label: AppLocalizations.of(context).newReviews7Days,
-                  value: '${insights.trustSummary.recentReviewsCount7d}'),
-              _StatRow(
-                  label: AppLocalizations.of(context).badges,
-                  value: '${insights.trustSummary.badgesCount}'),
-            ],
-          ),
-          SizedBox(height: 12),
-          _SectionCard(
             icon: Icons.workspace_premium_rounded,
             iconBg: AppColors.orangeLight,
             iconColor: AppColors.orange,
             title: AppLocalizations.of(context).package,
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => PackagesPage()),
+            ),
             children: [
               _StatRow(
                   label: AppLocalizations.of(context).currentPackage,
@@ -298,6 +297,7 @@ class _SectionCard extends StatelessWidget {
   final Color iconColor;
   final String title;
   final List<Widget> children;
+  final VoidCallback? onTap;
 
   _SectionCard({
     required this.icon,
@@ -305,6 +305,7 @@ class _SectionCard extends StatelessWidget {
     required this.iconColor,
     required this.title,
     required this.children,
+    this.onTap,
   });
 
   @override
@@ -317,29 +318,37 @@ class _SectionCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(14, 14, 14, 10),
-            child: Row(
-              children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: iconBg,
-                    borderRadius: BorderRadius.circular(10),
+          InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(14, 14, 14, 10),
+              child: Row(
+                children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: iconBg,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(icon, color: iconColor, size: 20),
                   ),
-                  child: Icon(icon, color: iconColor, size: 20),
-                ),
-                SizedBox(width: 10),
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
                   ),
-                ),
-              ],
+                  if (onTap != null)
+                    Icon(Icons.chevron_left, color: AppColors.textSecondary, size: 20),
+                ],
+              ),
             ),
           ),
           Divider(height: 1, color: AppColors.divider),

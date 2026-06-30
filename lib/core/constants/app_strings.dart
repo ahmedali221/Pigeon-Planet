@@ -2,7 +2,7 @@ class AppStrings {
   AppStrings._();
 
   // App
-  static const String appName = 'Pigeon Planet';
+  static const String appName = 'pp';
   static const String appTagline = 'منصة مزادات الحمام الزاجل';
 
   // Account Type Page
@@ -37,7 +37,7 @@ class AppStrings {
   static const String username = 'اسم المستخدم';
   static const String usernameHint = 'أدخل اسم المستخدم (بدون مسافات)';
   static const String phoneNumber = 'رقم الهاتف';
-  static const String phoneHint = '+20 1xx xxx xxxx';
+  static const String phoneHint = 'مثال: +201xxxxxxxxx أو +966xxxxxxxxx';
   static const String emailLabel = 'البريد الإلكتروني';
   static const String country = 'الدولة';
   static const String countryHint = 'اختر دولتك';
@@ -69,9 +69,13 @@ class AppStrings {
   static const String fieldRequired = 'هذا الحقل مطلوب';
   static const String invalidEmail = 'البريد الإلكتروني غير صحيح';
   static const String passwordTooShort = 'كلمة المرور يجب أن تكون 12 حرفاً على الأقل';
+  static const String passwordAllNumeric = 'كلمة المرور لا يمكن أن تكون أرقاماً فقط';
   static const String passwordsDoNotMatch = 'كلمتا المرور غير متطابقتين';
   static const String mustAgreeToTerms = 'يجب الموافقة على الشروط والأحكام';
   static const String invalidPhone = 'رقم الهاتف غير صحيح';
+  static const String usernameTooShort = 'اسم المستخدم يجب أن يكون 3 أحرف على الأقل';
+  static const String usernameTooLong = 'اسم المستخدم لا يتجاوز 150 حرفاً';
+  static const String usernameInvalidChars = 'يُسمح فقط بالحروف والأرقام والرموز: . @ + - _';
 
   // Demo API
   static const String loginSuccess = 'تم تسجيل الدخول بنجاح';

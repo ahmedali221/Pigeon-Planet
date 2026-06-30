@@ -17,7 +17,9 @@ class AppValidators {
 
   static String? password(String? value) {
     if (value == null || value.trim().isEmpty) return AppStrings.fieldRequired;
-return null;
+    if (value.length < 12) return AppStrings.passwordTooShort;
+    if (RegExp(r'^\d+$').hasMatch(value)) return AppStrings.passwordAllNumeric;
+    return null;
   }
 
   static String? confirmPassword(String? value, String original) {
@@ -28,15 +30,18 @@ return null;
 
   static String? phone(String? value) {
     if (value == null || value.trim().isEmpty) return AppStrings.fieldRequired;
-    final digits = value.replaceAll(RegExp(r'[\s\-\+]'), '');
-    if (digits.length < 9) return AppStrings.invalidPhone;
+    final trimmed = value.trim();
+    // Backend requires E.164 format: + followed by 7–14 digits
+    if (!RegExp(r'^\+\d{7,14}$').hasMatch(trimmed)) return AppStrings.invalidPhone;
     return null;
   }
 
   static String? username(String? value) {
     if (value == null || value.trim().isEmpty) return AppStrings.fieldRequired;
-    if (value.trim().length < 3) return 'اسم المستخدم يجب أن يكون 3 أحرف على الأقل';
-    if (value.contains(' ')) return 'اسم المستخدم لا يجب أن يحتوي على مسافات';
+    final v = value.trim();
+    if (v.length < 3) return AppStrings.usernameTooShort;
+    if (v.length > 150) return AppStrings.usernameTooLong;
+    if (!RegExp(r'^[\w.@+\-]+$').hasMatch(v)) return AppStrings.usernameInvalidChars;
     return null;
   }
 }

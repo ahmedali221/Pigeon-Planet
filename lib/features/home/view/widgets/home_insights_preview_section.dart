@@ -5,6 +5,8 @@ import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
 import '../../../insights/view/pages/insights_page.dart';
 import '../../../insights/viewmodel/insights_bloc.dart';
+import '../../../seller_products/view/pages/seller_products_page.dart';
+import '../pages/seller_my_auctions_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
 class HomeInsightsPreviewSection extends StatelessWidget {
@@ -72,44 +74,56 @@ class _InsightsPreview extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: _PreviewCard(
-                        icon: Icons.gavel_rounded,
-                        iconBg: AppColors.blueLight,
-                        iconColor: AppColors.blue,
-                        title: AppLocalizations.of(context).auctions,
-                        stats: [
-                          _PreviewStat(
-                            label: AppLocalizations.of(context).statusActive,
-                            value:
-                                '${insights?.auctionSummary.activeCount ?? '—'}',
-                          ),
-                          _PreviewStat(
-                            label: AppLocalizations.of(context).totalOffersReceived,
-                            value:
-                                '${insights?.auctionSummary.totalBidsReceived ?? '—'}',
-                          ),
-                        ],
+                      child: GestureDetector(
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => SellerMyAuctionsPage()),
+                        ),
+                        child: _PreviewCard(
+                          icon: Icons.gavel_rounded,
+                          iconBg: AppColors.blueLight,
+                          iconColor: AppColors.blue,
+                          title: AppLocalizations.of(context).auctions,
+                          stats: [
+                            _PreviewStat(
+                              label: AppLocalizations.of(context).statusActive,
+                              value:
+                                  '${insights?.auctionSummary.activeCount ?? '—'}',
+                            ),
+                            _PreviewStat(
+                              label: AppLocalizations.of(context).totalOffersReceived,
+                              value:
+                                  '${insights?.auctionSummary.totalBidsReceived ?? '—'}',
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     SizedBox(width: 10),
                     Expanded(
-                      child: _PreviewCard(
-                        icon: Icons.storefront_rounded,
-                        iconBg: AppColors.primaryLight,
-                        iconColor: AppColors.primary,
-                        title: AppLocalizations.of(context).market,
-                        stats: [
-                          _PreviewStat(
-                            label: AppLocalizations.of(context).products,
-                            value:
-                                '${insights?.marketSummary.activeListingsCount ?? '—'}',
-                          ),
-                          _PreviewStat(
-                            label: AppLocalizations.of(context).pendingOrders,
-                            value:
-                                '${insights?.marketSummary.pendingOrderItemsCount ?? '—'}',
-                          ),
-                        ],
+                      child: GestureDetector(
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => SellerProductsPage()),
+                        ),
+                        child: _PreviewCard(
+                          icon: Icons.storefront_rounded,
+                          iconBg: AppColors.primaryLight,
+                          iconColor: AppColors.primary,
+                          title: AppLocalizations.of(context).market,
+                          stats: [
+                            _PreviewStat(
+                              label: AppLocalizations.of(context).products,
+                              value:
+                                  '${insights?.marketSummary.activeListingsCount ?? '—'}',
+                            ),
+                            _PreviewStat(
+                              label: AppLocalizations.of(context).pendingOrders,
+                              value:
+                                  '${insights?.marketSummary.pendingOrderItemsCount ?? '—'}',
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],

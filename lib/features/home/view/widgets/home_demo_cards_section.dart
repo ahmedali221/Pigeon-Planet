@@ -1,23 +1,26 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/constants/app_colors.dart';
-import '../../../transfers/view/pages/transfer_history_page.dart';
+import '../../../auctions/view/pages/auctions_page.dart';
+import '../../../market/view/pages/market_page.dart';
+import '../pages/points_history_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
-class HomeDemoCardsSection extends StatelessWidget {
-  final VoidCallback? onMarketTap;
 
-  HomeDemoCardsSection({super.key, this.onMarketTap});
+class HomeDemoCardsSection extends StatelessWidget {
+  HomeDemoCardsSection({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final w = MediaQuery.of(context).size.width;
+    final hPad = (w * 0.041).clamp(12.0, 20.0);
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16),
+      padding: EdgeInsets.symmetric(horizontal: hPad),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _SectionHeader(),
           SizedBox(height: 12),
-          _FeatureGrid(onMarketTap: onMarketTap),
+          _FeatureGrid(),
           SizedBox(height: 10),
           _CompactReferralBanner(),
         ],
@@ -53,58 +56,63 @@ class _SectionHeader extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 2×2 feature grid
+// 2×2 feature grid — content-driven height, no fixed aspect ratio
 // ─────────────────────────────────────────────────────────────────────────────
 class _FeatureGrid extends StatelessWidget {
-  final VoidCallback? onMarketTap;
-
-  _FeatureGrid({this.onMarketTap});
+  _FeatureGrid();
 
   @override
   Widget build(BuildContext context) {
-    return GridView.count(
-      crossAxisCount: 2,
-      shrinkWrap: true,
-      physics: NeverScrollableScrollPhysics(),
-      crossAxisSpacing: 10,
-      mainAxisSpacing: 10,
-      childAspectRatio: 1.7,
+    final l = AppLocalizations.of(context);
+
+    final auctions = _FeatureTile(
+      icon: Icons.gavel_rounded,
+      label: l.auctionSystem,
+      subtitle: l.auctionSystemSub,
+      color: AppColors.blue,
+      bg: AppColors.blueLight,
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const AuctionsPage()),
+      ),
+    );
+    final market = _FeatureTile(
+      icon: Icons.storefront_rounded,
+      label: l.market,
+      subtitle: l.marketSubtitle,
+      color: AppColors.orange,
+      bg: AppColors.orangeLight,
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => MarketPage()),
+      ),
+    );
+    final points = _FeatureTile(
+      icon: Icons.bolt_rounded,
+      label: l.pointsAndLoyalty,
+      subtitle: l.pointsAndLoyaltySub,
+      color: AppColors.primary,
+      bg: AppColors.primaryLight,
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => PointsHistoryPage()),
+      ),
+    );
+
+    return Column(
       children: [
-        _FeatureTile(
-          icon: Icons.gavel_rounded,
-          label: AppLocalizations.of(context).auctionSystem,
-          subtitle: AppLocalizations.of(context).auctionSystemSub,
-          color: AppColors.blue,
-          bg: AppColors.blueLight,
-        ),
-        _FeatureTile(
-          icon: Icons.shield_rounded,
-          label: AppLocalizations.of(context).ownershipRecord,
-          subtitle: AppLocalizations.of(context).ownershipRecordProtected,
-          color: AppColors.primaryDark,
-          bg: AppColors.primaryLight,
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => const TransferHistoryPage(),
-            ),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: auctions),
+              SizedBox(width: 10),
+              Expanded(child: market),
+            ],
           ),
         ),
-        _FeatureTile(
-          icon: Icons.storefront_rounded,
-          label: AppLocalizations.of(context).market,
-          subtitle: AppLocalizations.of(context).marketSubtitle,
-          color: AppColors.orange,
-          bg: AppColors.orangeLight,
-          onTap: onMarketTap,
-        ),
-        _FeatureTile(
-          icon: Icons.bolt_rounded,
-          label: AppLocalizations.of(context).pointsAndLoyalty,
-          subtitle: AppLocalizations.of(context).pointsAndLoyaltySub,
-          color: AppColors.primary,
-          bg: AppColors.primaryLight,
-        ),
+        SizedBox(height: 10),
+        points,
       ],
     );
   }
@@ -118,7 +126,7 @@ class _FeatureTile extends StatelessWidget {
   final Color bg;
   final VoidCallback? onTap;
 
-  _FeatureTile({
+  const _FeatureTile({
     required this.icon,
     required this.label,
     required this.subtitle,
@@ -129,65 +137,83 @@ class _FeatureTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-      padding: EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
+    final w = MediaQuery.of(context).size.width;
+    final iconCont = (w * 0.0974).clamp(32.0, 44.0);
+    final iconSz = (w * 0.0513).clamp(17.0, 23.0);
+    final pad = (w * 0.031).clamp(10.0, 14.0);
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTap,
         borderRadius: BorderRadius.circular(14),
-        border: onTap != null
-            ? Border.all(color: color.withValues(alpha: 0.35), width: 1.5)
-            : null,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: bg,
-              borderRadius: BorderRadius.circular(10),
+        child: Container(
+          padding: EdgeInsets.all(pad),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: onTap != null
+                  ? color.withValues(alpha: 0.35)
+                  : AppColors.border,
+              width: onTap != null ? 1.5 : 1,
             ),
-            child: Icon(icon, color: color, size: 20),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.05),
+                blurRadius: 8,
+                offset: Offset(0, 2),
+              ),
+            ],
           ),
-          SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: color,
-                  ),
+          child: Row(
+            children: [
+              Container(
+                width: iconCont,
+                height: iconCont,
+                decoration: BoxDecoration(
+                  color: bg,
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: AppColors.textSecondary,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                child: Icon(icon, color: color, size: iconSz),
+              ),
+              SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: color,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: AppColors.textSecondary,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ),
+              ),
+              if (onTap != null) ...[
+                SizedBox(width: 4),
+                Icon(Icons.chevron_left_rounded,
+                    color: color.withValues(alpha: 0.5), size: 16),
               ],
-            ),
+            ],
           ),
-        ],
+        ),
       ),
-    ),
     );
   }
 }
@@ -196,13 +222,15 @@ class _FeatureTile extends StatelessWidget {
 // Compact referral strip
 // ─────────────────────────────────────────────────────────────────────────────
 class _CompactReferralBanner extends StatefulWidget {
-  _CompactReferralBanner();
+  const _CompactReferralBanner();
 
   @override
-  State<_CompactReferralBanner> createState() => _CompactReferralBannerState();
+  State<_CompactReferralBanner> createState() =>
+      _CompactReferralBannerState();
 }
 
-class _CompactReferralBannerState extends State<_CompactReferralBanner> {
+class _CompactReferralBannerState
+    extends State<_CompactReferralBanner> {
   bool _copied = false;
 
   void _copy() {
@@ -213,8 +241,10 @@ class _CompactReferralBannerState extends State<_CompactReferralBanner> {
 
   @override
   Widget build(BuildContext context) {
+    final w = MediaQuery.of(context).size.width;
+    final hPad = (w * 0.036).clamp(10.0, 16.0);
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: EdgeInsets.symmetric(horizontal: hPad, vertical: 12),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
@@ -233,42 +263,51 @@ class _CompactReferralBannerState extends State<_CompactReferralBanner> {
                 color: AppColors.primary, size: 18),
           ),
           SizedBox(width: 10),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                AppLocalizations.of(context).rewardsProgram,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  AppLocalizations.of(context).rewardsProgram,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-              ),
-              Text(
-                AppLocalizations.of(context).referralCodeHint,
-                style: TextStyle(
-                  fontSize: 11,
-                  color: AppColors.textSecondary,
-                  letterSpacing: 0.5,
+                Text(
+                  AppLocalizations.of(context).referralCodeHint,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                    letterSpacing: 0.5,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-          Spacer(),
+          SizedBox(width: 8),
           GestureDetector(
             onTap: _copy,
             child: Container(
-              padding:
-                  EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color:
-                    _copied ? AppColors.primaryLight : AppColors.inputBg,
+                color: _copied
+                    ? AppColors.primaryLight
+                    : AppColors.inputBg,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    _copied ? Icons.check_rounded : Icons.copy_rounded,
+                    _copied
+                        ? Icons.check_rounded
+                        : Icons.copy_rounded,
                     color: _copied
                         ? AppColors.primary
                         : AppColors.textSecondary,
@@ -276,7 +315,9 @@ class _CompactReferralBannerState extends State<_CompactReferralBanner> {
                   ),
                   SizedBox(width: 4),
                   Text(
-                    _copied ? AppLocalizations.of(context).copied : AppLocalizations.of(context).copy,
+                    _copied
+                        ? AppLocalizations.of(context).copied
+                        : AppLocalizations.of(context).copy,
                     style: TextStyle(
                       fontSize: 11,
                       color: _copied

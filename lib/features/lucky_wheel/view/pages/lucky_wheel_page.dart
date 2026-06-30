@@ -12,6 +12,7 @@ import '../widgets/spin_result_sheet.dart';
 import '../widgets/wheel_painter.dart';
 
 import '../../../../l10n/app_localizations.dart';
+
 class LuckyWheelPage extends StatelessWidget {
   final bool isSeller;
 
@@ -27,7 +28,7 @@ class LuckyWheelPage extends StatelessWidget {
   }
 }
 
-// ── Animated view (StatefulWidget for spin animation) ─────────────────────────
+// ── Animated view ─────────────────────────────────────────────────────────────
 
 class _LuckyWheelView extends StatefulWidget {
   final bool isSeller;
@@ -59,19 +60,14 @@ class _LuckyWheelViewState extends State<_LuckyWheelView>
     super.dispose();
   }
 
-  /// Computes the forward rotation (clockwise) needed to land [winnerIdx]
-  /// at the top pointer, adds 5 full spins, then animates.
   void _startSpin(int winnerIdx, int n) {
     if (n == 0) return;
     final sliceAngle = 2 * pi / n;
-    // Amount to rotate (from wheel-at-rest) so winner center aligns with pointer:
-    //   (n - winnerIdx - 0.5) * sliceAngle
     final targetNormalized = ((n - winnerIdx - 0.5) * sliceAngle) % (2 * pi);
     final currentNormalized = _currentAngle % (2 * pi);
 
-    // Shortest forward (clockwise) arc from current to target
     double diff = (targetNormalized - currentNormalized + 2 * pi) % (2 * pi);
-    if (diff < 0.05) diff += 2 * pi; // ensure we always spin forward
+    if (diff < 0.05) diff += 2 * pi;
 
     final finalAngle = _currentAngle + 5 * 2 * pi + diff;
 
@@ -154,45 +150,44 @@ class _LuckyWheelViewState extends State<_LuckyWheelView>
       );
     }
 
+    final size = MediaQuery.sizeOf(context);
+    final s = (size.height / 812).clamp(0.75, 1.0);
+    final sw = size.width;
+
     final isSpinning = state.status == LuckyWheelStatus.spinning;
     final remainingAttempts = state.current?.remainingAttempts ?? 0;
     final hasPrizes = state.prizes.isNotEmpty;
-    // hasSpun is reset to false after the user collects from the result sheet,
-    // so canSpin re-evaluates purely on remaining attempts.
     final canSpin =
         !state.hasSpun && !isSpinning && remainingAttempts > 0 && hasPrizes;
 
     return SingleChildScrollView(
-      physics: BouncingScrollPhysics(),
+      physics: const BouncingScrollPhysics(),
       child: Column(
         children: [
-          // ── Info header ───────────────────────────────────────────────────
           _WheelInfoHeader(
             isSeller: widget.isSeller,
             remainingAttempts: remainingAttempts,
             hasPrizes: hasPrizes,
           ),
 
-          SizedBox(height: 12),
+          SizedBox(height: 12 * s),
 
           _AttemptsStatusCard(
             remainingAttempts: remainingAttempts,
             hasPrizes: hasPrizes,
           ),
 
-          SizedBox(height: 24),
+          SizedBox(height: 24 * s),
 
-          // ── Wheel + pointer ───────────────────────────────────────────────
           _WheelWithPointer(
             prizes: state.prizes,
             rotation: _rotation,
           ),
 
-          SizedBox(height: 28),
+          SizedBox(height: 28 * s),
 
-          // ── Spin button ───────────────────────────────────────────────────
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 40),
+            padding: EdgeInsets.symmetric(horizontal: sw * 0.1),
             child: _SpinButton(
               hasSpun: state.hasSpun,
               isSpinning: isSpinning,
@@ -205,12 +200,11 @@ class _LuckyWheelViewState extends State<_LuckyWheelView>
             ),
           ),
 
-          SizedBox(height: 28),
+          SizedBox(height: 28 * s),
 
-          // ── Prize slots legend ────────────────────────────────────────────
           _PrizeLegend(prizes: state.prizes),
 
-          SizedBox(height: 48),
+          SizedBox(height: 48 * s),
         ],
       ),
     );
@@ -232,9 +226,11 @@ class _WheelInfoHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = (MediaQuery.sizeOf(context).height / 812).clamp(0.75, 1.0);
+
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-      padding: const EdgeInsets.all(16),
+      margin: EdgeInsets.fromLTRB(16, 16 * s, 16, 0),
+      padding: EdgeInsets.all(16 * s),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [AppColors.primary, AppColors.primaryDark],
@@ -253,34 +249,34 @@ class _WheelInfoHeader extends StatelessWidget {
                   AppLocalizations.of(context).wheelTurnAvailable,
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 17,
+                    fontSize: 17 * s,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
-                SizedBox(height: 6),
+                SizedBox(height: 6 * s),
                 Text(
                   isSeller
                       ? AppLocalizations.of(context).auction8
                       : AppLocalizations.of(context).auction9,
                   style: TextStyle(
                     color: Colors.white70,
-                    fontSize: 12,
+                    fontSize: 12 * s,
                     height: 1.5,
                   ),
                 ),
               ],
             ),
           ),
-          SizedBox(width: 12),
+          SizedBox(width: 12 * s),
           Container(
-            width: 48,
-            height: 48,
+            width: 48 * s,
+            height: 48 * s,
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
             child: Center(
-              child: Text('🎡', style: TextStyle(fontSize: 24)),
+              child: Text('🎡', style: TextStyle(fontSize: 24 * s)),
             ),
           ),
         ],
@@ -289,7 +285,7 @@ class _WheelInfoHeader extends StatelessWidget {
   }
 }
 
-// ── Wheel + pointer composite ─────────────────────────────────────────────────
+// ── Attempts status card ──────────────────────────────────────────────────────
 
 class _AttemptsStatusCard extends StatelessWidget {
   final int remainingAttempts;
@@ -302,6 +298,7 @@ class _AttemptsStatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = (MediaQuery.sizeOf(context).height / 812).clamp(0.75, 1.0);
     final l = AppLocalizations.of(context);
     final hint = !hasPrizes
         ? l.noPrizesConfiguredHint
@@ -311,7 +308,7 @@ class _AttemptsStatusCard extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(14 * s),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
@@ -320,8 +317,8 @@ class _AttemptsStatusCard extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 46,
-            height: 46,
+            width: 46 * s,
+            height: 46 * s,
             decoration: BoxDecoration(
               color: AppColors.primaryLight,
               borderRadius: BorderRadius.circular(12),
@@ -329,33 +326,33 @@ class _AttemptsStatusCard extends StatelessWidget {
             child: Center(
               child: Text(
                 '$remainingAttempts',
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.primary,
-                  fontSize: 20,
+                  fontSize: 20 * s,
                   fontWeight: FontWeight.w900,
                 ),
               ),
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12 * s),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   l.availableAttemptsTitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textPrimary,
-                    fontSize: 14,
+                    fontSize: 14 * s,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4 * s),
                 Text(
                   hint,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
-                    fontSize: 12,
+                    fontSize: 12 * s,
                     height: 1.35,
                   ),
                 ),
@@ -368,6 +365,8 @@ class _AttemptsStatusCard extends StatelessWidget {
   }
 }
 
+// ── Wheel + pointer composite ─────────────────────────────────────────────────
+
 class _WheelWithPointer extends StatelessWidget {
   final List<WheelPrizeModel> prizes;
   final Animation<double> rotation;
@@ -379,11 +378,17 @@ class _WheelWithPointer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final s = (size.height / 812).clamp(0.75, 1.0);
+    // Wheel diameter: 72% of screen width, clamped to [220, 296]
+    final wheelDia = (size.width * 0.72).clamp(220.0, 296.0);
+    final glowDia = wheelDia + 20;
+
     if (prizes.isEmpty) {
       return Container(
-        width: 296,
-        height: 296,
-        margin: EdgeInsets.only(top: 20),
+        width: wheelDia,
+        height: wheelDia,
+        margin: EdgeInsets.only(top: 20 * s),
         decoration: BoxDecoration(
           color: Colors.white,
           shape: BoxShape.circle,
@@ -392,7 +397,7 @@ class _WheelWithPointer extends StatelessWidget {
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 14,
-              offset: Offset(0, 4),
+              offset: const Offset(0, 4),
             ),
           ],
         ),
@@ -402,26 +407,26 @@ class _WheelWithPointer extends StatelessWidget {
             Icon(
               Icons.casino_outlined,
               color: AppColors.textSecondary,
-              size: 42,
+              size: 42 * s,
             ),
-            SizedBox(height: 10),
+            SizedBox(height: 10 * s),
             Text(
               AppLocalizations.of(context).noPrizesWheelEmpty,
               style: TextStyle(
                 color: AppColors.textPrimary,
-                fontSize: 16,
+                fontSize: 16 * s,
                 fontWeight: FontWeight.bold,
               ),
             ),
-            SizedBox(height: 4),
+            SizedBox(height: 4 * s),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 42),
+              padding: EdgeInsets.symmetric(horizontal: wheelDia * 0.14),
               child: Text(
                 AppLocalizations.of(context).addPrizesToShowWheel,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: AppColors.textSecondary,
-                  fontSize: 12,
+                  fontSize: 12 * s,
                   height: 1.35,
                 ),
               ),
@@ -436,8 +441,8 @@ class _WheelWithPointer extends StatelessWidget {
       children: [
         // Outer glow ring
         Container(
-          width: 316,
-          height: 316,
+          width: glowDia,
+          height: glowDia,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             boxShadow: [
@@ -452,7 +457,7 @@ class _WheelWithPointer extends StatelessWidget {
 
         // Wheel (rotates)
         Padding(
-          padding: EdgeInsets.only(top: 20),
+          padding: EdgeInsets.only(top: 20 * s),
           child: AnimatedBuilder(
             animation: rotation,
             builder: (_, child) => Transform.rotate(
@@ -460,8 +465,8 @@ class _WheelWithPointer extends StatelessWidget {
               child: child,
             ),
             child: SizedBox(
-              width: 296,
-              height: 296,
+              width: wheelDia,
+              height: wheelDia,
               child: CustomPaint(painter: WheelPainter(prizes: prizes)),
             ),
           ),
@@ -481,14 +486,16 @@ class _WheelPointer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = (MediaQuery.sizeOf(context).height / 812).clamp(0.75, 1.0);
+
     return Container(
-      width: 24,
-      height: 36,
+      width: 24 * s,
+      height: 36 * s,
       decoration: BoxDecoration(
         color: AppColors.red,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(6),
-          bottom: Radius.circular(3),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(6 * s),
+          bottom: Radius.circular(3 * s),
         ),
         boxShadow: [
           BoxShadow(
@@ -501,7 +508,7 @@ class _WheelPointer extends StatelessWidget {
       child: Icon(
         Icons.arrow_drop_down_rounded,
         color: Colors.white,
-        size: 22,
+        size: 22 * s,
       ),
     );
   }
@@ -528,6 +535,7 @@ class _SpinButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = (MediaQuery.sizeOf(context).height / 812).clamp(0.75, 1.0);
     final l = AppLocalizations.of(context);
     final enabled = canSpin;
     final label = isSpinning
@@ -542,7 +550,7 @@ class _SpinButton extends StatelessWidget {
       onTap: enabled ? onSpin : null,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        height: 56,
+        height: 56 * s,
         decoration: BoxDecoration(
           gradient: enabled
               ? const LinearGradient(
@@ -568,7 +576,7 @@ class _SpinButton extends StatelessWidget {
             label,
             style: TextStyle(
               color: enabled ? Colors.white : AppColors.textSecondary,
-              fontSize: 16,
+              fontSize: 16 * s,
               fontWeight: FontWeight.w900,
               letterSpacing: 0.4,
             ),
@@ -588,12 +596,14 @@ class _PrizeLegend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = (MediaQuery.sizeOf(context).height / 812).clamp(0.75, 1.0);
+
     if (prizes.isEmpty) {
       return Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Container(
           width: double.infinity,
-          padding: EdgeInsets.all(18),
+          padding: EdgeInsets.all(18 * s),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(14),
@@ -604,24 +614,24 @@ class _PrizeLegend extends StatelessWidget {
               Icon(
                 Icons.casino_outlined,
                 color: AppColors.textSecondary,
-                size: 34,
+                size: 34 * s,
               ),
-              SizedBox(height: 10),
+              SizedBox(height: 10 * s),
               Text(
                 AppLocalizations.of(context).noPrizesYet,
                 style: TextStyle(
                   color: AppColors.textPrimary,
-                  fontSize: 15,
+                  fontSize: 15 * s,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              SizedBox(height: 6),
+              SizedBox(height: 6 * s),
               Text(
                 AppLocalizations.of(context).prizesListEmptyRefresh,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: AppColors.textSecondary,
-                  fontSize: 12,
+                  fontSize: 12 * s,
                   height: 1.4,
                 ),
               ),
@@ -632,19 +642,19 @@ class _PrizeLegend extends StatelessWidget {
     }
 
     final totalWeight =
-        prizes.where((p) => p.isEnabled).fold(0, (s, p) => s + p.weight);
+        prizes.where((p) => p.isEnabled).fold(0, (sum, p) => sum + p.weight);
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: EdgeInsets.only(bottom: 12),
+            padding: EdgeInsets.only(bottom: 12 * s),
             child: Text(
               AppLocalizations.of(context).availablePrizes,
               style: TextStyle(
-                fontSize: 15,
+                fontSize: 15 * s,
                 fontWeight: FontWeight.bold,
                 color: AppColors.textPrimary,
               ),
@@ -655,7 +665,7 @@ class _PrizeLegend extends StatelessWidget {
                 ? (prize.weight / totalWeight * 100).toStringAsFixed(1)
                 : '0.0';
             return Padding(
-              padding: EdgeInsets.only(bottom: 10),
+              padding: EdgeInsets.only(bottom: 10 * s),
               child: _PrizeRow(prize: prize, pct: pct),
             );
           }),
@@ -673,39 +683,40 @@ class _PrizeRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = (MediaQuery.sizeOf(context).height / 812).clamp(0.75, 1.0);
+    final sw = MediaQuery.sizeOf(context).width;
     final active = prize.isEnabled;
+
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: EdgeInsets.symmetric(horizontal: 14 * s, vertical: 10 * s),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: active
-              ? prize.color.withValues(alpha: 0.2)
-              : AppColors.border,
+          color: active ? prize.color.withValues(alpha: 0.2) : AppColors.border,
         ),
       ),
       child: Row(
         children: [
           // Color dot
           Container(
-            width: 10,
-            height: 10,
+            width: 10 * s,
+            height: 10 * s,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: active ? prize.color : Colors.grey.shade300,
             ),
           ),
-          SizedBox(width: 10),
+          SizedBox(width: 10 * s),
           // Emoji
           Text(
             prize.emoji,
             style: TextStyle(
-              fontSize: 18,
+              fontSize: 18 * s,
               color: active ? null : Colors.grey,
             ),
           ),
-          SizedBox(width: 10),
+          SizedBox(width: 10 * s),
           // Label + description
           Expanded(
             child: Column(
@@ -714,17 +725,17 @@ class _PrizeRow extends StatelessWidget {
                 Text(
                   prize.label,
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 13 * s,
                     fontWeight: FontWeight.w600,
                     color: active ? AppColors.textPrimary : AppColors.textHint,
                   ),
                 ),
                 if (prize.description.isNotEmpty) ...[
-                  const SizedBox(height: 2),
+                  SizedBox(height: 2 * s),
                   Text(
                     prize.description,
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 11 * s,
                       color: active
                           ? AppColors.textSecondary
                           : AppColors.textHint,
@@ -738,20 +749,20 @@ class _PrizeRow extends StatelessWidget {
           ),
           // Probability bar + percentage
           SizedBox(
-            width: 80,
+            width: sw * 0.2,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
                   '$pct%',
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 11 * s,
                     fontWeight: FontWeight.bold,
                     color: active ? prize.color : AppColors.textHint,
                     fontFamily: 'monospace',
                   ),
                 ),
-                SizedBox(height: 3),
+                SizedBox(height: 3 * s),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(2),
                   child: LinearProgressIndicator(
@@ -762,7 +773,7 @@ class _PrizeRow extends StatelessWidget {
                     valueColor: AlwaysStoppedAnimation<Color>(
                       active ? prize.color : Colors.grey.shade300,
                     ),
-                    minHeight: 4,
+                    minHeight: 4 * s,
                   ),
                 ),
               ],
@@ -784,27 +795,34 @@ class _ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = (MediaQuery.sizeOf(context).height / 812).clamp(0.75, 1.0);
+
     return Center(
       child: Padding(
-        padding: EdgeInsets.all(32),
+        padding: EdgeInsets.all(32 * s),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.error_outline_rounded,
-                size: 48, color: AppColors.error),
-            SizedBox(height: 16),
+                size: 48 * s, color: AppColors.error),
+            SizedBox(height: 16 * s),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.textSecondary),
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 14 * s,
+              ),
             ),
-            SizedBox(height: 16),
+            SizedBox(height: 16 * s),
             ElevatedButton(
               onPressed: onRetry,
               style:
                   ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
-              child: Text(AppLocalizations.of(context).retry,
-                  style: TextStyle(color: Colors.white)),
+              child: Text(
+                AppLocalizations.of(context).retry,
+                style: TextStyle(color: Colors.white, fontSize: 14 * s),
+              ),
             ),
           ],
         ),

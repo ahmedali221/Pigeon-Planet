@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../l10n/app_localizations.dart';
-import '../../../../../core/utils/auction_labels.dart';
 import '../../model/auction_model.dart';
 import '../pages/auction_detail_page.dart';
 
@@ -101,23 +100,6 @@ class _AuctionCardState extends State<AuctionCard> {
                             child: const Icon(Icons.flutter_dash,
                                 color: AppColors.primary, size: 64),
                           ),
-                  ),
-                  // auction type badge
-                  Positioned(
-                    top: 8,
-                    right: 8,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.9),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        localizedAuctionType(a.auctionType, AppLocalizations.of(context)),
-                        style: const TextStyle(
-                            color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
-                      ),
-                    ),
                   ),
                   // favorite
                   Positioned(

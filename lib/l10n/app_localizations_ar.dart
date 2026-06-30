@@ -9,7 +9,7 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appName => 'كوكب الحمام';
+  String get appName => 'pp';
 
   @override
   String get login => 'تسجيل الدخول';
@@ -983,10 +983,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get usernameHint => 'أدخل اسم المستخدم (بدون مسافات)';
 
   @override
-  String get passwordHint => 'أدخل كلمة المرور';
+  String get passwordHint => '12 حرفاً على الأقل، أرقام وحروف';
 
   @override
-  String get confirmPasswordHint => 'أدخل كلمة المرور مرة أخرى';
+  String get confirmPasswordHint => 'أعد كتابة كلمة المرور للتأكيد';
 
   @override
   String get personalAccount => 'حساب شخصي';
@@ -995,7 +995,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get personalAccountSub => 'للمربين والمشترين';
 
   @override
-  String get phoneHint => '+20 1xx xxx xxxx';
+  String get phoneHint => 'مثال: +201xxxxxxxxx أو +966xxxxxxxxx';
 
   @override
   String get age => 'العمر';
@@ -1419,7 +1419,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get newReviews7Days => 'مراجعات جديدة (7 أيام)';
 
   @override
-  String get badges => 'الشارات';
+  String get badges => 'الأوسمة';
 
   @override
   String get package => 'الباقة';
@@ -1773,6 +1773,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get earnDailyLoginSub => 'مرة واحدة يومياً';
 
   @override
+  String get pointsForCustomer => 'نقاط المشتري';
+
+  @override
+  String get pointsForSeller => 'نقاط البائع';
+
+  @override
+  String get earnCompletePurchase => 'إتمام عملية شراء';
+
+  @override
+  String get earnCompletePurchaseSub => 'لكل صفقة شراء مكتملة';
+
+  @override
+  String get earnCompleteSale => 'إتمام عملية بيع';
+
+  @override
+  String get earnCompleteSaleSub => 'لكل صفقة بيع مكتملة';
+
+  @override
   String get pointsValueDiscountPublish5 => 'خصم 5 ريال على رسوم النشر';
 
   @override
@@ -1797,13 +1815,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pointsValueVipThreeMonths => 'عضوية VIP لمدة 3 أشهر';
 
   @override
-  String get myBadgesSection => 'شاراتي';
+  String get myBadgesSection => 'أوسمتي';
 
   @override
   String get noEarnedBadges => 'لا توجد شارات مكتسبة بعد';
 
   @override
-  String get availableBadges => 'الشارات المتاحة';
+  String get availableBadges => 'الأوسمة المتاحة';
 
   @override
   String get howGetReward => 'كيف تحصل على جائزة؟';
@@ -1963,6 +1981,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String welcomeWithName(String name) {
     return 'مرحباً $name 👋';
   }
+
+  @override
+  String get homeTickerWelcomeToApp => 'مرحباً بك في تطبيق PP';
+
+  @override
+  String get homeTickerCustomerMarket =>
+      'اكتشف المزادات المباشرة والمربين الموثوقين وطيور الأبطال';
+
+  @override
+  String get homeTickerSellerTools =>
+      'أدر طيورك ومزاداتك وإعلاناتك وأدوات البائع';
+
+  @override
+  String get homeTickerTrustedCommunity => 'مجتمع موثوق لمحبي الحمام';
 
   @override
   String get noPackage => 'بدون باقة';
@@ -3033,6 +3065,22 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get prizeUsagePpCoins =>
+      'تمت إضافة عملات PP إلى رصيدك — استخدمها للحصول على خصومات ومكافآت والمزيد.';
+
+  @override
+  String get prizeUsageDiscountOffer =>
+      'تمت إضافة قسيمة خصم إلى حسابك. استخدمها في عملية الشراء القادمة.';
+
+  @override
+  String get prizeUsageCashbackOffer =>
+      'تمت إضافة كاش باك إلى محفظتك. استخدمه في طلباتك القادمة أو حوّله إلى عملات PP.';
+
+  @override
+  String get prizeUsageBadge =>
+      'تمت إضافة شارة جديدة إلى ملفك الشخصي. ستظهر لجميع المستخدمين على المنصة.';
+
+  @override
   String get spinNowLabel => 'أدر الآن';
 
   @override
@@ -3870,4 +3918,44 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get auctionEventsLabel => 'الأحداث';
+
+  @override
+  String get badgeDetailTitle => 'تفاصيل الوسمة';
+
+  @override
+  String get badgeAwardedOn => 'تاريخ الحصول';
+
+  @override
+  String get howToEarnThisBadge => 'كيفية الحصول عليها';
+
+  @override
+  String badgeRequiredCount(int count) {
+    return 'العدد المطلوب: $count مرة';
+  }
+
+  @override
+  String get badgeCriteriaOnce => 'أكملها مرة واحدة فقط';
+
+  @override
+  String get badgeNotYetEarned => 'لم تُكتسب بعد';
+
+  @override
+  String get badgeExpireson => 'تنتهي في';
+
+  @override
+  String get openFullPage => 'فتح الصفحة الكاملة';
+
+  @override
+  String get rewardsProgress => 'تقدمك نحو المكافآت';
+
+  @override
+  String pointsLeft(int n) {
+    return 'متبقي $n نقطة';
+  }
+
+  @override
+  String get readyToRedeem => 'جاهز للاسترداد ✓';
+
+  @override
+  String get viewAllBadges => 'عرض جميع الأوسمة';
 }

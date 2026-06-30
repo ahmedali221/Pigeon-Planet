@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
+import '../../../../core/widgets/ppw_button.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../viewmodel/auth_bloc.dart';
 import '../../../home/view/pages/home_page.dart';
@@ -78,7 +79,11 @@ class _RegisterPersonalPageState extends State<RegisterPersonalPage> {
         backgroundColor: AppColors.white,
         foregroundColor: AppColors.textPrimary,
       ),
-      body: BlocConsumer<AuthBloc, AuthState>(
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: BlocConsumer<AuthBloc, AuthState>(
           listener: (context, state) {
             if (state is AuthSuccess) {
               ScaffoldMessenger.of(context).showSnackBar(
@@ -177,22 +182,10 @@ class _RegisterPersonalPageState extends State<RegisterPersonalPage> {
 
                     const SizedBox(height: 24),
 
-                    SizedBox(
-                      width: double.infinity,
-                      height: 52,
-                      child: ElevatedButton(
-                        onPressed: isLoading ? null : () => _submit(context),
-                        child: isLoading
-                            ? const SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: CircularProgressIndicator(
-                                  color: AppColors.white,
-                                  strokeWidth: 2.5,
-                                ),
-                              )
-                            : Text(l.register),
-                      ),
+                    PpwSubmitButton(
+                      isLoading: isLoading,
+                      label: l.register,
+                      onPressed: () => _submit(context),
                     ),
 
                     const SizedBox(height: 32),
@@ -201,7 +194,9 @@ class _RegisterPersonalPageState extends State<RegisterPersonalPage> {
               ),
             );
           },
+          ),
         ),
+      ),
       );
   }
 }

@@ -17,15 +17,38 @@ class SpinResultSheet extends StatelessWidget {
     required this.onCollect,
   });
 
+  String? _usageHint(AppLocalizations l) => switch (result.prizeType) {
+        'pp_coins' => l.prizeUsagePpCoins,
+        'discount_offer' => l.prizeUsageDiscountOffer,
+        'cashback_offer' => l.prizeUsageCashbackOffer,
+        'badge' => l.prizeUsageBadge,
+        _ => null,
+      };
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final isLuckyNext = result.prizeType == 'lucky_next';
     final hasMoreAttempts = result.remainingAttempts > 0;
+    final usageHint = _usageHint(l);
+
+    // Scale everything against a 812px reference (iPhone 12).
+    // Clamped so it never goes below 75% (small phones) or above 100% (tablets).
+    final sh = MediaQuery.sizeOf(context).height;
+    final s = (sh / 812).clamp(0.75, 1.0);
+
+    final iconSize = 100.0 * s;
+    final spaceAfterHandle = 28.0 * s;
+    final spaceAfterIcon = 20.0 * s;
+    final spaceAfterTitle = 8.0 * s;
+    final spaceAfterLabel = 10.0 * s;
+    final spaceBeforeHint = 16.0 * s;
+    final spaceBeforeAttempts = 12.0 * s;
+    final spaceBeforeButton = 28.0 * s;
 
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(24, 20 * s, 24, 32 * s),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -38,12 +61,12 @@ class SpinResultSheet extends StatelessWidget {
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-            const SizedBox(height: 28),
+            SizedBox(height: spaceAfterHandle),
 
             // Prize icon
             Container(
-              width: 100,
-              height: 100,
+              width: iconSize,
+              height: iconSize,
               decoration: BoxDecoration(
                 color: result.prizeColor.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
@@ -55,53 +78,96 @@ class SpinResultSheet extends StatelessWidget {
               child: Center(
                 child: Text(
                   result.prizeEmoji,
-                  style: const TextStyle(fontSize: 46),
+                  style: TextStyle(fontSize: 46 * s),
                 ),
               ),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: spaceAfterIcon),
 
             // Title
             Text(
               isLuckyNext ? l.jrbHzkMraAkhra : l.thanyna,
-              style: const TextStyle(
-                fontSize: 22,
+              style: TextStyle(
+                fontSize: 22 * s,
                 fontWeight: FontWeight.w900,
                 color: AppColors.textPrimary,
               ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: spaceAfterTitle),
 
             // Prize name
             Text(
               result.prizeLabel,
               style: TextStyle(
-                fontSize: 18,
+                fontSize: 18 * s,
                 fontWeight: FontWeight.bold,
                 color: result.prizeColor,
               ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: spaceAfterLabel),
 
             // Description
             if (result.prizeDescription.isNotEmpty)
               Text(
                 result.prizeDescription,
-                style: const TextStyle(
-                  fontSize: 14,
+                style: TextStyle(
+                  fontSize: 14 * s,
                   color: AppColors.textSecondary,
                   height: 1.5,
                 ),
                 textAlign: TextAlign.center,
               ),
 
+            // Usage hint — tells the user what they can do with their prize
+            if (usageHint != null) ...[
+              SizedBox(height: spaceBeforeHint),
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.symmetric(
+                  horizontal: 16 * s,
+                  vertical: 12 * s,
+                ),
+                decoration: BoxDecoration(
+                  color: result.prizeColor.withValues(alpha: 0.07),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: result.prizeColor.withValues(alpha: 0.25),
+                  ),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.info_outline_rounded,
+                      size: 16 * s,
+                      color: result.prizeColor,
+                    ),
+                    SizedBox(width: 8 * s),
+                    Expanded(
+                      child: Text(
+                        usageHint,
+                        style: TextStyle(
+                          fontSize: 13 * s,
+                          color: result.prizeColor,
+                          height: 1.5,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+
             // Remaining attempts hint — shown when user can spin again
             if (hasMoreAttempts) ...[
-              const SizedBox(height: 16),
+              SizedBox(height: spaceBeforeAttempts),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: EdgeInsets.symmetric(
+                  horizontal: 16 * s,
+                  vertical: 8 * s,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.primaryLight,
                   borderRadius: BorderRadius.circular(20),
@@ -111,8 +177,8 @@ class SpinResultSheet extends StatelessWidget {
                 ),
                 child: Text(
                   l.spinAttemptsRemaining(result.remainingAttempts),
-                  style: const TextStyle(
-                    fontSize: 13,
+                  style: TextStyle(
+                    fontSize: 13 * s,
                     fontWeight: FontWeight.w700,
                     color: AppColors.primary,
                   ),
@@ -120,7 +186,7 @@ class SpinResultSheet extends StatelessWidget {
               ),
             ],
 
-            const SizedBox(height: 32),
+            SizedBox(height: spaceBeforeButton),
 
             // Collect / confirm button — always collects and returns to wheel
             SizedBox(
@@ -134,7 +200,7 @@ class SpinResultSheet extends StatelessWidget {
                   backgroundColor:
                       isLuckyNext ? AppColors.textSecondary : result.prizeColor,
                   foregroundColor: Colors.white,
-                  minimumSize: const Size(double.infinity, 52),
+                  minimumSize: Size(double.infinity, 52 * s),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
@@ -142,8 +208,8 @@ class SpinResultSheet extends StatelessWidget {
                 ),
                 child: Text(
                   isLuckyNext ? l.upcoming2 : l.rayaAstlmJayztk,
-                  style: const TextStyle(
-                    fontSize: 15,
+                  style: TextStyle(
+                    fontSize: 15 * s,
                     fontWeight: FontWeight.bold,
                   ),
                 ),

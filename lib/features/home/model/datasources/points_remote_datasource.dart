@@ -79,6 +79,7 @@ class BadgeCatalogItem {
   final String name;
   final String description;
   final String criteriaType;
+  final String criteriaTypeDisplay;
   final int? criteriaThreshold;
   final String iconUrl;
 
@@ -87,6 +88,7 @@ class BadgeCatalogItem {
     required this.name,
     required this.description,
     required this.criteriaType,
+    required this.criteriaTypeDisplay,
     required this.criteriaThreshold,
     required this.iconUrl,
   });
@@ -97,6 +99,7 @@ class BadgeCatalogItem {
         name: json['name'] as String? ?? '',
         description: json['description'] as String? ?? '',
         criteriaType: json['criteria_type'] as String? ?? '',
+        criteriaTypeDisplay: json['criteria_type_display'] as String? ?? '',
         criteriaThreshold: _readCriteriaThreshold(json['criteria_value']),
         iconUrl: json['icon_url'] as String? ?? '',
       );

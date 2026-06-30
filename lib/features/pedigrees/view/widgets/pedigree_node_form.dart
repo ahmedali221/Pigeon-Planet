@@ -62,6 +62,14 @@ class _PedigreeNodeFormState extends State<PedigreeNodeForm> {
     super.dispose();
   }
 
+  // Position encodes gender for ancestors: 'f'-suffix = male, 'm'-suffix = female.
+  String? _effectiveGender() {
+    if (widget.position.isEmpty) return _gender;
+    return widget.position.endsWith('f') ? 'male' : 'female';
+  }
+
+  bool get _showGender => widget.position.isEmpty;
+
   void _notify() {
     final ring = _ringCtrl.text.trim();
     if (ring.isEmpty) {
@@ -73,7 +81,7 @@ class _PedigreeNodeFormState extends State<PedigreeNodeForm> {
       ringNumber: ring,
       name: _nameCtrl.text.trim().isEmpty ? null : _nameCtrl.text.trim(),
       owner: _ownerCtrl.text.trim().isEmpty ? null : _ownerCtrl.text.trim(),
-      gender: _gender,
+      gender: _effectiveGender(),
       breed: _breedCtrl.text.trim().isEmpty ? null : _breedCtrl.text.trim(),
       raceResults: _raceCtrls
           .map((c) => c.text.trim())
@@ -123,16 +131,18 @@ class _PedigreeNodeFormState extends State<PedigreeNodeForm> {
         const PigeonFieldLabel(text: 'السلالة'),
         const SizedBox(height: 6),
         PigeonAppInput(controller: _breedCtrl, hint: 'نوع السلالة (اختياري)'),
-        const SizedBox(height: 12),
-        const PigeonFieldLabel(text: 'الجنس'),
-        const SizedBox(height: 6),
-        _GenderSelector(
-          value: _gender,
-          onChanged: (g) {
-            setState(() => _gender = g);
-            _notify();
-          },
-        ),
+        if (_showGender) ...[
+          const SizedBox(height: 12),
+          const PigeonFieldLabel(text: 'الجنس'),
+          const SizedBox(height: 6),
+          _GenderSelector(
+            value: _gender,
+            onChanged: (g) {
+              setState(() => _gender = g);
+              _notify();
+            },
+          ),
+        ],
         if (_raceCtrls.isNotEmpty) ...[
           const SizedBox(height: 12),
           const PigeonFieldLabel(text: 'نتائج السباق'),

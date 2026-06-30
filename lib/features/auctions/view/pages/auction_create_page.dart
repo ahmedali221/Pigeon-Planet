@@ -1224,11 +1224,11 @@ class _AuctionTypeSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final types = [
-      ('single', AppLocalizations.of(context).singleType, '🐦'),
-      ('multi', AppLocalizations.of(context).multipleType, '🐦‍🐦'),
-      ('pair', AppLocalizations.of(context).pairType3, '💑'),
-      ('breeding', AppLocalizations.of(context).breedingType, '🥚'),
-      ('racing', AppLocalizations.of(context).racingType2, '🏁'),
+      ('single', AppLocalizations.of(context).singleType, Icons.looks_one_rounded),
+      ('multi', AppLocalizations.of(context).multipleType, Icons.format_list_numbered_rounded),
+      ('pair', AppLocalizations.of(context).pairType3, Icons.people_alt_rounded),
+      ('breeding', AppLocalizations.of(context).breedingType, Icons.egg_outlined),
+      ('racing', AppLocalizations.of(context).racingType2, Icons.flag_rounded),
     ];
     return Wrap(
       spacing: 8,
@@ -1251,6 +1251,12 @@ class _AuctionTypeSelector extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
+                Icon(
+                  t.$3,
+                  size: 16,
+                  color: isSelected ? AppColors.primary : AppColors.textSecondary,
+                ),
+                SizedBox(width: 6),
                 Text(
                   t.$2,
                   style: TextStyle(
@@ -1259,8 +1265,6 @@ class _AuctionTypeSelector extends StatelessWidget {
                     color: isSelected ? AppColors.primary : AppColors.textSecondary,
                   ),
                 ),
-                SizedBox(width: 6),
-                Text(t.$3, style: TextStyle(fontSize: 14)),
               ],
             ),
           ),

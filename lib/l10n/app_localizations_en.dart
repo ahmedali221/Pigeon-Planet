@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'Pigeon Planet';
+  String get appName => 'pp';
 
   @override
   String get login => 'Login';
@@ -990,10 +990,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get usernameHint => 'Enter username (no spaces)';
 
   @override
-  String get passwordHint => 'Enter your password';
+  String get passwordHint => 'At least 12 characters, letters and numbers';
 
   @override
-  String get confirmPasswordHint => 'Enter your password again';
+  String get confirmPasswordHint => 'Re-enter your password to confirm';
 
   @override
   String get personalAccount => 'Personal Account';
@@ -1002,7 +1002,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get personalAccountSub => 'For breeders and buyers';
 
   @override
-  String get phoneHint => '+20 1xx xxx xxxx';
+  String get phoneHint => 'e.g. +201xxxxxxxxx or +966xxxxxxxxx';
 
   @override
   String get age => 'Age';
@@ -1786,6 +1786,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get earnDailyLoginSub => 'Once per day';
 
   @override
+  String get pointsForCustomer => 'Customer Points';
+
+  @override
+  String get pointsForSeller => 'Seller Points';
+
+  @override
+  String get earnCompletePurchase => 'Complete a Purchase';
+
+  @override
+  String get earnCompletePurchaseSub => 'For each completed purchase';
+
+  @override
+  String get earnCompleteSale => 'Complete a Sale';
+
+  @override
+  String get earnCompleteSaleSub => 'For each completed sale';
+
+  @override
   String get pointsValueDiscountPublish5 => '5 SAR discount on publishing fees';
 
   @override
@@ -1978,6 +1996,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String welcomeWithName(String name) {
     return 'Hello $name 👋';
   }
+
+  @override
+  String get homeTickerWelcomeToApp => 'Welcome to PP App';
+
+  @override
+  String get homeTickerCustomerMarket =>
+      'Discover live auctions, trusted breeders, and champion birds';
+
+  @override
+  String get homeTickerSellerTools =>
+      'Manage your birds, auctions, listings, and seller tools';
+
+  @override
+  String get homeTickerTrustedCommunity =>
+      'A trusted community for pigeon lovers';
 
   @override
   String get noPackage => 'No package';
@@ -2407,73 +2440,76 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get usedPackageLabel => 'الباقة المستخدمة';
+  String get usedPackageLabel => 'Package used';
 
   @override
-  String get addNewBirdTitle => 'إضافة طائر جديد';
+  String get addNewBirdTitle => 'Add New Bird';
 
   @override
-  String get addNewBirdSubtitle => 'أنشئ بيانات طائر جديد وأضفه إلى المزاد';
+  String get addNewBirdSubtitle =>
+      'Create a new bird profile and add it to the auction';
 
   @override
   String get chooseFromMyBirds => 'TODO: اختيار من طيوري';
 
   @override
   String get chooseFromMyBirdsSub =>
-      'اختر طائراً موجوداً لم يُدرج في مزاد أو متجر';
+      'Choose an existing bird not listed in an auction or market';
 
   @override
-  String get selectBirdTitle => 'اختر طائراً';
+  String get selectBirdTitle => 'Select a Bird';
 
   @override
-  String get myBirdsAvailableForAuction => 'طيوري المتاحة للإضافة في المزاد';
+  String get myBirdsAvailableForAuction =>
+      'My birds available to add to the auction';
 
   @override
-  String get noBirdsAvailable => 'لا توجد طيور متاحة';
+  String get noBirdsAvailable => 'No birds available';
 
   @override
-  String get allBirdsListed => 'جميع طيورك مدرجة في مزادات أو المتجر';
+  String get allBirdsListed =>
+      'All your birds are already listed in auctions or the market';
 
   @override
   String get noActivePackageWarning =>
-      'لا توجد باقة نشطة — ستُرفض عملية الإنشاء';
+      'No active package — creation will be rejected';
 
   @override
-  String get subscribeBtn => 'اشترك';
+  String get subscribeBtn => 'Subscribe';
 
   @override
   String packagePointsInfo(int remaining, int cost) {
-    return '$remaining نقطة متبقية · تكلفة المزاد: $cost نقطة';
+    return '$remaining points remaining · Auction cost: $cost points';
   }
 
   @override
-  String get endingSoonFilter => 'ينتهي قريباً 🕐';
+  String get endingSoonFilter => 'Ending soon 🕐';
 
   @override
-  String get myAuctionsFilter => 'مزاداتي ✈️';
+  String get myAuctionsFilter => 'My auctions ✈️';
 
   @override
   String activeAuctionsCount(int count) {
-    return '$count مزاد نشط';
+    return '$count active auction(s)';
   }
 
   @override
-  String get loadingMore => 'جارٍ التحميل...';
+  String get loadingMore => 'Loading more...';
 
   @override
   String auctionCountBadge(int count) {
-    return '$count مزاد';
+    return '$count auction(s)';
   }
 
   @override
-  String get myBidsTooltip => 'مزايداتي';
+  String get myBidsTooltip => 'My bids';
 
   @override
-  String get refreshTooltip => 'تحديث';
+  String get refreshTooltip => 'Refresh';
 
   @override
   String noResultsFor(String query) {
-    return 'لا توجد نتائج لـ \"$query\"';
+    return 'No results for \"$query\"';
   }
 
   @override
@@ -3052,6 +3088,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String spinAttemptsRemaining(int count) {
     return '$count attempts remaining';
   }
+
+  @override
+  String get prizeUsagePpCoins =>
+      'PP Coins added to your balance — use them for discounts, rewards, and more.';
+
+  @override
+  String get prizeUsageDiscountOffer =>
+      'A discount voucher has been added to your account. Apply it on your next purchase.';
+
+  @override
+  String get prizeUsageCashbackOffer =>
+      'Cashback added to your wallet. Use it on future orders or convert it to PP Coins.';
+
+  @override
+  String get prizeUsageBadge =>
+      'A new badge has been added to your profile. It will be visible to everyone on the platform.';
 
   @override
   String get spinNowLabel => 'Spin Now';
@@ -3893,4 +3945,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auctionEventsLabel => 'Events';
+
+  @override
+  String get badgeDetailTitle => 'Badge Details';
+
+  @override
+  String get badgeAwardedOn => 'Awarded on';
+
+  @override
+  String get howToEarnThisBadge => 'How to earn this badge';
+
+  @override
+  String badgeRequiredCount(int count) {
+    return 'Required: $count times';
+  }
+
+  @override
+  String get badgeCriteriaOnce => 'Complete it just once';
+
+  @override
+  String get badgeNotYetEarned => 'Not yet earned';
+
+  @override
+  String get badgeExpireson => 'Expires on';
+
+  @override
+  String get openFullPage => 'Open Full Page';
+
+  @override
+  String get rewardsProgress => 'Your Rewards Progress';
+
+  @override
+  String pointsLeft(int n) {
+    return '$n points left';
+  }
+
+  @override
+  String get readyToRedeem => 'Ready to Redeem ✓';
+
+  @override
+  String get viewAllBadges => 'View All Badges';
 }

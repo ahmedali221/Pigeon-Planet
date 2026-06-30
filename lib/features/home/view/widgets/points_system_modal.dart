@@ -6,6 +6,8 @@ import '../../../promotions/model/datasources/promotions_remote_datasource.dart'
 import '../../../promotions/viewmodel/buy_with_cashback_bloc.dart';
 import '../../model/datasources/points_remote_datasource.dart';
 import '../pages/points_history_page.dart';
+import '../pages/points_info_page.dart';
+import '../../../loyalty/view/pages/seller_badges_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
 // ── Entry point ───────────────────────────────────────────────────────────────
@@ -106,6 +108,7 @@ class _ModalBodyState extends State<_ModalBody>
               _ModalHeader(
                 tabController: _tab,
                 pointsBalance: data?.balance ?? widget.pointsBalance,
+                isSeller: widget.isSeller,
               ),
 
               _BalanceBreakdown(
@@ -129,6 +132,7 @@ class _ModalBodyState extends State<_ModalBody>
                       isLoading: isLoading,
                       transactions: data?.transactions ?? [],
                       isSeller: widget.isSeller,
+                      pointsBalance: data?.balance ?? widget.pointsBalance,
                     ),
                     _RewardsTab(
                       isLoading: isLoading,
@@ -151,10 +155,12 @@ class _ModalBodyState extends State<_ModalBody>
 class _ModalHeader extends StatelessWidget {
   final TabController tabController;
   final int pointsBalance;
+  final bool isSeller;
 
   _ModalHeader({
     required this.tabController,
     required this.pointsBalance,
+    required this.isSeller,
   });
 
   @override
@@ -236,6 +242,51 @@ class _ModalHeader extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+
+          // user-type badge
+          Padding(
+            padding: EdgeInsets.fromLTRB(16, 10, 16, 0),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: isSeller
+                      ? AppColors.orange.withValues(alpha: 0.25)
+                      : Colors.white.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: isSeller
+                        ? AppColors.orange.withValues(alpha: 0.5)
+                        : Colors.white38,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      isSeller
+                          ? Icons.storefront_rounded
+                          : Icons.shopping_bag_rounded,
+                      color: Colors.white,
+                      size: 13,
+                    ),
+                    SizedBox(width: 5),
+                    Text(
+                      isSeller
+                          ? AppLocalizations.of(context).pointsForSeller
+                          : AppLocalizations.of(context).pointsForCustomer,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
 
@@ -430,19 +481,38 @@ class _PointsTab extends StatelessWidget {
   final bool isLoading;
   final List<PointTransactionModel> transactions;
   final bool isSeller;
+  final int pointsBalance;
 
   _PointsTab({
     required this.isLoading,
     required this.transactions,
     required this.isSeller,
+    required this.pointsBalance,
   });
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return ListView(
       padding: EdgeInsets.all(16),
       children: [
-        _SectionTitle(icon: '•', label: AppLocalizations.of(context).pointsLog),
+        // ── Full-page nav banner ────────────────────────────────────────
+        _ModalNavBanner(
+          icon: Icons.monetization_on_rounded,
+          title: l10n.pointsSystemTitle,
+          subtitle: l10n.rewardsProgress,
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => PointsInfoPage(
+                balance: pointsBalance,
+                isSeller: isSeller,
+              ),
+            ),
+          ),
+        ),
+        SizedBox(height: 16),
+        _SectionTitle(icon: '•', label: l10n.pointsLog),
         SizedBox(height: 10),
         if (isLoading)
           _LoadingCard()
@@ -489,7 +559,10 @@ class _PointsTab extends StatelessWidget {
         // How to earn
         _SectionTitle(icon: '⚡', label: AppLocalizations.of(context).howEarnPoints),
         SizedBox(height: 10),
-        ..._earnItems(AppLocalizations.of(context)).map((e) => _EarnTile(item: e)),
+        ...(isSeller
+              ? _sellerEarnItems(AppLocalizations.of(context))
+              : _customerEarnItems(AppLocalizations.of(context)))
+            .map((e) => _EarnTile(item: e)),
 
         SizedBox(height: 20),
 
@@ -527,14 +600,14 @@ class _PointsTab extends StatelessWidget {
   }
 }
 
-// earn items data
-List<_EarnItem> _earnItems(AppLocalizations l) => [
+// earn items data — split by user type
+List<_EarnItem> _customerEarnItems(AppLocalizations l) => [
   _EarnItem(
-    icon: Icons.gavel_rounded,
+    icon: Icons.shopping_bag_rounded,
     color: AppColors.primary,
     colorBg: AppColors.primaryLight,
-    title: l.earnCompleteSalePurchase,
-    subtitle: l.earnCompleteSalePurchaseSub,
+    title: l.earnCompletePurchase,
+    subtitle: l.earnCompletePurchaseSub,
     points: 100,
   ),
   _EarnItem(
@@ -544,6 +617,49 @@ List<_EarnItem> _earnItems(AppLocalizations l) => [
     title: l.earnPayOnTime,
     subtitle: l.earnPayOnTimeSub,
     points: 50,
+  ),
+  _EarnItem(
+    icon: Icons.star_rounded,
+    color: AppColors.orange,
+    colorBg: AppColors.orangeLight,
+    title: l.earnFiveStarRating,
+    subtitle: l.earnFiveStarRatingSub,
+    points: 30,
+  ),
+  _EarnItem(
+    icon: Icons.person_add_rounded,
+    color: AppColors.purple,
+    colorBg: AppColors.purpleLight,
+    title: l.earnInviteFriend,
+    subtitle: l.earnInviteFriendSub,
+    points: 30,
+  ),
+  _EarnItem(
+    icon: Icons.share_rounded,
+    color: AppColors.primary,
+    colorBg: AppColors.primaryLight,
+    title: l.earnShareAuction,
+    subtitle: l.earnShareAuctionSub,
+    points: 10,
+  ),
+  _EarnItem(
+    icon: Icons.login_rounded,
+    color: AppColors.textSecondary,
+    colorBg: AppColors.inputBg,
+    title: l.earnDailyLogin,
+    subtitle: l.earnDailyLoginSub,
+    points: 5,
+  ),
+];
+
+List<_EarnItem> _sellerEarnItems(AppLocalizations l) => [
+  _EarnItem(
+    icon: Icons.gavel_rounded,
+    color: AppColors.primary,
+    colorBg: AppColors.primaryLight,
+    title: l.earnCompleteSale,
+    subtitle: l.earnCompleteSaleSub,
+    points: 100,
   ),
   _EarnItem(
     icon: Icons.star_rounded,
@@ -814,6 +930,19 @@ class _RewardsTab extends StatelessWidget {
           )
         else
           ...badges.take(5).map((badge) => _BadgeAwardTile(badge: badge)),
+
+        if (!isLoading) ...[
+          SizedBox(height: 8),
+          _ModalNavBanner(
+            icon: Icons.military_tech_rounded,
+            title: AppLocalizations.of(context).myBadges,
+            subtitle: AppLocalizations.of(context).viewAllBadges,
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => SellerBadgesPage()),
+            ),
+          ),
+        ],
 
         SizedBox(height: 20),
 
@@ -1902,6 +2031,79 @@ class _BadgeCatalogTile extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ModalNavBanner extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const _ModalNavBanner({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              AppColors.primary.withValues(alpha: 0.08),
+              AppColors.primaryLight,
+            ],
+            begin: Alignment.centerRight,
+            end: Alignment.centerLeft,
+          ),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: AppColors.primaryLight,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: AppColors.primary, size: 20),
+            ),
+            SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                        fontSize: 11, color: AppColors.textSecondary),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.arrow_back_ios_new_rounded,
+                size: 14, color: AppColors.primary),
+          ],
+        ),
       ),
     );
   }

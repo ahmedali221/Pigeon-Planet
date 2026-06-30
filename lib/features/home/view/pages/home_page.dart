@@ -9,10 +9,9 @@ import '../widgets/home_auctions_section.dart';
 import '../widgets/home_breeders_section.dart';
 import '../widgets/home_coming_soon_section.dart';
 import '../widgets/home_hero_banner.dart';
-import '../widgets/home_seller_metrics_section.dart';
-import '../widgets/home_seller_demo_section.dart';
-import '../widgets/home_insights_preview_section.dart';
+import '../widgets/home_seller_dashboard_section.dart';
 import '../widgets/home_top_bar.dart';
+import 'seller_stats_page.dart';
 import '../widgets/points_system_modal.dart';
 import '../widgets/home_demo_cards_section.dart';
 import '../widgets/home_section_skeletons.dart';
@@ -520,7 +519,10 @@ class _HomeViewState extends State<_HomeView> {
                                     children: [
                                       // ── Customer sections ───────────────────
                                       if (!isSeller) ...[
-                                        HomeWelcomeBanner(displayName: displayName),
+                                        HomeWelcomeTape(
+                                          displayName: displayName,
+                                          isSeller: false,
+                                        ),
                                         const SizedBox(height: 20),
                                         if (homeState.announcementsLoading)
                                           const HomeHeroBannerSkeleton()
@@ -530,6 +532,11 @@ class _HomeViewState extends State<_HomeView> {
                                           const SizedBox(height: 20),
                                         HomeDemoCardsSection(),
                                         const SizedBox(height: 20),
+                                        HomeWelcomeTape(
+                                          displayName: displayName,
+                                          isSeller: false,
+                                        ),
+                                        const SizedBox(height: 12),
                                         if (homeState.sellersLoading)
                                           const HomeBreedersSkeleton()
                                         else
@@ -548,6 +555,11 @@ class _HomeViewState extends State<_HomeView> {
                                           isLoading: homeState.featuredBirdsLoading,
                                         ),
                                         const SizedBox(height: 20),
+                                        HomeWelcomeTape(
+                                          displayName: displayName,
+                                          isSeller: false,
+                                        ),
+                                        const SizedBox(height: 12),
                                         // Coming soon
                                         if (homeState.comingSoonLoading)
                                           const HomeComingSoonSkeleton()
@@ -564,29 +576,34 @@ class _HomeViewState extends State<_HomeView> {
                                       ],
                                       // ── Seller sections ─────────────────────
                                       if (isSeller) ...[
-                                        // 1. Metrics banner
-                                        if (homeState.summaryLoading)
-                                          const HomeSellerMetricsSkeleton()
-                                        else
-                                          HomeSellerMetricsSection(
-                                            summary: homeState.sellerSummary,
-                                            displayName: displayName,
-                                          ),
-                                        const SizedBox(height: 20),
-                                        // 2. Announcements
+                                        // 1. Tape
+                                        HomeWelcomeTape(
+                                          displayName: displayName,
+                                          isSeller: true,
+                                        ),
+                                        const SizedBox(height: 12),
+                                        // 2. Announcements (directly under tape)
                                         if (homeState.announcementsLoading)
                                           const HomeHeroBannerSkeleton()
                                         else if (announcementBanners.isNotEmpty)
                                           HomeHeroBanner(banners: announcementBanners),
                                         if (homeState.announcementsLoading || announcementBanners.isNotEmpty)
-                                          const SizedBox(height: 20),
-                                        // 3. Activity summary
-                                        HomeInsightsPreviewSection(),
+                                          const SizedBox(height: 16),
+                                        // 3. Statistics card (scrolls with page)
+                                        HomeSellerDashboardSection(
+                                          summary: homeState.sellerSummary,
+                                          isLoading: homeState.summaryLoading,
+                                          onViewAllStats: () => Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (_) => SellerStatsPage(
+                                                summary: homeState.sellerSummary,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
                                         const SizedBox(height: 20),
-                                        // 4. Seller tools
-                                        HomeSellerDemoSection(),
-                                        const SizedBox(height: 20),
-                                        // 5. Seller's own auctions
+                                        // 4. Seller's own auctions
                                         if (homeState.sellerPrivateLoading)
                                           const HomeActiveAuctionsSkeleton()
                                         else
@@ -598,7 +615,12 @@ class _HomeViewState extends State<_HomeView> {
                                             isSellerView: true,
                                           ),
                                         const SizedBox(height: 20),
-                                        // 6. Seller's own listed birds
+                                        HomeWelcomeTape(
+                                          displayName: displayName,
+                                          isSeller: true,
+                                        ),
+                                        const SizedBox(height: 12),
+                                        // 5. Seller's own listed birds
                                         HomeStoreBirdsSection(
                                           birds: homeState.myBirds,
                                           isLoading: homeState.sellerPrivateLoading,
@@ -765,69 +787,165 @@ class _AddOptionTile extends StatelessWidget {
   }
 }
 
-class HomeWelcomeBanner extends StatelessWidget {
+class HomeWelcomeTape extends StatefulWidget {
   final String displayName;
+  final bool isSeller;
 
-  HomeWelcomeBanner({super.key, required this.displayName});
+  const HomeWelcomeTape({
+    super.key,
+    required this.displayName,
+    required this.isSeller,
+  });
+
+  @override
+  State<HomeWelcomeTape> createState() => _HomeWelcomeTapeState();
+}
+
+class _HomeWelcomeTapeState extends State<HomeWelcomeTape>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 18),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final name = displayName.trim();
-    final greeting = name.isEmpty ? l.welcomeBackGeneric : l.welcomeWithName(name);
+    final name = widget.displayName.trim();
+    final greeting =
+        name.isEmpty ? l.welcomeBackGeneric : l.welcomeWithName(name);
+    final tapeItems = [
+      greeting,
+      l.homeTickerWelcomeToApp,
+      widget.isSeller ? l.homeTickerSellerTools : l.homeTickerCustomerMarket,
+      l.homeTickerTrustedCommunity,
+    ];
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
-      child: Container(
-        width: double.infinity,
-        padding: EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [AppColors.primaryDark, AppColors.primary],
-            begin: Alignment.centerRight,
-            end: Alignment.centerLeft,
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          height: 44,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border:
+                Border.all(color: AppColors.primary.withValues(alpha: 0.28)),
           ),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    greeting,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                    ),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryLight.withValues(alpha: 0.55),
                   ),
-                  SizedBox(height: 4),
-                  Text(
-                    AppLocalizations.of(context).discoverAuctionsAndBreeders,
-                    style: TextStyle(color: Colors.white70, fontSize: 12),
+                ),
+              ),
+              Positioned.fill(
+                child: ClipRect(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final direction = isRtl ? 1.0 : -1.0;
+                      final distance = constraints.maxWidth * 1.2;
+                      return Align(
+                        alignment: Alignment.centerLeft,
+                        child: OverflowBox(
+                          maxWidth: double.infinity,
+                          alignment: Alignment.centerLeft,
+                          child: AnimatedBuilder(
+                            animation: _controller,
+                            builder: (context, child) {
+                              return Transform.translate(
+                                offset: Offset(
+                                  direction * _controller.value * distance,
+                                  0,
+                                ),
+                                child: child,
+                              );
+                            },
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: List.generate(
+                                4,
+                                (_) => _TapeText(items: tapeItems),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
                   ),
-                ],
+                ),
               ),
-            ),
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.18),
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.white30),
+              PositionedDirectional(
+                start: 0,
+                top: 0,
+                bottom: 0,
+                child: Container(
+                  width: 34,
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(
+                    color: AppColors.primary,
+                  ),
+                  child: const Icon(
+                    Icons.campaign_rounded,
+                    color: Colors.white,
+                    size: 18,
+                  ),
+                ),
               ),
-              child: Icon(
-                Icons.flutter_dash_rounded,
-                color: Colors.white,
-                size: 22,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+class _TapeText extends StatelessWidget {
+  final List<String> items;
+
+  const _TapeText({required this.items});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final item in items) ...[
+          const SizedBox(width: 28),
+          Text(
+            item,
+            maxLines: 1,
+            overflow: TextOverflow.visible,
+            style: const TextStyle(
+              color: AppColors.primary,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(width: 28),
+          const Icon(
+            Icons.circle,
+            size: 5,
+            color: AppColors.orange,
+          ),
+        ],
+      ],
     );
   }
 }

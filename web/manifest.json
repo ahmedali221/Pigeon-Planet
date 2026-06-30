@@ -1,6 +1,6 @@
 {
-    "name": "pigeon_planet",
-    "short_name": "pigeon_planet",
+    "name": "pp",
+    "short_name": "pp",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#3DB54A",

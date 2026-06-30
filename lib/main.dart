@@ -45,7 +45,7 @@ class PigeonPlanetApp extends StatelessWidget {
         valueListenable: LocaleService.notifier,
         builder: (_, locale, _) {
           return MaterialApp.router(
-            title: 'Pigeon Planet',
+            title: 'pp',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light,
             locale: locale,
@@ -57,6 +57,25 @@ class PigeonPlanetApp extends StatelessWidget {
               GlobalCupertinoLocalizations.delegate,
             ],
             routerConfig: AppRouter.router,
+            // Scale all text relative to the 390-dp design baseline.
+            // A base factor of 0.90 keeps fonts compact; the screen-width
+            // ratio makes them responsive; the system scale respects
+            // accessibility settings.
+            builder: (context, child) {
+              final mq = MediaQuery.of(context);
+              final systemScale = mq.textScaler.scale(1.0);
+              final screenScale =
+                  (mq.size.width / 390.0).clamp(0.82, 1.18);
+              const baseReduction = 0.90;
+              final combined =
+                  (systemScale * screenScale * baseReduction).clamp(0.70, 1.25);
+              return MediaQuery(
+                data: mq.copyWith(
+                  textScaler: TextScaler.linear(combined),
+                ),
+                child: child!,
+              );
+            },
           );
         },
       ),

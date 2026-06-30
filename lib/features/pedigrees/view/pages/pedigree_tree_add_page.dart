@@ -26,7 +26,7 @@ class PedigreeTreeAddPage extends StatefulWidget {
 
 class _PedigreeTreeAddPageState extends State<PedigreeTreeAddPage> {
   int _currentStep = 0;
-  int _maxStep = 2;
+  int _maxStep = 1;
   final Map<String, PedigreeNode?> _drafts = {};
 
   @override
@@ -37,12 +37,9 @@ class _PedigreeTreeAddPageState extends State<PedigreeTreeAddPage> {
       for (final entry in tree.nodes.entries) {
         _drafts[entry.key] = entry.value;
       }
-      _maxStep = tree.maxGeneration.clamp(2, 6);
+      _maxStep = tree.maxGeneration.clamp(1, 6);
     }
   }
-
-  List<String> _positionsForStep(int step) =>
-      PedigreeNode.positionsForGeneration(step);
 
   bool get _isLastStep => _currentStep == _maxStep;
   bool get _canExpand => _maxStep < 6;
@@ -81,10 +78,8 @@ class _PedigreeTreeAddPageState extends State<PedigreeTreeAddPage> {
     cubit.saveTree(PedigreeTree(nodes: nodes));
 
     if (widget.existingTreeKey != null) {
-      // Editing — pop back to the page already in the stack.
       Navigator.pop(context);
     } else {
-      // New bird — navigate to its detail page.
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
@@ -99,7 +94,7 @@ class _PedigreeTreeAddPageState extends State<PedigreeTreeAddPage> {
 
   @override
   Widget build(BuildContext context) {
-    final positions = _positionsForStep(_currentStep);
+    final positions = PedigreeNode.positionsForGeneration(_currentStep);
     final genName = PedigreeNode.generationName(_currentStep);
     final ancestorCount = positions.length;
 
@@ -121,8 +116,7 @@ class _PedigreeTreeAddPageState extends State<PedigreeTreeAddPage> {
             color: AppColors.primary,
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
             child: Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(20),
@@ -145,8 +139,7 @@ class _PedigreeTreeAddPageState extends State<PedigreeTreeAddPage> {
                     step: _currentStep,
                     positions: positions,
                     drafts: _drafts,
-                    onChanged: (pos, n) =>
-                        setState(() => _drafts[pos] = n),
+                    onChanged: (pos, n) => setState(() => _drafts[pos] = n),
                     canExpand: _isLastStep && _canExpand,
                     onExpand: _expandGeneration,
                   ),
@@ -200,7 +193,7 @@ class _SubjectStep extends StatelessWidget {
   }
 }
 
-// ── Steps 1-6: Ancestor generation ──────────────────────────────────────────
+// ── Steps 1-6: One generation per page ───────────────────────────────────────
 
 class _GenerationStep extends StatelessWidget {
   final int step;
@@ -249,7 +242,7 @@ class _GenerationStep extends StatelessWidget {
   }
 }
 
-class _AncestorSlot extends StatelessWidget {
+class _AncestorSlot extends StatefulWidget {
   final String position;
   final PedigreeNode? draft;
   final ValueChanged<PedigreeNode?> onChanged;
@@ -261,9 +254,16 @@ class _AncestorSlot extends StatelessWidget {
   });
 
   @override
+  State<_AncestorSlot> createState() => _AncestorSlotState();
+}
+
+class _AncestorSlotState extends State<_AncestorSlot> {
+  bool _expanded = false;
+
+  @override
   Widget build(BuildContext context) {
-    final label = PedigreeNode.positionLabel(position);
-    final isFilled = draft != null;
+    final label = PedigreeNode.positionLabel(widget.position);
+    final isFilled = widget.draft != null;
 
     return Container(
       decoration: BoxDecoration(
@@ -287,32 +287,33 @@ class _AncestorSlot extends StatelessWidget {
         child: ExpansionTile(
           tilePadding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
           childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          initiallyExpanded: false,
+          onExpansionChanged: (v) => setState(() => _expanded = v),
           leading: _SlotIcon(isFilled: isFilled),
           title: Text(
             label,
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color:
-                  isFilled ? AppColors.textPrimary : AppColors.textSecondary,
+              color: isFilled ? AppColors.textPrimary : AppColors.textSecondary,
             ),
           ),
           subtitle: isFilled
               ? Text(
-                  draft!.ringNumber,
-                  style: const TextStyle(
-                      fontSize: 12, color: AppColors.primary),
+                  widget.draft!.ringNumber,
+                  style: const TextStyle(fontSize: 12, color: AppColors.primary),
                 )
               : const Text(
                   'اختياري — اضغط للإضافة',
                   style: TextStyle(fontSize: 11, color: AppColors.textHint),
                 ),
           children: [
-            PedigreeNodeForm(
-              position: position,
-              initialValue: draft,
-              onChanged: onChanged,
-            ),
+            if (_expanded)
+              PedigreeNodeForm(
+                position: widget.position,
+                initialValue: widget.draft,
+                onChanged: widget.onChanged,
+              ),
           ],
         ),
       ),
@@ -369,8 +370,10 @@ class _BottomNav extends StatelessWidget {
           if (!isFirst)
             Expanded(
               flex: 1,
-              child: OutlinedButton(
+              child: OutlinedButton.icon(
                 onPressed: onBack,
+                icon: const Icon(Icons.chevron_right, size: 20),
+                label: const Text('السابق'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.textSecondary,
                   side: const BorderSide(color: AppColors.border),
@@ -378,39 +381,28 @@ class _BottomNav extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12)),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
-                child: const Text('السابق'),
               ),
             ),
           if (!isFirst) const SizedBox(width: 12),
           Expanded(
             flex: 2,
-            child: ElevatedButton(
+            child: ElevatedButton.icon(
               onPressed: onNext,
+              icon: Icon(
+                isLast ? Icons.account_tree_rounded : Icons.chevron_left,
+                size: 20,
+              ),
+              label: Text(
+                isLast ? 'حفظ الشجرة' : 'التالي',
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+              ),
               style: ElevatedButton.styleFrom(
-                backgroundColor:
-                    isLast ? AppColors.purple : AppColors.primary,
+                backgroundColor: isLast ? AppColors.purple : AppColors.primary,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12)),
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 elevation: 0,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    isLast
-                        ? Icons.account_tree_rounded
-                        : Icons.arrow_back_ios_rounded,
-                    size: 16,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    isLast ? 'حفظ الشجرة' : 'التالي',
-                    style: const TextStyle(
-                        fontSize: 15, fontWeight: FontWeight.bold),
-                  ),
-                ],
               ),
             ),
           ),

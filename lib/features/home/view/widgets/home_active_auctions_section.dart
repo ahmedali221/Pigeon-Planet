@@ -478,7 +478,6 @@ class _ActiveAuctionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = auction;
-    final typeColor = Color(a['typeColor'] as int);
     final auctionId = a['id'] as int?;
     final thumbnailUrl = a['thumbnailUrl'] as String?;
 
@@ -524,25 +523,6 @@ class _ActiveAuctionCard extends StatelessWidget {
                                 _placeholder(a['color'] as int),
                           )
                         : _placeholder(a['color'] as int),
-                  ),
-                ),
-                Positioned(
-                  top: 8,
-                  right: 8,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 7, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: typeColor,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      a['type'] as String,
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 9,
-                          fontWeight: FontWeight.bold),
-                    ),
                   ),
                 ),
                 Positioned(

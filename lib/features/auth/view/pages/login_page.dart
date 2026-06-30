@@ -4,9 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/utils/validators.dart';
+import '../../../../core/widgets/ppw_button.dart';
 import '../../viewmodel/auth_bloc.dart';
 import '../widgets/app_text_field.dart';
 
@@ -64,12 +64,12 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.white,
-      appBar: const PPWAppBar(
-        title: AppStrings.login,
-        backgroundColor: AppColors.white,
-        foregroundColor: AppColors.textPrimary,
-      ),
-      body: BlocConsumer<AuthBloc, AuthState>(
+      body: SafeArea(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is AuthSuccess) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -131,13 +131,13 @@ class _LoginPageState extends State<LoginPage> {
                     label: AppStrings.password,
                     hint: AppStrings.passwordHint,
                     controller: _passwordCtrl,
-                    validator: AppValidators.password,
+                    validator: AppValidators.requiredField,
                   ),
 
                   const SizedBox(height: 12),
 
                   Align(
-                    alignment: Alignment.centerLeft,
+                    alignment: AlignmentDirectional.centerEnd,
                     child: TextButton(
                       onPressed: () {},
                       style: TextButton.styleFrom(
@@ -158,22 +158,10 @@ class _LoginPageState extends State<LoginPage> {
 
                   const SizedBox(height: 28),
 
-                  SizedBox(
-                    width: double.infinity,
-                    height: 52,
-                    child: ElevatedButton(
-                      onPressed: isLoading ? null : () => _submit(context),
-                      child: isLoading
-                          ? const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(
-                                color: AppColors.white,
-                                strokeWidth: 2.5,
-                              ),
-                            )
-                          : const Text(AppStrings.login),
-                    ),
+                  PpwSubmitButton(
+                    isLoading: isLoading,
+                    label: AppStrings.login,
+                    onPressed: () => _submit(context),
                   ),
 
                   const SizedBox(height: 24),
@@ -243,6 +231,9 @@ class _LoginPageState extends State<LoginPage> {
             ),
           );
         },
+            ),
+          ),
+        ),
       ),
     );
   }

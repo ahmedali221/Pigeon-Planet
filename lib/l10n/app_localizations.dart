@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// Application name
   ///
   /// In ar, this message translates to:
-  /// **'كوكب الحمام'**
+  /// **'pp'**
   String get appName;
 
   /// Login button / page title
@@ -1997,13 +1997,13 @@ abstract class AppLocalizations {
   /// No description provided for @passwordHint.
   ///
   /// In ar, this message translates to:
-  /// **'أدخل كلمة المرور'**
+  /// **'12 حرفاً على الأقل، أرقام وحروف'**
   String get passwordHint;
 
   /// No description provided for @confirmPasswordHint.
   ///
   /// In ar, this message translates to:
-  /// **'أدخل كلمة المرور مرة أخرى'**
+  /// **'أعد كتابة كلمة المرور للتأكيد'**
   String get confirmPasswordHint;
 
   /// Personal account type label
@@ -2021,7 +2021,7 @@ abstract class AppLocalizations {
   /// Phone number input hint
   ///
   /// In ar, this message translates to:
-  /// **'+20 1xx xxx xxxx'**
+  /// **'مثال: +201xxxxxxxxx أو +966xxxxxxxxx'**
   String get phoneHint;
 
   /// Age label
@@ -2801,7 +2801,7 @@ abstract class AppLocalizations {
   /// No description provided for @badges.
   ///
   /// In ar, this message translates to:
-  /// **'الشارات'**
+  /// **'الأوسمة'**
   String get badges;
 
   /// No description provided for @package.
@@ -3440,6 +3440,42 @@ abstract class AppLocalizations {
   /// **'مرة واحدة يومياً'**
   String get earnDailyLoginSub;
 
+  /// No description provided for @pointsForCustomer.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقاط المشتري'**
+  String get pointsForCustomer;
+
+  /// No description provided for @pointsForSeller.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقاط البائع'**
+  String get pointsForSeller;
+
+  /// No description provided for @earnCompletePurchase.
+  ///
+  /// In ar, this message translates to:
+  /// **'إتمام عملية شراء'**
+  String get earnCompletePurchase;
+
+  /// No description provided for @earnCompletePurchaseSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'لكل صفقة شراء مكتملة'**
+  String get earnCompletePurchaseSub;
+
+  /// No description provided for @earnCompleteSale.
+  ///
+  /// In ar, this message translates to:
+  /// **'إتمام عملية بيع'**
+  String get earnCompleteSale;
+
+  /// No description provided for @earnCompleteSaleSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'لكل صفقة بيع مكتملة'**
+  String get earnCompleteSaleSub;
+
   /// No description provided for @pointsValueDiscountPublish5.
   ///
   /// In ar, this message translates to:
@@ -3491,7 +3527,7 @@ abstract class AppLocalizations {
   /// No description provided for @myBadgesSection.
   ///
   /// In ar, this message translates to:
-  /// **'شاراتي'**
+  /// **'أوسمتي'**
   String get myBadgesSection;
 
   /// No description provided for @noEarnedBadges.
@@ -3503,7 +3539,7 @@ abstract class AppLocalizations {
   /// No description provided for @availableBadges.
   ///
   /// In ar, this message translates to:
-  /// **'الشارات المتاحة'**
+  /// **'الأوسمة المتاحة'**
   String get availableBadges;
 
   /// No description provided for @howGetReward.
@@ -3787,6 +3823,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مرحباً {name} 👋'**
   String welcomeWithName(String name);
+
+  /// No description provided for @homeTickerWelcomeToApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحباً بك في تطبيق PP'**
+  String get homeTickerWelcomeToApp;
+
+  /// No description provided for @homeTickerCustomerMarket.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتشف المزادات المباشرة والمربين الموثوقين وطيور الأبطال'**
+  String get homeTickerCustomerMarket;
+
+  /// No description provided for @homeTickerSellerTools.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدر طيورك ومزاداتك وإعلاناتك وأدوات البائع'**
+  String get homeTickerSellerTools;
+
+  /// No description provided for @homeTickerTrustedCommunity.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجتمع موثوق لمحبي الحمام'**
+  String get homeTickerTrustedCommunity;
 
   /// No description provided for @noPackage.
   ///
@@ -5750,6 +5810,30 @@ abstract class AppLocalizations {
   /// **'لديك {count} محاولة متبقية'**
   String spinAttemptsRemaining(int count);
 
+  /// No description provided for @prizeUsagePpCoins.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت إضافة عملات PP إلى رصيدك — استخدمها للحصول على خصومات ومكافآت والمزيد.'**
+  String get prizeUsagePpCoins;
+
+  /// No description provided for @prizeUsageDiscountOffer.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت إضافة قسيمة خصم إلى حسابك. استخدمها في عملية الشراء القادمة.'**
+  String get prizeUsageDiscountOffer;
+
+  /// No description provided for @prizeUsageCashbackOffer.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت إضافة كاش باك إلى محفظتك. استخدمه في طلباتك القادمة أو حوّله إلى عملات PP.'**
+  String get prizeUsageCashbackOffer;
+
+  /// No description provided for @prizeUsageBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت إضافة شارة جديدة إلى ملفك الشخصي. ستظهر لجميع المستخدمين على المنصة.'**
+  String get prizeUsageBadge;
+
   /// No description provided for @spinNowLabel.
   ///
   /// In ar, this message translates to:
@@ -7339,6 +7423,78 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الأحداث'**
   String get auctionEventsLabel;
+
+  /// No description provided for @badgeDetailTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الوسمة'**
+  String get badgeDetailTitle;
+
+  /// No description provided for @badgeAwardedOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الحصول'**
+  String get badgeAwardedOn;
+
+  /// No description provided for @howToEarnThisBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيفية الحصول عليها'**
+  String get howToEarnThisBadge;
+
+  /// No description provided for @badgeRequiredCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'العدد المطلوب: {count} مرة'**
+  String badgeRequiredCount(int count);
+
+  /// No description provided for @badgeCriteriaOnce.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكملها مرة واحدة فقط'**
+  String get badgeCriteriaOnce;
+
+  /// No description provided for @badgeNotYetEarned.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُكتسب بعد'**
+  String get badgeNotYetEarned;
+
+  /// No description provided for @badgeExpireson.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنتهي في'**
+  String get badgeExpireson;
+
+  /// No description provided for @openFullPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح الصفحة الكاملة'**
+  String get openFullPage;
+
+  /// No description provided for @rewardsProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدمك نحو المكافآت'**
+  String get rewardsProgress;
+
+  /// No description provided for @pointsLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'متبقي {n} نقطة'**
+  String pointsLeft(int n);
+
+  /// No description provided for @readyToRedeem.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاهز للاسترداد ✓'**
+  String get readyToRedeem;
+
+  /// No description provided for @viewAllBadges.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض جميع الأوسمة'**
+  String get viewAllBadges;
 }
 
 class _AppLocalizationsDelegate

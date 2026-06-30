@@ -88,7 +88,9 @@ class SellerProductCard extends StatelessWidget {
                   ),
                 ),
                 SizedBox(width: 10),
-                _Badge(label: product.categoryDisplayName, color: catColor),
+                Flexible(
+                  child: _Badge(label: product.categoryDisplayName, color: catColor),
+                ),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -428,6 +430,8 @@ class _Badge extends StatelessWidget {
           fontWeight: FontWeight.bold,
           color: color,
         ),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
       ),
     );
   }

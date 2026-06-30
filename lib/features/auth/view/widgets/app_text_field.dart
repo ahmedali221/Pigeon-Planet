@@ -51,7 +51,7 @@ class AppTextField extends StatelessWidget {
           enabled: enabled,
           maxLines: maxLines,
           onChanged: onChanged,
-          textAlign: TextAlign.right,
+          textAlign: TextAlign.start,
           decoration: InputDecoration(
             hintText: hint,
             suffixIcon: suffixIcon,

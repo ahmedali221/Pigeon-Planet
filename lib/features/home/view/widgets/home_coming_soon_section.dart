@@ -5,7 +5,6 @@ import '../../../auctions/view/pages/auction_detail_page.dart';
 import '../../../auctions/view/pages/auctions_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
-import '../../../../core/utils/auction_labels.dart';
 class HomeComingSoonSection extends StatelessWidget {
   final List<AuctionModel> auctions;
 
@@ -238,26 +237,6 @@ class _ComingSoonCard extends StatelessWidget {
                                 _placeholder(auction.id),
                           )
                         : _placeholder(auction.id),
-                  ),
-                ),
-                // type badge — top right
-                Positioned(
-                  top: 10,
-                  right: 10,
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AppColors.orange,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      localizedAuctionType(auction.auctionType, AppLocalizations.of(context)),
-                      style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold),
-                    ),
                   ),
                 ),
                 // status badge — top left

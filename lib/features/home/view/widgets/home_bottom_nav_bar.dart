@@ -37,7 +37,7 @@ class HomeBottomNavBar extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 62,
+          height: 68,
           child: Row(
             children: List.generate(items.length, (i) {
               final item = items[i];
@@ -49,6 +49,7 @@ class HomeBottomNavBar extends StatelessWidget {
                   onTap: () => onTap(i),
                   behavior: HitTestBehavior.opaque,
                   child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       AnimatedContainer(
                         duration: Duration(milliseconds: 250),
@@ -62,13 +63,16 @@ class HomeBottomNavBar extends StatelessWidget {
                           ),
                         ),
                       ),
-                      SizedBox(height: 8),
+                      SizedBox(height: 6),
                       Icon(item.icon, size: 22, color: color),
-                      SizedBox(height: 3),
+                      SizedBox(height: 2),
                       Text(
                         item.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 10,
+                          height: 1.2,
                           fontWeight:
                               active ? FontWeight.bold : FontWeight.normal,
                           color: color,
