@@ -118,7 +118,7 @@ class _SponsorsTapeState extends State<_SponsorsTape>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 32),
+      duration: const Duration(seconds: 22),
     )..repeat();
     WidgetsBinding.instance.addPostFrameCallback(_measureCopy);
   }

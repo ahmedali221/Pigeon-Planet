@@ -4,6 +4,7 @@ import '../../../../core/constants/app_colors.dart';
 class AppTextField extends StatelessWidget {
   final String label;
   final String hint;
+  final String? helperText;
   final TextEditingController controller;
   final String? Function(String?)? validator;
   final TextInputType keyboardType;
@@ -18,6 +19,7 @@ class AppTextField extends StatelessWidget {
     super.key,
     required this.label,
     required this.hint,
+    this.helperText,
     required this.controller,
     this.validator,
     this.keyboardType = TextInputType.text,
@@ -54,6 +56,7 @@ class AppTextField extends StatelessWidget {
           textAlign: TextAlign.start,
           decoration: InputDecoration(
             hintText: hint,
+            helperText: helperText,
             suffixIcon: suffixIcon,
             prefixIcon: prefixIcon,
           ),

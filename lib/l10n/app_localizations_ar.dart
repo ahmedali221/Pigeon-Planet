@@ -1019,7 +1019,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get usernameHint => 'أدخل اسم المستخدم (بدون مسافات)';
 
   @override
-  String get passwordHint => '12 حرفاً على الأقل، أرقام وحروف';
+  String get passwordHint => '8 أحرف على الأقل، أرقام وحروف';
 
   @override
   String get confirmPasswordHint => 'أعد كتابة كلمة المرور للتأكيد';
@@ -1032,6 +1032,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get phoneHint => 'مثال: +201xxxxxxxxx أو +966xxxxxxxxx';
+
+  @override
+  String get phoneHelper => 'يجب إدخال رمز الدولة (+) بدون صفر في البداية';
 
   @override
   String get age => 'العمر';

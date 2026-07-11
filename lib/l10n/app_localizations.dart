@@ -2090,6 +2090,12 @@ abstract class AppLocalizations {
   /// **'مثال: +201xxxxxxxxx أو +966xxxxxxxxx'**
   String get phoneHint;
 
+  /// Phone number persistent helper text clarifying required format
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب إدخال رمز الدولة (+) بدون صفر في البداية'**
+  String get phoneHelper;
+
   /// Age label
   ///
   /// In ar, this message translates to:

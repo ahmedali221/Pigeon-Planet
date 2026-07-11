@@ -138,7 +138,8 @@ class _RegisterProviderPageState extends State<RegisterProviderPage> {
 
                     AppTextField(
                       label: l.phoneNumber,
-                      hint: '+20 1xx xxx xxxx',
+                      hint: l.phoneHint,
+                      helperText: l.phoneHelper,
                       controller: _phoneCtrl,
                       keyboardType: TextInputType.phone,
                       validator: AppValidators.phone,

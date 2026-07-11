@@ -1026,7 +1026,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get usernameHint => 'Enter username (no spaces)';
 
   @override
-  String get passwordHint => 'At least 12 characters, letters and numbers';
+  String get passwordHint => 'At least 8 characters, letters and numbers';
 
   @override
   String get confirmPasswordHint => 'Re-enter your password to confirm';
@@ -1039,6 +1039,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phoneHint => 'e.g. +201xxxxxxxxx or +966xxxxxxxxx';
+
+  @override
+  String get phoneHelper => 'Include country code (+), no leading zero';
 
   @override
   String get age => 'Age';

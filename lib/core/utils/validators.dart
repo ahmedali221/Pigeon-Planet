@@ -17,7 +17,7 @@ class AppValidators {
 
   static String? password(String? value) {
     if (value == null || value.trim().isEmpty) return AppStrings.fieldRequired;
-    if (value.length < 12) return AppStrings.passwordTooShort;
+    if (value.length < 8) return AppStrings.passwordTooShort;
     if (RegExp(r'^\d+$').hasMatch(value)) return AppStrings.passwordAllNumeric;
     return null;
   }

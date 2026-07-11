@@ -26,7 +26,7 @@ class AppStrings {
   static const String email = 'البريد الإلكتروني';
   static const String emailHint = 'example@email.com';
   static const String password = 'كلمة المرور';
-  static const String passwordHint = 'أدخل كلمة المرور';
+  static const String passwordHint = '8 أحرف على الأقل';
   static const String forgotPassword = 'نسيت كلمة المرور؟';
   static const String noAccount = 'ليس لديك حساب؟';
   static const String createNewAccount = 'إنشاء حساب جديد';
@@ -68,7 +68,7 @@ class AppStrings {
   // Validation
   static const String fieldRequired = 'هذا الحقل مطلوب';
   static const String invalidEmail = 'البريد الإلكتروني غير صحيح';
-  static const String passwordTooShort = 'كلمة المرور يجب أن تكون 12 حرفاً على الأقل';
+  static const String passwordTooShort = 'كلمة المرور يجب أن تكون 8 أحرف على الأقل';
   static const String passwordAllNumeric = 'كلمة المرور لا يمكن أن تكون أرقاماً فقط';
   static const String passwordsDoNotMatch = 'كلمتا المرور غير متطابقتين';
   static const String mustAgreeToTerms = 'يجب الموافقة على الشروط والأحكام';

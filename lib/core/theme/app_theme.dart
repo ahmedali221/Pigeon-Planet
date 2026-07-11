@@ -71,6 +71,10 @@ class AppTheme {
           color: AppColors.textHint,
           fontSize: 13,
         ),
+        helperStyle: GoogleFonts.cairo(
+          color: AppColors.textHint,
+          fontSize: 12,
+        ),
         errorStyle: GoogleFonts.cairo(
           color: AppColors.error,
           fontSize: 11,

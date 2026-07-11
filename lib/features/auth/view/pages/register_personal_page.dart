@@ -139,6 +139,7 @@ class _RegisterPersonalPageState extends State<RegisterPersonalPage> {
                     AppTextField(
                       label: l.phoneNumber,
                       hint: l.phoneHint,
+                      helperText: l.phoneHelper,
                       controller: _phoneCtrl,
                       keyboardType: TextInputType.phone,
                       validator: AppValidators.phone,
