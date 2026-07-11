@@ -1290,7 +1290,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String minBidLabel(String amount) {
-    return 'Minimum: $amount EGP';
+    return 'Minimum: $amount';
   }
 
   @override
@@ -1670,12 +1670,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String minBidDisplay(Object arg0) {
-    return 'Minimum bid: $arg0 EGP';
+    return 'Minimum bid: $arg0';
   }
 
   @override
   String myBidDisplay(Object arg0) {
-    return 'Your current bid: $arg0 EGP';
+    return 'Your current bid: $arg0';
   }
 
   @override
@@ -2958,7 +2958,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String minimumBid(Object value) {
-    return 'TODO: الحد الأدنى $value ج.م';
+    return 'TODO: الحد الأدنى $value';
   }
 
   @override

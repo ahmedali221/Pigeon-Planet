@@ -2525,7 +2525,7 @@ abstract class AppLocalizations {
   /// Minimum bid increment label with amount
   ///
   /// In ar, this message translates to:
-  /// **'حد أدنى: {amount} ج.م'**
+  /// **'حد أدنى: {amount}'**
   String minBidLabel(String amount);
 
   /// Number of birds in the auction
@@ -3239,13 +3239,13 @@ abstract class AppLocalizations {
   /// No description provided for @minBidDisplay.
   ///
   /// In ar, this message translates to:
-  /// **'الحد الأدنى: {arg0} ج.م'**
+  /// **'الحد الأدنى: {arg0}'**
   String minBidDisplay(Object arg0);
 
   /// No description provided for @myBidDisplay.
   ///
   /// In ar, this message translates to:
-  /// **'عرضك الحالي: {arg0} ج.م'**
+  /// **'عرضك الحالي: {arg0}'**
   String myBidDisplay(Object arg0);
 
   /// No description provided for @yourAuctionCannotBid.
@@ -5549,7 +5549,7 @@ abstract class AppLocalizations {
   /// No description provided for @minimumBid.
   ///
   /// In ar, this message translates to:
-  /// **'الحد الأدنى {value} ج.م'**
+  /// **'الحد الأدنى {value}'**
   String minimumBid(Object value);
 
   /// No description provided for @minimumBid2.

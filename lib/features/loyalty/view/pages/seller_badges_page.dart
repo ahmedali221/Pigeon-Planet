@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../../home/model/datasources/points_remote_datasource.dart';
+import '../../model/badge_icon_assets.dart';
 import '../../viewmodel/badges_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
 
 IconData _badgeIcon(String type) => switch (type) {
-      'first_order' => Icons.shopping_bag_rounded,
-      'points_starter' => Icons.stars_rounded,
-      'seller_starter' => Icons.storefront_rounded,
+      'FIRST_ORDER' => Icons.shopping_bag_rounded,
+      'POINTS_STARTER' => Icons.stars_rounded,
+      'SELLER_STARTER' => Icons.storefront_rounded,
       'WELCOME_BUYER' => Icons.waving_hand_rounded,
       'WELCOME_SELLER' => Icons.store_rounded,
       'FIRST_BIDDER' => Icons.gavel_rounded,
@@ -32,6 +34,52 @@ IconData _badgeIcon(String type) => switch (type) {
       'PREMIUM_SELLER' => Icons.workspace_premium_rounded,
       _ => Icons.military_tech_rounded,
     };
+
+// ── Badge icon (asset SVG → network icon_url → Material fallback) ─────────────
+
+class _BadgeIcon extends StatelessWidget {
+  final String badgeType;
+  final String iconUrl;
+  final double size;
+  final Color color;
+  final bool desaturate;
+
+  const _BadgeIcon({
+    required this.badgeType,
+    required this.iconUrl,
+    required this.size,
+    required this.color,
+    this.desaturate = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final assetPath = badgeSvgAssetFor(badgeType);
+    if (assetPath != null) {
+      return SvgPicture.asset(
+        assetPath,
+        width: size,
+        height: size,
+        colorFilter: desaturate
+            ? const ColorFilter.mode(Colors.grey, BlendMode.saturation)
+            : null,
+      );
+    }
+    if (iconUrl.isNotEmpty) {
+      return Image.network(
+        iconUrl,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        colorBlendMode: desaturate ? BlendMode.saturation : null,
+        color: desaturate ? Colors.grey : null,
+        errorBuilder: (_, _, _) =>
+            Icon(_badgeIcon(badgeType), size: size * 0.5, color: color),
+      );
+    }
+    return Icon(_badgeIcon(badgeType), size: size * 0.5, color: color);
+  }
+}
 
 String _shortDate(String iso) {
   try {
@@ -384,20 +432,14 @@ class _BadgeCard extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(color: borderColor, width: 2),
                 ),
-                child: badge.iconUrl.isNotEmpty
-                    ? ClipOval(
-                        child: Image.network(
-                          badge.iconUrl,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => Icon(
-                            _badgeIcon(badge.badgeType),
-                            size: 28,
-                            color: iconColor,
-                          ),
-                        ),
-                      )
-                    : Icon(_badgeIcon(badge.badgeType),
-                        size: 28, color: iconColor),
+                child: ClipOval(
+                  child: _BadgeIcon(
+                    badgeType: badge.badgeType,
+                    iconUrl: badge.iconUrl,
+                    size: 56,
+                    color: iconColor,
+                  ),
+                ),
               ),
               const SizedBox(height: 10),
               Text(
@@ -541,23 +583,15 @@ class _CatalogBadgeCard extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(color: borderColor, width: 2),
                 ),
-                child: item.iconUrl.isNotEmpty
-                    ? ClipOval(
-                        child: Image.network(
-                          item.iconUrl,
-                          fit: BoxFit.cover,
-                          colorBlendMode:
-                              isPurchasable ? null : BlendMode.saturation,
-                          color: isPurchasable ? null : Colors.grey,
-                          errorBuilder: (_, _, _) => Icon(
-                            _badgeIcon(item.badgeType),
-                            size: 28,
-                            color: iconColor,
-                          ),
-                        ),
-                      )
-                    : Icon(_badgeIcon(item.badgeType),
-                        size: 28, color: iconColor),
+                child: ClipOval(
+                  child: _BadgeIcon(
+                    badgeType: item.badgeType,
+                    iconUrl: item.iconUrl,
+                    size: 56,
+                    color: iconColor,
+                    desaturate: !isPurchasable,
+                  ),
+                ),
               ),
               const SizedBox(height: 10),
               Text(
@@ -703,20 +737,14 @@ class _EarnedBadgeSheet extends StatelessWidget {
                         border:
                             Border.all(color: borderColor, width: 2.5),
                       ),
-                      child: badge.iconUrl.isNotEmpty
-                          ? ClipOval(
-                              child: Image.network(
-                                badge.iconUrl,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, _, _) => Icon(
-                                  _badgeIcon(badge.badgeType),
-                                  size: 38,
-                                  color: iconColor,
-                                ),
-                              ),
-                            )
-                          : Icon(_badgeIcon(badge.badgeType),
-                              size: 38, color: iconColor),
+                      child: ClipOval(
+                        child: _BadgeIcon(
+                          badgeType: badge.badgeType,
+                          iconUrl: badge.iconUrl,
+                          size: 80,
+                          color: iconColor,
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -901,33 +929,17 @@ class _CatalogBadgeSheetState extends State<_CatalogBadgeSheet> {
                               width: 2.5,
                             ),
                           ),
-                          child: item.iconUrl.isNotEmpty
-                              ? ClipOval(
-                                  child: Image.network(
-                                    item.iconUrl,
-                                    fit: BoxFit.cover,
-                                    colorBlendMode: item.isPurchasable
-                                        ? null
-                                        : BlendMode.saturation,
-                                    color: item.isPurchasable
-                                        ? null
-                                        : Colors.grey,
-                                    errorBuilder: (_, _, _) => Icon(
-                                      _badgeIcon(item.badgeType),
-                                      size: 38,
-                                      color: item.isPurchasable
-                                          ? AppColors.primary
-                                          : AppColors.textHint,
-                                    ),
-                                  ),
-                                )
-                              : Icon(
-                                  _badgeIcon(item.badgeType),
-                                  size: 38,
-                                  color: item.isPurchasable
-                                      ? AppColors.primary
-                                      : AppColors.textHint,
-                                ),
+                          child: ClipOval(
+                            child: _BadgeIcon(
+                              badgeType: item.badgeType,
+                              iconUrl: item.iconUrl,
+                              size: 80,
+                              color: item.isPurchasable
+                                  ? AppColors.primary
+                                  : AppColors.textHint,
+                              desaturate: !item.isPurchasable,
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 12),

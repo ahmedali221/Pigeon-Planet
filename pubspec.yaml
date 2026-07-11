@@ -100,6 +100,8 @@ flutter:
     - "assets/android logo.jpeg"
     - "assets/Loft M.svg"
     - "assets/PPS.svg"
+    - "assets/جميع الاوسمة/دول الاوسمه الخاصه بالمشتري/"
+    - "assets/جميع الاوسمة/دول الخاصين بالبائع/"
 
 flutter_launcher_icons:
   android: true
