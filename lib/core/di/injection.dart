@@ -9,6 +9,7 @@ import '../../features/auctions/model/datasources/auctions_remote_datasource.dar
 import '../../features/auctions/model/datasources/real_auctions_remote_datasource.dart';
 import '../../features/auctions/model/auctions_repository.dart';
 import '../../features/auctions/model/auctions_repository_impl.dart';
+import '../../features/auctions/viewmodel/auction_wins_bloc.dart';
 import '../../features/auctions/viewmodel/auctions_bloc.dart';
 import '../../features/market/model/datasources/market_remote_datasource.dart';
 import '../../features/market/model/datasources/real_market_remote_datasource.dart';
@@ -30,6 +31,7 @@ import '../../features/profile/model/datasources/real_profile_remote_datasource.
 import '../../features/profile/model/profile_repository.dart';
 import '../../features/profile/model/profile_repository_impl.dart';
 import '../../features/profile/viewmodel/profile_bloc.dart';
+import '../../features/profile/viewmodel/display_name_cubit.dart';
 import '../../features/activity/model/datasources/activity_remote_datasource.dart';
 import '../../features/home/model/datasources/points_remote_datasource.dart';
 import '../../features/home/model/datasources/real_seller_home_remote_datasource.dart';
@@ -114,8 +116,27 @@ import '../../features/electronic_clocks/model/datasources/real_clocks_remote_da
 import '../../features/electronic_clocks/model/clocks_repository.dart';
 import '../../features/electronic_clocks/model/clocks_repository_impl.dart';
 import '../../features/electronic_clocks/viewmodel/clocks_bloc.dart';
+import '../../features/electronic_clocks/viewmodel/agent_request_bloc.dart';
+import '../../features/sponsors/model/datasources/sponsors_remote_datasource.dart';
+import '../../features/sponsors/model/datasources/real_sponsors_remote_datasource.dart';
+import '../../features/sponsors/model/sponsors_repository.dart';
+import '../../features/sponsors/model/sponsors_repository_impl.dart';
+import '../../features/sponsors/viewmodel/sponsors_bloc.dart';
+import '../../features/sponsors/model/datasources/seller_sponsors_remote_datasource.dart';
+import '../../features/sponsors/model/datasources/real_seller_sponsors_remote_datasource.dart';
+import '../../features/sponsors/model/seller_sponsors_repository.dart';
+import '../../features/sponsors/model/seller_sponsors_repository_impl.dart';
+import '../../features/sponsors/viewmodel/seller_sponsors_bloc.dart';
+import '../../features/support/model/datasources/support_remote_datasource.dart';
+import '../../features/support/model/datasources/real_support_remote_datasource.dart';
+import '../../features/support/model/repositories/support_repository.dart';
+import '../../features/support/model/repositories/support_repository_impl.dart';
+import '../../features/support/viewmodel/support_cubit.dart';
 import '../network/dio_client.dart';
 import '../network/token_storage.dart';
+import '../currency/currency_cubit.dart';
+import '../currency/exchange_rates_remote_datasource.dart';
+import '../currency/exchange_rates_repository.dart';
 
 final sl = GetIt.instance;
 
@@ -138,7 +159,10 @@ void setupDependencies() {
   sl.registerLazySingleton<AuctionsRepository>(
     () => AuctionsRepositoryImpl(sl()),
   );
-  sl.registerFactory(() => AuctionsBloc(repository: sl()));
+  sl.registerFactory(
+    () => AuctionsBloc(repository: sl(), racesRepository: sl()),
+  );
+  sl.registerFactory(() => AuctionWinsBloc(repository: sl()));
 
   // ── Market ────────────────────────────────────────────────────────────────
   sl.registerLazySingleton<MarketRemoteDataSource>(
@@ -181,6 +205,24 @@ void setupDependencies() {
     () => ProfileRepositoryImpl(sl()),
   );
   sl.registerFactory(() => ProfileBloc(repository: sl()));
+  sl.registerLazySingleton(
+    () => DisplayNameCubit(repository: sl(), authBloc: sl()),
+  );
+
+  // ── Currency ──────────────────────────────────────────────────────────────
+  sl.registerLazySingleton<ExchangeRatesRemoteDataSource>(
+    () => RealExchangeRatesRemoteDataSource(),
+  );
+  sl.registerLazySingleton<ExchangeRatesRepository>(
+    () => ExchangeRatesRepositoryImpl(remote: sl()),
+  );
+  sl.registerLazySingleton(
+    () => CurrencyCubit(
+      profileRepository: sl(),
+      ratesRepository: sl(),
+      authBloc: sl(),
+    ),
+  );
 
   sl.registerLazySingleton<PointsRemoteDataSource>(
     () => RealPointsRemoteDataSource(sl()),
@@ -330,4 +372,30 @@ void setupDependencies() {
     () => ClocksRepositoryImpl(sl()),
   );
   sl.registerFactory(() => ClocksBloc(repository: sl()));
+  sl.registerFactory(() => AgentRequestBloc(sl()));
+
+  // ── Sponsors ──────────────────────────────────────────────────────────────
+  sl.registerLazySingleton<SponsorsRemoteDataSource>(
+    () => RealSponsorsRemoteDataSource(sl()),
+  );
+  sl.registerLazySingleton<SponsorsRepository>(
+    () => SponsorsRepositoryImpl(sl()),
+  );
+  sl.registerFactory(() => SponsorsBloc(repository: sl()));
+  sl.registerLazySingleton<SellerSponsorsRemoteDataSource>(
+    () => RealSellerSponsorsRemoteDataSource(sl()),
+  );
+  sl.registerLazySingleton<SellerSponsorsRepository>(
+    () => SellerSponsorsRepositoryImpl(sl()),
+  );
+  sl.registerFactory(() => SellerSponsorsBloc(repository: sl()));
+
+  // ── Support ───────────────────────────────────────────────────────────────
+  sl.registerLazySingleton<SupportRemoteDataSource>(
+    () => RealSupportRemoteDataSource(sl()),
+  );
+  sl.registerLazySingleton<SupportRepository>(
+    () => SupportRepositoryImpl(sl()),
+  );
+  sl.registerFactory(() => SupportCubit(repository: sl()));
 }

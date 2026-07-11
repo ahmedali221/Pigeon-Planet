@@ -1,11 +1,19 @@
+import 'package:file_picker/file_picker.dart';
+
 import '../../../../core/constants/api_constants.dart';
+import '../../../../core/error/exceptions.dart';
 import '../../../../core/network/dio_client.dart';
+import '../../../../core/services/cloudinary_service.dart';
 import '../asset_rating_model.dart';
+import '../deposit_proof_model.dart';
+import '../auction_bird_model.dart';
+import '../auction_comment_model.dart';
 import '../auction_item_model.dart';
 import '../auction_model.dart';
 import '../auction_create_payload.dart';
 import '../bid_model.dart';
 import '../bird_summary_model.dart';
+import '../seller_term_model.dart';
 import 'auctions_remote_datasource.dart';
 
 class RealAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
@@ -31,6 +39,27 @@ class RealAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
     return _parsePage(data, AuctionModel.fromJson).items;
   }
 
+  /// The lifecycle endpoints (active/upcoming) back entire page sections, so
+  /// they must return the full set — walk every page instead of just the
+  /// first. Capped as a runaway guard (20 pages × 20 items = 400 auctions).
+  Future<List<AuctionModel>> _fetchAllPages(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+  }) async {
+    const maxPages = 20;
+    final all = <AuctionModel>[];
+    for (var page = 1; page <= maxPages; page++) {
+      final response = await _dio.get(
+        path,
+        queryParameters: {...?queryParameters, 'page': page},
+      );
+      final result = _parsePage(response.data, AuctionModel.fromJson);
+      all.addAll(result.items);
+      if (!result.hasMore) break;
+    }
+    return all;
+  }
+
   @override
   Future<AuctionPageResult> getAuctions({int page = 1}) async {
     final response = await _dio.get(
@@ -41,10 +70,12 @@ class RealAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
   }
 
   @override
-  Future<List<AuctionModel>> getActiveAuctions() async {
-    final response = await _dio.get(ApiConstants.auctionsActive);
-    return _parseList(response.data);
-  }
+  Future<List<AuctionModel>> getActiveAuctions() =>
+      _fetchAllPages(ApiConstants.auctionsActive);
+
+  @override
+  Future<List<AuctionModel>> getUpcomingAuctions() =>
+      _fetchAllPages(ApiConstants.auctionsUpcoming);
 
   @override
   Future<List<AuctionModel>> getEndingSoon({int minutes = 60}) async {
@@ -103,9 +134,18 @@ class RealAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
 
   @override
   Future<AuctionModel> createAuction(AuctionCreatePayload payload) async {
+    // Upload the cover image if the caller supplied a local path (not yet on Cloudinary).
+    String? thumbnailUrl = payload.thumbnailUrl;
+    if (thumbnailUrl == null && payload.thumbnailPath != null) {
+      thumbnailUrl = await CloudinaryService.uploadAuctionThumbnail(
+        payload.thumbnailPath!,
+        DateTime.now().millisecondsSinceEpoch.toString(),
+      );
+    }
+
     final response = await _dio.post(
       ApiConstants.auctions,
-      data: payload.toJson(),
+      data: payload.copyWith(thumbnailUrl: thumbnailUrl).toJson(),
     );
     return AuctionModel.fromJson(response.data as Map<String, dynamic>);
   }
@@ -113,6 +153,11 @@ class RealAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
   @override
   Future<void> cancelAuction(int id) async {
     await _dio.post(ApiConstants.auctionCancel(id), data: {});
+  }
+
+  @override
+  Future<void> closeAuction(int id) async {
+    await _dio.post(ApiConstants.auctionClose(id), data: {});
   }
 
   @override
@@ -178,5 +223,147 @@ class RealAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
     return items
         .map((j) => AssetRatingModel.fromJson(j as Map<String, dynamic>))
         .toList();
+  }
+
+  // ── Auction Birds ─────────────────────────────────────────────────────────
+
+  @override
+  Future<AuctionBirdModel> createAuctionBird(Map<String, dynamic> data) async {
+    final response = await _dio.post(ApiConstants.auctionBirds, data: data);
+    return AuctionBirdModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<List<AuctionBirdModel>> getAuctionBirds() async {
+    final response = await _dio.get(ApiConstants.auctionBirds);
+    final data = response.data;
+    if (data == null) return [];
+    final items = data is Map
+        ? (data['results'] as List<dynamic>? ?? [])
+        : (data is List ? data : []);
+    return items
+        .map((j) => AuctionBirdModel.fromJson(j as Map<String, dynamic>))
+        .toList();
+  }
+
+  // ── Seller Terms ──────────────────────────────────────────────────────────
+
+  @override
+  Future<List<SellerTermModel>> getSellerTerms() async {
+    final response = await _dio.get(ApiConstants.auctionTerms);
+    final data = response.data;
+    if (data == null) return [];
+    final items = data is Map
+        ? (data['results'] as List<dynamic>? ?? [])
+        : (data is List ? data : []);
+    return items
+        .map((j) => SellerTermModel.fromJson(j as Map<String, dynamic>))
+        .toList();
+  }
+
+  @override
+  Future<SellerTermModel> createSellerTerm(String title, String body) async {
+    final response = await _dio.post(
+      ApiConstants.auctionTerms,
+      data: {'title': title, 'body': body},
+    );
+    return SellerTermModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<SellerTermModel> updateSellerTerm(int id, String title, String body) async {
+    final response = await _dio.patch(
+      ApiConstants.auctionTermDetail(id),
+      data: {'title': title, 'body': body},
+    );
+    return SellerTermModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<void> deleteSellerTerm(int id) async {
+    await _dio.delete(ApiConstants.auctionTermDetail(id));
+  }
+
+  // ── Item Discussion ───────────────────────────────────────────────────────
+
+  @override
+  Future<List<AuctionCommentModel>> getItemComments(int itemId) async {
+    final response = await _dio.get(
+      ApiConstants.auctionItemComments,
+      queryParameters: {'item_id': itemId},
+    );
+    final data = response.data;
+    if (data == null) return [];
+    final items = data is Map
+        ? (data['results'] as List<dynamic>? ?? [])
+        : (data is List ? data : []);
+    return items
+        .map((j) => AuctionCommentModel.fromJson(j as Map<String, dynamic>))
+        .toList();
+  }
+
+  @override
+  Future<AuctionCommentModel> postItemComment(int itemId, String body) async {
+    final response = await _dio.post(
+      ApiConstants.auctionItemComments,
+      data: {'item_id': itemId, 'body': body},
+    );
+    return AuctionCommentModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  // ── Post-win: wins & deposits (عربون) ─────────────────────────────────────
+
+  @override
+  Future<List<AuctionItemModel>> getMyWins() async {
+    final response = await _dio.get(ApiConstants.myAuctionWins);
+    final data = response.data;
+    if (data == null) return [];
+    final items = data is Map
+        ? (data['results'] as List<dynamic>? ?? [])
+        : (data is List ? data : []);
+    return items
+        .map((j) => AuctionItemModel.fromJson(j as Map<String, dynamic>))
+        .toList();
+  }
+
+  @override
+  Future<DepositProofModel> submitDepositProof({
+    required int itemId,
+    required int tierDays,
+    required String paymentMethod,
+    required PlatformFile proofFile,
+  }) async {
+    final proofUrl =
+        await CloudinaryService.uploadPaymentProof(proofFile.path!);
+    if (proofUrl == null) {
+      throw const ServerException('تعذر رفع إثبات الدفع. حاول مرة أخرى.');
+    }
+    final response = await _dio.post(
+      ApiConstants.depositProofs,
+      data: {
+        'item_id': itemId,
+        'tier_days': tierDays,
+        'payment_method': paymentMethod,
+        'proof_url': proofUrl,
+      },
+    );
+    return DepositProofModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<DepositProofModel> approveDepositProof(int proofId) async {
+    final response =
+        await _dio.post(ApiConstants.approveDepositProof(proofId), data: {});
+    return DepositProofModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<DepositProofModel> rejectDepositProof(int proofId,
+      {String? reason}) async {
+    final response = await _dio.post(
+      ApiConstants.rejectDepositProof(proofId),
+      data: {if (reason != null && reason.isNotEmpty) 'reason': reason},
+    );
+    return DepositProofModel.fromJson(response.data as Map<String, dynamic>);
   }
 }

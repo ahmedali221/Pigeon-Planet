@@ -1,28 +1,79 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/constants/app_colors.dart';
 
 import '../../../../l10n/app_localizations.dart';
+
+const _loftManagerSvgAsset = 'assets/Loft M.svg';
+const _loftManagerLabel = 'LOFT M';
+const _pigeonScheduleSvgAsset = 'assets/PPS.svg';
+
 class HomeBottomNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
+  final bool isSeller;
 
-  HomeBottomNavBar({
+  const HomeBottomNavBar({
     super.key,
     required this.currentIndex,
     required this.onTap,
+    required this.isSeller,
   });
 
   @override
   Widget build(BuildContext context) {
-    final items = [
-      _NavItem(icon: Icons.home_rounded, label: AppLocalizations.of(context).alryysya),
-      _NavItem(icon: Icons.gavel_rounded, label: AppLocalizations.of(context).auction7),
-      _NavItem(icon: Icons.storefront_rounded, label: AppLocalizations.of(context).almtjr),
-      _NavItem(icon: Icons.meeting_room_rounded, label: AppLocalizations.of(context).rooms),
-      _NavItem(icon: Icons.emoji_events_rounded, label: AppLocalizations.of(context).alntayj),
-      _NavItem(icon: Icons.timer_rounded, label: AppLocalizations.of(context).alsaaa),
-      _NavItem(icon: Icons.cottage_rounded, label: AppLocalizations.of(context).brnamjAlwft),
+    final l = AppLocalizations.of(context);
+
+    final sellerItems = [
+      _NavItem(icon: Icons.home_rounded, label: l.alryysya, branchIndex: 0),
+      _NavItem(icon: Icons.gavel_rounded, label: l.myAuctions, branchIndex: 1),
+      _NavItem(
+        svgAsset: _loftManagerSvgAsset,
+        label: _loftManagerLabel,
+        branchIndex: 5,
+        isLoft: true,
+      ),
+      _NavItem(
+        icon: Icons.emoji_events_rounded,
+        label: l.alntayj,
+        branchIndex: 4,
+      ),
+      _NavItem(
+        svgAsset: _pigeonScheduleSvgAsset,
+        label: l.brnamjAlwft,
+        branchIndex: 6,
+      ),
     ];
+
+    final customerItems = [
+      _NavItem(icon: Icons.home_rounded, label: l.alryysya, branchIndex: 0),
+      _NavItem(icon: Icons.gavel_rounded, label: l.auction7, branchIndex: 1),
+      _NavItem(icon: Icons.storefront_rounded, label: l.almtjr, branchIndex: 2),
+      _NavItem(
+        svgAsset: _loftManagerSvgAsset,
+        label: _loftManagerLabel,
+        branchIndex: 5,
+        isLoft: true,
+      ),
+      _NavItem(
+        icon: Icons.meeting_room_rounded,
+        label: l.rooms,
+        branchIndex: 3,
+      ),
+      _NavItem(
+        icon: Icons.emoji_events_rounded,
+        label: l.alntayj,
+        branchIndex: 4,
+      ),
+      _NavItem(
+        svgAsset: _pigeonScheduleSvgAsset,
+        label: l.brnamjAlwft,
+        branchIndex: 6,
+      ),
+    ];
+
+    final items = isSeller ? sellerItems : customerItems;
+
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -30,42 +81,57 @@ class HomeBottomNavBar extends StatelessWidget {
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.07),
             blurRadius: 12,
-            offset: Offset(0, -2),
+            offset: const Offset(0, -2),
           ),
         ],
       ),
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 68,
+          height: 78,
           child: Row(
-            children: List.generate(items.length, (i) {
-              final item = items[i];
-              final active = i == currentIndex;
-              final color =
-                  active ? AppColors.primary : AppColors.textSecondary;
+            children: items.map((item) {
+              final active = item.branchIndex == currentIndex;
+              if (item.isLoft) {
+                return _LoftNavItem(
+                  active: active,
+                  icon: item.icon,
+                  svgAsset: item.svgAsset,
+                  label: item.label,
+                  onTap: () => onTap(item.branchIndex),
+                );
+              }
+              final color = active
+                  ? AppColors.primary
+                  : AppColors.textSecondary;
               return Expanded(
                 child: GestureDetector(
-                  onTap: () => onTap(i),
+                  onTap: () => onTap(item.branchIndex),
                   behavior: HitTestBehavior.opaque,
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       AnimatedContainer(
-                        duration: Duration(milliseconds: 250),
+                        duration: const Duration(milliseconds: 250),
                         height: 3,
                         width: active ? 28 : 0,
                         decoration: BoxDecoration(
                           color: AppColors.primary,
-                          borderRadius: BorderRadius.only(
+                          borderRadius: const BorderRadius.only(
                             bottomLeft: Radius.circular(3),
                             bottomRight: Radius.circular(3),
                           ),
                         ),
                       ),
-                      SizedBox(height: 6),
-                      Icon(item.icon, size: 22, color: color),
-                      SizedBox(height: 2),
+                      const SizedBox(height: 6),
+                      item.svgAsset != null
+                          ? SvgPicture.asset(
+                              item.svgAsset!,
+                              width: 22,
+                              height: 22,
+                            )
+                          : Icon(item.icon, size: 22, color: color),
+                      const SizedBox(height: 2),
                       Text(
                         item.label,
                         maxLines: 1,
@@ -73,8 +139,9 @@ class HomeBottomNavBar extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 10,
                           height: 1.2,
-                          fontWeight:
-                              active ? FontWeight.bold : FontWeight.normal,
+                          fontWeight: active
+                              ? FontWeight.bold
+                              : FontWeight.normal,
                           color: color,
                         ),
                       ),
@@ -82,7 +149,7 @@ class HomeBottomNavBar extends StatelessWidget {
                   ),
                 ),
               );
-            }),
+            }).toList(),
           ),
         ),
       ),
@@ -90,8 +157,111 @@ class HomeBottomNavBar extends StatelessWidget {
   }
 }
 
-class _NavItem {
-  final IconData icon;
+class _LoftNavItem extends StatelessWidget {
+  final bool active;
+  final IconData? icon;
+  final String? svgAsset;
   final String label;
-  _NavItem({required this.icon, required this.label});
+  final VoidCallback onTap;
+
+  const _LoftNavItem({
+    required this.active,
+    this.icon,
+    this.svgAsset,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Transform.translate(
+              offset: const Offset(0, -14),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                width: 58,
+                height: 58,
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.white,
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.primary.withValues(
+                        alpha: active ? 0.45 : 0.25,
+                      ),
+                      blurRadius: active ? 16 : 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 250),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: active
+                          ? [AppColors.primary, AppColors.primaryDark]
+                          : [AppColors.primaryLight, AppColors.primaryLight],
+                    ),
+                  ),
+                  child: svgAsset != null
+                      ? Padding(
+                          padding: const EdgeInsets.all(9),
+                          child: SvgPicture.asset(
+                            svgAsset!,
+                            fit: BoxFit.contain,
+                          ),
+                        )
+                      : Icon(
+                          icon,
+                          color: active ? Colors.white : AppColors.primary,
+                          size: 24,
+                        ),
+                ),
+              ),
+            ),
+            Transform.translate(
+              offset: const Offset(0, -8),
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 10,
+                  height: 1.2,
+                  fontWeight: active ? FontWeight.bold : FontWeight.normal,
+                  color: active ? AppColors.primary : AppColors.textSecondary,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NavItem {
+  final IconData? icon;
+  final String? svgAsset;
+  final String label;
+  final int branchIndex;
+  final bool isLoft;
+
+  _NavItem({
+    this.icon,
+    this.svgAsset,
+    required this.label,
+    required this.branchIndex,
+    this.isLoft = false,
+  });
 }

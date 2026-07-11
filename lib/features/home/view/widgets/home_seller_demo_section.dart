@@ -39,9 +39,7 @@ class HomeSellerDemoSection extends StatelessWidget {
           child: ListView(
             scrollDirection: Axis.horizontal,
             padding: EdgeInsets.symmetric(horizontal: 16),
-            children: [
-              SizedBox(width: 272, child: _ReferralCard()),
-            ],
+            children: [SizedBox(width: 272, child: _ReferralCard())],
           ),
         ),
       ],
@@ -64,8 +62,10 @@ class _ReferralCardState extends State<_ReferralCard> {
 
   void _copy() {
     setState(() => _copied = true);
-    Future.delayed(Duration(seconds: 2),
-        () => mounted ? setState(() => _copied = false) : null);
+    Future.delayed(
+      Duration(seconds: 2),
+      () => mounted ? setState(() => _copied = false) : null,
+    );
   }
 
   @override
@@ -89,7 +89,10 @@ class _ReferralCardState extends State<_ReferralCard> {
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [HomeSellerDemoSection._accentDark, HomeSellerDemoSection._accentMid],
+                colors: [
+                  HomeSellerDemoSection._accentDark,
+                  HomeSellerDemoSection._accentMid,
+                ],
                 begin: Alignment.centerRight,
                 end: Alignment.centerLeft,
               ),
@@ -100,13 +103,18 @@ class _ReferralCardState extends State<_ReferralCard> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(AppLocalizations.of(context).rewardsProgram,
-                        style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold)),
-                    Text(AppLocalizations.of(context).inviteFriendsEarn,
-                        style: TextStyle(color: Colors.white70, fontSize: 11)),
+                    Text(
+                      AppLocalizations.of(context).rewardsProgram,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      AppLocalizations.of(context).inviteFriendsEarn,
+                      style: TextStyle(color: Colors.white70, fontSize: 11),
+                    ),
                   ],
                 ),
                 Spacer(),
@@ -116,8 +124,11 @@ class _ReferralCardState extends State<_ReferralCard> {
                     color: Colors.white.withValues(alpha: 0.2),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(Icons.person_add_rounded,
-                      color: Colors.white, size: 18),
+                  child: Icon(
+                    Icons.person_add_rounded,
+                    color: Colors.white,
+                    size: 18,
+                  ),
                 ),
               ],
             ),
@@ -129,14 +140,26 @@ class _ReferralCardState extends State<_ReferralCard> {
             child: Row(
               children: [
                 Expanded(
-                    child: _StatBox(
-                        value: '50',
-                        label: AppLocalizations.of(context).perInviteLabel,
-                        valueColor: HomeSellerDemoSection._accent)),
+                  child: _StatBox(
+                    value: '50',
+                    label: AppLocalizations.of(context).perInviteLabel,
+                    valueColor: HomeSellerDemoSection._accent,
+                  ),
+                ),
                 _VDivider(),
-                Expanded(child: _StatBox(value: '0', label: AppLocalizations.of(context).earningsLabel)),
+                Expanded(
+                  child: _StatBox(
+                    value: '0',
+                    label: AppLocalizations.of(context).earningsLabel,
+                  ),
+                ),
                 _VDivider(),
-                Expanded(child: _StatBox(value: '0', label: AppLocalizations.of(context).invitesLabel)),
+                Expanded(
+                  child: _StatBox(
+                    value: '0',
+                    label: AppLocalizations.of(context).invitesLabel,
+                  ),
+                ),
               ],
             ),
           ),
@@ -147,9 +170,13 @@ class _ReferralCardState extends State<_ReferralCard> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(AppLocalizations.of(context).inviteCode,
-                    style: TextStyle(
-                        color: AppColors.textSecondary, fontSize: 12)),
+                Text(
+                  AppLocalizations.of(context).inviteCode,
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                  ),
+                ),
                 SizedBox(height: 6),
                 Container(
                   decoration: BoxDecoration(
@@ -166,10 +193,11 @@ class _ReferralCardState extends State<_ReferralCard> {
                             'PIGEON123',
                             textAlign: TextAlign.start,
                             style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 1.2,
-                                color: AppColors.textPrimary),
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1.2,
+                              color: AppColors.textPrimary,
+                            ),
                           ),
                         ),
                       ),
@@ -178,18 +206,19 @@ class _ReferralCardState extends State<_ReferralCard> {
                         onTap: _copy,
                         child: Container(
                           padding: EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 12),
+                            horizontal: 12,
+                            vertical: 12,
+                          ),
                           decoration: BoxDecoration(
                             color: _copied
                                 ? HomeSellerDemoSection._accentLight
                                 : AppColors.inputBg,
                             borderRadius: BorderRadius.horizontal(
-                                right: Radius.circular(10)),
+                              right: Radius.circular(10),
+                            ),
                           ),
                           child: Icon(
-                            _copied
-                                ? Icons.check_rounded
-                                : Icons.copy_rounded,
+                            _copied ? Icons.check_rounded : Icons.copy_rounded,
                             color: _copied
                                 ? HomeSellerDemoSection._accent
                                 : AppColors.textSecondary,
@@ -213,7 +242,8 @@ class _ReferralCardState extends State<_ReferralCard> {
                           backgroundColor: Color(0xFF25D366),
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10)),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
                       ),
                     ),
@@ -227,9 +257,11 @@ class _ReferralCardState extends State<_ReferralCard> {
                         style: OutlinedButton.styleFrom(
                           foregroundColor: HomeSellerDemoSection._accent,
                           side: BorderSide(
-                              color: HomeSellerDemoSection._accent),
+                            color: HomeSellerDemoSection._accent,
+                          ),
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10)),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
                       ),
                     ),
@@ -263,15 +295,19 @@ class _StatBox extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(value,
-            style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                color: valueColor)),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+            color: valueColor,
+          ),
+        ),
         SizedBox(height: 2),
-        Text(label,
-            style: TextStyle(
-                fontSize: 11, color: AppColors.textSecondary)),
+        Text(
+          label,
+          style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+        ),
       ],
     );
   }

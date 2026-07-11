@@ -134,12 +134,6 @@ class _BirdView extends StatelessWidget {
               children: [
                 _IdentityCard(bird: bird),
                 SizedBox(height: 16),
-                if ((bird.achievements).isNotEmpty)
-                  _DetailCard(
-                    icon: Icons.emoji_events_rounded,
-                    title: AppLocalizations.of(context).achievements,
-                    content: bird.achievements,
-                  ),
                 if (bird.description.isNotEmpty) ...[
                   SizedBox(height: 12),
                   _DetailCard(
@@ -199,12 +193,17 @@ class _IdentityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final genderColor = bird.gender == PigeonGender.female
         ? AppColors.red
-        : bird.gender == PigeonGender.young
-            ? AppColors.orange
+        : bird.gender == PigeonGender.unspecified
+            ? AppColors.textSecondary
             : AppColors.blue;
-    final genderLabel = bird.gender.label;
+    final genderLabel = bird.gender == PigeonGender.female
+        ? l.female
+        : bird.gender == PigeonGender.unspecified
+            ? l.genderUnspecified
+            : l.male;
 
     return Container(
       padding: EdgeInsets.all(16),
@@ -258,32 +257,6 @@ class _IdentityCard extends StatelessWidget {
           _Row(icon: Icons.tag_rounded, label: AppLocalizations.of(context).ringNumber, value: bird.ringNumber),
           SizedBox(height: 8),
           _Row(icon: Icons.pets_rounded, label: AppLocalizations.of(context).breed, value: bird.breed),
-          if (bird.hatchDate != null) ...[
-            SizedBox(height: 8),
-            _Row(
-              icon: Icons.cake_rounded,
-              label: AppLocalizations.of(context).hatchDate,
-              value:
-                  '${bird.hatchDate!.day}/${bird.hatchDate!.month}/${bird.hatchDate!.year}',
-            ),
-          ],
-          if (bird.flyingSpeed != null) ...[
-            SizedBox(height: 8),
-            _Row(
-              icon: Icons.speed_rounded,
-              label: AppLocalizations.of(context).sraaAltyran,
-              value: '${bird.flyingSpeed!.toStringAsFixed(1)} م/ث',
-            ),
-          ],
-          if (bird.staminaAbility != StaminaAbility.good ||
-              bird.staminaAbility.label.isNotEmpty) ...[
-            SizedBox(height: 8),
-            _Row(
-              icon: Icons.bolt_rounded,
-              label: AppLocalizations.of(context).alqdraAlaAlthml,
-              value: bird.staminaAbility.label,
-            ),
-          ],
           if ((bird.sellerNickname ?? '').isNotEmpty) ...[
             SizedBox(height: 8),
             Divider(height: 1),

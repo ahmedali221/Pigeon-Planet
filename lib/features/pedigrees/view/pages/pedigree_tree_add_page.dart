@@ -123,7 +123,7 @@ class _PedigreeTreeAddPageState extends State<PedigreeTreeAddPage> {
               ),
               child: Text(
                 _currentStep == 0
-                    ? 'الطائر الأصلي — رقم الحلقة مطلوب'
+                    ? 'الطائر الأصلي — رقم الدبلة مطلوب'
                     : '$genName — $ancestorCount ${ancestorCount == 1 ? 'سلف' : 'أسلاف'}',
                 style: const TextStyle(fontSize: 12, color: Colors.white),
               ),
@@ -301,7 +301,10 @@ class _AncestorSlotState extends State<_AncestorSlot> {
           subtitle: isFilled
               ? Text(
                   widget.draft!.ringNumber,
-                  style: const TextStyle(fontSize: 12, color: AppColors.primary),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.primary,
+                  ),
                 )
               : const Text(
                   'اختياري — اضغط للإضافة',
@@ -378,7 +381,8 @@ class _BottomNav extends StatelessWidget {
                   foregroundColor: AppColors.textSecondary,
                   side: const BorderSide(color: AppColors.border),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
               ),
@@ -394,13 +398,17 @@ class _BottomNav extends StatelessWidget {
               ),
               label: Text(
                 isLast ? 'حفظ الشجرة' : 'التالي',
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: isLast ? AppColors.purple : AppColors.primary,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 elevation: 0,
               ),

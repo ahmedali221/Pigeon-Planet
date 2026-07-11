@@ -9,6 +9,8 @@ import 'core/locale/locale_service.dart';
 import 'l10n/app_localizations.dart';
 import 'features/auth/viewmodel/auth_bloc.dart';
 import 'features/chat/viewmodel/chat_badge_cubit.dart';
+import 'features/profile/viewmodel/display_name_cubit.dart';
+import 'core/currency/currency_cubit.dart';
 
 import 'core/network/dio_client.dart';
 import 'core/services/permission_service.dart';
@@ -39,6 +41,12 @@ class PigeonPlanetApp extends StatelessWidget {
         ),
         BlocProvider<ChatBadgeCubit>(
           create: (_) => sl<ChatBadgeCubit>(),
+        ),
+        BlocProvider<DisplayNameCubit>(
+          create: (_) => sl<DisplayNameCubit>(),
+        ),
+        BlocProvider<CurrencyCubit>(
+          create: (_) => sl<CurrencyCubit>(),
         ),
       ],
       child: ValueListenableBuilder<Locale>(

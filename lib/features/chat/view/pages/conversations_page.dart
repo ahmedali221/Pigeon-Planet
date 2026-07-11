@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../../core/constants/app_colors.dart';
+import '../../../../../core/widgets/shell_scaffold.dart';
 import '../../model/chat_conversation_model.dart';
 import '../../viewmodel/chat_bloc.dart';
 import 'chat_room_page.dart';
@@ -26,6 +27,10 @@ class ConversationsPage extends StatelessWidget {
                 padding: EdgeInsets.fromLTRB(8, 4, 16, 14),
                 child: Row(
                   children: [
+                    ShellBackButton(
+                      color: Colors.white,
+                      onPressed: () => Navigator.of(context).maybePop(),
+                    ),
                     Expanded(
                       child: Text(
                         AppLocalizations.of(context).conversationsTitle,
@@ -37,6 +42,7 @@ class ConversationsPage extends StatelessWidget {
                         ),
                       ),
                     ),
+                    SizedBox(width: 36),
                   ],
                 ),
               ),

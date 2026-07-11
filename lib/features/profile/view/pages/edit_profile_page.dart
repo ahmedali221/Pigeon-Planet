@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/constants/app_colors.dart';
+import '../../../../../core/currency/currency_cubit.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../model/profile_model.dart';
 import '../../viewmodel/profile_bloc.dart';
@@ -87,6 +88,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   prev.status == ProfileStatus.deleting)),
       listener: (context, state) {
         if (state.status == ProfileStatus.updated) {
+          context.read<CurrencyCubit>().setCurrency(_selectedCurrency);
           Navigator.pop(context, true);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(

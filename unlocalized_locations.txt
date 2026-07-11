@@ -1045,7 +1045,7 @@ Unlocalized UI text: 1417 total  [HIGH: 1400  MED: 17]
 [HIGH]  lib/features/pigeon_id/view/pages/pigeon_id_form_page.dart:132:33  (arabic text)  "تعديل الطائر"
 [HIGH]  lib/features/pigeon_id/view/pages/pigeon_id_form_page.dart:132:50  (arabic text)  "الهوية الرقمية للحمامة"
 [HIGH]  lib/features/pigeon_id/view/pages/pigeon_id_form_page.dart:138:50  (label:)  "البيانات الأساسية"
-[HIGH]  lib/features/pigeon_id/view/pages/pigeon_id_form_page.dart:146:46  (text:)  "رقم الحلقة *"
+[HIGH]  lib/features/pigeon_id/view/pages/pigeon_id_form_page.dart:146:46  (text:)  "رقم الدبلة *"
 [HIGH]  lib/features/pigeon_id/view/pages/pigeon_id_form_page.dart:150:31  (hint:)  "مثال: EG-2024-001"
 [HIGH]  lib/features/pigeon_id/view/pages/pigeon_id_form_page.dart:159:46  (text:)  "السلالة / النسب *"
 [HIGH]  lib/features/pigeon_id/view/pages/pigeon_id_form_page.dart:163:31  (hint:)  "مثال: زاجل بلجيكي أصيل"

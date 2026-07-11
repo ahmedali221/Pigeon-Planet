@@ -8,6 +8,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/file_source_sheet.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
+import '../../../../core/widgets/price_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../cart/model/order_item_model.dart';
 import '../../viewmodel/payments_bloc.dart';
@@ -180,8 +181,8 @@ class _ItemSummaryCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  '${item.total.toStringAsFixed(2)} ر.س',
+                PriceText(
+                  item.total,
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,

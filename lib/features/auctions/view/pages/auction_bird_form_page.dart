@@ -1,0 +1,741 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:video_player/video_player.dart';
+
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/services/permission_service.dart';
+import '../../../../core/widgets/ppw_app_bar.dart';
+import '../../../../core/widgets/ppw_button.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../pigeon_id/view/pages/zajel_scanner_page.dart';
+import '../../model/auction_bird_draft.dart';
+import '../widgets/race_record_widgets.dart';
+
+class AuctionBirdFormPage extends StatefulWidget {
+  const AuctionBirdFormPage({super.key, this.showRacingFields = false});
+
+  /// Shows the classification + past-race-record fields — only meaningful
+  /// for birds entered into a Racing/One Loft Race auction.
+  final bool showRacingFields;
+
+  @override
+  State<AuctionBirdFormPage> createState() => _AuctionBirdFormPageState();
+}
+
+class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
+  static const int _minImages = 4;
+
+  final _formKey = GlobalKey<FormState>();
+  final _nameCtrl = TextEditingController();
+  final _ringCtrl = TextEditingController();
+  final _colourCtrl = TextEditingController();
+  final _breedCtrl = TextEditingController();
+  final _notesCtrl = TextEditingController();
+  static const List<String> _classificationOptions = ['A', 'B', 'C', 'D'];
+  String? _classification;
+  String _gender = 'male';
+  final List<AuctionBirdRaceRecordDraft> _raceRecords = [];
+
+  final _picker = ImagePicker();
+  final List<File> _localImageFiles = [];
+  bool _galleryPermissionDenied = false;
+
+  String? _videoLocalPath;
+  VideoPlayerController? _videoCtrl;
+  bool _videoInitialized = false;
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _ringCtrl.dispose();
+    _colourCtrl.dispose();
+    _breedCtrl.dispose();
+    _notesCtrl.dispose();
+    _videoCtrl?.dispose();
+    super.dispose();
+  }
+
+  // ── Race records (One Loft Race birds only) ─────────────────────────────────
+
+  Future<void> _addRaceRecord() async {
+    final record = await showDialog<AuctionBirdRaceRecordDraft>(
+      context: context,
+      builder: (_) => const RaceRecordDialog(),
+    );
+    if (record != null) {
+      setState(() => _raceRecords.add(record));
+    }
+  }
+
+  void _removeRaceRecord(int index) =>
+      setState(() => _raceRecords.removeAt(index));
+
+  // ── Images ───────────────────────────────────────────────────────────────────
+
+  Future<void> _pickImages() async {
+    final picked =
+        await _picker.pickMultiImage(imageQuality: 80, maxWidth: 1280);
+    if (!mounted) return;
+    if (picked.isEmpty) {
+      final permanentlyDenied =
+          await PermissionService.isGalleryPermissionPermanentlyDenied();
+      if (!mounted) return;
+      setState(() => _galleryPermissionDenied = permanentlyDenied);
+      return;
+    }
+    setState(() {
+      _galleryPermissionDenied = false;
+      for (final xf in picked) {
+        _localImageFiles.add(File(xf.path));
+      }
+    });
+  }
+
+  void _removeImage(int index) =>
+      setState(() => _localImageFiles.removeAt(index));
+
+  // ── Video ────────────────────────────────────────────────────────────────────
+
+  Future<void> _launchZajelScanner() async {
+    final ringNumber = _ringCtrl.text.trim();
+    await Navigator.push<String>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ZajelScannerPage(
+          ringNumber: ringNumber.isEmpty ? 'bird' : ringNumber,
+          onVideoRecorded: _handleVideoRecorded,
+        ),
+      ),
+    );
+  }
+
+  void _handleVideoRecorded(String localPath) {
+    _videoCtrl?.dispose();
+    setState(() {
+      _videoLocalPath = localPath;
+      _videoCtrl = null;
+      _videoInitialized = false;
+    });
+    final ctrl = VideoPlayerController.file(File(localPath));
+    ctrl.initialize().then((_) {
+      if (mounted) setState(() { _videoCtrl = ctrl; _videoInitialized = true; });
+    });
+  }
+
+  void _removeVideo() {
+    _videoCtrl?.dispose();
+    setState(() {
+      _videoLocalPath = null;
+      _videoCtrl = null;
+      _videoInitialized = false;
+    });
+  }
+
+  // ── Submit ───────────────────────────────────────────────────────────────────
+
+  void _submit() {
+    if (!_formKey.currentState!.validate()) return;
+    if (_localImageFiles.length < _minImages) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('يجب إضافة $_minImages صور على الأقل')),
+      );
+      return;
+    }
+    if (_videoLocalPath == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('يجب تصوير فيديو الزاجل')),
+      );
+      return;
+    }
+    Navigator.of(context).pop(AuctionBirdDraft(
+      name: _nameCtrl.text.trim(),
+      ringNumber: _ringCtrl.text.trim(),
+      gender: _gender,
+      colour: _colourCtrl.text.trim(),
+      breed: _breedCtrl.text.trim(),
+      notes: _notesCtrl.text.trim(),
+      classification: _classification ?? '',
+      raceRecords: List.from(_raceRecords),
+      localImageFiles: List.from(_localImageFiles),
+      localVideoPath: _videoLocalPath,
+    ));
+  }
+
+  // ── Build ────────────────────────────────────────────────────────────────────
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.pageBackground,
+      appBar: PPWAppBar(
+        title: AppLocalizations.of(context).addBirdLabel,
+        showCartAction: false,
+      ),
+      body: Form(
+        key: _formKey,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            _SectionCard(
+              title: 'المعلومات الأساسية',
+              children: [
+                _FieldLabel('اسم الطائر'),
+                _Input(
+                  controller: _nameCtrl,
+                  hint: 'مثال: سبيد',
+                  validator: (v) =>
+                      v == null || v.trim().isEmpty ? 'مطلوب' : null,
+                ),
+                const SizedBox(height: 12),
+                _FieldLabel('رقم الحلقة'),
+                _Input(
+                  controller: _ringCtrl,
+                  hint: 'مثال: EG-2024-123456',
+                  validator: (v) =>
+                      v == null || v.trim().isEmpty ? 'مطلوب' : null,
+                ),
+                const SizedBox(height: 12),
+                _FieldLabel('الجنس'),
+                _GenderRadio(
+                  value: _gender,
+                  onChanged: (v) => setState(() => _gender = v),
+                ),
+                const SizedBox(height: 12),
+                _FieldLabel('اللون'),
+                _Input(
+                  controller: _colourCtrl,
+                  hint: 'مثال: أبيض',
+                  validator: (v) =>
+                      v == null || v.trim().isEmpty ? 'مطلوب' : null,
+                ),
+                const SizedBox(height: 12),
+                _FieldLabel('السلالة'),
+                _Input(
+                  controller: _breedCtrl,
+                  hint: 'مثال: هومر',
+                  validator: (v) =>
+                      v == null || v.trim().isEmpty ? 'مطلوب' : null,
+                ),
+                const SizedBox(height: 12),
+                _FieldLabel('ملاحظات'),
+                _Input(
+                  controller: _notesCtrl,
+                  hint: 'مواصفات إضافية عن الطائر...',
+                  maxLines: 3,
+                ),
+              ],
+            ),
+
+            if (widget.showRacingFields) ...[
+              const SizedBox(height: 16),
+              _SectionCard(
+                title: 'بيانات السباق',
+                children: [
+                  _FieldLabel('التصنيف (اختياري)'),
+                  DropdownButtonFormField<String>(
+                    initialValue: _classification,
+                    decoration: InputDecoration(
+                      filled: true,
+                      fillColor: AppColors.inputBg,
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 12),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: AppColors.border),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: AppColors.border),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(
+                            color: AppColors.primary, width: 1.5),
+                      ),
+                    ),
+                    hint: const Text('اختر التصنيف'),
+                    items: _classificationOptions
+                        .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                        .toList(),
+                    onChanged: (v) => setState(() => _classification = v),
+                  ),
+                  const SizedBox(height: 14),
+                  _FieldLabel('سجل السباقات السابقة (اختياري)'),
+                  if (_raceRecords.isNotEmpty) ...[
+                    ..._raceRecords.asMap().entries.map(
+                          (e) => RaceRecordTile(
+                            record: e.value,
+                            onRemove: () => _removeRaceRecord(e.key),
+                          ),
+                        ),
+                    const SizedBox(height: 8),
+                  ],
+                  OutlinedButton.icon(
+                    onPressed: _addRaceRecord,
+                    icon: const Icon(Icons.emoji_events_outlined),
+                    label: const Text('إضافة سجل سباق سابق'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 44),
+                      side: const BorderSide(color: AppColors.border),
+                      foregroundColor: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+
+            const SizedBox(height: 16),
+
+            _SectionCard(
+              title: 'صور الطائر (مطلوب $_minImages صور على الأقل)',
+              children: [
+                if (_localImageFiles.isNotEmpty) ...[
+                  SizedBox(
+                    height: 100,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: _localImageFiles.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: 8),
+                      itemBuilder: (_, i) => Stack(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: Image.file(
+                              _localImageFiles[i],
+                              width: 100,
+                              height: 100,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                          Positioned(
+                            top: 4,
+                            left: 4,
+                            child: GestureDetector(
+                              onTap: () => _removeImage(i),
+                              child: Container(
+                                decoration: const BoxDecoration(
+                                  color: Colors.black54,
+                                  shape: BoxShape.circle,
+                                ),
+                                padding: const EdgeInsets.all(2),
+                                child: const Icon(Icons.close,
+                                    size: 14, color: Colors.white),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                if (_galleryPermissionDenied) ...[
+                  const _PermissionDeniedPlaceholder(
+                    message: 'لم يتم منح إذن الوصول إلى الصور',
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                OutlinedButton.icon(
+                  onPressed: _pickImages,
+                  icon: const Icon(Icons.add_photo_alternate_outlined),
+                  label: const Text('إضافة صور'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 48),
+                    side: const BorderSide(color: AppColors.border),
+                    foregroundColor: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '${_localImageFiles.length} / $_minImages',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: _localImageFiles.length >= _minImages
+                        ? AppColors.primary
+                        : AppColors.error,
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 16),
+
+            _SectionCard(
+              title: 'فيديو الزاجل (مطلوب)',
+              children: [
+                if (_videoLocalPath != null) ...[
+                  if (_videoInitialized && _videoCtrl != null)
+                    _VideoPreview(
+                      controller: _videoCtrl!,
+                      onRemove: _removeVideo,
+                    )
+                  else
+                    const SizedBox(
+                      height: 60,
+                      child:
+                          Center(child: CircularProgressIndicator.adaptive()),
+                    ),
+                  const SizedBox(height: 12),
+                ],
+                OutlinedButton.icon(
+                  onPressed: _launchZajelScanner,
+                  icon: const Icon(Icons.videocam_outlined),
+                  label: Text(
+                    _videoLocalPath != null
+                        ? 'إعادة تصوير الفيديو'
+                        : 'تصوير فيديو الزاجل',
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 48),
+                    side: BorderSide(
+                      color: _videoLocalPath != null
+                          ? AppColors.primary
+                          : AppColors.border,
+                    ),
+                    foregroundColor: _videoLocalPath != null
+                        ? AppColors.primary
+                        : AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 24),
+
+            PpwSubmitButton(
+              isLoading: false,
+              label: 'حفظ الطائر',
+              onPressed: _submit,
+            ),
+            const SizedBox(height: 32),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Video preview ──────────────────────────────────────────────────────────────
+
+class _VideoPreview extends StatefulWidget {
+  const _VideoPreview({required this.controller, this.onRemove});
+
+  final VideoPlayerController controller;
+  final VoidCallback? onRemove;
+
+  @override
+  State<_VideoPreview> createState() => _VideoPreviewState();
+}
+
+class _VideoPreviewState extends State<_VideoPreview> {
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_rebuild);
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_rebuild);
+    super.dispose();
+  }
+
+  void _rebuild() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: AspectRatio(
+            aspectRatio: widget.controller.value.aspectRatio,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                VideoPlayer(widget.controller),
+                GestureDetector(
+                  onTap: () => widget.controller.value.isPlaying
+                      ? widget.controller.pause()
+                      : widget.controller.play(),
+                  child: AnimatedOpacity(
+                    opacity:
+                        widget.controller.value.isPlaying ? 0.0 : 1.0,
+                    duration: const Duration(milliseconds: 200),
+                    child: Container(
+                      width: 48,
+                      height: 48,
+                      decoration: const BoxDecoration(
+                        color: Colors.black54,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.play_arrow_rounded,
+                          color: Colors.white, size: 30),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (widget.onRemove != null)
+          Positioned(
+            top: 8,
+            right: 8,
+            child: GestureDetector(
+              onTap: widget.onRemove,
+              child: Container(
+                decoration: const BoxDecoration(
+                  color: Colors.black54,
+                  shape: BoxShape.circle,
+                ),
+                padding: const EdgeInsets.all(4),
+                child:
+                    const Icon(Icons.close, size: 14, color: Colors.white),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+// ── Permission placeholder ─────────────────────────────────────────────────────
+
+class _PermissionDeniedPlaceholder extends StatelessWidget {
+  const _PermissionDeniedPlaceholder({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.error.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.no_photography_outlined,
+                  color: AppColors.error, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  message,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.error,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'يرجى تفعيل الإذن من إعدادات التطبيق للمتابعة',
+            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: PermissionService.openSettings,
+            icon: const Icon(Icons.settings_outlined, size: 18),
+            label: const Text('فتح الإعدادات'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(double.infinity, 40),
+              side: const BorderSide(color: AppColors.error),
+              foregroundColor: AppColors.error,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Shared form widgets ────────────────────────────────────────────────────────
+
+class _SectionCard extends StatelessWidget {
+  const _SectionCard({required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          const Divider(color: AppColors.divider, height: 1),
+          const SizedBox(height: 12),
+          ...children,
+        ],
+      ),
+    );
+  }
+}
+
+class _FieldLabel extends StatelessWidget {
+  const _FieldLabel(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(bottom: 6),
+      child: Text(
+        text,
+        style: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: AppColors.textPrimary,
+        ),
+      ),
+    );
+  }
+}
+
+class _Input extends StatelessWidget {
+  const _Input({
+    required this.controller,
+    this.hint,
+    this.maxLines = 1,
+    this.validator,
+  });
+
+  final TextEditingController controller;
+  final String? hint;
+  final int maxLines;
+  final String? Function(String?)? validator;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: controller,
+      maxLines: maxLines,
+      validator: validator,
+      decoration: InputDecoration(
+        hintText: hint,
+        filled: true,
+        fillColor: AppColors.inputBg,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: AppColors.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: AppColors.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide:
+              const BorderSide(color: AppColors.primary, width: 1.5),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: AppColors.error),
+        ),
+      ),
+    );
+  }
+}
+
+class _GenderRadio extends StatelessWidget {
+  const _GenderRadio({required this.value, required this.onChanged});
+
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        _RadioOption(
+          label: 'ذكر',
+          selected: value == 'male',
+          onTap: () => onChanged('male'),
+        ),
+        const SizedBox(width: 12),
+        _RadioOption(
+          label: 'أنثى',
+          selected: value == 'female',
+          onTap: () => onChanged('female'),
+        ),
+        const SizedBox(width: 12),
+        _RadioOption(
+          label: 'غير محدد',
+          selected: value == 'unspecified',
+          onTap: () => onChanged('unspecified'),
+        ),
+      ],
+    );
+  }
+}
+
+class _RadioOption extends StatelessWidget {
+  const _RadioOption({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.primaryLight : AppColors.inputBg,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: selected ? AppColors.primary : AppColors.border,
+            width: selected ? 1.5 : 1,
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: selected ? AppColors.primary : AppColors.textSecondary,
+          ),
+        ),
+      ),
+    );
+  }
+}

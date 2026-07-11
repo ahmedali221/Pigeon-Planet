@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
+import '../../../../../core/widgets/price_text.dart';
 import '../../../../../core/di/injection.dart';
 import '../../model/cashback_offer_model.dart';
 import '../../model/discount_offer_model.dart';
@@ -293,7 +294,8 @@ class _DiscountOfferTile extends StatelessWidget {
       iconColor: Color(0xFF6B4FBB),
       bgColor: Color(0xFFF3EFFF),
       title: offer.title,
-      valueBadge: offer.displayValue,
+      isPercentageValue: offer.isPercentageValue,
+      numericValue: offer.numericValue,
       subtitle: offer.description.isNotEmpty ? offer.description : null,
       footer: offer.displayTarget,
       minimumOrder: double.tryParse(offer.minimumOrderPrice) ?? 0,
@@ -312,7 +314,8 @@ class _CashbackOfferTile extends StatelessWidget {
       iconColor: Color(0xFF2B8A3E),
       bgColor: Color(0xFFEBF7ED),
       title: offer.title,
-      valueBadge: offer.displayValue,
+      isPercentageValue: offer.isPercentageValue,
+      numericValue: offer.numericValue,
       subtitle: offer.description.isNotEmpty ? offer.description : null,
       footer: offer.displayTarget,
       minimumOrder: double.tryParse(offer.minimumOrderPrice) ?? 0,
@@ -325,7 +328,8 @@ class _OfferCard extends StatelessWidget {
   final Color iconColor;
   final Color bgColor;
   final String title;
-  final String valueBadge;
+  final bool isPercentageValue;
+  final double numericValue;
   final String? subtitle;
   final String footer;
   final double minimumOrder;
@@ -335,11 +339,16 @@ class _OfferCard extends StatelessWidget {
     required this.iconColor,
     required this.bgColor,
     required this.title,
-    required this.valueBadge,
+    required this.isPercentageValue,
+    required this.numericValue,
     this.subtitle,
     required this.footer,
     required this.minimumOrder,
   });
+
+  static String _trimmed(double value) => value == value.roundToDouble()
+      ? value.toInt().toString()
+      : value.toString();
 
   @override
   Widget build(BuildContext context) {
@@ -394,7 +403,9 @@ class _OfferCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
-                          valueBadge,
+                          isPercentageValue
+                              ? '${_trimmed(numericValue)}%'
+                              : context.priceString(numericValue),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
@@ -429,7 +440,7 @@ class _OfferCard extends StatelessWidget {
                               fontSize: 11, color: AppColors.textHint),
                         ),
                         Text(
-                          'حد أدنى ${minimumOrder.toStringAsFixed(0)} ج.م',
+                          'حد أدنى ${context.priceString(minimumOrder)}',
                           style: TextStyle(
                               fontSize: 11, color: AppColors.textHint),
                         ),

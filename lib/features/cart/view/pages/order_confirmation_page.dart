@@ -6,6 +6,7 @@ import '../../../../core/router/routes.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
+import '../../../../core/widgets/price_text.dart';
 import '../../model/order_item_model.dart';
 import '../../model/order_model.dart';
 
@@ -174,8 +175,8 @@ class OrderConfirmationPage extends StatelessWidget {
                             fontSize: 14, color: AppColors.textSecondary),
                       ),
                       const Spacer(),
-                      Text(
-                        '${order.totalPrice.toStringAsFixed(2)} ر.س',
+                      PriceText(
+                        order.totalPrice,
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -277,15 +278,15 @@ class _OrderItemRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               if (item.hasDiscount)
-                Text(
-                  '${item.grossTotal.toStringAsFixed(2)} ر.س',
+                PriceText(
+                  item.grossTotal,
                   style: const TextStyle(
                       fontSize: 11,
                       color: AppColors.textHint,
                       decoration: TextDecoration.lineThrough),
                 ),
-              Text(
-                '${item.total.toStringAsFixed(2)} ر.س',
+              PriceText(
+                item.total,
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,

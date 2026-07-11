@@ -76,7 +76,11 @@ class _PackageBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.workspace_premium_rounded, color: AppColors.orange, size: iconSz),
+          Icon(
+            Icons.workspace_premium_rounded,
+            color: AppColors.orange,
+            size: iconSz,
+          ),
           const SizedBox(width: 4),
           Text(
             label,
@@ -321,7 +325,10 @@ class _FinanceCard extends StatelessWidget {
                 ),
                 Text(
                   label,
-                  style: const TextStyle(fontSize: 10, color: AppColors.textSecondary),
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ],
             ),
@@ -356,7 +363,11 @@ class _ViewAllStatsButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.bar_chart_rounded, color: AppColors.primary, size: 16),
+            const Icon(
+              Icons.bar_chart_rounded,
+              color: AppColors.primary,
+              size: 16,
+            ),
             const SizedBox(width: 6),
             Text(
               'اعرض جميع الاحصائيات',
@@ -367,7 +378,11 @@ class _ViewAllStatsButton extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 6),
-            const Icon(Icons.chevron_left_rounded, color: AppColors.primary, size: 16),
+            const Icon(
+              Icons.chevron_left_rounded,
+              color: AppColors.primary,
+              size: 16,
+            ),
           ],
         ),
       ),

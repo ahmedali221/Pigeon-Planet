@@ -29,6 +29,7 @@ class ApiConstants {
       '/loyalty/points/transactions/';
   static const String loyaltyBadges = '/loyalty/badges/';
   static const String loyaltyMyBadges = '/loyalty/badges/my/';
+  static const String loyaltyBadgeRequests = '/loyalty/badge-requests/';
 
   // ── Notifications ─────────────────────────────────────────────────────────
   static const String notifications = '/notifications/';
@@ -39,6 +40,12 @@ class ApiConstants {
 
   // Announcements
   static const String announcements = '/announcements/';
+
+  // Sponsors
+  static const String sponsors = '/sponsors/';
+  static const String mySponsors = '/sponsors/mine/';
+  static String showSponsor(int id) => '/sponsors/mine/$id/show/';
+  static String hideSponsor(int id) => '/sponsors/mine/$id/hide/';
 
   // ── Assets ────────────────────────────────────────────────────────────────
   static const String birds = '/assets/birds/';
@@ -53,10 +60,12 @@ class ApiConstants {
   // ── Auctions ──────────────────────────────────────────────────────────────
   static const String auctions = '/auctions/';
   static const String auctionsActive = '/auctions/active/';
+  static const String auctionsUpcoming = '/auctions/upcoming/';
   static const String auctionsEndingSoon = '/auctions/ending_soon/';
   static const String auctionsMyAuctions = '/auctions/my_auctions/';
   static String auctionDetail(int id) => '/auctions/$id/';
   static String auctionCancel(int id) => '/auctions/$id/cancel/';
+  static String auctionClose(int id) => '/auctions/$id/close/';
   // Items are fetched via query param — no nested /<id>/items/ endpoint exists
   static const String auctionItems = '/auctions/items/';
   static String auctionItemDetail(int id) => '/auctions/items/$id/';
@@ -64,7 +73,19 @@ class ApiConstants {
   static String buyNow(int itemId) => '/auctions/items/$itemId/buy_now/';
   static const String bids = '/auctions/bids/';
   static const String myBids = '/auctions/bids/my_bids/';
+  static const String myAuctionWins = '/auctions/items/my_wins/';
+  static const String depositProofs = '/auctions/deposit-proofs/';
+  static const String myDepositProofs = '/auctions/deposit-proofs/my_proofs/';
+  static String approveDepositProof(int id) =>
+      '/auctions/deposit-proofs/$id/approve/';
+  static String rejectDepositProof(int id) =>
+      '/auctions/deposit-proofs/$id/reject/';
   static const String auctionEvents = '/auctions/events/';
+  static const String auctionBirds = '/auctions/birds/';
+  static String auctionBirdDetail(int id) => '/auctions/birds/$id/';
+  static const String auctionTerms = '/auctions/terms/';
+  static String auctionTermDetail(int id) => '/auctions/terms/$id/';
+  static const String auctionItemComments = '/auctions/comments/';
 
   // ── Packages ──────────────────────────────────────────────────────────────
   static const String packages = '/packages/';
@@ -77,6 +98,14 @@ class ApiConstants {
       '/promotions/discount-offers/current/';
   static const String currentCashbackOffers =
       '/promotions/cashback-offers/current/';
+  static const String redeemableDiscountOffers =
+      '/promotions/discount-offers/redeemable/';
+  static const String redeemableCashbackOffers =
+      '/promotions/cashback-offers/redeemable/';
+  static String redeemDiscountOffer(int id) =>
+      '/promotions/discount-offers/$id/redeem/';
+  static String redeemCashbackOffer(int id) =>
+      '/promotions/cashback-offers/$id/redeem/';
   static const String cashbackBalance = '/promotions/cashback/balance/';
   static const String cashbackTransactions = '/promotions/cashback/my/';
   static const String myPromotionGrants = '/promotions/my-grants/';
@@ -86,6 +115,7 @@ class ApiConstants {
   static String raceDetail(int id) => '/races/$id/';
   static String raceResults(int raceId) => '/races/$raceId/results/';
   static const String raceResultsGlobal = '/race-results/';
+  static const String raceFilterOptions = '/races/filter-options/';
 
   // ── Ratings & Comments ────────────────────────────────────────────────────
   static const String assetRatings = '/asset-ratings/';
@@ -129,6 +159,10 @@ class ApiConstants {
   static String complaintDetail(int id) => '/complaints/$id/';
   static String cancelComplaint(int id) => '/complaints/$id/cancel/';
   static String reopenComplaint(int id) => '/complaints/$id/reopen/';
+
+  // ── Support ───────────────────────────────────────────────────────────────
+  static const String supportContact = '/support/contact/';
+  static const String supportMessages = '/support/messages/';
 
   // ── Lucky Wheel ───────────────────────────────────────────────────────────
   static const String luckyWheelCurrent = '/lucky-wheel/current/';
@@ -177,11 +211,17 @@ class ApiConstants {
 
   // ── Electronic Clocks ─────────────────────────────────────────────────────
   static const String clocks = '/clocks/';
+  static const String clockAgents = '/clocks/agents/';
   static String clockDetail(int id) => '/clocks/$id/';
   static const String clockOrders = '/clocks/orders/';
   static String clockOrderDetail(int id) => '/clocks/orders/$id/';
   static String clockOrderPay(int id) => '/clocks/orders/$id/pay/';
   static String clockOrderCancel(int id) => '/clocks/orders/$id/cancel/';
+  static const String agentConditions = '/clocks/agent-conditions/';
+  static const String availableGovernorates = '/clocks/available-governorates/';
+  static const String agentRequests = '/clocks/agent-requests/';
+  static String agentRequestApprove(int id) => '/clocks/agent-requests/$id/approve/';
+  static String agentRequestReject(int id) => '/clocks/agent-requests/$id/reject/';
 
   // ── Dead / unimplemented backend endpoints (DO NOT USE in new code) ───────
   // `/core/activity/` does not exist in the current backend — feature is a stub

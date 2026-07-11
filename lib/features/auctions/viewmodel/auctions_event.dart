@@ -15,6 +15,13 @@ class AuctionsRefreshRequested extends AuctionsEvent {
   const AuctionsRefreshRequested();
 }
 
+/// Fired every 5s while the auctions list is on screen — silently refreshes
+/// prices/highest-bid for the currently loaded auctions so users always bid
+/// against the live highest price.
+class AuctionsPricesPollTick extends AuctionsEvent {
+  const AuctionsPricesPollTick();
+}
+
 class AuctionsLoadMoreRequested extends AuctionsEvent {
   const AuctionsLoadMoreRequested();
 }
@@ -78,12 +85,36 @@ class AuctionItemDetailRequested extends AuctionsEvent {
   List<Object?> get props => [itemId, birdId];
 }
 
+/// Fired every 5s while an item detail page is on screen — silently
+/// refreshes the bidders list (and current price) without touching
+/// [AuctionsState.isItemLoading], so the bidders section updates in place
+/// instead of flashing a loading spinner.
+class AuctionItemBidsPollTick extends AuctionsEvent {
+  final int itemId;
+  const AuctionItemBidsPollTick(this.itemId);
+
+  @override
+  List<Object?> get props => [itemId];
+}
+
 class AuctionCancelRequested extends AuctionsEvent {
   final int auctionId;
   const AuctionCancelRequested(this.auctionId);
 
   @override
   List<Object?> get props => [auctionId];
+}
+
+/// Seller ends their auction immediately — winners are settled right away.
+/// [itemId]/[birdId] refresh the item detail in place after closing.
+class AuctionCloseRequested extends AuctionsEvent {
+  final int auctionId;
+  final int? itemId;
+  final int? birdId;
+  const AuctionCloseRequested(this.auctionId, {this.itemId, this.birdId});
+
+  @override
+  List<Object?> get props => [auctionId, itemId, birdId];
 }
 
 class AuctionUpdateRequested extends AuctionsEvent {
@@ -116,4 +147,47 @@ class AuctionMyBidsLoadRequested extends AuctionsEvent {
 
 class AuctionMyBidsLoadMoreRequested extends AuctionsEvent {
   const AuctionMyBidsLoadMoreRequested();
+}
+
+class AuctionBirdCreateRequested extends AuctionsEvent {
+  final Map<String, dynamic> data;
+  const AuctionBirdCreateRequested(this.data);
+
+  @override
+  List<Object?> get props => [data];
+}
+
+class AuctionBirdsRequested extends AuctionsEvent {
+  const AuctionBirdsRequested();
+}
+
+class SellerTermsRequested extends AuctionsEvent {
+  const SellerTermsRequested();
+}
+
+class SellerTermCreateRequested extends AuctionsEvent {
+  final String title;
+  final String body;
+  const SellerTermCreateRequested({required this.title, required this.body});
+
+  @override
+  List<Object?> get props => [title, body];
+}
+
+class SellerTermUpdateRequested extends AuctionsEvent {
+  final int id;
+  final String title;
+  final String body;
+  const SellerTermUpdateRequested({required this.id, required this.title, required this.body});
+
+  @override
+  List<Object?> get props => [id, title, body];
+}
+
+class SellerTermDeleteRequested extends AuctionsEvent {
+  final int id;
+  const SellerTermDeleteRequested(this.id);
+
+  @override
+  List<Object?> get props => [id];
 }

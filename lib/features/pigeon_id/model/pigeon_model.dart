@@ -1,19 +1,9 @@
 enum PigeonGender {
   male('male', 'ذكر'),
   female('female', 'أنثى'),
-  young('young', 'صغير');
+  unspecified('unspecified', 'غير محدد');
 
   const PigeonGender(this.apiValue, this.label);
-  final String apiValue;
-  final String label;
-}
-
-enum StaminaAbility {
-  excellent('excellent', 'ممتاز'),
-  verygood('verygood', 'جيد جداً'),
-  good('good', 'جيد');
-
-  const StaminaAbility(this.apiValue, this.label);
   final String apiValue;
   final String label;
 }
@@ -28,23 +18,17 @@ class PigeonModel {
   final PigeonGender gender;
   final List<String> photoPaths;
   final String? videoPath;
-  final DateTime? hatchDate;
   final List<String> raceResults;
   final String? qrData;
   final String? thumbnailUrl;
-  final String achievements;
-  final StaminaAbility staminaAbility;
   final double price;
   final String description;
-  final double? flyingSpeed;
   final bool isMarketListed;
   final String status;
   final String? sellerNickname;
   final double? avgRating;
   final int? ratingsCount;
   final DateTime? created;
-  final int? fatherId;
-  final int? motherId;
 
   const PigeonModel({
     this.id,
@@ -56,23 +40,17 @@ class PigeonModel {
     required this.gender,
     this.photoPaths = const [],
     this.videoPath,
-    this.hatchDate,
     this.raceResults = const [],
     this.qrData,
     this.thumbnailUrl,
-    this.achievements = '',
-    this.staminaAbility = StaminaAbility.good,
     this.price = 0.0,
     this.description = '',
-    this.flyingSpeed,
     this.isMarketListed = true,
     this.status = 'available',
     this.sellerNickname,
     this.avgRating,
     this.ratingsCount,
     this.created,
-    this.fatherId,
-    this.motherId,
   });
 
   factory PigeonModel.fromJson(Map<String, dynamic> json) {
@@ -104,8 +82,6 @@ class PigeonModel {
         .toList();
     final videoPath = videoMedia?['media_url'] as String?;
 
-    // Seller nickname: public endpoint returns seller:{nickname}, authenticated
-    // endpoint returns owner as int (no nickname — user's own bird, no need).
     final sellerNode = json['seller'];
     final sellerNickname = sellerNode is Map<String, dynamic>
         ? sellerNode['nickname'] as String?
@@ -122,15 +98,8 @@ class PigeonModel {
       thumbnailUrl: thumbnailUrl,
       photoPaths: photoPaths,
       videoPath: (videoPath?.isNotEmpty ?? false) ? videoPath : null,
-      // authenticated uses 'birthday', public endpoint uses 'hatch_date'
-      hatchDate: _parseDate(json['birthday'] ?? json['hatch_date']),
-      achievements: json['achievements'] as String? ?? '',
-      staminaAbility: _parseStamina(json['stamina_ability'] as String?),
       price: double.tryParse(json['price']?.toString() ?? '') ?? 0.0,
       description: json['description'] as String? ?? '',
-      flyingSpeed: json['flying_speed'] != null
-          ? double.tryParse(json['flying_speed'].toString())
-          : null,
       isMarketListed: json['is_market_listed'] as bool? ?? true,
       status: json['status'] as String? ?? 'available',
       sellerNickname: sellerNickname,
@@ -139,8 +108,6 @@ class PigeonModel {
       created: json['created'] != null
           ? DateTime.tryParse(json['created'] as String)
           : null,
-      fatherId: json['father'] as int?,
-      motherId: json['mother'] as int?,
     );
   }
 
@@ -148,26 +115,10 @@ class PigeonModel {
     switch (value) {
       case 'female':
         return PigeonGender.female;
-      case 'young':
-        return PigeonGender.young;
+      case 'unspecified':
+        return PigeonGender.unspecified;
       default:
         return PigeonGender.male;
-    }
-  }
-
-  static DateTime? _parseDate(dynamic value) {
-    if (value == null) return null;
-    return DateTime.tryParse(value.toString());
-  }
-
-  static StaminaAbility _parseStamina(String? value) {
-    switch (value) {
-      case 'excellent':
-        return StaminaAbility.excellent;
-      case 'verygood':
-        return StaminaAbility.verygood;
-      default:
-        return StaminaAbility.good;
     }
   }
 
@@ -181,23 +132,17 @@ class PigeonModel {
     PigeonGender? gender,
     List<String>? photoPaths,
     String? videoPath,
-    DateTime? hatchDate,
     List<String>? raceResults,
     String? qrData,
     String? thumbnailUrl,
-    String? achievements,
-    StaminaAbility? staminaAbility,
     double? price,
     String? description,
-    double? flyingSpeed,
     bool? isMarketListed,
     String? status,
     String? sellerNickname,
     double? avgRating,
     int? ratingsCount,
     DateTime? created,
-    int? fatherId,
-    int? motherId,
   }) =>
       PigeonModel(
         id: id ?? this.id,
@@ -209,22 +154,16 @@ class PigeonModel {
         gender: gender ?? this.gender,
         photoPaths: photoPaths ?? this.photoPaths,
         videoPath: videoPath ?? this.videoPath,
-        hatchDate: hatchDate ?? this.hatchDate,
         raceResults: raceResults ?? this.raceResults,
         qrData: qrData ?? this.qrData,
         thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
-        achievements: achievements ?? this.achievements,
-        staminaAbility: staminaAbility ?? this.staminaAbility,
         price: price ?? this.price,
         description: description ?? this.description,
-        flyingSpeed: flyingSpeed ?? this.flyingSpeed,
         isMarketListed: isMarketListed ?? this.isMarketListed,
         status: status ?? this.status,
         sellerNickname: sellerNickname ?? this.sellerNickname,
         avgRating: avgRating ?? this.avgRating,
         ratingsCount: ratingsCount ?? this.ratingsCount,
         created: created ?? this.created,
-        fatherId: fatherId ?? this.fatherId,
-        motherId: motherId ?? this.motherId,
       );
 }

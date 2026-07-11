@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
-import '../../../../../core/widgets/shell_scaffold.dart';
+import '../../../home/view/widgets/welcome_tape_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../model/race_model.dart';
 import '../../viewmodel/races_bloc.dart';
@@ -39,6 +39,11 @@ class _RacesViewState extends State<_RacesView>
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
     _tabController.addListener(_onTabChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context.read<RacesBloc>().add(const RacesFilterOptionsRequested());
+      }
+    });
   }
 
   void _onTabChanged() {
@@ -61,31 +66,37 @@ class _RacesViewState extends State<_RacesView>
       backgroundColor: AppColors.pageBackground,
       appBar: PPWAppBar(
         title: l10n.raceResults,
-        leading: ShellBackButton(color: Colors.white),
         bottom: TabBar(
           controller: _tabController,
           indicatorColor: Colors.white,
           labelColor: Colors.white,
           unselectedLabelColor: Colors.white60,
-          labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          labelStyle: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
           tabs: [
             Tab(text: l10n.clubRaces),
             Tab(text: l10n.olrRaces),
           ],
         ),
       ),
-      body: TabBarView(
-        controller: _tabController,
-        children: const [
-          _ClubFilterTab(),
-          _OlrFilterTab(),
+      body: Column(
+        children: [
+          const WelcomeTapeBar(),
+          Expanded(
+            child: TabBarView(
+              controller: _tabController,
+              children: const [_ClubFilterTab(), _OlrFilterTab()],
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-// ── Club Manager Tab ──────────────────────────────────────────────────────────
+// ── Club Races Tab ────────────────────────────────────────────────────────────
 
 class _ClubFilterTab extends StatefulWidget {
   const _ClubFilterTab();
@@ -96,114 +107,128 @@ class _ClubFilterTab extends StatefulWidget {
 
 class _ClubFilterTabState extends State<_ClubFilterTab> {
   final _rankCtrl = TextEditingController();
-  final _countryCtrl = TextEditingController();
-  final _clubCtrl = TextEditingController();
   final _competitorCtrl = TextEditingController();
-  final _stationCtrl = TextEditingController();
   final _birdCtrl = TextEditingController();
+  // Autocomplete-driven fields (no TextEditingController needed)
+  String _country = '';
+  String _club = '';
+  String _station = '';
   String _selectedYear = '';
+  int _resetKey = 0;
 
   @override
   void dispose() {
     _rankCtrl.dispose();
-    _countryCtrl.dispose();
-    _clubCtrl.dispose();
     _competitorCtrl.dispose();
-    _stationCtrl.dispose();
     _birdCtrl.dispose();
     super.dispose();
   }
 
   void _search() {
-    final l10n = AppLocalizations.of(context);
-    final country = _countryCtrl.text.trim();
-    final club = _clubCtrl.text.trim();
-    final year = _selectedYear;
-    if (country.isEmpty || club.isEmpty || year.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.requiredFieldsError)),
-      );
-      return;
-    }
-    context.read<RacesBloc>().add(RacesFilterSearchRequested(
-          rank: _rankCtrl.text.trim(),
-          country: country,
-          clubName: club,
-          competitorName: _competitorCtrl.text.trim(),
-          seasonYear: year,
-          stationName: _stationCtrl.text.trim(),
-          birdNumber: _birdCtrl.text.trim(),
-        ));
+    context.read<RacesBloc>().add(
+      RacesFilterSearchRequested(
+        rank: _rankCtrl.text.trim(),
+        country: _country,
+        clubName: _club,
+        competitorName: _competitorCtrl.text.trim(),
+        seasonYear: _selectedYear,
+        stationName: _station,
+        birdNumber: _birdCtrl.text.trim(),
+      ),
+    );
   }
 
   void _clear() {
     _rankCtrl.clear();
-    _countryCtrl.clear();
-    _clubCtrl.clear();
     _competitorCtrl.clear();
-    _stationCtrl.clear();
     _birdCtrl.clear();
-    setState(() => _selectedYear = '');
+    setState(() {
+      _country = '';
+      _club = '';
+      _station = '';
+      _selectedYear = '';
+      _resetKey++;
+    });
     context.read<RacesBloc>().add(const RacesStarted());
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return _FilterScrollLayout(
-      onSearch: _search,
-      filterChildren: [
-        _FilterField(
-          controller: _rankCtrl,
-          label: l10n.rankLabel,
-          icon: Icons.emoji_events_rounded,
-          keyboardType: TextInputType.number,
-          digitsOnly: true,
-        ),
-        const SizedBox(height: 10),
-        _FilterField(
-          controller: _countryCtrl,
-          label: '${l10n.country} *',
-          icon: Icons.flag_rounded,
-        ),
-        const SizedBox(height: 10),
-        _FilterField(
-          controller: _clubCtrl,
-          label: '${l10n.clubNameLabel} *',
-          icon: Icons.shield_rounded,
-        ),
-        const SizedBox(height: 10),
-        _FilterField(
-          controller: _competitorCtrl,
-          label: l10n.competitorNameLabel,
-          icon: Icons.person_rounded,
-        ),
-        const SizedBox(height: 10),
-        _SeasonPickerTile(
-          selectedYear: _selectedYear,
-          isRequired: true,
-          onPicked: (y) => setState(() => _selectedYear = y),
-        ),
-        const SizedBox(height: 10),
-        _FilterField(
-          controller: _stationCtrl,
-          label: l10n.station,
-          icon: Icons.train_rounded,
-        ),
-        const SizedBox(height: 10),
-        _FilterField(
-          controller: _birdCtrl,
-          label: l10n.birdRingLabel,
-          icon: Icons.flutter_dash_rounded,
-        ),
-        const SizedBox(height: 14),
-        _ActionButtons(onSearch: _search, onClear: _clear),
-      ],
+    return BlocBuilder<RacesBloc, RacesState>(
+      buildWhen: (prev, curr) =>
+          prev.filterOptions != curr.filterOptions ||
+          prev.filterOptionsStatus != curr.filterOptionsStatus,
+      builder: (context, state) {
+        final opts = state.filterOptions;
+        final loading =
+            state.filterOptionsStatus == RacesFilterOptionsStatus.loading;
+        return _FilterScrollLayout(
+          onSearch: _search,
+          filterChildren: [
+            _FilterField(
+              controller: _rankCtrl,
+              label: l10n.rankLabel,
+              icon: Icons.emoji_events_rounded,
+              keyboardType: TextInputType.number,
+              digitsOnly: true,
+            ),
+            const SizedBox(height: 10),
+            _AutocompleteField(
+              key: ValueKey('country_$_resetKey'),
+              label: l10n.country,
+              icon: Icons.flag_rounded,
+              options: opts.countries,
+              isLoading: loading,
+              onChanged: (v) => _country = v,
+            ),
+            const SizedBox(height: 10),
+            _AutocompleteField(
+              key: ValueKey('club_$_resetKey'),
+              label: l10n.clubNameLabel,
+              icon: Icons.shield_rounded,
+              options: opts.clubNames,
+              isLoading: loading,
+              onChanged: (v) => _club = v,
+            ),
+            const SizedBox(height: 10),
+            _FilterField(
+              controller: _competitorCtrl,
+              label: l10n.competitorNameLabel,
+              icon: Icons.person_rounded,
+            ),
+            const SizedBox(height: 10),
+            _SeasonDropdownField(
+              key: ValueKey('season_club_$_resetKey'),
+              selectedYear: _selectedYear,
+              availableYears: opts.seasonYears,
+              onPicked: (y) => setState(() => _selectedYear = y),
+            ),
+            const SizedBox(height: 10),
+            _AutocompleteField(
+              key: ValueKey('station_$_resetKey'),
+              label: l10n.station,
+              icon: Icons.train_rounded,
+              options: opts.stationNames,
+              isLoading: loading,
+              onChanged: (v) => _station = v,
+            ),
+            const SizedBox(height: 10),
+            _FilterField(
+              controller: _birdCtrl,
+              label: l10n.birdRingLabel,
+              icon: Icons.flutter_dash_rounded,
+            ),
+            const SizedBox(height: 14),
+            _ActionButtons(onSearch: _search, onClear: _clear),
+          ],
+        );
+      },
     );
   }
 }
 
-// ── OLR / نتائج النقاط Tab ────────────────────────────────────────────────────
+// ── OLR Tab ───────────────────────────────────────────────────────────────────
 
 class _OlrFilterTab extends StatefulWidget {
   const _OlrFilterTab();
@@ -214,83 +239,103 @@ class _OlrFilterTab extends StatefulWidget {
 
 class _OlrFilterTabState extends State<_OlrFilterTab> {
   final _rankCtrl = TextEditingController();
-  final _pointNameCtrl = TextEditingController();
   final _competitorCtrl = TextEditingController();
   final _birdCtrl = TextEditingController();
+  String _pointName = '';
   String _selectedYear = '';
+  int _resetKey = 0;
 
   @override
   void dispose() {
     _rankCtrl.dispose();
-    _pointNameCtrl.dispose();
     _competitorCtrl.dispose();
     _birdCtrl.dispose();
     super.dispose();
   }
 
   void _search() {
-    context.read<RacesBloc>().add(RacesFilterSearchRequested(
-          rank: _rankCtrl.text.trim(),
-          pointName: _pointNameCtrl.text.trim(),
-          competitorName: _competitorCtrl.text.trim(),
-          seasonYear: _selectedYear,
-          birdNumber: _birdCtrl.text.trim(),
-        ));
+    context.read<RacesBloc>().add(
+      RacesFilterSearchRequested(
+        rank: _rankCtrl.text.trim(),
+        pointName: _pointName,
+        competitorName: _competitorCtrl.text.trim(),
+        seasonYear: _selectedYear,
+        birdNumber: _birdCtrl.text.trim(),
+      ),
+    );
   }
 
   void _clear() {
     _rankCtrl.clear();
-    _pointNameCtrl.clear();
     _competitorCtrl.clear();
     _birdCtrl.clear();
-    setState(() => _selectedYear = '');
+    setState(() {
+      _pointName = '';
+      _selectedYear = '';
+      _resetKey++;
+    });
     context.read<RacesBloc>().add(const RacesStarted());
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return _FilterScrollLayout(
-      onSearch: _search,
-      filterChildren: [
-        _FilterField(
-          controller: _rankCtrl,
-          label: l10n.rankLabel,
-          icon: Icons.emoji_events_rounded,
-          keyboardType: TextInputType.number,
-          digitsOnly: true,
-        ),
-        const SizedBox(height: 10),
-        _FilterField(
-          controller: _pointNameCtrl,
-          label: l10n.pointNameLabel,
-          icon: Icons.place_rounded,
-        ),
-        const SizedBox(height: 10),
-        _FilterField(
-          controller: _competitorCtrl,
-          label: l10n.competitorNameLabel,
-          icon: Icons.person_rounded,
-        ),
-        const SizedBox(height: 10),
-        _SeasonPickerTile(
-          selectedYear: _selectedYear,
-          onPicked: (y) => setState(() => _selectedYear = y),
-        ),
-        const SizedBox(height: 10),
-        _FilterField(
-          controller: _birdCtrl,
-          label: l10n.birdRingLabel,
-          icon: Icons.flutter_dash_rounded,
-        ),
-        const SizedBox(height: 14),
-        _ActionButtons(onSearch: _search, onClear: _clear),
-      ],
+    return BlocBuilder<RacesBloc, RacesState>(
+      buildWhen: (prev, curr) =>
+          prev.filterOptions != curr.filterOptions ||
+          prev.filterOptionsStatus != curr.filterOptionsStatus,
+      builder: (context, state) {
+        final opts = state.filterOptions;
+        final loading =
+            state.filterOptionsStatus == RacesFilterOptionsStatus.loading;
+        return _FilterScrollLayout(
+          onSearch: _search,
+          filterChildren: [
+            _FilterField(
+              controller: _rankCtrl,
+              label: l10n.rankLabel,
+              icon: Icons.emoji_events_rounded,
+              keyboardType: TextInputType.number,
+              digitsOnly: true,
+            ),
+            const SizedBox(height: 10),
+            _AutocompleteField(
+              key: ValueKey('pointName_$_resetKey'),
+              label: l10n.pointNameLabel,
+              icon: Icons.place_rounded,
+              options: opts.pointNames,
+              isLoading: loading,
+              onChanged: (v) => _pointName = v,
+            ),
+            const SizedBox(height: 10),
+            _FilterField(
+              controller: _competitorCtrl,
+              label: l10n.competitorNameLabel,
+              icon: Icons.person_rounded,
+            ),
+            const SizedBox(height: 10),
+            _SeasonDropdownField(
+              key: ValueKey('season_olr_$_resetKey'),
+              selectedYear: _selectedYear,
+              availableYears: opts.seasonYears,
+              onPicked: (y) => setState(() => _selectedYear = y),
+            ),
+            const SizedBox(height: 10),
+            _FilterField(
+              controller: _birdCtrl,
+              label: l10n.birdRingLabel,
+              icon: Icons.flutter_dash_rounded,
+            ),
+            const SizedBox(height: 14),
+            _ActionButtons(onSearch: _search, onClear: _clear),
+          ],
+        );
+      },
     );
   }
 }
 
-// ── Unified scroll layout: filter form + results in one scroll ────────────────
+// ── Unified scroll layout ─────────────────────────────────────────────────────
 
 class _FilterScrollLayout extends StatelessWidget {
   final List<Widget> filterChildren;
@@ -309,10 +354,15 @@ class _FilterScrollLayout extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 640),
         child: BlocBuilder<RacesBloc, RacesState>(
+          buildWhen: (prev, curr) =>
+              prev.status != curr.status ||
+              prev.globalSearchResults != curr.globalSearchResults ||
+              prev.errorMessage != curr.errorMessage ||
+              prev.resultSearchHasMore != curr.resultSearchHasMore ||
+              prev.resultSearchLoadingMore != curr.resultSearchLoadingMore,
           builder: (context, state) {
             return CustomScrollView(
               slivers: [
-                // ── Filter card ──────────────────────────────────────────────
                 SliverToBoxAdapter(
                   child: Container(
                     margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
@@ -335,7 +385,6 @@ class _FilterScrollLayout extends StatelessWidget {
                     ),
                   ),
                 ),
-                // ── Results section ──────────────────────────────────────────
                 ..._buildResultSlivers(context, state, l10n),
               ],
             );
@@ -350,20 +399,20 @@ class _FilterScrollLayout extends StatelessWidget {
     RacesState state,
     AppLocalizations l10n,
   ) {
-    Widget fillWith(Widget child) => SliverFillRemaining(
-          hasScrollBody: false,
-          child: child,
-        );
+    Widget fillWith(Widget child) =>
+        SliverFillRemaining(hasScrollBody: false, child: child);
 
     if (state.status == RacesStatus.loading) {
       return [fillWith(const Center(child: CircularProgressIndicator()))];
     }
     if (state.status == RacesStatus.error) {
       return [
-        fillWith(_ErrorView(
-          message: state.errorMessage ?? l10n.errorOccurred,
-          onRetry: onSearch,
-        )),
+        fillWith(
+          _ErrorView(
+            message: state.errorMessage ?? l10n.errorOccurred,
+            onRetry: onSearch,
+          ),
+        ),
       ];
     }
     if (state.status == RacesStatus.initial) {
@@ -374,7 +423,8 @@ class _FilterScrollLayout extends StatelessWidget {
     }
 
     final results = state.globalSearchResults;
-    final hasFooter = state.resultSearchHasMore || state.resultSearchLoadingMore;
+    final hasFooter =
+        state.resultSearchHasMore || state.resultSearchLoadingMore;
     final count = results.length + (hasFooter ? 1 : 0);
 
     return [
@@ -388,9 +438,9 @@ class _FilterScrollLayout extends StatelessWidget {
               return _LoadMoreButton(
                 loading: state.resultSearchLoadingMore,
                 label: l10n.loadMore,
-                onTap: () => ctx
-                    .read<RacesBloc>()
-                    .add(const RaceResultSearchLoadMoreRequested()),
+                onTap: () => ctx.read<RacesBloc>().add(
+                  const RaceResultSearchLoadMoreRequested(),
+                ),
               );
             }
             final result = results[i];
@@ -398,14 +448,14 @@ class _FilterScrollLayout extends StatelessWidget {
               result: result,
               onTap: result.raceId != null
                   ? () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => BlocProvider.value(
-                            value: context.read<RacesBloc>(),
-                            child: RaceDetailPage(raceId: result.raceId!),
-                          ),
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => BlocProvider.value(
+                          value: context.read<RacesBloc>(),
+                          child: RaceDetailPage(raceId: result.raceId!),
                         ),
-                      )
+                      ),
+                    )
                   : null,
             );
           },
@@ -415,7 +465,7 @@ class _FilterScrollLayout extends StatelessWidget {
   }
 }
 
-// ── Shared filter widgets ─────────────────────────────────────────────────────
+// ── Filter input widgets ──────────────────────────────────────────────────────
 
 class _FilterField extends StatelessWidget {
   final TextEditingController controller;
@@ -454,25 +504,114 @@ class _FilterField extends StatelessWidget {
           borderRadius: BorderRadius.circular(10),
           borderSide: BorderSide(color: AppColors.primary, width: 1.5),
         ),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 12,
+        ),
       ),
     );
   }
 }
 
-class _SeasonPickerTile extends StatelessWidget {
-  final String selectedYear;
-  final ValueChanged<String> onPicked;
-  final bool isRequired;
+class _AutocompleteField extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final List<String> options;
+  final ValueChanged<String> onChanged;
+  final bool isLoading;
 
-  const _SeasonPickerTile({
-    required this.selectedYear,
-    required this.onPicked,
-    this.isRequired = false,
+  const _AutocompleteField({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.options,
+    required this.onChanged,
+    this.isLoading = false,
   });
 
-  Future<void> _pick(BuildContext context) async {
+  InputDecoration _decoration(BuildContext context) => InputDecoration(
+    labelText: label,
+    prefixIcon: Icon(icon, size: 18, color: AppColors.textSecondary),
+    suffixIcon: isLoading
+        ? const Padding(
+            padding: EdgeInsets.all(12),
+            child: SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          )
+        : null,
+    filled: true,
+    fillColor: AppColors.pageBackground,
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: BorderSide.none,
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: BorderSide(color: AppColors.primary, width: 1.5),
+    ),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return Autocomplete<String>(
+      optionsBuilder: (value) {
+        final q = value.text.toLowerCase().trim();
+        if (q.isEmpty) return options;
+        return options.where((o) => o.toLowerCase().contains(q));
+      },
+      onSelected: onChanged,
+      fieldViewBuilder: (ctx, ctrl, focusNode, _) => TextField(
+        controller: ctrl,
+        focusNode: focusNode,
+        enabled: !isLoading,
+        textAlign: TextAlign.start,
+        onChanged: onChanged,
+        decoration: _decoration(ctx),
+      ),
+      optionsViewBuilder: (ctx, onSelected, opts) => Align(
+        alignment: Alignment.topRight,
+        child: Material(
+          elevation: 4,
+          borderRadius: BorderRadius.circular(10),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 200),
+            child: ListView.builder(
+              padding: EdgeInsets.zero,
+              shrinkWrap: true,
+              itemCount: opts.length,
+              itemBuilder: (_, i) {
+                final opt = opts.elementAt(i);
+                return ListTile(
+                  dense: true,
+                  title: Text(opt, style: const TextStyle(fontSize: 13)),
+                  onTap: () => onSelected(opt),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SeasonDropdownField extends StatelessWidget {
+  final String selectedYear;
+  final List<int> availableYears;
+  final ValueChanged<String> onPicked;
+
+  const _SeasonDropdownField({
+    super.key,
+    required this.selectedYear,
+    required this.availableYears,
+    required this.onPicked,
+  });
+
+  Future<void> _showYearPickerDialog(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
     final now = DateTime.now();
     final initial = DateTime(int.tryParse(selectedYear) ?? now.year);
@@ -498,6 +637,55 @@ class _SeasonPickerTile extends StatelessWidget {
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(l10n.cancel),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _pick(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    if (availableYears.isEmpty) {
+      await _showYearPickerDialog(context);
+      return;
+    }
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: Text(l10n.chooseSeason),
+        children: [
+          ...availableYears.map(
+            (y) => SimpleDialogOption(
+              onPressed: () {
+                onPicked('$y');
+                Navigator.pop(ctx);
+              },
+              child: Text(
+                '$y',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: selectedYear == '$y'
+                      ? FontWeight.bold
+                      : FontWeight.normal,
+                  color: selectedYear == '$y'
+                      ? AppColors.primary
+                      : AppColors.textPrimary,
+                ),
+              ),
+            ),
+          ),
+          SimpleDialogOption(
+            onPressed: () async {
+              Navigator.pop(ctx);
+              await _showYearPickerDialog(context);
+            },
+            child: Text(
+              l10n.chooseSeason,
+              style: const TextStyle(
+                fontSize: 14,
+                color: AppColors.textSecondary,
+              ),
+            ),
           ),
         ],
       ),
@@ -530,16 +718,16 @@ class _SeasonPickerTile extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                hasValue ? selectedYear : (isRequired ? '${l10n.season} *' : l10n.season),
+                hasValue ? selectedYear : l10n.season,
                 style: TextStyle(
                   fontSize: 16,
-                  color:
-                      hasValue ? AppColors.textPrimary : Colors.grey.shade500,
+                  color: hasValue
+                      ? AppColors.textPrimary
+                      : Colors.grey.shade500,
                 ),
               ),
             ),
-            Icon(Icons.arrow_drop_down_rounded,
-                color: AppColors.textSecondary),
+            Icon(Icons.arrow_drop_down_rounded, color: AppColors.textSecondary),
           ],
         ),
       ),
@@ -623,7 +811,7 @@ class _ResultRow extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // ── Header: rank + name + country/club ──────────────────
+            // ── Header: rank + name + country ───────────────────────
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
@@ -656,8 +844,12 @@ class _ResultRow extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             [
-                              if (result.clubName != null) result.clubName!,
-                              if (result.pointName != null) result.pointName!,
+                              if (result.clubName != null &&
+                                  result.clubName!.isNotEmpty)
+                                result.clubName!,
+                              if (result.pointName != null &&
+                                  result.pointName!.isNotEmpty)
+                                result.pointName!,
                               if (result.raceSeasonYear != null)
                                 '${result.raceSeasonYear}',
                             ].join(' · '),
@@ -672,11 +864,11 @@ class _ResultRow extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (result.country != null) ...[
+                  if (result.country != null && result.country!.isNotEmpty) ...[
                     const SizedBox(width: 8),
                     Text(
                       result.country!,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: AppColors.primary,
@@ -685,26 +877,37 @@ class _ResultRow extends StatelessWidget {
                   ],
                   if (onTap != null) ...[
                     const SizedBox(width: 4),
-                    Icon(Icons.chevron_left_rounded,
-                        size: 16, color: AppColors.textSecondary),
+                    Icon(
+                      Icons.chevron_left_rounded,
+                      size: 16,
+                      color: AppColors.textSecondary,
+                    ),
                   ],
                 ],
               ),
             ),
             // ── Station row ─────────────────────────────────────────
-            if (result.raceStationName != null)
+            if (result.raceStationName != null &&
+                result.raceStationName!.isNotEmpty)
               Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 child: Row(
                   children: [
-                    Icon(Icons.train_rounded,
-                        size: 14, color: AppColors.textSecondary),
+                    Icon(
+                      Icons.train_rounded,
+                      size: 14,
+                      color: AppColors.textSecondary,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       result.raceStationName!,
                       style: const TextStyle(
-                          fontSize: 12, color: AppColors.textSecondary),
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                   ],
                 ),
@@ -714,31 +917,43 @@ class _ResultRow extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               child: Row(
                 children: [
-                  Icon(Icons.flutter_dash_rounded,
-                      size: 14, color: AppColors.textSecondary),
+                  Icon(
+                    Icons.flutter_dash_rounded,
+                    size: 14,
+                    color: AppColors.textSecondary,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     l10n.ringLabel(result.birdRingNumber),
                     style: const TextStyle(
-                        fontSize: 12, color: AppColors.textSecondary),
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ],
               ),
             ),
-            // ── Arrival datetime (OLR) ───────────────────────────────
+            // ── Arrival datetime ─────────────────────────────────────
             if (result.arrivalDatetime.isNotEmpty)
               Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 4,
+                ),
                 child: Row(
                   children: [
-                    Icon(Icons.access_time_rounded,
-                        size: 14, color: AppColors.textSecondary),
+                    Icon(
+                      Icons.access_time_rounded,
+                      size: 14,
+                      color: AppColors.textSecondary,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       '${l10n.arrivalDateTimeLabel}: ${result.arrivalDatetime}',
                       style: const TextStyle(
-                          fontSize: 12, color: AppColors.textSecondary),
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                   ],
                 ),
@@ -765,10 +980,11 @@ class _ResultRow extends StatelessWidget {
                   if (result.points != null)
                     _MetricChip(
                       label: l10n.racePointsLabel,
-                      value: result.points!.toStringAsFixed(2),
+                      value: '${result.points}',
                       icon: Icons.stars_rounded,
                     ),
-                  if (result.timeDifference != null)
+                  if (result.timeDifference != null &&
+                      result.timeDifference!.isNotEmpty)
                     _MetricChip(
                       label: l10n.timeDifferenceLabel,
                       value: result.timeDifference!,
@@ -796,14 +1012,20 @@ class _ResultRow extends StatelessWidget {
               ),
             ),
             // ── Result lines ─────────────────────────────────────────
-            if (result.resultLines1 != null || result.resultLines2 != null) ...[
+            if ((result.resultLines1 != null &&
+                    result.resultLines1!.isNotEmpty) ||
+                (result.resultLines2 != null &&
+                    result.resultLines2!.isNotEmpty)) ...[
               const Divider(height: 1, indent: 12, endIndent: 12),
               Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 child: Row(
                   children: [
-                    if (result.resultLines1 != null)
+                    if (result.resultLines1 != null &&
+                        result.resultLines1!.isNotEmpty)
                       Expanded(
                         child: _TimeLine(
                           label: l10n.resultLine1Label,
@@ -811,9 +1033,12 @@ class _ResultRow extends StatelessWidget {
                         ),
                       ),
                     if (result.resultLines1 != null &&
-                        result.resultLines2 != null)
+                        result.resultLines1!.isNotEmpty &&
+                        result.resultLines2 != null &&
+                        result.resultLines2!.isNotEmpty)
                       const SizedBox(width: 12),
-                    if (result.resultLines2 != null)
+                    if (result.resultLines2 != null &&
+                        result.resultLines2!.isNotEmpty)
                       Expanded(
                         child: _TimeLine(
                           label: l10n.resultLine2Label,
@@ -898,9 +1123,11 @@ class _MetricChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon,
-              size: 13,
-              color: highlight ? AppColors.primary : AppColors.textSecondary),
+          Icon(
+            icon,
+            size: 13,
+            color: highlight ? AppColors.primary : AppColors.textSecondary,
+          ),
           const SizedBox(width: 4),
           Text(
             value,
@@ -914,7 +1141,9 @@ class _MetricChip extends StatelessWidget {
           Text(
             label,
             style: const TextStyle(
-                fontSize: 11, color: AppColors.textSecondary),
+              fontSize: 11,
+              color: AppColors.textSecondary,
+            ),
           ),
         ],
       ),
@@ -966,8 +1195,11 @@ class _EmptyPrompt extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.filter_alt_outlined,
-                size: 64, color: Colors.grey.shade300),
+            Icon(
+              Icons.filter_alt_outlined,
+              size: 64,
+              color: Colors.grey.shade300,
+            ),
             const SizedBox(height: 16),
             Text(
               message,
@@ -994,8 +1226,11 @@ class _EmptyView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.emoji_events_rounded,
-                size: 64, color: Colors.grey.shade300),
+            Icon(
+              Icons.emoji_events_rounded,
+              size: 64,
+              color: Colors.grey.shade300,
+            ),
             const SizedBox(height: 16),
             Text(
               message,
@@ -1024,13 +1259,18 @@ class _ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline_rounded,
-                size: 48, color: Colors.redAccent),
+            const Icon(
+              Icons.error_outline_rounded,
+              size: 48,
+              color: Colors.redAccent,
+            ),
             const SizedBox(height: 12),
             Text(
               message,
-              style:
-                  const TextStyle(fontSize: 14, color: AppColors.textPrimary),
+              style: const TextStyle(
+                fontSize: 14,
+                color: AppColors.textPrimary,
+              ),
               textAlign: TextAlign.center,
             ),
             if (onRetry != null) ...[
@@ -1084,7 +1324,9 @@ class _LoadMoreButton extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 20, vertical: 10),
+                    horizontal: 20,
+                    vertical: 10,
+                  ),
                 ),
               ),
       ),

@@ -7,6 +7,15 @@ import '../model/user_model.dart';
 part 'auth_event.dart';
 part 'auth_state.dart';
 
+/// Extracts the session [UserModel] from any auth state that carries one
+/// (including transient profile-switch states), or null when signed out.
+UserModel? authStateUser(AuthState state) {
+  if (state is AuthSuccess) return state.user;
+  if (state is AuthSwitchingProfile) return state.user;
+  if (state is AuthProfileSwitchFailure) return state.user;
+  return null;
+}
+
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final AuthRepository _repository;
 

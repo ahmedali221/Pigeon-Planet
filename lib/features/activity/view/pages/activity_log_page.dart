@@ -3,6 +3,7 @@ import '../../../../../l10n/app_localizations.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
+import '../../../../../core/widgets/shell_scaffold.dart';
 import '../../model/datasources/activity_remote_datasource.dart';
 
 /// Recent account activity from `GET /api/core/activity/`.
@@ -74,13 +75,9 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
             ),
             child: Row(
               children: [
-                GestureDetector(
-                  onTap: () => Navigator.pop(context),
-                  child: const Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    color: Colors.white,
-                    size: 20,
-                  ),
+                ShellBackButton(
+                  color: Colors.white,
+                  onPressed: () => Navigator.of(context).maybePop(),
                 ),
                 Expanded(
                   child: Center(

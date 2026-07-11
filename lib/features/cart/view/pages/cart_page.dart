@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/file_source_sheet.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
+import '../../../../core/widgets/price_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../model/cart_item_model.dart';
 import '../../viewmodel/cart_bloc.dart';
@@ -315,8 +316,8 @@ class _CartItemCard extends StatelessWidget {
               ),
               const Spacer(),
               // Total price — leftmost in RTL
-              Text(
-                '${item.total.toStringAsFixed(2)} ر.س',
+              PriceText(
+                item.total,
                 style: const TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
@@ -327,7 +328,7 @@ class _CartItemCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            '${item.unitPrice.toStringAsFixed(2)} ر.س × ${item.quantity}',
+            '${context.priceString(item.unitPrice)} × ${item.quantity}',
             style: const TextStyle(fontSize: 11, color: AppColors.textHint),
           ),
         ],
@@ -485,8 +486,8 @@ class _CartFooter extends StatelessWidget {
               ),
               const Spacer(),
               // Amount — leftmost in RTL
-              Text(
-                '${subtotal.toStringAsFixed(2)} ر.س',
+              PriceText(
+                subtotal,
                 style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,

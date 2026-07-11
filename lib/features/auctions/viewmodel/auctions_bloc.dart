@@ -3,7 +3,10 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/error/failures.dart';
+import '../../races/model/race_model.dart';
+import '../../races/model/races_repository.dart';
 import '../model/asset_rating_model.dart';
+import '../model/auction_bird_model.dart';
 import '../model/auction_create_payload.dart';
 import '../model/auction_item_model.dart';
 import '../model/auction_model.dart';
@@ -11,18 +14,24 @@ import '../model/auctions_repository.dart';
 import '../model/bid_model.dart';
 import '../model/bird_summary_model.dart';
 import '../model/datasources/auctions_remote_datasource.dart';
+import '../model/seller_term_model.dart';
 
 part 'auctions_event.dart';
 part 'auctions_state.dart';
 
 class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
   final AuctionsRepository _repository;
+  final RacesRepository _racesRepository;
 
-  AuctionsBloc({required AuctionsRepository repository})
-      : _repository = repository,
+  AuctionsBloc({
+    required AuctionsRepository repository,
+    required RacesRepository racesRepository,
+  })  : _repository = repository,
+        _racesRepository = racesRepository,
         super(const AuctionsState()) {
     on<AuctionsStarted>(_onStarted);
     on<AuctionsRefreshRequested>(_onRefresh);
+    on<AuctionsPricesPollTick>(_onPricesPollTick);
     on<AuctionsLoadMoreRequested>(_onLoadMore);
     on<AuctionsFilterChanged>(_onFilterChanged);
     on<AuctionDetailRequested>(_onDetailRequested);
@@ -31,11 +40,19 @@ class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
     on<AuctionAvailableBirdIdsRequested>(_onAvailableBirdIdsRequested);
     on<AuctionCreateRequested>(_onCreateRequested);
     on<AuctionItemDetailRequested>(_onItemDetailRequested);
+    on<AuctionItemBidsPollTick>(_onItemBidsPollTick);
     on<AuctionCancelRequested>(_onCancelRequested);
+    on<AuctionCloseRequested>(_onCloseRequested);
     on<AuctionUpdateRequested>(_onUpdateRequested);
     on<AuctionBuyNowRequested>(_onBuyNowRequested);
     on<AuctionMyBidsLoadRequested>(_onMyBidsLoad);
     on<AuctionMyBidsLoadMoreRequested>(_onMyBidsLoadMore);
+    on<AuctionBirdsRequested>(_onAuctionBirdsRequested);
+    on<AuctionBirdCreateRequested>(_onAuctionBirdCreateRequested);
+    on<SellerTermsRequested>(_onSellerTermsRequested);
+    on<SellerTermCreateRequested>(_onSellerTermCreateRequested);
+    on<SellerTermUpdateRequested>(_onSellerTermUpdateRequested);
+    on<SellerTermDeleteRequested>(_onSellerTermDeleteRequested);
   }
 
   Future<void> _onRefresh(
@@ -50,23 +67,86 @@ class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
     }
   }
 
+  Future<void> _onPricesPollTick(
+    AuctionsPricesPollTick event,
+    Emitter<AuctionsState> emit,
+  ) async {
+    if (state.auctions.isEmpty) return;
+    final fresh = await _fetchAuctionsForFilter(state.activeFilter);
+    if (fresh.isEmpty) return;
+
+    // Merge by id — update prices/bids on auctions already on screen without
+    // resetting scroll position, loaded-more pages, or the loading status.
+    final freshById = {for (final a in fresh) a.id: a};
+    final merged =
+        state.auctions.map((a) => freshById[a.id] ?? a).toList();
+    emit(state.copyWith(auctions: merged));
+  }
+
+  /// Same auction sources `_onStarted`/`_onFilterChanged` use, extracted so
+  /// the price-poll tick can quietly refetch without touching pagination
+  /// state. Only covers the non-paginated filters actually reachable from
+  /// the auctions list pages ('all' via AuctionsStarted, 'my_auctions' for
+  /// sellers) plus the other my_* variants for consistency.
+  Future<List<AuctionModel>> _fetchAuctionsForFilter(String filter) async {
+    switch (filter) {
+      case 'all':
+        final results = await Future.wait([
+          _repository.getActiveAuctions(),
+          _repository.getUpcomingAuctions(),
+        ]);
+        return [
+          ...results[0].fold((_) => <AuctionModel>[], (l) => l),
+          ...results[1].fold((_) => <AuctionModel>[], (l) => l),
+        ];
+      case 'active':
+        final result = await _repository.getActiveAuctions();
+        return result.fold((_) => <AuctionModel>[], (l) => l);
+      case 'my_auctions':
+      case 'my_active':
+      case 'my_ended':
+      case 'my_cancelled':
+        final status = filter == 'my_auctions' ? null : filter.replaceFirst('my_', '');
+        final result = await _repository.getMyAuctions(status: status);
+        return result.fold((_) => <AuctionModel>[], (l) => l);
+      default:
+        return const [];
+    }
+  }
+
   Future<void> _onStarted(
     AuctionsEvent event,
     Emitter<AuctionsState> emit,
   ) async {
     emit(state.copyWith(status: AuctionsStatus.loading, clearError: true, clearSelectedAuction: true));
-    final result = await _repository.getAuctions(page: 1);
-    result.fold(
-      (f) => emit(state.copyWith(
-          status: AuctionsStatus.error, errorMessage: f.message)),
-      (page) => emit(state.copyWith(
-          status: AuctionsStatus.loaded,
-          auctions: page.items,
-          auctionsHasMore: page.hasMore,
-          auctionsCurrentPage: 1,
-          auctionsLoadingMore: false,
-          activeFilter: 'all')),
-    );
+
+    // Fetch active (ongoing + ending soon) and upcoming auctions separately —
+    // the generic paginated list is ordered by creation date, not lifecycle
+    // state, so a single page can miss whole categories (e.g. upcoming
+    // auctions created long ago end up buried on later pages).
+    final results = await Future.wait([
+      _repository.getActiveAuctions(),
+      _repository.getUpcomingAuctions(),
+    ]);
+    final activeResult = results[0];
+    final upcomingResult = results[1];
+
+    if (activeResult.isLeft() && upcomingResult.isLeft()) {
+      final failure = activeResult.fold((f) => f, (_) => null)!;
+      emit(state.copyWith(status: AuctionsStatus.error, errorMessage: failure.message));
+      return;
+    }
+
+    final active = activeResult.fold((_) => <AuctionModel>[], (l) => l);
+    final upcoming = upcomingResult.fold((_) => <AuctionModel>[], (l) => l);
+
+    emit(state.copyWith(
+        status: AuctionsStatus.loaded,
+        auctions: [...active, ...upcoming],
+        auctionsHasMore: false,
+        auctionsCurrentPage: 1,
+        auctionsLoadingMore: false,
+        activeFilter: 'all'));
   }
 
   Future<void> _onLoadMore(
@@ -187,6 +267,30 @@ class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
       selectedAuction: auction,
       bids: bids,
       reviews: reviews,
+      raceHistoryByRingNumber: const {},
+    ));
+
+    // Racing auctions are ordered/classified by each bird's past race
+    // results (req #3/#4) — fetch them once the auction itself has loaded.
+    if (auction.auctionType == 'racing' && auction.items.length > 1) {
+      await _loadRaceHistoryForItems(auction.items, emit);
+    }
+  }
+
+  Future<void> _loadRaceHistoryForItems(
+    List<AuctionItemModel> items,
+    Emitter<AuctionsState> emit,
+  ) async {
+    emit(state.copyWith(isLoadingRaceHistory: true));
+    final ringNumbers =
+        items.map((item) => item.bird.ringNumber).toSet().where((r) => r.isNotEmpty);
+    final results = await Future.wait(ringNumbers.map((ring) async {
+      final result = await _racesRepository.searchResults(birdRingNumber: ring);
+      return MapEntry(ring, result.fold((_) => <RaceResultModel>[], (p) => p.results));
+    }));
+    emit(state.copyWith(
+      isLoadingRaceHistory: false,
+      raceHistoryByRingNumber: Map.fromEntries(results),
     ));
   }
 
@@ -198,8 +302,14 @@ class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
     final result = await _repository.placeBid(event.itemId, event.amount);
     await result.fold(
       (f) async => emit(state.copyWith(isBidding: false, errorMessage: f.message)),
-      (_) async {
-        emit(state.copyWith(isBidding: false));
+      (newBid) async {
+        // Show the bid immediately, optimistically, using the row the
+        // server just handed back — don't wait on a follow-up GET, which
+        // can lag (or silently fail) and leave the list looking unchanged.
+        emit(state.copyWith(
+          isBidding: false,
+          itemBids: [newBid, ...state.itemBids],
+        ));
         // Refresh auction detail (updates item prices in the overview list).
         if (state.selectedAuction != null) {
           await _onDetailRequested(
@@ -207,17 +317,24 @@ class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
             emit,
           );
         }
-        // Refresh per-item bids so the item detail page reflects the new bid.
-        final item = state.selectedAuction?.items
-            .firstWhere((i) => i.id == event.itemId, orElse: () => state.selectedAuction!.items.first);
-        if (item != null) {
-          await _onItemDetailRequested(
-            AuctionItemDetailRequested(itemId: event.itemId, birdId: item.bird.id),
-            emit,
-          );
-        }
+        // Reconcile with the server's canonical bid list/price in the
+        // background (in case someone else outbid in the meantime).
+        await _onItemBidsPollTick(AuctionItemBidsPollTick(event.itemId), emit);
       },
     );
+  }
+
+  Future<void> _onItemBidsPollTick(
+    AuctionItemBidsPollTick event,
+    Emitter<AuctionsState> emit,
+  ) async {
+    final bidsResult = await _repository.getBidsForItem(event.itemId);
+    final itemResult = await _repository.getAuctionItemDetail(event.itemId);
+    emit(state.copyWith(
+      itemBids: bidsResult.fold((_) => state.itemBids, (b) => b),
+      selectedItemDetail:
+          itemResult.fold((_) => state.selectedItemDetail, (i) => i),
+    ));
   }
 
   Future<void> _onItemDetailRequested(
@@ -293,6 +410,33 @@ class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
       (_) async {
         emit(state.copyWith(isCancelling: false));
         add(const AuctionsFilterChanged('my_auctions'));
+      },
+    );
+  }
+
+  Future<void> _onCloseRequested(
+    AuctionCloseRequested event,
+    Emitter<AuctionsState> emit,
+  ) async {
+    emit(state.copyWith(
+      isClosing: true,
+      clearCloseError: true,
+      closeSucceeded: false,
+    ));
+    final result = await _repository.closeAuction(event.auctionId);
+    await result.fold(
+      (f) async =>
+          emit(state.copyWith(isClosing: false, closeError: f.message)),
+      (_) async {
+        emit(state.copyWith(isClosing: false, closeSucceeded: true));
+        // Refresh the item in place so the settled status (sold/unsold,
+        // winner, payment CTA) replaces the live-bidding UI immediately.
+        if (event.itemId != null && event.birdId != null) {
+          add(AuctionItemDetailRequested(
+            itemId: event.itemId!,
+            birdId: event.birdId!,
+          ));
+        }
       },
     );
   }
@@ -374,6 +518,95 @@ class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
         myBids: [...state.myBids, ...page.items],
         myBidsHasMore: page.hasMore,
         myBidsCurrentPage: nextPage,
+      )),
+    );
+  }
+
+  // ── Auction Birds ───────────────────────────────────────────────────────────
+
+  Future<void> _onAuctionBirdsRequested(
+    AuctionBirdsRequested event,
+    Emitter<AuctionsState> emit,
+  ) async {
+    emit(state.copyWith(auctionBirdsLoading: true));
+    final result = await _repository.getAuctionBirds();
+    result.fold(
+      (f) => emit(state.copyWith(auctionBirdsLoading: false)),
+      (birds) => emit(state.copyWith(auctionBirdsLoading: false, auctionBirds: birds)),
+    );
+  }
+
+  Future<void> _onAuctionBirdCreateRequested(
+    AuctionBirdCreateRequested event,
+    Emitter<AuctionsState> emit,
+  ) async {
+    emit(state.copyWith(isCreatingBird: true, clearBirdCreateError: true));
+    final result = await _repository.createAuctionBird(event.data);
+    result.fold(
+      (f) => emit(state.copyWith(isCreatingBird: false, birdCreateError: f.message)),
+      (bird) => emit(state.copyWith(
+        isCreatingBird: false,
+        createdBird: bird,
+        auctionBirds: [...state.auctionBirds, bird],
+      )),
+    );
+  }
+
+  // ── Seller Terms ────────────────────────────────────────────────────────────
+
+  Future<void> _onSellerTermsRequested(
+    SellerTermsRequested event,
+    Emitter<AuctionsState> emit,
+  ) async {
+    emit(state.copyWith(sellerTermsLoading: true));
+    final result = await _repository.getSellerTerms();
+    result.fold(
+      (f) => emit(state.copyWith(sellerTermsLoading: false)),
+      (terms) => emit(state.copyWith(sellerTermsLoading: false, sellerTerms: terms)),
+    );
+  }
+
+  Future<void> _onSellerTermCreateRequested(
+    SellerTermCreateRequested event,
+    Emitter<AuctionsState> emit,
+  ) async {
+    emit(state.copyWith(isManagingTerm: true, clearTermError: true));
+    final result = await _repository.createSellerTerm(event.title, event.body);
+    result.fold(
+      (f) => emit(state.copyWith(isManagingTerm: false, termError: f.message)),
+      (term) => emit(state.copyWith(
+        isManagingTerm: false,
+        sellerTerms: [...state.sellerTerms, term],
+      )),
+    );
+  }
+
+  Future<void> _onSellerTermUpdateRequested(
+    SellerTermUpdateRequested event,
+    Emitter<AuctionsState> emit,
+  ) async {
+    emit(state.copyWith(isManagingTerm: true, clearTermError: true));
+    final result = await _repository.updateSellerTerm(event.id, event.title, event.body);
+    result.fold(
+      (f) => emit(state.copyWith(isManagingTerm: false, termError: f.message)),
+      (updated) => emit(state.copyWith(
+        isManagingTerm: false,
+        sellerTerms: state.sellerTerms.map((t) => t.id == updated.id ? updated : t).toList(),
+      )),
+    );
+  }
+
+  Future<void> _onSellerTermDeleteRequested(
+    SellerTermDeleteRequested event,
+    Emitter<AuctionsState> emit,
+  ) async {
+    emit(state.copyWith(isManagingTerm: true, clearTermError: true));
+    final result = await _repository.deleteSellerTerm(event.id);
+    result.fold(
+      (f) => emit(state.copyWith(isManagingTerm: false, termError: f.message)),
+      (_) => emit(state.copyWith(
+        isManagingTerm: false,
+        sellerTerms: state.sellerTerms.where((t) => t.id != event.id).toList(),
       )),
     );
   }

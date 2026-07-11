@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/constants/app_colors.dart';
-import '../../../../../core/widgets/shell_scaffold.dart';
 
 class HomeTopBar extends StatelessWidget {
   final VoidCallback? onMenuPressed;
@@ -11,6 +10,7 @@ class HomeTopBar extends StatelessWidget {
   final String? avatarUrl;
   final int unreadCount;
   final bool showCart;
+  final bool showNotifications;
 
   const HomeTopBar({
     super.key,
@@ -21,6 +21,7 @@ class HomeTopBar extends StatelessWidget {
     this.avatarUrl,
     this.unreadCount = 0,
     this.showCart = false,
+    this.showNotifications = true,
   });
 
   @override
@@ -59,7 +60,6 @@ class HomeTopBar extends StatelessWidget {
               ),
             ),
           ),
-          ShellBackButton(color: Colors.white),
           // Logo (center)
           Expanded(
             child: Center(
@@ -75,34 +75,41 @@ class HomeTopBar extends StatelessWidget {
           // Cart (customers only)
           if (showCart) ...[
             IconButton(
-              icon: const Icon(Icons.shopping_cart_rounded,
-                  color: Colors.white, size: 24),
+              icon: const Icon(
+                Icons.shopping_cart_rounded,
+                color: Colors.white,
+                size: 24,
+              ),
               onPressed: onCartPressed,
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
             ),
             const SizedBox(width: 4),
           ],
-          // Notifications
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              IconButton(
-                icon: const Icon(Icons.notifications_rounded,
-                    color: Colors.white, size: 24),
-                onPressed: onNotificationsPressed,
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
-              ),
-              if (unreadCount > 0)
-                Positioned(
-                  top: -2,
-                  right: -4,
-                  child: _NotificationBadge(count: unreadCount),
+          if (showNotifications) ...[
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                IconButton(
+                  icon: const Icon(
+                    Icons.notifications_rounded,
+                    color: Colors.white,
+                    size: 24,
+                  ),
+                  onPressed: onNotificationsPressed,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
                 ),
-            ],
-          ),
-          const SizedBox(width: 4),
+                if (unreadCount > 0)
+                  Positioned(
+                    top: -2,
+                    right: -4,
+                    child: _NotificationBadge(count: unreadCount),
+                  ),
+              ],
+            ),
+            const SizedBox(width: 4),
+          ],
           // Hamburger — opens drawer (leftmost in RTL)
           IconButton(
             icon: const Icon(Icons.menu_rounded, color: Colors.white, size: 26),

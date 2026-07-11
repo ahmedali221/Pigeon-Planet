@@ -76,18 +76,20 @@ class _PedigreeNodeFormState extends State<PedigreeNodeForm> {
       widget.onChanged(null);
       return;
     }
-    widget.onChanged(PedigreeNode(
-      position: widget.position,
-      ringNumber: ring,
-      name: _nameCtrl.text.trim().isEmpty ? null : _nameCtrl.text.trim(),
-      owner: _ownerCtrl.text.trim().isEmpty ? null : _ownerCtrl.text.trim(),
-      gender: _effectiveGender(),
-      breed: _breedCtrl.text.trim().isEmpty ? null : _breedCtrl.text.trim(),
-      raceResults: _raceCtrls
-          .map((c) => c.text.trim())
-          .where((s) => s.isNotEmpty)
-          .toList(),
-    ));
+    widget.onChanged(
+      PedigreeNode(
+        position: widget.position,
+        ringNumber: ring,
+        name: _nameCtrl.text.trim().isEmpty ? null : _nameCtrl.text.trim(),
+        owner: _ownerCtrl.text.trim().isEmpty ? null : _ownerCtrl.text.trim(),
+        gender: _effectiveGender(),
+        breed: _breedCtrl.text.trim().isEmpty ? null : _breedCtrl.text.trim(),
+        raceResults: _raceCtrls
+            .map((c) => c.text.trim())
+            .where((s) => s.isNotEmpty)
+            .toList(),
+      ),
+    );
   }
 
   void _addRaceResult() {
@@ -112,13 +114,10 @@ class _PedigreeNodeFormState extends State<PedigreeNodeForm> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         PigeonFieldLabel(
-          text: widget.ringRequired ? 'رقم الحلقة *' : 'رقم الحلقة',
+          text: widget.ringRequired ? 'رقم الدبلة *' : 'رقم الدبلة',
         ),
         const SizedBox(height: 6),
-        PigeonAppInput(
-          controller: _ringCtrl,
-          hint: 'مثال: EG 3603-2022',
-        ),
+        PigeonAppInput(controller: _ringCtrl, hint: 'مثال: EG 3603-2022'),
         const SizedBox(height: 12),
         const PigeonFieldLabel(text: 'الاسم'),
         const SizedBox(height: 6),
@@ -159,8 +158,11 @@ class _PedigreeNodeFormState extends State<PedigreeNodeForm> {
                 const SizedBox(width: 8),
                 GestureDetector(
                   onTap: () => _removeRaceResult(i),
-                  child: const Icon(Icons.remove_circle_outline,
-                      color: AppColors.error, size: 22),
+                  child: const Icon(
+                    Icons.remove_circle_outline,
+                    color: AppColors.error,
+                    size: 22,
+                  ),
                 ),
               ],
             ),
@@ -254,15 +256,17 @@ class _GenderButton extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon,
-                  size: 16, color: selected ? color : AppColors.textHint),
+              Icon(
+                icon,
+                size: 16,
+                color: selected ? color : AppColors.textHint,
+              ),
               const SizedBox(width: 4),
               Text(
                 label,
                 style: TextStyle(
                   fontSize: 12,
-                  fontWeight:
-                      selected ? FontWeight.w600 : FontWeight.normal,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
                   color: selected ? color : AppColors.textHint,
                 ),
               ),

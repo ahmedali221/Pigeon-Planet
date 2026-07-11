@@ -10,6 +10,7 @@ import 'following_page.dart';
 import 'people_you_may_know_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/widgets/price_text.dart';
 
 class FeedPage extends StatelessWidget {
   const FeedPage({super.key});
@@ -395,8 +396,8 @@ class _AuctionFeedCard extends StatelessWidget {
                   ],
                 ),
                 SizedBox(height: 8),
-                Text(
-                  l.priceEgpFormat(item.currentPrice.toStringAsFixed(0)),
+                PriceText(
+                  item.currentPrice,
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,

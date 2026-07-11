@@ -8,6 +8,8 @@ import '../../model/cashback_transaction_model.dart';
 import '../../viewmodel/promotions_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/currency/currency_cubit.dart';
+import 'package:pigeon_planet/core/widgets/price_text.dart';
 
 class CashbackHistoryPage extends StatelessWidget {
   CashbackHistoryPage({super.key});
@@ -163,7 +165,7 @@ class _BalanceCard extends StatelessWidget {
               ),
               SizedBox(height: 4),
               Text(
-                '${balance.toStringAsFixed(2)} ${AppLocalizations.of(context).egpCurrency}',
+                '${balance.toStringAsFixed(2)} ${context.watch<CurrencyCubit>().state.currencyCode}',
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 26,
@@ -256,9 +258,7 @@ class _TransactionTile extends StatelessWidget {
             ),
             SizedBox(width: 8),
             Text(
-              AppLocalizations.of(context).priceEgpFormat(
-                '$sign${transaction.amount.toStringAsFixed(2)}',
-              ),
+              '$sign${context.priceString(transaction.amount)}',
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.bold,

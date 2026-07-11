@@ -1,7 +1,11 @@
 import 'package:dartz/dartz.dart';
+import 'package:file_picker/file_picker.dart';
 import '../../../core/error/exceptions.dart';
 import '../../../core/error/failures.dart';
 import 'asset_rating_model.dart';
+import 'deposit_proof_model.dart';
+import 'auction_bird_model.dart';
+import 'auction_comment_model.dart';
 import 'auction_item_model.dart';
 import 'auction_model.dart';
 import 'auction_create_payload.dart';
@@ -9,6 +13,7 @@ import 'auctions_repository.dart';
 import 'bid_model.dart';
 import 'bird_summary_model.dart';
 import 'datasources/auctions_remote_datasource.dart';
+import 'seller_term_model.dart';
 
 class AuctionsRepositoryImpl implements AuctionsRepository {
   final AuctionsRemoteDataSource _dataSource;
@@ -24,8 +29,11 @@ class AuctionsRepositoryImpl implements AuctionsRepository {
       _wrap(() => _dataSource.getActiveAuctions());
 
   @override
-  Future<Either<Failure, List<AuctionModel>>> getEndingSoon(
-          {int minutes = 60}) =>
+  Future<Either<Failure, List<AuctionModel>>> getUpcomingAuctions() =>
+      _wrap(() => _dataSource.getUpcomingAuctions());
+
+  @override
+  Future<Either<Failure, List<AuctionModel>>> getEndingSoon({int minutes = 60}) =>
       _wrap(() => _dataSource.getEndingSoon(minutes: minutes));
 
   @override
@@ -57,6 +65,10 @@ class AuctionsRepositoryImpl implements AuctionsRepository {
       _wrap(() => _dataSource.cancelAuction(id));
 
   @override
+  Future<Either<Failure, void>> closeAuction(int id) =>
+      _wrap(() => _dataSource.closeAuction(id));
+
+  @override
   Future<Either<Failure, AuctionModel>> updateAuction(int id, {String? title, String? description, String? tags}) =>
       _wrap(() => _dataSource.updateAuction(id, title: title, description: description, tags: tags));
 
@@ -83,6 +95,72 @@ class AuctionsRepositoryImpl implements AuctionsRepository {
   @override
   Future<Either<Failure, List<AssetRatingModel>>> getAssetRatings(int assetId) =>
       _wrap(() => _dataSource.getAssetRatings(assetId));
+
+  // ── Auction Birds ─────────────────────────────────────────────────────────
+
+  @override
+  Future<Either<Failure, AuctionBirdModel>> createAuctionBird(Map<String, dynamic> data) =>
+      _wrap(() => _dataSource.createAuctionBird(data));
+
+  @override
+  Future<Either<Failure, List<AuctionBirdModel>>> getAuctionBirds() =>
+      _wrap(() => _dataSource.getAuctionBirds());
+
+  // ── Seller Terms ──────────────────────────────────────────────────────────
+
+  @override
+  Future<Either<Failure, List<SellerTermModel>>> getSellerTerms() =>
+      _wrap(() => _dataSource.getSellerTerms());
+
+  @override
+  Future<Either<Failure, SellerTermModel>> createSellerTerm(String title, String body) =>
+      _wrap(() => _dataSource.createSellerTerm(title, body));
+
+  @override
+  Future<Either<Failure, SellerTermModel>> updateSellerTerm(int id, String title, String body) =>
+      _wrap(() => _dataSource.updateSellerTerm(id, title, body));
+
+  @override
+  Future<Either<Failure, void>> deleteSellerTerm(int id) =>
+      _wrap(() => _dataSource.deleteSellerTerm(id));
+
+  // ── Item Discussion ───────────────────────────────────────────────────────
+
+  @override
+  Future<Either<Failure, List<AuctionCommentModel>>> getItemComments(int itemId) =>
+      _wrap(() => _dataSource.getItemComments(itemId));
+
+  @override
+  Future<Either<Failure, AuctionCommentModel>> postItemComment(int itemId, String body) =>
+      _wrap(() => _dataSource.postItemComment(itemId, body));
+
+  // ── Post-win: wins & deposits (عربون) ─────────────────────────────────────
+
+  @override
+  Future<Either<Failure, List<AuctionItemModel>>> getMyWins() =>
+      _wrap(() => _dataSource.getMyWins());
+
+  @override
+  Future<Either<Failure, DepositProofModel>> submitDepositProof({
+    required int itemId,
+    required int tierDays,
+    required String paymentMethod,
+    required PlatformFile proofFile,
+  }) =>
+      _wrap(() => _dataSource.submitDepositProof(
+            itemId: itemId,
+            tierDays: tierDays,
+            paymentMethod: paymentMethod,
+            proofFile: proofFile,
+          ));
+
+  @override
+  Future<Either<Failure, DepositProofModel>> approveDepositProof(int proofId) =>
+      _wrap(() => _dataSource.approveDepositProof(proofId));
+
+  @override
+  Future<Either<Failure, DepositProofModel>> rejectDepositProof(int proofId, {String? reason}) =>
+      _wrap(() => _dataSource.rejectDepositProof(proofId, reason: reason));
 
   Future<Either<Failure, T>> _wrap<T>(Future<T> Function() call) async {
     try {

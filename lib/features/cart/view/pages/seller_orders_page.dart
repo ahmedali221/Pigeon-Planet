@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
+import '../../../../core/widgets/price_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../model/order_item_model.dart';
 import '../../viewmodel/cart_bloc.dart';
@@ -319,13 +320,61 @@ class _SellerOrderItemCard extends StatelessWidget {
                 fontSize: 12, color: AppColors.textSecondary),
           ),
           const SizedBox(height: 2),
-          Text(
-            l.orderTotalSar(item.total.toStringAsFixed(2)),
+          if (item.hasDiscount) ...[
+            PriceText(
+              item.grossTotal,
+              style: const TextStyle(
+                  fontSize: 11,
+                  color: AppColors.textHint,
+                  decoration: TextDecoration.lineThrough),
+            ),
+            PriceText(
+              item.discountAmount,
+              prefix: '-',
+              style: const TextStyle(
+                  fontSize: 11,
+                  color: AppColors.success,
+                  fontWeight: FontWeight.w600),
+            ),
+          ],
+          PriceText(
+            item.total,
+            prefix: '${l.total}: ',
             style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary),
           ),
+          if (item.hasCashbackEarned) ...[
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                const Icon(Icons.account_balance_wallet_outlined,
+                    color: AppColors.success, size: 13),
+                const SizedBox(width: 4),
+                Text(
+                  l.cashbackEarned(item.cashbackEarnedAmount.toStringAsFixed(2)),
+                  style: const TextStyle(
+                      fontSize: 11, color: AppColors.success),
+                ),
+              ],
+            ),
+          ],
+          if (item.hasCashbackRedeemed) ...[
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                const Icon(Icons.account_balance_wallet_outlined,
+                    color: AppColors.blue, size: 13),
+                const SizedBox(width: 4),
+                Text(
+                  l.cashbackRedeemed(
+                      item.cashbackRedeemedAmount.toStringAsFixed(2)),
+                  style: const TextStyle(fontSize: 11, color: AppColors.blue),
+                ),
+              ],
+            ),
+          ],
           if (_isPending) ...[
             const SizedBox(height: 12),
             const Divider(height: 1, color: AppColors.divider),

@@ -100,23 +100,12 @@ class _PigeonIdPreviewPageState extends State<PigeonIdPreviewPage> {
                                 value: state.ringNumber),
                             Divider(height: 20),
                             _PreviewRow(
-                                label: AppLocalizations.of(context).breed, value: state.breed),
-                            Divider(height: 20),
-                            _PreviewRow(
                               label: AppLocalizations.of(context).gender,
                               value: isMale ? AppLocalizations.of(context).thkr : AppLocalizations.of(context).antha,
                               valueColor: isMale
                                   ? AppColors.blue
                                   : AppColors.red,
                             ),
-                            if (state.hatchDate != null) ...[
-                              Divider(height: 20),
-                              _PreviewRow(
-                                label: AppLocalizations.of(context).hatchDate,
-                                value:
-                                    '${state.hatchDate!.day}/${state.hatchDate!.month}/${state.hatchDate!.year}',
-                              ),
-                            ],
                           ],
                         ),
                       ),

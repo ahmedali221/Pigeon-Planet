@@ -3,8 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
+import '../../../../../core/widgets/shell_scaffold.dart';
 import '../../model/notification_model.dart';
 import '../../viewmodel/notifications_bloc.dart';
+import '../notification_router.dart';
 
 import '../../../../l10n/app_localizations.dart';
 class NotificationsPage extends StatelessWidget {
@@ -110,12 +112,15 @@ class _NotificationsView extends StatelessWidget {
                                     final item = state.notifications[i];
                                     return _NotificationTile(
                                       item: item,
-                                      onMarkRead: !item.isRead
-                                          ? () => context
+                                      onTap: () {
+                                        if (!item.isRead) {
+                                          context
                                               .read<NotificationsBloc>()
                                               .add(NotificationMarkReadRequested(
-                                                  item.id))
-                                          : null,
+                                                  item.id));
+                                        }
+                                        NotificationRouter.open(context, item);
+                                      },
                                     );
                                   },
                                 ),
@@ -161,11 +166,7 @@ class _NotificationsHeader extends StatelessWidget {
         children: [
           Row(
             children: [
-              GestureDetector(
-                onTap: onBack,
-                child: Icon(Icons.arrow_forward_ios_rounded,
-                    color: Colors.white, size: 20),
-              ),
+              ShellBackButton(color: Colors.white, onPressed: onBack),
               Expanded(
                 child: Center(
                   child: Text(
@@ -285,16 +286,16 @@ class _ErrorView extends StatelessWidget {
 
 class _NotificationTile extends StatelessWidget {
   final NotificationModel item;
-  final VoidCallback? onMarkRead;
+  final VoidCallback? onTap;
 
-  _NotificationTile({required this.item, this.onMarkRead});
+  _NotificationTile({required this.item, this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return Material(
       color: item.isRead ? Colors.white : AppColors.primaryLight,
       child: InkWell(
-        onTap: onMarkRead,
+        onTap: onTap,
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
@@ -359,7 +360,7 @@ class _NotificationTile extends StatelessWidget {
 
 class _NotificationIcon extends StatelessWidget {
   final NotificationType type;
-  _NotificationIcon({required this.type});
+  const _NotificationIcon({required this.type});
 
   @override
   Widget build(BuildContext context) {
@@ -453,6 +454,56 @@ class _NotificationIcon extends StatelessWidget {
         Icons.cancel_schedule_send_rounded,
         Color(0xFFFFEBEE),
         Color(0xFFE53935),
+      ),
+      NotificationType.agentRequestApproved => (
+        Icons.verified_user_rounded,
+        const Color(0xFFE8F5E9),
+        const Color(0xFF2E7D32),
+      ),
+      NotificationType.agentRequestRejected => (
+        Icons.person_off_rounded,
+        const Color(0xFFFFEBEE),
+        const Color(0xFFE53935),
+      ),
+      NotificationType.auctionEnded => (
+        Icons.flag_rounded,
+        AppColors.primaryLight,
+        AppColors.primary,
+      ),
+      NotificationType.depositProofSubmitted => (
+        Icons.receipt_long_rounded,
+        AppColors.blueLight,
+        AppColors.blue,
+      ),
+      NotificationType.depositProofApproved => (
+        Icons.verified_rounded,
+        const Color(0xFFE8F5E9),
+        const Color(0xFF2E7D32),
+      ),
+      NotificationType.depositProofRejected => (
+        Icons.money_off_rounded,
+        const Color(0xFFFFEBEE),
+        const Color(0xFFE53935),
+      ),
+      NotificationType.auctionWinCancelled => (
+        Icons.cancel_rounded,
+        const Color(0xFFFFEBEE),
+        const Color(0xFFE53935),
+      ),
+      NotificationType.auctionAwardedSecondBidder => (
+        Icons.emoji_events_rounded,
+        const Color(0xFFFFF8E1),
+        const Color(0xFFF9A825),
+      ),
+      NotificationType.auctionReopened => (
+        Icons.restart_alt_rounded,
+        const Color(0xFFFFF3E0),
+        const Color(0xFFEF6C00),
+      ),
+      NotificationType.depositForfeited => (
+        Icons.money_off_csred_rounded,
+        const Color(0xFFFFEBEE),
+        const Color(0xFFE53935),
       ),
       NotificationType.unknown => (
         Icons.notifications_rounded,

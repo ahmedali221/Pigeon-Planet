@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/constants/app_colors.dart';
+import '../../../../../core/widgets/home_list_controls.dart';
 import '../../../auctions/model/bird_summary_model.dart';
 import '../../../auctions/view/pages/bird_detail_page.dart';
 import '../../../cart/viewmodel/cart_bloc.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/price_text.dart';
 
 class HomeStoreBirdsSection extends StatefulWidget {
   final List<BirdSummaryModel> birds;
@@ -52,7 +54,7 @@ class _HomeStoreBirdsSectionState extends State<HomeStoreBirdsSection> {
 
   List<String> get _genderOptions {
     final l = AppLocalizations.of(context);
-    return [_allLabel, l.male, l.female, l.genderYoung];
+    return [_allLabel, l.male, l.female, l.genderUnspecified];
   }
 
   List<BirdSummaryModel> get _filtered {
@@ -63,31 +65,17 @@ class _HomeStoreBirdsSectionState extends State<HomeStoreBirdsSection> {
         final gLabel = b.gender == 'male'
             ? l.male
             : b.gender == 'female'
-                ? l.female
-                : l.genderYoung;
+            ? l.female
+            : l.genderUnspecified;
         if (gLabel != _selectedGender) return false;
       }
       if (q.isNotEmpty) {
-        final hay =
-            '${b.name} ${b.ringNumber} ${b.colour} ${b.description}'
-                .toLowerCase();
+        final hay = '${b.name} ${b.ringNumber} ${b.colour} ${b.description}'
+            .toLowerCase();
         if (!hay.contains(q)) return false;
       }
       return true;
     }).toList();
-  }
-
-  static String _fmt(double v) {
-    if (v == 0) return '0';
-    final s = v.toStringAsFixed(0);
-    final buf = StringBuffer();
-    int count = 0;
-    for (int i = s.length - 1; i >= 0; i--) {
-      if (count > 0 && count % 3 == 0) buf.write(',');
-      buf.write(s[i]);
-      count++;
-    }
-    return buf.toString().split('').reversed.join();
   }
 
   void _navigateToBird(BirdSummaryModel bird) {
@@ -97,7 +85,9 @@ class _HomeStoreBirdsSectionState extends State<HomeStoreBirdsSection> {
         builder: (_) => BlocProvider.value(
           value: context.read<CartBloc>(),
           child: BirdDetailPage(
-              bird: bird, sellerNickname: bird.sellerNickname),
+            bird: bird,
+            sellerNickname: bird.sellerNickname,
+          ),
         ),
       ),
     );
@@ -115,47 +105,22 @@ class _HomeStoreBirdsSectionState extends State<HomeStoreBirdsSection> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // ── Section header ─────────────────────────────────────────────────
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: AppColors.primaryLight,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Icon(Icons.flutter_dash,
-                    color: AppColors.primary, size: 18),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                widget.isSellerView ? l.myListedBirds : l.fixedPriceBirds,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const Spacer(),
-              if (!widget.isSellerView)
-                GestureDetector(
-                  onTap: () {},
-                  child: Row(
-                    children: [
-                      Text(l.all,
-                          style: TextStyle(
-                              color:
-                                  AppColors.primary.withValues(alpha: 0.85),
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600)),
-                      const Icon(Icons.chevron_left_rounded,
-                          color: AppColors.primary, size: 20),
-                    ],
-                  ),
-                ),
-            ],
+        HomeSectionHeader(
+          title: widget.isSellerView ? l.myListedBirds : l.fixedPriceBirds,
+          leading: Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: AppColors.primaryLight,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: const Icon(
+              Icons.flutter_dash,
+              color: AppColors.primary,
+              size: 18,
+            ),
           ),
+          onViewAll: widget.isSellerView ? null : () {},
+          viewAllLabel: l.all,
         ),
 
         const SizedBox(height: 10),
@@ -166,7 +131,7 @@ class _HomeStoreBirdsSectionState extends State<HomeStoreBirdsSection> {
           child: Row(
             children: [
               Expanded(
-                child: _Dropdown(
+                child: HomeFilterDropdown(
                   value: _selectedGender,
                   options: _genderOptions,
                   onChanged: (v) => setState(() => _selectedGender = v),
@@ -175,38 +140,15 @@ class _HomeStoreBirdsSectionState extends State<HomeStoreBirdsSection> {
               const SizedBox(width: 8),
               // Count dropdown — shown only in vertical/grid mode
               if (!_isHorizontal) ...[
-                Container(
-                  height: 40,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<int>(
-                      value: _displayCount,
-                      style: const TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 13,
-                          fontFamily: 'Cairo'),
-                      icon: const Icon(Icons.keyboard_arrow_down_rounded,
-                          color: AppColors.textSecondary, size: 16),
-                      items: _countOptions
-                          .map((n) => DropdownMenuItem(
-                              value: n, child: Text('$n')))
-                          .toList(),
-                      onChanged: (v) =>
-                          setState(() => _displayCount = v ?? _displayCount),
-                    ),
-                  ),
+                HomeCountDropdown(
+                  value: _displayCount,
+                  options: _countOptions,
+                  onChanged: (v) => setState(() => _displayCount = v),
                 ),
                 const SizedBox(width: 8),
               ],
-              _IconBtn(
-                icon: _searchOpen
-                    ? Icons.close_rounded
-                    : Icons.search_rounded,
+              HomeIconToggleButton(
+                icon: _searchOpen ? Icons.close_rounded : Icons.search_rounded,
                 active: _searchOpen,
                 onTap: () => setState(() {
                   _searchOpen = !_searchOpen;
@@ -218,13 +160,12 @@ class _HomeStoreBirdsSectionState extends State<HomeStoreBirdsSection> {
               ),
               const SizedBox(width: 8),
               // Layout toggle
-              _IconBtn(
+              HomeIconToggleButton(
                 icon: _isHorizontal
                     ? Icons.grid_view_rounded
                     : Icons.view_carousel_rounded,
                 active: false,
-                onTap: () =>
-                    setState(() => _isHorizontal = !_isHorizontal),
+                onTap: () => setState(() => _isHorizontal = !_isHorizontal),
               ),
             ],
           ),
@@ -233,54 +174,18 @@ class _HomeStoreBirdsSectionState extends State<HomeStoreBirdsSection> {
         // ── Search field ───────────────────────────────────────────────────
         if (_searchOpen) ...[
           const SizedBox(height: 8),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: TextField(
-              controller: _searchCtrl,
-              autofocus: true,
-              textAlign: TextAlign.start,
-              style: const TextStyle(fontSize: 13),
-              decoration: InputDecoration(
-                hintText: 'ابحث باسم الطائر أو رقم الحلقة...',
-                hintStyle: const TextStyle(
-                    color: AppColors.textHint, fontSize: 13),
-                prefixIcon: const Icon(Icons.search_rounded,
-                    color: AppColors.textSecondary, size: 20),
-                isDense: true,
-                filled: true,
-                fillColor: Colors.white,
-                contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 12, vertical: 10),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: AppColors.border),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: AppColors.border),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(
-                      color: AppColors.primary, width: 1.5),
-                ),
-              ),
-              onChanged: (v) => setState(() => _query = v),
-            ),
+          HomeSearchField(
+            controller: _searchCtrl,
+            hintText: 'ابحث باسم الطائر أو رقم الدبلة...',
+            onChanged: (v) => setState(() => _query = v),
           ),
         ],
 
         const SizedBox(height: 8),
 
         // ── Count label ────────────────────────────────────────────────────
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            'عرض ${filtered.length} من ${widget.birds.length} طائر',
-            style: const TextStyle(
-                fontSize: 12, color: AppColors.textSecondary),
-            textAlign: TextAlign.start,
-          ),
+        HomeResultsCountLabel(
+          text: 'عرض ${filtered.length} من ${widget.birds.length} طائر',
         ),
 
         const SizedBox(height: 10),
@@ -297,73 +202,34 @@ class _HomeStoreBirdsSectionState extends State<HomeStoreBirdsSection> {
             ),
           )
         else if (filtered.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(
-                vertical: 28, horizontal: 16),
-            child: Center(
-              child: Column(
-                children: [
-                  Icon(Icons.flutter_dash,
-                      size: 40,
-                      color: AppColors.textHint.withValues(alpha: 0.7)),
-                  const SizedBox(height: 8),
-                  Text(
-                    widget.birds.isEmpty
-                        ? 'لا توجد طيور في المتجر'
-                        : 'لا توجد طيور مطابقة',
-                    style: const TextStyle(
-                        fontSize: 13, color: AppColors.textSecondary),
-                  ),
-                ],
-              ),
-            ),
+          HomeEmptyState(
+            icon: Icons.flutter_dash,
+            message: widget.birds.isEmpty
+                ? 'لا توجد طيور في المتجر'
+                : 'لا توجد طيور مطابقة',
           )
         else if (_isHorizontal)
           // ── Horizontal carousel ──────────────────────────────────────────
-          SizedBox(
-            height: screenH * 0.32,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              itemCount: filtered.length,
-              itemBuilder: (context, i) => SizedBox(
-                width: cardWidth,
-                child: _BirdCard(
-                  bird: filtered[i],
-                  fmtPrice: _fmt,
-                  onTap: () => _navigateToBird(filtered[i]),
-                ),
-              ),
+          HomeResponsiveCarousel(
+            itemCount: filtered.length,
+            itemWidthFactor: 0.42,
+            useIntrinsicHeight: true,
+            itemBuilder: (context, i) => _BirdCard(
+              bird: filtered[i],
+              onTap: () => _navigateToBird(filtered[i]),
             ),
           )
         else
           // ── Responsive grid ──────────────────────────────────────────────
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: LayoutBuilder(
-              builder: (ctx, constraints) {
-                final w = constraints.maxWidth;
-                final cols = w < 380 ? 1 : w < 640 ? 2 : 3;
-                return GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate:
-                      SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: cols,
-                    crossAxisSpacing: 10,
-                    mainAxisSpacing: 10,
-                    childAspectRatio: cols == 1 ? 2.0 : 0.74,
-                  ),
-                  itemCount: filtered.length > _displayCount
-                      ? _displayCount
-                      : filtered.length,
-                  itemBuilder: (context, i) => _BirdCard(
-                    bird: filtered[i],
-                    fmtPrice: _fmt,
-                    onTap: () => _navigateToBird(filtered[i]),
-                  ),
-                );
-              },
+          HomeResponsiveGrid(
+            itemCount: filtered.length > _displayCount
+                ? _displayCount
+                : filtered.length,
+            aspectRatioFor: (cols) => cols == 2 ? 0.58 : 0.7,
+            singleColumnAsList: true,
+            itemBuilder: (context, i) => _BirdCard(
+              bird: filtered[i],
+              onTap: () => _navigateToBird(filtered[i]),
             ),
           ),
 
@@ -372,111 +238,13 @@ class _HomeStoreBirdsSectionState extends State<HomeStoreBirdsSection> {
             filtered.isNotEmpty &&
             !widget.isSellerView) ...[
           const SizedBox(height: 14),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: SizedBox(
-              width: double.infinity,
-              height: 46,
-              child: ElevatedButton.icon(
-                onPressed: () {},
-                icon: const Icon(Icons.flutter_dash, size: 18),
-                label: Text(
-                  'عرض جميع الطيور (${widget.birds.length})',
-                  style: const TextStyle(
-                      fontSize: 14, fontWeight: FontWeight.bold),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
-            ),
+          HomeViewAllButton(
+            label: 'عرض جميع الطيور (${widget.birds.length})',
+            icon: Icons.flutter_dash,
+            onTap: () {},
           ),
         ],
       ],
-    );
-  }
-}
-
-// ── Shared dropdown ──────────────────────────────────────────────────────────
-
-class _Dropdown extends StatelessWidget {
-  final String value;
-  final List<String> options;
-  final ValueChanged<String> onChanged;
-
-  const _Dropdown({
-    required this.value,
-    required this.options,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 40,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: options.contains(value) ? value : options.first,
-          isExpanded: true,
-          style: const TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 13,
-              fontFamily: 'Cairo'),
-          icon: const Icon(Icons.keyboard_arrow_down_rounded,
-              color: AppColors.textSecondary),
-          items: options
-              .map((v) => DropdownMenuItem(
-                  value: v,
-                  child: Text(v, textAlign: TextAlign.start)))
-              .toList(),
-          onChanged: (v) => onChanged(v ?? value),
-        ),
-      ),
-    );
-  }
-}
-
-// ── Icon button ──────────────────────────────────────────────────────────────
-
-class _IconBtn extends StatelessWidget {
-  final IconData icon;
-  final VoidCallback onTap;
-  final bool active;
-
-  const _IconBtn({
-    required this.icon,
-    required this.onTap,
-    this.active = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          color: active ? AppColors.primaryLight : Colors.white,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-              color: active ? AppColors.primary : AppColors.border),
-        ),
-        child: Icon(icon,
-            color: active ? AppColors.primary : AppColors.textSecondary,
-            size: 20),
-      ),
     );
   }
 }
@@ -485,14 +253,9 @@ class _IconBtn extends StatelessWidget {
 
 class _BirdCard extends StatelessWidget {
   final BirdSummaryModel bird;
-  final String Function(double) fmtPrice;
   final VoidCallback onTap;
 
-  const _BirdCard({
-    required this.bird,
-    required this.fmtPrice,
-    required this.onTap,
-  });
+  const _BirdCard({required this.bird, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -554,7 +317,9 @@ class _BirdCard extends StatelessWidget {
                       right: 8,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 3),
+                          horizontal: 6,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: bird.gender == 'male'
                               ? AppColors.blue
@@ -565,12 +330,13 @@ class _BirdCard extends StatelessWidget {
                           bird.gender == 'male'
                               ? l.male
                               : bird.gender == 'female'
-                                  ? l.female
-                                  : l.genderYoung,
+                              ? l.female
+                              : l.genderUnspecified,
                           style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 9,
-                              fontWeight: FontWeight.bold),
+                            color: Colors.white,
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ),
@@ -595,14 +361,16 @@ class _BirdCard extends StatelessWidget {
                         child: CircleAvatar(
                           radius: 28,
                           backgroundColor: AppColors.primaryLight,
-                          backgroundImage: (thumbnailUrl != null &&
-                                  thumbnailUrl.isNotEmpty)
+                          backgroundImage:
+                              (thumbnailUrl != null && thumbnailUrl.isNotEmpty)
                               ? NetworkImage(thumbnailUrl) as ImageProvider
                               : null,
-                          child: (thumbnailUrl == null ||
-                                  thumbnailUrl.isEmpty)
-                              ? const Icon(Icons.flutter_dash,
-                                  color: AppColors.primary, size: 24)
+                          child: (thumbnailUrl == null || thumbnailUrl.isEmpty)
+                              ? const Icon(
+                                  Icons.flutter_dash,
+                                  color: AppColors.primary,
+                                  size: 24,
+                                )
                               : null,
                         ),
                       ),
@@ -633,7 +401,9 @@ class _BirdCard extends StatelessWidget {
                   Text(
                     bird.colour,
                     style: const TextStyle(
-                        fontSize: 10, color: AppColors.textSecondary),
+                      fontSize: 10,
+                      color: AppColors.textSecondary,
+                    ),
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -643,15 +413,17 @@ class _BirdCard extends StatelessWidget {
                     Text(
                       bird.description,
                       style: const TextStyle(
-                          fontSize: 10, color: AppColors.textSecondary),
+                        fontSize: 10,
+                        color: AppColors.textSecondary,
+                      ),
                       textAlign: TextAlign.center,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ],
                   const SizedBox(height: 6),
-                  Text(
-                    'ج.م ${fmtPrice(bird.price)}',
+                  PriceText(
+                    bird.price,
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
@@ -677,11 +449,14 @@ class _BirdCard extends StatelessWidget {
                     foregroundColor: Colors.white,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10)),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                     padding: EdgeInsets.zero,
                   ),
-                  child: Text(l.viewDetails,
-                      style: const TextStyle(fontSize: 11)),
+                  child: Text(
+                    l.viewDetails,
+                    style: const TextStyle(fontSize: 11),
+                  ),
                 ),
               ),
             ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/constants/app_colors.dart';
+import '../../../../../core/widgets/home_list_controls.dart';
+import '../../../../../core/widgets/price_text.dart';
 import '../../../auctions/view/pages/auction_detail_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
@@ -14,135 +16,131 @@ class HomeAuctionsSection extends StatefulWidget {
 }
 
 class _HomeAuctionsSectionState extends State<HomeAuctionsSection> {
-  bool _isHorizontal = false;
-  int _displayCount = 10;
   static const _countOptions = [4, 6, 8, 10, 12];
+
+  String _query = '';
+  bool _searchOpen = false;
+  bool _isHorizontal = false;
+  int _displayCount = 6;
+  final _searchCtrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  List<Map<String, dynamic>> get _filtered {
+    final q = _query.trim().toLowerCase();
+    if (q.isEmpty) return widget.auctions;
+    return widget.auctions.where((a) {
+      final hay = '${a['name'] ?? ''} ${a['origin'] ?? ''} ${a['note'] ?? ''}'
+          .toLowerCase();
+      return hay.contains(q);
+    }).toList();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final screenH = MediaQuery.sizeOf(context).height;
-    final screenW = MediaQuery.sizeOf(context).width;
+    final filtered = _filtered;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // ── Section header ──────────────────────────────────────────────────
+        HomeSectionHeader(
+          title: l.endingSoon,
+          badgeText: '${widget.auctions.length}',
+        ),
+
+        const SizedBox(height: 10),
+
+        // ── Filter row ──────────────────────────────────────────────────────
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
             children: [
-              Text(
-                l.endingSoon,
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: AppColors.primaryLight,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  '${widget.auctions.length}',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
-                  ),
-                ),
-              ),
               const Spacer(),
-              // Count dropdown — shown only in vertical mode
+              // Count dropdown — shown only in grid mode
               if (!_isHorizontal) ...[
-                Container(
-                  height: 36,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<int>(
-                      value: _displayCount,
-                      style: const TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 13,
-                          fontFamily: 'Cairo'),
-                      icon: const Icon(Icons.keyboard_arrow_down_rounded,
-                          color: AppColors.textSecondary, size: 16),
-                      items: _countOptions
-                          .map((n) => DropdownMenuItem(
-                              value: n, child: Text('$n')))
-                          .toList(),
-                      onChanged: (v) =>
-                          setState(() => _displayCount = v ?? _displayCount),
-                    ),
-                  ),
+                HomeCountDropdown(
+                  value: _displayCount,
+                  options: _countOptions,
+                  onChanged: (v) => setState(() => _displayCount = v),
                 ),
                 const SizedBox(width: 8),
               ],
-              // Layout toggle
-              GestureDetector(
+              HomeIconToggleButton(
+                icon: _searchOpen ? Icons.close_rounded : Icons.search_rounded,
+                active: _searchOpen,
+                onTap: () => setState(() {
+                  _searchOpen = !_searchOpen;
+                  if (!_searchOpen) {
+                    _searchCtrl.clear();
+                    _query = '';
+                  }
+                }),
+              ),
+              const SizedBox(width: 8),
+              HomeIconToggleButton(
+                icon: _isHorizontal
+                    ? Icons.grid_view_rounded
+                    : Icons.view_carousel_rounded,
+                active: false,
                 onTap: () => setState(() => _isHorizontal = !_isHorizontal),
-                child: Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: Icon(
-                    _isHorizontal
-                        ? Icons.view_agenda_rounded
-                        : Icons.view_carousel_rounded,
-                    color: AppColors.textSecondary,
-                    size: 18,
-                  ),
-                ),
               ),
             ],
           ),
         ),
 
-        const SizedBox(height: 12),
+        // ── Search field ────────────────────────────────────────────────────
+        if (_searchOpen) ...[
+          const SizedBox(height: 8),
+          HomeSearchField(
+            controller: _searchCtrl,
+            hintText: 'ابحث بالاسم أو المنشأ...',
+            onChanged: (v) => setState(() => _query = v),
+          ),
+        ],
 
-        if (_isHorizontal)
+        const SizedBox(height: 8),
+
+        // ── Count label ─────────────────────────────────────────────────────
+        HomeResultsCountLabel(
+          text: () {
+            final shown = _isHorizontal
+                ? filtered.length
+                : (filtered.length > _displayCount
+                      ? _displayCount
+                      : filtered.length);
+            return 'عرض $shown من ${widget.auctions.length} مزاد';
+          }(),
+        ),
+
+        const SizedBox(height: 10),
+
+        if (filtered.isEmpty)
+          const HomeEmptyState(message: 'لا توجد مزادات مطابقة')
+        else if (_isHorizontal)
           // ── Horizontal carousel ─────────────────────────────────────────
-          SizedBox(
-            height: screenH * 0.41,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsetsDirectional.only(start: 16),
-              itemCount: widget.auctions.length,
-              itemBuilder: (context, i) => Padding(
-                padding: const EdgeInsetsDirectional.only(end: 14),
-                child: SizedBox(
-                  width: screenW * 0.67,
-                  child: _AuctionCard(auction: widget.auctions[i]),
-                ),
-              ),
-            ),
+          HomeResponsiveCarousel(
+            itemCount: filtered.length,
+            itemWidthFactor: 0.67,
+            useIntrinsicHeight: true,
+            itemBuilder: (context, i) => _AuctionCard(auction: filtered[i]),
           )
         else
-          // ── Vertical list ───────────────────────────────────────────────
-          Padding(
+          // ── Responsive grid ───────────────────────────────────────────────
+          HomeResponsiveGrid(
+            itemCount: filtered.length > _displayCount
+                ? _displayCount
+                : filtered.length,
+            columnsFor: (w) => w < 680 ? 1 : 2,
+            aspectRatioFor: (cols) => 0.7,
+            singleColumnAsList: true,
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              children: widget.auctions
-                  .take(_displayCount)
-                  .map((auction) => Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
-                        child: _AuctionCard(auction: auction),
-                      ))
-                  .toList(),
-            ),
+            itemBuilder: (context, i) => _AuctionCard(auction: filtered[i]),
           ),
       ],
     );
@@ -164,11 +162,11 @@ class _AuctionCard extends StatelessWidget {
     return GestureDetector(
       onTap: auctionId != null
           ? () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => AuctionDetailPage(auctionId: auctionId),
-                ),
-              )
+              context,
+              MaterialPageRoute(
+                builder: (_) => AuctionDetailPage(auctionId: auctionId),
+              ),
+            )
           : null,
       child: Container(
         decoration: BoxDecoration(
@@ -198,19 +196,26 @@ class _AuctionCard extends StatelessWidget {
                         ? Image.network(
                             thumbnailUrl,
                             fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) => Container(
-                              color: placeholderColor,
-                              child: const Center(
-                                child: Icon(Icons.flutter_dash,
-                                    color: Colors.white54, size: 50),
-                              ),
-                            ),
+                            errorBuilder: (context, error, stackTrace) =>
+                                Container(
+                                  color: placeholderColor,
+                                  child: const Center(
+                                    child: Icon(
+                                      Icons.flutter_dash,
+                                      color: Colors.white54,
+                                      size: 50,
+                                    ),
+                                  ),
+                                ),
                           )
                         : Container(
                             color: placeholderColor,
                             child: const Center(
-                              child: Icon(Icons.flutter_dash,
-                                  color: Colors.white54, size: 50),
+                              child: Icon(
+                                Icons.flutter_dash,
+                                color: Colors.white54,
+                                size: 50,
+                              ),
                             ),
                           ),
                   ),
@@ -224,12 +229,19 @@ class _AuctionCard extends StatelessWidget {
                       _OverlayChip(
                         child: Row(
                           children: [
-                            const Icon(Icons.star_rounded,
-                                color: Colors.amber, size: 13),
+                            const Icon(
+                              Icons.star_rounded,
+                              color: Colors.amber,
+                              size: 13,
+                            ),
                             const SizedBox(width: 3),
-                            Text(auction['rating'] as String,
-                                style: const TextStyle(
-                                    color: Colors.white, fontSize: 12)),
+                            Text(
+                              auction['rating'] as String,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -237,12 +249,19 @@ class _AuctionCard extends StatelessWidget {
                       _OverlayChip(
                         child: Row(
                           children: [
-                            const Icon(Icons.visibility_outlined,
-                                color: Colors.white70, size: 12),
+                            const Icon(
+                              Icons.visibility_outlined,
+                              color: Colors.white70,
+                              size: 12,
+                            ),
                             const SizedBox(width: 3),
-                            Text(auction['views'] as String,
-                                style: const TextStyle(
-                                    color: Colors.white, fontSize: 12)),
+                            Text(
+                              auction['views'] as String,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -256,26 +275,32 @@ class _AuctionCard extends StatelessWidget {
                   right: 0,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        vertical: 8, horizontal: 12),
+                      vertical: 8,
+                      horizontal: 12,
+                    ),
                     color: AppColors.primary.withValues(alpha: 0.92),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         _CountdownUnit(
-                            value: auction['seconds'] as String,
-                            label: l.thanya),
+                          value: auction['seconds'] as String,
+                          label: l.thanya,
+                        ),
                         _sep(),
                         _CountdownUnit(
-                            value: auction['minutes'] as String,
-                            label: l.dqyqa),
+                          value: auction['minutes'] as String,
+                          label: l.dqyqa,
+                        ),
                         _sep(),
                         _CountdownUnit(
-                            value: auction['hours'] as String,
-                            label: l.saaa2),
+                          value: auction['hours'] as String,
+                          label: l.saaa2,
+                        ),
                         _sep(),
                         _CountdownUnit(
-                            value: auction['days'] as String,
-                            label: l.ywm2),
+                          value: auction['days'] as String,
+                          label: l.ywm2,
+                        ),
                       ],
                     ),
                   ),
@@ -300,15 +325,21 @@ class _AuctionCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 4),
-                  Text(auction['origin'] as String,
-                      style: const TextStyle(
-                          fontSize: 12, color: AppColors.textSecondary)),
+                  Text(
+                    auction['origin'] as String,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
                   if ((auction['note'] as String).isNotEmpty) ...[
                     const SizedBox(height: 4),
                     Text(
                       auction['note'] as String,
                       style: const TextStyle(
-                          fontSize: 12, color: AppColors.textSecondary),
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -319,15 +350,20 @@ class _AuctionCard extends StatelessWidget {
                       Expanded(
                         child: OutlinedButton.icon(
                           onPressed: () {},
-                          icon: const Icon(Icons.notifications_none_rounded,
-                              size: 16),
-                          label: Text(l.notifyWhenAvailable,
-                              style: const TextStyle(fontSize: 12)),
+                          icon: const Icon(
+                            Icons.notifications_none_rounded,
+                            size: 16,
+                          ),
+                          label: Text(
+                            l.notifyWhenAvailable,
+                            style: const TextStyle(fontSize: 12),
+                          ),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.primary,
                             side: const BorderSide(color: AppColors.primary),
                             shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10)),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
                           ),
                         ),
                       ),
@@ -335,12 +371,15 @@ class _AuctionCard extends StatelessWidget {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text(l.expectedPrice,
-                              style: const TextStyle(
-                                  fontSize: 11,
-                                  color: AppColors.textSecondary)),
                           Text(
-                            'ج.م ${auction['price']}',
+                            l.expectedPrice,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                          PriceText(
+                            (auction['price'] as num?) ?? 0,
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
@@ -358,17 +397,22 @@ class _AuctionCard extends StatelessWidget {
                       Text(
                         auction['seller'] as String,
                         style: const TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textSecondary,
-                            fontWeight: FontWeight.w500),
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                       const SizedBox(width: 6),
                       CircleAvatar(
                         radius: 10,
                         backgroundColor: AppColors.primaryLight,
-                        child: Text('م',
-                            style: const TextStyle(
-                                fontSize: 10, color: AppColors.primary)),
+                        child: Text(
+                          'م',
+                          style: const TextStyle(
+                            fontSize: 10,
+                            color: AppColors.primary,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -382,13 +426,16 @@ class _AuctionCard extends StatelessWidget {
   }
 
   Widget _sep() => const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 6),
-        child: Text(':',
-            style: TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.bold)),
-      );
+    padding: EdgeInsets.symmetric(horizontal: 6),
+    child: Text(
+      ':',
+      style: TextStyle(
+        color: Colors.white,
+        fontSize: 18,
+        fontWeight: FontWeight.bold,
+      ),
+    ),
+  );
 }
 
 class _CountdownUnit extends StatelessWidget {
@@ -410,16 +457,18 @@ class _CountdownUnit extends StatelessWidget {
             borderRadius: BorderRadius.circular(6),
           ),
           child: Center(
-            child: Text(value,
-                style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold)),
+            child: Text(
+              value,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 2),
-        Text(label,
-            style: const TextStyle(color: Colors.white70, fontSize: 9)),
+        Text(label, style: const TextStyle(color: Colors.white70, fontSize: 9)),
       ],
     );
   }

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
+import '../../../home/view/widgets/welcome_tape_bar.dart';
 import '../../../transfers/view/pages/create_transfer_page.dart';
 import '../../model/seller_product_model.dart';
 import '../../viewmodel/seller_products_bloc.dart';
@@ -58,8 +60,9 @@ class _SellerProductsViewState extends State<_SellerProductsView> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                  state.mutationError ??
-                      AppLocalizations.of(context).errorOccurred7),
+                state.mutationError ??
+                    AppLocalizations.of(context).errorOccurred7,
+              ),
               backgroundColor: AppColors.error,
             ),
           );
@@ -72,11 +75,13 @@ class _SellerProductsViewState extends State<_SellerProductsView> {
             _Header(
               mode: _mode,
               onToggle: () => setState(
-                () => _mode =
-                    _mode == _ViewMode.grid ? _ViewMode.list : _ViewMode.grid,
+                () => _mode = _mode == _ViewMode.grid
+                    ? _ViewMode.list
+                    : _ViewMode.grid,
               ),
             ),
             _CategoryFilter(),
+            const WelcomeTapeBar(),
             Expanded(child: _Body(mode: _mode)),
           ],
         ),
@@ -84,8 +89,10 @@ class _SellerProductsViewState extends State<_SellerProductsView> {
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
           icon: Icon(Icons.add_rounded),
-          label: Text('إضافة منتج',
-              style: TextStyle(fontWeight: FontWeight.bold)),
+          label: Text(
+            'إضافة منتج',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
           onPressed: () => _openForm(context, product: null),
         ),
       ),
@@ -129,9 +136,12 @@ class _Header extends StatelessWidget {
         // RTL: back arrow rightmost, title center, toggle + count leftmost
         children: [
           GestureDetector(
-            onTap: () => Navigator.pop(context),
-            child: Icon(Icons.arrow_back_ios_rounded,
-                color: Colors.white, size: 20),
+            onTap: () => context.pop(),
+            child: Icon(
+              Icons.arrow_back_ios_rounded,
+              color: Colors.white,
+              size: 20,
+            ),
           ),
           Expanded(
             child: Text(
@@ -186,7 +196,6 @@ class _CategoryFilter extends StatelessWidget {
   Widget build(BuildContext context) {
     final chips = [
       (null, AppLocalizations.of(context).all3),
-      ('birds', 'طيور'),
       ('accessories', AppLocalizations.of(context).iksswarat2),
       ('supplements', AppLocalizations.of(context).no26),
       ('feeds', AppLocalizations.of(context).no27),
@@ -199,11 +208,13 @@ class _CategoryFilter extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           children: chips
-              .map((chip) => _FilterChip(
-                    label: chip.$2,
-                    category: chip.$1,
-                    selected: state.selectedCategory == chip.$1,
-                  ))
+              .map(
+                (chip) => _FilterChip(
+                  label: chip.$2,
+                  category: chip.$1,
+                  selected: state.selectedCategory == chip.$1,
+                ),
+              )
               .toList(),
         ),
       ),
@@ -225,9 +236,9 @@ class _FilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => context
-          .read<SellerProductsBloc>()
-          .add(SellerProductCategoryFiltered(category)),
+      onTap: () => context.read<SellerProductsBloc>().add(
+        SellerProductCategoryFiltered(category),
+      ),
       child: AnimatedContainer(
         duration: Duration(milliseconds: 200),
         margin: EdgeInsetsDirectional.only(end: 8),
@@ -266,7 +277,8 @@ class _Body extends StatelessWidget {
         if (state.status == SellerProductsStatus.loading ||
             state.status == SellerProductsStatus.initial) {
           return Center(
-              child: CircularProgressIndicator(color: AppColors.primary));
+            child: CircularProgressIndicator(color: AppColors.primary),
+          );
         }
 
         if (state.status == SellerProductsStatus.error) {
@@ -278,9 +290,9 @@ class _Body extends StatelessWidget {
           return _EmptyState(hasFilter: state.selectedCategory != null);
         }
 
-        Future<void> refresh() async => context
-            .read<SellerProductsBloc>()
-            .add(SellerProductsRefreshRequested());
+        Future<void> refresh() async => context.read<SellerProductsBloc>().add(
+          SellerProductsRefreshRequested(),
+        );
 
         // "All" selected → sectioned horizontal scroll per category
         if (state.selectedCategory == null) {
@@ -327,9 +339,9 @@ class _Body extends StatelessWidget {
         return _CategorySection(
           category: category,
           products: catProducts,
-          onViewAll: () => context
-              .read<SellerProductsBloc>()
-              .add(SellerProductCategoryFiltered(category)),
+          onViewAll: () => context.read<SellerProductsBloc>().add(
+            SellerProductCategoryFiltered(category),
+          ),
           onEdit: (p) => _openEdit(context, p),
           onTransfer: (p) => _openTransfer(context, p),
         );
@@ -346,7 +358,8 @@ class _Body extends StatelessWidget {
     final crossAxisCount = screenWidth > 600 ? 3 : 2;
     const hPad = 24.0; // 12 left + 12 right
     const spacing = 10.0;
-    final cardW = (screenWidth - hPad - (crossAxisCount - 1) * spacing) / crossAxisCount;
+    final cardW =
+        (screenWidth - hPad - (crossAxisCount - 1) * spacing) / crossAxisCount;
     final mainAxisExtent = cardW * 0.75 + 144.0; // image (4:3) + info area
 
     return CustomScrollView(
@@ -376,9 +389,9 @@ class _Body extends StatelessWidget {
           SliverToBoxAdapter(
             child: _LoadMoreButton(
               loading: state.status == SellerProductsStatus.loadingMore,
-              onTap: () => context
-                  .read<SellerProductsBloc>()
-                  .add(SellerProductsLoadMoreRequested()),
+              onTap: () => context.read<SellerProductsBloc>().add(
+                SellerProductsLoadMoreRequested(),
+              ),
             ),
           ),
         SliverToBoxAdapter(child: SizedBox(height: 100)),
@@ -398,9 +411,9 @@ class _Body extends StatelessWidget {
         if (i == products.length) {
           return _LoadMoreButton(
             loading: state.status == SellerProductsStatus.loadingMore,
-            onTap: () => context
-                .read<SellerProductsBloc>()
-                .add(SellerProductsLoadMoreRequested()),
+            onTap: () => context.read<SellerProductsBloc>().add(
+              SellerProductsLoadMoreRequested(),
+            ),
           );
         }
         return SellerProductCard(
@@ -500,8 +513,11 @@ class _CategorySection extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.keyboard_arrow_left_rounded,
-                        size: 18, color: AppColors.primary),
+                    Icon(
+                      Icons.keyboard_arrow_left_rounded,
+                      size: 18,
+                      color: AppColors.primary,
+                    ),
                     Text(
                       'عرض الكل',
                       style: TextStyle(
@@ -518,32 +534,34 @@ class _CategorySection extends StatelessWidget {
         ),
 
         // ── Horizontal scroll of cards ────────────────────────────────────
-        Builder(builder: (context) {
-          final screenWidth = MediaQuery.of(context).size.width;
-          final cardWidth = (screenWidth * 0.40).clamp(130.0, 180.0);
-          final sectionHeight = cardWidth * 0.75 + 124.0;
-          return SizedBox(
-            height: sectionHeight,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: EdgeInsetsDirectional.only(start: 16, end: 8),
-              itemCount: products.length,
-              itemBuilder: (ctx, i) => Padding(
-                padding: EdgeInsetsDirectional.only(end: 10),
-                child: SizedBox(
-                  width: cardWidth,
-                  child: SellerProductGridCard(
-                    product: products[i],
-                    onEdit: () => onEdit(products[i]),
-                    onTransfer: products[i].category == 'birds'
-                        ? () => onTransfer(products[i])
-                        : null,
+        Builder(
+          builder: (context) {
+            final screenWidth = MediaQuery.of(context).size.width;
+            final cardWidth = (screenWidth * 0.40).clamp(130.0, 180.0);
+            final sectionHeight = cardWidth * 0.75 + 124.0;
+            return SizedBox(
+              height: sectionHeight,
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                padding: EdgeInsetsDirectional.only(start: 16, end: 8),
+                itemCount: products.length,
+                itemBuilder: (ctx, i) => Padding(
+                  padding: EdgeInsetsDirectional.only(end: 10),
+                  child: SizedBox(
+                    width: cardWidth,
+                    child: SellerProductGridCard(
+                      product: products[i],
+                      onEdit: () => onEdit(products[i]),
+                      onTransfer: products[i].category == 'birds'
+                          ? () => onTransfer(products[i])
+                          : null,
+                    ),
                   ),
                 ),
               ),
-            ),
-          );
-        }),
+            );
+          },
+        ),
 
         SizedBox(height: 4),
       ],
@@ -572,17 +590,22 @@ class _LoadMoreButton extends StatelessWidget {
             foregroundColor: AppColors.primary,
             side: BorderSide(color: AppColors.primary),
             shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12)),
+              borderRadius: BorderRadius.circular(12),
+            ),
           ),
           child: loading
               ? SizedBox(
                   width: 20,
                   height: 20,
                   child: CircularProgressIndicator(
-                      strokeWidth: 2.5, color: AppColors.primary),
+                    strokeWidth: 2.5,
+                    color: AppColors.primary,
+                  ),
                 )
-              : Text(AppLocalizations.of(context).loadMore,
-                  style: TextStyle(fontWeight: FontWeight.bold)),
+              : Text(
+                  AppLocalizations.of(context).loadMore,
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
         ),
       ),
     );
@@ -601,17 +624,21 @@ class _EmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.inventory_2_outlined,
-              size: 64, color: AppColors.textHint.withValues(alpha: 0.5)),
+          Icon(
+            Icons.inventory_2_outlined,
+            size: 64,
+            color: AppColors.textHint.withValues(alpha: 0.5),
+          ),
           SizedBox(height: 16),
           Text(
             hasFilter
                 ? AppLocalizations.of(context).no28
                 : AppLocalizations.of(context).lmTdfAyMntjatBad,
             style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textSecondary),
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textSecondary,
+            ),
           ),
           SizedBox(height: 8),
           if (!hasFilter)
@@ -644,9 +671,9 @@ class _ErrorState extends StatelessWidget {
           ),
           SizedBox(height: 16),
           ElevatedButton.icon(
-            onPressed: () => context
-                .read<SellerProductsBloc>()
-                .add(SellerProductsRefreshRequested()),
+            onPressed: () => context.read<SellerProductsBloc>().add(
+              SellerProductsRefreshRequested(),
+            ),
             icon: Icon(Icons.refresh_rounded),
             label: Text(AppLocalizations.of(context).retry),
             style: ElevatedButton.styleFrom(

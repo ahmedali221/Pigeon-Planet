@@ -7,7 +7,10 @@ import '../../../promotions/viewmodel/buy_with_cashback_bloc.dart';
 import '../../model/datasources/points_remote_datasource.dart';
 import '../pages/points_history_page.dart';
 import '../pages/points_info_page.dart';
+import '../widgets/membership_level_card.dart';
 import '../../../loyalty/view/pages/seller_badges_page.dart';
+import '../../../promotions/view/widgets/redeemable_offers_section.dart';
+import '../../../subscription/view/pages/packages_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
 // ── Entry point ───────────────────────────────────────────────────────────────
@@ -31,10 +34,8 @@ class PointsSystemModal extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => PointsSystemModal(
-        pointsBalance: pointsBalance,
-        isSeller: isSeller,
-      ),
+      builder: (_) =>
+          PointsSystemModal(pointsBalance: pointsBalance, isSeller: isSeller),
     );
   }
 
@@ -44,10 +45,8 @@ class PointsSystemModal extends StatelessWidget {
       initialChildSize: 0.88,
       minChildSize: 0.55,
       maxChildSize: 0.95,
-      builder: (_, controller) => _ModalBody(
-        pointsBalance: pointsBalance,
-        isSeller: isSeller,
-      ),
+      builder: (_, controller) =>
+          _ModalBody(pointsBalance: pointsBalance, isSeller: isSeller),
     );
   }
 }
@@ -58,10 +57,7 @@ class _ModalBody extends StatefulWidget {
   final int pointsBalance;
   final bool isSeller;
 
-  _ModalBody({
-    required this.pointsBalance,
-    required this.isSeller,
-  });
+  _ModalBody({required this.pointsBalance, required this.isSeller});
 
   @override
   State<_ModalBody> createState() => _ModalBodyState();
@@ -71,6 +67,7 @@ class _ModalBodyState extends State<_ModalBody>
     with SingleTickerProviderStateMixin {
   late final TabController _tab;
   late final Future<LoyaltySnapshot> _snapshotFuture;
+  int? _balanceOverride;
 
   @override
   void initState() {
@@ -96,6 +93,8 @@ class _ModalBodyState extends State<_ModalBody>
         final data = snapshot.data;
         final isLoading =
             snapshot.connectionState == ConnectionState.waiting && data == null;
+        final balance =
+            _balanceOverride ?? data?.balance ?? widget.pointsBalance;
 
         return Container(
           decoration: BoxDecoration(
@@ -107,12 +106,12 @@ class _ModalBodyState extends State<_ModalBody>
               // ── Header ──────────────────────────────────────────────────────
               _ModalHeader(
                 tabController: _tab,
-                pointsBalance: data?.balance ?? widget.pointsBalance,
+                pointsBalance: balance,
                 isSeller: widget.isSeller,
               ),
 
               _BalanceBreakdown(
-                totalBalance: data?.balance ?? widget.pointsBalance,
+                totalBalance: balance,
                 loyaltyBalance: data?.loyaltyBalance,
                 packageBalance: data?.packageBalance,
               ),
@@ -132,12 +131,16 @@ class _ModalBodyState extends State<_ModalBody>
                       isLoading: isLoading,
                       transactions: data?.transactions ?? [],
                       isSeller: widget.isSeller,
-                      pointsBalance: data?.balance ?? widget.pointsBalance,
+                      pointsBalance: balance,
                     ),
                     _RewardsTab(
                       isLoading: isLoading,
                       badges: data?.badges ?? [],
                       catalog: data?.catalog ?? [],
+                      isSeller: widget.isSeller,
+                      pointsBalance: balance,
+                      onBalanceChanged: (next) =>
+                          setState(() => _balanceOverride = next),
                     ),
                   ],
                 ),
@@ -234,11 +237,7 @@ class _ModalHeader extends StatelessWidget {
                       color: Colors.white.withValues(alpha: 0.2),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(
-                      Icons.close,
-                      color: Colors.white,
-                      size: 17,
-                    ),
+                    child: Icon(Icons.close, color: Colors.white, size: 17),
                   ),
                 ),
               ],
@@ -350,10 +349,7 @@ class _ModalHeader extends StatelessWidget {
               dividerColor: Colors.transparent,
               labelColor: AppColors.primary,
               unselectedLabelColor: Colors.white70,
-              labelStyle: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 14,
-              ),
+              labelStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
               unselectedLabelStyle: TextStyle(fontSize: 14),
               tabs: [
                 Tab(text: AppLocalizations.of(context).pointsTabLabel),
@@ -504,10 +500,8 @@ class _PointsTab extends StatelessWidget {
           onTap: () => Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => PointsInfoPage(
-                balance: pointsBalance,
-                isSeller: isSeller,
-              ),
+              builder: (_) =>
+                  PointsInfoPage(balance: pointsBalance, isSeller: isSeller),
             ),
           ),
         ),
@@ -532,44 +526,32 @@ class _PointsTab extends StatelessWidget {
             child: TextButton.icon(
               onPressed: () => Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => PointsHistoryPage(),
-                ),
+                MaterialPageRoute(builder: (_) => PointsHistoryPage()),
               ),
               icon: Icon(Icons.history_rounded, size: 16),
               label: Text(AppLocalizations.of(context).viewAllTransactions),
               style: TextButton.styleFrom(
                 foregroundColor: AppColors.primary,
                 padding: EdgeInsets.symmetric(horizontal: 8),
-                textStyle: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                ),
+                textStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
               ),
             ),
           ),
 
-        if (!isSeller) ...[
-          SizedBox(height: 8),
-          _ConvertCashbackCard(),
-        ],
+        if (!isSeller) ...[SizedBox(height: 8), _ConvertCashbackCard()],
 
         SizedBox(height: 20),
 
         // How to earn
-        _SectionTitle(icon: '⚡', label: AppLocalizations.of(context).howEarnPoints),
+        _SectionTitle(
+          icon: '⚡',
+          label: AppLocalizations.of(context).howEarnPoints,
+        ),
         SizedBox(height: 10),
         ...(isSeller
-              ? _sellerEarnItems(AppLocalizations.of(context))
-              : _customerEarnItems(AppLocalizations.of(context)))
+                ? _sellerEarnItems(AppLocalizations.of(context))
+                : _customerEarnItems(AppLocalizations.of(context)))
             .map((e) => _EarnTile(item: e)),
-
-        SizedBox(height: 20),
-
-        // Points value table
-        _SectionTitle(icon: '📊', label: AppLocalizations.of(context).pointsValue),
-        SizedBox(height: 10),
-        _PointsValueTable(),
 
         SizedBox(height: 20),
 
@@ -803,115 +785,23 @@ class _EarnTile extends StatelessWidget {
   }
 }
 
-class _PointsValueTable extends StatelessWidget {
-  _PointsValueTable();
-
-  static List<(int, String)> _rows(AppLocalizations l) => [
-    (50, l.pointsValueDiscountPublish5),
-    (100, l.pointsValueDiscountDeal10),
-    (200, l.pointsValueFreeWeek),
-    (500, l.pointsValueAdUpgrade2),
-    (750, l.pointsValueTrustedSellerBadge),
-    (1000, l.pointsValueFreeMonth),
-    (2500, l.pointsValueHomepageFeaturedAd),
-    (5000, l.pointsValueVipThreeMonths),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final rows = _rows(AppLocalizations.of(context));
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        children: List.generate(rows.length, (i) {
-          final (pts, label) = rows[i];
-          final isLast = i == rows.length - 1;
-          return Column(
-            children: [
-              Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 11,
-                ),
-                child: Row(
-                  children: [
-                    // points (rightmost)
-                    Container(
-                      width: 64,
-                      padding: EdgeInsets.symmetric(vertical: 5),
-                      decoration: BoxDecoration(
-                        color: _milestoneColor(pts).withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.monetization_on_rounded,
-                            color: AppColors.orange,
-                            size: 13,
-                          ),
-                          SizedBox(width: 3),
-                          Text(
-                            '$pts',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
-                              color: _milestoneColor(pts),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        label,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ),
-                    Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      size: 13,
-                      color: AppColors.textHint,
-                    ),
-                  ],
-                ),
-              ),
-              if (!isLast) Divider(height: 1, indent: 14, endIndent: 14),
-            ],
-          );
-        }),
-      ),
-    );
-  }
-
-  static Color _milestoneColor(int pts) {
-    if (pts >= 2500) return AppColors.purple;
-    if (pts >= 1000) return AppColors.blue;
-    if (pts >= 500) return AppColors.orange;
-    return AppColors.primary;
-  }
-}
-
 // ── Tab 2: Rewards ────────────────────────────────────────────────────────────
 
 class _RewardsTab extends StatelessWidget {
   final bool isLoading;
   final List<BadgeAwardModel> badges;
   final List<BadgeCatalogItem> catalog;
+  final bool isSeller;
+  final int pointsBalance;
+  final ValueChanged<int>? onBalanceChanged;
 
   _RewardsTab({
     required this.isLoading,
     required this.badges,
     required this.catalog,
+    required this.isSeller,
+    required this.pointsBalance,
+    this.onBalanceChanged,
   });
 
   @override
@@ -919,7 +809,10 @@ class _RewardsTab extends StatelessWidget {
     return ListView(
       padding: EdgeInsets.all(16),
       children: [
-        _SectionTitle(icon: '•', label: AppLocalizations.of(context).myBadgesSection),
+        _SectionTitle(
+          icon: '•',
+          label: AppLocalizations.of(context).myBadgesSection,
+        ),
         SizedBox(height: 10),
         if (isLoading)
           _LoadingCard()
@@ -948,33 +841,67 @@ class _RewardsTab extends StatelessWidget {
 
         // Badge catalog from backend
         if (!isLoading && catalog.isNotEmpty) ...[
-          _SectionTitle(icon: '🏅', label: AppLocalizations.of(context).availableBadges),
+          _SectionTitle(
+            icon: '🏅',
+            label: AppLocalizations.of(context).availableBadges,
+          ),
           SizedBox(height: 10),
-          ...catalog.map((item) => _BadgeCatalogTile(
-                item: item,
-                earned: badges.any((b) => b.badgeType == item.badgeType),
-              )),
+          ...catalog.map(
+            (item) => _BadgeCatalogTile(
+              item: item,
+              earned: badges.any((b) => b.badgeType == item.badgeType),
+            ),
+          ),
           SizedBox(height: 20),
         ],
 
         // How to redeem
-        _SectionTitle(icon: '🎁', label: AppLocalizations.of(context).howGetReward),
+        _SectionTitle(
+          icon: '🎁',
+          label: AppLocalizations.of(context).howGetReward,
+        ),
         SizedBox(height: 10),
         _HowToRedeemCard(),
 
         SizedBox(height: 20),
 
-        // Rewards catalogue
-        _SectionTitle(icon: '🏆', label: AppLocalizations.of(context).availablePrizes),
-        SizedBox(height: 10),
-        ..._rewardCatalogue(AppLocalizations.of(context)).map((r) => _RewardCard(reward: r)),
+        // Real points-for-voucher redemption (customer only — backend scopes
+        // manager_grant discount/cashback redemption to customer profiles)
+        if (!isSeller) ...[
+          _SectionTitle(
+            icon: '🏆',
+            label: AppLocalizations.of(context).redeemableOffersSection,
+          ),
+          SizedBox(height: 10),
+          RedeemableOffersSection(
+            pointsBalance: pointsBalance,
+            onBalanceChanged: onBalanceChanged,
+          ),
+          SizedBox(height: 20),
+        ],
 
-        SizedBox(height: 20),
+        // Free package activation with points (seller only)
+        if (isSeller) ...[
+          _ModalNavBanner(
+            icon: Icons.inventory_2_rounded,
+            title: AppLocalizations.of(context).redeemPackageWithPointsBannerTitle,
+            subtitle:
+                AppLocalizations.of(context).redeemPackageWithPointsBannerSubtitle,
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => PackagesPage()),
+            ),
+          ),
+          SizedBox(height: 20),
+        ],
 
-        // Tiers
-        _SectionTitle(icon: '⭐', label: AppLocalizations.of(context).membershipLevels),
+        // Real membership level, driven by completed-order count
+        _SectionTitle(
+          icon: '⭐',
+          label: AppLocalizations.of(context).membershipLevelSectionTitle,
+        ),
         SizedBox(height: 10),
-        _TiersCard(),
+        MembershipLevelCard(isSeller: isSeller),
 
         SizedBox(height: 16),
       ],
@@ -982,227 +909,12 @@ class _RewardsTab extends StatelessWidget {
   }
 }
 
-List<_Reward> _rewardCatalogue(AppLocalizations l) => [
-  _Reward(
-    emoji: '🎟️',
-    title: l.rewardAuctionFeeDiscount,
-    subtitle: l.rewardAuctionFeeDiscountSub,
-    cost: 100,
-    category: l.rewardDiscountsCategory,
-    categoryColor: AppColors.primary,
-  ),
-  _Reward(
-    emoji: '📦',
-    title: l.rewardFreeWeeklySubscription,
-    subtitle: l.rewardFreeWeeklySubscriptionSub,
-    cost: 200,
-    category: l.rewardSubscriptionsCategory,
-    categoryColor: AppColors.blue,
-  ),
-  _Reward(
-    emoji: '🔝',
-    title: l.rewardAdUpgrade,
-    subtitle: l.rewardAdUpgradeSub,
-    cost: 500,
-    category: l.rewardPromotionCategory,
-    categoryColor: AppColors.orange,
-  ),
-  _Reward(
-    emoji: '✅',
-    title: l.rewardTrustedSellerBadge,
-    subtitle: l.rewardTrustedSellerBadgeSub,
-    cost: 750,
-    category: l.rewardFeaturesCategory,
-    categoryColor: AppColors.purple,
-  ),
-  _Reward(
-    emoji: '🌟',
-    title: l.rewardFreeMonthlySubscription,
-    subtitle: l.rewardFreeMonthlySubscriptionSub,
-    cost: 1000,
-    category: l.rewardSubscriptionsCategory,
-    categoryColor: AppColors.blue,
-  ),
-  _Reward(
-    emoji: '📣',
-    title: l.rewardFeaturedHomepageAd,
-    subtitle: l.rewardFeaturedHomepageAdSub,
-    cost: 2500,
-    category: l.rewardPromotionCategory,
-    categoryColor: AppColors.orange,
-  ),
-  _Reward(
-    emoji: '👑',
-    title: l.rewardVipMembership,
-    subtitle: l.rewardVipMembershipSub,
-    cost: 5000,
-    category: 'VIP',
-    categoryColor: Color(0xFFD4A017),
-  ),
-];
-
-class _Reward {
-  final String emoji;
-  final String title;
-  final String subtitle;
-  final int cost;
-  final String category;
-  final Color categoryColor;
-  _Reward({
-    required this.emoji,
-    required this.title,
-    required this.subtitle,
-    required this.cost,
-    required this.category,
-    required this.categoryColor,
-  });
-}
-
-class _RewardCard extends StatelessWidget {
-  final _Reward reward;
-  _RewardCard({required this.reward});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Padding(
-        padding: EdgeInsets.all(14),
-        child: Row(
-          children: [
-            // emoji circle (rightmost)
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: reward.categoryColor.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Center(
-                child: Text(reward.emoji, style: TextStyle(fontSize: 24)),
-              ),
-            ),
-            SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        reward.title,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      SizedBox(width: 6),
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: reward.categoryColor.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          reward.category,
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                            color: reward.categoryColor,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 3),
-                  Text(
-                    reward.subtitle,
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  SizedBox(height: 8),
-                  // cost + redeem button
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.monetization_on_rounded,
-                        color: AppColors.orange,
-                        size: 14,
-                      ),
-                      SizedBox(width: 3),
-                      Text(
-                        AppLocalizations.of(context).pointsAmount(reward.cost),
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.orange,
-                        ),
-                      ),
-                      Spacer(),
-                      GestureDetector(
-                        onTap: () => _showComingSoon(context),
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                AppColors.primaryDark,
-                                AppColors.primary,
-                              ],
-                              begin: Alignment.centerRight,
-                              end: Alignment.centerLeft,
-                            ),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Text(
-                            AppLocalizations.of(context).redeem,
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _showComingSoon(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(AppLocalizations.of(context).pointsRedemptionComingSoon),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-}
-
 class _HowToRedeemCard extends StatelessWidget {
   _HowToRedeemCard();
 
-  static List<({IconData icon, Color color, String text})> _steps(AppLocalizations l) => [
+  static List<({IconData icon, Color color, String text})> _steps(
+    AppLocalizations l,
+  ) => [
     (
       icon: Icons.monetization_on_rounded,
       color: AppColors.orange,
@@ -1235,7 +947,9 @@ class _HowToRedeemCard extends StatelessWidget {
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
-        children: List.generate(_steps(AppLocalizations.of(context)).length, (i) {
+        children: List.generate(_steps(AppLocalizations.of(context)).length, (
+          i,
+        ) {
           final s = _steps(AppLocalizations.of(context))[i];
           return Padding(
             padding: EdgeInsets.only(bottom: 12),
@@ -1281,116 +995,6 @@ class _HowToRedeemCard extends StatelessWidget {
                 Icon(s.icon, color: s.color, size: 20),
               ],
             ),
-          );
-        }),
-      ),
-    );
-  }
-}
-
-class _TiersCard extends StatelessWidget {
-  _TiersCard();
-
-  static List<({String emoji, String name, String range, Color color, Color bg})> _tiers(AppLocalizations l) => [
-    (
-      emoji: '🥉',
-      name: l.tierBronze,
-      range: l.tierBronzeRange,
-      color: Color(0xFFCD7F32),
-      bg: Color(0xFFFFF8F0),
-    ),
-    (
-      emoji: '🥈',
-      name: l.tierSilver,
-      range: l.tierSilverRange,
-      color: Color(0xFF9E9E9E),
-      bg: Color(0xFFF5F5F5),
-    ),
-    (
-      emoji: '🥇',
-      name: l.tierGold,
-      range: l.tierGoldRange,
-      color: Color(0xFFD4A017),
-      bg: Color(0xFFFFFDE7),
-    ),
-    (
-      emoji: '💎',
-      name: 'VIP',
-      range: l.tierVipRange,
-      color: AppColors.purple,
-      bg: AppColors.purpleLight,
-    ),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        children: List.generate(_tiers(AppLocalizations.of(context)).length, (i) {
-          final t = _tiers(AppLocalizations.of(context))[i];
-          final isLast = i == _tiers(AppLocalizations.of(context)).length - 1;
-          return Column(
-            children: [
-              Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 12,
-                ),
-                child: Row(
-                  children: [
-                    // emoji + name (rightmost)
-                    Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        color: t.bg,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Center(
-                        child: Text(
-                          t.emoji,
-                          style: TextStyle(fontSize: 22),
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            t.name,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: t.color,
-                            ),
-                          ),
-                          Text(
-                            t.range,
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Icon(
-                      Icons.workspace_premium_rounded,
-                      color: t.color,
-                      size: 20,
-                    ),
-                  ],
-                ),
-              ),
-              if (!isLast) Divider(height: 1, indent: 14, endIndent: 14),
-            ],
           );
         }),
       ),
@@ -1446,10 +1050,7 @@ class _InlineNotice extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 12,
-              ),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
             ),
           ),
         ],
@@ -1566,7 +1167,9 @@ class _BuyWithCashbackSheetState extends State<_BuyWithCashbackSheet> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(
-                  AppLocalizations.of(context).cashbackConversionSuccess(state.pointsAwarded ?? 0),
+                  AppLocalizations.of(
+                    context,
+                  ).cashbackConversionSuccess(state.pointsAwarded ?? 0),
                 ),
                 backgroundColor: AppColors.primary,
                 behavior: SnackBarBehavior.floating,
@@ -1575,7 +1178,10 @@ class _BuyWithCashbackSheetState extends State<_BuyWithCashbackSheet> {
           } else if (state.status == BuyWithCashbackStatus.error) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(state.errorMessage ?? AppLocalizations.of(context).tryAgainError),
+                content: Text(
+                  state.errorMessage ??
+                      AppLocalizations.of(context).tryAgainError,
+                ),
                 backgroundColor: AppColors.error,
                 behavior: SnackBarBehavior.floating,
               ),
@@ -1647,7 +1253,9 @@ class _BuyWithCashbackSheetState extends State<_BuyWithCashbackSheet> {
                               ),
                               SizedBox(width: 10),
                               Text(
-                                AppLocalizations.of(context).cashbackBalanceLabel,
+                                AppLocalizations.of(
+                                  context,
+                                ).cashbackBalanceLabel,
                                 style: TextStyle(
                                   fontSize: 13,
                                   color: AppColors.textSecondary,
@@ -1660,7 +1268,8 @@ class _BuyWithCashbackSheetState extends State<_BuyWithCashbackSheet> {
                                   width: 14,
                                   height: 14,
                                   child: CircularProgressIndicator(
-                                      strokeWidth: 2),
+                                    strokeWidth: 2,
+                                  ),
                                 )
                               else
                                 Text(
@@ -1682,15 +1291,22 @@ class _BuyWithCashbackSheetState extends State<_BuyWithCashbackSheet> {
                     TextField(
                       controller: _ctrl,
                       keyboardType: TextInputType.numberWithOptions(
-                          decimal: true),
+                        decimal: true,
+                      ),
                       decoration: InputDecoration(
-                        hintText: AppLocalizations.of(context).cashbackAmountHint,
+                        hintText: AppLocalizations.of(
+                          context,
+                        ).cashbackAmountHint,
                         hintStyle: TextStyle(
-                            color: AppColors.textHint, fontSize: 13),
+                          color: AppColors.textHint,
+                          fontSize: 13,
+                        ),
                         filled: true,
                         fillColor: Colors.white,
                         contentPadding: EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 14),
+                          horizontal: 14,
+                          vertical: 14,
+                        ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide(color: AppColors.border),
@@ -1701,11 +1317,13 @@ class _BuyWithCashbackSheetState extends State<_BuyWithCashbackSheet> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide:
-                              BorderSide(color: AppColors.primary),
+                          borderSide: BorderSide(color: AppColors.primary),
                         ),
-                        prefixIcon: Icon(Icons.monetization_on_rounded,
-                            color: AppColors.orange, size: 20),
+                        prefixIcon: Icon(
+                          Icons.monetization_on_rounded,
+                          color: AppColors.orange,
+                          size: 20,
+                        ),
                       ),
                     ),
                     SizedBox(height: 20),
@@ -1720,14 +1338,15 @@ class _BuyWithCashbackSheetState extends State<_BuyWithCashbackSheet> {
                                     double.tryParse(_ctrl.text.trim()) ?? 0;
                                 if (amount <= 0) return;
                                 context.read<BuyWithCashbackBloc>().add(
-                                      BuyWithCashbackRequested(amount),
-                                    );
+                                  BuyWithCashbackRequested(amount),
+                                );
                               },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
-                          disabledBackgroundColor:
-                              AppColors.primary.withValues(alpha: 0.5),
+                          disabledBackgroundColor: AppColors.primary.withValues(
+                            alpha: 0.5,
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
                           ),
@@ -1812,7 +1431,9 @@ class _TransactionTile extends StatelessWidget {
                 ),
                 SizedBox(height: 2),
                 Text(
-                  AppLocalizations.of(context).balanceAfterTransaction(transaction.balanceAfter),
+                  AppLocalizations.of(
+                    context,
+                  ).balanceAfterTransaction(transaction.balanceAfter),
                   style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 11,
@@ -1874,7 +1495,11 @@ class _BadgeAwardTile extends StatelessWidget {
               color: iconBg,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(Icons.workspace_premium_rounded, color: iconFg, size: 22),
+            child: Icon(
+              Icons.workspace_premium_rounded,
+              color: iconFg,
+              size: 22,
+            ),
           ),
           SizedBox(width: 10),
           Expanded(
@@ -1914,20 +1539,24 @@ class _BadgeAwardTile extends StatelessWidget {
               color: isRevoked
                   ? AppColors.error.withValues(alpha: 0.1)
                   : isExpired
-                      ? AppColors.inputBg
-                      : AppColors.purpleLight,
+                  ? AppColors.inputBg
+                  : AppColors.purpleLight,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
-              isRevoked ? AppLocalizations.of(context).revoked : isExpired ? AppLocalizations.of(context).expired : AppLocalizations.of(context).statusActive,
+              isRevoked
+                  ? AppLocalizations.of(context).revoked
+                  : isExpired
+                  ? AppLocalizations.of(context).expired
+                  : AppLocalizations.of(context).statusActive,
               style: TextStyle(
                 fontSize: 9,
                 fontWeight: FontWeight.bold,
                 color: isRevoked
                     ? AppColors.error
                     : isExpired
-                        ? AppColors.textHint
-                        : AppColors.purple,
+                    ? AppColors.textHint
+                    : AppColors.purple,
               ),
             ),
           ),
@@ -2001,7 +1630,9 @@ class _BadgeCatalogTile extends StatelessWidget {
                 if (item.criteriaThreshold != null) ...[
                   SizedBox(height: 3),
                   Text(
-                    AppLocalizations.of(context).thresholdLabel(item.criteriaThreshold ?? 0),
+                    AppLocalizations.of(
+                      context,
+                    ).thresholdLabel(item.criteriaThreshold ?? 0),
                     style: TextStyle(
                       color: AppColors.primary,
                       fontSize: 10,
@@ -2016,13 +1647,13 @@ class _BadgeCatalogTile extends StatelessWidget {
           Container(
             padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: earned
-                  ? AppColors.primaryLight
-                  : AppColors.inputBg,
+              color: earned ? AppColors.primaryLight : AppColors.inputBg,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
-              earned ? AppLocalizations.of(context).earnedBadge : AppLocalizations.of(context).available,
+              earned
+                  ? AppLocalizations.of(context).earnedBadge
+                  : AppLocalizations.of(context).available,
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.bold,
@@ -2095,13 +1726,18 @@ class _ModalNavBanner extends StatelessWidget {
                   Text(
                     subtitle,
                     style: TextStyle(
-                        fontSize: 11, color: AppColors.textSecondary),
+                      fontSize: 11,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ],
               ),
             ),
-            Icon(Icons.arrow_back_ios_new_rounded,
-                size: 14, color: AppColors.primary),
+            Icon(
+              Icons.arrow_back_ios_new_rounded,
+              size: 14,
+              color: AppColors.primary,
+            ),
           ],
         ),
       ),

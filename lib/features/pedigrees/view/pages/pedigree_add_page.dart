@@ -38,11 +38,13 @@ class _PedigreeAddPageState extends State<PedigreeAddPage> {
       );
       return;
     }
-    context.read<PedigreesBloc>().add(PedigreeCreateSubmitted(
-          ringNumber: ring,
-          description: _descCtrl.text.trim(),
-          birdId: widget.prefilledBirdId,
-        ));
+    context.read<PedigreesBloc>().add(
+      PedigreeCreateSubmitted(
+        ringNumber: ring,
+        description: _descCtrl.text.trim(),
+        birdId: widget.prefilledBirdId,
+      ),
+    );
   }
 
   @override
@@ -77,18 +79,21 @@ class _PedigreeAddPageState extends State<PedigreeAddPage> {
                     color: AppColors.blueLight,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                        color: AppColors.blue.withValues(alpha: 0.3)),
+                      color: AppColors.blue.withValues(alpha: 0.3),
+                    ),
                   ),
                   child: const Row(
                     children: [
-                      Icon(Icons.info_outline_rounded,
-                          color: AppColors.blue, size: 18),
+                      Icon(
+                        Icons.info_outline_rounded,
+                        color: AppColors.blue,
+                        size: 18,
+                      ),
                       SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           'أدخل بيانات نسب الطائر لإضافتها إلى سجله',
-                          style:
-                              TextStyle(fontSize: 13, color: AppColors.blue),
+                          style: TextStyle(fontSize: 13, color: AppColors.blue),
                         ),
                       ),
                     ],
@@ -110,15 +115,17 @@ class _PedigreeAddPageState extends State<PedigreeAddPage> {
                   enabled: !isCreating,
                   decoration: InputDecoration(
                     labelText: 'رقم حلقة الطائر *',
-                    hintText: 'أدخل رقم الحلقة',
+                    hintText: 'أدخل رقم الدبلة',
                     filled: true,
                     fillColor: AppColors.inputBg,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
                       borderSide: BorderSide.none,
                     ),
-                    prefixIcon: const Icon(Icons.tag_rounded,
-                        color: AppColors.purple),
+                    prefixIcon: const Icon(
+                      Icons.tag_rounded,
+                      color: AppColors.purple,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -136,8 +143,10 @@ class _PedigreeAddPageState extends State<PedigreeAddPage> {
                       borderRadius: BorderRadius.circular(10),
                       borderSide: BorderSide.none,
                     ),
-                    prefixIcon: const Icon(Icons.notes_rounded,
-                        color: AppColors.purple),
+                    prefixIcon: const Icon(
+                      Icons.notes_rounded,
+                      color: AppColors.purple,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -145,23 +154,26 @@ class _PedigreeAddPageState extends State<PedigreeAddPage> {
                   width: double.infinity,
                   height: 48,
                   child: ElevatedButton.icon(
-                    onPressed:
-                        isCreating ? null : () => _submit(context),
+                    onPressed: isCreating ? null : () => _submit(context),
                     icon: isCreating
                         ? const SizedBox(
                             width: 16,
                             height: 16,
                             child: CircularProgressIndicator(
-                                strokeWidth: 2, color: Colors.white),
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
                           )
                         : const Icon(Icons.save_rounded, size: 18),
                     label: Text(
-                        isCreating ? 'جارٍ الحفظ...' : 'حفظ شهادة النسب'),
+                      isCreating ? 'جارٍ الحفظ...' : 'حفظ شهادة النسب',
+                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.purple,
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                       elevation: 0,
                     ),
                   ),

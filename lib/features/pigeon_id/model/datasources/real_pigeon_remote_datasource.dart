@@ -44,18 +44,10 @@ class RealPigeonRemoteDataSource implements PigeonRemoteDataSource {
         'title': pigeon.name.isNotEmpty ? pigeon.name : pigeon.ringNumber,
         'gender': pigeon.gender.apiValue,
         'colour': pigeon.breed,
-        if (pigeon.hatchDate != null)
-          'birthday': pigeon.hatchDate!.toIso8601String().split('T').first,
-        'is_market_listed': pigeon.isMarketListed,
-        'achievements': pigeon.achievements,
-        'stamina_ability': pigeon.staminaAbility.apiValue,
-        'price': pigeon.price.toStringAsFixed(2),
         'description': pigeon.description,
-        if (pigeon.flyingSpeed != null)
-          'flying_speed': pigeon.flyingSpeed!.toStringAsFixed(2),
+        'is_market_listed': pigeon.isMarketListed,
+        'price': pigeon.price.toStringAsFixed(2),
         if (includeStatus) 'status': pigeon.status,
-        if (pigeon.fatherId != null) 'father': pigeon.fatherId,
-        if (pigeon.motherId != null) 'mother': pigeon.motherId,
       };
 
   // ── Public API ──────────────────────────────────────────────────────────────

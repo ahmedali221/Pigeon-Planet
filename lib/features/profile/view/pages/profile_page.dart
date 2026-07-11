@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../../core/di/injection.dart';
+import '../../../../../core/services/permission_service.dart';
 import '../../../complaints/view/pages/complaints_page.dart';
 import '../../../payments/view/pages/payments_page.dart';
 import '../../../pedigrees/view/pages/pedigrees_page.dart';
@@ -117,6 +118,10 @@ class ProfilePage extends StatelessWidget {
                       isUploading:
                           state.status == ProfileStatus.photoUploading,
                       onEditPhoto: () async {
+                        final granted =
+                            await PermissionService.ensureGalleryPermission(
+                                context);
+                        if (!granted || !context.mounted) return;
                         final picked = await ImagePicker().pickImage(
                           source: ImageSource.gallery,
                           imageQuality: 80,

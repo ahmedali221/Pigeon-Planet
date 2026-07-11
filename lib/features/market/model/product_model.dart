@@ -23,10 +23,6 @@ class ProductModel {
   final String ringNumber;
   final String gender;
   final String colour;
-  final DateTime? birthday;
-  final String achievements;
-  final double? flyingSpeed;
-  final String staminaAbility;
 
   final String? sellerNickname;
   final String? saleChannel;
@@ -57,10 +53,6 @@ class ProductModel {
     this.ringNumber = '',
     this.gender = '',
     this.colour = '',
-    this.birthday,
-    this.achievements = '',
-    this.flyingSpeed,
-    this.staminaAbility = '',
     this.sellerNickname,
     this.saleChannel,
   });
@@ -100,14 +92,6 @@ class ProductModel {
       ringNumber: json['ring_number'] as String? ?? '',
       gender: json['gender'] as String? ?? '',
       colour: json['colour'] as String? ?? '',
-      birthday: json['birthday'] != null
-          ? DateTime.tryParse(json['birthday'] as String)
-          : null,
-      achievements: json['achievements'] as String? ?? '',
-      flyingSpeed: json['flying_speed'] != null
-          ? double.tryParse(json['flying_speed'].toString())
-          : null,
-      staminaAbility: json['stamina_ability'] as String? ?? '',
       sellerNickname: sellerNickname,
       saleChannel: json['sale_channel'] as String?,
     );
@@ -139,10 +123,6 @@ class ProductModel {
         ringNumber: ringNumber,
         gender: gender,
         colour: colour,
-        birthday: birthday,
-        achievements: achievements,
-        flyingSpeed: flyingSpeed,
-        staminaAbility: staminaAbility,
         sellerNickname: sellerNickname ?? this.sellerNickname,
         saleChannel: saleChannel ?? this.saleChannel,
       );

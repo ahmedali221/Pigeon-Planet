@@ -8,6 +8,7 @@ class PackageModel {
   final int auctionCost;
   final int productCost;
   final bool isAvailable;
+  final int? pointCost;
 
   const PackageModel({
     required this.id,
@@ -19,7 +20,10 @@ class PackageModel {
     required this.auctionCost,
     required this.productCost,
     required this.isAvailable,
+    this.pointCost,
   });
+
+  bool get isRedeemableWithPoints => (pointCost ?? 0) > 0;
 
   factory PackageModel.fromJson(Map<String, dynamic> j) => PackageModel(
         id: (j['id'] as num?)?.toInt() ?? 0,
@@ -31,6 +35,7 @@ class PackageModel {
         auctionCost: (j['auction_cost'] as num?)?.toInt() ?? 0,
         productCost: (j['product_cost'] as num?)?.toInt() ?? 0,
         isAvailable: j['is_available'] as bool? ?? true,
+        pointCost: (j['point_cost'] as num?)?.toInt(),
       );
 }
 
@@ -75,6 +80,7 @@ class PendingSellerPackageModel {
   final String status;
   final String createdAt;
   final String? paymentProofUrl;
+  final bool paidWithPoints;
 
   const PendingSellerPackageModel({
     required this.id,
@@ -82,6 +88,7 @@ class PendingSellerPackageModel {
     required this.status,
     required this.createdAt,
     this.paymentProofUrl,
+    this.paidWithPoints = false,
   });
 
   factory PendingSellerPackageModel.fromJson(Map<String, dynamic> j) =>
@@ -91,5 +98,6 @@ class PendingSellerPackageModel {
         status: j['status'] as String? ?? '',
         createdAt: j['created'] as String? ?? j['created_at'] as String? ?? '',
         paymentProofUrl: j['payment_proof'] as String?,
+        paidWithPoints: j['paid_with_points'] as bool? ?? false,
       );
 }

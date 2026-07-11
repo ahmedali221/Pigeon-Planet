@@ -1,5 +1,6 @@
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/network/dio_client.dart';
+import '../agent_request_model.dart';
 import '../electronic_clock_model.dart';
 import 'clocks_remote_datasource.dart';
 
@@ -42,6 +43,12 @@ class RealClocksRemoteDataSource implements ClocksRemoteDataSource {
   }
 
   @override
+  Future<List<ClockAgentModel>> getAgents() async {
+    final response = await _dio.get(ApiConstants.clockAgents);
+    return _parseList(response.data, ClockAgentModel.fromJson);
+  }
+
+  @override
   Future<ClockOrderModel> placeOrder({
     required int clockId,
     required int quantity,
@@ -62,12 +69,14 @@ class RealClocksRemoteDataSource implements ClocksRemoteDataSource {
   Future<ClockOrderModel> submitPaymentProof({
     required int orderId,
     required String proofUrl,
+    required int paymentMethodId,
     String note = '',
   }) async {
     final response = await _dio.post(
       ApiConstants.clockOrderPay(orderId),
       data: {
         'payment_proof': proofUrl,
+        'payment_method': paymentMethodId,
         if (note.isNotEmpty) 'note': note,
       },
     );
@@ -78,5 +87,58 @@ class RealClocksRemoteDataSource implements ClocksRemoteDataSource {
   Future<List<ClockOrderModel>> getMyOrders() async {
     final response = await _dio.get(ApiConstants.clockOrders);
     return _parseList(response.data, ClockOrderModel.fromJson);
+  }
+
+  @override
+  Future<List<AgentConditionModel>> getAgentConditions() async {
+    final response = await _dio.get(ApiConstants.agentConditions);
+    return _parseList(response.data, AgentConditionModel.fromJson);
+  }
+
+  @override
+  Future<List<AvailableGovernorate>> getAvailableGovernorates() async {
+    final response = await _dio.get(ApiConstants.availableGovernorates);
+    final data = response.data;
+    final list = data is List ? data : (data['results'] as List? ?? []);
+    return list
+        .map((e) => AvailableGovernorate.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  @override
+  Future<AgentRequestModel> submitAgentRequest({
+    required String name,
+    required String imageUrl,
+    required String phone,
+    required String whatsappNumber,
+    required String email,
+    required String country,
+    required String clubName,
+    required String description,
+    required String governorate,
+    required String documentUrl,
+  }) async {
+    final response = await _dio.post(
+      ApiConstants.agentRequests,
+      data: {
+        'name': name,
+        if (imageUrl.isNotEmpty) 'image_url': imageUrl,
+        'phone': phone,
+        if (whatsappNumber.isNotEmpty) 'whatsapp_number': whatsappNumber,
+        if (email.isNotEmpty) 'email': email,
+        if (country.isNotEmpty) 'country': country,
+        if (clubName.isNotEmpty) 'club_name': clubName,
+        'description': description,
+        'governorate': governorate,
+        'document_url': documentUrl,
+      },
+    );
+    return AgentRequestModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<List<AgentRequestModel>> getMyAgentRequests() async {
+    final response = await _dio.get(ApiConstants.agentRequests);
+    return _parseList(response.data, AgentRequestModel.fromJson);
   }
 }

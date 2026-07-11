@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../../core/di/injection.dart';
+import '../../../../core/widgets/price_text.dart';
 import '../../model/payment_request_model.dart';
 import '../../viewmodel/payments_bloc.dart';
 import 'payment_request_detail_page.dart';
@@ -36,6 +37,7 @@ class PaymentsPage extends StatelessWidget {
             AuctionPaymentCreateRequested(
               pendingAuctionItemId!,
               buyerNote: pendingBuyerNote,
+              proofFile: pendingProofFile,
             ),
           );
         } else if (pendingOrderItemId != null) {
@@ -304,8 +306,8 @@ class _PaymentRequestCard extends StatelessWidget {
                     ),
                   ],
                   SizedBox(height: 4),
-                  Text(
-                    AppLocalizations.of(context).jM4(request.amount),
+                  PriceText(
+                    request.amount,
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,

@@ -13,7 +13,7 @@ class RealPedigreesRemoteDataSource implements PedigreesRemoteDataSource {
 
   @override
   Future<List<PedigreeDocumentModel>> listDocuments({int? birdId}) async {
-    final response = await _dio.dio.get(
+    final response = await _dio.get(
       ApiConstants.pedigreeDocuments,
       queryParameters: birdId != null ? {'bird_id': birdId} : null,
     );
@@ -31,7 +31,7 @@ class RealPedigreesRemoteDataSource implements PedigreesRemoteDataSource {
       'original_file': await MultipartFile.fromFile(file.path, filename: file.name),
       if (birdId != null) 'bird_id': birdId,
     });
-    final response = await _dio.dio.post(
+    final response = await _dio.post(
       ApiConstants.pedigreeDocuments,
       data: formData,
       options: Options(contentType: 'multipart/form-data'),
@@ -46,7 +46,7 @@ class RealPedigreesRemoteDataSource implements PedigreesRemoteDataSource {
     String description = '',
     int? birdId,
   }) async {
-    final response = await _dio.dio.post(
+    final response = await _dio.post(
       ApiConstants.pedigreeDocuments,
       data: {
         'bird_ring_number': ringNumber,
@@ -61,7 +61,7 @@ class RealPedigreesRemoteDataSource implements PedigreesRemoteDataSource {
   @override
   Future<PedigreeDocumentModel> getDocument(int id) async {
     final response =
-        await _dio.dio.get(ApiConstants.pedigreeDocumentDetail(id));
+        await _dio.get(ApiConstants.pedigreeDocumentDetail(id));
     return PedigreeDocumentModel.fromJson(
         response.data as Map<String, dynamic>);
   }
@@ -72,7 +72,7 @@ class RealPedigreesRemoteDataSource implements PedigreesRemoteDataSource {
     required String ringNumber,
     required String description,
   }) async {
-    final response = await _dio.dio.patch(
+    final response = await _dio.patch(
       ApiConstants.pedigreeDocumentReview(id),
       data: {
         'bird_ring_number': ringNumber,

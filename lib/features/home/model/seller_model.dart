@@ -26,18 +26,18 @@ class SellerModel {
   });
 
   factory SellerModel.fromJson(Map<String, dynamic> json) => SellerModel(
-        id: json['id'] as int,
-        userId: json['user_id'] as int? ?? 0,
-        username: json['username'] as String? ?? '',
-        nickname: json['nickname'] as String? ?? '',
-        description: json['description'] as String? ?? '',
-        country: json['country'] as String? ?? '',
-        avgRating: json['avg_rating'] != null
-            ? double.tryParse(json['avg_rating'].toString()) ?? 0.0
-            : 0.0,
-        ratingsCount: json['ratings_count'] as int? ?? 0,
-        activeAuctionsCount: json['active_auctions_count'] as int? ?? 0,
-        totalBirdsCount: json['total_birds_count'] as int? ?? 0,
-        avatarUrl: json['avatar_url'] as String?,
-      );
+    id: json['id'] as int,
+    userId: json['user_id'] as int? ?? 0,
+    username: json['username'] as String? ?? '',
+    nickname: json['nickname'] as String? ?? '',
+    description: json['description'] as String? ?? '',
+    country: json['country'] as String? ?? '',
+    avgRating: json['avg_rating'] != null
+        ? double.tryParse(json['avg_rating'].toString()) ?? 0.0
+        : 0.0,
+    ratingsCount: json['ratings_count'] as int? ?? 0,
+    activeAuctionsCount: json['active_auctions_count'] as int? ?? 0,
+    totalBirdsCount: json['total_birds_count'] as int? ?? 0,
+    avatarUrl: json['avatar_url'] as String?,
+  );
 }

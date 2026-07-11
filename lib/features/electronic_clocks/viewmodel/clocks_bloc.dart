@@ -19,6 +19,7 @@ class ClocksBloc extends Bloc<ClocksEvent, ClocksState> {
     on<ClockOrderStarted>(_onOrderStarted);
     on<ClockPaymentSubmitted>(_onPaymentSubmitted);
     on<ClockMyOrdersLoaded>(_onMyOrdersLoaded);
+    on<ClockAgentsLoaded>(_onAgentsLoaded);
     on<ClocksOrderReset>(_onOrderReset);
   }
 
@@ -113,6 +114,7 @@ class ClocksBloc extends Bloc<ClocksEvent, ClocksState> {
     final result = await _repository.submitPaymentProof(
       orderId: event.orderId,
       proofUrl: event.proofUrl,
+      paymentMethodId: event.paymentMethodId,
       note: event.note,
     );
     result.fold(
@@ -138,6 +140,21 @@ class ClocksBloc extends Bloc<ClocksEvent, ClocksState> {
       (orders) => emit(state.copyWith(
         myOrders: orders,
         myOrdersLoading: false,
+      )),
+    );
+  }
+
+  Future<void> _onAgentsLoaded(
+    ClockAgentsLoaded event,
+    Emitter<ClocksState> emit,
+  ) async {
+    emit(state.copyWith(agentsLoading: true));
+    final result = await _repository.getAgents();
+    result.fold(
+      (_) => emit(state.copyWith(agentsLoading: false)),
+      (agents) => emit(state.copyWith(
+        agents: agents,
+        agentsLoading: false,
       )),
     );
   }

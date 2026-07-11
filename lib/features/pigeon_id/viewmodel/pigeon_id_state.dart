@@ -16,105 +16,84 @@ class PigeonIdState extends Equatable {
   final PigeonIdStatus status;
   final int? editingId;
   final String ringNumber;
-  final String breed;
+  final String name;
+  final String description;
   final PigeonGender gender;
   final List<String> photoPaths;
   final String? videoPath;
-  final DateTime? hatchDate;
   final List<String> raceResults;
   final String? qrData;
   final String? errorMessage;
-  final String achievements;
-  final StaminaAbility staminaAbility;
-  final String name;
   final String price;
-  final String description;
-  final String flyingSpeed;
+  final String colour;
   final String birdStatus;
   final bool isMarketListed;
-  final String fatherIdText;
-  final String motherIdText;
   final PigeonModel? savedBird;
 
   const PigeonIdState({
     this.status = PigeonIdStatus.initial,
     this.editingId,
     this.ringNumber = '',
-    this.breed = '',
+    this.name = '',
+    this.description = '',
     this.gender = PigeonGender.male,
     this.photoPaths = const [],
     this.videoPath,
-    this.hatchDate,
     this.raceResults = const [],
     this.qrData,
     this.errorMessage,
-    this.achievements = '',
-    this.staminaAbility = StaminaAbility.good,
-    this.name = '',
     this.price = '',
-    this.description = '',
-    this.flyingSpeed = '',
+    this.colour = '',
     this.birdStatus = 'available',
     this.isMarketListed = true,
-    this.fatherIdText = '',
-    this.motherIdText = '',
     this.savedBird,
   });
 
   bool get canProceedToPhotos =>
-      ringNumber.isNotEmpty && breed.isNotEmpty;
+      ringNumber.isNotEmpty && name.isNotEmpty && description.isNotEmpty;
+
   bool get canProceedToVideo => photoPaths.length >= 4;
+
   bool get isReadyToSubmit =>
       ringNumber.isNotEmpty &&
-      breed.isNotEmpty &&
+      name.isNotEmpty &&
+      description.isNotEmpty &&
       (editingId != null || photoPaths.length >= 4);
 
   PigeonIdState copyWith({
     PigeonIdStatus? status,
     int? editingId,
     String? ringNumber,
-    String? breed,
+    String? name,
+    String? description,
     PigeonGender? gender,
     List<String>? photoPaths,
     String? videoPath,
-    DateTime? hatchDate,
     List<String>? raceResults,
     String? qrData,
     String? errorMessage,
-    String? achievements,
-    StaminaAbility? staminaAbility,
-    String? name,
     String? price,
-    String? description,
-    String? flyingSpeed,
+    String? colour,
     String? birdStatus,
     bool? isMarketListed,
-    String? fatherIdText,
-    String? motherIdText,
     PigeonModel? savedBird,
   }) =>
       PigeonIdState(
         status: status ?? this.status,
         editingId: editingId ?? this.editingId,
         ringNumber: ringNumber ?? this.ringNumber,
-        breed: breed ?? this.breed,
+        name: name ?? this.name,
+        description: description ?? this.description,
         gender: gender ?? this.gender,
         photoPaths: photoPaths ?? this.photoPaths,
         videoPath: videoPath ?? this.videoPath,
-        hatchDate: hatchDate ?? this.hatchDate,
         raceResults: raceResults ?? this.raceResults,
         qrData: qrData ?? this.qrData,
         errorMessage: errorMessage ?? this.errorMessage,
-        achievements: achievements ?? this.achievements,
-        staminaAbility: staminaAbility ?? this.staminaAbility,
-        name: name ?? this.name,
         price: price ?? this.price,
-        description: description ?? this.description,
-        flyingSpeed: flyingSpeed ?? this.flyingSpeed,
+        colour: colour ?? this.colour,
         birdStatus: birdStatus ?? this.birdStatus,
         isMarketListed: isMarketListed ?? this.isMarketListed,
-        fatherIdText: fatherIdText ?? this.fatherIdText,
-        motherIdText: motherIdText ?? this.motherIdText,
         savedBird: savedBird ?? this.savedBird,
       );
 
@@ -123,24 +102,18 @@ class PigeonIdState extends Equatable {
         status,
         editingId,
         ringNumber,
-        breed,
+        name,
+        description,
         gender,
         photoPaths,
         videoPath,
-        hatchDate,
         raceResults,
         qrData,
         errorMessage,
-        achievements,
-        staminaAbility,
-        name,
         price,
-        description,
-        flyingSpeed,
+        colour,
         birdStatus,
         isMarketListed,
-        fatherIdText,
-        motherIdText,
         savedBird,
       ];
 }

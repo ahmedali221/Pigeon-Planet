@@ -49,6 +49,8 @@
 	<string>نحتاج حفظ صور الحمامة في معرض الصور</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>نحتاج الميكروفون لتسجيل فيديو الحمامة</string>
+	<key>NSUserNotificationUsageDescription</key>
+	<string>نحتاج إرسال إشعارات لإعلامك بالمزادات والرسائل والتحديثات</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>

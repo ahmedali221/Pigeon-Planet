@@ -14,12 +14,14 @@ class RacesRepositoryImpl implements RacesRepository {
   @override
   Future<Either<Failure, RacePage>> getRaces({
     int page = 1,
+    String? raceType,
     String? seasonYear,
     String? stationName,
   }) async {
     try {
       final racePage = await _dataSource.getRaces(
         page: page,
+        raceType: raceType,
         seasonYear: seasonYear,
         stationName: stationName,
       );
@@ -70,7 +72,6 @@ class RacesRepositoryImpl implements RacesRepository {
     String? stationName,
     String? rank,
     String? pointName,
-    String? hobbyistName,
     int page = 1,
   }) async {
     try {
@@ -85,10 +86,21 @@ class RacesRepositoryImpl implements RacesRepository {
         stationName: stationName,
         rank: rank,
         pointName: pointName,
-        hobbyistName: hobbyistName,
         page: page,
       );
       return Right(list);
+    } on ApiException catch (e) {
+      return Left(_map(e));
+    } catch (_) {
+      return const Left(ServerFailure());
+    }
+  }
+
+  @override
+  Future<Either<Failure, RaceFilterOptions>> getFilterOptions() async {
+    try {
+      final options = await _dataSource.getFilterOptions();
+      return Right(options);
     } on ApiException catch (e) {
       return Left(_map(e));
     } catch (_) {

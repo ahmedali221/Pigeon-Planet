@@ -175,7 +175,8 @@ class HomeMockData {
       'name': 'الصاعقة الزرقاء',
       'gender': 'male',
       'breed': 'BE22-5048321 خط • بلجيكي - خط Gaby Vandenabeele',
-      'pedigree': 'من بيت بطل أولمبي - خط Vandenabeele الأصلي - مزرعة الأبطال الأوروبية',
+      'pedigree':
+          'من بيت بطل أولمبي - خط Vandenabeele الأصلي - مزرعة الأبطال الأوروبية',
       'seller': 'مزرعة الأبطال الأوروبية',
       'expectedPrice': '12,000',
       'views': '2,456',

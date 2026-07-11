@@ -6,6 +6,8 @@ import '../../../auctions/model/bird_summary_model.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/utils/auction_labels.dart';
+import '../../../../core/widgets/price_text.dart';
+
 class HomeMyListingsSection extends StatelessWidget {
   final List<AuctionModel> auctions;
   final List<BirdSummaryModel> birds;
@@ -25,20 +27,6 @@ class HomeMyListingsSection extends StatelessWidget {
   });
 
   // _fmtTime is now unused — _AuctionCard localizes inline
-
-
-  static String _fmtPrice(double v) {
-    if (v == 0) return '0';
-    final s = v.toStringAsFixed(0);
-    final buf = StringBuffer();
-    int count = 0;
-    for (int i = s.length - 1; i >= 0; i--) {
-      if (count > 0 && count % 3 == 0) buf.write(',');
-      buf.write(s[i]);
-      count++;
-    }
-    return buf.toString().split('').reversed.join();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -70,7 +58,6 @@ class HomeMyListingsSection extends StatelessWidget {
                       itemBuilder: (_, i) => _AuctionCard(
                         auction: auctions[i],
                         onTap: onAuctionTap,
-                        fmtPrice: _fmtPrice,
                       ),
                     ),
                   ),
@@ -99,7 +86,6 @@ class HomeMyListingsSection extends StatelessWidget {
                       itemBuilder: (_, i) => _BirdCard(
                         bird: birds[i],
                         onTap: onBirdTap,
-                        fmtPrice: _fmtPrice,
                       ),
                     ),
                   ),
@@ -176,10 +162,15 @@ class _SectionHeader extends StatelessWidget {
                 Text(
                   AppLocalizations.of(context).viewAll,
                   style: TextStyle(
-                      fontSize: 12, color: AppColors.textSecondary),
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
-                Icon(Icons.chevron_left_rounded,
-                    color: AppColors.textSecondary, size: 18),
+                Icon(
+                  Icons.chevron_left_rounded,
+                  color: AppColors.textSecondary,
+                  size: 18,
+                ),
               ],
             ),
           ),
@@ -212,8 +203,7 @@ class _EmptyCard extends StatelessWidget {
           SizedBox(height: 6),
           Text(
             message,
-            style: TextStyle(
-                fontSize: 12, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
         ],
       ),
@@ -226,13 +216,8 @@ class _EmptyCard extends StatelessWidget {
 class _AuctionCard extends StatelessWidget {
   final AuctionModel auction;
   final void Function(AuctionModel)? onTap;
-  final String Function(double) fmtPrice;
 
-  _AuctionCard({
-    required this.auction,
-    required this.fmtPrice,
-    this.onTap,
-  });
+  _AuctionCard({required this.auction, this.onTap});
 
   Color get _statusColor {
     switch (auction.status) {
@@ -290,8 +275,7 @@ class _AuctionCard extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                  padding: EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                   decoration: BoxDecoration(
                     color: _statusColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(6),
@@ -310,7 +294,9 @@ class _AuctionCard extends StatelessWidget {
                   Text(
                     l.birdCount(auction.itemCount),
                     style: TextStyle(
-                        fontSize: 10, color: AppColors.textSecondary),
+                      fontSize: 10,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
               ],
             ),
@@ -328,8 +314,11 @@ class _AuctionCard extends StatelessWidget {
             Spacer(),
             Row(
               children: [
-                Icon(Icons.access_time_rounded,
-                    size: 11, color: AppColors.textHint),
+                Icon(
+                  Icons.access_time_rounded,
+                  size: 11,
+                  color: AppColors.textHint,
+                ),
                 SizedBox(width: 3),
                 Expanded(
                   child: Text(
@@ -348,7 +337,7 @@ class _AuctionCard extends StatelessWidget {
             if (auction.currentPrice > 0) ...[
               SizedBox(height: 2),
               Text(
-                '${l.currentPrice}: ${fmtPrice(auction.currentPrice)}',
+                '${l.currentPrice}: ${context.priceString(auction.currentPrice)}',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
@@ -368,13 +357,8 @@ class _AuctionCard extends StatelessWidget {
 class _BirdCard extends StatelessWidget {
   final BirdSummaryModel bird;
   final void Function(BirdSummaryModel)? onTap;
-  final String Function(double) fmtPrice;
 
-  _BirdCard({
-    required this.bird,
-    required this.fmtPrice,
-    this.onTap,
-  });
+  _BirdCard({required this.bird, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -399,8 +383,7 @@ class _BirdCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ClipRRect(
-              borderRadius:
-                  BorderRadius.vertical(top: Radius.circular(14)),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
               child: SizedBox(
                 height: 80,
                 width: double.infinity,
@@ -431,8 +414,8 @@ class _BirdCard extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      l.priceEgpFormat(fmtPrice(bird.price)),
+                    child: PriceText(
+                      bird.price,
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
@@ -441,8 +424,7 @@ class _BirdCard extends StatelessWidget {
                     ),
                   ),
                   Container(
-                    padding: EdgeInsets.symmetric(
-                        horizontal: 5, vertical: 2),
+                    padding: EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                     decoration: BoxDecoration(
                       color: bird.gender == 'male'
                           ? AppColors.blueLight
@@ -453,8 +435,8 @@ class _BirdCard extends StatelessWidget {
                       bird.gender == 'male'
                           ? l.male
                           : bird.gender == 'female'
-                              ? l.female
-                              : l.genderYoung,
+                          ? l.female
+                          : l.genderUnspecified,
                       style: TextStyle(
                         fontSize: 9,
                         fontWeight: FontWeight.bold,

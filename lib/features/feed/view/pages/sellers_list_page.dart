@@ -2,11 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/widgets/shell_scaffold.dart';
+import '../../../../core/widgets/home_list_controls.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../home/model/seller_model.dart';
 import '../../../home/view/pages/breeder_profile_page.dart';
+import '../../../home/view/widgets/welcome_tape_bar.dart';
 import '../../viewmodel/feed_bloc.dart';
+
+enum _RoomsLayoutMode { grid, horizontal }
+
+/// Caps the filter row + content width on tablet/web so cards don't stretch
+/// edge-to-edge on very wide canvases, while staying full-width on phones.
+const _maxContentWidth = 1100.0;
 
 class SellersListPage extends StatefulWidget {
   const SellersListPage({super.key});
@@ -16,9 +23,14 @@ class SellersListPage extends StatefulWidget {
 }
 
 class _SellersListPageState extends State<SellersListPage> {
+  static const _allCountries = 'كل الدول';
+
   final _scrollController = ScrollController();
   final _searchController = TextEditingController();
   String _query = '';
+  String _selectedCountry = _allCountries;
+  bool _searchOpen = false;
+  _RoomsLayoutMode _layoutMode = _RoomsLayoutMode.grid;
 
   @override
   void initState() {
@@ -38,17 +50,37 @@ class _SellersListPageState extends State<SellersListPage> {
   }
 
   void _onScroll() {
-    if (_query.isNotEmpty) return;
+    if (_query.isNotEmpty || _selectedCountry != _allCountries) return;
     if (_scrollController.position.pixels >=
         _scrollController.position.maxScrollExtent - 240) {
       context.read<FeedBloc>().add(const FeedSellersListNextPageRequested());
     }
   }
 
+  _RoomsLayoutMode get _nextLayoutMode => _layoutMode == _RoomsLayoutMode.grid
+      ? _RoomsLayoutMode.horizontal
+      : _RoomsLayoutMode.grid;
+
+  IconData get _layoutToggleIcon => _layoutMode == _RoomsLayoutMode.grid
+      ? Icons.view_carousel_rounded
+      : Icons.grid_view_rounded;
+
+  List<String> _countryOptions(List<SellerModel> sellers) {
+    final countries = <String>{};
+    for (final s in sellers) {
+      if (s.country.trim().isNotEmpty) countries.add(s.country.trim());
+    }
+    return [_allCountries, ...countries];
+  }
+
   List<SellerModel> _filtered(List<SellerModel> sellers) {
     final q = _query.trim().toLowerCase();
-    if (q.isEmpty) return sellers;
     return sellers.where((seller) {
+      if (_selectedCountry != _allCountries &&
+          seller.country != _selectedCountry) {
+        return false;
+      }
+      if (q.isEmpty) return true;
       return seller.nickname.toLowerCase().contains(q) ||
           seller.username.toLowerCase().contains(q) ||
           seller.country.toLowerCase().contains(q);
@@ -76,7 +108,13 @@ class _SellersListPageState extends State<SellersListPage> {
             p.sellersStatus != c.sellersStatus ||
             p.followedSellerIds != c.followedSellerIds,
         builder: (context, state) {
+          final countryOptions = _countryOptions(state.sellersList);
+          if (!countryOptions.contains(_selectedCountry)) {
+            _selectedCountry = _allCountries;
+          }
           final sellers = _filtered(state.sellersList);
+          final hasFilter =
+              _query.isNotEmpty || _selectedCountry != _allCountries;
           final isInitialLoading =
               state.sellersStatus == SellersListStatus.loading &&
               state.sellersList.isEmpty;
@@ -84,104 +122,198 @@ class _SellersListPageState extends State<SellersListPage> {
               state.sellersStatus == SellersListStatus.error &&
               state.sellersList.isEmpty;
 
-          return RefreshIndicator(
-            onRefresh: () async =>
-                context.read<FeedBloc>().add(const FeedSellersListRequested()),
-            child: CustomScrollView(
-              controller: _scrollController,
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                SliverToBoxAdapter(
-                  child: _RoomsHeader(
-                    controller: _searchController,
-                    totalRooms: state.sellersList.length,
-                    visibleRooms: sellers.length,
-                    onChanged: (value) => setState(() => _query = value.trim()),
-                    onClear: _query.isEmpty
-                        ? null
-                        : () {
-                            _searchController.clear();
-                            setState(() => _query = '');
-                          },
-                    onRefresh: () => context.read<FeedBloc>().add(
-                      const FeedSellersListRequested(),
+          return Column(
+            children: [
+              // ── Green header ────────────────────────────────────────────
+              _RoomsHeader(
+                totalRooms: state.sellersList.length,
+                visibleRooms: sellers.length,
+                onRefresh: () => context.read<FeedBloc>().add(
+                  const FeedSellersListRequested(),
+                ),
+              ),
+
+              const WelcomeTapeBar(),
+
+              // ── Responsive body: filter row + search field + content ────
+              // Capped to _maxContentWidth and centered so cards don't
+              // stretch edge-to-edge on tablet/web; unaffected on phones.
+              Expanded(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: _maxContentWidth,
+                    ),
+                    child: Column(
+                      children: [
+                        // ── Filter row: country + search toggle + layout ──
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: HomeFilterDropdown(
+                                  value: _selectedCountry,
+                                  options: countryOptions,
+                                  onChanged: (v) =>
+                                      setState(() => _selectedCountry = v),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              HomeIconToggleButton(
+                                icon: _searchOpen
+                                    ? Icons.close_rounded
+                                    : Icons.search_rounded,
+                                active: _searchOpen,
+                                onTap: () => setState(() {
+                                  _searchOpen = !_searchOpen;
+                                  if (!_searchOpen) {
+                                    _searchController.clear();
+                                    _query = '';
+                                  }
+                                }),
+                              ),
+                              const SizedBox(width: 8),
+                              HomeIconToggleButton(
+                                icon: _layoutToggleIcon,
+                                onTap: () => setState(
+                                  () => _layoutMode = _nextLayoutMode,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        if (_searchOpen) ...[
+                          const SizedBox(height: 8),
+                          HomeSearchField(
+                            controller: _searchController,
+                            hintText: AppLocalizations.of(context).search2,
+                            onChanged: (v) =>
+                                setState(() => _query = v.trim()),
+                          ),
+                        ],
+
+                        const SizedBox(height: 8),
+
+                        // ── Content ───────────────────────────────────────
+                        Expanded(
+                          child: RefreshIndicator(
+                            onRefresh: () async =>
+                                context.read<FeedBloc>().add(
+                                  const FeedSellersListRequested(),
+                                ),
+                            child: CustomScrollView(
+                              controller: _scrollController,
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              slivers: [
+                                SliverToBoxAdapter(
+                                  child: HomeResultsCountLabel(
+                                    text:
+                                        'عرض ${sellers.length} من ${state.sellersList.length} غرفة',
+                                  ),
+                                ),
+                                const SliverToBoxAdapter(
+                                  child: SizedBox(height: 6),
+                                ),
+                                if (isInitialLoading)
+                                  const SliverFillRemaining(
+                                    hasScrollBody: false,
+                                    child: Center(
+                                      child: CircularProgressIndicator(),
+                                    ),
+                                  )
+                                else if (isError)
+                                  SliverFillRemaining(
+                                    hasScrollBody: false,
+                                    child: _ErrorState(
+                                      onRetry: () =>
+                                          context.read<FeedBloc>().add(
+                                            const FeedSellersListRequested(),
+                                          ),
+                                    ),
+                                  )
+                                else if (sellers.isEmpty)
+                                  SliverFillRemaining(
+                                    hasScrollBody: false,
+                                    child: _EmptyState(hasFilter: hasFilter),
+                                  )
+                                else ...[
+                                  SliverPadding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      0,
+                                      0,
+                                      0,
+                                      12,
+                                    ),
+                                    sliver: SliverToBoxAdapter(
+                                      child:
+                                          _layoutMode ==
+                                              _RoomsLayoutMode.horizontal
+                                          ? HomeResponsiveCarousel(
+                                              itemCount: sellers.length,
+                                              useIntrinsicHeight: true,
+                                              itemWidthFactor: 0.8,
+                                              itemBuilder: (context, i) =>
+                                                  _RoomCard(
+                                                    seller: sellers[i],
+                                                    isFollowing: state
+                                                        .followedSellerIds
+                                                        .contains(
+                                                          sellers[i].id,
+                                                        ),
+                                                  ),
+                                            )
+                                          : HomeResponsiveGrid(
+                                              itemCount: sellers.length,
+                                              singleColumnAsList: true,
+                                              columnsFor: (w) =>
+                                                  w >= 1000 ? 3 : (w >= 620 ? 2 : 1),
+                                              aspectRatioFor: (cols) => 0.6,
+                                              itemBuilder: (context, i) =>
+                                                  _RoomCard(
+                                                    seller: sellers[i],
+                                                    isFollowing: state
+                                                        .followedSellerIds
+                                                        .contains(
+                                                          sellers[i].id,
+                                                        ),
+                                                  ),
+                                            ),
+                                    ),
+                                  ),
+                                  if (state.sellersStatus ==
+                                      SellersListStatus.loadingMore)
+                                    const SliverToBoxAdapter(
+                                      child: Padding(
+                                        padding: EdgeInsets.fromLTRB(
+                                          0,
+                                          4,
+                                          0,
+                                          24,
+                                        ),
+                                        child: Center(
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  const SliverPadding(
+                                    padding: EdgeInsets.only(bottom: 78),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-                if (isInitialLoading)
-                  const SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                else if (isError)
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: _ErrorState(
-                      onRetry: () => context.read<FeedBloc>().add(
-                        const FeedSellersListRequested(),
-                      ),
-                    ),
-                  )
-                else if (sellers.isEmpty)
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: _EmptyState(hasQuery: _query.isNotEmpty),
-                  )
-                else ...[
-                  SliverToBoxAdapter(
-                    child: _FeaturedRoomsStrip(
-                      sellers: sellers.take(6).toList(),
-                      followedSellerIds: state.followedSellerIds,
-                    ),
-                  ),
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                    sliver: SliverLayoutBuilder(
-                      builder: (context, constraints) {
-                        final maxCardWidth = constraints.crossAxisExtent >= 700
-                            ? 620.0
-                            : null;
-                        return SliverList(
-                          delegate: SliverChildBuilderDelegate((
-                            context,
-                            index,
-                          ) {
-                            if (index.isOdd) {
-                              return const SizedBox(height: 12);
-                            }
-                            final sellerIndex = index ~/ 2;
-                            final seller = sellers[sellerIndex];
-                            return Center(
-                              child: ConstrainedBox(
-                                constraints: BoxConstraints(
-                                  maxWidth: maxCardWidth ?? double.infinity,
-                                ),
-                                child: _RoomCard(
-                                  seller: seller,
-                                  isFollowing: state.followedSellerIds.contains(
-                                    seller.id,
-                                  ),
-                                ),
-                              ),
-                            );
-                          }, childCount: sellers.length * 2 - 1),
-                        );
-                      },
-                    ),
-                  ),
-                  if (state.sellersStatus == SellersListStatus.loadingMore)
-                    const SliverToBoxAdapter(
-                      child: Padding(
-                        padding: EdgeInsets.fromLTRB(0, 4, 0, 24),
-                        child: Center(
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      ),
-                    ),
-                  const SliverPadding(padding: EdgeInsets.only(bottom: 78)),
-                ],
-              ],
-            ),
+              ),
+            ],
           );
         },
       ),
@@ -190,19 +322,13 @@ class _SellersListPageState extends State<SellersListPage> {
 }
 
 class _RoomsHeader extends StatelessWidget {
-  final TextEditingController controller;
   final int totalRooms;
   final int visibleRooms;
-  final ValueChanged<String> onChanged;
-  final VoidCallback? onClear;
   final VoidCallback onRefresh;
 
   const _RoomsHeader({
-    required this.controller,
     required this.totalRooms,
     required this.visibleRooms,
-    required this.onChanged,
-    required this.onClear,
     required this.onRefresh,
   });
 
@@ -218,7 +344,12 @@ class _RoomsHeader extends StatelessWidget {
         children: [
           Row(
             children: [
-              const ShellBackButton(color: Colors.white),
+              if (Navigator.canPop(context))
+                IconButton(
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.arrow_forward_ios_rounded, size: 20),
+                  color: Colors.white,
+                ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -267,37 +398,6 @@ class _RoomsHeader extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
-          TextField(
-            controller: controller,
-            onChanged: onChanged,
-            textInputAction: TextInputAction.search,
-            decoration: InputDecoration(
-              hintText: AppLocalizations.of(context).search2,
-              hintStyle: const TextStyle(
-                color: AppColors.textHint,
-                fontSize: 13,
-              ),
-              prefixIcon: const Icon(
-                Icons.search_rounded,
-                color: AppColors.textHint,
-              ),
-              suffixIcon: onClear == null
-                  ? null
-                  : IconButton(
-                      onPressed: onClear,
-                      icon: const Icon(Icons.close_rounded),
-                      color: AppColors.textSecondary,
-                    ),
-              filled: true,
-              fillColor: Colors.white,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide.none,
-              ),
-              contentPadding: const EdgeInsets.symmetric(vertical: 12),
-            ),
-          ),
         ],
       ),
     );
@@ -333,7 +433,7 @@ class _HeaderStat extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               value,
-            style: TextStyle(
+              style: TextStyle(
                 color: Colors.white,
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
@@ -352,129 +452,6 @@ class _HeaderStat extends StatelessWidget {
                 ),
               ),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _FeaturedRoomsStrip extends StatelessWidget {
-  final List<SellerModel> sellers;
-  final Set<int> followedSellerIds;
-
-  const _FeaturedRoomsStrip({
-    required this.sellers,
-    required this.followedSellerIds,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    if (sellers.isEmpty) return const SizedBox.shrink();
-    final textScale = _textScaleOf(context);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final cardWidth =
-            (constraints.maxWidth * 0.42).clamp(142.0, 188.0).toDouble();
-        final stripHeight =
-            150.0 + ((textScale - 1.0).clamp(0.0, 0.8).toDouble() * 54.0);
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(0, 16, 0, 8),
-          child: SizedBox(
-            height: stripHeight,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: sellers.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 10),
-              itemBuilder: (context, index) {
-                final seller = sellers[index];
-                return _FeaturedRoomCard(
-                  width: cardWidth,
-                  seller: seller,
-                  isFollowing: followedSellerIds.contains(seller.id),
-                );
-              },
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _FeaturedRoomCard extends StatelessWidget {
-  final double width;
-  final SellerModel seller;
-  final bool isFollowing;
-
-  const _FeaturedRoomCard({
-    required this.width,
-    required this.seller,
-    required this.isFollowing,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final textScale = _textScaleOf(context);
-    final avatarRadius = textScale > 1.25 ? 18.0 : 20.0;
-    return InkWell(
-      borderRadius: BorderRadius.circular(16),
-      onTap: () => _openRoom(context, seller),
-      child: Container(
-        width: width,
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                _RoomAvatar(seller: seller, radius: avatarRadius),
-                const Spacer(),
-                Icon(
-                  isFollowing
-                      ? Icons.favorite_rounded
-                      : Icons.favorite_border_rounded,
-                  color: isFollowing ? AppColors.orange : AppColors.textHint,
-                  size: 19,
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              _displayName(context, seller),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 14,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 3),
-            Text(
-              seller.country.isEmpty ? seller.username : seller.country,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 11,
-              ),
-            ),
-            SizedBox(height: textScale > 1.25 ? 6 : 8),
-            _RatingPill(rating: seller.avgRating),
           ],
         ),
       ),
@@ -531,9 +508,8 @@ class _RoomCard extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            Flexible(
-                              child: _RatingPill(rating: seller.avgRating),
-                            ),
+                            const SizedBox(width: 6),
+                            _RatingPill(rating: seller.avgRating),
                           ],
                         ),
                         const SizedBox(height: 5),
@@ -789,9 +765,9 @@ class _MiniStat extends StatelessWidget {
 }
 
 class _EmptyState extends StatelessWidget {
-  final bool hasQuery;
+  final bool hasFilter;
 
-  const _EmptyState({required this.hasQuery});
+  const _EmptyState({required this.hasFilter});
 
   @override
   Widget build(BuildContext context) {
@@ -808,14 +784,16 @@ class _EmptyState extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               child: Icon(
-                hasQuery ? Icons.search_off_rounded : Icons.groups_rounded,
+                hasFilter ? Icons.search_off_rounded : Icons.groups_rounded,
                 size: 52,
                 color: AppColors.primary,
               ),
             ),
             const SizedBox(height: 18),
             Text(
-              hasQuery ? AppLocalizations.of(context).no7 : AppLocalizations.of(context).no6,
+              hasFilter
+                  ? AppLocalizations.of(context).no7
+                  : AppLocalizations.of(context).no6,
               style: const TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w800,
@@ -825,7 +803,7 @@ class _EmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              hasQuery
+              hasFilter
                   ? AppLocalizations.of(context).search3
                   : AppLocalizations.of(context).refresh3,
               style: const TextStyle(

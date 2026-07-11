@@ -39,7 +39,6 @@ class RacesFilterChanged extends RacesEvent {
   // OLR filters
   final String pointName;
   final String stationName;
-  final String hobbyistName;
   final String rank;
   final String birdNumber;
 
@@ -49,14 +48,13 @@ class RacesFilterChanged extends RacesEvent {
     this.seasonYear = '',
     this.pointName = '',
     this.stationName = '',
-    this.hobbyistName = '',
     this.rank = '',
     this.birdNumber = '',
   });
 
   @override
   List<Object?> get props =>
-      [country, club, seasonYear, pointName, stationName, hobbyistName, rank, birdNumber];
+      [country, club, seasonYear, pointName, stationName, rank, birdNumber];
 }
 
 class RaceDetailRequested extends RacesEvent {
@@ -95,12 +93,13 @@ class RacesFilterSearchRequested extends RacesEvent {
   final String rank;
   final String country;
   final String clubName;
+  /// Used for both "Competitor Name" (Club tab) and "Hobbyist Name" (OLR tab)
+  /// — both map to competitor_name on the backend.
   final String competitorName;
   final String seasonYear;
   final String stationName;
   final String birdNumber;
   final String pointName;
-  final String hobbyistName;
 
   const RacesFilterSearchRequested({
     this.rank = '',
@@ -111,12 +110,15 @@ class RacesFilterSearchRequested extends RacesEvent {
     this.stationName = '',
     this.birdNumber = '',
     this.pointName = '',
-    this.hobbyistName = '',
   });
 
   @override
   List<Object?> get props => [
         rank, country, clubName, competitorName, seasonYear,
-        stationName, birdNumber, pointName, hobbyistName,
+        stationName, birdNumber, pointName,
       ];
+}
+
+class RacesFilterOptionsRequested extends RacesEvent {
+  const RacesFilterOptionsRequested();
 }

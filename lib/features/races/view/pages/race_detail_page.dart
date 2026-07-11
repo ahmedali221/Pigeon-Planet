@@ -11,6 +11,7 @@ import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../model/race_model.dart';
 import '../../viewmodel/races_bloc.dart';
+import '../widgets/race_results_table.dart';
 
 import '../../../../l10n/app_localizations.dart';
 
@@ -157,7 +158,7 @@ class _RaceDetailBody extends StatelessWidget {
           if (state.detailResults.isEmpty)
             _EmptyResults()
           else ...[
-            _ResultsTable(results: state.detailResults),
+            RaceResultsTable(results: state.detailResults),
             if (state.detailResultsHasMore || state.detailResultsLoadingMore)
               _LoadMoreButton(
                 loading: state.detailResultsLoadingMore,
@@ -308,168 +309,6 @@ class _DetailRow extends StatelessWidget {
         ],
       ),
     );
-  }
-}
-
-class _ResultsTable extends StatelessWidget {
-  final List<RaceResultModel> results;
-
-  const _ResultsTable({required this.results});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Container(
-          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            color: AppColors.primary,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 36,
-                child: Text(
-                  'المركز',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-              SizedBox(width: 8),
-              Expanded(
-                flex: 3,
-                child: Text(
-                  'المتسابق / الحلقة',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
-                  ),
-                ),
-              ),
-              SizedBox(width: 4),
-              Expanded(
-                flex: 2,
-                child: Text(
-                  'السرعة / المسافة',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
-                  ),
-                  textAlign: TextAlign.end,
-                ),
-              ),
-            ],
-          ),
-        ),
-        SizedBox(height: 4),
-        ...results.asMap().entries.map((entry) {
-          final i = entry.key;
-          final r = entry.value;
-          return Container(
-            margin: EdgeInsets.only(bottom: 4),
-            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: i.isEven ? Colors.white : Color(0xFFF8F8F8),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: Colors.grey.shade100),
-            ),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 36,
-                  child: Container(
-                    height: 28,
-                    decoration: BoxDecoration(
-                      color: _rankColor(r.rank),
-                      shape: BoxShape.circle,
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      '${r.rank}',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ),
-                ),
-                SizedBox(width: 8),
-                Expanded(
-                  flex: 3,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        r.competitorName,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Text(
-                        r.birdRingNumber,
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(width: 4),
-                Expanded(
-                  flex: 2,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        '${r.speed.toStringAsFixed(2)} م/ث',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                      Text(
-                        '${r.distanceKm.toStringAsFixed(2)} كم',
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          );
-        }),
-      ],
-    );
-  }
-
-  Color _rankColor(int rank) {
-    switch (rank) {
-      case 1:
-        return Color(0xFFFFD700);
-      case 2:
-        return Color(0xFFC0C0C0);
-      case 3:
-        return Color(0xFFCD7F32);
-      default:
-        return AppColors.primary;
-    }
   }
 }
 

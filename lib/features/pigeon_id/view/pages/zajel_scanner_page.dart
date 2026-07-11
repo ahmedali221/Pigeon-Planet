@@ -7,16 +7,21 @@ import 'package:ffmpeg_kit_flutter_new/return_code.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/services/permission_service.dart';
 import '../../viewmodel/pigeon_id_bloc.dart';
 import 'pigeon_id_preview_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
 class ZajelScannerPage extends StatefulWidget {
-  ZajelScannerPage({super.key});
+  /// When provided, bypasses PigeonIdBloc — the scanner just records and
+  /// returns the merged video path via [onVideoRecorded], then pops.
+  final String? ringNumber;
+  final void Function(String videoPath)? onVideoRecorded;
+
+  ZajelScannerPage({super.key, this.ringNumber, this.onVideoRecorded});
 
   @override
   State<ZajelScannerPage> createState() => _ZajelScannerPageState();
@@ -29,6 +34,7 @@ class _ZajelScannerPageState extends State<ZajelScannerPage> {
   CameraController? _cameraController;
   bool _cameraReady = false;
   String? _cameraError;
+  bool _permissionPermanentlyDenied = false;
 
   // Accelerometer
   StreamSubscription<AccelerometerEvent>? _accelSub;
@@ -75,16 +81,26 @@ class _ZajelScannerPageState extends State<ZajelScannerPage> {
   }
 
   Future<void> _initCamera() async {
-    final cameraStatus = await Permission.camera.request();
-    final micStatus = await Permission.microphone.request();
-    if (!cameraStatus.isGranted) {
-      if (mounted) setState(() => _cameraError = AppLocalizations.of(context).mtlwbIthnAlkamyra);
+    final cameraGranted = await PermissionService.requestCameraPermission();
+    if (!cameraGranted) {
+      final permanentlyDenied =
+          await PermissionService.isCameraPermissionPermanentlyDenied();
+      if (mounted) {
+        setState(() {
+          _cameraError = AppLocalizations.of(context).mtlwbIthnAlkamyra;
+          _permissionPermanentlyDenied = permanentlyDenied;
+        });
+      }
       return;
     }
+    final micGranted = await PermissionService.requestMicrophonePermission();
     try {
       final cameras = await availableCameras();
       if (cameras.isEmpty) {
-        setState(() => _cameraError = AppLocalizations.of(context).no14);
+        setState(() {
+          _cameraError = AppLocalizations.of(context).no14;
+          _permissionPermanentlyDenied = false;
+        });
         return;
       }
       final back = cameras.firstWhere(
@@ -94,7 +110,7 @@ class _ZajelScannerPageState extends State<ZajelScannerPage> {
       final controller = CameraController(
         back,
         ResolutionPreset.high,
-        enableAudio: micStatus.isGranted,
+        enableAudio: micGranted,
       );
       await controller.initialize();
       if (!mounted) {
@@ -102,11 +118,28 @@ class _ZajelScannerPageState extends State<ZajelScannerPage> {
         return;
       }
       _cameraController = controller;
-      setState(() => _cameraReady = true);
+      setState(() {
+        _cameraReady = true;
+        _cameraError = null;
+        _permissionPermanentlyDenied = false;
+      });
       if (_demoMode) Future.delayed(const Duration(seconds: 1), _triggerDemoCapture);
     } catch (e) {
-      if (mounted) setState(() => _cameraError = AppLocalizations.of(context).tathrTshghylAlkamyra);
+      if (mounted) {
+        setState(() {
+          _cameraError = AppLocalizations.of(context).tathrTshghylAlkamyra;
+          _permissionPermanentlyDenied = false;
+        });
+      }
     }
+  }
+
+  Future<void> _retryPermission() async {
+    if (_permissionPermanentlyDenied) {
+      await PermissionService.openSettings();
+      return;
+    }
+    await _initCamera();
   }
 
   void _triggerDemoCapture() {
@@ -229,9 +262,13 @@ class _ZajelScannerPageState extends State<ZajelScannerPage> {
 
   Future<void> _mergeClipsWithFFmpeg() async {
     if (!mounted) return;
-    // Capture bloc and state before any async gap
-    final bloc = context.read<PigeonIdBloc>();
-    final ringNumber = bloc.state.ringNumber;
+    // In standalone mode (onVideoRecorded != null) PigeonIdBloc is not in tree.
+    final PigeonIdBloc? bloc =
+        widget.onVideoRecorded == null ? context.read<PigeonIdBloc>() : null;
+    final String ringNumber =
+        widget.ringNumber?.isNotEmpty == true
+            ? widget.ringNumber!
+            : (bloc?.state.ringNumber ?? 'bird');
     setState(() {
       _isProcessing = true;
       _processingError = null;
@@ -266,8 +303,13 @@ class _ZajelScannerPageState extends State<ZajelScannerPage> {
 
       final returnCode = await session.getReturnCode();
       if (ReturnCode.isSuccess(returnCode)) {
-        bloc.add(PigeonIdVideoRecorded(outputPath));
-        setState(() => _isProcessing = false);
+        if (widget.onVideoRecorded != null) {
+          widget.onVideoRecorded!(outputPath);
+          if (mounted) Navigator.pop(context, outputPath);
+        } else {
+          bloc!.add(PigeonIdVideoRecorded(outputPath));
+          setState(() => _isProcessing = false);
+        }
       } else {
         final logs = await session.getLogs();
         for (final log in logs) {
@@ -297,6 +339,10 @@ class _ZajelScannerPageState extends State<ZajelScannerPage> {
   }
 
   void _proceedToPreview() {
+    if (widget.onVideoRecorded != null) {
+      Navigator.pop(context);
+      return;
+    }
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
@@ -333,7 +379,13 @@ class _ZajelScannerPageState extends State<ZajelScannerPage> {
           // ── Camera viewfinder ──────────────────────────────────────────
           Positioned.fill(
             child: _cameraError != null
-                ? _ErrorView(message: _cameraError!)
+                ? _ErrorView(
+                    message: _cameraError!,
+                    retryLabel: _permissionPermanentlyDenied
+                        ? 'فتح الإعدادات'
+                        : 'إعادة المحاولة',
+                    onRetry: _retryPermission,
+                  )
                 : !_cameraReady
                     ? Center(
                         child: CircularProgressIndicator(color: Colors.white38),
@@ -902,7 +954,14 @@ class _DoneView extends StatelessWidget {
 
 class _ErrorView extends StatelessWidget {
   final String message;
-  _ErrorView({required this.message});
+  final String retryLabel;
+  final VoidCallback onRetry;
+
+  _ErrorView({
+    required this.message,
+    required this.retryLabel,
+    required this.onRetry,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -917,6 +976,18 @@ class _ErrorView extends StatelessWidget {
             SizedBox(height: 12),
             Text(message,
                 style: TextStyle(color: Colors.white54, fontSize: 14)),
+            SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: onRetry,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                padding: EdgeInsets.symmetric(horizontal: 28, vertical: 12),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+              ),
+              child: Text(retryLabel,
+                  style: TextStyle(color: Colors.white, fontSize: 14)),
+            ),
           ],
         ),
       ),

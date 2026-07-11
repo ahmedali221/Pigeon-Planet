@@ -12,7 +12,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../model/auction_create_payload.dart';
 import '../../model/bird_summary_model.dart';
 import '../../viewmodel/auctions_bloc.dart';
-import '../../../home/view/pages/seller_my_auctions_page.dart';
+import '../widgets/auction_create_widgets.dart';
 import '../../../subscription/model/datasources/subscription_packages_remote_datasource.dart';
 import '../../../subscription/model/subscription_package_model.dart';
 import '../../../subscription/view/pages/packages_page.dart';
@@ -69,6 +69,14 @@ class _AuctionCreatePageState extends State<AuctionCreatePage> {
 
   // ── Step 3 state ──────────────────────────────────────────────────────────
   final List<_ItemRow> _items = [];
+
+  // Draft birds: new birds whose images/video have NOT been uploaded yet.
+  // Keyed by a temporary negative ID until the auction is submitted.
+  final Map<int, PigeonModel> _draftBirds = {};
+  int _nextDraftId = -1;
+
+  // True while draft birds are being created before the auction API call.
+  bool _isSubmitting = false;
 
   bool get _isPairType => _auctionType == 'pair' || _auctionType == 'breeding';
 
@@ -146,8 +154,8 @@ class _AuctionCreatePageState extends State<AuctionCreatePage> {
 
   // ── Thumbnail picker ───────────────────────────────────────────────────────
   Future<void> _pickThumbnail() async {
-    final granted = await PermissionService.requestGalleryPermission();
-    if (!granted) return;
+    final granted = await PermissionService.ensureGalleryPermission(context);
+    if (!granted || !mounted) return;
     final picked = await _picker.pickImage(
       source: ImageSource.gallery,
       imageQuality: 80,
@@ -237,8 +245,69 @@ class _AuctionCreatePageState extends State<AuctionCreatePage> {
     );
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (!_validateStep3()) return;
+    if (_isSubmitting) return;
+
+    // Phase 1: create any draft birds (uploads images/video + backend call).
+    if (_draftBirds.isNotEmpty) {
+      setState(() => _isSubmitting = true);
+      final pigeonRepo = sl<PigeonRepository>();
+      final Map<int, int> resolvedIds = {}; // draftId → real backend id
+
+      for (final entry in _draftBirds.entries) {
+        final result = await pigeonRepo.saveBird(entry.value);
+        int? realId;
+        result.fold(
+          (f) {
+            if (mounted) _showSnack(f.message);
+          },
+          (saved) => realId = saved.id,
+        );
+        if (realId == null) {
+          if (mounted) setState(() => _isSubmitting = false);
+          return;
+        }
+        resolvedIds[entry.key] = realId!;
+      }
+      if (!mounted) return;
+      setState(() => _isSubmitting = false);
+
+      // Rebuild items with real IDs now that drafts are saved.
+      final resolvedItems = _items.map((i) {
+        final birdId = i.bird.id < 0 ? (resolvedIds[i.bird.id] ?? i.bird.id) : i.bird.id;
+        final pairedBirdId = i.pairedBird == null
+            ? null
+            : (i.pairedBird!.id < 0 ? resolvedIds[i.pairedBird!.id] : i.pairedBird!.id);
+        return AuctionItemInput(
+          birdId: birdId,
+          pairedBirdId: pairedBirdId,
+          startingPrice: i.startingPrice,
+          requiredPrice: i.reservePrice.isNotEmpty ? i.reservePrice : null,
+        );
+      }).toList();
+
+      final payload = AuctionCreatePayload(
+        title: _titleCtrl.text.trim(),
+        description: _descCtrl.text.trim(),
+        auctionType: _auctionType,
+        startTime: _startTime!.toUtc().toIso8601String(),
+        endTime: _endTime!.toUtc().toIso8601String(),
+        autoExtendEnabled: _autoExtend,
+        autoExtendMinutes: _autoExtend ? int.tryParse(_autoExtendMinCtrl.text) : null,
+        depositRequired: _depositRequired,
+        paymentDeadlineDays: _depositRequired ? int.tryParse(_deadlineDaysCtrl.text) : null,
+        minBidIncrement: _minBidCtrl.text.trim(),
+        tags: _tagsCtrl.text.trim().isEmpty ? null : _tagsCtrl.text.trim(),
+        sellerPackageId: _selectedPackageId,
+        thumbnailPath: _thumbnailPath,
+        items: resolvedItems,
+      );
+      context.read<AuctionsBloc>().add(AuctionCreateRequested(payload));
+      return;
+    }
+
+    // Phase 2 (no drafts): go straight to auction creation.
     final payload = AuctionCreatePayload(
       title: _titleCtrl.text.trim(),
       description: _descCtrl.text.trim(),
@@ -247,8 +316,6 @@ class _AuctionCreatePageState extends State<AuctionCreatePage> {
       endTime: _endTime!.toUtc().toIso8601String(),
       autoExtendEnabled: _autoExtend,
       autoExtendMinutes: _autoExtend ? int.tryParse(_autoExtendMinCtrl.text) : null,
-      buyNowEnabled: _buyNow,
-      buyNowPrice: _buyNow ? _buyNowPriceCtrl.text.trim() : null,
       depositRequired: _depositRequired,
       paymentDeadlineDays: _depositRequired ? int.tryParse(_deadlineDaysCtrl.text) : null,
       minBidIncrement: _minBidCtrl.text.trim(),
@@ -260,7 +327,7 @@ class _AuctionCreatePageState extends State<AuctionCreatePage> {
                 birdId: i.bird.id,
                 pairedBirdId: i.pairedBird?.id,
                 startingPrice: i.startingPrice,
-                reservePrice: i.reservePrice.isNotEmpty ? i.reservePrice : null,
+                requiredPrice: i.reservePrice.isNotEmpty ? i.reservePrice : null,
               ))
           .toList(),
     );
@@ -315,18 +382,23 @@ class _AuctionCreatePageState extends State<AuctionCreatePage> {
     final auctionRoute = ModalRoute.of(context)!;
     final pigeonBloc = PigeonIdBloc(
       repository: sl<PigeonRepository>(),
+      draftMode: true,
       onBirdSaved: (PigeonModel pigeon) {
         if (!mounted) return;
+        // Assign a temporary negative ID so we can match this draft at submit.
+        final draftId = _nextDraftId--;
+        _draftBirds[draftId] = pigeon;
+
+        // Use the first local photo path (if any) as the chip thumbnail.
+        final localThumb = pigeon.photoPaths.isNotEmpty ? pigeon.photoPaths.first : null;
         final bird = BirdSummaryModel(
-          id: pigeon.id ?? 0,
+          id: draftId,
           name: pigeon.name.isNotEmpty ? pigeon.name : pigeon.ringNumber,
           ringNumber: pigeon.ringNumber,
-          gender: pigeon.gender == PigeonGender.male ? 'male' : 'female',
+          gender: pigeon.gender.apiValue,
           colour: pigeon.breed,
-          achievements: pigeon.achievements,
-          flyingSpeed: pigeon.flyingSpeed,
           price: pigeon.price,
-          imageUrls: pigeon.thumbnailUrl != null ? [pigeon.thumbnailUrl!] : [],
+          imageUrls: localThumb != null ? [localThumb] : [],
         );
         setState(() {
           if (pairedForIndex != null) {
@@ -386,17 +458,7 @@ class _AuctionCreatePageState extends State<AuctionCreatePage> {
           );
         }
         if (state.createdAuction != null && !state.isCreating) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(l.auctionCreatedSuccess),
-              backgroundColor: AppColors.success,
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (_) => SellerMyAuctionsPage()),
-          );
+          showAuctionCreatedModal(context);
         }
       },
       builder: (context, state) {
@@ -712,7 +774,13 @@ class _AuctionCreatePageState extends State<AuctionCreatePage> {
                       color: AppColors.textSecondary)),
               Spacer(),
               GestureDetector(
-                onTap: () => setState(() => _items.removeAt(idx)),
+                onTap: () => setState(() {
+                  final removed = _items.removeAt(idx);
+                  if (removed.bird.id < 0) _draftBirds.remove(removed.bird.id);
+                  if (removed.pairedBird?.id != null && removed.pairedBird!.id < 0) {
+                    _draftBirds.remove(removed.pairedBird!.id);
+                  }
+                }),
                 child: Icon(Icons.delete_outline_rounded,
                     size: 18, color: AppColors.error),
               ),
@@ -731,7 +799,10 @@ class _AuctionCreatePageState extends State<AuctionCreatePage> {
                   Expanded(child: _BirdChip(bird: item.pairedBird!)),
                   SizedBox(width: 8),
                   GestureDetector(
-                    onTap: () => setState(() => item.pairedBird = null),
+                    onTap: () => setState(() {
+                      if (item.pairedBird!.id < 0) _draftBirds.remove(item.pairedBird!.id);
+                      item.pairedBird = null;
+                    }),
                     child: Icon(Icons.close_rounded,
                         size: 18, color: AppColors.error),
                   ),
@@ -840,6 +911,7 @@ class _AuctionCreatePageState extends State<AuctionCreatePage> {
   Widget _buildBottomBar(AuctionsState state) {
     final l = AppLocalizations.of(context);
     final isLast = _step == 3;
+    final isBusy = state.isCreating || _isSubmitting;
     return Container(
       color: Colors.white,
       padding: EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -847,7 +919,7 @@ class _AuctionCreatePageState extends State<AuctionCreatePage> {
         width: double.infinity,
         height: 50,
         child: ElevatedButton(
-          onPressed: state.isCreating
+          onPressed: isBusy
               ? null
               : () {
                   if (_step == 1) {
@@ -864,7 +936,7 @@ class _AuctionCreatePageState extends State<AuctionCreatePage> {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             elevation: 0,
           ),
-          child: state.isCreating
+          child: isBusy
               ? SizedBox(
                   width: 22,
                   height: 22,
@@ -1281,6 +1353,12 @@ class _BirdChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final thumb = bird.thumbnailUrl;
+    final ImageProvider? thumbImage = thumb == null
+        ? null
+        : thumb.startsWith('http')
+            ? NetworkImage(thumb)
+            : FileImage(File(thumb));
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
@@ -1293,9 +1371,8 @@ class _BirdChip extends StatelessWidget {
           CircleAvatar(
             radius: 16,
             backgroundColor: AppColors.primaryLight,
-            backgroundImage:
-                bird.thumbnailUrl != null ? NetworkImage(bird.thumbnailUrl!) : null,
-            child: bird.thumbnailUrl == null
+            backgroundImage: thumbImage,
+            child: thumbImage == null
                 ? Text(
                     bird.name.isNotEmpty ? bird.name[0].toUpperCase() : '?',
                     style: TextStyle(
@@ -1318,7 +1395,7 @@ class _BirdChip extends StatelessWidget {
             ),
           ),
           Text(
-            bird.gender == 'male' ? l.male : bird.gender == 'female' ? l.female : l.chick,
+            bird.gender == 'male' ? l.male : bird.gender == 'female' ? l.female : l.genderUnspecified,
             style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
         ],
@@ -1638,7 +1715,7 @@ class _ExistingBirdTile extends StatelessWidget {
                       ? l.male
                       : bird.gender == 'female'
                           ? l.female
-                          : l.chick,
+                          : l.genderUnspecified,
                   style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                 ),
                 if (bird.colour.isNotEmpty) ...[

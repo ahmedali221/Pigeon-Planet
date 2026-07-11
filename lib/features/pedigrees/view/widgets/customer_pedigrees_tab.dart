@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
+import '../../../home/view/widgets/welcome_tape_bar.dart';
 import '../../model/pedigree_tree_model.dart' show PedigreeNode;
 import '../../viewmodel/pedigree_tree_cubit.dart';
 import '../pages/loft_bird_detail_page.dart';
@@ -18,9 +19,16 @@ class CustomerPedigreesTab extends StatelessWidget {
         return Scaffold(
           backgroundColor: AppColors.pageBackground,
           appBar: const PPWAppBar(title: 'شهادات النسب'),
-          body: state.birds.isEmpty
-              ? const _EmptyState()
-              : _BirdList(birds: state.birds, cubit: cubit),
+          body: Column(
+            children: [
+              const WelcomeTapeBar(),
+              Expanded(
+                child: state.birds.isEmpty
+                    ? const _EmptyState()
+                    : _BirdList(birds: state.birds, cubit: cubit),
+              ),
+            ],
+          ),
         );
       },
     );
@@ -40,8 +48,7 @@ class _BirdList extends StatelessWidget {
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
       itemCount: birds.length,
-      itemBuilder: (context, i) =>
-          _BirdTile(bird: birds[i], cubit: cubit),
+      itemBuilder: (context, i) => _BirdTile(bird: birds[i], cubit: cubit),
     );
   }
 }
@@ -57,14 +64,14 @@ class _BirdTile extends StatelessWidget {
     final genderColor = bird.gender == 'male'
         ? AppColors.blue
         : bird.gender == 'female'
-            ? AppColors.purple
-            : AppColors.primary;
+        ? AppColors.purple
+        : AppColors.primary;
 
     final genderIcon = bird.gender == 'male'
         ? Icons.male_rounded
         : bird.gender == 'female'
-            ? Icons.female_rounded
-            : Icons.flutter_dash;
+        ? Icons.female_rounded
+        : Icons.flutter_dash;
 
     return GestureDetector(
       onTap: () => Navigator.push(
@@ -132,8 +139,11 @@ class _BirdTile extends StatelessWidget {
                       const SizedBox(height: 2),
                       Row(
                         children: [
-                          const Icon(Icons.person_outline_rounded,
-                              size: 12, color: AppColors.textHint),
+                          const Icon(
+                            Icons.person_outline_rounded,
+                            size: 12,
+                            color: AppColors.textHint,
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             bird.owner!,
@@ -228,8 +238,7 @@ class _EmptyState extends StatelessWidget {
             icon: Icons.gavel_rounded,
             color: AppColors.orange,
             title: 'من تفاصيل المزاد',
-            description:
-                'افتح تفاصيل أي مزاد واضغط على زر "عرض شهادة النسب"',
+            description: 'افتح تفاصيل أي مزاد واضغط على زر "عرض شهادة النسب"',
           ),
           const SizedBox(height: 10),
           const _HowToCard(

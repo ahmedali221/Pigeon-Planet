@@ -28,6 +28,11 @@ class AuctionsState extends Equatable {
   final Set<int>? availableForAuctionBirdIds;
   final bool isCancelling;
   final String? cancelError;
+  final bool isClosing;
+  final String? closeError;
+  /// Set once after a successful seller "end auction now" — the page
+  /// listener uses this single transition to show the success snackbar.
+  final bool closeSucceeded;
   final bool isBuyingNow;
   final String? buyNowError;
   final bool isUpdating;
@@ -37,6 +42,20 @@ class AuctionsState extends Equatable {
   final bool myBidsLoadingMore;
   final bool myBidsHasMore;
   final int myBidsCurrentPage;
+  // ── Auction Birds ─────────────────────────────────────────────────────────
+  final List<AuctionBirdModel> auctionBirds;
+  final bool auctionBirdsLoading;
+  final bool isCreatingBird;
+  final AuctionBirdModel? createdBird;
+  final String? birdCreateError;
+  // ── Seller Terms ──────────────────────────────────────────────────────────
+  final List<SellerTermModel> sellerTerms;
+  final bool sellerTermsLoading;
+  final bool isManagingTerm;
+  final String? termError;
+  // ── Racing auctions: previous results per bird ring number ──────────────────
+  final Map<String, List<RaceResultModel>> raceHistoryByRingNumber;
+  final bool isLoadingRaceHistory;
 
   const AuctionsState({
     this.status = AuctionsStatus.initial,
@@ -62,6 +81,9 @@ class AuctionsState extends Equatable {
     this.availableForAuctionBirdIds,
     this.isCancelling = false,
     this.cancelError,
+    this.isClosing = false,
+    this.closeError,
+    this.closeSucceeded = false,
     this.isBuyingNow = false,
     this.buyNowError,
     this.isUpdating = false,
@@ -71,6 +93,17 @@ class AuctionsState extends Equatable {
     this.myBidsLoadingMore = false,
     this.myBidsHasMore = false,
     this.myBidsCurrentPage = 1,
+    this.auctionBirds = const [],
+    this.auctionBirdsLoading = false,
+    this.isCreatingBird = false,
+    this.createdBird,
+    this.birdCreateError,
+    this.sellerTerms = const [],
+    this.sellerTermsLoading = false,
+    this.isManagingTerm = false,
+    this.termError,
+    this.raceHistoryByRingNumber = const {},
+    this.isLoadingRaceHistory = false,
   });
 
   AuctionsState copyWith({
@@ -104,6 +137,10 @@ class AuctionsState extends Equatable {
     bool? isCancelling,
     String? cancelError,
     bool clearCancelError = false,
+    bool? isClosing,
+    String? closeError,
+    bool clearCloseError = false,
+    bool? closeSucceeded,
     bool? isBuyingNow,
     String? buyNowError,
     bool clearBuyNowError = false,
@@ -115,6 +152,20 @@ class AuctionsState extends Equatable {
     bool? myBidsLoadingMore,
     bool? myBidsHasMore,
     int? myBidsCurrentPage,
+    List<AuctionBirdModel>? auctionBirds,
+    bool? auctionBirdsLoading,
+    bool? isCreatingBird,
+    AuctionBirdModel? createdBird,
+    bool clearCreatedBird = false,
+    String? birdCreateError,
+    bool clearBirdCreateError = false,
+    List<SellerTermModel>? sellerTerms,
+    bool? sellerTermsLoading,
+    bool? isManagingTerm,
+    String? termError,
+    bool clearTermError = false,
+    Map<String, List<RaceResultModel>>? raceHistoryByRingNumber,
+    bool? isLoadingRaceHistory,
   }) =>
       AuctionsState(
         status: status ?? this.status,
@@ -144,6 +195,9 @@ class AuctionsState extends Equatable {
             : (availableForAuctionBirdIds ?? this.availableForAuctionBirdIds),
         isCancelling: isCancelling ?? this.isCancelling,
         cancelError: clearCancelError ? null : (cancelError ?? this.cancelError),
+        isClosing: isClosing ?? this.isClosing,
+        closeError: clearCloseError ? null : (closeError ?? this.closeError),
+        closeSucceeded: closeSucceeded ?? this.closeSucceeded,
         isBuyingNow: isBuyingNow ?? this.isBuyingNow,
         buyNowError: clearBuyNowError ? null : (buyNowError ?? this.buyNowError),
         isUpdating: isUpdating ?? this.isUpdating,
@@ -153,6 +207,18 @@ class AuctionsState extends Equatable {
         myBidsLoadingMore: myBidsLoadingMore ?? this.myBidsLoadingMore,
         myBidsHasMore: myBidsHasMore ?? this.myBidsHasMore,
         myBidsCurrentPage: myBidsCurrentPage ?? this.myBidsCurrentPage,
+        auctionBirds: auctionBirds ?? this.auctionBirds,
+        auctionBirdsLoading: auctionBirdsLoading ?? this.auctionBirdsLoading,
+        isCreatingBird: isCreatingBird ?? this.isCreatingBird,
+        createdBird: clearCreatedBird ? null : (createdBird ?? this.createdBird),
+        birdCreateError: clearBirdCreateError ? null : (birdCreateError ?? this.birdCreateError),
+        sellerTerms: sellerTerms ?? this.sellerTerms,
+        sellerTermsLoading: sellerTermsLoading ?? this.sellerTermsLoading,
+        isManagingTerm: isManagingTerm ?? this.isManagingTerm,
+        termError: clearTermError ? null : (termError ?? this.termError),
+        raceHistoryByRingNumber:
+            raceHistoryByRingNumber ?? this.raceHistoryByRingNumber,
+        isLoadingRaceHistory: isLoadingRaceHistory ?? this.isLoadingRaceHistory,
       );
 
   @override
@@ -180,6 +246,9 @@ class AuctionsState extends Equatable {
         availableForAuctionBirdIds,
         isCancelling,
         cancelError,
+        isClosing,
+        closeError,
+        closeSucceeded,
         isBuyingNow,
         buyNowError,
         isUpdating,
@@ -189,5 +258,16 @@ class AuctionsState extends Equatable {
         myBidsLoadingMore,
         myBidsHasMore,
         myBidsCurrentPage,
+        auctionBirds,
+        auctionBirdsLoading,
+        isCreatingBird,
+        createdBird?.id,
+        birdCreateError,
+        sellerTerms,
+        sellerTermsLoading,
+        isManagingTerm,
+        termError,
+        raceHistoryByRingNumber,
+        isLoadingRaceHistory,
       ];
 }

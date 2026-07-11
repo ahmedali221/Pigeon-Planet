@@ -23,8 +23,11 @@ class HomeSellerNotificationsSection extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(Icons.notifications_rounded,
-                      color: AppColors.textPrimary, size: 18),
+                  Icon(
+                    Icons.notifications_rounded,
+                    color: AppColors.textPrimary,
+                    size: 18,
+                  ),
                   SizedBox(width: 6),
                   Text(
                     AppLocalizations.of(context).importantNotifications,
@@ -40,7 +43,9 @@ class HomeSellerNotificationsSection extends StatelessWidget {
               if (newCount > 0)
                 Container(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 8, vertical: 3),
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.red,
                     borderRadius: BorderRadius.circular(10),
@@ -48,9 +53,10 @@ class HomeSellerNotificationsSection extends StatelessWidget {
                   child: Text(
                     AppLocalizations.of(context).newCountBadge(newCount),
                     style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold),
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
             ],
@@ -139,8 +145,7 @@ class _NotifItem extends StatelessWidget {
             margin: const EdgeInsets.only(top: 5),
             width: 9,
             height: 9,
-            decoration:
-                BoxDecoration(color: dot, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -151,8 +156,7 @@ class _NotifItem extends StatelessWidget {
                   title,
                   style: TextStyle(
                     fontSize: 13,
-                    fontWeight:
-                        isNew ? FontWeight.bold : FontWeight.normal,
+                    fontWeight: isNew ? FontWeight.bold : FontWeight.normal,
                     color: AppColors.textPrimary,
                   ),
                 ),
@@ -160,7 +164,9 @@ class _NotifItem extends StatelessWidget {
                 Text(
                   time,
                   style: const TextStyle(
-                      fontSize: 11, color: AppColors.textHint),
+                    fontSize: 11,
+                    color: AppColors.textHint,
+                  ),
                 ),
               ],
             ),
@@ -168,8 +174,7 @@ class _NotifItem extends StatelessWidget {
           if (isNew)
             Container(
               margin: const EdgeInsetsDirectional.only(start: 6),
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 6, vertical: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
                 color: AppColors.orangeLight,
                 borderRadius: BorderRadius.circular(6),
@@ -177,9 +182,10 @@ class _NotifItem extends StatelessWidget {
               child: Text(
                 AppLocalizations.of(context).newBadge,
                 style: TextStyle(
-                    color: AppColors.orange,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold),
+                  color: AppColors.orange,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
         ],
@@ -194,6 +200,10 @@ class _Divider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Divider(
-        height: 1, thickness: 1, color: AppColors.divider, indent: 33);
+      height: 1,
+      thickness: 1,
+      color: AppColors.divider,
+      indent: 33,
+    );
   }
 }

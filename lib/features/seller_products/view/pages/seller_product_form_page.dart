@@ -79,8 +79,8 @@ class _SellerProductFormPageState extends State<SellerProductFormPage> {
   }
 
   Future<void> _pickImage() async {
-    final granted = await PermissionService.requestGalleryPermission();
-    if (!granted) return;
+    final granted = await PermissionService.ensureGalleryPermission(context);
+    if (!granted || !mounted) return;
     final picked = await _picker.pickImage(
       source: ImageSource.gallery,
       imageQuality: 80,

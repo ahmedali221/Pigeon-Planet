@@ -1,16 +1,21 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
+import '../../../../../core/widgets/price_text.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../../core/utils/auction_labels.dart';
 import '../../../feed/viewmodel/feed_bloc.dart';
+import '../../../races/model/race_model.dart';
+import '../../../races/view/widgets/race_rank_badge.dart';
 import '../../model/auction_item_model.dart';
 import '../../model/auction_model.dart';
 import '../../viewmodel/auctions_bloc.dart';
-import '../widgets/auction_chat_section.dart';
+import '../../../sponsors/view/widgets/sponsors_section.dart';
 import 'auction_edit_page.dart';
 import 'auction_item_detail_page.dart';
 
@@ -33,6 +38,33 @@ class AuctionDetailPage extends StatelessWidget {
       child: const _AuctionOverviewView(),
     );
   }
+}
+
+/// Best (lowest) rank this bird has ever achieved across its race history,
+/// or null if it has none yet (req #4: order/classify racing birds).
+int? _bestRank(
+  AuctionItemModel item,
+  Map<String, List<RaceResultModel>> history,
+) {
+  final results = history[item.bird.ringNumber];
+  if (results == null || results.isEmpty) return null;
+  return results.map((r) => r.rank).reduce((a, b) => a < b ? a : b);
+}
+
+List<AuctionItemModel> _sortedByClassification(
+  List<AuctionItemModel> items,
+  Map<String, List<RaceResultModel>> history,
+) {
+  final sorted = List<AuctionItemModel>.from(items);
+  sorted.sort((a, b) {
+    final rankA = _bestRank(a, history);
+    final rankB = _bestRank(b, history);
+    if (rankA == null && rankB == null) return 0;
+    if (rankA == null) return 1;
+    if (rankB == null) return -1;
+    return rankA.compareTo(rankB);
+  });
+  return sorted;
 }
 
 class _AuctionOverviewView extends StatelessWidget {
@@ -118,8 +150,11 @@ class _AuctionOverviewView extends StatelessWidget {
         ],
       ),
       body: BlocConsumer<AuctionsBloc, AuctionsState>(
-        listenWhen: (p, c) =>
-            (p.isCancelling && !c.isCancelling),
+        // Only react to cancel completion — NOT to auction-loaded.
+        // The single-bird redirect is handled in the builder to avoid
+        // the listener falling through into cancel-completion logic
+        // whenever a multi-bird auction loads.
+        listenWhen: (p, c) => p.isCancelling && !c.isCancelling,
         listener: (context, state) {
           if (state.cancelError != null) {
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -152,6 +187,33 @@ class _AuctionOverviewView extends StatelessWidget {
           }
 
           final auction = state.selectedAuction!;
+
+          // Single-bird (single/pair/racing with 1 item): go directly to item detail.
+          // Use addPostFrameCallback so the widget is mounted before navigating.
+          if (auction.items.length == 1) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!context.mounted) return;
+              Navigator.of(context).pushReplacement(MaterialPageRoute(
+                builder: (_) => MultiBlocProvider(
+                  providers: [
+                    BlocProvider(create: (_) => sl<AuctionsBloc>()),
+                    BlocProvider(
+                        create: (_) =>
+                            sl<FeedBloc>()..add(const FeedStarted())),
+                  ],
+                  child: AuctionItemDetailPage(
+                    auction: auction,
+                    item: auction.items.first,
+                    showAuctionDetails: true,
+                  ),
+                ),
+              ));
+            });
+            return const Center(
+              child: CircularProgressIndicator(color: AppColors.primary),
+            );
+          }
+
           return SingleChildScrollView(
             padding: const EdgeInsets.only(bottom: 24),
             child: Column(
@@ -163,18 +225,29 @@ class _AuctionOverviewView extends StatelessWidget {
                   _DescriptionCard(text: auction.description),
                   const SizedBox(height: 12),
                 ],
-                AuctionChatSection(auction: auction),
+                if (auction.sellerTerms.isNotEmpty) ...[
+                  _SellerTermsCard(terms: auction.sellerTerms),
+                  const SizedBox(height: 12),
+                ],
+                SponsorsSection(sellerId: auction.sellerId),
                 const SizedBox(height: 12),
                 _SectionLabel(
                   label: l.birdsInThisAuction,
                   count: auction.items.length,
                 ),
                 const SizedBox(height: 8),
-                ...auction.items.map(
+                ...(auction.auctionType == 'racing'
+                        ? _sortedByClassification(
+                            auction.items, state.raceHistoryByRingNumber)
+                        : auction.items)
+                    .map(
                   (item) => _AuctionItemCard(
                     auction: auction,
                     item: item,
                     bloc: context.read<AuctionsBloc>(),
+                    rank: auction.auctionType == 'racing'
+                        ? _bestRank(item, state.raceHistoryByRingNumber)
+                        : null,
                   ),
                 ),
                 if (auction.events.isNotEmpty) ...[
@@ -273,9 +346,28 @@ class _AuctionEventRow extends StatelessWidget {
   }
 }
 
-class _AuctionHeader extends StatelessWidget {
+class _AuctionHeader extends StatefulWidget {
   final AuctionModel auction;
   const _AuctionHeader({required this.auction});
+
+  @override
+  State<_AuctionHeader> createState() => _AuctionHeaderState();
+}
+
+class _AuctionHeaderState extends State<_AuctionHeader> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
 
   String _formatDate(DateTime dt) {
     return '${dt.day}/${dt.month}/${dt.year}  ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
@@ -284,8 +376,8 @@ class _AuctionHeader extends StatelessWidget {
   String _timeRemaining(BuildContext context) {
     final l = AppLocalizations.of(context);
     final now = DateTime.now();
-    if (auction.isEnded || auction.endTime.isBefore(now)) return l.auctionEnded;
-    final diff = auction.endTime.difference(now);
+    if (widget.auction.isEnded || widget.auction.endTime.isBefore(now)) return l.auctionEnded;
+    final diff = widget.auction.endTime.difference(now);
     if (diff.inDays > 0) return l.daysRemaining(diff.inDays);
     if (diff.inHours > 0) return l.hoursRemaining(diff.inHours);
     if (diff.inMinutes > 0) return l.minutesRemaining(diff.inMinutes);
@@ -294,12 +386,13 @@ class _AuctionHeader extends StatelessWidget {
 
   String _statusLabel(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return localizedAuctionStatus(auction.status, l);
+    return localizedAuctionStatus(widget.auction.status, l);
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final auction = widget.auction;
     final statusColor = auction.isActive
         ? AppColors.primary
         : auction.isEnded
@@ -402,7 +495,7 @@ class _AuctionHeader extends StatelessWidget {
               children: [
                 _InfoChip(
                   icon: Icons.trending_up_rounded,
-                  label: l.minBidLabel(_fmt(auction.minBidIncrement)),
+                  label: l.minBidLabel(context.priceString(auction.minBidIncrement)),
                   color: AppColors.orange,
                 ),
                 _InfoChip(
@@ -416,19 +509,6 @@ class _AuctionHeader extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  String _fmt(double v) {
-    if (v == 0) return '0';
-    final s = v.toStringAsFixed(0);
-    final buf = StringBuffer();
-    int count = 0;
-    for (int i = s.length - 1; i >= 0; i--) {
-      if (count > 0 && count % 3 == 0) buf.write(',');
-      buf.write(s[i]);
-      count++;
-    }
-    return buf.toString().split('').reversed.join();
   }
 }
 
@@ -461,6 +541,66 @@ class _DescriptionCard extends StatelessWidget {
                   fontSize: 13,
                   color: AppColors.textSecondary,
                   height: 1.5)),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Seller terms card ─────────────────────────────────────────────────────────
+class _SellerTermsCard extends StatelessWidget {
+  const _SellerTermsCard({required this.terms});
+
+  final List<dynamic> terms;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(14, 14, 14, 8),
+            child: Text(
+              'شروط البائع',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+          const Divider(height: 1, color: AppColors.divider),
+          ...terms.map((term) => Padding(
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      term.title as String,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      term.body as String,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+                ),
+              )),
         ],
       ),
     );
@@ -508,25 +648,14 @@ class _AuctionItemCard extends StatelessWidget {
   final AuctionModel auction;
   final AuctionItemModel item;
   final AuctionsBloc bloc;
+  final int? rank;
 
   const _AuctionItemCard({
     required this.auction,
     required this.item,
     required this.bloc,
+    this.rank,
   });
-
-  String _fmt(double v) {
-    if (v == 0) return '0';
-    final s = v.toStringAsFixed(0);
-    final buf = StringBuffer();
-    int count = 0;
-    for (int i = s.length - 1; i >= 0; i--) {
-      if (count > 0 && count % 3 == 0) buf.write(',');
-      buf.write(s[i]);
-      count++;
-    }
-    return buf.toString().split('').reversed.join();
-  }
 
   Color get _statusColor {
     if (item.status == 'sold') return AppColors.orange;
@@ -552,7 +681,7 @@ class _AuctionItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final bird = item.bird;
-    final thumb = bird.imageUrls.isNotEmpty ? bird.imageUrls.first : null;
+    final thumb = bird.mediaUrls.isNotEmpty ? bird.mediaUrls.first : null;
     final isDone = item.isSold ||
         item.status == 'unsold' ||
         item.status == 'cancelled';
@@ -640,6 +769,21 @@ class _AuctionItemCard extends StatelessWidget {
                               fontSize: 12,
                               color: AppColors.textSecondary)),
                     ],
+                    if (item.pairedBird != null) ...[
+                      const SizedBox(height: 3),
+                      Row(
+                        children: [
+                          const Icon(Icons.favorite_rounded,
+                              size: 11, color: AppColors.orange),
+                          const SizedBox(width: 4),
+                          Text(
+                            item.pairedBird!.name,
+                            style: const TextStyle(
+                                fontSize: 11, color: AppColors.orange),
+                          ),
+                        ],
+                      ),
+                    ],
                     const SizedBox(height: 8),
                     Row(
                       children: [
@@ -652,8 +796,8 @@ class _AuctionItemCard extends StatelessWidget {
                                     fontSize: 11,
                                     color:
                                         AppColors.textSecondary)),
-                            Text(
-                              '${_fmt(item.currentPrice)} ج.م',
+                            PriceText(
+                              item.currentPrice,
                               style: const TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.bold,
@@ -692,6 +836,12 @@ class _AuctionItemCard extends StatelessWidget {
             ),
           ],
         ),
+        if (auction.auctionType == 'racing')
+          Positioned(
+            top: 8,
+            right: 8,
+            child: RaceRankBadge(rank: rank, size: 26),
+          ),
         if (isDone) ...[
           Positioned.fill(
             child: ClipRRect(

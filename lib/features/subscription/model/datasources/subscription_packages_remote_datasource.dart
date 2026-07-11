@@ -8,7 +8,11 @@ import '../subscription_package_model.dart';
 abstract class SubscriptionPackagesRemoteDataSource {
   Future<List<PackageModel>> fetchPackages();
   Future<List<ActiveSellerPackageModel>> fetchActivePackages();
-  Future<void> requestPackage(int packageId, {PlatformFile? proofFile});
+  Future<void> requestPackage(
+    int packageId, {
+    PlatformFile? proofFile,
+    bool usePoints = false,
+  });
   Future<PendingSellerPackageModel?> fetchPendingPackage();
   Future<void> cancelPackage(int id);
 }
@@ -59,7 +63,19 @@ class RealSubscriptionPackagesRemoteDataSource
   }
 
   @override
-  Future<void> requestPackage(int packageId, {PlatformFile? proofFile}) async {
+  Future<void> requestPackage(
+    int packageId, {
+    PlatformFile? proofFile,
+    bool usePoints = false,
+  }) async {
+    if (usePoints) {
+      await _dio.post(ApiConstants.mySellerPackages, data: {
+        'package_id': packageId,
+        'use_points': true,
+      });
+      return;
+    }
+
     String? proofUrl;
     if (proofFile != null && proofFile.path != null) {
       proofUrl = await CloudinaryService.uploadPaymentProof(proofFile.path!);

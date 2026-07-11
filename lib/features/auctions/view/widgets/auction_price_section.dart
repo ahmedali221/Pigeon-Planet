@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/constants/app_colors.dart';
+import '../../../../../core/widgets/price_text.dart';
 import '../../../../../l10n/app_localizations.dart';
 
 class AuctionPriceSection extends StatelessWidget {
@@ -35,16 +36,16 @@ class AuctionPriceSection extends StatelessWidget {
                               fontSize: 12,
                               color: AppColors.textSecondary)),
                       const SizedBox(height: 2),
-                      Text(
-                        '${data['originalPrice']} ج.م',
+                      PriceText(
+                        data['originalPrice'],
                         style: const TextStyle(
                           fontSize: 13,
                           color: AppColors.textHint,
                           decoration: TextDecoration.lineThrough,
                         ),
                       ),
-                      Text(
-                        '${data['discountedPrice']} ج.م',
+                      PriceText(
+                        data['discountedPrice'],
                         style: const TextStyle(
                           fontSize: 26,
                           fontWeight: FontWeight.bold,

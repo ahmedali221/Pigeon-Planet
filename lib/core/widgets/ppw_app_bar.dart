@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../constants/app_colors.dart';
 import '../di/injection.dart';
+import 'shell_scaffold.dart';
 import '../../features/auth/viewmodel/auth_bloc.dart';
 import '../../features/cart/view/pages/cart_page.dart';
 import '../../features/cart/viewmodel/cart_bloc.dart';
@@ -41,21 +42,17 @@ class PPWAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
     final canPop = Navigator.canPop(context);
+    final canReturnHome = shellCanNavigateBack(context);
 
     Widget? resolvedLeading = leading;
     if (resolvedLeading == null && showBackButton && canPop) {
-      resolvedLeading = IconButton(
-        icon: Icon(
-          isRtl
-              ? Icons.arrow_forward_ios_rounded
-              : Icons.arrow_back_ios_rounded,
-          size: 20,
-          color: foregroundColor,
-        ),
-        onPressed: onBackPressed ?? () => Navigator.pop(context),
+      resolvedLeading = ShellBackButton(
+        color: foregroundColor,
+        onPressed: onBackPressed ?? () => Navigator.of(context).maybePop(),
       );
+    } else if (resolvedLeading == null && showBackButton && canReturnHome) {
+      resolvedLeading = ShellBackButton(color: foregroundColor);
     }
 
     final resolvedTitle =

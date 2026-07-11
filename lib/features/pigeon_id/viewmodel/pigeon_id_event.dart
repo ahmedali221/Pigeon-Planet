@@ -13,9 +13,16 @@ class PigeonIdRingNumberChanged extends PigeonIdEvent {
   List<Object?> get props => [value];
 }
 
-class PigeonIdBreedChanged extends PigeonIdEvent {
+class PigeonIdNameChanged extends PigeonIdEvent {
   final String value;
-  const PigeonIdBreedChanged(this.value);
+  const PigeonIdNameChanged(this.value);
+  @override
+  List<Object?> get props => [value];
+}
+
+class PigeonIdDescriptionChanged extends PigeonIdEvent {
+  final String value;
+  const PigeonIdDescriptionChanged(this.value);
   @override
   List<Object?> get props => [value];
 }
@@ -48,13 +55,6 @@ class PigeonIdVideoRecorded extends PigeonIdEvent {
   List<Object?> get props => [path];
 }
 
-class PigeonIdHatchDateChanged extends PigeonIdEvent {
-  final DateTime date;
-  const PigeonIdHatchDateChanged(this.date);
-  @override
-  List<Object?> get props => [date];
-}
-
 class PigeonIdRaceResultAdded extends PigeonIdEvent {
   final String result;
   const PigeonIdRaceResultAdded(this.result);
@@ -67,48 +67,6 @@ class PigeonIdRaceResultRemoved extends PigeonIdEvent {
   const PigeonIdRaceResultRemoved(this.index);
   @override
   List<Object?> get props => [index];
-}
-
-class PigeonIdAchievementsChanged extends PigeonIdEvent {
-  final String value;
-  const PigeonIdAchievementsChanged(this.value);
-  @override
-  List<Object?> get props => [value];
-}
-
-class PigeonIdStaminaChanged extends PigeonIdEvent {
-  final StaminaAbility stamina;
-  const PigeonIdStaminaChanged(this.stamina);
-  @override
-  List<Object?> get props => [stamina];
-}
-
-class PigeonIdNameChanged extends PigeonIdEvent {
-  final String value;
-  const PigeonIdNameChanged(this.value);
-  @override
-  List<Object?> get props => [value];
-}
-
-class PigeonIdPriceChanged extends PigeonIdEvent {
-  final String value;
-  const PigeonIdPriceChanged(this.value);
-  @override
-  List<Object?> get props => [value];
-}
-
-class PigeonIdDescriptionChanged extends PigeonIdEvent {
-  final String value;
-  const PigeonIdDescriptionChanged(this.value);
-  @override
-  List<Object?> get props => [value];
-}
-
-class PigeonIdFlyingSpeedChanged extends PigeonIdEvent {
-  final String value;
-  const PigeonIdFlyingSpeedChanged(this.value);
-  @override
-  List<Object?> get props => [value];
 }
 
 class PigeonIdSubmitted extends PigeonIdEvent {
@@ -143,16 +101,16 @@ class PigeonIdMarketListedChanged extends PigeonIdEvent {
   List<Object?> get props => [value];
 }
 
-class PigeonIdFatherChanged extends PigeonIdEvent {
+class PigeonIdPriceChanged extends PigeonIdEvent {
   final String value;
-  const PigeonIdFatherChanged(this.value);
+  const PigeonIdPriceChanged(this.value);
   @override
   List<Object?> get props => [value];
 }
 
-class PigeonIdMotherChanged extends PigeonIdEvent {
+class PigeonIdColourChanged extends PigeonIdEvent {
   final String value;
-  const PigeonIdMotherChanged(this.value);
+  const PigeonIdColourChanged(this.value);
   @override
   List<Object?> get props => [value];
 }

@@ -31,7 +31,8 @@ class _ShellScaffoldState extends State<ShellScaffold> {
   void didUpdateWidget(ShellScaffold old) {
     super.didUpdateWidget(old);
     _backController.attach(widget.navigationShell);
-    final isCustomer = context.read<AuthBloc>().state is AuthSuccess &&
+    final isCustomer =
+        context.read<AuthBloc>().state is AuthSuccess &&
         (context.read<AuthBloc>().state as AuthSuccess).user.isCustomer;
     if (isCustomer &&
         widget.navigationShell.currentIndex == _marketIndex &&
@@ -62,12 +63,34 @@ class _ShellScaffoldState extends State<ShellScaffold> {
             _backController.goBackOrHome();
           }
         },
-        child: Scaffold(
-          body: widget.navigationShell,
-          bottomNavigationBar: HomeBottomNavBar(
-            currentIndex: widget.navigationShell.currentIndex.clamp(0, 6),
-            onTap: (index) => _onTap(context, index),
-          ),
+        child: BlocConsumer<AuthBloc, AuthState>(
+          listenWhen: (prev, curr) {
+            final prevSeller = prev is AuthSuccess && prev.user.isSeller;
+            final currSeller = curr is AuthSuccess && curr.user.isSeller;
+            return prevSeller != currSeller;
+          },
+          listener: (_, _) => _backController.goBranch(0),
+          buildWhen: (prev, curr) {
+            final prevSeller = prev is AuthSuccess && prev.user.isSeller;
+            final currSeller = curr is AuthSuccess && curr.user.isSeller;
+            return prevSeller != currSeller;
+          },
+          builder: (ctx, authState) {
+            final isSeller =
+                authState is AuthSuccess && authState.user.isSeller;
+            final navMax = 6;
+            return Scaffold(
+              body: widget.navigationShell,
+              bottomNavigationBar: HomeBottomNavBar(
+                currentIndex: widget.navigationShell.currentIndex.clamp(
+                  0,
+                  navMax,
+                ),
+                onTap: (index) => _onTap(context, index),
+                isSeller: isSeller,
+              ),
+            );
+          },
         ),
       ),
     );
@@ -106,17 +129,20 @@ class _ShellBackScope extends InheritedNotifier<_ShellBackController> {
 class ShellBackButton extends StatelessWidget {
   final Color? color;
   final bool reserveSpace;
+  final VoidCallback? onPressed;
 
   const ShellBackButton({
     super.key,
     this.color,
     this.reserveSpace = true,
+    this.onPressed,
   });
 
   @override
   Widget build(BuildContext context) {
     final controller = _ShellBackScope.maybeOf(context);
-    final canGoBack = (controller?.canNavigateBack ?? false) ||
+    final canGoBack =
+        (controller?.canNavigateBack ?? false) ||
         Navigator.of(context).canPop();
 
     if (!canGoBack) {
@@ -128,6 +154,10 @@ class ShellBackButton extends StatelessWidget {
       icon: const BackButtonIcon(),
       color: color,
       onPressed: () {
+        if (onPressed != null) {
+          onPressed!();
+          return;
+        }
         if (controller?.canNavigateBack ?? false) {
           controller!.goBackOrHome();
           return;
@@ -136,6 +166,13 @@ class ShellBackButton extends StatelessWidget {
       },
     );
   }
+}
+
+bool shellCanNavigateBack(BuildContext context) =>
+    _ShellBackScope.maybeOf(context)?.canNavigateBack ?? false;
+
+void shellGoBackOrHome(BuildContext context) {
+  _ShellBackScope.maybeOf(context)?.goBackOrHome();
 }
 
 class _ShellBackController extends ChangeNotifier {
@@ -158,10 +195,7 @@ class _ShellBackController extends ChangeNotifier {
 
   void goBranch(int index) {
     final current = _navigationShell.currentIndex;
-    _navigationShell.goBranch(
-      index,
-      initialLocation: index == current,
-    );
+    _navigationShell.goBranch(index, initialLocation: index == current);
     if (index != current) {
       notifyListeners();
     }

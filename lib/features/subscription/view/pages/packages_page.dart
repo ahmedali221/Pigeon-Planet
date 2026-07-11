@@ -71,12 +71,6 @@ class _PackagesViewState extends State<_PackagesView> {
     );
   }
 
-  String _priceStr(PackageModel p) {
-    final n = double.tryParse(p.price);
-    if (n == null) return p.price;
-    return n == n.roundToDouble() ? n.toInt().toString() : n.toStringAsFixed(2);
-  }
-
   String _periodStr(int days) {
     if (days == 30) return AppLocalizations.of(context).shhr2;
     if (days == 60) return AppLocalizations.of(context).shhran;
@@ -96,7 +90,55 @@ class _PackagesViewState extends State<_PackagesView> {
     lines.add(AppLocalizations.of(context).auction11(p.auctionCost));
     lines.add(AppLocalizations.of(context).nshrMntjNqtaLklMntj(p.productCost));
     lines.add(AppLocalizations.of(context).salhaLmda(_periodStr(p.activationPeriodDays)));
+    if (p.isRedeemableWithPoints) {
+      lines.add(AppLocalizations.of(context).redeemDiscountVoucherCta(p.pointCost!));
+    }
     return lines;
+  }
+
+  Future<void> _handleSubscribe(
+    BuildContext context,
+    PackagesBloc bloc,
+    PackageModel package,
+  ) async {
+    if (!package.isRedeemableWithPoints) {
+      await _showProofSheet(context, bloc, package.id);
+      return;
+    }
+
+    final usePoints = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(AppLocalizations.of(context).redeemPackageWithPointsBannerTitle),
+        content: Text(
+          AppLocalizations.of(context).confirmRedeemOfferMessage(package.pointCost!),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(
+              AppLocalizations.of(context).manualPaymentWithProofOption,
+              style: TextStyle(color: AppColors.textSecondary),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
+            child: Text(
+              AppLocalizations.of(context).redeemDiscountVoucherCta(package.pointCost!),
+              style: const TextStyle(color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (!context.mounted || usePoints == null) return;
+
+    if (usePoints) {
+      bloc.add(PackageRequestSubmitted(package.id, usePoints: true));
+    } else {
+      await _showProofSheet(context, bloc, package.id);
+    }
   }
 
   Future<void> _showProofSheet(
@@ -278,7 +320,7 @@ class _PackagesViewState extends State<_PackagesView> {
               selectedIndex: _selectedIndex,
               onTap: () => setState(() => _selectedIndex = i),
               name: pkg.name,
-              price: _priceStr(pkg),
+              priceEgp: double.tryParse(pkg.price) ?? 0,
               period: _periodStr(pkg.activationPeriodDays),
               color: s.color,
               lightColor: s.light,
@@ -287,7 +329,7 @@ class _PackagesViewState extends State<_PackagesView> {
               features: _features(pkg),
               isLoading: isRequesting,
               onSubscribe: _selectedIndex == i
-                  ? () => _showProofSheet(context, bloc, pkg.id)
+                  ? () => _handleSubscribe(context, bloc, pkg)
                   : null,
             ),
           );
@@ -406,12 +448,12 @@ class _PendingPackageBanner extends StatelessWidget {
           Container(
             padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: hasProof
+              color: (hasProof || pending.paidWithPoints)
                   ? AppColors.success.withValues(alpha: 0.08)
                   : AppColors.orange.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: hasProof
+                color: (hasProof || pending.paidWithPoints)
                     ? AppColors.success.withValues(alpha: 0.4)
                     : AppColors.orange.withValues(alpha: 0.4),
               ),
@@ -420,18 +462,28 @@ class _PendingPackageBanner extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
-                  hasProof
-                      ? Icons.check_circle_rounded
-                      : Icons.upload_file_rounded,
-                  color: hasProof ? AppColors.success : AppColors.orange,
+                  pending.paidWithPoints
+                      ? Icons.monetization_on_rounded
+                      : hasProof
+                          ? Icons.check_circle_rounded
+                          : Icons.upload_file_rounded,
+                  color: (hasProof || pending.paidWithPoints)
+                      ? AppColors.success
+                      : AppColors.orange,
                   size: 14,
                 ),
                 SizedBox(width: 6),
                 Text(
-                  hasProof ? AppLocalizations.of(context).tmIrfaqIthbatAldfa : AppLocalizations.of(context).lmYrfqIthbatAldfa,
+                  pending.paidWithPoints
+                      ? AppLocalizations.of(context).paidWithPointsLabel
+                      : hasProof
+                          ? AppLocalizations.of(context).tmIrfaqIthbatAldfa
+                          : AppLocalizations.of(context).lmYrfqIthbatAldfa,
                   style: TextStyle(
                     fontSize: 11,
-                    color: hasProof ? AppColors.success : AppColors.orange,
+                    color: (hasProof || pending.paidWithPoints)
+                        ? AppColors.success
+                        : AppColors.orange,
                     fontWeight: FontWeight.w500,
                   ),
                 ),

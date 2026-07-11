@@ -4,110 +4,53 @@ import '../../../../../l10n/app_localizations.dart';
 
 class AuctionDetailsGrid extends StatelessWidget {
   final Map<String, dynamic> data;
-  const AuctionDetailsGrid({super.key, required this.data});
-
-  String _staminaLabel(AppLocalizations l, String v) => switch (v) {
-        'excellent' => l.staminaExcellent,
-        'verygood'  => l.staminaVeryGood,
-        'good'      => l.staminaGood,
-        _           => '—',
-      };
+  final Widget? sellerTrailing;
+  const AuctionDetailsGrid({super.key, required this.data, this.sellerTrailing});
 
   String _genderLabel(AppLocalizations l, String v) => switch (v) {
-        'male'   => l.male,
-        'female' => l.female,
-        'young'  => l.genderYoung,
-        _        => '—',
+        'male'        => l.male,
+        'female'      => l.female,
+        'unspecified' => l.genderUnspecified,
+        _             => '—',
+      };
+
+  IconData _genderIcon(String v) => switch (v) {
+        'male'   => Icons.male_rounded,
+        'female' => Icons.female_rounded,
+        _        => Icons.help_outline_rounded,
+      };
+
+  Color _genderColor(String v) => switch (v) {
+        'male'   => AppColors.blue,
+        'female' => AppColors.red,
+        _        => AppColors.textSecondary,
       };
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final achievements = data['achievements'] as String? ?? '';
+    final gender = data['gender'] as String? ?? '';
 
     return Container(
       color: Colors.white,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Column(
         children: [
-          // row 1: age | location
-          Row(
-            children: [
-              Expanded(
-                child: AuctionDetailCell(
-                  label: l.age,
-                  value: data['age'] as String? ?? '—',
-                  icon: Icons.cake_rounded,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: AuctionDetailCell(
-                  label: l.location,
-                  value: data['location'] as String? ?? '—',
-                  icon: Icons.location_on_rounded,
-                ),
-              ),
-            ],
+          AuctionDetailCell(
+            label: l.ringNumber,
+            value: data['ringNumber'] as String? ?? '—',
+            icon: Icons.tag_rounded,
+            iconColor: AppColors.primary,
+            fullWidth: true,
           ),
           const SizedBox(height: 10),
-          // row 2: ring | gender
-          Row(
-            children: [
-              Expanded(
-                child: AuctionDetailCell(
-                  label: l.ringNumber,
-                  value: data['ringNumber'] as String? ?? '—',
-                  icon: Icons.tag_rounded,
-                  iconColor: AppColors.primary,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: AuctionDetailCell(
-                  label: l.gender,
-                  value: _genderLabel(l, data['gender'] as String? ?? ''),
-                  icon: Icons.pets_rounded,
-                ),
-              ),
-            ],
+          AuctionDetailCell(
+            label: l.gender,
+            value: _genderLabel(l, gender),
+            icon: _genderIcon(gender),
+            iconColor: _genderColor(gender),
+            fullWidth: true,
           ),
-          const SizedBox(height: 10),
-          // row 3: speed | stamina
-          Row(
-            children: [
-              Expanded(
-                child: AuctionDetailCell(
-                  label: l.flyingSpeed,
-                  value: (data['flyingSpeed'] as double?) != null
-                      ? '${(data['flyingSpeed'] as double).toStringAsFixed(1)} ${l.kmPerHour}'
-                      : '—',
-                  icon: Icons.bolt_rounded,
-                  iconColor: AppColors.orange,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: AuctionDetailCell(
-                  label: l.stamina,
-                  value: _staminaLabel(l, data['staminaAbility'] as String? ?? ''),
-                  icon: Icons.favorite_rounded,
-                  iconColor: AppColors.red,
-                ),
-              ),
-            ],
-          ),
-          // row 4: achievements (full width, only if present)
-          if (achievements.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            AuctionDetailCell(
-              label: l.achievements,
-              value: achievements,
-              icon: Icons.emoji_events_rounded,
-              iconColor: const Color(0xFFD4A017),
-              fullWidth: true,
-            ),
-          ],
           const SizedBox(height: 10),
           // breeder row (full width)
           Container(
@@ -154,6 +97,10 @@ class AuctionDetailsGrid extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (sellerTrailing != null) ...[
+                  const SizedBox(width: 8),
+                  sellerTrailing!,
+                ],
               ],
             ),
           ),

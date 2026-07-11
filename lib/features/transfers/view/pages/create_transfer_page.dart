@@ -58,9 +58,7 @@ class _CreateTransferViewState extends State<_CreateTransferView> {
       _selected = seller;
       _searchController.clear();
     });
-    context
-        .read<TransfersBloc>()
-        .add(const TransferSellerSearchRequested(''));
+    context.read<TransfersBloc>().add(const TransferSellerSearchRequested(''));
     FocusScope.of(context).unfocus();
   }
 
@@ -70,13 +68,15 @@ class _CreateTransferViewState extends State<_CreateTransferView> {
 
   void _confirm() {
     if (_selected == null) return;
-    context.read<TransfersBloc>().add(TransferCreateRequested(
-          assetId: widget.product.id,
-          toProfileId: _selected!.id,
-          note: _noteController.text.trim().isEmpty
-              ? null
-              : _noteController.text.trim(),
-        ));
+    context.read<TransfersBloc>().add(
+      TransferCreateRequested(
+        assetId: widget.product.id,
+        toProfileId: _selected!.id,
+        note: _noteController.text.trim().isEmpty
+            ? null
+            : _noteController.text.trim(),
+      ),
+    );
   }
 
   @override
@@ -89,9 +89,9 @@ class _CreateTransferViewState extends State<_CreateTransferView> {
           // Refresh the seller products list
           if (context.mounted) {
             try {
-              context
-                  .read<SellerProductsBloc>()
-                  .add(SellerProductsRefreshRequested());
+              context.read<SellerProductsBloc>().add(
+                SellerProductsRefreshRequested(),
+              );
             } catch (_) {}
           }
           ScaffoldMessenger.of(context).showSnackBar(
@@ -130,10 +130,7 @@ class _CreateTransferViewState extends State<_CreateTransferView> {
               const SizedBox(height: 16),
               _NoteField(controller: _noteController),
               const SizedBox(height: 24),
-              _ConfirmButton(
-                enabled: _selected != null,
-                onConfirm: _confirm,
-              ),
+              _ConfirmButton(enabled: _selected != null, onConfirm: _confirm),
               const SizedBox(height: 32),
             ],
           ),
@@ -198,8 +195,7 @@ class _BirdInfoCard extends StatelessWidget {
             ),
           ),
           Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
               color: AppColors.primaryLight,
               borderRadius: BorderRadius.circular(20),
@@ -219,13 +215,13 @@ class _BirdInfoCard extends StatelessWidget {
   }
 
   Widget _placeholder() => Container(
-        color: AppColors.primaryLight,
-        child: const Icon(
-          Icons.flutter_dash_rounded,
-          color: AppColors.primary,
-          size: 26,
-        ),
-      );
+    color: AppColors.primaryLight,
+    child: const Icon(
+      Icons.flutter_dash_rounded,
+      color: AppColors.primary,
+      size: 26,
+    ),
+  );
 }
 
 // ── Seller search section ──────────────────────────────────────────────────────
@@ -278,8 +274,11 @@ class _SellerSearchSection extends StatelessWidget {
                   fontSize: 13,
                   color: AppColors.textHint,
                 ),
-                prefixIcon: const Icon(Icons.search_rounded,
-                    color: AppColors.textHint, size: 20),
+                prefixIcon: const Icon(
+                  Icons.search_rounded,
+                  color: AppColors.textHint,
+                  size: 20,
+                ),
                 filled: true,
                 fillColor: AppColors.inputBg,
                 border: OutlineInputBorder(
@@ -287,7 +286,9 @@ class _SellerSearchSection extends StatelessWidget {
                   borderSide: BorderSide.none,
                 ),
                 contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 14, vertical: 12),
+                  horizontal: 14,
+                  vertical: 12,
+                ),
               ),
             ),
             BlocBuilder<TransfersBloc, TransfersState>(
@@ -299,11 +300,12 @@ class _SellerSearchSection extends StatelessWidget {
                   return const Padding(
                     padding: EdgeInsets.symmetric(vertical: 12),
                     child: Center(
-                        child: SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )),
+                      child: SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    ),
                   );
                 }
                 if (state.sellerSearchResults.isEmpty) {
@@ -311,10 +313,12 @@ class _SellerSearchSection extends StatelessWidget {
                 }
                 return Column(
                   children: state.sellerSearchResults
-                      .map((s) => _SellerResultTile(
-                            seller: s,
-                            onTap: () => onSelect(s),
-                          ))
+                      .map(
+                        (s) => _SellerResultTile(
+                          seller: s,
+                          onTap: () => onSelect(s),
+                        ),
+                      )
                       .toList(),
                 );
               },
@@ -342,8 +346,7 @@ class _SelectedSellerChip extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.person_rounded,
-              color: AppColors.primary, size: 18),
+          const Icon(Icons.person_rounded, color: AppColors.primary, size: 18),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -357,8 +360,11 @@ class _SelectedSellerChip extends StatelessWidget {
           ),
           GestureDetector(
             onTap: onClear,
-            child: const Icon(Icons.close_rounded,
-                color: AppColors.primary, size: 18),
+            child: const Icon(
+              Icons.close_rounded,
+              color: AppColors.primary,
+              size: 18,
+            ),
           ),
         ],
       ),
@@ -387,16 +393,17 @@ class _SellerResultTile extends StatelessWidget {
                   ? NetworkImage(seller.avatarUrl!)
                   : null,
               child: seller.avatarUrl == null
-                  ? const Icon(Icons.person_rounded,
-                      color: AppColors.primary, size: 18)
+                  ? const Icon(
+                      Icons.person_rounded,
+                      color: AppColors.primary,
+                      size: 18,
+                    )
                   : null,
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                seller.nickname.isNotEmpty
-                    ? seller.nickname
-                    : seller.username,
+                seller.nickname.isNotEmpty ? seller.nickname : seller.username,
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -404,8 +411,11 @@ class _SellerResultTile extends StatelessWidget {
                 ),
               ),
             ),
-            const Icon(Icons.chevron_left_rounded,
-                color: AppColors.textHint, size: 18),
+            const Icon(
+              Icons.chevron_left_rounded,
+              color: AppColors.textHint,
+              size: 18,
+            ),
           ],
         ),
       ),
@@ -444,8 +454,10 @@ class _NoteField extends StatelessWidget {
             maxLines: 3,
             decoration: InputDecoration(
               hintText: 'أضف ملاحظة للنقل...',
-              hintStyle:
-                  const TextStyle(fontSize: 13, color: AppColors.textHint),
+              hintStyle: const TextStyle(
+                fontSize: 13,
+                color: AppColors.textHint,
+              ),
               filled: true,
               fillColor: AppColors.inputBg,
               border: OutlineInputBorder(
@@ -497,10 +509,7 @@ class _ConfirmButton extends StatelessWidget {
                   )
                 : const Text(
                     'تأكيد نقل الملكية',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                   ),
           ),
         );

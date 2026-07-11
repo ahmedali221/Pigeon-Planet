@@ -5,8 +5,6 @@ class BirdListingCreatePayload {
   final String colour;
   final String price;
   final String description;
-  final String? birthday;
-  final String? achievements;
 
   const BirdListingCreatePayload({
     required this.name,
@@ -15,8 +13,6 @@ class BirdListingCreatePayload {
     required this.colour,
     required this.price,
     required this.description,
-    this.birthday,
-    this.achievements,
   });
 
   Map<String, dynamic> toJson() => {
@@ -27,8 +23,5 @@ class BirdListingCreatePayload {
         'price': price,
         'description': description,
         'is_market_listed': true,
-        if (birthday != null) 'birthday': birthday,
-        if (achievements != null && achievements!.isNotEmpty)
-          'achievements': achievements,
       };
 }

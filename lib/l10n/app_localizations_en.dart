@@ -198,6 +198,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get followed => 'Following';
 
   @override
+  String get unfollow => 'Unfollow';
+
+  @override
+  String unfollowConfirmTitle(String name) {
+    return 'Unfollow $name?';
+  }
+
+  @override
+  String get unfollowConfirmBody =>
+      'You won\'t be able to message this seller after unfollowing, and their auctions will no longer show in your following list.';
+
+  @override
   String get newAuction => 'New Auction';
 
   @override
@@ -357,6 +369,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sponsored => 'Sponsored';
+
+  @override
+  String get mySponsors => 'My Sponsors';
+
+  @override
+  String get mySponsorsLoadError => 'Failed to load sponsors';
+
+  @override
+  String get noSponsorsYet => 'No sponsors available for you yet';
+
+  @override
+  String get show => 'Show';
+
+  @override
+  String get hide => 'Hide';
+
+  @override
+  String get selectAll => 'Select All';
+
+  @override
+  String get deselectAll => 'Deselect All';
 
   @override
   String get deleteBirdTitle => 'Delete Bird';
@@ -824,6 +857,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get now => 'Just now';
 
   @override
+  String get youLabel => 'You';
+
+  @override
   String minutesAgo(int minutes) {
     return '$minutes minutes ago';
   }
@@ -1035,6 +1071,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get genderYoung => 'Young';
 
   @override
+  String get genderUnspecified => 'Unspecified';
+
+  @override
   String get auctionEnded => 'Ended';
 
   @override
@@ -1168,6 +1207,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String auctionStartsInDays(int count) {
+    return 'Starts in $count days';
+  }
+
+  @override
+  String auctionStartsInHours(int count) {
+    return 'Starts in $count hours';
+  }
+
+  @override
+  String auctionStartsInMinutes(int count) {
+    return 'Starts in $count minutes';
+  }
+
+  @override
+  String get auctionStartsInMoments => 'Starting any moment';
+
+  @override
   String get statusActive => 'Active';
 
   @override
@@ -1181,6 +1238,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statusUnsold => 'Unsold';
+
+  @override
+  String get statusReservedItem => 'Reserved';
+
+  @override
+  String get statusAwaitingDeposit => 'Awaiting deposit';
+
+  @override
+  String get finishedAuctions => 'Finished Auctions';
+
+  @override
+  String winnerLabel(Object arg0) {
+    return 'Winner: $arg0';
+  }
+
+  @override
+  String get noWinner => 'No winner';
+
+  @override
+  String get finalPriceLabel => 'Final price';
+
+  @override
+  String get auctionItemsAndWinners => 'Auction items & winners';
+
+  @override
+  String endedOnDate(Object arg0) {
+    return 'Ended on $arg0';
+  }
 
   @override
   String get statusCancelled => 'Cancelled';
@@ -1589,6 +1674,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String myBidDisplay(Object arg0) {
+    return 'Your current bid: $arg0 EGP';
+  }
+
+  @override
   String get yourAuctionCannotBid => 'You cannot bid on your own auction';
 
   @override
@@ -1943,6 +2033,95 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tierVipRange => '5,000+ points';
+
+  @override
+  String get redeemableOffersSection => 'Redeem points for a voucher';
+
+  @override
+  String get noRedeemableOffers =>
+      'No point-redeemable offers available right now';
+
+  @override
+  String redeemDiscountVoucherCta(Object cost) {
+    return 'Redeem $cost points for this discount';
+  }
+
+  @override
+  String redeemCashbackVoucherCta(Object cost) {
+    return 'Redeem $cost points for this cashback';
+  }
+
+  @override
+  String confirmRedeemOfferMessage(Object cost) {
+    return '$cost points will be deducted from your balance to activate this voucher.';
+  }
+
+  @override
+  String redeemOfferSuccess(Object cost) {
+    return '$cost points redeemed successfully';
+  }
+
+  @override
+  String get redeemPackageWithPointsBannerTitle =>
+      'Redeem a free package with points';
+
+  @override
+  String get redeemPackageWithPointsBannerSubtitle =>
+      'Use your points instead of manual payment';
+
+  @override
+  String get membershipLevelSectionTitle => 'Your membership level';
+
+  @override
+  String membershipLevelOrdersToNext(Object count, Object label) {
+    return '$count more completed orders to reach $label';
+  }
+
+  @override
+  String get membershipLevelMaxReached => 'You\'ve reached the highest level';
+
+  @override
+  String membershipDiscountPerk(Object percent) {
+    return '$percent% discount on completed orders';
+  }
+
+  @override
+  String membershipCashbackPerk(Object percent) {
+    return '$percent% cashback on completed orders';
+  }
+
+  @override
+  String get levelBasic => 'Basic';
+
+  @override
+  String get levelVerified => 'Verified';
+
+  @override
+  String get levelReliable => 'Reliable';
+
+  @override
+  String get levelGolden => 'Golden';
+
+  @override
+  String get levelElite => 'Elite';
+
+  @override
+  String get levelLegendary => 'Legendary';
+
+  @override
+  String get manualPaymentWithProofOption => 'Manual payment with proof';
+
+  @override
+  String get paidWithPointsLabel => 'Paid with points';
+
+  @override
+  String get orderItemBreakdownTitle => 'Price breakdown';
+
+  @override
+  String get grossTotalLabel => 'Original price';
+
+  @override
+  String get discountAppliedLabel => 'Discount applied';
 
   @override
   String get convertCashbackToPoints => 'Convert cashback to PP points';
@@ -2502,6 +2681,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String allAuctionsLoaded(int count) {
+    return 'All auctions loaded ($count)';
+  }
+
+  @override
   String get myBidsTooltip => 'My bids';
 
   @override
@@ -3035,6 +3219,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get brnamjAlwft => 'Loft Program';
+
+  @override
+  String get brnamjAlloft => 'Loft';
 
   @override
   String get active2 => 'TODO: مزادات نشطة';
@@ -3985,4 +4172,115 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viewAllBadges => 'View All Badges';
+
+  @override
+  String get badgePurchasable => 'Purchasable';
+
+  @override
+  String buyBadgeFor(int cost) {
+    return 'Buy for $cost points';
+  }
+
+  @override
+  String get badgePurchasedSuccess => 'Badge purchased successfully!';
+
+  @override
+  String get badgePurchaseFailed => 'Purchase failed';
+
+  @override
+  String get confirmPurchaseTitle => 'Confirm Purchase';
+
+  @override
+  String pointsWillBeDeducted(int cost) {
+    return '$cost points will be deducted from your balance';
+  }
+
+  @override
+  String get badgeRequestSubmitted => 'Purchase request submitted for review';
+
+  @override
+  String get badgeRequestSubmitFailed => 'Failed to submit purchase request';
+
+  @override
+  String get badgeRequestPending => 'Pending review';
+
+  @override
+  String get badgeRequestPendingInfo =>
+      'Your request is under admin review. You\'ll be notified once a decision is made.';
+
+  @override
+  String get badgeRequestRejectedBanner =>
+      'Your previous request was rejected and your points were refunded';
+
+  @override
+  String badgeRequestRejectedReason(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String get badgeRequestNoteLabel => 'Note';
+
+  @override
+  String get badgeRequestNoteHint => 'Add an optional note for this request';
+
+  @override
+  String get submitRequestBtn => 'Submit Request';
+
+  @override
+  String get howYouEarnedThisBadge => 'How you earned this badge';
+
+  @override
+  String get badgeRevokedOn => 'Revoked on';
+
+  @override
+  String get criteriaActivityType => 'Activity type';
+
+  @override
+  String get birdColour => 'Bird colour';
+
+  @override
+  String get birdColourHint => 'e.g. white, grey...';
+
+  @override
+  String get birdPriceField => 'Price (EGP)';
+
+  @override
+  String get irpaSupport => 'IRPA Help Request';
+
+  @override
+  String get irpaSupportHint =>
+      'The IRPA team is ready to help with auctions, timing, and memberships.';
+
+  @override
+  String get callAction => 'Call';
+
+  @override
+  String get whatsappAction => 'WhatsApp';
+
+  @override
+  String get sendToTeam => 'Send to Team';
+
+  @override
+  String get writeYourQuestion => 'Write your question or problem...';
+
+  @override
+  String get messageSentSuccess => 'Your message was sent successfully';
+
+  @override
+  String get noSupportContact => 'No contact available at the moment';
+
+  @override
+  String get contactUs => 'Contact Us';
+
+  @override
+  String get sortBy => 'Sort by';
+
+  @override
+  String get sortDefault => 'Default';
+
+  @override
+  String get sortMostRecent => 'Most Recent';
+
+  @override
+  String get sortMostBidders => 'Most Bidders';
 }

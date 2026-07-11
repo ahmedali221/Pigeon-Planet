@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../model/electronic_clock_model.dart';
+import 'package:pigeon_planet/core/widgets/price_text.dart';
 
 class ClockCard extends StatelessWidget {
   final ElectronicClockModel clock;
@@ -143,8 +144,8 @@ class ClockCard extends StatelessWidget {
             // ── Price ─────────────────────────────────────────────────────────
             Padding(
               padding: const EdgeInsets.fromLTRB(10, 4, 10, 10),
-              child: Text(
-                '${clock.price.toStringAsFixed(0)} ج.م',
+              child: PriceText(
+                clock.price,
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,

@@ -7,6 +7,7 @@ import '../widgets/home_seller_demo_section.dart';
 import '../widgets/home_seller_notifications_section.dart';
 
 import '../../../../l10n/app_localizations.dart';
+
 class SellerToolsPage extends StatelessWidget {
   final SellerHomeSummary? summary;
 
@@ -96,8 +97,11 @@ class SellerToolsPage extends StatelessWidget {
                                     color: Colors.white.withValues(alpha: 0.2),
                                   ),
                                 ),
-                                child: Icon(Icons.tune_rounded,
-                                    color: Colors.white, size: 24),
+                                child: Icon(
+                                  Icons.tune_rounded,
+                                  color: Colors.white,
+                                  size: 24,
+                                ),
                               ),
                               SizedBox(width: 12),
                               // Tagline
@@ -106,7 +110,9 @@ class SellerToolsPage extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      AppLocalizations.of(context).controlCenter,
+                                      AppLocalizations.of(
+                                        context,
+                                      ).controlCenter,
                                       style: TextStyle(
                                         color: Colors.white,
                                         fontSize: 13,
@@ -116,7 +122,9 @@ class SellerToolsPage extends StatelessWidget {
                                     ),
                                     SizedBox(height: 3),
                                     Text(
-                                      AppLocalizations.of(context).toolsPageTagline,
+                                      AppLocalizations.of(
+                                        context,
+                                      ).toolsPageTagline,
                                       style: TextStyle(
                                         color: Colors.white70,
                                         fontSize: 10.5,
@@ -135,12 +143,16 @@ class SellerToolsPage extends StatelessWidget {
                             children: [
                               _ToolsChip(
                                 icon: Icons.notifications_rounded,
-                                label: AppLocalizations.of(context).notifications,
+                                label: AppLocalizations.of(
+                                  context,
+                                ).notifications,
                                 count: s?.notificationsNewCount ?? 0,
                               ),
                               _ToolsChip(
                                 icon: Icons.verified_rounded,
-                                label: AppLocalizations.of(context).featuresChip,
+                                label: AppLocalizations.of(
+                                  context,
+                                ).featuresChip,
                               ),
                               _ToolsChip(
                                 icon: Icons.gavel_rounded,
@@ -215,10 +227,7 @@ class _ToolsChip extends StatelessWidget {
         children: [
           Icon(icon, color: Colors.white, size: 11),
           SizedBox(width: 4),
-          Text(
-            label,
-            style: TextStyle(color: Colors.white, fontSize: 11),
-          ),
+          Text(label, style: TextStyle(color: Colors.white, fontSize: 11)),
           if (count > 0) ...[
             SizedBox(width: 4),
             Container(
@@ -279,8 +288,11 @@ class _MyProductsCard extends StatelessWidget {
                 color: AppColors.primaryLight,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(Icons.inventory_2_outlined,
-                  color: AppColors.primary, size: 24),
+              child: Icon(
+                Icons.inventory_2_outlined,
+                color: AppColors.primary,
+                size: 24,
+              ),
             ),
             SizedBox(width: 14),
             Expanded(
@@ -299,13 +311,18 @@ class _MyProductsCard extends StatelessWidget {
                   Text(
                     AppLocalizations.of(context).manageProductsInStore,
                     style: TextStyle(
-                        fontSize: 12, color: AppColors.textSecondary),
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ],
               ),
             ),
-            Icon(Icons.chevron_left_rounded,
-                color: AppColors.primary, size: 22),
+            Icon(
+              Icons.chevron_left_rounded,
+              color: AppColors.primary,
+              size: 22,
+            ),
           ],
         ),
       ),

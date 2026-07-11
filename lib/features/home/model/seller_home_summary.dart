@@ -170,8 +170,10 @@ class SellerHomeSummary extends Equatable {
       // Package
       subscriptionTier: activePkg?['name'] as String?,
       pointsBalance: (activePkg?['remaining_points'] as num?)?.toInt(),
-      remainingAuctionQuota: (pkg['remaining_auction_quota'] as num?)?.toInt() ?? 0,
-      remainingMarketQuota: (pkg['remaining_market_quota'] as num?)?.toInt() ?? 0,
+      remainingAuctionQuota:
+          (pkg['remaining_auction_quota'] as num?)?.toInt() ?? 0,
+      remainingMarketQuota:
+          (pkg['remaining_market_quota'] as num?)?.toInt() ?? 0,
       packageExpiryDate: pkg['package_expiry_date'] as String?,
       // Auction
       activeLiveAuctions: (auc['active_count'] as num?)?.toInt() ?? 0,
@@ -180,18 +182,22 @@ class SellerHomeSummary extends Equatable {
       auctionSoldCount: (auc['sold_items_count'] as num?)?.toInt() ?? 0,
       totalBidsReceived: (auc['total_bids_received'] as num?)?.toInt() ?? 0,
       uniqueBiddersCount: (auc['unique_bidders_count'] as num?)?.toInt() ?? 0,
-      pendingAuctionPayments: (auc['pending_payment_requests_count'] as num?)?.toInt() ?? 0,
+      pendingAuctionPayments:
+          (auc['pending_payment_requests_count'] as num?)?.toInt() ?? 0,
       // Market
       myActiveListings: (mkt['active_listings_count'] as num?)?.toInt() ?? 0,
       marketSoldCount: (mkt['sold_items_count'] as num?)?.toInt() ?? 0,
-      pendingOrderItems: (mkt['pending_order_items_count'] as num?)?.toInt() ?? 0,
-      pendingMarketPayments: (mkt['pending_payment_requests_count'] as num?)?.toInt() ?? 0,
+      pendingOrderItems:
+          (mkt['pending_order_items_count'] as num?)?.toInt() ?? 0,
+      pendingMarketPayments:
+          (mkt['pending_payment_requests_count'] as num?)?.toInt() ?? 0,
       lowStockCount: (mkt['low_stock_products_count'] as num?)?.toInt() ?? 0,
       // Engagement
       followersCount: (eng['followers_count'] as num?)?.toInt() ?? 0,
       newFollowers7d: (eng['new_followers_count_7d'] as num?)?.toInt() ?? 0,
       unreadMessages: (eng['unread_messages_count'] as num?)?.toInt() ?? 0,
-      activeConversations: (eng['active_conversations_count'] as num?)?.toInt() ?? 0,
+      activeConversations:
+          (eng['active_conversations_count'] as num?)?.toInt() ?? 0,
       profileViews7d: (eng['profile_views_7d'] as num?)?.toInt() ?? 0,
       auctionViews7d: (eng['auction_views_7d'] as num?)?.toInt() ?? 0,
       marketItemViews7d: (eng['market_item_views_7d'] as num?)?.toInt() ?? 0,
@@ -202,13 +208,15 @@ class SellerHomeSummary extends Equatable {
       badgesCount: (trt['badges_count'] as num?)?.toInt() ?? 0,
       // Notifications
       notifications: notifs,
-      notificationsNewCount: (j['notifications_new_count'] as num?)?.toInt() ?? 0,
+      notificationsNewCount:
+          (j['notifications_new_count'] as num?)?.toInt() ?? 0,
       providerNotes: notes,
     );
   }
 
-  String get packageLabel =>
-      subscriptionTier?.trim().isNotEmpty == true ? subscriptionTier! : 'بدون باقة';
+  String get packageLabel => subscriptionTier?.trim().isNotEmpty == true
+      ? subscriptionTier!
+      : 'بدون باقة';
 
   String get balanceDisplay {
     final b = balance.trim();
@@ -217,18 +225,45 @@ class SellerHomeSummary extends Equatable {
 
   int get totalSoldCount => auctionSoldCount + marketSoldCount;
 
-  int get totalPendingPayments => pendingAuctionPayments + pendingMarketPayments;
+  int get totalPendingPayments =>
+      pendingAuctionPayments + pendingMarketPayments;
 
   @override
   List<Object?> get props => [
-        nickname, balance, currency, profileActivated,
-        subscriptionTier, pointsBalance, remainingAuctionQuota, remainingMarketQuota, packageExpiryDate,
-        activeLiveAuctions, auctionClosedCount, auctionEndingSoonCount, auctionSoldCount,
-        totalBidsReceived, uniqueBiddersCount, pendingAuctionPayments,
-        myActiveListings, marketSoldCount, pendingOrderItems, pendingMarketPayments, lowStockCount,
-        followersCount, newFollowers7d, unreadMessages, activeConversations,
-        profileViews7d, auctionViews7d, marketItemViews7d,
-        averageRating, ratingsCount, recentReviews7d, badgesCount,
-        notifications, notificationsNewCount, providerNotes,
-      ];
+    nickname,
+    balance,
+    currency,
+    profileActivated,
+    subscriptionTier,
+    pointsBalance,
+    remainingAuctionQuota,
+    remainingMarketQuota,
+    packageExpiryDate,
+    activeLiveAuctions,
+    auctionClosedCount,
+    auctionEndingSoonCount,
+    auctionSoldCount,
+    totalBidsReceived,
+    uniqueBiddersCount,
+    pendingAuctionPayments,
+    myActiveListings,
+    marketSoldCount,
+    pendingOrderItems,
+    pendingMarketPayments,
+    lowStockCount,
+    followersCount,
+    newFollowers7d,
+    unreadMessages,
+    activeConversations,
+    profileViews7d,
+    auctionViews7d,
+    marketItemViews7d,
+    averageRating,
+    ratingsCount,
+    recentReviews7d,
+    badgesCount,
+    notifications,
+    notificationsNewCount,
+    providerNotes,
+  ];
 }

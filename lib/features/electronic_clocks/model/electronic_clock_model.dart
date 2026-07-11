@@ -15,24 +15,58 @@ class ClockImageModel {
 class ClockAgentModel {
   final int id;
   final String name;
-  final String governorate;
-  final String? photoUrl;
+  final String? imageUrl;
   final String phoneNumber;
+  final String whatsappNumber;
+  final String email;
+  final String country;
+  final String clubName;
+  final String governorate;
 
   const ClockAgentModel({
     required this.id,
     required this.name,
-    required this.governorate,
-    this.photoUrl,
+    this.imageUrl,
     required this.phoneNumber,
+    required this.whatsappNumber,
+    required this.email,
+    required this.country,
+    required this.clubName,
+    required this.governorate,
   });
 
   factory ClockAgentModel.fromJson(Map<String, dynamic> json) => ClockAgentModel(
         id: json['id'] as int,
         name: json['name'] as String,
-        governorate: json['governorate'] as String,
-        photoUrl: json['photo_url'] as String?,
+        imageUrl: json['image_url'] as String?,
         phoneNumber: json['phone_number'] as String,
+        whatsappNumber: json['whatsapp_number'] as String? ?? '',
+        email: json['email'] as String? ?? '',
+        country: json['country'] as String? ?? '',
+        clubName: json['club_name'] as String? ?? '',
+        governorate: json['governorate'] as String,
+      );
+}
+
+class ClockPaymentMethodModel {
+  final int id;
+  final String methodType; // instapay | wallet_cash | bank_account
+  final String details;
+  final int order;
+
+  const ClockPaymentMethodModel({
+    required this.id,
+    required this.methodType,
+    required this.details,
+    required this.order,
+  });
+
+  factory ClockPaymentMethodModel.fromJson(Map<String, dynamic> json) =>
+      ClockPaymentMethodModel(
+        id: json['id'] as int,
+        methodType: json['method_type'] as String? ?? '',
+        details: json['details'] as String? ?? '',
+        order: json['order'] as int? ?? 0,
       );
 }
 
@@ -47,8 +81,9 @@ class ElectronicClockModel {
   final int reviewCount;
   final bool inStock;
   final List<String> features;
-  final ClockAgentModel? agent;
   final String status;
+  final String? videoUrl;
+  final List<ClockPaymentMethodModel> paymentMethods;
 
   const ElectronicClockModel({
     required this.id,
@@ -61,8 +96,9 @@ class ElectronicClockModel {
     required this.reviewCount,
     required this.inStock,
     required this.features,
-    this.agent,
     required this.status,
+    this.videoUrl,
+    this.paymentMethods = const [],
   });
 
   String? get firstImageUrl => images.isNotEmpty ? images.first.url : null;
@@ -70,6 +106,7 @@ class ElectronicClockModel {
   factory ElectronicClockModel.fromJson(Map<String, dynamic> json) {
     final rawImages = json['images'] as List<dynamic>? ?? [];
     final rawFeatures = json['features'] as List<dynamic>? ?? [];
+    final rawPaymentMethods = json['payment_methods'] as List<dynamic>? ?? [];
 
     return ElectronicClockModel(
       id: json['id'] as int,
@@ -87,10 +124,12 @@ class ElectronicClockModel {
           .map((e) => e is Map ? (e['text'] as String? ?? '') : e.toString())
           .where((s) => s.isNotEmpty)
           .toList(),
-      agent: json['agent'] != null && json['agent'] is Map
-          ? ClockAgentModel.fromJson(json['agent'] as Map<String, dynamic>)
-          : null,
       status: json['status'] as String? ?? 'available',
+      videoUrl: json['video_url'] as String?,
+      paymentMethods: rawPaymentMethods
+          .map((e) =>
+              ClockPaymentMethodModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
   }
 }
@@ -104,6 +143,7 @@ class ClockPaymentRequestModel {
   final String status; // pending | approved | rejected
   final String adminNote;
   final DateTime createdAt;
+  final ClockPaymentMethodModel? paymentMethod;
 
   const ClockPaymentRequestModel({
     required this.id,
@@ -112,6 +152,7 @@ class ClockPaymentRequestModel {
     required this.status,
     required this.adminNote,
     required this.createdAt,
+    this.paymentMethod,
   });
 
   factory ClockPaymentRequestModel.fromJson(Map<String, dynamic> json) =>
@@ -122,6 +163,11 @@ class ClockPaymentRequestModel {
         status: json['status'] as String,
         adminNote: json['admin_note'] as String? ?? '',
         createdAt: DateTime.parse(json['created_at'] as String),
+        paymentMethod: json['payment_method'] != null &&
+                json['payment_method'] is Map
+            ? ClockPaymentMethodModel.fromJson(
+                json['payment_method'] as Map<String, dynamic>)
+            : null,
       );
 }
 
@@ -137,6 +183,7 @@ class ClockOrderModel {
   final String buyerNote;
   final ClockPaymentRequestModel? paymentRequest;
   final DateTime createdAt;
+  final List<ClockPaymentMethodModel> clockPaymentMethods;
 
   const ClockOrderModel({
     required this.id,
@@ -150,6 +197,7 @@ class ClockOrderModel {
     required this.buyerNote,
     this.paymentRequest,
     required this.createdAt,
+    this.clockPaymentMethods = const [],
   });
 
   bool get isPending => status == 'pending';
@@ -163,6 +211,8 @@ class ClockOrderModel {
     final firstImageUrl = rawImages.isNotEmpty
         ? (rawImages.first as Map<String, dynamic>)['url'] as String?
         : null;
+    final rawClockPaymentMethods =
+        clockJson['payment_methods'] as List<dynamic>? ?? [];
 
     return ClockOrderModel(
       id: json['id'] as int,
@@ -179,6 +229,10 @@ class ClockOrderModel {
               json['payment_request'] as Map<String, dynamic>)
           : null,
       createdAt: DateTime.parse(json['created_at'] as String),
+      clockPaymentMethods: rawClockPaymentMethods
+          .map((e) =>
+              ClockPaymentMethodModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
   }
 }

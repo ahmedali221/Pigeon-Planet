@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
+import '../../../../../core/widgets/shell_scaffold.dart';
 import '../../../chat/view/pages/conversations_page.dart';
 import '../../../home/view/pages/seller_my_auctions_page.dart';
 import '../../../seller_products/view/pages/seller_products_page.dart';
@@ -260,11 +261,7 @@ class _InsightsHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          GestureDetector(
-            onTap: onBack,
-            child: Icon(Icons.arrow_forward_ios_rounded,
-                color: Colors.white, size: 20),
-          ),
+          ShellBackButton(color: Colors.white, onPressed: onBack),
           Expanded(
             child: Center(
               child: Text(

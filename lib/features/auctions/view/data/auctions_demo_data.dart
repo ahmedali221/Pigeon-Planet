@@ -1,7 +1,7 @@
+import '../../model/auction_bird_model.dart';
 import '../../model/auction_item_model.dart';
 import '../../model/auction_model.dart';
 import '../../model/bid_model.dart';
-import '../../model/bird_summary_model.dart';
 
 /// Typed demo data for the Auctions feature.
 /// Use this instead of raw maps wherever AuctionModel / AuctionItemModel is needed.
@@ -10,76 +10,92 @@ class AuctionsDemoData {
 
   // ── Birds ──────────────────────────────────────────────────────────────────
 
-  static final BirdSummaryModel _bird1 = BirdSummaryModel(
+  static const AuctionBirdModel _bird1 = AuctionBirdModel(
     id: 101,
     name: 'الصاعقة الزرقاء',
     ringNumber: 'BE22-5048321',
     gender: 'male',
     colour: 'أزرق رمادي',
-    birthday: DateTime(2022, 3, 15),
+    breed: '',
+    notes: '',
+    mediaUrls: [],
   );
 
-  static final BirdSummaryModel _bird2 = BirdSummaryModel(
+  static const AuctionBirdModel _bird2 = AuctionBirdModel(
     id: 102,
     name: 'نجم الشمال',
     ringNumber: 'NL23-7712345',
     gender: 'female',
     colour: 'أبيض فضي',
-    birthday: DateTime(2023, 1, 20),
+    breed: '',
+    notes: '',
+    mediaUrls: [],
   );
 
-  static final BirdSummaryModel _bird3 = BirdSummaryModel(
+  static const AuctionBirdModel _bird3 = AuctionBirdModel(
     id: 103,
     name: 'ملك الصحراء',
     ringNumber: 'EG-2024-005678',
     gender: 'male',
     colour: 'بني ذهبي',
-    birthday: DateTime(2024, 2, 10),
+    breed: '',
+    notes: '',
+    mediaUrls: [],
   );
 
-  static final BirdSummaryModel _bird4 = BirdSummaryModel(
+  static const AuctionBirdModel _bird4 = AuctionBirdModel(
     id: 104,
     name: 'برق الغرب',
     ringNumber: 'EG-2024-001234',
     gender: 'male',
     colour: 'رمادي داكن',
-    birthday: DateTime(2024, 4, 5),
+    breed: '',
+    notes: '',
+    mediaUrls: [],
   );
 
-  static final BirdSummaryModel _bird5 = BirdSummaryModel(
+  static const AuctionBirdModel _bird5 = AuctionBirdModel(
     id: 105,
     name: 'أميرة الريح',
     ringNumber: 'NL-2023-887744',
     gender: 'female',
     colour: 'أبيض ناصع',
-    birthday: DateTime(2023, 8, 18),
+    breed: '',
+    notes: '',
+    mediaUrls: [],
   );
 
-  static final BirdSummaryModel _bird6 = BirdSummaryModel(
+  static const AuctionBirdModel _bird6 = AuctionBirdModel(
     id: 106,
     name: 'فارس الأطلس',
     ringNumber: 'BE-2024-112233',
     gender: 'male',
     colour: 'أزرق داكن',
-    birthday: DateTime(2024, 1, 30),
+    breed: '',
+    notes: '',
+    mediaUrls: [],
   );
 
-  static final BirdSummaryModel _bird7 = BirdSummaryModel(
+  static const AuctionBirdModel _bird7 = AuctionBirdModel(
     id: 107,
     name: 'درة الشرق',
     ringNumber: 'SA-2024-009900',
     gender: 'female',
     colour: 'بني فاتح',
-    birthday: DateTime(2024, 3, 22),
+    breed: '',
+    notes: '',
+    mediaUrls: [],
   );
 
-  static final BirdSummaryModel _bird8 = BirdSummaryModel(
+  static const AuctionBirdModel _bird8 = AuctionBirdModel(
     id: 108,
     name: 'سيف الريح',
     ringNumber: 'FR-2024-778899',
     gender: 'male',
     colour: 'أزرق فيروزي',
-    birthday: DateTime(2024, 5, 1),
+    breed: '',
+    notes: '',
+    mediaUrls: [],
   );
 
   // ── Bids ───────────────────────────────────────────────────────────────────
@@ -107,7 +123,7 @@ class AuctionsDemoData {
     int id,
     int auctionId,
     String auctionTitle,
-    BirdSummaryModel bird,
+    AuctionBirdModel bird,
     double startingPrice,
     double currentPrice,
     String? highestBidder,
@@ -148,8 +164,6 @@ class AuctionsDemoData {
       timeRemaining: 18 * 3600,
       isActive: true,
       isEnded: false,
-      buyNowEnabled: true,
-      buyNowPrice: 18000,
       minBidIncrement: 250,
       itemCount: 1,
       items: [
@@ -187,7 +201,6 @@ class AuctionsDemoData {
       timeRemaining: 44 * 3600 + 55 * 60,
       isActive: true,
       isEnded: false,
-      buyNowEnabled: false,
       minBidIncrement: 500,
       itemCount: 1,
       items: [
@@ -223,7 +236,6 @@ class AuctionsDemoData {
       timeRemaining: 2 * 86400,
       isActive: true,
       isEnded: false,
-      buyNowEnabled: false,
       minBidIncrement: 200,
       itemCount: 2,
       items: [
@@ -271,8 +283,6 @@ class AuctionsDemoData {
       timeRemaining: 1 * 86400 + 23 * 3600,
       isActive: true,
       isEnded: false,
-      buyNowEnabled: true,
-      buyNowPrice: 75000,
       minBidIncrement: 1000,
       itemCount: 2,
       items: [
@@ -322,7 +332,6 @@ class AuctionsDemoData {
       timeRemaining: 2 * 3600 + 55 * 60,
       isActive: true,
       isEnded: false,
-      buyNowEnabled: false,
       minBidIncrement: 150,
       itemCount: 1,
       items: [
@@ -360,8 +369,6 @@ class AuctionsDemoData {
       timeRemaining: 6 * 3600 + 50 * 60,
       isActive: true,
       isEnded: false,
-      buyNowEnabled: true,
-      buyNowPrice: 20000,
       minBidIncrement: 500,
       itemCount: 1,
       items: [
@@ -395,20 +402,21 @@ class AuctionsDemoData {
       timeRemaining: 0,
       isActive: false,
       isEnded: true,
-      buyNowEnabled: false,
       minBidIncrement: 300,
       itemCount: 1,
       items: [
         _item(
           71, 7,
           'مزاد منتهي - ملكة السباقات NL23-1925764',
-          BirdSummaryModel(
+          const AuctionBirdModel(
             id: 109,
             name: 'ملكة السباقات',
             ringNumber: 'NL23-1925764',
             gender: 'female',
             colour: 'أبيض أزرق',
-            birthday: DateTime(2023, 5, 10),
+            breed: '',
+            notes: '',
+            mediaUrls: [],
           ),
           5000, 9800, 'أحمد_الفارس',
           [

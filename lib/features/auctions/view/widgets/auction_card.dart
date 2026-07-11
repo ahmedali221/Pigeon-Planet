@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../../../../../core/constants/app_colors.dart';
+import '../../../../../core/widgets/price_text.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../model/auction_model.dart';
 import '../pages/auction_detail_page.dart';
@@ -14,7 +17,23 @@ class AuctionCard extends StatefulWidget {
 }
 
 class _AuctionCardState extends State<AuctionCard> {
-  bool _isFavorite = false;
+  Timer? _timer;
+  int _remaining = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _remaining = widget.auction.timeRemaining ?? 0;
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted && _remaining > 0) setState(() => _remaining--);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
 
   String _formatTimeLeft(BuildContext context, int? seconds) {
     final l = AppLocalizations.of(context);
@@ -32,27 +51,14 @@ class _AuctionCardState extends State<AuctionCard> {
     return AppColors.primary;
   }
 
-  String _formatPrice(double price) {
-    if (price >= 1000) {
-      final parts = price.toStringAsFixed(0);
-      final result = StringBuffer();
-      int count = 0;
-      for (int i = parts.length - 1; i >= 0; i--) {
-        if (count > 0 && count % 3 == 0) result.write(',');
-        result.write(parts[i]);
-        count++;
-      }
-      return result.toString().split('').reversed.join();
-    }
-    return price.toStringAsFixed(0);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final a = widget.auction;
     final ringNumber = a.items.isNotEmpty ? a.items.first.bird.ringNumber : a.title;
-    final bidsCount = a.items.isNotEmpty ? a.items.first.bids.length : a.itemCount;
+    final item = a.items.isNotEmpty ? a.items.first : null;
+    final hasBids = item != null && item.hasBids;
+    final highestBidPrice = item?.currentPrice ?? a.currentPrice;
 
     return GestureDetector(
       onTap: () => Navigator.push(
@@ -100,25 +106,6 @@ class _AuctionCardState extends State<AuctionCard> {
                             child: const Icon(Icons.flutter_dash,
                                 color: AppColors.primary, size: 64),
                           ),
-                  ),
-                  // favorite
-                  Positioned(
-                    top: 6,
-                    left: 6,
-                    child: GestureDetector(
-                      onTap: () => setState(() => _isFavorite = !_isFavorite),
-                      child: Container(
-                        width: 28,
-                        height: 28,
-                        decoration: const BoxDecoration(
-                            color: Colors.white, shape: BoxShape.circle),
-                        child: Icon(
-                          _isFavorite ? Icons.favorite : Icons.favorite_border,
-                          color: _isFavorite ? AppColors.red : AppColors.textHint,
-                          size: 16,
-                        ),
-                      ),
-                    ),
                   ),
                   // end date strip
                   Positioned(
@@ -171,14 +158,14 @@ class _AuctionCardState extends State<AuctionCard> {
                     child: Row(
                       children: [
                         Icon(Icons.access_time_rounded,
-                            color: _countdownColor(a.timeRemaining), size: 12),
+                            color: _countdownColor(_remaining), size: 12),
                         const SizedBox(width: 3),
                         Text(
-                          _formatTimeLeft(context, a.timeRemaining),
+                          _formatTimeLeft(context, _remaining),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
-                            color: _countdownColor(a.timeRemaining),
+                            color: _countdownColor(_remaining),
                           ),
                         ),
                       ],
@@ -197,41 +184,30 @@ class _AuctionCardState extends State<AuctionCard> {
                   const Divider(height: 1, color: AppColors.divider),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(10, 6, 10, 2),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(l.currentPrice,
-                            style: const TextStyle(
-                                fontSize: 10, color: AppColors.textSecondary)),
-                        Text(l.bidCount,
-                            style: const TextStyle(
-                                fontSize: 10, color: AppColors.textSecondary)),
-                      ],
+                    child: Text(
+                      l.highestBid,
+                      style: const TextStyle(
+                          fontSize: 10, color: AppColors.textSecondary),
                     ),
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          l.priceEgpFormat(_formatPrice(a.currentPrice)),
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.primary,
+                    child: hasBids
+                        ? PriceText(
+                            highestBidPrice,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.primary,
+                            ),
+                          )
+                        : Text(
+                            l.noBidsYet,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AppColors.textHint,
+                            ),
                           ),
-                        ),
-                        Text(
-                          '$bidsCount',
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
                   ),
                   const Spacer(),
                   Container(

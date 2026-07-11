@@ -6,6 +6,7 @@ import '../../model/product_model.dart';
 import '../../viewmodel/market_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/price_text.dart';
 
 class MarketProductCard extends StatelessWidget {
   final ProductModel product;
@@ -19,10 +20,6 @@ class MarketProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final basePrice = product.price > 0
-        ? product.price.toStringAsFixed(0)
-        : '—';
-
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -181,16 +178,23 @@ class MarketProductCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   // price — start (right in RTL)
-                  Text(
-                    product.price > 0
-                        ? AppLocalizations.of(context).priceEgpFormat(basePrice)
-                        : basePrice,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
-                    ),
-                  ),
+                  product.price > 0
+                      ? PriceText(
+                          product.price,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.primary,
+                          ),
+                        )
+                      : Text(
+                          '—',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.primary,
+                          ),
+                        ),
                   // cart button — end (left in RTL)
                   GestureDetector(
                     onTap: () {

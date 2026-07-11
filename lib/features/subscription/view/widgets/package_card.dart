@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pigeon_planet/core/constants/app_colors.dart';
+import 'package:pigeon_planet/core/widgets/price_text.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class PlanCard extends StatelessWidget {
@@ -8,7 +9,7 @@ class PlanCard extends StatelessWidget {
   final VoidCallback onTap;
   final String name;
   final String? subtitle;
-  final String price;
+  final double priceEgp;
   final String period;
   final Color color;
   final Color lightColor;
@@ -25,7 +26,7 @@ class PlanCard extends StatelessWidget {
     required this.onTap,
     required this.name,
     this.subtitle,
-    required this.price,
+    required this.priceEgp,
     required this.period,
     required this.color,
     required this.lightColor,
@@ -153,15 +154,7 @@ class PlanCard extends StatelessWidget {
                           text: TextSpan(
                             children: [
                               TextSpan(
-                                text: AppLocalizations.of(context).jM5,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: color,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              TextSpan(
-                                text: price,
+                                text: context.priceString(priceEgp),
                                 style: TextStyle(
                                   fontSize: 26,
                                   color: color,

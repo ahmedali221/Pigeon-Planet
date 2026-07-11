@@ -12,16 +12,15 @@ class AuctionVerificationRow extends StatelessWidget {
     return Container(
       color: Colors.white,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.start,
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
         children: [
           if (data['hasCertifiedPedigree'] as bool)
             AuctionVerifChip(
                 label: l.verifiedPedigree, color: AppColors.primary),
-          const SizedBox(width: 8),
           if (data['hasDNA'] as bool)
             AuctionVerifChip(label: l.dnaRegistered, color: AppColors.primary),
-          const SizedBox(width: 8),
           if (data['hasHealthGuarantee'] as bool)
             AuctionVerifChip(
                 label: l.healthGuarantee, color: AppColors.success),
@@ -39,20 +38,20 @@ class AuctionVerifChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
+        color: color.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: color.withValues(alpha: 0.4)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.check_rounded, color: color, size: 14),
+          Icon(Icons.check_rounded, color: color, size: 16),
           const SizedBox(width: 4),
           Text(label,
               style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 13,
                   color: color,
                   fontWeight: FontWeight.w600)),
         ],

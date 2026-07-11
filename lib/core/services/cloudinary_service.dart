@@ -76,6 +76,24 @@ class CloudinaryService {
     );
   }
 
+  /// Upload an agent profile image. Returns the secure_url or null on failure.
+  static Future<String?> uploadAgentImage(String filePath) async {
+    return _upload(
+      filePath: filePath,
+      resourceType: 'image',
+      folder: 'pigeon-planet/agents/images',
+    );
+  }
+
+  /// Upload an agent identity document (image or PDF). Returns the secure_url or null on failure.
+  static Future<String?> uploadAgentDocument(String filePath) async {
+    return _upload(
+      filePath: filePath,
+      resourceType: 'auto',
+      folder: 'pigeon-planet/agents/documents',
+    );
+  }
+
   /// Upload a video file. Returns the secure_url or null on failure.
   static Future<String?> uploadVideo(
       String filePath, String ringNumber) async {

@@ -76,7 +76,11 @@ class PackagesBloc extends Bloc<PackagesEvent, PackagesState> {
       requestSuccess: false,
     ));
     try {
-      await _datasource.requestPackage(event.packageId, proofFile: event.proofFile);
+      await _datasource.requestPackage(
+        event.packageId,
+        proofFile: event.proofFile,
+        usePoints: event.usePoints,
+      );
       final pendingPackage = await _datasource.fetchPendingPackage();
       emit(state.copyWith(
         status: PackagesStatus.loaded,

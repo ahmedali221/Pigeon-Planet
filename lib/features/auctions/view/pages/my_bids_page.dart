@@ -4,9 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
+import '../../../../../core/widgets/price_text.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../model/bid_model.dart';
 import '../../viewmodel/auctions_bloc.dart';
+import 'my_wins_page.dart';
 
 class MyBidsPage extends StatelessWidget {
   const MyBidsPage({super.key});
@@ -31,6 +33,16 @@ class _MyBidsView extends StatelessWidget {
       backgroundColor: AppColors.pageBackground,
       appBar: PPWAppBar(
         title: l.myBids,
+        actions: [
+          IconButton(
+            tooltip: 'مزاداتي الفائزة',
+            icon: const Icon(Icons.emoji_events_rounded, color: Colors.white),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const MyWinsPage()),
+            ),
+          ),
+        ],
       ),
       body: BlocBuilder<AuctionsBloc, AuctionsState>(
         buildWhen: (p, c) =>
@@ -109,19 +121,6 @@ class _BidCard extends StatelessWidget {
   final BidModel bid;
   const _BidCard({required this.bid});
 
-  String _fmt(double v) {
-    if (v == 0) return '0';
-    final s = v.toStringAsFixed(0);
-    final buf = StringBuffer();
-    int count = 0;
-    for (int i = s.length - 1; i >= 0; i--) {
-      if (count > 0 && count % 3 == 0) buf.write(',');
-      buf.write(s[i]);
-      count++;
-    }
-    return buf.toString().split('').reversed.join();
-  }
-
   String _formatDate(DateTime dt) =>
       '${dt.day}/${dt.month}/${dt.year}  ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
 
@@ -182,8 +181,8 @@ class _BidCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Row(
                   children: [
-                    Text(
-                      '${_fmt(bid.amount)} ج.م',
+                    PriceText(
+                      bid.amount,
                       style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,

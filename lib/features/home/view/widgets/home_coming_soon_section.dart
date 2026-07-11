@@ -1,78 +1,117 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/constants/app_colors.dart';
+import '../../../../../core/widgets/home_list_controls.dart';
+import '../../../../../core/widgets/price_text.dart';
 import '../../../auctions/model/auction_model.dart';
 import '../../../auctions/view/pages/auction_detail_page.dart';
 import '../../../auctions/view/pages/auctions_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
-class HomeComingSoonSection extends StatelessWidget {
+
+class HomeComingSoonSection extends StatefulWidget {
   final List<AuctionModel> auctions;
 
-  HomeComingSoonSection({super.key, required this.auctions});
+  const HomeComingSoonSection({super.key, required this.auctions});
+
+  @override
+  State<HomeComingSoonSection> createState() => _HomeComingSoonSectionState();
+}
+
+class _HomeComingSoonSectionState extends State<HomeComingSoonSection> {
+  static const _countOptions = [4, 6, 8, 10, 12];
+
+  String _allTypes = '';
+  String _selectedType = '';
+  String _query = '';
+  bool _searchOpen = false;
+  bool _isHorizontal = false;
+  bool _initialized = false;
+  int _displayCount = 6;
+  final _searchCtrl = TextEditingController();
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_initialized) {
+      _allTypes = AppLocalizations.of(context).klAlanwaa;
+      _selectedType = _allTypes;
+      _initialized = true;
+    }
+  }
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  List<String> get _typeOptions {
+    final types = <String>{};
+    for (final a in widget.auctions) {
+      if (a.auctionTypeDisplay.trim().isNotEmpty) {
+        types.add(a.auctionTypeDisplay.trim());
+      }
+    }
+    return [_allTypes, ...types];
+  }
+
+  List<AuctionModel> get _filtered {
+    final q = _query.trim().toLowerCase();
+    return widget.auctions.where((a) {
+      if (_selectedType != _allTypes && a.auctionTypeDisplay != _selectedType) {
+        return false;
+      }
+      if (q.isNotEmpty) {
+        final bird = a.items.isNotEmpty ? a.items.first.bird : null;
+        final hay = '${a.title} ${a.description} ${bird?.ringNumber ?? ''}'
+            .toLowerCase();
+        if (!hay.contains(q)) return false;
+      }
+      return true;
+    }).toList();
+  }
+
+  void _openAllAuctions() {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => AuctionsPage()));
+  }
 
   @override
   Widget build(BuildContext context) {
-    if (auctions.isEmpty) return SizedBox.shrink();
+    if (widget.auctions.isEmpty) return const SizedBox.shrink();
 
-    final visibleAuctions = auctions.take(4).toList();
+    final options = _typeOptions;
+    if (!options.contains(_selectedType)) _selectedType = _allTypes;
+    final filtered = _filtered;
+    final l = AppLocalizations.of(context);
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // ── Section header ─────────────────────────────────────────────────
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            children: [
-              Text('🔥', style: TextStyle(fontSize: 18)),
-              SizedBox(width: 6),
-              Text(
-                AppLocalizations.of(context).upcomingAuctions,
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              Spacer(),
-              GestureDetector(
-                onTap: () => _openAllAuctions(context),
-                child: Row(
-                  children: [
-                    Text(
-                      AppLocalizations.of(context).all,
-                      style: TextStyle(
-                          color: AppColors.primary,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600),
-                    ),
-                    Icon(Icons.chevron_left_rounded,
-                        color: AppColors.primary, size: 20),
-                  ],
-                ),
-              ),
-            ],
-          ),
+        HomeSectionHeader(
+          title: l.upcomingAuctions,
+          leading: const Text('🔥', style: TextStyle(fontSize: 18)),
+          onViewAll: _openAllAuctions,
+          viewAllLabel: l.all,
         ),
 
-        SizedBox(height: 10),
+        const SizedBox(height: 10),
 
         // ── Alert banner ───────────────────────────────────────────────────
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Container(
             width: double.infinity,
-            padding:
-                EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
             decoration: BoxDecoration(
-              color: Color(0xFFFFFDE7),
+              color: const Color(0xFFFFFDE7),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Color(0xFFFDD835)),
+              border: Border.all(color: const Color(0xFFFDD835)),
             ),
             child: Text(
-              AppLocalizations.of(context).auctionsComingSoonBanner,
+              l.auctionsComingSoonBanner,
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: Color(0xFF795548),
@@ -81,64 +120,110 @@ class HomeComingSoonSection extends StatelessWidget {
           ),
         ),
 
-        SizedBox(height: 12),
+        const SizedBox(height: 10),
 
+        // ── Filter row ─────────────────────────────────────────────────────
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            'عرض ${visibleAuctions.length} من ${auctions.length} مزاد قادم',
-            style: TextStyle(
-                fontSize: 12, color: AppColors.textSecondary),
-            textAlign: TextAlign.start,
-          ),
-        ),
-
-        SizedBox(height: 10),
-
-        // ── Cards list ─────────────────────────────────────────────────────
-        ListView.separated(
-          shrinkWrap: true,
-          physics: NeverScrollableScrollPhysics(),
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          itemCount: visibleAuctions.length,
-          separatorBuilder: (_, _) => SizedBox(height: 14),
-          itemBuilder: (context, i) =>
-              _ComingSoonCard(auction: visibleAuctions[i]),
-        ),
-
-        SizedBox(height: 14),
-
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          child: SizedBox(
-            width: double.infinity,
-            height: 46,
-            child: ElevatedButton.icon(
-              onPressed: () => _openAllAuctions(context),
-              icon: Icon(Icons.gavel_rounded, size: 18),
-              label: Text(
-                'عرض جميع المزادات (${auctions.length})',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            children: [
+              Expanded(
+                child: HomeFilterDropdown(
+                  value: _selectedType,
+                  options: options,
+                  onChanged: (v) => setState(() => _selectedType = v),
                 ),
               ),
-            ),
+              const SizedBox(width: 8),
+              if (!_isHorizontal) ...[
+                HomeCountDropdown(
+                  value: _displayCount,
+                  options: _countOptions,
+                  onChanged: (v) => setState(() => _displayCount = v),
+                ),
+                const SizedBox(width: 8),
+              ],
+              HomeIconToggleButton(
+                icon: _searchOpen ? Icons.close_rounded : Icons.search_rounded,
+                active: _searchOpen,
+                onTap: () => setState(() {
+                  _searchOpen = !_searchOpen;
+                  if (!_searchOpen) {
+                    _searchCtrl.clear();
+                    _query = '';
+                  }
+                }),
+              ),
+              const SizedBox(width: 8),
+              HomeIconToggleButton(
+                icon: _isHorizontal
+                    ? Icons.grid_view_rounded
+                    : Icons.view_carousel_rounded,
+                active: false,
+                onTap: () => setState(() => _isHorizontal = !_isHorizontal),
+              ),
+            ],
           ),
         ),
-      ],
-    );
-  }
 
-  void _openAllAuctions(BuildContext context) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => AuctionsPage()),
+        // ── Search field ───────────────────────────────────────────────────
+        if (_searchOpen) ...[
+          const SizedBox(height: 8),
+          HomeSearchField(
+            controller: _searchCtrl,
+            hintText: 'ابحث بالعنوان أو الوصف أو رقم الحلقة...',
+            onChanged: (v) => setState(() => _query = v),
+          ),
+        ],
+
+        const SizedBox(height: 8),
+
+        // ── Count label ────────────────────────────────────────────────────
+        HomeResultsCountLabel(
+          text: () {
+            final shown = _isHorizontal
+                ? filtered.length
+                : (filtered.length > _displayCount
+                      ? _displayCount
+                      : filtered.length);
+            return 'عرض $shown من ${widget.auctions.length} مزاد قادم';
+          }(),
+        ),
+
+        const SizedBox(height: 10),
+
+        // ── Content ────────────────────────────────────────────────────────
+        if (filtered.isEmpty)
+          const HomeEmptyState(
+            icon: Icons.hourglass_empty_rounded,
+            message: 'لا توجد مزادات قادمة مطابقة',
+          )
+        else if (_isHorizontal)
+          HomeResponsiveCarousel(
+            itemCount: filtered.length,
+            itemWidthFactor: 0.85,
+            useIntrinsicHeight: true,
+            itemBuilder: (context, i) => _ComingSoonCard(auction: filtered[i]),
+          )
+        else
+          HomeResponsiveGrid(
+            itemCount: filtered.length > _displayCount
+                ? _displayCount
+                : filtered.length,
+            columnsFor: (w) => w < 680 ? 1 : 2,
+            aspectRatioFor: (cols) => 0.68,
+            singleColumnAsList: true,
+            itemBuilder: (context, i) => _ComingSoonCard(auction: filtered[i]),
+          ),
+
+        const SizedBox(height: 14),
+
+        HomeViewAllButton(
+          label: 'عرض جميع المزادات (${widget.auctions.length})',
+          icon: Icons.gavel_rounded,
+          onTap: _openAllAuctions,
+        ),
+      ],
     );
   }
 }
@@ -149,9 +234,9 @@ class _ComingSoonCard extends StatelessWidget {
 
   _ComingSoonCard({required this.auction});
 
-  ({int days, int hours, int minutes, int seconds}) _breakdown(
-      AuctionModel a) {
-    final remaining = a.timeRemaining ??
+  ({int days, int hours, int minutes, int seconds}) _breakdown(AuctionModel a) {
+    final remaining =
+        a.timeRemaining ??
         a.endTime.difference(DateTime.now()).inSeconds.clamp(0, 999999999);
     final secs = remaining.clamp(0, 999999999);
     return (
@@ -162,23 +247,9 @@ class _ComingSoonCard extends StatelessWidget {
     );
   }
 
-  String _fmtPrice(double v) {
-    if (v == 0) return '0';
-    final s = v.toStringAsFixed(0);
-    final buf = StringBuffer();
-    int count = 0;
-    for (int i = s.length - 1; i >= 0; i--) {
-      if (count > 0 && count % 3 == 0) buf.write(',');
-      buf.write(s[i]);
-      count++;
-    }
-    return buf.toString().split('').reversed.join();
-  }
-
   @override
   Widget build(BuildContext context) {
-    final bird =
-        auction.items.isNotEmpty ? auction.items.first.bird : null;
+    final bird = auction.items.isNotEmpty ? auction.items.first.bird : null;
     final isMale = bird?.gender == 'male';
     final ring = bird?.ringNumber ?? '';
     final breed = bird?.colour ?? '';
@@ -245,8 +316,7 @@ class _ComingSoonCard extends StatelessWidget {
                     top: 10,
                     left: 10,
                     child: Container(
-                      padding: EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
+                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: AppColors.primary,
                         borderRadius: BorderRadius.circular(8),
@@ -254,9 +324,10 @@ class _ComingSoonCard extends StatelessWidget {
                       child: Text(
                         AppLocalizations.of(context).statusActive,
                         style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold),
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ),
@@ -266,32 +337,30 @@ class _ComingSoonCard extends StatelessWidget {
                   left: 0,
                   right: 0,
                   child: Container(
-                    padding: EdgeInsets.symmetric(
-                        vertical: 8, horizontal: 12),
+                    padding: EdgeInsets.symmetric(vertical: 8, horizontal: 12),
                     color: AppColors.primary.withValues(alpha: 0.92),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         _CountdownUnit(
-                            value: t.seconds
-                                .toString()
-                                .padLeft(2, '0'),
-                            label: AppLocalizations.of(context).countdownSecond),
+                          value: t.seconds.toString().padLeft(2, '0'),
+                          label: AppLocalizations.of(context).countdownSecond,
+                        ),
                         _sep(),
                         _CountdownUnit(
-                            value: t.minutes
-                                .toString()
-                                .padLeft(2, '0'),
-                            label: AppLocalizations.of(context).countdownMinute),
+                          value: t.minutes.toString().padLeft(2, '0'),
+                          label: AppLocalizations.of(context).countdownMinute,
+                        ),
                         _sep(),
                         _CountdownUnit(
-                            value: t.hours
-                                .toString()
-                                .padLeft(2, '0'),
-                            label: AppLocalizations.of(context).countdownHour),
+                          value: t.hours.toString().padLeft(2, '0'),
+                          label: AppLocalizations.of(context).countdownHour,
+                        ),
                         _sep(),
                         _CountdownUnit(
-                            value: t.days.toString(), label: AppLocalizations.of(context).countdownDay),
+                          value: t.days.toString(),
+                          label: AppLocalizations.of(context).countdownDay,
+                        ),
                       ],
                     ),
                   ),
@@ -322,21 +391,18 @@ class _ComingSoonCard extends StatelessWidget {
                       if (bird != null) SizedBox(width: 4),
                       if (bird != null)
                         Icon(
-                          isMale
-                              ? Icons.male_rounded
-                              : Icons.female_rounded,
+                          isMale ? Icons.male_rounded : Icons.female_rounded,
                           size: 18,
-                          color: isMale
-                              ? Color(0xFF1565C0)
-                              : Color(0xFFC62828),
+                          color: isMale ? Color(0xFF1565C0) : Color(0xFFC62828),
                         ),
                       if (ring.isNotEmpty) SizedBox(width: 6),
                       if (ring.isNotEmpty)
                         Text(
                           ring,
                           style: TextStyle(
-                              fontSize: 12,
-                              color: AppColors.textSecondary),
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                     ],
                   ),
@@ -346,8 +412,9 @@ class _ComingSoonCard extends StatelessWidget {
                       breed,
                       textAlign: TextAlign.right,
                       style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary),
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                   ],
                   SizedBox(height: 4),
@@ -362,8 +429,9 @@ class _ComingSoonCard extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                              fontSize: 11,
-                              color: AppColors.textSecondary),
+                            fontSize: 11,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ),
                     ],
@@ -379,19 +447,20 @@ class _ComingSoonCard extends StatelessWidget {
                         child: OutlinedButton.icon(
                           onPressed: () {},
                           icon: Icon(
-                              Icons.notifications_active_rounded,
-                              size: 16),
-                          label: Text(AppLocalizations.of(context).notifyMe,
-                              style: TextStyle(fontSize: 12)),
+                            Icons.notifications_active_rounded,
+                            size: 16,
+                          ),
+                          label: Text(
+                            AppLocalizations.of(context).notifyMe,
+                            style: TextStyle(fontSize: 12),
+                          ),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.primary,
-                            side: BorderSide(
-                                color: AppColors.primary),
+                            side: BorderSide(color: AppColors.primary),
                             shape: RoundedRectangleBorder(
-                                borderRadius:
-                                    BorderRadius.circular(10)),
-                            padding:
-                                EdgeInsets.symmetric(vertical: 10),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            padding: EdgeInsets.symmetric(vertical: 10),
                           ),
                         ),
                       ),
@@ -402,11 +471,12 @@ class _ComingSoonCard extends StatelessWidget {
                           Text(
                             AppLocalizations.of(context).startingPriceLabel,
                             style: TextStyle(
-                                fontSize: 11,
-                                color: AppColors.textSecondary),
+                              fontSize: 11,
+                              color: AppColors.textSecondary,
+                            ),
                           ),
-                          Text(
-                            AppLocalizations.of(context).priceEgpFormat(_fmtPrice(price)),
+                          PriceText(
+                            price,
                             style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
@@ -423,15 +493,19 @@ class _ComingSoonCard extends StatelessWidget {
                   // seller row
                   Row(
                     children: [
-                      Icon(Icons.check_circle_rounded,
-                          color: AppColors.primary, size: 16),
+                      Icon(
+                        Icons.check_circle_rounded,
+                        color: AppColors.primary,
+                        size: 16,
+                      ),
                       SizedBox(width: 6),
                       Text(
                         auction.sellerNickname,
                         style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textSecondary,
-                            fontWeight: FontWeight.w500),
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ],
                   ),
@@ -445,21 +519,27 @@ class _ComingSoonCard extends StatelessWidget {
   }
 
   Widget _placeholder(int seed) => Container(
-        color: AppColors.primaryLight,
-        child: Center(
-          child: Icon(Icons.flutter_dash,
-              color: AppColors.primary.withValues(alpha: 0.4), size: 50),
-        ),
-      );
+    color: AppColors.primaryLight,
+    child: Center(
+      child: Icon(
+        Icons.flutter_dash,
+        color: AppColors.primary.withValues(alpha: 0.4),
+        size: 50,
+      ),
+    ),
+  );
 
   Widget _sep() => Padding(
-        padding: EdgeInsets.symmetric(horizontal: 6),
-        child: Text(':',
-            style: TextStyle(
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.bold)),
-      );
+    padding: EdgeInsets.symmetric(horizontal: 6),
+    child: Text(
+      ':',
+      style: TextStyle(
+        color: Colors.white,
+        fontSize: 16,
+        fontWeight: FontWeight.bold,
+      ),
+    ),
+  );
 }
 
 // ── Shared helpers ────────────────────────────────────────────────────────────
@@ -482,16 +562,18 @@ class _CountdownUnit extends StatelessWidget {
             borderRadius: BorderRadius.circular(6),
           ),
           child: Center(
-            child: Text(value,
-                style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold)),
+            child: Text(
+              value,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ),
         SizedBox(height: 2),
-        Text(label,
-            style: TextStyle(color: Colors.white70, fontSize: 9)),
+        Text(label, style: TextStyle(color: Colors.white70, fontSize: 9)),
       ],
     );
   }

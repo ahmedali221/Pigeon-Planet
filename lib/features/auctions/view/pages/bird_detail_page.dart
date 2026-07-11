@@ -4,8 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
+import '../../../../../core/widgets/price_text.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../auth/viewmodel/auth_bloc.dart';
 import '../../../cart/view/pages/cart_page.dart';
 import '../../../cart/viewmodel/cart_bloc.dart';
 import '../../../pigeon_id/model/pigeon_model.dart';
@@ -16,11 +16,8 @@ import '../../model/bird_summary_model.dart';
 import '../widgets/auction_bird_info_section.dart';
 import '../widgets/auction_description_section.dart';
 import '../widgets/auction_details_grid.dart';
-import '../widgets/auction_inquiries_section.dart';
 import '../widgets/auction_media_section.dart';
-import '../widgets/auction_pedigree_button.dart';
 import '../widgets/auction_verification_row.dart';
-import '../../../ratings/view/widgets/ratings_section.dart';
 
 class BirdDetailPage extends StatefulWidget {
   final BirdSummaryModel bird;
@@ -60,30 +57,25 @@ class _BirdDetailPageState extends State<BirdDetailPage> {
     final l = AppLocalizations.of(context);
     final bird = widget.bird;
 
-    String age = l.unspecified;
-    if (bird.birthday != null) {
-      final years = DateTime.now().difference(bird.birthday!).inDays ~/ 365;
-      age = years > 0 ? AppLocalizations.of(context).sna2(years) : l.lessThanAYear;
-    }
-
     return {
       'name': bird.name.isNotEmpty ? bird.name : bird.ringNumber,
       'breed': bird.colour.isNotEmpty ? bird.colour : '—',
       'isLimited': false,
-      'age': age,
+      'age': l.unspecified,
       'location': l.notAvailable,
       'breeder': widget.sellerNickname.isNotEmpty ? widget.sellerNickname : '—',
       'hasCertifiedPedigree': true,
       'hasDNA': true,
       'hasHealthGuarantee': true,
       'originalPrice': _fmt(bird.price),
-      'discountedPrice': _fmt(bird.price),
+      'discountedPrice': bird.price,
       'discountPercent': 0,
       'savings': '0',
       'liveViewers': 0,
       'todayRequests': 0,
-      'rating': 0.0,
-      'reviewCount': 0,
+      // Ratings/reviews are intentionally hidden for now.
+      // 'rating': 0.0,
+      // 'reviewCount': 0,
       'description': bird.description.isNotEmpty
           ? bird.description
           : l.noDescription,
@@ -91,39 +83,32 @@ class _BirdDetailPageState extends State<BirdDetailPage> {
       'color': 0xFF3E7B52,
       'ringNumber': bird.ringNumber,
       'gender': bird.gender,
-      'flyingSpeed': bird.flyingSpeed,
-      'staminaAbility': bird.staminaAbility,
-      'achievements': bird.achievements,
     };
   }
 
   PigeonModel _toPigeonModel() {
     final b = widget.bird;
-    StaminaAbility stamina;
-    switch (b.staminaAbility) {
-      case 'excellent':
-        stamina = StaminaAbility.excellent;
+    PigeonGender gender;
+    switch (b.gender) {
+      case 'female':
+        gender = PigeonGender.female;
         break;
-      case 'verygood':
-        stamina = StaminaAbility.verygood;
+      case 'unspecified':
+        gender = PigeonGender.unspecified;
         break;
       default:
-        stamina = StaminaAbility.good;
+        gender = PigeonGender.male;
     }
     return PigeonModel(
       id: b.id,
       ringNumber: b.ringNumber,
       name: b.name,
       breed: b.colour,
-      gender: b.gender == 'female' ? PigeonGender.female : PigeonGender.male,
+      gender: gender,
       photoPaths: b.imageUrls,
       videoPath: b.videoUrl,
-      hatchDate: b.birthday,
-      achievements: b.achievements,
-      staminaAbility: stamina,
       price: b.price,
       description: b.description,
-      flyingSpeed: b.flyingSpeed,
       isMarketListed: true,
     );
   }
@@ -213,10 +198,6 @@ class _BirdDetailPageState extends State<BirdDetailPage> {
     }
 
     final d = _buildData(context);
-    final authState = context.read<AuthBloc>().state;
-    final canRate =
-        authState is AuthSuccess && authState.user.isCustomer && !widget.isOwner;
-
     return Scaffold(
         backgroundColor: AppColors.pageBackground,
         appBar: PPWAppBar(
@@ -267,35 +248,11 @@ class _BirdDetailPageState extends State<BirdDetailPage> {
               const SizedBox(height: 12),
               AuctionDescriptionSection(text: d['description'] as String),
               const SizedBox(height: 12),
-              AuctionPedigreeButton(
-                birdId: widget.bird.id,
-                isOwner: widget.isOwner,
-              ),
-              const SizedBox(height: 12),
               _BirdPriceSection(
                 data: d,
                 assetId: widget.bird.id,
                 isOwner: widget.isOwner,
                 isMarketListed: widget.bird.isMarketListed,
-              ),
-              const SizedBox(height: 12),
-              const AuctionInquiriesSection(),
-              const SizedBox(height: 16),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: RatingsSection(
-                    targetType: RatingTargetType.asset,
-                    targetId: widget.bird.id,
-                    canRate: canRate,
-                  ),
-                ),
               ),
               const SizedBox(height: 32),
             ],
@@ -384,8 +341,8 @@ class _BirdPriceSectionState extends State<_BirdPriceSection> {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Text(
-                          '${widget.data['discountedPrice']} ج.م',
+                        PriceText(
+                          widget.data['discountedPrice'] as num,
                           style: const TextStyle(
                             fontSize: 26,
                             fontWeight: FontWeight.bold,

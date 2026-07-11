@@ -11,9 +11,8 @@ class TransferProfileModel {
     required this.type,
   });
 
-  String get displayName => nickname?.isNotEmpty == true
-      ? nickname!
-      : phone ?? 'غير معروف';
+  String get displayName =>
+      nickname?.isNotEmpty == true ? nickname! : phone ?? 'غير معروف';
 
   factory TransferProfileModel.fromJson(Map<String, dynamic> json) {
     return TransferProfileModel(
@@ -27,7 +26,10 @@ class TransferProfileModel {
 
 class OwnershipTransferModel {
   final int id;
-  final int assetId;
+  // Market/direct transfers reference assets.Asset; auction transfers
+  // reference an AuctionBird instead (auctionBirdId), never both.
+  final int? assetId;
+  final int? auctionBirdId;
   final String assetTitle;
   final TransferProfileModel? fromProfile;
   final TransferProfileModel toProfile;
@@ -37,7 +39,8 @@ class OwnershipTransferModel {
 
   const OwnershipTransferModel({
     required this.id,
-    required this.assetId,
+    this.assetId,
+    this.auctionBirdId,
     required this.assetTitle,
     this.fromProfile,
     required this.toProfile,
@@ -47,11 +50,11 @@ class OwnershipTransferModel {
   });
 
   String get typeLabel => switch (transferType) {
-        'direct' => 'تحويل مباشر',
-        'market' => 'شراء من المتجر',
-        'auction' => 'فوز في مزاد',
-        _ => transferType,
-      };
+    'direct' => 'تحويل مباشر',
+    'market' => 'شراء من المتجر',
+    'auction' => 'فوز في مزاد',
+    _ => transferType,
+  };
 
   bool get isDirect => transferType == 'direct';
   bool get isMarket => transferType == 'market';
@@ -62,13 +65,13 @@ class OwnershipTransferModel {
     final to = json['to_profile'];
     return OwnershipTransferModel(
       id: json['id'] as int,
-      assetId: json['asset_id'] as int,
+      assetId: json['asset_id'] as int?,
+      auctionBirdId: json['auction_bird_id'] as int?,
       assetTitle: json['asset_title'] as String? ?? '',
       fromProfile: from != null
           ? TransferProfileModel.fromJson(from as Map<String, dynamic>)
           : null,
-      toProfile:
-          TransferProfileModel.fromJson(to as Map<String, dynamic>),
+      toProfile: TransferProfileModel.fromJson(to as Map<String, dynamic>),
       transferType: json['transfer_type'] as String? ?? 'direct',
       note: (json['note'] as String?)?.isEmpty == true
           ? null

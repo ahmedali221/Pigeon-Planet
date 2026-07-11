@@ -9,10 +9,7 @@ import '../../../../l10n/app_localizations.dart';
 class HomeSellerMetricsSection extends StatelessWidget {
   final SellerHomeSummary? summary;
 
-  HomeSellerMetricsSection({
-    super.key,
-    this.summary,
-  });
+  HomeSellerMetricsSection({super.key, this.summary});
 
   @override
   Widget build(BuildContext context) {
@@ -32,16 +29,26 @@ class HomeSellerMetricsSection extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.primaryLight,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
+                  border: Border.all(
+                    color: AppColors.primary.withValues(alpha: 0.25),
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.workspace_premium_rounded, color: AppColors.orange, size: 14),
+                    Icon(
+                      Icons.workspace_premium_rounded,
+                      color: AppColors.orange,
+                      size: 14,
+                    ),
                     SizedBox(width: 4),
                     Text(
                       pkg,
-                      style: TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        color: AppColors.primary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ],
                 ),
@@ -50,15 +57,25 @@ class HomeSellerMetricsSection extends StatelessWidget {
               GestureDetector(
                 onTap: () => Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => SellerStatsPage(summary: s)),
+                  MaterialPageRoute(
+                    builder: (_) => SellerStatsPage(summary: s),
+                  ),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.bar_chart_rounded, color: AppColors.primary, size: 16),
+                    Icon(
+                      Icons.bar_chart_rounded,
+                      color: AppColors.primary,
+                      size: 16,
+                    ),
                     SizedBox(width: 4),
                     Text(
                       l.viewAllStats,
-                      style: TextStyle(fontSize: 13, color: AppColors.primary, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 ),
@@ -107,8 +124,7 @@ class _EngagementRow extends StatelessWidget {
               value: '${s.followersCount}',
               label: AppLocalizations.of(context).followers,
             ),
-          if (s.followersCount > 0 && s.totalBidsReceived > 0)
-            _VertDivider(),
+          if (s.followersCount > 0 && s.totalBidsReceived > 0) _VertDivider(),
           if (s.totalBidsReceived > 0)
             _StatCell(
               icon: Icons.gavel_rounded,
@@ -116,8 +132,7 @@ class _EngagementRow extends StatelessWidget {
               value: '${s.totalBidsReceived}',
               label: AppLocalizations.of(context).bidsLabel,
             ),
-          if (s.totalBidsReceived > 0 && rating != null)
-            _VertDivider(),
+          if (s.totalBidsReceived > 0 && rating != null) _VertDivider(),
           if (rating != null)
             _StatCell(
               icon: Icons.star_rounded,

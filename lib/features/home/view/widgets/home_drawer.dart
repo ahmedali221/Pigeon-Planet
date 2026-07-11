@@ -15,15 +15,20 @@ import '../../../../features/chat/viewmodel/chat_badge_cubit.dart';
 import '../../../../features/chat/viewmodel/chat_bloc.dart';
 import '../../../../features/notifications/view/pages/notifications_page.dart';
 import '../../../../features/payments/view/pages/payments_page.dart';
-import '../../../../features/home/view/pages/seller_stats_page.dart';
+import '../../../../features/home/view/pages/points_history_page.dart';
 import '../../../../features/rooms/view/pages/rooms_page.dart';
+import '../../../../features/sponsors/view/pages/my_sponsors_page.dart';
 import '../../../../features/subscription/view/pages/packages_page.dart';
+import '../../../../features/auctions/view/pages/seller_terms_page.dart';
+import '../../../../features/auctions/viewmodel/auctions_bloc.dart';
 import '../../../../features/transfers/view/pages/transfer_history_page.dart';
 import '../../../home/viewmodel/home_bloc.dart';
 import '../../../loyalty/view/pages/seller_badges_page.dart';
 import '../../../profile/view/pages/profile_switcher_page.dart';
+import '../../../support/view/pages/support_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
+
 class HomeDrawer extends StatelessWidget {
   final UserModel? authUser;
   final bool isSeller;
@@ -59,13 +64,16 @@ class HomeDrawer extends StatelessWidget {
                 _ConversationsTile(isSeller: isSeller),
                 if (isSeller) _ProfileSwitcherTile(),
                 if (isSeller) _PackageTile(),
-                if (isSeller) _SellerStatsTile(),
+                if (isSeller) _MySponsorsTile(),
                 if (isSeller) _TransferOwnershipTile(),
                 if (isSeller) _RoomsControlTile(),
                 _BadgesTile(),
+                const _SupportTile(),
+                if (isSeller) const _SellerTermsTile(),
                 if (isSeller) _SellerOrdersTile(),
                 if (isSeller) _SellerPaymentsTile(),
                 if (!isSeller) _CustomerOwnershipTile(),
+                if (!isSeller) const _CustomerPointsHistoryTile(),
                 if (!isSeller) _CartTile(),
                 if (!isSeller) _OrdersTile(),
                 if (!isSeller) _CustomerPaymentsTile(),
@@ -120,8 +128,8 @@ class _DrawerHeader extends StatelessWidget {
                 Text(
                   isSeller
                       ? (sellerNickname?.isNotEmpty == true
-                          ? sellerNickname!
-                          : AppLocalizations.of(context).sellerRole)
+                            ? sellerNickname!
+                            : AppLocalizations.of(context).sellerRole)
                       : AppLocalizations.of(context).buyerRole,
                   style: TextStyle(
                     color: Colors.white,
@@ -152,10 +160,7 @@ class _NotificationsTile extends StatelessWidget {
   final int unreadCount;
   final bool isSeller;
 
-  _NotificationsTile({
-    required this.unreadCount,
-    required this.isSeller,
-  });
+  _NotificationsTile({required this.unreadCount, required this.isSeller});
 
   @override
   Widget build(BuildContext context) {
@@ -201,9 +206,9 @@ class _NotificationsTile extends StatelessWidget {
           MaterialPageRoute(builder: (_) => NotificationsPage()),
         );
         if (context.mounted) {
-          context
-              .read<HomeBloc>()
-              .add(HomeRefreshRequested(isSeller: isSeller));
+          context.read<HomeBloc>().add(
+            HomeRefreshRequested(isSeller: isSeller),
+          );
         }
       },
     );
@@ -260,9 +265,9 @@ class _ConversationsTile extends StatelessWidget {
             MaterialPageRoute(
               builder: (_) => BlocProvider(
                 create: (_) => sl<ChatBloc>()
-                  ..add(ChatStarted(
-                    profileType: isSeller ? 'Seller' : 'Customer',
-                  )),
+                  ..add(
+                    ChatStarted(profileType: isSeller ? 'Seller' : 'Customer'),
+                  ),
                 child: ConversationsPage(),
               ),
             ),
@@ -321,23 +326,23 @@ class _PackageTile extends StatelessWidget {
   }
 }
 
-class _SellerStatsTile extends StatelessWidget {
-  _SellerStatsTile();
+class _MySponsorsTile extends StatelessWidget {
+  _MySponsorsTile();
 
   @override
   Widget build(BuildContext context) {
     return ListTile(
       leading: Icon(
-        Icons.bar_chart_rounded,
+        Icons.handshake_outlined,
         color: AppColors.primary,
         size: 24,
       ),
-      title: Text(AppLocalizations.of(context).viewAllStats),
+      title: Text(AppLocalizations.of(context).mySponsors),
       onTap: () {
         Navigator.pop(context);
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => SellerStatsPage()),
+          MaterialPageRoute(builder: (_) => const MySponsorsPage()),
         );
       },
     );
@@ -381,10 +386,37 @@ class _RoomsControlTile extends StatelessWidget {
       title: Text('تحكم الغرف'),
       onTap: () {
         Navigator.pop(context);
+        Navigator.push(context, MaterialPageRoute(builder: (_) => RoomsPage()));
+      },
+    );
+  }
+}
+
+class _SellerTermsTile extends StatelessWidget {
+  const _SellerTermsTile();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: const Icon(
+        Icons.article_outlined,
+        color: AppColors.primary,
+        size: 24,
+      ),
+      title: const Text('شروط البائع'),
+      onTap: () {
+        Navigator.pop(context);
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => RoomsPage()),
-        );
+          MaterialPageRoute(
+            builder: (_) => BlocProvider(
+              create: (_) => sl<AuctionsBloc>(),
+              child: const SellerTermsPage(),
+            ),
+          ),
+        ).then((_) {
+          // Load terms on first open if not already loaded
+        });
       },
     );
   }
@@ -470,17 +502,36 @@ class _CustomerOwnershipTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: Icon(
-        Icons.shield_rounded,
-        color: AppColors.primary,
-        size: 24,
-      ),
+      leading: Icon(Icons.shield_rounded, color: AppColors.primary, size: 24),
       title: Text('سجل الملكية'),
       onTap: () {
         Navigator.pop(context);
         Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => const TransferHistoryPage()),
+        );
+      },
+    );
+  }
+}
+
+class _CustomerPointsHistoryTile extends StatelessWidget {
+  const _CustomerPointsHistoryTile();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: const Icon(
+        Icons.monetization_on_outlined,
+        color: AppColors.primary,
+        size: 24,
+      ),
+      title: Text(AppLocalizations.of(context).pointsHistoryTitle),
+      onTap: () {
+        Navigator.pop(context);
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const PointsHistoryPage()),
         );
       },
     );
@@ -566,6 +617,29 @@ class _CustomerPaymentsTile extends StatelessWidget {
         Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => PaymentsPage()),
+        );
+      },
+    );
+  }
+}
+
+class _SupportTile extends StatelessWidget {
+  const _SupportTile();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: const Icon(
+        Icons.headset_mic_outlined,
+        color: Color(0xFFC5A028),
+        size: 24,
+      ),
+      title: Text(AppLocalizations.of(context).contactUs),
+      onTap: () {
+        Navigator.pop(context);
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const SupportPage()),
         );
       },
     );

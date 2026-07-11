@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/constants/app_colors.dart';
+import '../../../../../core/widgets/price_text.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../model/bid_model.dart';
 
@@ -12,19 +13,6 @@ class AuctionBidsSection extends StatelessWidget {
     required this.bids,
     this.isOwner = false,
   });
-
-  String _fmtPrice(double v) {
-    if (v == 0) return '0';
-    final s = v.toStringAsFixed(0);
-    final buf = StringBuffer();
-    int count = 0;
-    for (int i = s.length - 1; i >= 0; i--) {
-      if (count > 0 && count % 3 == 0) buf.write(',');
-      buf.write(s[i]);
-      count++;
-    }
-    return buf.toString().split('').reversed.join();
-  }
 
   String _fmtDate(DateTime dt, AppLocalizations l) {
     final now = DateTime.now();
@@ -116,7 +104,6 @@ class AuctionBidsSection extends StatelessWidget {
                       bid: bid,
                       isTop: isTop,
                       rank: i + 1,
-                      fmtPrice: _fmtPrice,
                       fmtDate: (dt) => _fmtDate(dt, l),
                       l: l,
                     );
@@ -134,7 +121,6 @@ class _OwnerBidRow extends StatelessWidget {
   final BidModel bid;
   final bool isTop;
   final int rank;
-  final String Function(double) fmtPrice;
   final String Function(DateTime) fmtDate;
   final AppLocalizations l;
 
@@ -142,7 +128,6 @@ class _OwnerBidRow extends StatelessWidget {
     required this.bid,
     required this.isTop,
     required this.rank,
-    required this.fmtPrice,
     required this.fmtDate,
     required this.l,
   });
@@ -224,8 +209,8 @@ class _OwnerBidRow extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(
-                l.auctionBidAmountEgp(fmtPrice(bid.amount)),
+              PriceText(
+                bid.amount,
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,

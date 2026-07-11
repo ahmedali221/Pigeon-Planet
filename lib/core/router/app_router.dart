@@ -41,7 +41,10 @@ class AppRouter {
       final loc = state.matchedLocation;
 
       if (authState is AuthLoading) {
-        return loc == AppRoutes.loading ? null : AppRoutes.loading;
+        // If loading was triggered from the auth page (e.g. login button tap),
+        // stay put — the login page renders its own button spinner.
+        if (loc == AppRoutes.auth || loc == AppRoutes.loading) return null;
+        return AppRoutes.loading;
       }
 
       final authed =
@@ -59,7 +62,7 @@ class AppRouter {
       return null;
     },
     routes: [
-      // ── Splash while AuthBloc initialises ──────────────────────────────────
+      // Animated splash while AuthBloc initialises.
       GoRoute(path: AppRoutes.loading, builder: (_, _) => const SplashPage()),
 
       // ── Auth (unauthenticated entry point) ─────────────────────────────────
@@ -126,20 +129,20 @@ class AppRouter {
             ],
           ),
           StatefulShellBranch(
-            navigatorKey: _clocksKey,
-            routes: [
-              GoRoute(
-                path: AppRoutes.clocks,
-                builder: (_, _) => const ElectronicClocksPage(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
             navigatorKey: _pedigreesKey,
             routes: [
               GoRoute(
                 path: AppRoutes.pedigrees,
                 builder: (_, _) => PedigreesPage(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            navigatorKey: _clocksKey,
+            routes: [
+              GoRoute(
+                path: AppRoutes.clocks,
+                builder: (_, _) => const ElectronicClocksPage(),
               ),
             ],
           ),

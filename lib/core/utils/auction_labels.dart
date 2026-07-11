@@ -17,6 +17,19 @@ String localizedAuctionType(String type, AppLocalizations l) {
   }
 }
 
+String paymentMethodLabel(String method) => switch (method) {
+  'bank_transfer' => 'تحويل بنكي',
+  'instapay' => 'إنستاباي',
+  'cash_wallet' => 'محفظة إلكترونية',
+  _ => method,
+};
+
+String failurePolicyLabel(String policy) => switch (policy) {
+  'reopen' => 'إعادة فتح المزاد لمدة 6 ساعات',
+  'second_bidder' => 'ترسية الطير على المزايد السابق',
+  _ => policy,
+};
+
 String localizedAuctionStatus(String status, AppLocalizations l) {
   switch (status) {
     case 'active':

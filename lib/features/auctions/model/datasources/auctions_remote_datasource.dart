@@ -1,9 +1,15 @@
+import 'package:file_picker/file_picker.dart';
+
 import '../asset_rating_model.dart';
+import '../auction_bird_model.dart';
+import '../auction_comment_model.dart';
 import '../auction_item_model.dart';
 import '../auction_model.dart';
-import '../bid_model.dart';
 import '../auction_create_payload.dart';
+import '../bid_model.dart';
 import '../bird_summary_model.dart';
+import '../deposit_proof_model.dart';
+import '../seller_term_model.dart';
 
 typedef AuctionPageResult = ({List<AuctionModel> items, bool hasMore});
 typedef BidPageResult = ({List<BidModel> items, bool hasMore});
@@ -11,6 +17,7 @@ typedef BidPageResult = ({List<BidModel> items, bool hasMore});
 abstract class AuctionsRemoteDataSource {
   Future<AuctionPageResult> getAuctions({int page = 1});
   Future<List<AuctionModel>> getActiveAuctions();
+  Future<List<AuctionModel>> getUpcomingAuctions();
   Future<List<AuctionModel>> getEndingSoon({int minutes = 60});
   Future<List<AuctionModel>> getMyAuctions({String? status});
   Future<AuctionModel> getAuctionDetail(int id);
@@ -19,6 +26,7 @@ abstract class AuctionsRemoteDataSource {
   Future<List<BidModel>> getBidsForItem(int itemId);
   Future<AuctionModel> createAuction(AuctionCreatePayload payload);
   Future<void> cancelAuction(int id);
+  Future<void> closeAuction(int id);
   Future<AuctionModel> updateAuction(int id, {String? title, String? description, String? tags});
   Future<void> buyNow(int itemId);
   Future<BidPageResult> getMyBids({int page = 1});
@@ -28,4 +36,29 @@ abstract class AuctionsRemoteDataSource {
     bool? isMarketListed,
   });
   Future<List<AssetRatingModel>> getAssetRatings(int assetId);
+
+  // ── Auction Birds ─────────────────────────────────────────────────────────
+  Future<AuctionBirdModel> createAuctionBird(Map<String, dynamic> data);
+  Future<List<AuctionBirdModel>> getAuctionBirds();
+
+  // ── Seller Terms ──────────────────────────────────────────────────────────
+  Future<List<SellerTermModel>> getSellerTerms();
+  Future<SellerTermModel> createSellerTerm(String title, String body);
+  Future<SellerTermModel> updateSellerTerm(int id, String title, String body);
+  Future<void> deleteSellerTerm(int id);
+
+  // ── Item Discussion ───────────────────────────────────────────────────────
+  Future<List<AuctionCommentModel>> getItemComments(int itemId);
+  Future<AuctionCommentModel> postItemComment(int itemId, String body);
+
+  // ── Post-win: wins & deposits (عربون) ─────────────────────────────────────
+  Future<List<AuctionItemModel>> getMyWins();
+  Future<DepositProofModel> submitDepositProof({
+    required int itemId,
+    required int tierDays,
+    required String paymentMethod,
+    required PlatformFile proofFile,
+  });
+  Future<DepositProofModel> approveDepositProof(int proofId);
+  Future<DepositProofModel> rejectDepositProof(int proofId, {String? reason});
 }

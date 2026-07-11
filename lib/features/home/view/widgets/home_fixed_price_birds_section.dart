@@ -3,28 +3,13 @@ import '../../../../../core/constants/app_colors.dart';
 import '../../../auctions/model/bird_summary_model.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/price_text.dart';
+
 class HomeFixedPriceBirdsSection extends StatelessWidget {
   final List<BirdSummaryModel> birds;
   final void Function(BirdSummaryModel)? onBirdTap;
 
-  HomeFixedPriceBirdsSection({
-    super.key,
-    required this.birds,
-    this.onBirdTap,
-  });
-
-  static String _fmt(double v) {
-    if (v == 0) return '0';
-    final s = v.toStringAsFixed(0);
-    final buf = StringBuffer();
-    int count = 0;
-    for (int i = s.length - 1; i >= 0; i--) {
-      if (count > 0 && count % 3 == 0) buf.write(',');
-      buf.write(s[i]);
-      count++;
-    }
-    return buf.toString().split('').reversed.join();
-  }
+  HomeFixedPriceBirdsSection({super.key, required this.birds, this.onBirdTap});
 
   @override
   Widget build(BuildContext context) {
@@ -47,11 +32,18 @@ class HomeFixedPriceBirdsSection extends StatelessWidget {
                 onTap: () {},
                 child: Row(
                   children: [
-                    Text(AppLocalizations.of(context).all,
-                        style: TextStyle(
-                            color: AppColors.textSecondary, fontSize: 14)),
-                    Icon(Icons.chevron_left_rounded,
-                        color: AppColors.textSecondary, size: 20),
+                    Text(
+                      AppLocalizations.of(context).all,
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 14,
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_left_rounded,
+                      color: AppColors.textSecondary,
+                      size: 20,
+                    ),
                   ],
                 ),
               ),
@@ -120,30 +112,16 @@ class HomeFixedPriceBirdsSection extends StatelessWidget {
                                       bird.gender == 'male'
                                           ? AppLocalizations.of(context).male
                                           : bird.gender == 'female'
-                                              ? AppLocalizations.of(context).female
-                                              : AppLocalizations.of(context).genderYoung,
+                                          ? AppLocalizations.of(context).female
+                                          : AppLocalizations.of(
+                                              context,
+                                            ).genderUnspecified,
                                       style: TextStyle(
-                                          color: Colors.white, fontSize: 10),
+                                        color: Colors.white,
+                                        fontSize: 10,
+                                      ),
                                     ),
                                   ),
-                                if (bird.flyingSpeed != null) ...[
-                                  SizedBox(width: 4),
-                                  _OverlayChip(
-                                    child: Row(
-                                      children: [
-                                        Icon(Icons.bolt_rounded,
-                                            color: Colors.amber, size: 10),
-                                        SizedBox(width: 2),
-                                        Text(
-                                          '${bird.flyingSpeed!.toStringAsFixed(0)} ${AppLocalizations.of(context).kmUnit}',
-                                          style: TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 10),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
                               ],
                             ),
                           ),
@@ -168,8 +146,9 @@ class HomeFixedPriceBirdsSection extends StatelessWidget {
                           child: Text(
                             bird.colour,
                             style: TextStyle(
-                                fontSize: 10,
-                                color: AppColors.textSecondary),
+                              fontSize: 10,
+                              color: AppColors.textSecondary,
+                            ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -180,16 +159,17 @@ class HomeFixedPriceBirdsSection extends StatelessWidget {
                           child: Text(
                             bird.description,
                             style: TextStyle(
-                                fontSize: 10,
-                                color: AppColors.textSecondary),
+                              fontSize: 10,
+                              color: AppColors.textSecondary,
+                            ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: 10),
-                        child: Text(
-                          AppLocalizations.of(context).priceEgpFormat(_fmt(bird.price)),
+                        child: PriceText(
+                          bird.price,
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
@@ -210,13 +190,18 @@ class HomeFixedPriceBirdsSection extends StatelessWidget {
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.primary,
                               shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8)),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
                               padding: EdgeInsets.zero,
                               elevation: 0,
                             ),
-                            child: Text(AppLocalizations.of(context).viewDetails,
-                                style: TextStyle(
-                                    color: Colors.white, fontSize: 12)),
+                            child: Text(
+                              AppLocalizations.of(context).viewDetails,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                              ),
+                            ),
                           ),
                         ),
                       ),

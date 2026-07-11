@@ -9,6 +9,7 @@ import '../../../seller_products/view/pages/seller_products_page.dart';
 import '../pages/seller_my_auctions_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
+
 class HomeInsightsPreviewSection extends StatelessWidget {
   HomeInsightsPreviewSection({super.key});
 
@@ -52,8 +53,7 @@ class _InsightsPreview extends StatelessWidget {
                   GestureDetector(
                     onTap: () => Navigator.push(
                       context,
-                      MaterialPageRoute(
-                          builder: (_) => InsightsPage()),
+                      MaterialPageRoute(builder: (_) => InsightsPage()),
                     ),
                     child: Text(
                       AppLocalizations.of(context).viewAll,
@@ -77,7 +77,9 @@ class _InsightsPreview extends StatelessWidget {
                       child: GestureDetector(
                         onTap: () => Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => SellerMyAuctionsPage()),
+                          MaterialPageRoute(
+                            builder: (_) => SellerMyAuctionsPage(),
+                          ),
                         ),
                         child: _PreviewCard(
                           icon: Icons.gavel_rounded,
@@ -91,7 +93,9 @@ class _InsightsPreview extends StatelessWidget {
                                   '${insights?.auctionSummary.activeCount ?? '—'}',
                             ),
                             _PreviewStat(
-                              label: AppLocalizations.of(context).totalOffersReceived,
+                              label: AppLocalizations.of(
+                                context,
+                              ).totalOffersReceived,
                               value:
                                   '${insights?.auctionSummary.totalBidsReceived ?? '—'}',
                             ),
@@ -104,7 +108,9 @@ class _InsightsPreview extends StatelessWidget {
                       child: GestureDetector(
                         onTap: () => Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => SellerProductsPage()),
+                          MaterialPageRoute(
+                            builder: (_) => SellerProductsPage(),
+                          ),
                         ),
                         child: _PreviewCard(
                           icon: Icons.storefront_rounded,
@@ -133,8 +139,7 @@ class _InsightsPreview extends StatelessWidget {
                 GestureDetector(
                   onTap: () => Navigator.push(
                     context,
-                    MaterialPageRoute(
-                        builder: (_) => InsightsPage()),
+                    MaterialPageRoute(builder: (_) => InsightsPage()),
                   ),
                   child: Container(
                     width: double.infinity,
@@ -143,13 +148,17 @@ class _InsightsPreview extends StatelessWidget {
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                          color: AppColors.primary.withValues(alpha: 0.35)),
+                        color: AppColors.primary.withValues(alpha: 0.35),
+                      ),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.bar_chart_rounded,
-                            color: AppColors.primary, size: 18),
+                        Icon(
+                          Icons.bar_chart_rounded,
+                          color: AppColors.primary,
+                          size: 18,
+                        ),
                         SizedBox(width: 8),
                         Text(
                           AppLocalizations.of(context).viewAllStats,
@@ -226,29 +235,31 @@ class _PreviewCard extends StatelessWidget {
             ],
           ),
           SizedBox(height: 10),
-          ...stats.map((s) => Padding(
-                padding: EdgeInsets.only(bottom: 6),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      s.label,
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: AppColors.textSecondary,
-                      ),
+          ...stats.map(
+            (s) => Padding(
+              padding: EdgeInsets.only(bottom: 6),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    s.label,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: AppColors.textSecondary,
                     ),
-                    Text(
-                      s.value,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                      ),
+                  ),
+                  Text(
+                    s.value,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
                     ),
-                  ],
-                ),
-              )),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );

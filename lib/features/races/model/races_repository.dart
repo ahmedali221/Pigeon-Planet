@@ -6,6 +6,7 @@ import 'race_model.dart';
 abstract class RacesRepository {
   Future<Either<Failure, RacePage>> getRaces({
     int page,
+    String? raceType,
     String? seasonYear,
     String? stationName,
   });
@@ -25,7 +26,7 @@ abstract class RacesRepository {
     String? stationName,
     String? rank,
     String? pointName,
-    String? hobbyistName,
     int page,
   });
+  Future<Either<Failure, RaceFilterOptions>> getFilterOptions();
 }

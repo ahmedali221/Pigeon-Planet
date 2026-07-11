@@ -1,29 +1,31 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../../core/constants/app_colors.dart';
-import '../../../../../core/di/injection.dart';
-import '../../../../../core/widgets/shell_scaffold.dart';
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/di/injection.dart';
+import '../../../../core/widgets/home_list_controls.dart';
+import '../../../../core/widgets/shell_scaffold.dart';
 import '../../../auth/viewmodel/auth_bloc.dart';
+import '../../../home/view/widgets/welcome_tape_bar.dart';
 import '../../model/auction_model.dart';
 import '../../viewmodel/auctions_bloc.dart';
 import '../widgets/auction_card.dart';
+import '../widgets/finished_auction_card.dart';
 import '../../../../l10n/app_localizations.dart';
-import 'auction_create_page.dart';
+import 'auction_type_select_page.dart';
 import 'my_bids_page.dart';
-
-enum _LayoutMode { grid, horizontal }
 
 class AuctionsPage extends StatelessWidget {
   const AuctionsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final isSeller = context.select<AuthBloc, bool>((b) {
-      final s = b.state;
-      if (s is AuthSuccess) return s.user.isSeller;
-      if (s is AuthSwitchingProfile) return s.user.isSeller;
-      return false;
-    });
+    // authStateUser covers every auth state that carries a user (success,
+    // switching, switch-failure) so a seller is never misread as a customer.
+    final isSeller = context.select<AuthBloc, bool>(
+      (b) => authStateUser(b.state)?.isSeller ?? false,
+    );
 
     return BlocProvider(
       create: (_) {
@@ -50,24 +52,88 @@ class _AuctionsView extends StatefulWidget {
 }
 
 class _AuctionsViewState extends State<_AuctionsView> {
+  static const _sortKeys = ['default', 'recent', 'bidders'];
+
   String _searchQuery = '';
-  _LayoutMode _layoutMode = _LayoutMode.grid;
+  bool _searchOpen = false;
+  String _sortBy = 'default';
   final _searchCtrl = TextEditingController();
+  Timer? _pricePollTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _pricePollTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      context.read<AuctionsBloc>().add(const AuctionsPricesPollTick());
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant _AuctionsView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Profile switched while this page is alive (customer ⇄ seller) —
+    // reload with the correct scope instead of keeping the old list.
+    if (widget.isSeller != oldWidget.isSeller) {
+      final bloc = context.read<AuctionsBloc>();
+      if (widget.isSeller) {
+        bloc.add(const AuctionsFilterChanged('my_auctions'));
+      } else {
+        bloc.add(const AuctionsStarted());
+      }
+    }
+  }
 
   @override
   void dispose() {
+    _pricePollTimer?.cancel();
     _searchCtrl.dispose();
     super.dispose();
   }
 
-  _LayoutMode get _nextLayoutMode =>
-      _layoutMode == _LayoutMode.grid ? _LayoutMode.horizontal : _LayoutMode.grid;
+  bool _onScrollNotification(ScrollNotification n, AuctionsState state) {
+    if (n.metrics.pixels >= n.metrics.maxScrollExtent - 300 &&
+        state.auctionsHasMore &&
+        !state.auctionsLoadingMore &&
+        _searchQuery.isEmpty) {
+      context.read<AuctionsBloc>().add(const AuctionsLoadMoreRequested());
+    }
+    return false;
+  }
 
-  IconData get _layoutToggleIcon =>
-      _layoutMode == _LayoutMode.grid ? Icons.view_stream_rounded : Icons.grid_view_rounded;
+  String _sortLabel(String key, AppLocalizations l) {
+    switch (key) {
+      case 'recent':
+        return l.sortMostRecent;
+      case 'bidders':
+        return l.sortMostBidders;
+      default:
+        return l.sortDefault;
+    }
+  }
 
-  String _layoutToggleTooltip(AppLocalizations l) =>
-      _layoutMode == _LayoutMode.grid ? l.layoutHorizontal : l.layoutGrid;
+  /// Reorders [auctions] in place per the active sort choice. When 'default'
+  /// is selected, [fallback] (the section's own natural order — e.g. time
+  /// remaining, start time) is used instead of leaving the list untouched.
+  List<AuctionModel> _applySort(
+    List<AuctionModel> auctions,
+    int Function(AuctionModel a, AuctionModel b)? fallback,
+  ) {
+    switch (_sortBy) {
+      case 'recent':
+        auctions.sort((a, b) {
+          final aCreated = a.created ?? DateTime.fromMillisecondsSinceEpoch(0);
+          final bCreated = b.created ?? DateTime.fromMillisecondsSinceEpoch(0);
+          return bCreated.compareTo(aCreated);
+        });
+        break;
+      case 'bidders':
+        auctions.sort((a, b) => b.biddersCount.compareTo(a.biddersCount));
+        break;
+      default:
+        if (fallback != null) auctions.sort(fallback);
+    }
+    return auctions;
+  }
 
   List<AuctionModel> _applySearch(List<AuctionModel> auctions) {
     final q = _searchQuery.trim().toLowerCase();
@@ -86,7 +152,6 @@ class _AuctionsViewState extends State<_AuctionsView> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final screenW = MediaQuery.sizeOf(context).width;
 
     return Scaffold(
       backgroundColor: AppColors.pageBackground,
@@ -97,15 +162,19 @@ class _AuctionsViewState extends State<_AuctionsView> {
                 MaterialPageRoute(
                   builder: (_) => BlocProvider.value(
                     value: context.read<AuctionsBloc>(),
-                    child: AuctionCreatePage(),
+                    child: const AuctionTypeSelectPage(),
                   ),
                 ),
               ),
               backgroundColor: AppColors.primary,
               icon: const Icon(Icons.add_rounded, color: Colors.white),
-              label: Text(l.newAuction,
-                  style: const TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.bold)),
+              label: Text(
+                l.newAuction,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             )
           : null,
       body: Column(
@@ -115,34 +184,70 @@ class _AuctionsViewState extends State<_AuctionsView> {
             buildWhen: (p, c) => p.auctions.length != c.auctions.length,
             builder: (context, state) => _AuctionsHeader(
               auctionCount: state.auctions.length,
-              searchController: _searchCtrl,
-              searchQuery: _searchQuery,
-              layoutToggleIcon: _layoutToggleIcon,
-              layoutToggleTooltip: _layoutToggleTooltip(l),
               isSeller: widget.isSeller,
-              onSearchChanged: (v) => setState(() => _searchQuery = v),
-              onClearSearch: () {
-                _searchCtrl.clear();
-                setState(() => _searchQuery = '');
-              },
-              onRefresh: () => context
-                  .read<AuctionsBloc>()
-                  .add(const AuctionsRefreshRequested()),
+              onRefresh: () => context.read<AuctionsBloc>().add(
+                const AuctionsRefreshRequested(),
+              ),
               onMyBids: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const MyBidsPage()),
               ),
-              onToggleLayout: () =>
-                  setState(() => _layoutMode = _nextLayoutMode),
             ),
           ),
+
+          const WelcomeTapeBar(),
+
+          // ── Filter row: sort + search + layout toggle ───────────────────────
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 160,
+                  child: HomeFilterDropdown(
+                    value: _sortLabel(_sortBy, l),
+                    options:
+                        _sortKeys.map((k) => _sortLabel(k, l)).toList(),
+                    onChanged: (label) {
+                      final key = _sortKeys.firstWhere(
+                        (k) => _sortLabel(k, l) == label,
+                        orElse: () => 'default',
+                      );
+                      setState(() => _sortBy = key);
+                    },
+                  ),
+                ),
+                const Spacer(),
+                HomeIconToggleButton(
+                  icon: _searchOpen
+                      ? Icons.close_rounded
+                      : Icons.search_rounded,
+                  active: _searchOpen,
+                  onTap: () => setState(() {
+                    _searchOpen = !_searchOpen;
+                    if (!_searchOpen) {
+                      _searchCtrl.clear();
+                      _searchQuery = '';
+                    }
+                  }),
+                ),
+              ],
+            ),
+          ),
+          if (_searchOpen) ...[
+            const SizedBox(height: 8),
+            HomeSearchField(
+              controller: _searchCtrl,
+              hintText: l.searchAuctionHint,
+              onChanged: (v) => setState(() => _searchQuery = v),
+            ),
+          ],
 
           // ── Content ───────────────────────────────────────────────────────
           Expanded(
             child: BlocConsumer<AuctionsBloc, AuctionsState>(
               listenWhen: (p, c) =>
-                  p.errorMessage != c.errorMessage &&
-                  c.errorMessage != null,
+                  p.errorMessage != c.errorMessage && c.errorMessage != null,
               listener: (context, state) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
@@ -150,7 +255,8 @@ class _AuctionsViewState extends State<_AuctionsView> {
                     backgroundColor: AppColors.error,
                     behavior: SnackBarBehavior.floating,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10)),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
                 );
               },
@@ -168,27 +274,33 @@ class _AuctionsViewState extends State<_AuctionsView> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.cloud_off_rounded,
-                              size: 56, color: AppColors.textHint),
+                          const Icon(
+                            Icons.cloud_off_rounded,
+                            size: 56,
+                            color: AppColors.textHint,
+                          ),
                           const SizedBox(height: 16),
                           Text(
                             state.errorMessage ?? l.errorOccurred,
                             style: const TextStyle(
-                                color: AppColors.textSecondary, fontSize: 14),
+                              color: AppColors.textSecondary,
+                              fontSize: 14,
+                            ),
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: 20),
                           ElevatedButton.icon(
-                            onPressed: () => context
-                                .read<AuctionsBloc>()
-                                .add(const AuctionsRefreshRequested()),
+                            onPressed: () => context.read<AuctionsBloc>().add(
+                              const AuctionsRefreshRequested(),
+                            ),
                             icon: const Icon(Icons.refresh_rounded, size: 18),
                             label: Text(l.retry),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.primary,
                               foregroundColor: Colors.white,
                               shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10)),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
                             ),
                           ),
                         ],
@@ -197,133 +309,159 @@ class _AuctionsViewState extends State<_AuctionsView> {
                   );
                 }
 
-                // Exclude ended auctions, then apply search
+                // Exclude ended auctions, then apply search.
+                // Sellers only ever see their own auctions here — the bloc
+                // loads 'my_auctions' for them, and this guard keeps foreign
+                // auctions out even if the list was loaded under another
+                // profile before a switch.
+                final visible = widget.isSeller
+                    ? state.auctions.where((a) => a.isOwner)
+                    : state.auctions;
                 final displayed = _applySearch(
-                  state.auctions.where((a) => !a.isEnded).toList(),
+                  visible.where((a) => !a.isEnded).toList(),
                 );
 
+                // Sellers also get a section of their finished auctions
+                // (ended/closed, not cancelled) with items and winners.
+                final finished = widget.isSeller
+                    ? _applySearch(
+                        visible
+                            .where((a) =>
+                                a.status != 'cancelled' &&
+                                (a.isEnded ||
+                                    a.status == 'ended' ||
+                                    a.status == 'closed'))
+                            .toList()
+                          ..sort((a, b) => b.endTime.compareTo(a.endTime)),
+                      )
+                    : const <AuctionModel>[];
+
                 // ── Split into 3 sections ────────────────────────────────────
-                final endingSoon = (displayed
-                        .where((a) =>
+                // Each section keeps its own natural order (time remaining /
+                // start time) unless the user picked an explicit sort above.
+                final endingSoon = _applySort(
+                  displayed
+                      .where(
+                        (a) =>
                             a.isActive &&
                             a.timeRemaining != null &&
-                            a.timeRemaining! <= 10800)
-                        .toList()
-                      ..sort((a, b) =>
-                          a.timeRemaining!.compareTo(b.timeRemaining!)));
+                            a.timeRemaining! <= 10800,
+                      )
+                      .toList(),
+                  (a, b) => a.timeRemaining!.compareTo(b.timeRemaining!),
+                );
 
-                final ongoing = displayed
-                    .where((a) =>
-                        a.isActive &&
-                        (a.timeRemaining == null || a.timeRemaining! > 10800))
-                    .toList();
+                final ongoing = _applySort(
+                  displayed
+                      .where(
+                        (a) =>
+                            a.isActive &&
+                            (a.timeRemaining == null ||
+                                a.timeRemaining! > 10800),
+                      )
+                      .toList(),
+                  null,
+                );
 
-                final upcoming = (displayed
-                        .where((a) => !a.isActive && !a.isEnded)
-                        .toList()
-                      ..sort((a, b) =>
-                          a.startTime.compareTo(b.startTime)));
+                final upcoming = _applySort(
+                  displayed.where((a) => !a.isActive && !a.isEnded).toList(),
+                  (a, b) => a.startTime.compareTo(b.startTime),
+                );
 
-                final hasAny = endingSoon.isNotEmpty ||
+                final hasAny =
+                    endingSoon.isNotEmpty ||
                     ongoing.isNotEmpty ||
-                    upcoming.isNotEmpty;
+                    upcoming.isNotEmpty ||
+                    finished.isNotEmpty;
 
                 return RefreshIndicator(
                   color: AppColors.primary,
-                  onRefresh: () async => context
-                      .read<AuctionsBloc>()
-                      .add(const AuctionsRefreshRequested()),
-                  child: CustomScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    slivers: [
-                      // count row
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                          child: Text(
-                            l.activeAuctionsCount(displayed.length),
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: AppColors.textSecondary,
-                            ),
-                            textAlign: TextAlign.start,
-                          ),
-                        ),
-                      ),
-
-                      // ── Sections (always rendered; placeholder when empty) ──
-                      if (_searchQuery.isNotEmpty && !hasAny)
-                        SliverFillRemaining(
-                          child: Center(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.search_off_rounded,
-                                    size: 56, color: AppColors.textHint),
-                                const SizedBox(height: 16),
-                                Text(
-                                  l.no4(_searchQuery),
-                                  style: const TextStyle(
-                                      color: AppColors.textSecondary,
-                                      fontSize: 14),
-                                  textAlign: TextAlign.center,
-                                ),
-                              ],
-                            ),
-                          ),
-                        )
-                      else ...[
-                        SliverToBoxAdapter(
-                          child: _AuctionSection(
-                            title: l.endingSoon,
-                            emptyLabel: l.noAuctionsInCategory,
-                            icon: Icons.timer_rounded,
-                            accentColor: AppColors.red,
-                            auctions: endingSoon,
-                            layoutMode: _layoutMode,
-                            screenW: screenW,
-                          ),
-                        ),
-                        SliverToBoxAdapter(
-                          child: _AuctionSection(
-                            title: l.ongoingAuctions,
-                            emptyLabel: l.noAuctionsInCategory,
-                            icon: Icons.gavel_rounded,
-                            accentColor: AppColors.primary,
-                            auctions: ongoing,
-                            layoutMode: _layoutMode,
-                            screenW: screenW,
-                          ),
-                        ),
-                        SliverToBoxAdapter(
-                          child: _AuctionSection(
-                            title: l.upcomingAuctions,
-                            emptyLabel: l.noAuctionsInCategory,
-                            icon: Icons.schedule_rounded,
-                            accentColor: AppColors.orange,
-                            auctions: upcoming,
-                            layoutMode: _layoutMode,
-                            screenW: screenW,
-                          ),
-                        ),
-                      ],
-
-                      // ── Load more (pagination, all filter only) ─────────────
-                      if (state.auctionsHasMore && _searchQuery.isEmpty)
+                  onRefresh: () async => context.read<AuctionsBloc>().add(
+                    const AuctionsRefreshRequested(),
+                  ),
+                  child: NotificationListener<ScrollNotification>(
+                    onNotification: (n) => _onScrollNotification(n, state),
+                    child: CustomScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      slivers: [
+                        // count row
                         SliverToBoxAdapter(
                           child: Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                            child: _AuctionLoadMoreTile(
-                              loading: state.auctionsLoadingMore,
-                              onPressed: () => context
-                                  .read<AuctionsBloc>()
-                                  .add(const AuctionsLoadMoreRequested()),
+                            padding: const EdgeInsets.fromLTRB(0, 10, 0, 4),
+                            child: HomeResultsCountLabel(
+                              text: l.activeAuctionsCount(displayed.length),
                             ),
                           ),
                         ),
 
-                      const SliverToBoxAdapter(child: SizedBox(height: 90)),
-                    ],
+                        // ── Sections (always rendered; placeholder when empty) ──
+                        if (_searchQuery.isNotEmpty && !hasAny)
+                          SliverFillRemaining(
+                            child: HomeEmptyState(
+                              icon: Icons.search_off_rounded,
+                              message: l.no4(_searchQuery),
+                            ),
+                          )
+                        else ...[
+                          SliverToBoxAdapter(
+                            child: _AuctionSection(
+                              title: l.endingSoon,
+                              emptyLabel: l.noAuctionsInCategory,
+                              icon: Icons.timer_rounded,
+                              accentColor: AppColors.red,
+                              auctions: endingSoon,
+                            ),
+                          ),
+                          SliverToBoxAdapter(
+                            child: _AuctionSection(
+                              title: l.ongoingAuctions,
+                              emptyLabel: l.noAuctionsInCategory,
+                              icon: Icons.gavel_rounded,
+                              accentColor: AppColors.primary,
+                              auctions: ongoing,
+                            ),
+                          ),
+                          SliverToBoxAdapter(
+                            child: _AuctionSection(
+                              title: l.upcomingAuctions,
+                              emptyLabel: l.noAuctionsInCategory,
+                              icon: Icons.schedule_rounded,
+                              accentColor: AppColors.orange,
+                              auctions: upcoming,
+                            ),
+                          ),
+                          if (widget.isSeller)
+                            SliverToBoxAdapter(
+                              child: _AuctionSection(
+                                title: l.finishedAuctions,
+                                emptyLabel: l.noAuctionsInCategory,
+                                icon: Icons.flag_rounded,
+                                accentColor: AppColors.textSecondary,
+                                auctions: finished,
+                                cardBuilder: (a) =>
+                                    FinishedAuctionCard(auction: a),
+                              ),
+                            ),
+                        ],
+
+                        // ── Pagination status (auto-loads on scroll) ────────────
+                        if (_searchQuery.isEmpty)
+                          if (state.auctionsLoadingMore)
+                            const SliverToBoxAdapter(
+                              child: _AuctionLoadingMoreIndicator(),
+                            )
+                          else if (!state.auctionsHasMore &&
+                              state.auctionsCurrentPage > 1 &&
+                              hasAny)
+                            SliverToBoxAdapter(
+                              child: _AuctionEndOfListIndicator(
+                                count: displayed.length,
+                              ),
+                            ),
+
+                        const SliverToBoxAdapter(child: SizedBox(height: 90)),
+                      ],
+                    ),
                   ),
                 );
               },
@@ -335,45 +473,70 @@ class _AuctionsViewState extends State<_AuctionsView> {
   }
 }
 
-// ── Load more tile ───────────────────────────────────────────────────────────
-class _AuctionLoadMoreTile extends StatelessWidget {
-  final bool loading;
-  final VoidCallback onPressed;
-
-  const _AuctionLoadMoreTile({
-    required this.loading,
-    required this.onPressed,
-  });
+// ── Pagination status indicators ───────────────────────────────────────────────
+// More auctions load automatically as the user scrolls near the bottom of the
+// list (see _onScrollNotification) — these widgets only communicate progress,
+// they never require the user to notice or tap anything.
+class _AuctionLoadingMoreIndicator extends StatelessWidget {
+  const _AuctionLoadingMoreIndicator();
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: SizedBox(
-        width: double.infinity,
-        height: 48,
-        child: ElevatedButton.icon(
-          onPressed: loading ? null : onPressed,
-          icon: loading
-              ? const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(
-                      strokeWidth: 2, color: Colors.white),
-                )
-              : const Icon(Icons.expand_more_rounded, size: 20),
-          label: Text(loading
-              ? AppLocalizations.of(context).loading2
-              : AppLocalizations.of(context).loading),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
-            elevation: 0,
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12)),
-            textStyle: const TextStyle(
-                fontSize: 14, fontWeight: FontWeight.bold),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 20),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: AppColors.primary,
+            ),
           ),
-        ),
+          const SizedBox(width: 10),
+          Text(
+            AppLocalizations.of(context).loadingMore,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AuctionEndOfListIndicator extends StatelessWidget {
+  final int count;
+
+  const _AuctionEndOfListIndicator({required this.count});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 20),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(
+            Icons.check_circle_rounded,
+            size: 16,
+            color: AppColors.textHint,
+          ),
+          const SizedBox(width: 8),
+          Text(
+            AppLocalizations.of(context).allAuctionsLoaded(count),
+            style: const TextStyle(
+              color: AppColors.textHint,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -382,29 +545,15 @@ class _AuctionLoadMoreTile extends StatelessWidget {
 // ── Header ───────────────────────────────────────────────────────────────────
 class _AuctionsHeader extends StatelessWidget {
   final int auctionCount;
-  final TextEditingController searchController;
-  final String searchQuery;
-  final IconData layoutToggleIcon;
-  final String layoutToggleTooltip;
   final bool isSeller;
-  final ValueChanged<String> onSearchChanged;
-  final VoidCallback onClearSearch;
   final VoidCallback onRefresh;
   final VoidCallback onMyBids;
-  final VoidCallback onToggleLayout;
 
   const _AuctionsHeader({
     required this.auctionCount,
-    required this.searchController,
-    required this.searchQuery,
-    required this.layoutToggleIcon,
-    required this.layoutToggleTooltip,
     required this.isSeller,
-    required this.onSearchChanged,
-    required this.onClearSearch,
     required this.onRefresh,
     required this.onMyBids,
-    required this.onToggleLayout,
   });
 
   @override
@@ -414,105 +563,57 @@ class _AuctionsHeader extends StatelessWidget {
     return Container(
       color: AppColors.primary,
       padding: EdgeInsets.fromLTRB(16, topPadding + 12, 16, 16),
-      child: Column(
+      child: Row(
         children: [
-          Row(
-            children: [
-              ShellBackButton(color: Colors.white),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Text(
-                      isSeller ? l.myAuctions : l.activeAuctions,
+          const ShellBackButton(color: Colors.white),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  isSeller ? l.myAuctions : l.activeAuctions,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                if (auctionCount > 0) ...[
+                  const SizedBox(height: 4),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      l.auctionCountBadge(auctionCount),
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                    if (auctionCount > 0) ...[
-                      const SizedBox(height: 4),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          l.auctionCountBadge(auctionCount),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              // layout toggle: cycles grid → list → horizontal
-              _HeaderBtn(
-                icon: layoutToggleIcon,
-                tooltip: layoutToggleTooltip,
-                onTap: onToggleLayout,
-              ),
-              const SizedBox(width: 8),
-              _HeaderBtn(
-                icon: Icons.gavel_rounded,
-                tooltip: AppLocalizations.of(context).myBids2,
-                onTap: onMyBids,
-              ),
-              const SizedBox(width: 8),
-              _HeaderBtn(
-                icon: Icons.refresh_rounded,
-                tooltip: AppLocalizations.of(context).refresh,
-                onTap: onRefresh,
-              ),
-            ],
+                  ),
+                ],
+              ],
+            ),
           ),
-          const SizedBox(height: 14),
-          Container(
-            height: 46,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: TextField(
-              controller: searchController,
-              textAlign: TextAlign.start,
-              onChanged: onSearchChanged,
-              decoration: InputDecoration(
-                hintText: l.searchAuctionHint,
-                hintStyle: const TextStyle(
-                  color: AppColors.textHint,
-                  fontSize: 13,
-                ),
-                prefixIcon: const Icon(
-                  Icons.search_rounded,
-                  color: AppColors.textHint,
-                  size: 20,
-                ),
-                suffixIcon: searchQuery.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(
-                          Icons.close_rounded,
-                          color: AppColors.textHint,
-                          size: 18,
-                        ),
-                        onPressed: onClearSearch,
-                      )
-                    : null,
-                border: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(vertical: 13),
-              ),
-            ),
+          const SizedBox(width: 8),
+          _HeaderBtn(
+            icon: Icons.gavel_rounded,
+            tooltip: AppLocalizations.of(context).myBids2,
+            onTap: onMyBids,
+          ),
+          const SizedBox(width: 8),
+          _HeaderBtn(
+            icon: Icons.refresh_rounded,
+            tooltip: AppLocalizations.of(context).refresh,
+            onTap: onRefresh,
           ),
         ],
       ),
@@ -552,14 +653,18 @@ class _HeaderBtn extends StatelessWidget {
 }
 
 // ── Auction section (ending soon / ongoing / upcoming) ────────────────────────
-class _AuctionSection extends StatelessWidget {
+// Each section owns its layout (grid ⇄ carousel) and visible-card count —
+// controls are per-section, not shared across the page.
+class _AuctionSection extends StatefulWidget {
   final String title;
   final String emptyLabel;
   final IconData icon;
   final Color accentColor;
   final List<AuctionModel> auctions;
-  final _LayoutMode layoutMode;
-  final double screenW;
+
+  /// Builds one card; defaults to the live [AuctionCard]. The finished
+  /// section swaps in [FinishedAuctionCard].
+  final Widget Function(AuctionModel auction)? cardBuilder;
 
   const _AuctionSection({
     required this.title,
@@ -567,57 +672,65 @@ class _AuctionSection extends StatelessWidget {
     required this.icon,
     required this.accentColor,
     required this.auctions,
-    required this.layoutMode,
-    required this.screenW,
+    this.cardBuilder,
   });
+
+  @override
+  State<_AuctionSection> createState() => _AuctionSectionState();
+}
+
+class _AuctionSectionState extends State<_AuctionSection> {
+  static const _countOptions = [4, 6, 8, 10, 12];
+  static const _viewMoreStep = 6;
+
+  bool _isHorizontal = false;
+  int _displayCount = 8;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // ── Section header ─────────────────────────────────────────────────
+        // ── Section header + per-section controls ──────────────────────────
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-          child: Row(
-            children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: accentColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(icon, color: accentColor, size: 18),
+          padding: const EdgeInsets.fromLTRB(0, 16, 0, 12),
+          child: HomeSectionHeader(
+            title: widget.title,
+            leading: Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: widget.accentColor.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(8),
               ),
-              const SizedBox(width: 10),
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: accentColor,
-                ),
-              ),
-              const SizedBox(width: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                decoration: BoxDecoration(
-                  color: accentColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  '${auctions.length}',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: accentColor,
-                  ),
-                ),
-              ),
-            ],
+              child: Icon(widget.icon, color: widget.accentColor, size: 18),
+            ),
+            badgeText: '${widget.auctions.length}',
           ),
         ),
+        if (widget.auctions.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+            child: Row(
+              children: [
+                const Spacer(),
+                if (!_isHorizontal) ...[
+                  HomeCountDropdown(
+                    value: _displayCount,
+                    options: _countOptions,
+                    onChanged: (v) => setState(() => _displayCount = v),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                HomeIconToggleButton(
+                  icon: _isHorizontal
+                      ? Icons.grid_view_rounded
+                      : Icons.view_carousel_rounded,
+                  onTap: () => setState(() => _isHorizontal = !_isHorizontal),
+                ),
+              ],
+            ),
+          ),
 
         // ── Content ────────────────────────────────────────────────────────
         _buildContent(),
@@ -626,71 +739,50 @@ class _AuctionSection extends StatelessWidget {
     );
   }
 
+  Widget _buildCard(AuctionModel auction) =>
+      widget.cardBuilder?.call(auction) ?? AuctionCard(auction: auction);
+
   Widget _buildContent() {
+    final auctions = widget.auctions;
     if (auctions.isEmpty) {
-      return Container(
-        margin: const EdgeInsets.fromLTRB(12, 0, 12, 0),
-        height: 80,
-        decoration: BoxDecoration(
-          color: accentColor.withValues(alpha: 0.06),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: accentColor.withValues(alpha: 0.18)),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: accentColor.withValues(alpha: 0.35), size: 22),
-            const SizedBox(width: 10),
-            Text(
-              emptyLabel,
-              style: TextStyle(
-                fontSize: 13,
-                color: accentColor.withValues(alpha: 0.6),
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: HomeEmptyState(icon: widget.icon, message: widget.emptyLabel),
       );
     }
 
-    final cardW = screenW * 0.42;
-    final cardH = cardW / 0.58;
+    if (_isHorizontal) {
+      return HomeResponsiveCarousel(
+        itemCount: auctions.length,
+        itemBuilder: (context, i) => _buildCard(auctions[i]),
+      );
+    }
 
-    if (layoutMode == _LayoutMode.horizontal) {
-      return SizedBox(
-        height: cardH,
-        child: ListView.builder(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
-          itemCount: auctions.length,
-          itemBuilder: (context, i) => Padding(
-            padding: const EdgeInsets.only(left: 12),
-            child: SizedBox(
-              width: cardW,
-              child: AuctionCard(auction: auctions[i]),
+    // Grid mode — capped by the per-section count dropdown, extendable via
+    // the "view more" button below the grid.
+    final shown =
+        auctions.length > _displayCount ? _displayCount : auctions.length;
+    return Column(
+      children: [
+        HomeResponsiveGrid(
+          itemCount: shown,
+          columnsFor: (w) => w >= 920 ? 4 : (w >= 640 ? 3 : 2),
+          aspectRatioFor: (_) => 0.58,
+          itemBuilder: (context, i) => _buildCard(auctions[i]),
+        ),
+        if (shown < auctions.length) ...[
+          const SizedBox(height: 12),
+          HomeViewAllButton(
+            label: AppLocalizations.of(context).loadMore,
+            icon: Icons.expand_more_rounded,
+            onTap: () => setState(
+              () => _displayCount = shown + _viewMoreStep > auctions.length
+                  ? auctions.length
+                  : shown + _viewMoreStep,
             ),
           ),
-        ),
-      );
-    }
-
-    // Grid mode
-    final cols = screenW >= 920 ? 4 : screenW >= 640 ? 3 : 2;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
-      child: GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: cols,
-          crossAxisSpacing: 12,
-          mainAxisSpacing: 12,
-          childAspectRatio: 0.58,
-        ),
-        itemCount: auctions.length,
-        itemBuilder: (context, i) => AuctionCard(auction: auctions[i]),
-      ),
+        ],
+      ],
     );
   }
 }

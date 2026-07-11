@@ -3,6 +3,7 @@ import '../../../../../core/constants/app_colors.dart';
 import '../../model/seller_home_summary.dart';
 
 import '../../../../l10n/app_localizations.dart';
+
 class SellerStatsPage extends StatelessWidget {
   final SellerHomeSummary? summary;
 
@@ -135,8 +136,11 @@ class _StatsAppBar extends StatelessWidget {
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(color: Colors.white24),
                           ),
-                          child: Icon(Icons.bar_chart_rounded,
-                              color: Colors.white, size: 26),
+                          child: Icon(
+                            Icons.bar_chart_rounded,
+                            color: Colors.white,
+                            size: 26,
+                          ),
                         ),
                         SizedBox(width: 12),
                         // Seller name + subtitle
@@ -159,7 +163,9 @@ class _StatsAppBar extends StatelessWidget {
                               Text(
                                 l.fullPerformanceDashboard,
                                 style: TextStyle(
-                                    color: Colors.white70, fontSize: 12),
+                                  color: Colors.white70,
+                                  fontSize: 12,
+                                ),
                               ),
                             ],
                           ),
@@ -167,7 +173,9 @@ class _StatsAppBar extends StatelessWidget {
                         // Package badge
                         Container(
                           padding: EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 5),
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.white.withValues(alpha: 0.18),
                             borderRadius: BorderRadius.circular(20),
@@ -176,8 +184,11 @@ class _StatsAppBar extends StatelessWidget {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.workspace_premium_rounded,
-                                  color: Colors.amber, size: 13),
+                              Icon(
+                                Icons.workspace_premium_rounded,
+                                color: Colors.amber,
+                                size: 13,
+                              ),
                               SizedBox(width: 4),
                               Text(
                                 pkg,
@@ -196,11 +207,15 @@ class _StatsAppBar extends StatelessWidget {
                     // Mini KPI strip
                     Container(
                       padding: EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 9),
+                        horizontal: 12,
+                        vertical: 9,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.2),
+                        ),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -255,7 +270,10 @@ class _KpiGrid extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _SectionTitle(label: AppLocalizations.of(context).todayStats, icon: Icons.today_rounded),
+        _SectionTitle(
+          label: AppLocalizations.of(context).todayStats,
+          icon: Icons.today_rounded,
+        ),
         SizedBox(height: 12),
         GridView.count(
           crossAxisCount: 2,
@@ -386,10 +404,7 @@ class _KpiCard extends StatelessWidget {
           SizedBox(height: 2),
           Text(
             trend,
-            style: TextStyle(
-              fontSize: 10,
-              color: AppColors.textSecondary,
-            ),
+            style: TextStyle(fontSize: 10, color: AppColors.textSecondary),
             overflow: TextOverflow.ellipsis,
           ),
         ],
@@ -412,7 +427,9 @@ class _BalancePointsRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _SectionTitle(
-            label: AppLocalizations.of(context).balanceAndPoints, icon: Icons.account_balance_wallet_rounded),
+          label: AppLocalizations.of(context).balanceAndPoints,
+          icon: Icons.account_balance_wallet_rounded,
+        ),
         SizedBox(height: 12),
         Row(
           children: [
@@ -496,10 +513,7 @@ class _FinanceCard extends StatelessWidget {
           ),
           Text(
             label,
-            style: TextStyle(
-              fontSize: 11,
-              color: AppColors.textSecondary,
-            ),
+            style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
           ),
         ],
       ),
@@ -516,7 +530,15 @@ class _WeeklyPerformance extends StatelessWidget {
 
   List<String> _dayLabels(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return [l.daySun, l.dayMon, l.dayTue, l.dayWed, l.dayThu, l.dayFri, l.daySat];
+    return [
+      l.daySun,
+      l.dayMon,
+      l.dayTue,
+      l.dayWed,
+      l.dayThu,
+      l.dayFri,
+      l.daySat,
+    ];
   }
 
   List<int> _bars() {
@@ -547,7 +569,10 @@ class _WeeklyPerformance extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _SectionTitle(
-              label: AppLocalizations.of(context).weeklyPerformance, icon: Icons.show_chart_rounded, inline: true),
+            label: AppLocalizations.of(context).weeklyPerformance,
+            icon: Icons.show_chart_rounded,
+            inline: true,
+          ),
           SizedBox(height: 4),
           Text(
             AppLocalizations.of(context).last7DaysSales,
@@ -627,8 +652,7 @@ class _AccountHealth extends StatelessWidget {
     final s = summary;
     final notes = s?.providerNotes ?? [];
 
-    bool noteIsDone(String key) =>
-        notes.any((n) => n.key == key && n.done);
+    bool noteIsDone(String key) => notes.any((n) => n.key == key && n.done);
 
     final l = AppLocalizations.of(context);
     final items = [
@@ -678,7 +702,10 @@ class _AccountHealth extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _SectionTitle(
-              label: AppLocalizations.of(context).accountHealth, icon: Icons.health_and_safety_rounded, inline: true),
+            label: AppLocalizations.of(context).accountHealth,
+            icon: Icons.health_and_safety_rounded,
+            inline: true,
+          ),
           SizedBox(height: 12),
           Row(
             children: [
@@ -770,7 +797,9 @@ class _HealthRow extends StatelessWidget {
                 Text(
                   item.subtitle,
                   style: TextStyle(
-                      fontSize: 10, color: AppColors.textSecondary),
+                    fontSize: 10,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ],
             ),
@@ -828,16 +857,16 @@ class _RecentActivity extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _SectionTitle(
-              label: AppLocalizations.of(context).recentActivities,
-              icon: Icons.history_rounded,
-              inline: true),
+            label: AppLocalizations.of(context).recentActivities,
+            icon: Icons.history_rounded,
+            inline: true,
+          ),
           SizedBox(height: 12),
           ...List.generate(items.length, (i) {
             final n = items[i];
             return Column(
               children: [
-                if (i > 0)
-                  Divider(height: 1, color: AppColors.divider),
+                if (i > 0) Divider(height: 1, color: AppColors.divider),
                 Padding(
                   padding: EdgeInsets.symmetric(vertical: 10),
                   child: Row(
@@ -869,8 +898,9 @@ class _RecentActivity extends StatelessWidget {
                             Text(
                               n.timeHint,
                               style: TextStyle(
-                                  fontSize: 10,
-                                  color: AppColors.textSecondary),
+                                fontSize: 10,
+                                color: AppColors.textSecondary,
+                              ),
                             ),
                           ],
                         ),
@@ -878,7 +908,9 @@ class _RecentActivity extends StatelessWidget {
                       if (n.isNew)
                         Container(
                           padding: EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 2),
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.primaryLight,
                             borderRadius: BorderRadius.circular(6),
@@ -929,8 +961,7 @@ class _MiniKpi extends StatelessWidget {
   final IconData icon;
   final String value;
   final String label;
-  _MiniKpi(
-      {required this.icon, required this.value, required this.label});
+  _MiniKpi({required this.icon, required this.value, required this.label});
 
   @override
   Widget build(BuildContext context) {
@@ -953,10 +984,7 @@ class _MiniKpi extends StatelessWidget {
           ],
         ),
         SizedBox(height: 1),
-        Text(
-          label,
-          style: TextStyle(color: Colors.white60, fontSize: 9),
-        ),
+        Text(label, style: TextStyle(color: Colors.white60, fontSize: 9)),
       ],
     );
   }
@@ -968,7 +996,10 @@ class _VertDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-        height: 28, width: 1, color: Colors.white.withValues(alpha: 0.25));
+      height: 28,
+      width: 1,
+      color: Colors.white.withValues(alpha: 0.25),
+    );
   }
 }
 
@@ -980,11 +1011,7 @@ class _SectionTitle extends StatelessWidget {
   final IconData icon;
   final bool inline;
 
-  _SectionTitle({
-    required this.label,
-    required this.icon,
-    this.inline = false,
-  });
+  _SectionTitle({required this.label, required this.icon, this.inline = false});
 
   @override
   Widget build(BuildContext context) {

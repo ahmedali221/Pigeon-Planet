@@ -1,16 +1,18 @@
-﻿import 'package:file_picker/file_picker.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
+import '../../../../core/widgets/price_text.dart';
 import '../../../auth/viewmodel/auth_bloc.dart';
 import '../../../complaints/view/pages/complaint_create_page.dart';
 import '../../model/payment_request_model.dart';
 import '../../viewmodel/payments_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
+
 class PaymentRequestDetailPage extends StatelessWidget {
   final PaymentRequestModel initialRequest;
 
@@ -68,6 +70,14 @@ class PaymentRequestDetailPage extends StatelessWidget {
               ],
               SizedBox(height: 14),
               _DetailsCard(request: request),
+              if (request.hasDepositContext) ...[
+                SizedBox(height: 14),
+                _DepositBreakdownCard(request: request),
+              ],
+              if (request.orderItemBreakdown?.hasAnyContext ?? false) ...[
+                SizedBox(height: 14),
+                _MarketBreakdownCard(breakdown: request.orderItemBreakdown!),
+              ],
               if (request.buyerNote != null || request.sellerNote != null) ...[
                 SizedBox(height: 14),
                 _NotesCard(request: request),
@@ -174,10 +184,7 @@ class _AuctionRejectionBanner extends StatelessWidget {
           Expanded(
             child: Text(
               AppLocalizations.of(context).auctionPaymentRejectedNotice,
-              style: TextStyle(
-                fontSize: 13,
-                color: AppColors.error,
-              ),
+              style: TextStyle(fontSize: 13, color: AppColors.error),
             ),
           ),
         ],
@@ -227,8 +234,8 @@ class _StatusCard extends StatelessWidget {
             ),
           ),
           SizedBox(height: 12),
-          Text(
-            AppLocalizations.of(context).jM4(request.amount),
+          PriceText(
+            request.amount,
             style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.bold,
@@ -364,6 +371,78 @@ class _DetailsCard extends StatelessWidget {
   }
 }
 
+// ── Deposit breakdown (conditional-auction balance payments) ───────────────────
+
+class _DepositBreakdownCard extends StatelessWidget {
+  final PaymentRequestModel request;
+  _DepositBreakdownCard({required this.request});
+
+  @override
+  Widget build(BuildContext context) {
+    final fmt = DateFormat('yyyy/MM/dd HH:mm');
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.purple.withValues(alpha: 0.3)),
+      ),
+      child: Column(
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(16, 14, 16, 10),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.account_balance_wallet_outlined,
+                  color: AppColors.purple,
+                  size: 18,
+                ),
+                SizedBox(width: 8),
+                Text(
+                  'تفاصيل العربون',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.purple,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Divider(height: 1, indent: 16, endIndent: 16),
+          if (request.winningBid != null)
+            _Row(
+              icon: Icons.gavel_rounded,
+              label: 'قيمة الفوز الكاملة',
+              value: context.priceString(request.winningBid!),
+            ),
+          if (request.winningBid != null)
+            Divider(height: 1, indent: 16, endIndent: 16),
+          _Row(
+            icon: Icons.savings_outlined,
+            label: request.depositTierDays != null
+                ? 'العربون المدفوع (${request.depositTierDays} يوم)'
+                : 'العربون المدفوع',
+            value: context.priceString(request.depositAmount!),
+          ),
+          Divider(height: 1, indent: 16, endIndent: 16),
+          _Row(
+            icon: Icons.event_available_outlined,
+            label: 'تاريخ دفع العربون',
+            value: fmt.format(request.depositPaidAt!),
+          ),
+          Divider(height: 1, indent: 16, endIndent: 16),
+          _Row(
+            icon: Icons.pending_actions_rounded,
+            label: 'المتبقي (هذا الطلب)',
+            value: context.priceString(request.amount),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Row extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -381,10 +460,7 @@ class _Row extends StatelessWidget {
           SizedBox(width: 10),
           Text(
             label,
-            style: TextStyle(
-              fontSize: 13,
-              color: AppColors.textSecondary,
-            ),
+            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
           ),
           Spacer(),
           Text(
@@ -395,6 +471,102 @@ class _Row extends StatelessWidget {
               color: AppColors.textPrimary,
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Market breakdown (discount/cashback context behind `amount`) ───────────────
+
+class _MarketBreakdownCard extends StatelessWidget {
+  final OrderItemBreakdownModel breakdown;
+  _MarketBreakdownCard({required this.breakdown});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.blue.withValues(alpha: 0.3)),
+      ),
+      child: Column(
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(16, 14, 16, 10),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.receipt_long_outlined,
+                  color: AppColors.blue,
+                  size: 18,
+                ),
+                SizedBox(width: 8),
+                Text(
+                  l.orderItemBreakdownTitle,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.blue,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Divider(height: 1, indent: 16, endIndent: 16),
+          _Row(
+            icon: Icons.sell_outlined,
+            label: l.grossTotalLabel,
+            value: context.priceString(breakdown.grossTotal),
+          ),
+          if (breakdown.hasDiscount) ...[
+            Divider(height: 1, indent: 16, endIndent: 16),
+            _Row(
+              icon: Icons.local_offer_outlined,
+              label: l.discountAppliedLabel,
+              value: '-${context.priceString(breakdown.discountAmount)}',
+            ),
+          ],
+          if (breakdown.hasCashbackRedeemed) ...[
+            Divider(height: 1, indent: 16, endIndent: 16),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Row(
+                children: [
+                  Icon(Icons.remove_circle_outline,
+                      color: AppColors.blue, size: 18),
+                  SizedBox(width: 10),
+                  Text(
+                    l.cashbackRedeemed(
+                      breakdown.cashbackRedeemedAmount.toStringAsFixed(2),
+                    ),
+                    style: TextStyle(fontSize: 13, color: AppColors.textPrimary),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          if (breakdown.hasCashbackEarned) ...[
+            Divider(height: 1, indent: 16, endIndent: 16),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Row(
+                children: [
+                  Icon(Icons.add_circle_outline,
+                      color: AppColors.success, size: 18),
+                  SizedBox(width: 10),
+                  Text(
+                    l.cashbackEarned(
+                      breakdown.cashbackEarnedAmount.toStringAsFixed(2),
+                    ),
+                    style: TextStyle(fontSize: 13, color: AppColors.textPrimary),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -429,7 +601,10 @@ class _NotesCard extends StatelessWidget {
           ),
           if (request.buyerNote != null) ...[
             SizedBox(height: 10),
-            _NoteChip(label: AppLocalizations.of(context).no8, text: request.buyerNote!),
+            _NoteChip(
+              label: AppLocalizations.of(context).no8,
+              text: request.buyerNote!,
+            ),
           ],
           if (request.sellerNote != null) ...[
             SizedBox(height: 10),
@@ -450,11 +625,7 @@ class _NoteChip extends StatelessWidget {
   final String text;
   final bool isRed;
 
-  _NoteChip({
-    required this.label,
-    required this.text,
-    this.isRed = false,
-  });
+  _NoteChip({required this.label, required this.text, this.isRed = false});
 
   @override
   Widget build(BuildContext context) {
@@ -527,7 +698,9 @@ class _ProofCard extends StatelessWidget {
               child: Image.network(
                 url,
                 fit: BoxFit.contain,
-                errorBuilder: (_, _, _) => _ProofFallbackLink(label: AppLocalizations.of(context).fthAlswra),
+                errorBuilder: (_, _, _) => _ProofFallbackLink(
+                  label: AppLocalizations.of(context).fthAlswra,
+                ),
               ),
             )
           else
@@ -546,7 +719,11 @@ class _ProofFallbackLink extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(Icons.insert_drive_file_rounded, color: AppColors.primary, size: 20),
+        Icon(
+          Icons.insert_drive_file_rounded,
+          color: AppColors.primary,
+          size: 20,
+        ),
         SizedBox(width: 8),
         Expanded(
           child: Text(
@@ -631,19 +808,14 @@ class _SellerActionsState extends State<_SellerActions> {
           ),
           SizedBox(height: 12),
           if (widget.isActing)
-            Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
-            )
+            Center(child: CircularProgressIndicator(color: AppColors.primary))
           else
             Row(
               children: [
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: () => _reject(context),
-                    icon: Icon(
-                      Icons.close_rounded,
-                      color: AppColors.error,
-                    ),
+                    icon: Icon(Icons.close_rounded, color: AppColors.error),
                     label: Text(
                       AppLocalizations.of(context).reject,
                       style: TextStyle(color: AppColors.error),
@@ -778,7 +950,8 @@ class _BuyerResubmitPanelState extends State<_BuyerResubmitPanel> {
                 color: hasProof ? AppColors.primary : AppColors.error,
               ),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
+                borderRadius: BorderRadius.circular(10),
+              ),
               padding: EdgeInsets.symmetric(vertical: 12, horizontal: 14),
             ),
           ),
@@ -797,21 +970,19 @@ class _BuyerResubmitPanelState extends State<_BuyerResubmitPanel> {
           ],
           SizedBox(height: 12),
           if (widget.isActing)
-            Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
-            )
+            Center(child: CircularProgressIndicator(color: AppColors.primary))
           else
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: hasProof
                     ? () => context.read<PaymentsBloc>().add(
-                          PaymentBuyerNoteUpdateRequested(
-                            widget.request.id,
-                            _ctrl.text.trim(),
-                            proofFile: _proofFile,
-                          ),
-                        )
+                        PaymentBuyerNoteUpdateRequested(
+                          widget.request.id,
+                          _ctrl.text.trim(),
+                          proofFile: _proofFile,
+                        ),
+                      )
                     : null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,

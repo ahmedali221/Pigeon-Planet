@@ -1,0 +1,1039 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_countries.dart';
+import '../../../../core/di/injection.dart';
+import '../../../../core/services/cloudinary_service.dart';
+import '../../../../core/services/permission_service.dart';
+import '../../model/agent_request_model.dart';
+import '../../viewmodel/agent_request_bloc.dart';
+
+// ── Entry point ───────────────────────────────────────────────────────────────
+
+class AgentRequestPage extends StatelessWidget {
+  const AgentRequestPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) =>
+          sl<AgentRequestBloc>()..add(const AgentRequestInitialized()),
+      child: const _AgentRequestView(),
+    );
+  }
+}
+
+// ── View ──────────────────────────────────────────────────────────────────────
+
+class _AgentRequestView extends StatefulWidget {
+  const _AgentRequestView();
+
+  @override
+  State<_AgentRequestView> createState() => _AgentRequestViewState();
+}
+
+class _AgentRequestViewState extends State<_AgentRequestView> {
+  final _pageController = PageController();
+  int _step = 0;
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _advanceToForm() {
+    setState(() => _step = 1);
+    _pageController.animateToPage(
+      1,
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeInOut,
+    );
+  }
+
+  void _goBack() {
+    if (_step == 1) {
+      setState(() => _step = 0);
+      _pageController.animateToPage(
+        0,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeInOut,
+      );
+    } else {
+      Navigator.of(context).pop();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocListener<AgentRequestBloc, AgentRequestState>(
+      listenWhen: (p, c) => p.submitStatus != c.submitStatus,
+      listener: (context, state) {
+        if (state.submitStatus == AgentRequestSubmitStatus.success) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('تم إرسال طلبك بنجاح، سيتم المراجعة قريباً'),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+          Navigator.of(context).pop();
+        } else if (state.submitStatus == AgentRequestSubmitStatus.error) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content:
+                  Text(state.errorMessage ?? 'حدث خطأ، حاول مرة أخرى'),
+              backgroundColor: Colors.red,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.pageBackground,
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          elevation: 0,
+          centerTitle: true,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new_rounded,
+                color: AppColors.textPrimary),
+            onPressed: _goBack,
+          ),
+          title: Text(
+            _step == 0 ? 'شروط التوكيل' : 'طلب توكيل',
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.bold,
+              fontSize: 17,
+            ),
+          ),
+        ),
+        body: PageView(
+          controller: _pageController,
+          physics: const NeverScrollableScrollPhysics(),
+          children: [
+            _ConditionsStep(onAgree: _advanceToForm),
+            const _FormStep(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Step 1: Conditions ────────────────────────────────────────────────────────
+
+const _kDemoConsentText =
+    'بتقديم هذا الطلب، أقر بأن جميع البيانات والمستندات المقدمة صحيحة '
+    'وكاملة، وأتفهم أن أي معلومات مضللة قد تؤدي إلى رفض الطلب أو إلغاء '
+    'التوكيل لاحقاً. أوافق على التقيد بسياسات وأنظمة منصة Pigeon Planet '
+    'الخاصة بالوكلاء، وأتحمل المسؤولية الكاملة عن الأنشطة التي تجري '
+    'باسمي في المحافظة المخصصة.';
+
+class _ConditionsStep extends StatelessWidget {
+  final VoidCallback onAgree;
+
+  const _ConditionsStep({required this.onAgree});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<AgentRequestBloc, AgentRequestState>(
+      buildWhen: (p, c) =>
+          p.loadingInit != c.loadingInit || p.conditions != c.conditions,
+      builder: (context, state) {
+        if (state.loadingInit) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        return Column(
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
+                children: [
+                  // Header card
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.06),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                          color: AppColors.primary.withValues(alpha: 0.2)),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.info_outline_rounded,
+                            color: AppColors.primary, size: 22),
+                        const SizedBox(width: 10),
+                        const Expanded(
+                          child: Text(
+                            'يرجى قراءة الشروط والمتطلبات التالية بعناية قبل تقديم طلب التوكيل',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: AppColors.primary,
+                              height: 1.5,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  if (state.conditions.isEmpty)
+                    const _EmptyConditionsNote()
+                  else
+                    ...state.conditions.asMap().entries.map(
+                          (e) => _ConditionItem(
+                              index: e.key + 1, condition: e.value),
+                        ),
+
+                  const SizedBox(height: 20),
+
+                  // Demo consent text
+                  _ConsentCard(text: _kDemoConsentText),
+                ],
+              ),
+            ),
+
+            // Agree button
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: onAgree,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text(
+                      'أوافق على الشروط وأكمل الطلب',
+                      style: TextStyle(
+                          fontSize: 15, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _ConditionItem extends StatelessWidget {
+  final int index;
+  final AgentConditionModel condition;
+
+  const _ConditionItem({required this.index, required this.condition});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(
+              color: AppColors.primary,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              '$index',
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 13,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                condition.text,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: AppColors.textPrimary,
+                  height: 1.6,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyConditionsNote extends StatelessWidget {
+  const _EmptyConditionsNote();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade50,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: const Text(
+        'لم يتم تحديد شروط بعد. يمكنك المتابعة وتقديم الطلب.',
+        style: TextStyle(
+            fontSize: 14, color: AppColors.textSecondary, height: 1.5),
+        textAlign: TextAlign.center,
+      ),
+    );
+  }
+}
+
+class _ConsentCard extends StatelessWidget {
+  final String text;
+
+  const _ConsentCard({required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.orange.shade50,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.orange.shade200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.gavel_rounded, color: Colors.orange.shade700, size: 18),
+              const SizedBox(width: 8),
+              Text(
+                'إقرار الموافقة',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.orange.shade800,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            text,
+            style: const TextStyle(
+                fontSize: 13, color: AppColors.textPrimary, height: 1.7),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Step 2: Submission Form ───────────────────────────────────────────────────
+
+class _FormStep extends StatefulWidget {
+  const _FormStep();
+
+  @override
+  State<_FormStep> createState() => _FormStepState();
+}
+
+class _FormStepState extends State<_FormStep> {
+  final _formKey = GlobalKey<FormState>();
+
+  final _nameCtrl = TextEditingController();
+  final _phoneCtrl = TextEditingController();
+  final _whatsappCtrl = TextEditingController();
+  final _emailCtrl = TextEditingController();
+  final _clubNameCtrl = TextEditingController();
+  final _descCtrl = TextEditingController();
+
+  AppCountry? _selectedCountry;
+  String? _selectedGovernorate;
+
+  String? _imagePath;
+  String? _imageUrl;
+  bool _imageUploading = false;
+
+  String? _docPath;
+  String? _docUrl;
+  bool _docUploading = false;
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _phoneCtrl.dispose();
+    _whatsappCtrl.dispose();
+    _emailCtrl.dispose();
+    _clubNameCtrl.dispose();
+    _descCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickImage() async {
+    final source = await _showSourceDialog();
+    if (source == null) return;
+    final granted = await _ensurePermissionFor(source);
+    if (!granted || !mounted) return;
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(source: source, imageQuality: 85);
+    if (picked == null) return;
+
+    setState(() {
+      _imagePath = picked.path;
+      _imageUrl = null;
+      _imageUploading = true;
+    });
+
+    final url = await CloudinaryService.uploadAgentImage(picked.path);
+    if (!mounted) return;
+    setState(() {
+      _imageUploading = false;
+      _imageUrl = url;
+    });
+
+    if (url == null) {
+      _showUploadError();
+    }
+  }
+
+  Future<void> _pickDocument() async {
+    final source = await _showSourceDialog(isDocument: true);
+    if (source == null) return;
+    final granted = await _ensurePermissionFor(source);
+    if (!granted || !mounted) return;
+    final picker = ImagePicker();
+    final picked =
+        await picker.pickImage(source: source, imageQuality: 90);
+    if (picked == null) return;
+
+    setState(() {
+      _docPath = picked.path;
+      _docUrl = null;
+      _docUploading = true;
+    });
+
+    final url = await CloudinaryService.uploadAgentDocument(picked.path);
+    if (!mounted) return;
+    setState(() {
+      _docUploading = false;
+      _docUrl = url;
+    });
+
+    if (url == null) {
+      _showUploadError();
+    }
+  }
+
+  Future<bool> _ensurePermissionFor(ImageSource source) {
+    return source == ImageSource.camera
+        ? PermissionService.ensureCameraPermission(context)
+        : PermissionService.ensureGalleryPermission(context);
+  }
+
+  Future<ImageSource?> _showSourceDialog({bool isDocument = false}) async {
+    return showModalBottomSheet<ImageSource>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (_) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (!isDocument)
+              ListTile(
+                leading: const Icon(Icons.camera_alt_rounded),
+                title: const Text('التقاط صورة'),
+                onTap: () =>
+                    Navigator.of(context).pop(ImageSource.camera),
+              ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_rounded),
+              title: Text(isDocument ? 'اختيار ملف' : 'اختيار من المعرض'),
+              onTap: () =>
+                  Navigator.of(context).pop(ImageSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showUploadError() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('فشل رفع الملف، حاول مرة أخرى'),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: Colors.red,
+      ),
+    );
+  }
+
+  void _submit() {
+    if (!_formKey.currentState!.validate()) return;
+    if (_imageUrl == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('يرجى رفع صورة شخصية أولاً'),
+            behavior: SnackBarBehavior.floating),
+      );
+      return;
+    }
+    if (_docUrl == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('يرجى رفع وثيقة الهوية أولاً'),
+            behavior: SnackBarBehavior.floating),
+      );
+      return;
+    }
+
+    context.read<AgentRequestBloc>().add(
+          AgentRequestSubmitted(
+            name: _nameCtrl.text.trim(),
+            imageUrl: _imageUrl!,
+            phone: _phoneCtrl.text.trim(),
+            whatsappNumber: _whatsappCtrl.text.trim(),
+            email: _emailCtrl.text.trim(),
+            country: _selectedCountry?.name ?? '',
+            clubName: _clubNameCtrl.text.trim(),
+            description: _descCtrl.text.trim(),
+            governorate: _selectedGovernorate!,
+            documentUrl: _docUrl!,
+          ),
+        );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<AgentRequestBloc, AgentRequestState>(
+      buildWhen: (p, c) =>
+          p.submitStatus != c.submitStatus ||
+          p.governorates != c.governorates,
+      builder: (context, state) {
+        final submitting =
+            state.submitStatus == AgentRequestSubmitStatus.loading;
+
+        return Form(
+          key: _formKey,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 40),
+            children: [
+              // Profile image picker
+              _ImagePickerTile(
+                label: 'الصورة الشخصية',
+                imagePath: _imagePath,
+                isUploading: _imageUploading,
+                isUploaded: _imageUrl != null,
+                onTap: _imageUploading ? null : _pickImage,
+              ),
+
+              const SizedBox(height: 16),
+
+              _FormField(
+                controller: _nameCtrl,
+                label: 'الاسم الكامل',
+                hint: 'اسم الوكيل',
+                icon: Icons.person_outline_rounded,
+                validator: _required,
+              ),
+
+              const SizedBox(height: 12),
+
+              _FormField(
+                controller: _phoneCtrl,
+                label: 'رقم الهاتف',
+                hint: '01xxxxxxxxx',
+                icon: Icons.phone_outlined,
+                keyboardType: TextInputType.phone,
+                validator: _required,
+              ),
+
+              const SizedBox(height: 12),
+
+              _FormField(
+                controller: _whatsappCtrl,
+                label: 'رقم واتساب',
+                hint: '01xxxxxxxxx',
+                icon: Icons.chat_bubble_outline_rounded,
+                keyboardType: TextInputType.phone,
+              ),
+
+              const SizedBox(height: 12),
+
+              _FormField(
+                controller: _emailCtrl,
+                label: 'البريد الإلكتروني',
+                hint: 'example@mail.com',
+                icon: Icons.email_outlined,
+                keyboardType: TextInputType.emailAddress,
+              ),
+
+              const SizedBox(height: 12),
+
+              _CountryDropdown(
+                value: _selectedCountry,
+                onChanged: (v) => setState(() => _selectedCountry = v),
+              ),
+
+              const SizedBox(height: 12),
+
+              _FormField(
+                controller: _clubNameCtrl,
+                label: 'اسم النادي التابع له',
+                hint: 'مثال: جمعية الأبطال المحترفين بأسيوط',
+                icon: Icons.groups_outlined,
+              ),
+
+              const SizedBox(height: 12),
+
+              // Governorate dropdown
+              _GovernorateDropdown(
+                governorates: state.governorates,
+                value: _selectedGovernorate,
+                onChanged: (v) => setState(() => _selectedGovernorate = v),
+              ),
+
+              const SizedBox(height: 12),
+
+              _FormField(
+                controller: _descCtrl,
+                label: 'نبذة تعريفية',
+                hint: 'اكتب نبذة مختصرة عن خبرتك وسبب تقديمك لهذا الطلب...',
+                icon: Icons.description_outlined,
+                maxLines: 4,
+                validator: _required,
+              ),
+
+              const SizedBox(height: 16),
+
+              // Document picker
+              _DocumentPickerTile(
+                docPath: _docPath,
+                isUploading: _docUploading,
+                isUploaded: _docUrl != null,
+                onTap: _docUploading ? null : _pickDocument,
+              ),
+
+              const SizedBox(height: 24),
+
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: submitting ? null : _submit,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: submitting
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2, color: Colors.white),
+                        )
+                      : const Text(
+                          'إرسال الطلب',
+                          style: TextStyle(
+                              fontSize: 15, fontWeight: FontWeight.bold),
+                        ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  String? _required(String? v) =>
+      (v == null || v.trim().isEmpty) ? 'هذا الحقل مطلوب' : null;
+}
+
+// ── Form widgets ──────────────────────────────────────────────────────────────
+
+class _FormField extends StatelessWidget {
+  final TextEditingController controller;
+  final String label;
+  final String hint;
+  final IconData icon;
+  final TextInputType? keyboardType;
+  final int maxLines;
+  final String? Function(String?)? validator;
+
+  const _FormField({
+    required this.controller,
+    required this.label,
+    required this.hint,
+    required this.icon,
+    this.keyboardType,
+    this.maxLines = 1,
+    this.validator,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: controller,
+      keyboardType: keyboardType,
+      maxLines: maxLines,
+      validator: validator,
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: hint,
+        prefixIcon: Icon(icon, color: AppColors.textSecondary, size: 20),
+        filled: true,
+        fillColor: Colors.white,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: AppColors.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: AppColors.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide:
+              const BorderSide(color: AppColors.primary, width: 1.5),
+        ),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      ),
+    );
+  }
+}
+
+class _CountryDropdown extends StatelessWidget {
+  final AppCountry? value;
+  final ValueChanged<AppCountry?> onChanged;
+
+  const _CountryDropdown({required this.value, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    return DropdownButtonFormField<AppCountry>(
+      initialValue: value,
+      isExpanded: true,
+      decoration: InputDecoration(
+        labelText: 'الجنسية / الدولة',
+        prefixIcon: const Icon(Icons.flag_outlined,
+            color: AppColors.textSecondary, size: 20),
+        filled: true,
+        fillColor: Colors.white,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: AppColors.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: AppColors.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide:
+              const BorderSide(color: AppColors.primary, width: 1.5),
+        ),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      ),
+      hint: const Text(
+        'اختر الدولة',
+        style: TextStyle(color: AppColors.textHint, fontSize: 14),
+      ),
+      items: AppCountries.all
+          .map((c) => DropdownMenuItem(
+                value: c,
+                child: Text(
+                  '${c.flag}  ${c.name}',
+                  textDirection: TextDirection.rtl,
+                ),
+              ))
+          .toList(),
+      onChanged: onChanged,
+    );
+  }
+}
+
+class _GovernorateDropdown extends StatelessWidget {
+  final List<AvailableGovernorate> governorates;
+  final String? value;
+  final ValueChanged<String?> onChanged;
+
+  const _GovernorateDropdown({
+    required this.governorates,
+    required this.value,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return DropdownButtonFormField<String>(
+      initialValue: value,
+      isExpanded: true,
+      decoration: InputDecoration(
+        labelText: 'المحافظة',
+        prefixIcon: const Icon(Icons.location_on_outlined,
+            color: AppColors.textSecondary, size: 20),
+        filled: true,
+        fillColor: Colors.white,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: AppColors.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: AppColors.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide:
+              const BorderSide(color: AppColors.primary, width: 1.5),
+        ),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      ),
+      hint: Text(
+        governorates.isEmpty ? 'لا توجد محافظات متاحة' : 'اختر المحافظة',
+        style: const TextStyle(color: AppColors.textHint, fontSize: 14),
+      ),
+      items: governorates
+          .map((g) => DropdownMenuItem(value: g.value, child: Text(g.label)))
+          .toList(),
+      onChanged: governorates.isEmpty ? null : onChanged,
+      validator: (v) => v == null ? 'يرجى اختيار المحافظة' : null,
+    );
+  }
+}
+
+class _ImagePickerTile extends StatelessWidget {
+  final String label;
+  final String? imagePath;
+  final bool isUploading;
+  final bool isUploaded;
+  final VoidCallback? onTap;
+
+  const _ImagePickerTile({
+    required this.label,
+    required this.imagePath,
+    required this.isUploading,
+    required this.isUploaded,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isUploaded
+                ? Colors.green.shade300
+                : AppColors.border,
+          ),
+        ),
+        child: Row(
+          children: [
+            // Preview
+            Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                color: AppColors.pageBackground,
+                borderRadius: BorderRadius.circular(8),
+                image: imagePath != null
+                    ? DecorationImage(
+                        image: FileImage(File(imagePath!)),
+                        fit: BoxFit.cover,
+                      )
+                    : null,
+              ),
+              child: imagePath == null
+                  ? const Icon(Icons.person_add_alt_1_rounded,
+                      color: AppColors.textHint, size: 28)
+                  : null,
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  if (isUploading)
+                    const Text('جاري الرفع...',
+                        style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary))
+                  else if (isUploaded)
+                    Row(
+                      children: [
+                        Icon(Icons.check_circle_rounded,
+                            size: 14, color: Colors.green.shade600),
+                        const SizedBox(width: 4),
+                        Text('تم الرفع بنجاح',
+                            style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.green.shade600)),
+                      ],
+                    )
+                  else
+                    const Text('اضغط لاختيار صورة',
+                        style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary)),
+                ],
+              ),
+            ),
+            if (isUploading)
+              const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                    strokeWidth: 2, color: AppColors.primary),
+              )
+            else
+              const Icon(Icons.camera_alt_outlined,
+                  color: AppColors.textSecondary, size: 20),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DocumentPickerTile extends StatelessWidget {
+  final String? docPath;
+  final bool isUploading;
+  final bool isUploaded;
+  final VoidCallback? onTap;
+
+  const _DocumentPickerTile({
+    required this.docPath,
+    required this.isUploading,
+    required this.isUploaded,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isUploaded
+                ? Colors.green.shade300
+                : AppColors.border,
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 50,
+              height: 50,
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(
+                isUploaded
+                    ? Icons.task_alt_rounded
+                    : Icons.file_upload_outlined,
+                color: isUploaded
+                    ? Colors.green.shade600
+                    : AppColors.primary,
+                size: 26,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'وثيقة الهوية / المستند',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  if (isUploading)
+                    const Text('جاري الرفع...',
+                        style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary))
+                  else if (isUploaded)
+                    Row(
+                      children: [
+                        Icon(Icons.check_circle_rounded,
+                            size: 14, color: Colors.green.shade600),
+                        const SizedBox(width: 4),
+                        Text('تم الرفع بنجاح',
+                            style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.green.shade600)),
+                      ],
+                    )
+                  else
+                    const Text('اضغط لرفع صورة الهوية أو المستند',
+                        style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary)),
+                ],
+              ),
+            ),
+            if (isUploading)
+              const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                    strokeWidth: 2, color: AppColors.primary),
+              )
+            else
+              const Icon(Icons.upload_rounded,
+                  color: AppColors.textSecondary, size: 22),
+          ],
+        ),
+      ),
+    );
+  }
+}

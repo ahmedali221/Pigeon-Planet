@@ -11,6 +11,7 @@ import '../../model/product_model.dart';
 import '../../viewmodel/market_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/price_text.dart';
 
 class ProductDetailPage extends StatelessWidget {
   const ProductDetailPage({super.key});
@@ -457,10 +458,8 @@ class _QuantityRow extends StatelessWidget {
                       color: AppColors.textSecondary,
                     ),
                   ),
-                  Text(
-                    AppLocalizations.of(context).priceEgpFormat(
-                      total.toStringAsFixed(0),
-                    ),
+                  PriceText(
+                    total,
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,

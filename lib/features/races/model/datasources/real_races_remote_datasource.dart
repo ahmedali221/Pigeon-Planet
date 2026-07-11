@@ -31,11 +31,13 @@ class RealRacesRemoteDataSource implements RacesRemoteDataSource {
   @override
   Future<RacePage> getRaces({
     int page = 1,
+    String? raceType,
     String? seasonYear,
     String? stationName,
   }) async {
     final params = <String, dynamic>{
       'page': page,
+      if (raceType != null && raceType.isNotEmpty) 'race_type': raceType,
       if (seasonYear != null && seasonYear.isNotEmpty) 'season_year': seasonYear,
       if (stationName != null && stationName.isNotEmpty) 'station_name': stationName,
     };
@@ -90,7 +92,6 @@ class RealRacesRemoteDataSource implements RacesRemoteDataSource {
     String? stationName,
     String? rank,
     String? pointName,
-    String? hobbyistName,
     int page = 1,
   }) async {
     final params = <String, dynamic>{
@@ -101,8 +102,6 @@ class RealRacesRemoteDataSource implements RacesRemoteDataSource {
         'bird_ring_number': birdRingNumber,
       if (competitorName != null && competitorName.isNotEmpty)
         'competitor_name': competitorName,
-      if (hobbyistName != null && hobbyistName.isNotEmpty)
-        'hobbyist_name': hobbyistName,
       'race_id': ?raceId,
       if (clubName != null && clubName.isNotEmpty) 'club_name': clubName,
       if (country != null && country.isNotEmpty) 'country': country,
@@ -120,5 +119,11 @@ class RealRacesRemoteDataSource implements RacesRemoteDataSource {
       results: pageData.items,
       hasMore: pageData.hasMore,
     );
+  }
+
+  @override
+  Future<RaceFilterOptions> getFilterOptions() async {
+    final response = await _dio.get(ApiConstants.raceFilterOptions);
+    return RaceFilterOptions.fromJson(response.data as Map<String, dynamic>);
   }
 }

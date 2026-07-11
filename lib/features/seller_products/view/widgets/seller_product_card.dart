@@ -5,6 +5,7 @@ import '../../model/seller_product_model.dart';
 import '../../viewmodel/seller_products_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/widgets/price_text.dart';
 
 // ── Public color helper (used by page for section headers) ────────────────────
 
@@ -145,7 +146,7 @@ class SellerProductCard extends StatelessWidget {
               children: [
                 _InfoChip(
                   icon: Icons.attach_money_rounded,
-                  label: AppLocalizations.of(context).jM4(product.price),
+                  label: context.priceString(product.price),
                   color: AppColors.primary,
                 ),
                 SizedBox(width: 8),
@@ -289,8 +290,8 @@ class SellerProductGridCard extends StatelessWidget {
                   ),
                   SizedBox(height: 4),
                   // price
-                  Text(
-                    AppLocalizations.of(context).jM4(product.price),
+                  PriceText(
+                    product.price,
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,

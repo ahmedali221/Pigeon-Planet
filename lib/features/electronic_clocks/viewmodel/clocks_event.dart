@@ -28,14 +28,18 @@ class ClockOrderStarted extends ClocksEvent {
 class ClockPaymentSubmitted extends ClocksEvent {
   final int orderId;
   final String proofUrl;
+  final int paymentMethodId;
   final String note;
   ClockPaymentSubmitted({
     required this.orderId,
     required this.proofUrl,
+    required this.paymentMethodId,
     this.note = '',
   });
 }
 
 class ClockMyOrdersLoaded extends ClocksEvent {}
+
+class ClockAgentsLoaded extends ClocksEvent {}
 
 class ClocksOrderReset extends ClocksEvent {}

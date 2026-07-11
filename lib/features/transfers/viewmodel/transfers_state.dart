@@ -34,28 +34,26 @@ class TransfersState extends Equatable {
     bool? isSearching,
     bool clearError = false,
     bool clearCreateError = false,
-  }) =>
-      TransfersState(
-        status: status ?? this.status,
-        transfers: transfers ?? this.transfers,
-        errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
-        isCreating: isCreating ?? this.isCreating,
-        created: created ?? this.created,
-        createError:
-            clearCreateError ? null : (createError ?? this.createError),
-        sellerSearchResults: sellerSearchResults ?? this.sellerSearchResults,
-        isSearching: isSearching ?? this.isSearching,
-      );
+  }) => TransfersState(
+    status: status ?? this.status,
+    transfers: transfers ?? this.transfers,
+    errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+    isCreating: isCreating ?? this.isCreating,
+    created: created ?? this.created,
+    createError: clearCreateError ? null : (createError ?? this.createError),
+    sellerSearchResults: sellerSearchResults ?? this.sellerSearchResults,
+    isSearching: isSearching ?? this.isSearching,
+  );
 
   @override
   List<Object?> get props => [
-        status,
-        transfers,
-        errorMessage,
-        isCreating,
-        created,
-        createError,
-        sellerSearchResults,
-        isSearching,
-      ];
+    status,
+    transfers,
+    errorMessage,
+    isCreating,
+    created,
+    createError,
+    sellerSearchResults,
+    isSearching,
+  ];
 }

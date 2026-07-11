@@ -102,4 +102,68 @@ class RealPromotionsRemoteDataSource implements PromotionsRemoteDataSource {
       throw ApiException('فشل تحميل العروض الخاصة');
     }
   }
+
+  @override
+  Future<List<DiscountOfferModel>> fetchRedeemableDiscountOffers() async {
+    try {
+      final response = await _dio.get(ApiConstants.redeemableDiscountOffers);
+      return _extractList(response.data, DiscountOfferModel.fromJson);
+    } on ApiException {
+      rethrow;
+    } catch (_) {
+      throw ApiException('فشل تحميل عروض الخصم القابلة للاستبدال');
+    }
+  }
+
+  @override
+  Future<List<CashbackOfferModel>> fetchRedeemableCashbackOffers() async {
+    try {
+      final response = await _dio.get(ApiConstants.redeemableCashbackOffers);
+      return _extractList(response.data, CashbackOfferModel.fromJson);
+    } on ApiException {
+      rethrow;
+    } catch (_) {
+      throw ApiException('فشل تحميل عروض الكاش باك القابلة للاستبدال');
+    }
+  }
+
+  @override
+  Future<PromotionRedeemResult> redeemDiscountOffer(
+    int offerId, {
+    required String idempotencyKey,
+  }) async {
+    try {
+      final response = await _dio.post(
+        ApiConstants.redeemDiscountOffer(offerId),
+        data: {'idempotency_key': idempotencyKey},
+      );
+      return PromotionRedeemResult.fromJson(
+        response.data as Map<String, dynamic>,
+      );
+    } on ApiException {
+      rethrow;
+    } catch (_) {
+      throw ApiException('فشل استبدال النقاط بعرض الخصم');
+    }
+  }
+
+  @override
+  Future<PromotionRedeemResult> redeemCashbackOffer(
+    int offerId, {
+    required String idempotencyKey,
+  }) async {
+    try {
+      final response = await _dio.post(
+        ApiConstants.redeemCashbackOffer(offerId),
+        data: {'idempotency_key': idempotencyKey},
+      );
+      return PromotionRedeemResult.fromJson(
+        response.data as Map<String, dynamic>,
+      );
+    } on ApiException {
+      rethrow;
+    } catch (_) {
+      throw ApiException('فشل استبدال النقاط بعرض الكاش باك');
+    }
+  }
 }

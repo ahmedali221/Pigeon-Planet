@@ -12,7 +12,8 @@ class _Shimmer extends StatefulWidget {
   State<_Shimmer> createState() => _ShimmerState();
 }
 
-class _ShimmerState extends State<_Shimmer> with SingleTickerProviderStateMixin {
+class _ShimmerState extends State<_Shimmer>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _ctrl;
   late final Animation<Color?> _color;
 
@@ -115,14 +116,18 @@ class HomeSellerMetricsSkeleton extends StatelessWidget {
             const SizedBox(height: 12),
             _Box(
               height: 54,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(14),
+              ),
             ),
             const SizedBox(height: 1),
             _Box(height: 54, borderRadius: BorderRadius.zero),
             const SizedBox(height: 1),
             _Box(
               height: 54,
-              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(14)),
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(14),
+              ),
             ),
             const SizedBox(height: 10),
             _Box(height: 60, borderRadius: BorderRadius.circular(12)),
@@ -147,7 +152,11 @@ class HomeBreedersSkeleton extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
               children: const [
-                _Box(width: 32, height: 32, borderRadius: BorderRadius.all(Radius.circular(8))),
+                _Box(
+                  width: 32,
+                  height: 32,
+                  borderRadius: BorderRadius.all(Radius.circular(8)),
+                ),
                 SizedBox(width: 8),
                 _Box(width: 140, height: 16),
               ],
@@ -197,18 +206,27 @@ class HomeActiveAuctionsSkeleton extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
-            _Box(height: 40, borderRadius: BorderRadius.all(Radius.circular(10))),
+            _Box(
+              height: 40,
+              borderRadius: BorderRadius.all(Radius.circular(10)),
+            ),
             const SizedBox(height: 10),
             // Two rows of two cards
             for (int row = 0; row < 2; row++) ...[
               Row(
                 children: [
                   Expanded(
-                    child: _Box(height: 200, borderRadius: BorderRadius.all(Radius.circular(14))),
+                    child: _Box(
+                      height: 200,
+                      borderRadius: BorderRadius.all(Radius.circular(14)),
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: _Box(height: 200, borderRadius: BorderRadius.all(Radius.circular(14))),
+                    child: _Box(
+                      height: 200,
+                      borderRadius: BorderRadius.all(Radius.circular(14)),
+                    ),
                   ),
                 ],
               ),
@@ -241,9 +259,15 @@ class HomeComingSoonSkeleton extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
-            _Box(height: 80, borderRadius: BorderRadius.all(Radius.circular(12))),
+            _Box(
+              height: 80,
+              borderRadius: BorderRadius.all(Radius.circular(12)),
+            ),
             const SizedBox(height: 8),
-            _Box(height: 80, borderRadius: BorderRadius.all(Radius.circular(12))),
+            _Box(
+              height: 80,
+              borderRadius: BorderRadius.all(Radius.circular(12)),
+            ),
           ],
         ),
       ),
@@ -272,7 +296,10 @@ class HomeEndingSoonSkeleton extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             for (int i = 0; i < 3; i++) ...[
-              _Box(height: 90, borderRadius: BorderRadius.all(Radius.circular(14))),
+              _Box(
+                height: 90,
+                borderRadius: BorderRadius.all(Radius.circular(14)),
+              ),
               if (i < 2) const SizedBox(height: 8),
             ],
           ],

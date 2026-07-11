@@ -1,0 +1,1357 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/di/injection.dart';
+import '../../../../core/router/routes.dart';
+import '../../../../core/services/cloudinary_service.dart';
+import '../../../../core/services/permission_service.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../subscription/model/datasources/subscription_packages_remote_datasource.dart';
+import '../../../subscription/model/subscription_package_model.dart';
+import '../../../subscription/view/pages/packages_page.dart';
+import '../../model/auction_bird_draft.dart';
+
+// ── Step indicator ─────────────────────────────────────────────────────────────
+
+class AcStepIndicator extends StatelessWidget {
+  const AcStepIndicator({
+    super.key,
+    required this.current,
+    required this.labels,
+  });
+
+  final int current;
+  final List<String> labels;
+
+  @override
+  Widget build(BuildContext context) {
+    final total = labels.length;
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        children: List.generate(total, (i) {
+          final step = i + 1;
+          final isActive = step == current;
+          final isDone = step < current;
+          return Expanded(
+            child: Row(
+              children: [
+                Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: isDone || isActive
+                        ? AppColors.primary
+                        : AppColors.pageBackground,
+                    border: Border.all(
+                      color: isDone || isActive
+                          ? AppColors.primary
+                          : AppColors.border,
+                    ),
+                  ),
+                  child: Center(
+                    child: isDone
+                        ? const Icon(Icons.check_rounded,
+                            size: 14, color: Colors.white)
+                        : Text(
+                            '$step',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: isActive
+                                  ? Colors.white
+                                  : AppColors.textSecondary,
+                            ),
+                          ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    labels[i],
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: isActive
+                          ? FontWeight.bold
+                          : FontWeight.normal,
+                      color: isActive
+                          ? AppColors.textPrimary
+                          : AppColors.textSecondary,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (step < total)
+                  Expanded(
+                    child: Container(
+                      height: 1,
+                      color: step < current
+                          ? AppColors.primary
+                          : AppColors.border,
+                    ),
+                  ),
+              ],
+            ),
+          );
+        }),
+      ),
+    );
+  }
+}
+
+// ── Section card ───────────────────────────────────────────────────────────────
+
+class AcSectionCard extends StatelessWidget {
+  const AcSectionCard({
+    super.key,
+    required this.title,
+    required this.children,
+    this.trailing,
+  });
+
+  final String title;
+  final List<Widget> children;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              if (trailing != null) ...[const Spacer(), trailing!],
+            ],
+          ),
+          const SizedBox(height: 16),
+          ...children,
+        ],
+      ),
+    );
+  }
+}
+
+// ── Field label ────────────────────────────────────────────────────────────────
+
+class AcFieldLabel extends StatelessWidget {
+  const AcFieldLabel(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(bottom: 6),
+      child: Text(
+        text,
+        style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+      ),
+    );
+  }
+}
+
+// ── Text input ─────────────────────────────────────────────────────────────────
+
+class AcTextInput extends StatelessWidget {
+  const AcTextInput({
+    super.key,
+    required this.controller,
+    required this.hint,
+    this.maxLines = 1,
+    this.keyboardType = TextInputType.text,
+    this.validator,
+  });
+
+  final TextEditingController controller;
+  final String hint;
+  final int maxLines;
+  final TextInputType keyboardType;
+  final String? Function(String?)? validator;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: controller,
+      maxLines: maxLines,
+      keyboardType: keyboardType,
+      textAlign: TextAlign.start,
+      validator: validator,
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: const TextStyle(color: AppColors.textHint, fontSize: 14),
+        filled: true,
+        fillColor: AppColors.pageBackground,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide.none,
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.error),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.error),
+        ),
+      ),
+    );
+  }
+}
+
+// ── Date button ────────────────────────────────────────────────────────────────
+
+class AcDateButton extends StatelessWidget {
+  const AcDateButton({
+    super.key,
+    required this.hint,
+    required this.onTap,
+    this.value,
+  });
+
+  final String? value;
+  final String hint;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        padding:
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        decoration: BoxDecoration(
+          color: AppColors.pageBackground,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.calendar_today_rounded,
+                size: 16, color: AppColors.textSecondary),
+            const SizedBox(width: 10),
+            Text(
+              value ?? hint,
+              style: TextStyle(
+                fontSize: 14,
+                color:
+                    value != null ? AppColors.textPrimary : AppColors.textHint,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Thumbnail picker (picks + uploads to Cloudinary) ──────────────────────────
+
+class AcThumbnailPicker extends StatefulWidget {
+  const AcThumbnailPicker({
+    super.key,
+    required this.onUploaded,
+    this.uploadedUrl,
+  });
+
+  /// Called with the Cloudinary URL once upload succeeds.
+  final ValueChanged<String> onUploaded;
+
+  /// Current uploaded URL (to show preview).
+  final String? uploadedUrl;
+
+  @override
+  State<AcThumbnailPicker> createState() => _AcThumbnailPickerState();
+}
+
+class _AcThumbnailPickerState extends State<AcThumbnailPicker> {
+  String? _localPath;
+  bool _uploading = false;
+
+  Future<void> _pick() async {
+    final granted = await PermissionService.ensureGalleryPermission(context);
+    if (!granted || !mounted) return;
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 80,
+      maxWidth: 1280,
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _localPath = picked.path;
+      _uploading = true;
+    });
+    final url = await CloudinaryService.uploadAuctionThumbnail(
+      picked.path,
+      DateTime.now().millisecondsSinceEpoch.toString(),
+    );
+    if (!mounted) return;
+    setState(() => _uploading = false);
+    if (url != null) widget.onUploaded(url);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final displayPath = _localPath;
+    final displayUrl = widget.uploadedUrl;
+
+    if (displayPath == null && displayUrl == null) {
+      return GestureDetector(
+        onTap: _pick,
+        child: Container(
+          width: double.infinity,
+          height: 120,
+          decoration: BoxDecoration(
+            color: AppColors.pageBackground,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (_uploading)
+                const SizedBox(
+                  width: 28,
+                  height: 28,
+                  child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+                )
+              else ...[
+                const Icon(Icons.add_photo_alternate_outlined,
+                    size: 32, color: AppColors.textHint),
+                const SizedBox(height: 6),
+                const Text(
+                  'اختر صورة الغلاف',
+                  style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+    }
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: Stack(
+        children: [
+          displayPath != null
+              ? Image.file(
+                  File(displayPath),
+                  width: double.infinity,
+                  height: 160,
+                  fit: BoxFit.cover,
+                )
+              : Image.network(
+                  displayUrl!,
+                  width: double.infinity,
+                  height: 160,
+                  fit: BoxFit.cover,
+                ),
+          if (_uploading)
+            Container(
+              width: double.infinity,
+              height: 160,
+              color: Colors.black38,
+              child: const Center(
+                child: CircularProgressIndicator.adaptive(
+                  valueColor: AlwaysStoppedAnimation(Colors.white),
+                ),
+              ),
+            ),
+          Positioned(
+            top: 8,
+            left: 8,
+            child: GestureDetector(
+              onTap: _pick,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.55),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.edit_rounded, color: Colors.white, size: 14),
+                    SizedBox(width: 4),
+                    Text('تغيير',
+                        style: TextStyle(color: Colors.white, fontSize: 12)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Toggle row ─────────────────────────────────────────────────────────────────
+
+class AcToggleRow extends StatelessWidget {
+  const AcToggleRow({
+    super.key,
+    required this.label,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String label;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                style: const TextStyle(
+                    fontSize: 12, color: AppColors.textSecondary),
+              ),
+            ],
+          ),
+        ),
+        Switch(
+          value: value,
+          onChanged: onChanged,
+          activeThumbColor: AppColors.primary,
+        ),
+      ],
+    );
+  }
+}
+
+// ── Auction bird chip ──────────────────────────────────────────────────────────
+
+class AcBirdChip extends StatelessWidget {
+  const AcBirdChip({super.key, required this.bird});
+
+  final AuctionBirdDraft bird;
+
+  @override
+  Widget build(BuildContext context) {
+    final genderLabel = bird.gender == 'male'
+        ? 'ذكر'
+        : bird.gender == 'female'
+            ? 'أنثى'
+            : 'غير محدد';
+    final thumbnail =
+        bird.localImageFiles.isNotEmpty ? bird.localImageFiles.first : null;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 16,
+            backgroundColor: AppColors.primaryLight,
+            backgroundImage:
+                thumbnail != null ? FileImage(thumbnail) : null,
+            child: thumbnail == null
+                ? Text(
+                    bird.name.isNotEmpty ? bird.name[0].toUpperCase() : '?',
+                    style: const TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
+                  )
+                : null,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  bird.name,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                Text(
+                  bird.ringNumber,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                    fontFamily: 'monospace',
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            genderLabel,
+            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Payment methods section ────────────────────────────────────────────────────
+
+class AcPaymentMethodsSection extends StatefulWidget {
+  const AcPaymentMethodsSection({
+    super.key,
+    required this.onChanged,
+    this.depositDeadline,
+    this.onDeadlineChanged,
+  });
+
+  final ValueChanged<Map<String, String>> onChanged;
+  // DEPRECATED — the post-win deposit window is fixed (60 minutes); kept only
+  // for backwards compatibility. Omit to hide the deadline picker.
+  final DateTime? depositDeadline;
+  final ValueChanged<DateTime?>? onDeadlineChanged;
+
+  @override
+  State<AcPaymentMethodsSection> createState() =>
+      _AcPaymentMethodsSectionState();
+}
+
+class _AcPaymentMethodsSectionState extends State<AcPaymentMethodsSection> {
+  bool _bankEnabled = false;
+  bool _instapayEnabled = false;
+  bool _cashWalletEnabled = false;
+  String _cashWalletOperator = 'vodafone';
+
+  final _bankCtrl = TextEditingController();
+  final _instapayCtrl = TextEditingController();
+  final _walletCtrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _bankCtrl.dispose();
+    _instapayCtrl.dispose();
+    _walletCtrl.dispose();
+    super.dispose();
+  }
+
+  Map<String, String> _buildMap() {
+    final map = <String, String>{};
+    if (_bankEnabled && _bankCtrl.text.trim().isNotEmpty) {
+      map['bank_transfer'] = _bankCtrl.text.trim();
+    }
+    if (_instapayEnabled && _instapayCtrl.text.trim().isNotEmpty) {
+      map['instapay'] = _instapayCtrl.text.trim();
+    }
+    if (_cashWalletEnabled && _walletCtrl.text.trim().isNotEmpty) {
+      map['cash_wallet'] =
+          '${_walletCtrl.text.trim()} ($_cashWalletOperator)';
+    }
+    return map;
+  }
+
+  void _notify() => widget.onChanged(_buildMap());
+
+  Future<void> _pickDeadline() async {
+    final date = await showDatePicker(
+      context: context,
+      initialDate: widget.depositDeadline ?? DateTime.now().add(const Duration(days: 3)),
+      firstDate: DateTime.now(),
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+    );
+    if (date == null || !mounted) return;
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(
+          widget.depositDeadline ?? DateTime.now()),
+    );
+    if (time == null || !mounted) return;
+    widget.onDeadlineChanged?.call(DateTime(
+        date.year, date.month, date.day, time.hour, time.minute));
+  }
+
+  String _fmtDt(DateTime dt) =>
+      '${dt.day}/${dt.month}/${dt.year}  ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Bank transfer
+        _MethodToggle(
+          label: 'تحويل بنكي',
+          icon: Icons.account_balance_rounded,
+          enabled: _bankEnabled,
+          onToggle: (v) => setState(() {
+            _bankEnabled = v;
+            _notify();
+          }),
+        ),
+        if (_bankEnabled) ...[
+          const SizedBox(height: 8),
+          _MethodInput(
+            controller: _bankCtrl,
+            hint: 'رقم الآيبان أو الحساب',
+            onChanged: (_) => _notify(),
+          ),
+          const SizedBox(height: 12),
+        ] else
+          const SizedBox(height: 12),
+
+        // InstaPay
+        _MethodToggle(
+          label: 'إنستا باي',
+          icon: Icons.flash_on_rounded,
+          enabled: _instapayEnabled,
+          onToggle: (v) => setState(() {
+            _instapayEnabled = v;
+            _notify();
+          }),
+        ),
+        if (_instapayEnabled) ...[
+          const SizedBox(height: 8),
+          _MethodInput(
+            controller: _instapayCtrl,
+            hint: 'رقم الهاتف',
+            onChanged: (_) => _notify(),
+          ),
+          const SizedBox(height: 12),
+        ] else
+          const SizedBox(height: 12),
+
+        // Cash wallet
+        _MethodToggle(
+          label: 'محفظة نقدية',
+          icon: Icons.wallet_rounded,
+          enabled: _cashWalletEnabled,
+          onToggle: (v) => setState(() {
+            _cashWalletEnabled = v;
+            _notify();
+          }),
+        ),
+        if (_cashWalletEnabled) ...[
+          const SizedBox(height: 8),
+          _MethodInput(
+            controller: _walletCtrl,
+            hint: 'رقم المحفظة',
+            onChanged: (_) => _notify(),
+          ),
+          const SizedBox(height: 8),
+          _OperatorPicker(
+            value: _cashWalletOperator,
+            onChanged: (v) => setState(() {
+              _cashWalletOperator = v;
+              _notify();
+            }),
+          ),
+          const SizedBox(height: 12),
+        ] else
+          const SizedBox(height: 12),
+
+        // Deposit deadline (deprecated — hidden unless a handler is passed)
+        if (widget.onDeadlineChanged != null) ...[
+          const AcFieldLabel('موعد سداد الوديعة'),
+          AcDateButton(
+            value: widget.depositDeadline != null
+                ? _fmtDt(widget.depositDeadline!)
+                : null,
+            hint: 'اختر موعد الاستحقاق',
+            onTap: _pickDeadline,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+// ── Conditional auction: deposit tiers (عربون) ───────────────────────────────
+
+/// Fixed tier mapping per the client spec: payment period → deposit percent.
+const Map<int, int> acDepositTierPercent = {7: 30, 14: 40, 30: 50};
+
+/// Multi-select for the deposit tiers the seller wants to offer buyers.
+class AcDepositTiersSelector extends StatelessWidget {
+  const AcDepositTiersSelector({
+    super.key,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final Set<int> selected;
+  final ValueChanged<Set<int>> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const AcFieldLabel('مدد السداد المتاحة للمشتري'),
+        const Text(
+          'المشتري يختار من المدد التي تحددها — نسبة العربون ثابتة لكل مدة.',
+          style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: acDepositTierPercent.entries.map((entry) {
+            final isSelected = selected.contains(entry.key);
+            return GestureDetector(
+              onTap: () {
+                final next = Set<int>.from(selected);
+                if (isSelected) {
+                  next.remove(entry.key);
+                } else {
+                  next.add(entry.key);
+                }
+                onChanged(next);
+              },
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color:
+                      isSelected ? AppColors.primary : AppColors.primaryLight,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: isSelected ? AppColors.primary : AppColors.border,
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    Text(
+                      '${entry.key} يوم',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: isSelected ? Colors.white : AppColors.primary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'عربون ${entry.value}%',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: isSelected
+                            ? Colors.white70
+                            : AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+}
+
+/// Seller pre-sets what happens if the winner doesn't pay the deposit
+/// within 60 minutes: reopen the auction (6h) or award the second bidder.
+class AcFailurePolicySelector extends StatelessWidget {
+  const AcFailurePolicySelector({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String? value; // 'reopen' | 'second_bidder'
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const AcFieldLabel('في حال عدم دفع الفائز للعربون خلال 60 دقيقة'),
+        const SizedBox(height: 8),
+        _PolicyOption(
+          label: 'إعادة فتح المزاد لمدة قصيرة (6 ساعات)',
+          selected: value == 'reopen',
+          onTap: () => onChanged('reopen'),
+        ),
+        const SizedBox(height: 8),
+        _PolicyOption(
+          label: 'ترسية الطير على المزايد السابق (بنفس سعره)',
+          selected: value == 'second_bidder',
+          onTap: () => onChanged('second_bidder'),
+        ),
+      ],
+    );
+  }
+}
+
+class _PolicyOption extends StatelessWidget {
+  const _PolicyOption({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.primaryLight : Colors.white,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: selected ? AppColors.primary : AppColors.border,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              selected
+                  ? Icons.radio_button_checked_rounded
+                  : Icons.radio_button_off_rounded,
+              size: 20,
+              color: selected ? AppColors.primary : AppColors.textSecondary,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: selected ? FontWeight.bold : FontWeight.w500,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MethodToggle extends StatelessWidget {
+  const _MethodToggle({
+    required this.label,
+    required this.icon,
+    required this.enabled,
+    required this.onToggle,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool enabled;
+  final ValueChanged<bool> onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 18, color: AppColors.textSecondary),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
+            ),
+          ),
+        ),
+        Switch(
+          value: enabled,
+          onChanged: onToggle,
+          activeThumbColor: AppColors.primary,
+        ),
+      ],
+    );
+  }
+}
+
+class _MethodInput extends StatelessWidget {
+  const _MethodInput({
+    required this.controller,
+    required this.hint,
+    required this.onChanged,
+  });
+
+  final TextEditingController controller;
+  final String hint;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: controller,
+      onChanged: onChanged,
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: const TextStyle(color: AppColors.textHint, fontSize: 13),
+        filled: true,
+        fillColor: AppColors.pageBackground,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide.none,
+        ),
+      ),
+    );
+  }
+}
+
+class _OperatorPicker extends StatelessWidget {
+  const _OperatorPicker({required this.value, required this.onChanged});
+
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  static const _operators = [
+    ('vodafone', 'فودافون'),
+    ('etisalat', 'اتصالات'),
+    ('orange', 'أورنج'),
+    ('we', 'WE'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 8,
+      children: _operators.map((op) {
+        final selected = value == op.$1;
+        return GestureDetector(
+          onTap: () => onChanged(op.$1),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            padding:
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: selected ? AppColors.primaryLight : AppColors.pageBackground,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: selected ? AppColors.primary : AppColors.border,
+                width: selected ? 1.5 : 1,
+              ),
+            ),
+            child: Text(
+              op.$2,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: selected ? AppColors.primary : AppColors.textSecondary,
+              ),
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+}
+
+// ── Package selector ───────────────────────────────────────────────────────────
+
+class AcPackageSelector extends StatefulWidget {
+  const AcPackageSelector({
+    super.key,
+    required this.selectedId,
+    required this.onSelected,
+  });
+
+  final int? selectedId;
+  final ValueChanged<int?> onSelected;
+
+  @override
+  State<AcPackageSelector> createState() => _AcPackageSelectorState();
+}
+
+class _AcPackageSelectorState extends State<AcPackageSelector> {
+  late final Future<List<ActiveSellerPackageModel>> _future;
+
+  @override
+  void initState() {
+    super.initState();
+    _future = sl<SubscriptionPackagesRemoteDataSource>()
+        .fetchActivePackages()
+        .then((list) {
+      if (list.length == 1 && mounted) {
+        widget.onSelected(list.first.id);
+      }
+      return list;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return FutureBuilder<List<ActiveSellerPackageModel>>(
+      future: _future,
+      builder: (context, snap) {
+        if (snap.connectionState == ConnectionState.waiting) {
+          return const SizedBox(
+            height: 40,
+            child: Center(
+              child: SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+              ),
+            ),
+          );
+        }
+        final packages = snap.data ?? [];
+        if (packages.isEmpty) {
+          return Container(
+            padding:
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: AppColors.orangeLight,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                  color: AppColors.orange.withValues(alpha: 0.4)),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.warning_amber_rounded,
+                    color: AppColors.orange, size: 18),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    l.noActivePackageWarning,
+                    style: const TextStyle(
+                      color: AppColors.orange,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => PackagesPage()),
+                  ),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.orange,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                  child: Text(l.subscribe,
+                      style: const TextStyle(fontSize: 12)),
+                ),
+              ],
+            ),
+          );
+        }
+        if (packages.length == 1) {
+          final p = packages.first;
+          return Container(
+            padding:
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: AppColors.primaryLight,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                  color: AppColors.primary.withValues(alpha: 0.3)),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.verified_rounded,
+                    color: AppColors.primary, size: 18),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        p.package.name,
+                        style: const TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        l.packagePointsInfo(p.remainingPoints, p.auctionCost),
+                        style: TextStyle(
+                          color: AppColors.primary.withValues(alpha: 0.8),
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+        return Column(
+          children: [
+            for (final p in packages)
+              GestureDetector(
+                onTap: () => widget.onSelected(p.id),
+                child: Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 14, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: widget.selectedId == p.id
+                        ? AppColors.primaryLight
+                        : Colors.white,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: widget.selectedId == p.id
+                          ? AppColors.primary
+                          : AppColors.border,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        widget.selectedId == p.id
+                            ? Icons.radio_button_checked_rounded
+                            : Icons.radio_button_unchecked_rounded,
+                        color: widget.selectedId == p.id
+                            ? AppColors.primary
+                            : AppColors.textHint,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              p.package.name,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                            Text(
+                              l.packagePointsInfo(
+                                  p.remainingPoints, p.auctionCost),
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+// ── Bottom bar ─────────────────────────────────────────────────────────────────
+
+class AcBottomBar extends StatelessWidget {
+  const AcBottomBar({
+    super.key,
+    required this.isLoading,
+    required this.onNext,
+    this.isLastStep = false,
+  });
+
+  final bool isLoading;
+  final VoidCallback? onNext;
+  final bool isLastStep;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      child: SizedBox(
+        width: double.infinity,
+        height: 50,
+        child: ElevatedButton(
+          onPressed: isLoading ? null : onNext,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.primary,
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14)),
+            elevation: 0,
+          ),
+          child: isLoading
+              ? const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                      color: Colors.white, strokeWidth: 2.5),
+                )
+              : Text(
+                  isLastStep ? 'إنشاء المزاد' : 'التالي  ←',
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── Helpers ────────────────────────────────────────────────────────────────────
+
+String acFmtDt(DateTime dt) =>
+    '${dt.day}/${dt.month}/${dt.year}  ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+
+Future<DateTime?> acPickDateTime(
+    BuildContext context, DateTime? initial) async {
+  final date = await showDatePicker(
+    context: context,
+    initialDate: initial ?? DateTime.now().add(const Duration(hours: 1)),
+    firstDate: DateTime.now(),
+    lastDate: DateTime.now().add(const Duration(days: 365)),
+  );
+  if (date == null || !context.mounted) return null;
+  final time = await showTimePicker(
+    context: context,
+    initialTime: TimeOfDay.fromDateTime(initial ?? DateTime.now()),
+  );
+  if (time == null) return null;
+  return DateTime(date.year, date.month, date.day, time.hour, time.minute);
+}
+
+// ── Auction created success modal ──────────────────────────────────────────────
+
+void showAuctionCreatedModal(BuildContext context) {
+  showDialog<void>(
+    context: context,
+    useRootNavigator: false,
+    barrierDismissible: false,
+    builder: (_) => const _AuctionCreatedDialog(),
+  );
+}
+
+class _AuctionCreatedDialog extends StatelessWidget {
+  const _AuctionCreatedDialog();
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      backgroundColor: AppColors.white,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 80,
+              height: 80,
+              decoration: const BoxDecoration(
+                color: AppColors.primaryLight,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.check_rounded,
+                size: 46,
+                color: AppColors.primary,
+              ),
+            ),
+            const SizedBox(height: 20),
+            const Text(
+              'تم إنشاء المزاد بنجاح!',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'سيظهر مزادك للمشترين فور انتهاء مراجعته',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+                height: 1.5,
+              ),
+            ),
+            const SizedBox(height: 28),
+            SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: ElevatedButton(
+                onPressed: () {
+                  context.go(AppRoutes.home);
+                  Navigator.of(context).popUntil((route) => route.isFirst);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text(
+                  'الذهاب للرئيسية',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

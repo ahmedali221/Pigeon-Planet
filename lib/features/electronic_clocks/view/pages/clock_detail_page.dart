@@ -1,14 +1,24 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:video_player/video_player.dart';
+import 'package:pigeon_planet/core/widgets/price_text.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/services/cloudinary_service.dart';
+import '../../../../core/services/permission_service.dart';
 import '../../model/electronic_clock_model.dart';
 import '../../viewmodel/clocks_bloc.dart';
+
+const Map<String, String> _kPaymentMethodLabels = {
+  'instapay': 'إنستاباي',
+  'wallet_cash': 'محفظة إلكترونية',
+  'bank_account': 'حساب بنكي',
+};
 
 class ClockDetailPage extends StatelessWidget {
   final int clockId;
@@ -38,13 +48,13 @@ class _DetailBody extends StatelessWidget {
         value: context.read<ClocksBloc>(),
         child: _OrderSheet(
           clock: clock,
-          onOrderPlaced: (orderId) => _showPaymentSheet(context, orderId),
+          onOrderPlaced: (order) => _showPaymentSheet(context, order),
         ),
       ),
     );
   }
 
-  void _showPaymentSheet(BuildContext context, int orderId) {
+  void _showPaymentSheet(BuildContext context, ClockOrderModel order) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -52,7 +62,8 @@ class _DetailBody extends StatelessWidget {
       builder: (_) => BlocProvider.value(
         value: context.read<ClocksBloc>(),
         child: _PaymentProofSheet(
-          orderId: orderId,
+          orderId: order.id,
+          paymentMethods: order.clockPaymentMethods,
           onDone: () {
             context.read<ClocksBloc>().add(ClocksOrderReset());
             ScaffoldMessenger.of(context).showSnackBar(
@@ -115,8 +126,10 @@ class _DetailBody extends StatelessWidget {
                       _ClockImageSection(clock: clock),
                       const SizedBox(height: 12),
                       _InfoCard(clock: clock),
-                      const SizedBox(height: 12),
-                      if (clock.agent != null) _AgentCard(agent: clock.agent!),
+                      if (clock.videoUrl != null) ...[
+                        const SizedBox(height: 12),
+                        _ClockVideoSection(videoUrl: clock.videoUrl!),
+                      ],
                       const SizedBox(height: 24),
                     ],
                   ),
@@ -368,108 +381,140 @@ class _FeatureRow extends StatelessWidget {
   }
 }
 
-// ── Agent card ────────────────────────────────────────────────────────────────
+// ── Video section ─────────────────────────────────────────────────────────────
 
-class _AgentCard extends StatelessWidget {
-  final ClockAgentModel agent;
-  const _AgentCard({required this.agent});
+class _ClockVideoSection extends StatefulWidget {
+  final String videoUrl;
+  const _ClockVideoSection({required this.videoUrl});
+
+  @override
+  State<_ClockVideoSection> createState() => _ClockVideoSectionState();
+}
+
+class _ClockVideoSectionState extends State<_ClockVideoSection> {
+  VideoPlayerController? _controller;
+  bool _loading = false;
+
+  @override
+  void dispose() {
+    _controller?.pause();
+    _controller?.dispose();
+    _controller = null;
+    super.dispose();
+  }
+
+  Future<void> _startVideo() async {
+    if (_loading) return;
+    setState(() => _loading = true);
+    try {
+      final ctrl = VideoPlayerController.networkUrl(Uri.parse(widget.videoUrl));
+      await ctrl.initialize();
+      ctrl.play();
+      if (mounted) {
+        setState(() {
+          _controller = ctrl;
+          _loading = false;
+        });
+      } else {
+        ctrl.dispose();
+      }
+    } catch (_) {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  void _togglePlayPause() {
+    if (_controller == null) return;
+    setState(() {
+      _controller!.value.isPlaying
+          ? _controller!.pause()
+          : _controller!.play();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Colors.black87,
         borderRadius: BorderRadius.circular(14),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-            decoration: const BoxDecoration(
-              color: AppColors.primaryLight,
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(14),
-                topRight: Radius.circular(14),
+      child: AspectRatio(
+        aspectRatio: 16 / 9,
+        child: _buildVideoView(),
+      ),
+    );
+  }
+
+  Widget _buildVideoView() {
+    if (_controller != null && _controller!.value.isInitialized) {
+      return GestureDetector(
+        onTap: _togglePlayPause,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            FittedBox(
+              fit: BoxFit.cover,
+              child: SizedBox(
+                width: _controller!.value.size.width,
+                height: _controller!.value.size.height,
+                child: VideoPlayer(_controller!),
               ),
             ),
-            child: const Row(
-              children: [
-                SizedBox(width: 8),
-                Text(
-                  'الوكيل المعتمد',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primaryDark,
-                  ),
-                ),
-                Icon(
-                  Icons.verified_rounded,
-                  color: AppColors.primary,
-                  size: 18,
-                ),
-              ],
+            ValueListenableBuilder<VideoPlayerValue>(
+              valueListenable: _controller!,
+              builder: (_, value, _) => value.isPlaying
+                  ? const SizedBox.shrink()
+                  : Container(
+                      color: Colors.black38,
+                      child: const Center(
+                        child: Icon(Icons.play_circle_fill_rounded,
+                            color: Colors.white, size: 64),
+                      ),
+                    ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 30,
-                  backgroundColor: AppColors.primaryLight,
-                  backgroundImage: agent.photoUrl != null
-                      ? NetworkImage(agent.photoUrl!)
-                      : null,
-                  child: agent.photoUrl == null
-                      ? const Icon(Icons.person_rounded,
-                          color: AppColors.primary, size: 30)
-                      : null,
+            Positioned(
+              bottom: 0,
+              right: 0,
+              left: 0,
+              child: VideoProgressIndicator(
+                _controller!,
+                allowScrubbing: true,
+                colors: const VideoProgressColors(
+                  playedColor: AppColors.primary,
+                  backgroundColor: Colors.white24,
+                  bufferedColor: Colors.white38,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        agent.name,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          const Icon(Icons.location_on_rounded,
-                              size: 13, color: AppColors.textHint),
-                          const SizedBox(width: 4),
-                          Text(
-                            agent.governorate,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        agent.phoneNumber,
-                        style: const TextStyle(
-                            fontSize: 12, color: AppColors.textHint),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+                padding:
+                    const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
+      );
+    }
+
+    if (_loading) {
+      return const Center(
+        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+      );
+    }
+
+    return GestureDetector(
+      onTap: _startVideo,
+      child: const Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.play_circle_outline_rounded,
+                color: Colors.white70, size: 64),
+            SizedBox(height: 10),
+            Text('اضغط لتشغيل الفيديو',
+                style: TextStyle(color: Colors.white60, fontSize: 13)),
+          ],
+        ),
       ),
     );
   }
@@ -529,8 +574,8 @@ class _BottomBar extends StatelessWidget {
             children: [
               const Text('السعر',
                   style: TextStyle(fontSize: 11, color: AppColors.textHint)),
-              Text(
-                '${clock.price.toStringAsFixed(0)} ج.م',
+              PriceText(
+                clock.price,
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -549,7 +594,7 @@ class _BottomBar extends StatelessWidget {
 
 class _OrderSheet extends StatefulWidget {
   final ElectronicClockModel clock;
-  final void Function(int orderId) onOrderPlaced;
+  final void Function(ClockOrderModel order) onOrderPlaced;
 
   const _OrderSheet({required this.clock, required this.onOrderPlaced});
 
@@ -576,7 +621,7 @@ class _OrderSheetState extends State<_OrderSheet> {
       listener: (context, state) {
         if (state.orderStatus == ClockOrderStatus.placed) {
           Navigator.of(context).pop();
-          widget.onOrderPlaced(state.currentOrder!.id);
+          widget.onOrderPlaced(state.currentOrder!);
         } else if (state.orderStatus == ClockOrderStatus.error) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -626,8 +671,9 @@ class _OrderSheetState extends State<_OrderSheet> {
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
-                '${widget.clock.price.toStringAsFixed(0)} ج.م / قطعة',
+              PriceText(
+                widget.clock.price,
+                suffix: ' / قطعة',
                 style: const TextStyle(
                     fontSize: 13, color: AppColors.textSecondary),
               ),
@@ -643,8 +689,8 @@ class _OrderSheetState extends State<_OrderSheet> {
                         const Text('الإجمالي',
                             style: TextStyle(
                                 fontSize: 11, color: AppColors.textHint)),
-                        Text(
-                          '${_total.toStringAsFixed(0)} ج.م',
+                        PriceText(
+                          _total,
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -800,9 +846,14 @@ class _QtyButton extends StatelessWidget {
 
 class _PaymentProofSheet extends StatefulWidget {
   final int orderId;
+  final List<ClockPaymentMethodModel> paymentMethods;
   final VoidCallback onDone;
 
-  const _PaymentProofSheet({required this.orderId, required this.onDone});
+  const _PaymentProofSheet({
+    required this.orderId,
+    required this.paymentMethods,
+    required this.onDone,
+  });
 
   @override
   State<_PaymentProofSheet> createState() => _PaymentProofSheetState();
@@ -810,6 +861,7 @@ class _PaymentProofSheet extends StatefulWidget {
 
 class _PaymentProofSheetState extends State<_PaymentProofSheet> {
   final _noteController = TextEditingController();
+  ClockPaymentMethodModel? _selectedMethod;
   String? _imagePath;
   String? _uploadedUrl;
   bool _isUploading = false;
@@ -820,7 +872,15 @@ class _PaymentProofSheetState extends State<_PaymentProofSheet> {
     super.dispose();
   }
 
+  Future<bool> _ensurePermissionFor(ImageSource source) {
+    return source == ImageSource.camera
+        ? PermissionService.ensureCameraPermission(context)
+        : PermissionService.ensureGalleryPermission(context);
+  }
+
   Future<void> _pickImage(ImageSource source) async {
+    final granted = await _ensurePermissionFor(source);
+    if (!granted || !mounted) return;
     final picker = ImagePicker();
     final picked = await picker.pickImage(source: source, imageQuality: 85);
     if (picked == null) return;
@@ -945,10 +1005,72 @@ class _PaymentProofSheetState extends State<_PaymentProofSheet> {
               ),
               const SizedBox(height: 16),
 
-              // ── Image picker area ──────────────────────────────────────────
-              GestureDetector(
-                onTap: isBusy ? null : () => _showPickerOptions(context),
-                child: Container(
+              // ── Payment method selector ─────────────────────────────────────
+              if (widget.paymentMethods.isEmpty)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: AppColors.inputBg,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.info_outline, color: AppColors.textHint),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'لا توجد وسائل دفع متاحة لهذه الساعة حالياً، تواصل مع الإدارة',
+                          style: TextStyle(
+                              fontSize: 13, color: AppColors.textSecondary),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else ...[
+                const Text(
+                  'اختر وسيلة الدفع',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                ...widget.paymentMethods.map(
+                  (method) => Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: _PaymentMethodOption(
+                      method: method,
+                      isSelected: _selectedMethod?.id == method.id,
+                      onTap: isBusy
+                          ? null
+                          : () => setState(() {
+                                _selectedMethod =
+                                    _selectedMethod?.id == method.id
+                                        ? null
+                                        : method;
+                              }),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                AnimatedOpacity(
+                  opacity: _selectedMethod == null ? 0.4 : 1,
+                  duration: const Duration(milliseconds: 200),
+                  child: IgnorePointer(
+                    ignoring: _selectedMethod == null,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // ── Image picker area ────────────────────────────────
+                        GestureDetector(
+                          onTap: isBusy
+                              ? null
+                              : () => _showPickerOptions(context),
+                          child: Container(
                   height: 140,
                   width: double.infinity,
                   decoration: BoxDecoration(
@@ -1071,14 +1193,28 @@ class _PaymentProofSheetState extends State<_PaymentProofSheet> {
                 ),
                 style: const TextStyle(fontSize: 13),
               ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: 20),
 
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(
-                  onPressed: isBusy
+                  onPressed: (isBusy || widget.paymentMethods.isEmpty)
                       ? null
                       : () {
+                          if (_selectedMethod == null) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('يرجى اختيار وسيلة الدفع أولاً'),
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            );
+                            return;
+                          }
                           if (_uploadedUrl == null) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
@@ -1091,6 +1227,7 @@ class _PaymentProofSheetState extends State<_PaymentProofSheet> {
                           context.read<ClocksBloc>().add(ClockPaymentSubmitted(
                                 orderId: widget.orderId,
                                 proofUrl: _uploadedUrl!,
+                                paymentMethodId: _selectedMethod!.id,
                                 note: _noteController.text.trim(),
                               ));
                         },
@@ -1119,6 +1256,128 @@ class _PaymentProofSheetState extends State<_PaymentProofSheet> {
           ),
         );
       },
+    );
+  }
+}
+
+class _PaymentMethodOption extends StatelessWidget {
+  final ClockPaymentMethodModel method;
+  final bool isSelected;
+  final VoidCallback? onTap;
+
+  const _PaymentMethodOption({
+    required this.method,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  String get _label =>
+      _kPaymentMethodLabels[method.methodType] ?? method.methodType;
+
+  void _copyDetails(BuildContext context) {
+    Clipboard.setData(ClipboardData(text: method.details));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('تم نسخ البيانات'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.primaryLight : AppColors.inputBg,
+          border: Border.all(
+            color: isSelected ? AppColors.primary : AppColors.border,
+            width: isSelected ? 1.5 : 1,
+          ),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  isSelected
+                      ? Icons.check_circle_rounded
+                      : Icons.circle_outlined,
+                  color:
+                      isSelected ? AppColors.primary : AppColors.textHint,
+                  size: 20,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    _label,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: isSelected
+                          ? AppColors.primary
+                          : AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (isSelected && method.details.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        method.details,
+                        textAlign: TextAlign.start,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    InkWell(
+                      onTap: () => _copyDetails(context),
+                      borderRadius: BorderRadius.circular(6),
+                      child: const Padding(
+                        padding: EdgeInsets.all(4),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.copy_rounded,
+                                size: 14, color: AppColors.primary),
+                            SizedBox(width: 2),
+                            Text('نسخ',
+                                style: TextStyle(
+                                    fontSize: 11, color: AppColors.primary)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

@@ -209,7 +209,7 @@ abstract class AppLocalizations {
   /// No description provided for @ringNumber.
   ///
   /// In ar, this message translates to:
-  /// **'رقم الحلقة'**
+  /// **'رقم الدبلة'**
   String get ringNumber;
 
   /// No description provided for @breed.
@@ -473,8 +473,26 @@ abstract class AppLocalizations {
   /// No description provided for @followed.
   ///
   /// In ar, this message translates to:
-  /// **'متابَق'**
+  /// **'متابع'**
   String get followed;
+
+  /// No description provided for @unfollow.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء المتابعة'**
+  String get unfollow;
+
+  /// No description provided for @unfollowConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء متابعة {name}؟'**
+  String unfollowConfirmTitle(String name);
+
+  /// No description provided for @unfollowConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لن تتمكن من إرسال رسائل لهذا البائع بعد إلغاء المتابعة، ولن تظهر مزاداته في قائمة متابعاتك.'**
+  String get unfollowConfirmBody;
 
   /// No description provided for @newAuction.
   ///
@@ -781,6 +799,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'برعاية'**
   String get sponsored;
+
+  /// No description provided for @mySponsors.
+  ///
+  /// In ar, this message translates to:
+  /// **'رعاتي'**
+  String get mySponsors;
+
+  /// No description provided for @mySponsorsLoadError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل الرعاة'**
+  String get mySponsorsLoadError;
+
+  /// No description provided for @noSponsorsYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد رعاة متاحون لك حاليًا'**
+  String get noSponsorsYet;
+
+  /// No description provided for @show.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار'**
+  String get show;
+
+  /// No description provided for @hide.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء'**
+  String get hide;
+
+  /// No description provided for @selectAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد الكل'**
+  String get selectAll;
+
+  /// No description provided for @deselectAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء تحديد الكل'**
+  String get deselectAll;
 
   /// No description provided for @deleteBirdTitle.
   ///
@@ -1409,7 +1469,7 @@ abstract class AppLocalizations {
   /// No description provided for @enterRingNumber.
   ///
   /// In ar, this message translates to:
-  /// **'أدخل رقم الحلقة'**
+  /// **'أدخل رقم الدبلة'**
   String get enterRingNumber;
 
   /// No description provided for @reviewSuccess.
@@ -1493,7 +1553,7 @@ abstract class AppLocalizations {
   /// No description provided for @pigeonFormValidation.
   ///
   /// In ar, this message translates to:
-  /// **'يرجى إدخال رقم الحلقة والسلالة والإنجازات'**
+  /// **'يرجى إدخال رقم الدبلة والسلالة والإنجازات'**
   String get pigeonFormValidation;
 
   /// No description provided for @birdDataUpdated.
@@ -1682,6 +1742,12 @@ abstract class AppLocalizations {
   /// **'الآن'**
   String get now;
 
+  /// No description provided for @youLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنت'**
+  String get youLabel;
+
   /// No description provided for @minutesAgo.
   ///
   /// In ar, this message translates to:
@@ -1787,7 +1853,7 @@ abstract class AppLocalizations {
   /// No description provided for @raceSearchHint.
   ///
   /// In ar, this message translates to:
-  /// **'رقم الحلقة أو اسم المتسابق...'**
+  /// **'رقم الدبلة أو اسم المتسابق...'**
   String get raceSearchHint;
 
   /// No description provided for @raceSearchDesc.
@@ -2084,6 +2150,12 @@ abstract class AppLocalizations {
   /// **'صغير'**
   String get genderYoung;
 
+  /// Gender label: unspecified
+  ///
+  /// In ar, this message translates to:
+  /// **'غير محدد'**
+  String get genderUnspecified;
+
   /// Label shown when an auction countdown has expired
   ///
   /// In ar, this message translates to:
@@ -2306,6 +2378,30 @@ abstract class AppLocalizations {
   /// **'{count} دقيقة متبقية'**
   String minutesRemaining(int count);
 
+  /// Countdown to auction start: days
+  ///
+  /// In ar, this message translates to:
+  /// **'يبدأ خلال {count} يوم'**
+  String auctionStartsInDays(int count);
+
+  /// Countdown to auction start: hours
+  ///
+  /// In ar, this message translates to:
+  /// **'يبدأ خلال {count} ساعة'**
+  String auctionStartsInHours(int count);
+
+  /// Countdown to auction start: minutes
+  ///
+  /// In ar, this message translates to:
+  /// **'يبدأ خلال {count} دقيقة'**
+  String auctionStartsInMinutes(int count);
+
+  /// Countdown to auction start: less than a minute
+  ///
+  /// In ar, this message translates to:
+  /// **'يبدأ خلال لحظات'**
+  String get auctionStartsInMoments;
+
   /// Auction/item status: active
   ///
   /// In ar, this message translates to:
@@ -2335,6 +2431,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'غير مُباع'**
   String get statusUnsold;
+
+  /// Item status: reserved (deposit approved, awaiting balance)
+  ///
+  /// In ar, this message translates to:
+  /// **'محجوز'**
+  String get statusReservedItem;
+
+  /// Item status: awaiting deposit
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار العربون'**
+  String get statusAwaitingDeposit;
+
+  /// Seller section: auctions that have finished
+  ///
+  /// In ar, this message translates to:
+  /// **'المزادات المنتهية'**
+  String get finishedAuctions;
+
+  /// No description provided for @winnerLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفائز: {arg0}'**
+  String winnerLabel(Object arg0);
+
+  /// Shown when a finished auction item has no winner
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون فائز'**
+  String get noWinner;
+
+  /// No description provided for @finalPriceLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر النهائي'**
+  String get finalPriceLabel;
+
+  /// No description provided for @auctionItemsAndWinners.
+  ///
+  /// In ar, this message translates to:
+  /// **'عناصر المزاد والفائزون'**
+  String get auctionItemsAndWinners;
+
+  /// No description provided for @endedOnDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى في {arg0}'**
+  String endedOnDate(Object arg0);
 
   /// Item status: cancelled
   ///
@@ -3098,6 +3242,12 @@ abstract class AppLocalizations {
   /// **'الحد الأدنى: {arg0} ج.م'**
   String minBidDisplay(Object arg0);
 
+  /// No description provided for @myBidDisplay.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرضك الحالي: {arg0} ج.م'**
+  String myBidDisplay(Object arg0);
+
   /// No description provided for @yourAuctionCannotBid.
   ///
   /// In ar, this message translates to:
@@ -3733,6 +3883,150 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'5,000+ نقطة'**
   String get tierVipRange;
+
+  /// No description provided for @redeemableOffersSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'استبدل نقاطك بقسيمة'**
+  String get redeemableOffersSection;
+
+  /// No description provided for @noRedeemableOffers.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد عروض قابلة للاستبدال بالنقاط حالياً'**
+  String get noRedeemableOffers;
+
+  /// No description provided for @redeemDiscountVoucherCta.
+  ///
+  /// In ar, this message translates to:
+  /// **'استبدل {cost} نقطة بهذا الخصم'**
+  String redeemDiscountVoucherCta(Object cost);
+
+  /// No description provided for @redeemCashbackVoucherCta.
+  ///
+  /// In ar, this message translates to:
+  /// **'استبدل {cost} نقطة بهذا الكاش باك'**
+  String redeemCashbackVoucherCta(Object cost);
+
+  /// No description provided for @confirmRedeemOfferMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم خصم {cost} نقطة من رصيدك لتفعيل هذه القسيمة.'**
+  String confirmRedeemOfferMessage(Object cost);
+
+  /// No description provided for @redeemOfferSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم استبدال {cost} نقطة بنجاح'**
+  String redeemOfferSuccess(Object cost);
+
+  /// No description provided for @redeemPackageWithPointsBannerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استبدل باقة مجانية بالنقاط'**
+  String get redeemPackageWithPointsBannerTitle;
+
+  /// No description provided for @redeemPackageWithPointsBannerSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدم نقاطك بدلاً من الدفع اليدوي'**
+  String get redeemPackageWithPointsBannerSubtitle;
+
+  /// No description provided for @membershipLevelSectionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستوى عضويتك'**
+  String get membershipLevelSectionTitle;
+
+  /// No description provided for @membershipLevelOrdersToNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} طلبات مكتملة إضافية للوصول إلى {label}'**
+  String membershipLevelOrdersToNext(Object count, Object label);
+
+  /// No description provided for @membershipLevelMaxReached.
+  ///
+  /// In ar, this message translates to:
+  /// **'لقد وصلت إلى أعلى مستوى'**
+  String get membershipLevelMaxReached;
+
+  /// No description provided for @membershipDiscountPerk.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم {percent}% على الطلبات المكتملة'**
+  String membershipDiscountPerk(Object percent);
+
+  /// No description provided for @membershipCashbackPerk.
+  ///
+  /// In ar, this message translates to:
+  /// **'كاش باك {percent}% على الطلبات المكتملة'**
+  String membershipCashbackPerk(Object percent);
+
+  /// No description provided for @levelBasic.
+  ///
+  /// In ar, this message translates to:
+  /// **'أساسي'**
+  String get levelBasic;
+
+  /// No description provided for @levelVerified.
+  ///
+  /// In ar, this message translates to:
+  /// **'موثّق'**
+  String get levelVerified;
+
+  /// No description provided for @levelReliable.
+  ///
+  /// In ar, this message translates to:
+  /// **'موثوق'**
+  String get levelReliable;
+
+  /// No description provided for @levelGolden.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذهبي'**
+  String get levelGolden;
+
+  /// No description provided for @levelElite.
+  ///
+  /// In ar, this message translates to:
+  /// **'النخبة'**
+  String get levelElite;
+
+  /// No description provided for @levelLegendary.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسطوري'**
+  String get levelLegendary;
+
+  /// No description provided for @manualPaymentWithProofOption.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفع يدوي بإثبات'**
+  String get manualPaymentWithProofOption;
+
+  /// No description provided for @paidWithPointsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الدفع بالنقاط'**
+  String get paidWithPointsLabel;
+
+  /// No description provided for @orderItemBreakdownTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل السعر'**
+  String get orderItemBreakdownTitle;
+
+  /// No description provided for @grossTotalLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر الأصلي'**
+  String get grossTotalLabel;
+
+  /// No description provided for @discountAppliedLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصم المطبق'**
+  String get discountAppliedLabel;
 
   /// No description provided for @convertCashbackToPoints.
   ///
@@ -4742,6 +5036,12 @@ abstract class AppLocalizations {
   /// **'{count} مزاد'**
   String auctionCountBadge(int count);
 
+  /// No description provided for @allAuctionsLoaded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم عرض كل المزادات ({count})'**
+  String allAuctionsLoaded(int count);
+
   /// No description provided for @myBidsTooltip.
   ///
   /// In ar, this message translates to:
@@ -4913,7 +5213,7 @@ abstract class AppLocalizations {
   /// No description provided for @ringNumberRequired.
   ///
   /// In ar, this message translates to:
-  /// **'رقم الحلقة *'**
+  /// **'رقم الدبلة *'**
   String get ringNumberRequired;
 
   /// No description provided for @breedRequired.
@@ -5711,8 +6011,14 @@ abstract class AppLocalizations {
   /// No description provided for @brnamjAlwft.
   ///
   /// In ar, this message translates to:
-  /// **'برنامج اللوفت'**
+  /// **'PP'**
   String get brnamjAlwft;
+
+  /// No description provided for @brnamjAlloft.
+  ///
+  /// In ar, this message translates to:
+  /// **'Loft M'**
+  String get brnamjAlloft;
 
   /// No description provided for @active2.
   ///
@@ -7495,6 +7801,210 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عرض جميع الأوسمة'**
   String get viewAllBadges;
+
+  /// No description provided for @badgePurchasable.
+  ///
+  /// In ar, this message translates to:
+  /// **'قابل للشراء'**
+  String get badgePurchasable;
+
+  /// No description provided for @buyBadgeFor.
+  ///
+  /// In ar, this message translates to:
+  /// **'شراء مقابل {cost} نقطة'**
+  String buyBadgeFor(int cost);
+
+  /// No description provided for @badgePurchasedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم شراء الشارة بنجاح!'**
+  String get badgePurchasedSuccess;
+
+  /// No description provided for @badgePurchaseFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل في شراء الشارة'**
+  String get badgePurchaseFailed;
+
+  /// No description provided for @confirmPurchaseTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الشراء'**
+  String get confirmPurchaseTitle;
+
+  /// No description provided for @pointsWillBeDeducted.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم خصم {cost} نقطة من رصيدك'**
+  String pointsWillBeDeducted(int cost);
+
+  /// No description provided for @badgeRequestSubmitted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال طلب الشراء للمراجعة'**
+  String get badgeRequestSubmitted;
+
+  /// No description provided for @badgeRequestSubmitFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل إرسال طلب الشراء'**
+  String get badgeRequestSubmitFailed;
+
+  /// No description provided for @badgeRequestPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد المراجعة'**
+  String get badgeRequestPending;
+
+  /// No description provided for @badgeRequestPendingInfo.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبك قيد مراجعة الإدارة، وسيتم إعلامك فور اتخاذ القرار.'**
+  String get badgeRequestPendingInfo;
+
+  /// No description provided for @badgeRequestRejectedBanner.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم رفض طلبك السابق وتمت إعادة النقاط إلى رصيدك'**
+  String get badgeRequestRejectedBanner;
+
+  /// No description provided for @badgeRequestRejectedReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبب: {reason}'**
+  String badgeRequestRejectedReason(String reason);
+
+  /// No description provided for @badgeRequestNoteLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة'**
+  String get badgeRequestNoteLabel;
+
+  /// No description provided for @badgeRequestNoteHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف ملاحظة اختيارية لهذا الطلب'**
+  String get badgeRequestNoteHint;
+
+  /// No description provided for @submitRequestBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الطلب'**
+  String get submitRequestBtn;
+
+  /// No description provided for @howYouEarnedThisBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف حصلت على هذه الوسمة'**
+  String get howYouEarnedThisBadge;
+
+  /// No description provided for @badgeRevokedOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الإلغاء'**
+  String get badgeRevokedOn;
+
+  /// No description provided for @criteriaActivityType.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع النشاط'**
+  String get criteriaActivityType;
+
+  /// No description provided for @birdColour.
+  ///
+  /// In ar, this message translates to:
+  /// **'لون الحمامة'**
+  String get birdColour;
+
+  /// No description provided for @birdColourHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: أبيض، رمادي...'**
+  String get birdColourHint;
+
+  /// No description provided for @birdPriceField.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر (ج.م)'**
+  String get birdPriceField;
+
+  /// No description provided for @irpaSupport.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب مساعدة IRPA'**
+  String get irpaSupport;
+
+  /// No description provided for @irpaSupportHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'فريق IRPA جاهز لمساعدتك في المزادات، اللوقت، والعضويات.'**
+  String get irpaSupportHint;
+
+  /// No description provided for @callAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصال'**
+  String get callAction;
+
+  /// No description provided for @whatsappAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'واتساب'**
+  String get whatsappAction;
+
+  /// No description provided for @sendToTeam.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال للفريق'**
+  String get sendToTeam;
+
+  /// No description provided for @writeYourQuestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب سؤالك أو مشكلتك...'**
+  String get writeYourQuestion;
+
+  /// No description provided for @messageSentSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال رسالتك بنجاح'**
+  String get messageSentSuccess;
+
+  /// No description provided for @noSupportContact.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد رقم تواصل متاح حالياً'**
+  String get noSupportContact;
+
+  /// No description provided for @contactUs.
+  ///
+  /// In ar, this message translates to:
+  /// **'تواصل معنا'**
+  String get contactUs;
+
+  /// No description provided for @sortBy.
+  ///
+  /// In ar, this message translates to:
+  /// **'ترتيب حسب'**
+  String get sortBy;
+
+  /// No description provided for @sortDefault.
+  ///
+  /// In ar, this message translates to:
+  /// **'الافتراضي'**
+  String get sortDefault;
+
+  /// No description provided for @sortMostRecent.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحدث'**
+  String get sortMostRecent;
+
+  /// No description provided for @sortMostBidders.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكثر مزايدين'**
+  String get sortMostBidders;
 }
 
 class _AppLocalizationsDelegate

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../../../core/constants/app_colors.dart';
+import '../../../../../core/services/permission_service.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
 import 'public_bird_page.dart';
 
@@ -21,6 +22,14 @@ class BirdQrScannerPage extends StatefulWidget {
 class _BirdQrScannerPageState extends State<BirdQrScannerPage> {
   final MobileScannerController _ctrl = MobileScannerController();
   bool _navigating = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Ask up front so the branded errorBuilder (not the bare OS dialog) is
+    // what the user sees if they deny — matches the rest of the app's flow.
+    PermissionService.requestCameraPermission();
+  }
 
   @override
   void dispose() {
@@ -96,6 +105,19 @@ class _BirdQrScannerPageState extends State<BirdQrScannerPage> {
           MobileScanner(
             controller: _ctrl,
             onDetect: _onDetect,
+            errorBuilder: (context, error, child) {
+              if (error.errorCode == MobileScannerErrorCode.permissionDenied) {
+                return _CameraPermissionDeniedView(
+                  onOpenSettings: PermissionService.openSettings,
+                );
+              }
+              return Center(
+                child: Text(
+                  AppLocalizations.of(context).tathrTshghylAlkamyra,
+                  style: const TextStyle(color: Colors.white54, fontSize: 14),
+                ),
+              );
+            },
           ),
 
           // ── Scan frame overlay ────────────────────────────────────────
@@ -127,6 +149,47 @@ class _BirdQrScannerPageState extends State<BirdQrScannerPage> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _CameraPermissionDeniedView extends StatelessWidget {
+  final VoidCallback onOpenSettings;
+
+  _CameraPermissionDeniedView({required this.onOpenSettings});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: Colors.black,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.no_photography_outlined,
+                color: Colors.white38, size: 48),
+            const SizedBox(height: 12),
+            Text(
+              'يحتاج التطبيق إذن الوصول إلى الكاميرا لمسح الرمز',
+              style: const TextStyle(color: Colors.white54, fontSize: 14),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: onOpenSettings,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 28, vertical: 12),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+              ),
+              child: const Text('فتح الإعدادات',
+                  style: TextStyle(color: Colors.white, fontSize: 14)),
+            ),
+          ],
+        ),
       ),
     );
   }

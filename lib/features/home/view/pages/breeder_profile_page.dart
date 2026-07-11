@@ -1,8 +1,10 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
+import '../../../../../core/widgets/seller_follow_button.dart';
+import '../../../../../core/widgets/shell_scaffold.dart';
 import '../../../../features/auth/viewmodel/auth_bloc.dart';
 import '../../../../features/chat/view/pages/chat_room_page.dart';
 import '../../../../features/chat/viewmodel/chat_bloc.dart';
@@ -10,6 +12,7 @@ import '../../../../features/feed/viewmodel/feed_bloc.dart';
 import '../../model/seller_model.dart';
 
 import '../../../../l10n/app_localizations.dart';
+
 class BreederProfilePage extends StatelessWidget {
   final SellerModel seller;
 
@@ -28,9 +31,9 @@ class BreederProfilePage extends StatelessWidget {
             backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,
             elevation: 0,
-            leading: IconButton(
-              icon: Icon(Icons.arrow_forward_ios_rounded, size: 20),
-              onPressed: () => Navigator.pop(context),
+            leading: ShellBackButton(
+              color: Colors.white,
+              onPressed: () => Navigator.of(context).maybePop(),
             ),
             actions: [
               BlocBuilder<FeedBloc, FeedState>(
@@ -38,29 +41,33 @@ class BreederProfilePage extends StatelessWidget {
                     p.blockedProfileIds.contains(seller.id) !=
                     c.blockedProfileIds.contains(seller.id),
                 builder: (context, state) {
-                  final isBlocked =
-                      state.blockedProfileIds.contains(seller.id);
+                  final isBlocked = state.blockedProfileIds.contains(seller.id);
                   return PopupMenuButton<String>(
-                    icon: Icon(Icons.more_vert_rounded,
-                        color: Colors.white),
+                    icon: Icon(Icons.more_vert_rounded, color: Colors.white),
                     onSelected: (value) {
                       if (value == 'block') {
-                        context
-                            .read<FeedBloc>()
-                            .add(FeedBlockRequested(seller.id));
+                        context.read<FeedBloc>().add(
+                          FeedBlockRequested(seller.id),
+                        );
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text(AppLocalizations.of(context).sellerBlockedSuccess),
+                            content: Text(
+                              AppLocalizations.of(context).sellerBlockedSuccess,
+                            ),
                             behavior: SnackBarBehavior.floating,
                           ),
                         );
                       } else if (value == 'unblock') {
-                        context
-                            .read<FeedBloc>()
-                            .add(FeedUnblockRequested(seller.id));
+                        context.read<FeedBloc>().add(
+                          FeedUnblockRequested(seller.id),
+                        );
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text(AppLocalizations.of(context).sellerUnblockedSuccess),
+                            content: Text(
+                              AppLocalizations.of(
+                                context,
+                              ).sellerUnblockedSuccess,
+                            ),
                             behavior: SnackBarBehavior.floating,
                           ),
                         );
@@ -82,7 +89,9 @@ class BreederProfilePage extends StatelessWidget {
                             ),
                             SizedBox(width: 8),
                             Text(
-                              isBlocked ? AppLocalizations.of(context).unblockSeller : AppLocalizations.of(context).blockSeller,
+                              isBlocked
+                                  ? AppLocalizations.of(context).unblockSeller
+                                  : AppLocalizations.of(context).blockSeller,
                               style: TextStyle(
                                 color: isBlocked
                                     ? AppColors.primary
@@ -148,10 +157,15 @@ class BreederProfilePage extends StatelessWidget {
                           child: CircleAvatar(
                             radius: 40,
                             backgroundColor: AppColors.primaryLight,
-                            backgroundImage: (seller.avatarUrl != null && seller.avatarUrl!.isNotEmpty)
-                                ? NetworkImage(seller.avatarUrl!) as ImageProvider
+                            backgroundImage:
+                                (seller.avatarUrl != null &&
+                                    seller.avatarUrl!.isNotEmpty)
+                                ? NetworkImage(seller.avatarUrl!)
+                                      as ImageProvider
                                 : null,
-                            child: (seller.avatarUrl == null || seller.avatarUrl!.isEmpty)
+                            child:
+                                (seller.avatarUrl == null ||
+                                    seller.avatarUrl!.isEmpty)
                                 ? Text(
                                     seller.nickname.isNotEmpty
                                         ? seller.nickname[0].toUpperCase()
@@ -254,7 +268,10 @@ class BreederProfilePage extends StatelessWidget {
                 // ── Follow button ────────────────────────────────────────────
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16),
-                  child: _FollowButton(sellerId: seller.id),
+                  child: _FollowButton(
+                    sellerId: seller.id,
+                    sellerName: seller.nickname,
+                  ),
                 ),
 
                 SizedBox(height: 10),
@@ -279,7 +296,9 @@ class BreederProfilePage extends StatelessWidget {
                     children: [
                       Text(
                         seller.country.isNotEmpty
-                            ? AppLocalizations.of(context).mrbyMhtrfMn(seller.country)
+                            ? AppLocalizations.of(
+                                context,
+                              ).mrbyMhtrfMn(seller.country)
                             : AppLocalizations.of(context).noAdditionalInfo,
                         style: TextStyle(
                           fontSize: 14,
@@ -355,58 +374,31 @@ class BreederProfilePage extends StatelessWidget {
 // ── Follow button ─────────────────────────────────────────────────────────────
 class _FollowButton extends StatelessWidget {
   final int sellerId;
-  _FollowButton({required this.sellerId});
+  final String sellerName;
+  _FollowButton({required this.sellerId, required this.sellerName});
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<FeedBloc, FeedState>(
       buildWhen: (p, c) =>
           p.followedSellerIds.contains(sellerId) !=
-          c.followedSellerIds.contains(sellerId),
+              c.followedSellerIds.contains(sellerId) ||
+          p.blockedProfileIds.contains(sellerId) !=
+              c.blockedProfileIds.contains(sellerId),
       builder: (context, state) {
-        final isFollowing = state.followedSellerIds.contains(sellerId);
         return SizedBox(
           width: double.infinity,
           height: 50,
-          child: isFollowing
-              ? OutlinedButton.icon(
-                  onPressed: () => context
-                      .read<FeedBloc>()
-                      .add(FeedUnfollowRequested(sellerId)),
-                  icon: Icon(Icons.check_circle_rounded, size: 20),
-                  label: Text(
-                    AppLocalizations.of(context).followingNow,
-                    style:
-                        TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.primary,
-                    side:
-                        BorderSide(color: AppColors.primary, width: 1.5),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                )
-              : ElevatedButton.icon(
-                  onPressed: () => context
-                      .read<FeedBloc>()
-                      .add(FeedFollowRequested(sellerId)),
-                  icon: Icon(Icons.person_add_rounded, size: 20),
-                  label: Text(
-                    AppLocalizations.of(context).follow,
-                    style:
-                        TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                ),
+          child: SellerFollowButton(
+            isFollowing: state.followedSellerIds.contains(sellerId),
+            isBlocked: state.blockedProfileIds.contains(sellerId),
+            sellerName: sellerName,
+            size: SellerFollowButtonSize.full,
+            onFollow: () =>
+                context.read<FeedBloc>().add(FeedFollowRequested(sellerId)),
+            onUnfollow: () =>
+                context.read<FeedBloc>().add(FeedUnfollowRequested(sellerId)),
+          ),
         );
       },
     );
@@ -438,24 +430,27 @@ class _ChatButton extends StatelessWidget {
           child: OutlinedButton.icon(
             onPressed: isFollowing
                 ? () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => BlocProvider(
-                          create: (_) => sl<ChatBloc>()
-                            ..add(ChatStarted(profileType: 'Customer')),
-                          child: ChatRoomPage(
-                            receiverProfileId: sellerId,
-                            partnerNickname: sellerNickname,
-                          ),
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => BlocProvider(
+                        create: (_) =>
+                            sl<ChatBloc>()
+                              ..add(ChatStarted(profileType: 'Customer')),
+                        child: ChatRoomPage(
+                          receiverProfileId: sellerId,
+                          partnerNickname: sellerNickname,
                         ),
                       ),
-                    )
-                : () => ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(AppLocalizations.of(context).mustFollowFirst),
-                        behavior: SnackBarBehavior.floating,
-                      ),
                     ),
+                  )
+                : () => ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        AppLocalizations.of(context).mustFollowFirst,
+                      ),
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  ),
             icon: Icon(
               Icons.chat_bubble_outline_rounded,
               size: 20,
@@ -470,8 +465,9 @@ class _ChatButton extends StatelessWidget {
               ),
             ),
             style: OutlinedButton.styleFrom(
-              foregroundColor:
-                  isFollowing ? AppColors.primary : AppColors.textHint,
+              foregroundColor: isFollowing
+                  ? AppColors.primary
+                  : AppColors.textHint,
               side: BorderSide(
                 color: isFollowing ? AppColors.primary : AppColors.border,
                 width: 1.5,
@@ -612,7 +608,9 @@ class _AuctionPlaceholderTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  index == 0 ? AppLocalizations.of(context).auction6 : AppLocalizations.of(context).pairType4,
+                  index == 0
+                      ? AppLocalizations.of(context).auction6
+                      : AppLocalizations.of(context).pairType4,
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -621,7 +619,9 @@ class _AuctionPlaceholderTile extends StatelessWidget {
                 ),
                 SizedBox(height: 4),
                 Text(
-                  index == 0 ? AppLocalizations.of(context).sarMbdyyJM : AppLocalizations.of(context).sarMbdyyJM2,
+                  index == 0
+                      ? AppLocalizations.of(context).sarMbdyyJM
+                      : AppLocalizations.of(context).sarMbdyyJM2,
                   style: TextStyle(
                     fontSize: 13,
                     color: AppColors.primary,
@@ -641,9 +641,9 @@ class _AuctionPlaceholderTile extends StatelessWidget {
               child: Icon(
                 Icons.flutter_dash,
                 color: AppColors.primary,
-                  size: 28,
-                ),
+                size: 28,
               ),
+            ),
           ),
         ],
       ),

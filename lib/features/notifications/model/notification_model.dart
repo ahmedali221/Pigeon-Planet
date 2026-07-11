@@ -17,6 +17,16 @@ enum NotificationType {
   auctionBuyNowSuccess,
   orderItemPendingSeller,
   orderItemAutoCancelled,
+  agentRequestApproved,
+  agentRequestRejected,
+  auctionEnded,
+  depositProofSubmitted,
+  depositProofApproved,
+  depositProofRejected,
+  auctionWinCancelled,
+  auctionAwardedSecondBidder,
+  auctionReopened,
+  depositForfeited,
   unknown,
 }
 
@@ -105,6 +115,26 @@ class NotificationModel {
         return NotificationType.orderItemPendingSeller;
       case 'order_item_auto_cancelled':
         return NotificationType.orderItemAutoCancelled;
+      case 'agent_request_approved':
+        return NotificationType.agentRequestApproved;
+      case 'agent_request_rejected':
+        return NotificationType.agentRequestRejected;
+      case 'auction_ended':
+        return NotificationType.auctionEnded;
+      case 'deposit_proof_submitted':
+        return NotificationType.depositProofSubmitted;
+      case 'deposit_proof_approved':
+        return NotificationType.depositProofApproved;
+      case 'deposit_proof_rejected':
+        return NotificationType.depositProofRejected;
+      case 'auction_win_cancelled':
+        return NotificationType.auctionWinCancelled;
+      case 'auction_awarded_second_bidder':
+        return NotificationType.auctionAwardedSecondBidder;
+      case 'auction_reopened':
+        return NotificationType.auctionReopened;
+      case 'deposit_forfeited':
+        return NotificationType.depositForfeited;
       default:
         return NotificationType.unknown;
     }

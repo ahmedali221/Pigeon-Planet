@@ -36,7 +36,7 @@ class ProfileSwitcherPage extends StatelessWidget {
         listenWhen: (previous, current) =>
             previous is AuthSwitchingProfile && current is AuthSuccess,
         listener: (context, state) {
-          context.read<ProfileBloc>().add(ProfileRoomsLoadRequested());
+          Navigator.of(context).pop();
         },
         child: BlocConsumer<ProfileBloc, ProfileState>(
           listenWhen: (p, c) => p.roomsStatus != c.roomsStatus,

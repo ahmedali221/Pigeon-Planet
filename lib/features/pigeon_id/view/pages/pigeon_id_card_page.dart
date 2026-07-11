@@ -76,8 +76,8 @@ class PigeonIdCardPage extends StatelessWidget {
       builder: (context, state) {
         final genderColor = state.gender == PigeonGender.female
             ? AppColors.red
-            : state.gender == PigeonGender.young
-                ? AppColors.orange
+            : state.gender == PigeonGender.unspecified
+                ? AppColors.textSecondary
                 : AppColors.blue;
         final genderLabel = state.gender.label;
 
@@ -226,21 +226,6 @@ class PigeonIdCardPage extends StatelessWidget {
                                     valueColor: AppColors.primary,
                                     bold: true,
                                   ),
-                                  SizedBox(height: 12),
-                                  _InfoRow(
-                                    icon: Icons.pets_rounded,
-                                    label: AppLocalizations.of(context).breed,
-                                    value: state.breed,
-                                  ),
-                                  if (state.hatchDate != null) ...[
-                                    SizedBox(height: 12),
-                                    _InfoRow(
-                                      icon: Icons.cake_rounded,
-                                      label: AppLocalizations.of(context).hatchDate,
-                                      value:
-                                          '${state.hatchDate!.day}/${state.hatchDate!.month}/${state.hatchDate!.year}',
-                                    ),
-                                  ],
                                   SizedBox(height: 12),
                                   _InfoRow(
                                     icon: Icons.verified_rounded,

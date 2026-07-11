@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
+import '../../../../../core/widgets/shell_scaffold.dart';
+import '../../../../../core/widgets/price_text.dart';
 import '../../../auctions/model/bird_summary_model.dart';
 import '../../../auctions/view/pages/bird_detail_page.dart';
 import '../../../auctions/viewmodel/auctions_bloc.dart';
@@ -11,6 +13,7 @@ import '../../../pigeon_id/view/pages/pigeon_id_form_page.dart';
 import '../../../pigeon_id/viewmodel/pigeon_id_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
+
 class SellerMyBirdsPage extends StatelessWidget {
   SellerMyBirdsPage({super.key, this.mineOnly = true});
 
@@ -118,9 +121,9 @@ class _SellerMyBirdsViewState extends State<_SellerMyBirdsView> {
                     color: AppColors.primary,
                   ),
                 ),
-                leading: IconButton(
-                  icon: Icon(Icons.arrow_forward_ios_rounded, size: 20),
-                  onPressed: () => Navigator.pop(context),
+                leading: ShellBackButton(
+                  color: AppColors.primary,
+                  onPressed: () => Navigator.of(context).maybePop(),
                 ),
                 actions: [
                   IconButton(
@@ -404,12 +407,12 @@ class _BirdListTile extends StatelessWidget {
         ? AppLocalizations.of(context).male
         : bird.gender == 'female'
         ? AppLocalizations.of(context).female
-        : AppLocalizations.of(context).genderYoung;
+        : AppLocalizations.of(context).genderUnspecified;
     final genderColor = bird.gender == 'male'
         ? AppColors.blue
         : bird.gender == 'female'
         ? AppColors.red
-        : AppColors.orange;
+        : AppColors.textSecondary;
 
     final availableIds = context
         .read<AuctionsBloc>()
@@ -450,9 +453,7 @@ class _BirdListTile extends StatelessWidget {
           children: [
             // thumbnail
             ClipRRect(
-              borderRadius: BorderRadius.horizontal(
-                right: Radius.circular(15),
-              ),
+              borderRadius: BorderRadius.horizontal(right: Radius.circular(15)),
               child: SizedBox(
                 width: 90,
                 height: 96,
@@ -507,8 +508,8 @@ class _BirdListTile extends StatelessWidget {
                           ),
                         if (bird.price > 0) ...[
                           SizedBox(width: 8),
-                          Text(
-                            AppLocalizations.of(context).priceEgpFormat(bird.price.toStringAsFixed(0)),
+                          PriceText(
+                            bird.price,
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,

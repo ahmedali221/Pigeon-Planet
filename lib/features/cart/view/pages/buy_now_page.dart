@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/file_source_sheet.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
+import '../../../../core/widgets/price_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../market/model/product_model.dart';
 import '../../viewmodel/cart_bloc.dart';
@@ -240,8 +241,8 @@ class _ProductSummaryCard extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(
-                    '${product.price.toStringAsFixed(2)} ر.س',
+                  PriceText(
+                    product.price,
                     style: const TextStyle(
                       fontSize: 12,
                       color: AppColors.textHint,
@@ -270,8 +271,8 @@ class _ProductSummaryCard extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              Text(
-                '${total.toStringAsFixed(2)} ر.س',
+              PriceText(
+                total,
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -500,8 +501,8 @@ class _PlaceOrderFooter extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              Text(
-                '${total.toStringAsFixed(2)} ر.س',
+              PriceText(
+                total,
                 style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,

@@ -62,8 +62,7 @@ class HomeProviderFeaturesSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.verified_rounded,
-                  color: AppColors.purple, size: 18),
+              Icon(Icons.verified_rounded, color: AppColors.purple, size: 18),
               SizedBox(width: 8),
               Text(
                 AppLocalizations.of(context).providerFeatures,
@@ -82,18 +81,20 @@ class HomeProviderFeaturesSection extends StatelessWidget {
           if (notes.isEmpty)
             const _FallbackTiles()
           else
-            ...notes.expand((n) => [
-                  _FeatureTile(
-                    icon: _iconForKey(n.key),
-                    title: n.title,
-                    subtitle: n.subtitle,
-                    color: _color(n.accent),
-                    lightColor: _light(n.accent),
-                    trailingIcon: _trailing(n.accent, n.done),
-                    done: n.done,
-                  ),
-                  const SizedBox(height: 8),
-                ]),
+            ...notes.expand(
+              (n) => [
+                _FeatureTile(
+                  icon: _iconForKey(n.key),
+                  title: n.title,
+                  subtitle: n.subtitle,
+                  color: _color(n.accent),
+                  lightColor: _light(n.accent),
+                  trailingIcon: _trailing(n.accent, n.done),
+                  done: n.done,
+                ),
+                const SizedBox(height: 8),
+              ],
+            ),
 
           const SizedBox(height: 10),
 
@@ -112,7 +113,9 @@ class HomeProviderFeaturesSection extends StatelessWidget {
                         ? AppLocalizations.of(context).sellerActivationRequired
                         : AppLocalizations.of(context).digitalIdVideoRequired,
                     style: const TextStyle(
-                        fontSize: 12, color: Color(0xFF795548)),
+                      fontSize: 12,
+                      color: Color(0xFF795548),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -242,7 +245,9 @@ class _FeatureTile extends StatelessWidget {
                 Text(
                   subtitle,
                   style: const TextStyle(
-                      fontSize: 11, color: AppColors.textSecondary),
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ],
             ),

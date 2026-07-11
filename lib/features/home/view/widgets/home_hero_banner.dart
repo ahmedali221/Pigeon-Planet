@@ -66,17 +66,17 @@ class _HomeHeroBannerState extends State<HomeHeroBanner> {
                 final banner = widget.banners[i];
                 final imageUrl = banner['imageUrl'] as String? ?? '';
                 return Container(
-                  decoration:
-                      BoxDecoration(color: Color(banner['color'] as int)),
+                  decoration: BoxDecoration(
+                    color: Color(banner['color'] as int),
+                  ),
                   child: Stack(
                     children: [
                       Positioned.fill(
                         child: Image.network(
                           imageUrl,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => Container(
-                            color: Color(banner['color'] as int),
-                          ),
+                          errorBuilder: (_, _, _) =>
+                              Container(color: Color(banner['color'] as int)),
                         ),
                       ),
                       Positioned.fill(
@@ -118,10 +118,7 @@ class _HomeHeroBannerState extends State<HomeHeroBanner> {
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
                                 shadows: [
-                                  Shadow(
-                                    color: Colors.black45,
-                                    blurRadius: 4,
-                                  ),
+                                  Shadow(color: Colors.black45, blurRadius: 4),
                                 ],
                               ),
                             ),

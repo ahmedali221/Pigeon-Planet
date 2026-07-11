@@ -3,21 +3,29 @@ import '../../../../core/network/dio_client.dart';
 
 class PointTransactionModel {
   final int id;
+  final int? userId;
+  final int? profileId;
   final String transactionType;
+  final String transactionTypeDisplay;
   final int points;
   final int balanceAfter;
   final String reason;
   final String? sourceType;
+  final String? sourceTypeDisplay;
   final String? sourceId;
   final String created;
 
   const PointTransactionModel({
     required this.id,
+    this.userId,
+    this.profileId,
     required this.transactionType,
+    required this.transactionTypeDisplay,
     required this.points,
     required this.balanceAfter,
     required this.reason,
     this.sourceType,
+    this.sourceTypeDisplay,
     this.sourceId,
     required this.created,
   });
@@ -25,11 +33,15 @@ class PointTransactionModel {
   factory PointTransactionModel.fromJson(Map<String, dynamic> json) {
     return PointTransactionModel(
       id: (json['id'] as num?)?.toInt() ?? 0,
+      userId: (json['user_id'] as num?)?.toInt(),
+      profileId: (json['profile_id'] as num?)?.toInt(),
       transactionType: json['transaction_type'] as String? ?? '',
+      transactionTypeDisplay: json['transaction_type_display'] as String? ?? '',
       points: (json['points'] as num?)?.toInt() ?? 0,
       balanceAfter: (json['balance_after'] as num?)?.toInt() ?? 0,
       reason: json['reason'] as String? ?? '',
       sourceType: json['source_type'] as String?,
+      sourceTypeDisplay: json['source_type_display'] as String?,
       sourceId: json['source_id'] as String?,
       created: json['created'] as String? ?? '',
     );
@@ -81,6 +93,7 @@ class BadgeCatalogItem {
   final String criteriaType;
   final String criteriaTypeDisplay;
   final int? criteriaThreshold;
+  final int? pointCost;
   final String iconUrl;
 
   const BadgeCatalogItem({
@@ -90,8 +103,12 @@ class BadgeCatalogItem {
     required this.criteriaType,
     required this.criteriaTypeDisplay,
     required this.criteriaThreshold,
+    required this.pointCost,
     required this.iconUrl,
   });
+
+  bool get isPurchasable =>
+      criteriaType == 'purchasable' && (pointCost ?? 0) > 0;
 
   factory BadgeCatalogItem.fromJson(Map<String, dynamic> json) =>
       BadgeCatalogItem(
@@ -101,6 +118,7 @@ class BadgeCatalogItem {
         criteriaType: json['criteria_type'] as String? ?? '',
         criteriaTypeDisplay: json['criteria_type_display'] as String? ?? '',
         criteriaThreshold: _readCriteriaThreshold(json['criteria_value']),
+        pointCost: _readPointCost(json),
         iconUrl: json['icon_url'] as String? ?? '',
       );
 
@@ -111,6 +129,63 @@ class BadgeCatalogItem {
     }
     return null;
   }
+
+  static int? _readPointCost(Map<String, dynamic> json) {
+    final direct = json['point_cost'];
+    if (direct is num) return direct.toInt();
+    final cv = json['criteria_value'];
+    if (cv is Map && cv['point_cost'] is num) {
+      return (cv['point_cost'] as num).toInt();
+    }
+    return null;
+  }
+}
+
+class BadgePurchaseRequestModel {
+  final int id;
+  final String badgeType;
+  final String name;
+  final String description;
+  final String iconUrl;
+  final int pointCost;
+  final String status;
+  final String statusDisplay;
+  final String? buyerNote;
+  final String? rejectionReason;
+  final String created;
+
+  const BadgePurchaseRequestModel({
+    required this.id,
+    required this.badgeType,
+    required this.name,
+    required this.description,
+    required this.iconUrl,
+    required this.pointCost,
+    required this.status,
+    required this.statusDisplay,
+    this.buyerNote,
+    this.rejectionReason,
+    required this.created,
+  });
+
+  bool get isPending => status == 'pending';
+  bool get isRejected => status == 'rejected';
+
+  factory BadgePurchaseRequestModel.fromJson(Map<String, dynamic> json) {
+    return BadgePurchaseRequestModel(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      badgeType: json['badge_type'] as String? ?? '',
+      name: json['name'] as String? ?? '',
+      description: json['description'] as String? ?? '',
+      iconUrl: json['icon_url'] as String? ?? '',
+      pointCost: (json['point_cost'] as num?)?.toInt() ?? 0,
+      status: json['status'] as String? ?? '',
+      statusDisplay: json['status_display'] as String? ?? '',
+      buyerNote: json['buyer_note'] as String?,
+      rejectionReason: json['rejection_reason'] as String?,
+      created: json['created'] as String? ?? '',
+    );
+  }
 }
 
 class LoyaltySnapshot {
@@ -120,6 +195,7 @@ class LoyaltySnapshot {
   final List<PointTransactionModel> transactions;
   final List<BadgeAwardModel> badges;
   final List<BadgeCatalogItem> catalog;
+  final List<BadgePurchaseRequestModel> badgeRequests;
 
   const LoyaltySnapshot({
     required this.balance,
@@ -128,6 +204,7 @@ class LoyaltySnapshot {
     required this.transactions,
     required this.badges,
     required this.catalog,
+    this.badgeRequests = const [],
   });
 }
 
@@ -158,9 +235,11 @@ abstract class PointsRemoteDataSource {
   Future<int?> fetchLoyaltyBalance();
   Future<int?> fetchPackageBalance();
   Future<List<PointTransactionModel>> fetchTransactions();
-  Future<({int count, List<PointTransactionModel> results})> fetchTransactionPage(int page);
+  Future<({int count, List<PointTransactionModel> results})>
+  fetchTransactionPage(int page);
   Future<List<BadgeAwardModel>> fetchMyBadges({bool includeExpired = false});
   Future<List<BadgeCatalogItem>> fetchBadgeCatalog();
+  Future<List<BadgePurchaseRequestModel>> fetchMyBadgePurchaseRequests();
   Future<LoyaltySnapshot> fetchSnapshot({bool includePackageBalance = true});
 
   /// Converts [cashbackAmount] into PP Coins (20 PP per 1 cashback unit).
@@ -168,6 +247,13 @@ abstract class PointsRemoteDataSource {
   Future<BuyWithCashbackResult> buyWithCashback({
     required double cashbackAmount,
     required String idempotencyKey,
+  });
+
+  /// Submit a request to spend points on a purchasable badge; points are
+  /// held immediately and refunded if a manager rejects the request.
+  Future<BadgePurchaseRequestModel> createBadgePurchaseRequest(
+    String badgeType, {
+    String? buyerNote,
   });
 }
 
@@ -224,7 +310,7 @@ class RealPointsRemoteDataSource implements PointsRemoteDataSource {
 
   @override
   Future<({int count, List<PointTransactionModel> results})>
-      fetchTransactionPage(int page) async {
+  fetchTransactionPage(int page) async {
     final response = await _dio.get(
       ApiConstants.loyaltyPointsTransactions,
       queryParameters: {'page': page},
@@ -232,14 +318,18 @@ class RealPointsRemoteDataSource implements PointsRemoteDataSource {
     final data = response.data;
     final count = data is Map ? (data['count'] as num?)?.toInt() ?? 0 : 0;
     final results = _readList(data)
-        .map((item) =>
-            PointTransactionModel.fromJson(item as Map<String, dynamic>))
+        .map(
+          (item) =>
+              PointTransactionModel.fromJson(item as Map<String, dynamic>),
+        )
         .toList();
     return (count: count, results: results);
   }
 
   @override
-  Future<List<BadgeAwardModel>> fetchMyBadges({bool includeExpired = false}) async {
+  Future<List<BadgeAwardModel>> fetchMyBadges({
+    bool includeExpired = false,
+  }) async {
     final response = await _dio.get(
       ApiConstants.loyaltyMyBadges,
       queryParameters: includeExpired ? {'include_expired': 'true'} : null,
@@ -254,6 +344,18 @@ class RealPointsRemoteDataSource implements PointsRemoteDataSource {
     final response = await _dio.get(ApiConstants.loyaltyBadges);
     return _readList(response.data)
         .map((item) => BadgeCatalogItem.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  @override
+  Future<List<BadgePurchaseRequestModel>> fetchMyBadgePurchaseRequests() async {
+    final response = await _dio.get(ApiConstants.loyaltyBadgeRequests);
+    return _readList(response.data)
+        .map(
+          (item) => BadgePurchaseRequestModel.fromJson(
+            item as Map<String, dynamic>,
+          ),
+        )
         .toList();
   }
 
@@ -275,6 +377,10 @@ class RealPointsRemoteDataSource implements PointsRemoteDataSource {
         fetchBadgeCatalog,
         const <BadgeCatalogItem>[],
       ),
+      _safe<List<BadgePurchaseRequestModel>>(
+        fetchMyBadgePurchaseRequests,
+        const <BadgePurchaseRequestModel>[],
+      ),
     ]);
     final loyaltyBalance = results[0] as int?;
     final packageBalance = results[1] as int?;
@@ -287,6 +393,7 @@ class RealPointsRemoteDataSource implements PointsRemoteDataSource {
       transactions: results[2] as List<PointTransactionModel>,
       badges: results[3] as List<BadgeAwardModel>,
       catalog: results[4] as List<BadgeCatalogItem>,
+      badgeRequests: results[5] as List<BadgePurchaseRequestModel>,
     );
   }
 
@@ -303,6 +410,23 @@ class RealPointsRemoteDataSource implements PointsRemoteDataSource {
       },
     );
     return BuyWithCashbackResult.fromJson(
+      response.data as Map<String, dynamic>,
+    );
+  }
+
+  @override
+  Future<BadgePurchaseRequestModel> createBadgePurchaseRequest(
+    String badgeType, {
+    String? buyerNote,
+  }) async {
+    final response = await _dio.post(
+      ApiConstants.loyaltyBadgeRequests,
+      data: {
+        'badge_type': badgeType,
+        if (buyerNote != null && buyerNote.isNotEmpty) 'buyer_note': buyerNote,
+      },
+    );
+    return BadgePurchaseRequestModel.fromJson(
       response.data as Map<String, dynamic>,
     );
   }

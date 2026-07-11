@@ -1,5 +1,6 @@
 import 'auction_event_model.dart';
 import 'auction_item_model.dart';
+import 'seller_term_model.dart';
 
 class AuctionModel {
   final int id;
@@ -15,8 +16,6 @@ class AuctionModel {
   final int? timeRemaining;
   final bool isActive;
   final bool isEnded;
-  final bool buyNowEnabled;
-  final double? buyNowPrice;
   final double minBidIncrement;
   final double currentPrice;
   final int itemCount;
@@ -29,8 +28,17 @@ class AuctionModel {
   final bool autoExtendEnabled;
   final int? autoExtendMinutes;
   final int? owner;
+  final int? sellerId;
   final bool isVisible;
   final List<AuctionEventModel> events;
+  final bool isConditional;
+  final String conditions;
+  final Map<String, String> paymentMethods;
+  final String? depositDeadline;
+  final List<SellerTermModel> sellerTerms;
+  final DateTime? created;
+  final int biddersCount;
+
   const AuctionModel({
     required this.id,
     required this.title,
@@ -45,8 +53,6 @@ class AuctionModel {
     this.timeRemaining,
     required this.isActive,
     required this.isEnded,
-    required this.buyNowEnabled,
-    this.buyNowPrice,
     required this.minBidIncrement,
     this.currentPrice = 0.0,
     this.itemCount = 0,
@@ -59,8 +65,16 @@ class AuctionModel {
     this.autoExtendEnabled = false,
     this.autoExtendMinutes,
     this.owner,
+    this.sellerId,
     this.isVisible = true,
     this.events = const [],
+    this.isConditional = false,
+    this.conditions = '',
+    this.paymentMethods = const {},
+    this.depositDeadline,
+    this.sellerTerms = const [],
+    this.created,
+    this.biddersCount = 0,
   });
 
   factory AuctionModel.fromJson(Map<String, dynamic> json) {
@@ -78,6 +92,16 @@ class AuctionModel {
     final events = (json['events'] as List<dynamic>? ?? [])
         .map((e) => AuctionEventModel.fromJson(e as Map<String, dynamic>))
         .toList();
+    final sellerTerms = (json['seller_terms'] as List<dynamic>? ?? [])
+        .map((t) => SellerTermModel.fromJson(t as Map<String, dynamic>))
+        .toList();
+
+    final rawMethods = json['payment_methods'];
+    final Map<String, String> paymentMethods = rawMethods is Map
+        ? Map<String, String>.from(
+            rawMethods.map((k, v) => MapEntry(k.toString(), v.toString())))
+        : {};
+    final ownerId = _readId(json['owner']);
 
     return AuctionModel(
       id: json['id'] as int,
@@ -93,10 +117,6 @@ class AuctionModel {
       timeRemaining: json['time_remaining'] as int?,
       isActive: isActive,
       isEnded: isEnded,
-      buyNowEnabled: json['buy_now_enabled'] as bool? ?? false,
-      buyNowPrice: json['buy_now_price'] != null
-          ? double.tryParse(json['buy_now_price'].toString())
-          : null,
       minBidIncrement:
           double.parse((json['min_bid_increment'] ?? '1.00').toString()),
       currentPrice: double.tryParse(json['current_price']?.toString() ?? '') ??
@@ -110,9 +130,41 @@ class AuctionModel {
       paymentDeadlineDays: json['payment_deadline_days'] as int?,
       autoExtendEnabled: json['auto_extend_enabled'] as bool? ?? false,
       autoExtendMinutes: json['auto_extend_minutes'] as int?,
-      owner: json['owner'] as int?,
+      owner: ownerId,
+      sellerId: _readId(json['seller_id']) ??
+          _readId(json['seller']) ??
+          _readId(json['seller_profile']) ??
+          _readId(json['seller_profile_id']) ??
+          _readSellerPackageOwnerId(json['seller_package']) ??
+          ownerId,
       isVisible: json['is_visible'] as bool? ?? true,
       events: events,
+      isConditional: json['is_conditional'] as bool? ?? false,
+      conditions: json['conditions'] as String? ?? '',
+      paymentMethods: paymentMethods,
+      depositDeadline: json['deposit_deadline'] as String?,
+      sellerTerms: sellerTerms,
+      created: json['created'] != null
+          ? DateTime.tryParse(json['created'] as String)
+          : null,
+      biddersCount: json['bidders_count'] as int? ?? 0,
     );
+  }
+
+  static int? _readId(dynamic value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    if (value is String) return int.tryParse(value);
+    if (value is Map<String, dynamic>) {
+      return _readId(value['id']) ?? _readId(value['pk']);
+    }
+    return null;
+  }
+
+  static int? _readSellerPackageOwnerId(dynamic value) {
+    if (value is! Map<String, dynamic>) return null;
+    return _readId(value['owner_id']) ??
+        _readId(value['owner']) ??
+        _readId(value['seller_id']);
   }
 }

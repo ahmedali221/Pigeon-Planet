@@ -4,6 +4,8 @@ enum RacesStatus { initial, loading, loaded, searchResults, error }
 
 enum RacesDetailStatus { initial, loading, loaded, error }
 
+enum RacesFilterOptionsStatus { initial, loading, loaded, error }
+
 enum RaceType { club, olr }
 
 class RacesState extends Equatable {
@@ -30,9 +32,13 @@ class RacesState extends Equatable {
   // ── OLR race filters ──────────────────────────────────────────────────────
   final String pointNameFilter;
   final String stationNameFilter;
-  final String hobbyistNameFilter;
   final String rankFilter;
   final String birdNumberFilter;
+  // ── competitorName covers "Competitor Name" (Club) + "Hobbyist Name" (OLR)
+  final String competitorNameFilter;
+  // ── Filter options loaded from backend ───────────────────────────────────
+  final RaceFilterOptions filterOptions;
+  final RacesFilterOptionsStatus filterOptionsStatus;
   // ── Errors / pagination ───────────────────────────────────────────────────
   final String? errorMessage;
   final String? detailErrorMessage;
@@ -61,9 +67,11 @@ class RacesState extends Equatable {
     this.seasonYearFilter = '',
     this.pointNameFilter = '',
     this.stationNameFilter = '',
-    this.hobbyistNameFilter = '',
     this.rankFilter = '',
     this.birdNumberFilter = '',
+    this.competitorNameFilter = '',
+    this.filterOptions = RaceFilterOptions.empty,
+    this.filterOptionsStatus = RacesFilterOptionsStatus.initial,
     this.errorMessage,
     this.detailErrorMessage,
     this.currentPage = 1,
@@ -79,7 +87,7 @@ class RacesState extends Equatable {
     }
     return pointNameFilter.isNotEmpty ||
         stationNameFilter.isNotEmpty ||
-        hobbyistNameFilter.isNotEmpty ||
+        competitorNameFilter.isNotEmpty ||
         seasonYearFilter.isNotEmpty ||
         rankFilter.isNotEmpty ||
         birdNumberFilter.isNotEmpty;
@@ -106,9 +114,11 @@ class RacesState extends Equatable {
     String? seasonYearFilter,
     String? pointNameFilter,
     String? stationNameFilter,
-    String? hobbyistNameFilter,
     String? rankFilter,
     String? birdNumberFilter,
+    String? competitorNameFilter,
+    RaceFilterOptions? filterOptions,
+    RacesFilterOptionsStatus? filterOptionsStatus,
     String? errorMessage,
     String? detailErrorMessage,
     bool clearError = false,
@@ -144,9 +154,11 @@ class RacesState extends Equatable {
       seasonYearFilter: seasonYearFilter ?? this.seasonYearFilter,
       pointNameFilter: pointNameFilter ?? this.pointNameFilter,
       stationNameFilter: stationNameFilter ?? this.stationNameFilter,
-      hobbyistNameFilter: hobbyistNameFilter ?? this.hobbyistNameFilter,
       rankFilter: rankFilter ?? this.rankFilter,
       birdNumberFilter: birdNumberFilter ?? this.birdNumberFilter,
+      competitorNameFilter: competitorNameFilter ?? this.competitorNameFilter,
+      filterOptions: filterOptions ?? this.filterOptions,
+      filterOptionsStatus: filterOptionsStatus ?? this.filterOptionsStatus,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       detailErrorMessage: clearDetailError
           ? null
@@ -179,9 +191,11 @@ class RacesState extends Equatable {
         seasonYearFilter,
         pointNameFilter,
         stationNameFilter,
-        hobbyistNameFilter,
         rankFilter,
         birdNumberFilter,
+        competitorNameFilter,
+        filterOptions,
+        filterOptionsStatus,
         errorMessage,
         detailErrorMessage,
         currentPage,

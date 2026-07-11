@@ -12,8 +12,8 @@ class TransfersBloc extends Bloc<TransfersEvent, TransfersState> {
   final TransfersRepository _repository;
 
   TransfersBloc({required TransfersRepository repository})
-      : _repository = repository,
-        super(const TransfersState()) {
+    : _repository = repository,
+      super(const TransfersState()) {
     on<TransfersLoadRequested>(_onLoad);
     on<TransferCreateRequested>(_onCreate);
     on<TransferSellerSearchRequested>(_onSearchSellers);
@@ -26,14 +26,12 @@ class TransfersBloc extends Bloc<TransfersEvent, TransfersState> {
     emit(state.copyWith(status: TransfersStatus.loading, clearError: true));
     final result = await _repository.getTransfers(assetId: event.assetId);
     result.fold(
-      (f) => emit(state.copyWith(
-        status: TransfersStatus.error,
-        errorMessage: f.message,
-      )),
-      (transfers) => emit(state.copyWith(
-        status: TransfersStatus.loaded,
-        transfers: transfers,
-      )),
+      (f) => emit(
+        state.copyWith(status: TransfersStatus.error, errorMessage: f.message),
+      ),
+      (transfers) => emit(
+        state.copyWith(status: TransfersStatus.loaded, transfers: transfers),
+      ),
     );
   }
 
@@ -49,10 +47,9 @@ class TransfersBloc extends Bloc<TransfersEvent, TransfersState> {
     final result = await _repository.searchSellers(event.query.trim());
     result.fold(
       (_) => emit(state.copyWith(isSearching: false, sellerSearchResults: [])),
-      (sellers) => emit(state.copyWith(
-        isSearching: false,
-        sellerSearchResults: sellers,
-      )),
+      (sellers) => emit(
+        state.copyWith(isSearching: false, sellerSearchResults: sellers),
+      ),
     );
   }
 
@@ -60,7 +57,9 @@ class TransfersBloc extends Bloc<TransfersEvent, TransfersState> {
     TransferCreateRequested event,
     Emitter<TransfersState> emit,
   ) async {
-    emit(state.copyWith(isCreating: true, clearCreateError: true, created: false));
+    emit(
+      state.copyWith(isCreating: true, clearCreateError: true, created: false),
+    );
     final result = await _repository.createTransfer(
       assetId: event.assetId,
       toProfileId: event.toProfileId,
@@ -68,11 +67,13 @@ class TransfersBloc extends Bloc<TransfersEvent, TransfersState> {
     );
     result.fold(
       (f) => emit(state.copyWith(isCreating: false, createError: f.message)),
-      (transfer) => emit(state.copyWith(
-        isCreating: false,
-        created: true,
-        transfers: [transfer, ...state.transfers],
-      )),
+      (transfer) => emit(
+        state.copyWith(
+          isCreating: false,
+          created: true,
+          transfers: [transfer, ...state.transfers],
+        ),
+      ),
     );
   }
 }

@@ -16,6 +16,8 @@ class ClocksState extends Equatable {
   final ClockOrderModel? currentOrder;
   final List<ClockOrderModel> myOrders;
   final bool myOrdersLoading;
+  final List<ClockAgentModel> agents;
+  final bool agentsLoading;
   final String? errorMessage;
 
   const ClocksState({
@@ -28,6 +30,8 @@ class ClocksState extends Equatable {
     this.currentOrder,
     this.myOrders = const [],
     this.myOrdersLoading = false,
+    this.agents = const [],
+    this.agentsLoading = false,
     this.errorMessage,
   });
 
@@ -43,6 +47,8 @@ class ClocksState extends Equatable {
     bool clearCurrentOrder = false,
     List<ClockOrderModel>? myOrders,
     bool? myOrdersLoading,
+    List<ClockAgentModel>? agents,
+    bool? agentsLoading,
     String? errorMessage,
     bool clearError = false,
   }) {
@@ -58,6 +64,8 @@ class ClocksState extends Equatable {
           clearCurrentOrder ? null : currentOrder ?? this.currentOrder,
       myOrders: myOrders ?? this.myOrders,
       myOrdersLoading: myOrdersLoading ?? this.myOrdersLoading,
+      agents: agents ?? this.agents,
+      agentsLoading: agentsLoading ?? this.agentsLoading,
       errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
     );
   }
@@ -68,6 +76,7 @@ class ClocksState extends Equatable {
         detailStatus, selectedClock,
         orderStatus, currentOrder,
         myOrders, myOrdersLoading,
+        agents, agentsLoading,
         errorMessage,
       ];
 }

@@ -6,6 +6,7 @@ import '../../../../core/widgets/shell_scaffold.dart';
 import '../../../auth/viewmodel/auth_bloc.dart';
 import '../../../cart/view/pages/cart_page.dart';
 import '../../../cart/viewmodel/cart_bloc.dart';
+import '../../../home/view/widgets/welcome_tape_bar.dart';
 import '../../../seller_products/view/pages/seller_products_page.dart';
 import '../../model/cashback_offer_model.dart';
 import '../../model/discount_offer_model.dart';
@@ -16,6 +17,8 @@ import 'product_detail_page.dart';
 import 'products_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/widgets/price_text.dart';
+
 class MarketPage extends StatelessWidget {
   MarketPage({super.key});
 
@@ -74,6 +77,8 @@ class _MarketView extends StatelessWidget {
             ),
           ),
 
+          const WelcomeTapeBar(),
+
           Expanded(
             child: BlocBuilder<MarketBloc, MarketState>(
               builder: (context, state) {
@@ -85,9 +90,13 @@ class _MarketView extends StatelessWidget {
                 }
 
                 final categories = state.searchQuery.isEmpty
-                    ? state.categories
+                    ? state.categories.where((c) => c.id != 'birds').toList()
                     : state.categories
-                          .where((c) => c.name.contains(state.searchQuery))
+                          .where(
+                            (c) =>
+                                c.id != 'birds' &&
+                                c.name.contains(state.searchQuery),
+                          )
                           .toList();
 
                 return ListView(
@@ -117,9 +126,9 @@ class _MarketView extends StatelessWidget {
                         products: state.feedProducts,
                         hasMore: state.feedHasMore,
                         isLoading: state.feedLoading,
-                        onLoadMore: () => context
-                            .read<MarketBloc>()
-                            .add(MarketFeedLoadMoreRequested()),
+                        onLoadMore: () => context.read<MarketBloc>().add(
+                          MarketFeedLoadMoreRequested(),
+                        ),
                       ),
                       SizedBox(height: 16),
                     ],
@@ -168,9 +177,7 @@ class _MarketHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.of(context).padding.top;
     final authState = context.read<AuthBloc>().state;
-    final isSeller = authState is AuthSuccess
-        ? authState.user.isSeller
-        : false;
+    final isSeller = authState is AuthSuccess ? authState.user.isSeller : false;
 
     return Container(
       color: AppColors.primary,
@@ -182,7 +189,8 @@ class _MarketHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          ShellBackButton(color: Colors.white),
+          const ShellBackButton(color: Colors.white),
+          const SizedBox(width: 8),
           BlocBuilder<CartBloc, CartState>(
             buildWhen: (p, c) => p.itemsCount != c.itemsCount,
             builder: (context, state) => GestureDetector(
@@ -259,7 +267,11 @@ class _MarketHeader extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.storefront_rounded, color: Colors.white, size: 15),
+                    Icon(
+                      Icons.storefront_rounded,
+                      color: Colors.white,
+                      size: 15,
+                    ),
                     SizedBox(width: 4),
                     Text(
                       AppLocalizations.of(context).myProducts,
@@ -453,9 +465,11 @@ class _PromotionsStrip extends StatelessWidget {
             children: [
               ...discountOffers.map(
                 (o) => _OfferChip(
-                  label: o.label(
+                  label: _offerLabel(
+                    context,
                     AppLocalizations.of(context).discount,
-                    AppLocalizations.of(context).egpCurrency,
+                    o.valueType,
+                    o.value,
                   ),
                   color: AppColors.orange,
                   icon: '🎁',
@@ -463,9 +477,11 @@ class _PromotionsStrip extends StatelessWidget {
               ),
               ...cashbackOffers.map(
                 (o) => _OfferChip(
-                  label: o.label(
+                  label: _offerLabel(
+                    context,
                     AppLocalizations.of(context).cashback,
-                    AppLocalizations.of(context).egpCurrency,
+                    o.valueType,
+                    o.earnValue,
                   ),
                   color: AppColors.primary,
                   icon: '💰',
@@ -479,16 +495,31 @@ class _PromotionsStrip extends StatelessWidget {
   }
 }
 
+// Builds an offer label without relying on the model's own `.label()` helper,
+// since percentage offers need no currency conversion but fixed-amount
+// offers are stored/returned in EGP and must be converted to the user's
+// active profile currency before display.
+String _offerLabel(
+  BuildContext context,
+  String prefix,
+  String valueType,
+  double value,
+) {
+  if (valueType == 'percentage') {
+    final v = value == value.truncateToDouble()
+        ? value.toInt().toString()
+        : value.toStringAsFixed(1);
+    return '$prefix $v%';
+  }
+  return '$prefix ${context.priceString(value)}';
+}
+
 class _OfferChip extends StatelessWidget {
   final String label;
   final Color color;
   final String icon;
 
-  _OfferChip({
-    required this.label,
-    required this.color,
-    required this.icon,
-  });
+  _OfferChip({required this.label, required this.color, required this.icon});
 
   @override
   Widget build(BuildContext context) {
@@ -632,10 +663,7 @@ class _FeedProductCard extends StatelessWidget {
   final ProductModel product;
   final VoidCallback onTap;
 
-  _FeedProductCard({
-    required this.product,
-    required this.onTap,
-  });
+  _FeedProductCard({required this.product, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -659,22 +687,31 @@ class _FeedProductCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-          // Thumbnail
-          ClipRRect(
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(14),
-              topRight: Radius.circular(14),
-            ),
-            child: Stack(
-              children: [
-                SizedBox(
-                  height: MediaQuery.sizeOf(context).width * 0.42 * 0.84,
-                  child: product.thumbnailUrl != null
-                      ? Image.network(
-                          product.thumbnailUrl!,
-                          fit: BoxFit.cover,
-                          width: double.infinity,
-                          errorBuilder: (_, _, _) => Container(
+            // Thumbnail
+            ClipRRect(
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(14),
+                topRight: Radius.circular(14),
+              ),
+              child: Stack(
+                children: [
+                  SizedBox(
+                    height: MediaQuery.sizeOf(context).width * 0.42 * 0.84,
+                    child: product.thumbnailUrl != null
+                        ? Image.network(
+                            product.thumbnailUrl!,
+                            fit: BoxFit.cover,
+                            width: double.infinity,
+                            errorBuilder: (_, _, _) => Container(
+                              color: AppColors.primaryLight,
+                              child: Icon(
+                                Icons.storefront_outlined,
+                                color: AppColors.primary,
+                                size: 28,
+                              ),
+                            ),
+                          )
+                        : Container(
                             color: AppColors.primaryLight,
                             child: Icon(
                               Icons.storefront_outlined,
@@ -682,72 +719,63 @@ class _FeedProductCard extends StatelessWidget {
                               size: 28,
                             ),
                           ),
-                        )
-                      : Container(
-                          color: AppColors.primaryLight,
-                          child: Icon(
-                            Icons.storefront_outlined,
-                            color: AppColors.primary,
-                            size: 28,
+                  ),
+                  if (isFollowing)
+                    Positioned(
+                      bottom: 4,
+                      right: 4,
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          AppLocalizations.of(context).followedAlt,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                ),
-                if (isFollowing)
-                  Positioned(
-                    bottom: 4,
-                    right: 4,
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        AppLocalizations.of(context).followedAlt,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 9,
-                          fontWeight: FontWeight.bold,
-                        ),
                       ),
                     ),
-                  ),
-              ],
-            ),
-          ),
-          // Info
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(8, 6, 8, 6),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    product.name,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Spacer(),
-                  Text(
-                    AppLocalizations.of(context).priceEgpFormat(
-                      product.price.toStringAsFixed(0),
-                    ),
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
-                    ),
-                  ),
                 ],
               ),
             ),
-          ),
+            // Info
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(8, 6, 8, 6),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      product.name,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Spacer(),
+                    PriceText(
+                      product.price,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),

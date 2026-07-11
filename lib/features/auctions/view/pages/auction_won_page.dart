@@ -1,0 +1,1381 @@
+import 'dart:async';
+
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/di/injection.dart';
+import '../../../../core/utils/auction_labels.dart';
+import '../../../../core/widgets/file_source_sheet.dart';
+import '../../../../core/widgets/ppw_app_bar.dart';
+import '../../../../core/widgets/price_text.dart';
+import '../../../auth/viewmodel/auth_bloc.dart';
+import '../../../payments/view/pages/payments_page.dart';
+import '../../model/auction_item_model.dart';
+import '../../model/deposit_proof_model.dart';
+import '../../viewmodel/auction_wins_bloc.dart';
+
+/// صفحة "فزت بالمزاد" — تعرض حالة ما بعد الفوز وتقود الفائز خلال الدفع:
+///
+/// - مزاد فوري: دفع المبلغ كاملاً قبل الموعد النهائي الذي حدده البائع.
+/// - مزاد مشروط بعربون: اختيار مدة السداد → دفع العربون خلال 60 دقيقة →
+///   حجز الطير → سداد المبلغ المتبقي خلال المدة المختارة.
+class AuctionWonPage extends StatelessWidget {
+  final int itemId;
+
+  const AuctionWonPage({super.key, required this.itemId});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider<AuctionWinsBloc>(
+      create: (_) =>
+          sl<AuctionWinsBloc>()..add(AuctionWinLoadRequested(itemId)),
+      child: _AuctionWonView(itemId: itemId),
+    );
+  }
+}
+
+class _AuctionWonView extends StatelessWidget {
+  final int itemId;
+  const _AuctionWonView({required this.itemId});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.pageBackground,
+      appBar: const PPWAppBar(title: 'نتيجة المزاد'),
+      body: BlocConsumer<AuctionWinsBloc, AuctionWinsState>(
+        listenWhen: (p, c) => (p.isSubmittingDeposit && !c.isSubmittingDeposit),
+        listener: (context, state) {
+          if (state.depositError != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.depositError!),
+                backgroundColor: AppColors.error,
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+          } else if (state.depositSubmitted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('تم إرسال إثبات العربون — بانتظار مراجعة البائع'),
+                backgroundColor: AppColors.success,
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+          }
+        },
+        builder: (context, state) {
+          if (state.isLoading && state.item == null) {
+            return const Center(
+              child: CircularProgressIndicator(color: AppColors.primary),
+            );
+          }
+          if (state.loadError != null && state.item == null) {
+            return _ErrorRetry(
+              message: state.loadError!,
+              onRetry: () => context.read<AuctionWinsBloc>().add(
+                AuctionWinLoadRequested(itemId),
+              ),
+            );
+          }
+          final item = state.item;
+          if (item == null) return const SizedBox.shrink();
+
+          return RefreshIndicator(
+            color: AppColors.primary,
+            onRefresh: () async => context.read<AuctionWinsBloc>().add(
+              AuctionWinLoadRequested(itemId),
+            ),
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                _WonHeaderCard(item: item),
+                const SizedBox(height: 12),
+                ..._buildStateSection(context, item, state),
+                const SizedBox(height: 40),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  List<Widget> _buildStateSection(
+    BuildContext context,
+    AuctionItemModel item,
+    AuctionWinsState state,
+  ) {
+    final myProfileId = _profileIdOf(context);
+    final iAmWinner = item.winnerId != null && item.winnerId == myProfileId;
+
+    // الفوز أُلغي أو انتهى (لا فائز، أو فائز آخر بعد الترسية على غيره)
+    if (!iAmWinner) {
+      return [
+        _InfoBanner(
+          icon: Icons.info_outline_rounded,
+          color: AppColors.textSecondary,
+          title: 'لم يعد هذا الفوز نشطاً',
+          body: item.isDepositForfeited
+              ? 'انتهت مهلة سداد المبلغ المتبقي وتم خصم العربون بالكامل لصالح البائع.'
+              : 'تم إلغاء الفوز أو ترسية المزاد على مزايد آخر. راجع الإشعارات لمزيد من التفاصيل.',
+        ),
+      ];
+    }
+
+    if (item.isAwaitingDeposit) {
+      final proof = item.depositProof;
+      if (proof != null && proof.isPending) {
+        return [
+          _DepositCountdownCard(deadline: item.depositDueAt),
+          const SizedBox(height: 12),
+          _InfoBanner(
+            icon: Icons.hourglass_top_rounded,
+            color: AppColors.orange,
+            title: 'العربون قيد المراجعة',
+            body:
+                'تم إرسال إثبات دفع العربون (${context.priceString(proof.amount ?? 0)} — سداد خلال ${proof.tierDays} يوم). بانتظار موافقة البائع.',
+          ),
+        ];
+      }
+      return [
+        _DepositCountdownCard(deadline: item.depositDueAt),
+        const SizedBox(height: 12),
+        if (proof != null && proof.isRejected) ...[
+          _InfoBanner(
+            icon: Icons.error_outline_rounded,
+            color: AppColors.error,
+            title: 'تم رفض إثبات العربون',
+            body: proof.rejectionReason.isNotEmpty
+                ? 'السبب: ${proof.rejectionReason}\nيمكنك إعادة الإرسال قبل انتهاء المهلة.'
+                : 'يمكنك إعادة إرسال إثبات صحيح قبل انتهاء المهلة.',
+          ),
+          const SizedBox(height: 12),
+        ],
+        _DepositSubmitSection(
+          item: item,
+          isSubmitting: state.isSubmittingDeposit,
+        ),
+      ];
+    }
+
+    if (item.isReserved) {
+      return [
+        _InfoBanner(
+          icon: Icons.verified_rounded,
+          color: AppColors.success,
+          title: 'الطير محجوز باسمك 🎉',
+          body:
+              'تم قبول العربون وقفل الطير من أي مزايدة أخرى. أكمل سداد المبلغ المتبقي قبل انتهاء المدة.',
+        ),
+        const SizedBox(height: 12),
+        _BalanceCard(item: item),
+        const SizedBox(height: 12),
+        if (item.auctionPaymentMethods.isNotEmpty) ...[
+          _PaymentMethodsCard(methods: item.auctionPaymentMethods),
+          const SizedBox(height: 12),
+        ],
+        _PayButton(
+          item: item,
+          label: item.winnerPaymentRequestId != null
+              ? 'عرض تفاصيل طلب الدفع'
+              : 'سداد المبلغ المتبقي',
+          amount: item.remainingAmount ?? item.currentPrice,
+        ),
+      ];
+    }
+
+    if (item.isSold) {
+      // مشروط: sold بعد اعتماد الدفع النهائي = اكتمل البيع ونُقلت الملكية
+      if (item.isConditional && item.depositPaidAt != null) {
+        return [
+          _InfoBanner(
+            icon: Icons.emoji_events_rounded,
+            color: AppColors.success,
+            title: 'تم إتمام الشراء 🎉',
+            body: 'تم اعتماد الدفع ونقل ملكية الطير إليك. مبروك!',
+          ),
+          const SizedBox(height: 12),
+          _ViewPaymentsButton(itemId: item.id),
+        ];
+      }
+      // فوري: بانتظار الدفع الكامل أو مراجعة البائع
+      return [
+        if (item.finalPaymentDueAt != null) ...[
+          _FinalDeadlineCard(deadline: item.finalPaymentDueAt!),
+          const SizedBox(height: 12),
+        ],
+        _InstantAmountCard(item: item),
+        const SizedBox(height: 12),
+        if (item.auctionPaymentMethods.isNotEmpty) ...[
+          _PaymentMethodsCard(methods: item.auctionPaymentMethods),
+          const SizedBox(height: 12),
+        ],
+        _PayButton(
+          item: item,
+          label: item.winnerPaymentRequestId != null
+              ? 'عرض تفاصيل طلب الدفع'
+              : 'دفع المبلغ كاملاً وإرسال الإثبات',
+          amount: item.currentPrice,
+        ),
+      ];
+    }
+
+    return [
+      _InfoBanner(
+        icon: Icons.info_outline_rounded,
+        color: AppColors.textSecondary,
+        title: 'حالة غير متاحة',
+        body: 'لا يمكن عرض حالة هذا العنصر حالياً. حاول التحديث.',
+      ),
+    ];
+  }
+
+  int? _profileIdOf(BuildContext context) {
+    final authState = context.read<AuthBloc>().state;
+    if (authState is AuthSuccess) return authState.user.profileId;
+    if (authState is AuthSwitchingProfile) return authState.user.profileId;
+    if (authState is AuthProfileSwitchFailure) return authState.user.profileId;
+    return null;
+  }
+}
+
+// ── Header: bird + winning bid ────────────────────────────────────────────────
+
+class _WonHeaderCard extends StatelessWidget {
+  final AuctionItemModel item;
+  const _WonHeaderCard({required this.item});
+
+  @override
+  Widget build(BuildContext context) {
+    final imageUrl = item.bird.mediaUrls.isNotEmpty
+        ? item.bird.mediaUrls.first
+        : null;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF1565C0), Color(0xFF0D47A1)],
+          begin: AlignmentDirectional.centerEnd,
+          end: AlignmentDirectional.centerStart,
+        ),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: imageUrl != null
+                ? Image.network(
+                    imageUrl,
+                    width: 72,
+                    height: 72,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => const _BirdPlaceholder(),
+                  )
+                : const _BirdPlaceholder(),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.emoji_events_rounded,
+                      color: Colors.amber,
+                      size: 18,
+                    ),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        item.bird.name.isNotEmpty
+                            ? item.bird.name
+                            : item.auctionTitle,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  item.auctionTitle,
+                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 6),
+                PriceText(
+                  item.currentPrice,
+                  prefix: 'مزايدتك الفائزة: ',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BirdPlaceholder extends StatelessWidget {
+  const _BirdPlaceholder();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 72,
+    height: 72,
+    color: Colors.white24,
+    child: const Icon(
+      Icons.flutter_dash_rounded,
+      color: Colors.white,
+      size: 32,
+    ),
+  );
+}
+
+// ── Countdown widgets ─────────────────────────────────────────────────────────
+
+class _CountdownText extends StatefulWidget {
+  final DateTime deadline;
+  final TextStyle style;
+
+  const _CountdownText({required this.deadline, required this.style});
+
+  @override
+  State<_CountdownText> createState() => _CountdownTextState();
+}
+
+class _CountdownTextState extends State<_CountdownText> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final diff = widget.deadline.difference(DateTime.now());
+    if (diff.isNegative) {
+      return Text('انتهت المهلة', style: widget.style);
+    }
+    final String text;
+    if (diff.inDays > 0) {
+      text = '${diff.inDays} يوم و ${diff.inHours % 24} ساعة';
+    } else {
+      final h = diff.inHours;
+      final m = (diff.inMinutes % 60).toString().padLeft(2, '0');
+      final s = (diff.inSeconds % 60).toString().padLeft(2, '0');
+      text = h > 0 ? '$h:$m:$s' : '$m:$s';
+    }
+    return Text(text, style: widget.style, textDirection: TextDirection.ltr);
+  }
+}
+
+class _DepositCountdownCard extends StatelessWidget {
+  final DateTime? deadline;
+  const _DepositCountdownCard({required this.deadline});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.error.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.timer_outlined, color: AppColors.error, size: 28),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'المتبقي لدفع العربون',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                if (deadline != null)
+                  _CountdownText(
+                    deadline: deadline!,
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.error,
+                    ),
+                  ),
+                const SizedBox(height: 2),
+                const Text(
+                  'عدم دفع العربون خلال المهلة يؤدي إلى إلغاء الفوز والحظر من المزايدة',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FinalDeadlineCard extends StatelessWidget {
+  final DateTime deadline;
+  const _FinalDeadlineCard({required this.deadline});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.orange.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.orange.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.event_rounded, color: AppColors.orange, size: 26),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'المتبقي لإتمام الدفع',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                _CountdownText(
+                  deadline: deadline,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.orange,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Deposit submission (conditional auctions) ────────────────────────────────
+
+class _DepositSubmitSection extends StatefulWidget {
+  final AuctionItemModel item;
+  final bool isSubmitting;
+
+  const _DepositSubmitSection({required this.item, required this.isSubmitting});
+
+  @override
+  State<_DepositSubmitSection> createState() => _DepositSubmitSectionState();
+}
+
+class _DepositSubmitSectionState extends State<_DepositSubmitSection> {
+  DepositTier? _selectedTier;
+  String? _selectedMethod;
+  PlatformFile? _proofFile;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.item.auctionDepositTiers.length == 1) {
+      _selectedTier = widget.item.auctionDepositTiers.first;
+    }
+    if (widget.item.auctionPaymentMethods.length == 1) {
+      _selectedMethod = widget.item.auctionPaymentMethods.keys.first;
+    }
+  }
+
+  double? get _depositAmount => _selectedTier != null
+      ? widget.item.currentPrice * _selectedTier!.percent / 100
+      : null;
+
+  bool get _canSubmit =>
+      _selectedTier != null &&
+      _selectedMethod != null &&
+      _proofFile != null &&
+      !widget.isSubmitting;
+
+  Future<void> _pickProof() async {
+    final file = await FileSourceSheet.show(
+      context,
+      allowedExtensions: const ['jpg', 'jpeg', 'png', 'pdf'],
+    );
+    if (file != null) setState(() => _proofFile = file);
+  }
+
+  void _submit() {
+    context.read<AuctionWinsBloc>().add(
+      DepositSubmitRequested(
+        itemId: widget.item.id,
+        tierDays: _selectedTier!.days,
+        paymentMethod: _selectedMethod!,
+        proofFile: _proofFile!,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final item = widget.item;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            '1. اختر مدة سداد المبلغ المتبقي',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'نسبة العربون تعتمد على المدة التي تختارها — المدد يحددها البائع مسبقاً.',
+            style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: item.auctionDepositTiers
+                .map(
+                  (tier) => _TierChip(
+                    tier: tier,
+                    amount: item.currentPrice * tier.percent / 100,
+                    selected: _selectedTier?.days == tier.days,
+                    onTap: () => setState(() => _selectedTier = tier),
+                  ),
+                )
+                .toList(),
+          ),
+          if (_depositAmount != null) ...[
+            const SizedBox(height: 10),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppColors.primaryLight,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                'العربون المطلوب: ${context.priceString(_depositAmount!)}  •  المتبقي بعد العربون: ${context.priceString(item.currentPrice - _depositAmount!)}',
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.primary,
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: 16),
+          const Text(
+            '2. ادفع عبر إحدى طرق الدفع',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 10),
+          ...item.auctionPaymentMethods.entries.map(
+            (entry) => _MethodTile(
+              method: entry.key,
+              account: entry.value,
+              selected: _selectedMethod == entry.key,
+              onTap: () => setState(() => _selectedMethod = entry.key),
+            ),
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            '3. ارفع إثبات الدفع',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 10),
+          GestureDetector(
+            onTap: widget.isSubmitting ? null : _pickProof,
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 18),
+              decoration: BoxDecoration(
+                color: AppColors.pageBackground,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: _proofFile != null
+                      ? AppColors.success
+                      : AppColors.border,
+                ),
+              ),
+              child: Column(
+                children: [
+                  Icon(
+                    _proofFile != null
+                        ? Icons.check_circle_rounded
+                        : Icons.upload_file_rounded,
+                    color: _proofFile != null
+                        ? AppColors.success
+                        : AppColors.textSecondary,
+                    size: 30,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    _proofFile != null
+                        ? _proofFile!.name
+                        : 'اضغط لاختيار صورة أو ملف الإثبات',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: ElevatedButton.icon(
+              onPressed: _canSubmit ? _submit : null,
+              icon: widget.isSubmitting
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const Icon(
+                      Icons.send_rounded,
+                      color: Colors.white,
+                      size: 18,
+                    ),
+              label: const Text(
+                'إرسال إثبات العربون',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                disabledBackgroundColor: AppColors.primary.withValues(
+                  alpha: 0.4,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                elevation: 0,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TierChip extends StatelessWidget {
+  final DepositTier tier;
+  final double amount;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _TierChip({
+    required this.tier,
+    required this.amount,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.primary : AppColors.primaryLight,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: selected ? AppColors.primary : AppColors.border,
+          ),
+        ),
+        child: Column(
+          children: [
+            Text(
+              '${tier.days} يوم',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: selected ? Colors.white : AppColors.primary,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              'عربون ${tier.percent}%',
+              style: TextStyle(
+                fontSize: 11,
+                color: selected ? Colors.white70 : AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MethodTile extends StatelessWidget {
+  final String method;
+  final String account;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _MethodTile({
+    required this.method,
+    required this.account,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.primaryLight : AppColors.pageBackground,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: selected ? AppColors.primary : AppColors.border,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              selected
+                  ? Icons.radio_button_checked_rounded
+                  : Icons.radio_button_off_rounded,
+              color: selected ? AppColors.primary : AppColors.textSecondary,
+              size: 20,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    paymentMethodLabel(method),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  Text(
+                    account,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                    textDirection: TextDirection.ltr,
+                    textAlign: TextAlign.end,
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              icon: const Icon(
+                Icons.copy_rounded,
+                size: 18,
+                color: AppColors.textSecondary,
+              ),
+              onPressed: () {
+                Clipboard.setData(ClipboardData(text: account));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('تم نسخ رقم الحساب'),
+                    behavior: SnackBarBehavior.floating,
+                    duration: Duration(seconds: 1),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Payment methods (read-only display) ──────────────────────────────────────
+
+class _PaymentMethodsCard extends StatelessWidget {
+  final Map<String, String> methods;
+  const _PaymentMethodsCard({required this.methods});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'طرق الدفع المتاحة',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 10),
+          ...methods.entries.map(
+            (entry) => Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.account_balance_wallet_outlined,
+                    size: 18,
+                    color: AppColors.primary,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    paymentMethodLabel(entry.key),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const Spacer(),
+                  Flexible(
+                    child: Text(
+                      entry.value,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                      textDirection: TextDirection.ltr,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  IconButton(
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    icon: const Icon(
+                      Icons.copy_rounded,
+                      size: 16,
+                      color: AppColors.textSecondary,
+                    ),
+                    onPressed: () {
+                      Clipboard.setData(ClipboardData(text: entry.value));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('تم نسخ رقم الحساب'),
+                          behavior: SnackBarBehavior.floating,
+                          duration: Duration(seconds: 1),
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Reserved / balance ────────────────────────────────────────────────────────
+
+class _BalanceCard extends StatelessWidget {
+  final AuctionItemModel item;
+  const _BalanceCard({required this.item});
+
+  @override
+  Widget build(BuildContext context) {
+    final remaining =
+        item.remainingAmount ?? (item.currentPrice - (item.depositAmount ?? 0));
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        children: [
+          _AmountRow(
+            label: 'مزايدتك الفائزة',
+            value: context.priceString(item.currentPrice),
+          ),
+          const SizedBox(height: 8),
+          _AmountRow(
+            label: 'العربون المدفوع (${item.depositTierDays ?? '-'} يوم)',
+            value: '- ${context.priceString(item.depositAmount ?? 0)}',
+            valueColor: AppColors.success,
+          ),
+          const Divider(height: 20, color: AppColors.divider),
+          _AmountRow(
+            label: 'المبلغ المتبقي',
+            value: context.priceString(remaining),
+            bold: true,
+            valueColor: AppColors.primary,
+          ),
+          if (item.finalPaymentDueAt != null) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                const Icon(
+                  Icons.timer_outlined,
+                  size: 16,
+                  color: AppColors.orange,
+                ),
+                const SizedBox(width: 6),
+                const Text(
+                  'المتبقي للسداد: ',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                _CountdownText(
+                  deadline: item.finalPaymentDueAt!,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.orange,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'عدم سداد المبلغ المتبقي خلال المدة = خسارة العربون بالكامل (100%) لصالح البائع.',
+              style: TextStyle(fontSize: 11, color: AppColors.error),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _AmountRow extends StatelessWidget {
+  final String label;
+  final String value;
+  final bool bold;
+  final Color? valueColor;
+
+  const _AmountRow({
+    required this.label,
+    required this.value,
+    this.bold = false,
+    this.valueColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: bold ? 14 : 13,
+            color: AppColors.textSecondary,
+            fontWeight: bold ? FontWeight.bold : FontWeight.w500,
+          ),
+        ),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: bold ? 16 : 13,
+            fontWeight: FontWeight.bold,
+            color: valueColor ?? AppColors.textPrimary,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _InstantAmountCard extends StatelessWidget {
+  final AuctionItemModel item;
+  const _InstantAmountCard({required this.item});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        children: [
+          const Text(
+            'مزاد فوري — المطلوب دفع المبلغ كاملاً',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          PriceText(
+            item.currentPrice,
+            style: const TextStyle(
+              fontSize: 26,
+              fontWeight: FontWeight.bold,
+              color: AppColors.primary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Actions ───────────────────────────────────────────────────────────────────
+
+class _PayButton extends StatelessWidget {
+  final AuctionItemModel item;
+  final String label;
+  final double amount;
+
+  const _PayButton({
+    required this.item,
+    required this.label,
+    required this.amount,
+  });
+
+  Future<void> _startPayment(BuildContext context) async {
+    if (item.winnerPaymentRequestId != null) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => PaymentsPage(pendingAuctionItemId: item.id),
+        ),
+      );
+      return;
+    }
+
+    String note = '';
+    PlatformFile? proofFile;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setState) => AlertDialog(
+          title: const Text('إرسال إثبات الدفع'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              PriceText(amount, prefix: 'المبلغ المطلوب: '),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  final file = await FileSourceSheet.show(
+                    ctx,
+                    allowedExtensions: const ['jpg', 'jpeg', 'png', 'pdf'],
+                  );
+                  if (file != null) setState(() => proofFile = file);
+                },
+                icon: Icon(
+                  proofFile != null
+                      ? Icons.check_circle_rounded
+                      : Icons.upload_file_rounded,
+                  size: 18,
+                  color: proofFile != null
+                      ? AppColors.success
+                      : AppColors.primary,
+                ),
+                label: Text(
+                  proofFile != null ? proofFile!.name : 'إرفاق إثبات الدفع',
+                  style: const TextStyle(fontSize: 12),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                decoration: const InputDecoration(
+                  labelText: 'ملاحظة (اختياري)',
+                  border: OutlineInputBorder(),
+                ),
+                onChanged: (v) => note = v,
+                maxLines: 2,
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('إلغاء'),
+            ),
+            ElevatedButton(
+              onPressed: proofFile != null
+                  ? () => Navigator.pop(ctx, true)
+                  : null,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+              ),
+              child: const Text('إرسال', style: TextStyle(color: Colors.white)),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (confirmed == true && proofFile != null && context.mounted) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => PaymentsPage(
+            pendingAuctionItemId: item.id,
+            pendingBuyerNote: note.trim().isEmpty ? null : note.trim(),
+            pendingProofFile: proofFile,
+          ),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      height: 50,
+      child: ElevatedButton.icon(
+        onPressed: () => _startPayment(context),
+        icon: Icon(
+          item.winnerPaymentRequestId != null
+              ? Icons.receipt_long_rounded
+              : Icons.payment_rounded,
+          color: Colors.white,
+          size: 18,
+        ),
+        label: Text(
+          label,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 15,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: item.winnerPaymentRequestId != null
+              ? AppColors.primary
+              : AppColors.blue,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          elevation: 0,
+        ),
+      ),
+    );
+  }
+}
+
+class _ViewPaymentsButton extends StatelessWidget {
+  final int itemId;
+  const _ViewPaymentsButton({required this.itemId});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      height: 50,
+      child: OutlinedButton.icon(
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => PaymentsPage(pendingAuctionItemId: itemId),
+          ),
+        ),
+        icon: const Icon(
+          Icons.receipt_long_rounded,
+          color: AppColors.primary,
+          size: 18,
+        ),
+        label: const Text(
+          'عرض تفاصيل الدفع',
+          style: TextStyle(
+            color: AppColors.primary,
+            fontSize: 15,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        style: OutlinedButton.styleFrom(
+          side: const BorderSide(color: AppColors.primary),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── Shared bits ───────────────────────────────────────────────────────────────
+
+class _InfoBanner extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String body;
+
+  const _InfoBanner({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.body,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: color, size: 26),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: color,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  body,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                    height: 1.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ErrorRetry extends StatelessWidget {
+  final String message;
+  final VoidCallback onRetry;
+
+  const _ErrorRetry({required this.message, required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.error_outline, size: 48, color: AppColors.error),
+            const SizedBox(height: 12),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 14,
+              ),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: onRetry,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('إعادة المحاولة'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

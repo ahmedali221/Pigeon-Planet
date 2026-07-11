@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
+import '../../../../core/widgets/price_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../payments/view/pages/payment_proof_page.dart';
 import '../../model/order_item_model.dart';
@@ -243,8 +244,8 @@ class _OrderSummaryCard extends StatelessWidget {
               Text(l.total,
                   style: const TextStyle(
                       fontSize: 13, color: AppColors.textSecondary)),
-              Text(
-                '${order.totalPrice.toStringAsFixed(2)} ر.س',
+              PriceText(
+                order.totalPrice,
                 style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -344,23 +345,24 @@ class _OrderItemTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   if (item.hasDiscount) ...[
-                    Text(
-                      '${item.grossTotal.toStringAsFixed(2)} ر.س',
+                    PriceText(
+                      item.grossTotal,
                       style: const TextStyle(
                           fontSize: 11,
                           color: AppColors.textHint,
                           decoration: TextDecoration.lineThrough),
                     ),
-                    Text(
-                      '-${item.discountAmount.toStringAsFixed(2)} ر.س',
+                    PriceText(
+                      item.discountAmount,
+                      prefix: '-',
                       style: const TextStyle(
                           fontSize: 11,
                           color: AppColors.success,
                           fontWeight: FontWeight.w600),
                     ),
                   ],
-                  Text(
-                    '${item.total.toStringAsFixed(2)} ر.س',
+                  PriceText(
+                    item.total,
                     style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,

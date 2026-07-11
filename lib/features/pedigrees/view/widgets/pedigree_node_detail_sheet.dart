@@ -98,8 +98,10 @@ class _PedigreeNodeDetailSheet extends StatelessWidget {
                         Navigator.pop(context);
                         _openEdit(context);
                       },
-                      icon: const Icon(Icons.edit_rounded,
-                          color: AppColors.primary),
+                      icon: const Icon(
+                        Icons.edit_rounded,
+                        color: AppColors.primary,
+                      ),
                       tooltip: 'تعديل',
                     ),
                 ],
@@ -114,7 +116,7 @@ class _PedigreeNodeDetailSheet extends StatelessWidget {
                 children: [
                   _InfoRow(
                     icon: Icons.tag_rounded,
-                    label: 'رقم الحلقة',
+                    label: 'رقم الدبلة',
                     value: node.ringNumber,
                     valueColor: AppColors.primary,
                     valueBold: true,
@@ -163,7 +165,9 @@ class _PedigreeNodeDetailSheet extends StatelessWidget {
                       Container(
                         margin: const EdgeInsets.only(bottom: 6),
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 8),
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.primary.withValues(alpha: 0.06),
                           borderRadius: BorderRadius.circular(8),
@@ -173,8 +177,11 @@ class _PedigreeNodeDetailSheet extends StatelessWidget {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.emoji_events_rounded,
-                                size: 16, color: AppColors.orange),
+                            const Icon(
+                              Icons.emoji_events_rounded,
+                              size: 16,
+                              color: AppColors.orange,
+                            ),
                             const SizedBox(width: 8),
                             Text(
                               result,
@@ -316,8 +323,7 @@ class _InfoRow extends StatelessWidget {
               color: AppColors.primary.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(8),
             ),
-            child:
-                Icon(icon, size: 18, color: AppColors.primary),
+            child: Icon(icon, size: 18, color: AppColors.primary),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -327,15 +333,15 @@ class _InfoRow extends StatelessWidget {
                 Text(
                   label,
                   style: const TextStyle(
-                      fontSize: 11, color: AppColors.textSecondary),
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
                 Text(
                   value,
                   style: TextStyle(
                     fontSize: 14,
-                    fontWeight: valueBold
-                        ? FontWeight.bold
-                        : FontWeight.w500,
+                    fontWeight: valueBold ? FontWeight.bold : FontWeight.w500,
                     color: valueColor ?? AppColors.textPrimary,
                   ),
                 ),

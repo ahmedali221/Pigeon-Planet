@@ -86,7 +86,7 @@ class DioClient {
       if (error.requestOptions.path == ApiConstants.tokenRefresh) {
         await _tokenStorage.clearTokens();
         _unauthorizedController.add(null);
-        handler.next(error);
+        handler.next(_mapError(error));
         return;
       }
 
@@ -131,7 +131,7 @@ class DioClient {
         _refreshQueue.clear();
         await _tokenStorage.clearTokens();
         _unauthorizedController.add(null);
-        handler.next(error);
+        handler.next(_mapError(error));
       } finally {
         _isRefreshing = false;
       }
@@ -230,14 +230,28 @@ class DioClient {
   }
 
   // ── Convenience wrappers ────────────────────────────────────────────────────
+  //
+  // The error interceptor maps every failure to an ApiException carried in
+  // DioException.error, but Dio itself only ever throws DioException. These
+  // wrappers unwrap that ApiException so callers can `on ApiException catch`.
+
+  Future<T> _unwrap<T>(Future<T> Function() call) async {
+    try {
+      return await call();
+    } on DioException catch (e) {
+      final apiException = e.error;
+      if (apiException is ApiException) throw apiException;
+      rethrow;
+    }
+  }
 
   Future<Response> get(
     String path, {
     Map<String, dynamic>? queryParameters,
     Options? options,
   }) =>
-      _dio.get(path,
-          queryParameters: queryParameters, options: options);
+      _unwrap(() => _dio.get(path,
+          queryParameters: queryParameters, options: options));
 
   Future<Response> post(
     String path, {
@@ -245,18 +259,18 @@ class DioClient {
     Map<String, dynamic>? queryParameters,
     Options? options,
   }) =>
-      _dio.post(path,
-          data: data, queryParameters: queryParameters, options: options);
+      _unwrap(() => _dio.post(path,
+          data: data, queryParameters: queryParameters, options: options));
 
   Future<Response> patch(
     String path, {
     dynamic data,
     Options? options,
   }) =>
-      _dio.patch(path, data: data, options: options);
+      _unwrap(() => _dio.patch(path, data: data, options: options));
 
   Future<Response> delete(String path, {Options? options}) =>
-      _dio.delete(path, options: options);
+      _unwrap(() => _dio.delete(path, options: options));
 
   // Decodes a JWT payload without verifying signature (client-side only)
   static Map<String, dynamic> decodeJwtPayload(String token) {

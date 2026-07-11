@@ -10,6 +10,8 @@ import '../../viewmodel/complaints_event.dart';
 import '../../viewmodel/complaints_state.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/widgets/price_text.dart';
+
 class ComplaintCreatePage extends StatelessWidget {
   final PaymentRequestModel paymentRequest;
 
@@ -264,7 +266,7 @@ class _PaymentSummary extends StatelessWidget {
                 ),
                 SizedBox(height: 4),
                 Text(
-                  '${request.statusLabel} · ${request.typeLabel} · ${request.amount.toStringAsFixed(2)} ج.م',
+                  '${request.statusLabel} · ${request.typeLabel} · ${context.priceString(request.amount)}',
                   style: TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,

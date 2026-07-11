@@ -1,38 +1,22 @@
 class AuctionItemInput {
   final int? birdId;
-  final String? birdName;
-  final String? ringNumber;
-  final String? gender;
-  final String? colour;
   final int? pairedBirdId;
-  final String? pairedBirdName;
-  final String? pairedRingNumber;
-  final String? pairedGender;
-  final String? pairedColour;
   final String startingPrice;
-  final String? reservePrice;
+  final String? requiredPrice;
 
   const AuctionItemInput({
     this.birdId,
-    this.birdName,
-    this.ringNumber,
-    this.gender,
-    this.colour,
     this.pairedBirdId,
-    this.pairedBirdName,
-    this.pairedRingNumber,
-    this.pairedGender,
-    this.pairedColour,
     required this.startingPrice,
-    this.reservePrice,
+    this.requiredPrice,
   });
 
   Map<String, dynamic> toJson() => {
         if (birdId != null) 'bird_id': birdId,
         if (pairedBirdId != null) 'paired_bird_id': pairedBirdId,
         'starting_price': startingPrice,
-        if (reservePrice != null && reservePrice!.isNotEmpty)
-          'reserve_price': reservePrice,
+        if (requiredPrice != null && requiredPrice!.isNotEmpty)
+          'required_price': requiredPrice,
       };
 }
 
@@ -44,11 +28,19 @@ class AuctionCreatePayload {
   final String endTime;
   final bool autoExtendEnabled;
   final int? autoExtendMinutes;
-  final bool buyNowEnabled;
-  final String? buyNowPrice;
   final bool depositRequired;
   final int? paymentDeadlineDays;
   final String minBidIncrement;
+  final bool isConditional;
+  final Map<String, String> paymentMethods;
+  final String? depositDeadline;
+
+  /// Conditional auctions: enabled deposit tiers in days (7=30%, 14=40%, 30=50%).
+  final List<int> depositTiers;
+
+  /// Conditional auctions: 'reopen' | 'second_bidder' — what happens when the
+  /// winner doesn't pay the deposit within 60 minutes.
+  final String? failurePolicy;
   final String? tags;
   final List<AuctionItemInput> items;
   final int? sellerPackageId;
@@ -57,7 +49,7 @@ class AuctionCreatePayload {
   /// Not serialized; the datasource uploads it and injects the resulting URL.
   final String? thumbnailPath;
 
-  /// Already-uploaded Cloudinary URL (used when no local path needs uploading).
+  /// Already-uploaded Cloudinary URL.
   final String? thumbnailUrl;
 
   const AuctionCreatePayload({
@@ -68,11 +60,14 @@ class AuctionCreatePayload {
     required this.endTime,
     this.autoExtendEnabled = false,
     this.autoExtendMinutes,
-    this.buyNowEnabled = false,
-    this.buyNowPrice,
     this.depositRequired = false,
     this.paymentDeadlineDays,
     required this.minBidIncrement,
+    this.isConditional = false,
+    this.paymentMethods = const {},
+    this.depositDeadline,
+    this.depositTiers = const [],
+    this.failurePolicy,
     this.tags,
     required this.items,
     this.sellerPackageId,
@@ -88,14 +83,19 @@ class AuctionCreatePayload {
         'end_time': endTime,
         'auto_extend_enabled': autoExtendEnabled,
         if (autoExtendMinutes != null) 'auto_extend_minutes': autoExtendMinutes,
-        'buy_now_enabled': buyNowEnabled,
-        if (buyNowPrice != null) 'buy_now_price': buyNowPrice,
         'deposit_required': depositRequired,
         if (paymentDeadlineDays != null)
           'payment_deadline_days': paymentDeadlineDays,
         'min_bid_increment': minBidIncrement,
+        'is_conditional': isConditional,
+        'payment_methods': isConditional ? paymentMethods : {},
+        if (isConditional) 'deposit_tiers': depositTiers,
+        if (isConditional && failurePolicy != null && failurePolicy!.isNotEmpty)
+          'failure_policy': failurePolicy,
         if (tags != null && tags!.isNotEmpty) 'tags': tags,
         if (sellerPackageId != null) 'seller_package_id': sellerPackageId,
+        if (thumbnailUrl != null && thumbnailUrl!.isNotEmpty)
+          'thumbnail_url': thumbnailUrl,
         'items': items.map((i) => i.toJson()).toList(),
       };
 
@@ -111,11 +111,14 @@ class AuctionCreatePayload {
         endTime: endTime,
         autoExtendEnabled: autoExtendEnabled,
         autoExtendMinutes: autoExtendMinutes,
-        buyNowEnabled: buyNowEnabled,
-        buyNowPrice: buyNowPrice,
         depositRequired: depositRequired,
         paymentDeadlineDays: paymentDeadlineDays,
         minBidIncrement: minBidIncrement,
+        isConditional: isConditional,
+        paymentMethods: paymentMethods,
+        depositDeadline: depositDeadline,
+        depositTiers: depositTiers,
+        failurePolicy: failurePolicy,
         tags: tags,
         items: items,
         sellerPackageId: sellerPackageId ?? this.sellerPackageId,

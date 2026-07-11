@@ -1,7 +1,41 @@
+class OrderItemBreakdownModel {
+  final double grossTotal;
+  final double discountAmount;
+  final double cashbackRedeemedAmount;
+  final double cashbackEarnedAmount;
+
+  const OrderItemBreakdownModel({
+    required this.grossTotal,
+    required this.discountAmount,
+    required this.cashbackRedeemedAmount,
+    required this.cashbackEarnedAmount,
+  });
+
+  bool get hasDiscount => discountAmount > 0;
+  bool get hasCashbackRedeemed => cashbackRedeemedAmount > 0;
+  bool get hasCashbackEarned => cashbackEarnedAmount > 0;
+  bool get hasAnyContext => hasDiscount || hasCashbackRedeemed || hasCashbackEarned;
+
+  factory OrderItemBreakdownModel.fromJson(Map<String, dynamic> json) =>
+      OrderItemBreakdownModel(
+        grossTotal: double.tryParse(json['gross_total']?.toString() ?? '') ?? 0.0,
+        discountAmount:
+            double.tryParse(json['discount_amount']?.toString() ?? '') ?? 0.0,
+        cashbackRedeemedAmount: double.tryParse(
+              json['cashback_redeemed_amount']?.toString() ?? '',
+            ) ??
+            0.0,
+        cashbackEarnedAmount: double.tryParse(
+              json['cashback_earned_amount']?.toString() ?? '',
+            ) ??
+            0.0,
+      );
+}
+
 class PaymentRequestModel {
   final int id;
   final String status; // pending, approved, rejected, cancelled
-  final String type;   // auction, market  (mapped from request_type)
+  final String type; // auction, market  (mapped from request_type)
   final double amount;
   final String? buyerNote;
   final String? sellerNote;
@@ -18,6 +52,13 @@ class PaymentRequestModel {
   final DateTime? approvedAt;
   final DateTime? rejectedAt;
   final String? paymentProofUrl;
+  // Deposit context for conditional-auction balance payments: `amount` above
+  // is already the balance owed, these explain the split against the full bid.
+  final double? winningBid;
+  final int? depositTierDays;
+  final double? depositAmount;
+  final DateTime? depositPaidAt;
+  final OrderItemBreakdownModel? orderItemBreakdown;
 
   const PaymentRequestModel({
     required this.id,
@@ -39,6 +80,11 @@ class PaymentRequestModel {
     this.approvedAt,
     this.rejectedAt,
     this.paymentProofUrl,
+    this.winningBid,
+    this.depositTierDays,
+    this.depositAmount,
+    this.depositPaidAt,
+    this.orderItemBreakdown,
   });
 
   bool get isPending => status == 'pending';
@@ -50,8 +96,7 @@ class PaymentRequestModel {
   /// Auction rejections are final — the item reverts to UNSOLD and the buyer
   /// loses their claim. Only market rejections can be resubmitted.
   bool get canUpdate =>
-      status == 'pending' ||
-      (status == 'rejected' && !isAuction);
+      status == 'pending' || (status == 'rejected' && !isAuction);
 
   factory PaymentRequestModel.fromJson(Map<String, dynamic> json) {
     // Detail serializer returns auction_item_id / order_item_id as flat ints.
@@ -59,15 +104,21 @@ class PaymentRequestModel {
     int? auctionItemId = json['auction_item_id'] as int?;
     if (auctionItemId == null) {
       final ai = json['auction_item'];
-      if (ai is int) { auctionItemId = ai; }
-      else if (ai is Map) { auctionItemId = ai['id'] as int?; }
+      if (ai is int) {
+        auctionItemId = ai;
+      } else if (ai is Map) {
+        auctionItemId = ai['id'] as int?;
+      }
     }
 
     int? orderItemId = json['order_item_id'] as int?;
     if (orderItemId == null) {
       final oi = json['order_item'];
-      if (oi is int) { orderItemId = oi; }
-      else if (oi is Map) { orderItemId = oi['id'] as int?; }
+      if (oi is int) {
+        orderItemId = oi;
+      } else if (oi is Map) {
+        orderItemId = oi['id'] as int?;
+      }
     }
 
     final asset = json['asset'] as Map<String, dynamic>?;
@@ -78,7 +129,10 @@ class PaymentRequestModel {
       id: json['id'] as int,
       status: json['status'] as String? ?? 'pending',
       // BE field is request_type; keep json['type'] as fallback
-      type: json['request_type'] as String? ?? json['type'] as String? ?? 'market',
+      type:
+          json['request_type'] as String? ??
+          json['type'] as String? ??
+          'market',
       amount: double.tryParse(json['amount']?.toString() ?? '0') ?? 0.0,
       buyerNote: (json['buyer_note'] as String?)?.isEmpty == true
           ? null
@@ -99,44 +153,65 @@ class PaymentRequestModel {
       approvedAt: DateTime.tryParse(json['approved_at'] as String? ?? ''),
       rejectedAt: DateTime.tryParse(json['rejected_at'] as String? ?? ''),
       paymentProofUrl: json['payment_proof'] as String?,
+      winningBid: json['winning_bid'] != null
+          ? double.tryParse(json['winning_bid'].toString())
+          : null,
+      depositTierDays: json['deposit_tier_days'] as int?,
+      depositAmount: json['deposit_amount'] != null
+          ? double.tryParse(json['deposit_amount'].toString())
+          : null,
+      depositPaidAt: json['deposit_paid_at'] != null
+          ? DateTime.tryParse(json['deposit_paid_at'].toString())
+          : null,
+      orderItemBreakdown: json['order_item_breakdown'] is Map
+          ? OrderItemBreakdownModel.fromJson(
+              Map<String, dynamic>.from(json['order_item_breakdown'] as Map),
+            )
+          : null,
     );
   }
+
+  bool get hasDepositContext => depositAmount != null && depositPaidAt != null;
 
   PaymentRequestModel copyWith({
     String? status,
     String? buyerNote,
     String? sellerNote,
     String? paymentProofUrl,
-  }) =>
-      PaymentRequestModel(
-        id: id,
-        status: status ?? this.status,
-        type: type,
-        amount: amount,
-        buyerNote: buyerNote ?? this.buyerNote,
-        sellerNote: sellerNote ?? this.sellerNote,
-        auctionItemId: auctionItemId,
-        orderItemId: orderItemId,
-        assetId: assetId,
-        assetTitle: assetTitle,
-        assetCategory: assetCategory,
-        buyerProfileId: buyerProfileId,
-        buyerPhone: buyerPhone,
-        sellerProfileId: sellerProfileId,
-        created: created,
-        modified: modified,
-        approvedAt: approvedAt,
-        rejectedAt: rejectedAt,
-        paymentProofUrl: paymentProofUrl ?? this.paymentProofUrl,
-      );
+  }) => PaymentRequestModel(
+    id: id,
+    status: status ?? this.status,
+    type: type,
+    amount: amount,
+    buyerNote: buyerNote ?? this.buyerNote,
+    sellerNote: sellerNote ?? this.sellerNote,
+    auctionItemId: auctionItemId,
+    orderItemId: orderItemId,
+    assetId: assetId,
+    assetTitle: assetTitle,
+    assetCategory: assetCategory,
+    buyerProfileId: buyerProfileId,
+    buyerPhone: buyerPhone,
+    sellerProfileId: sellerProfileId,
+    created: created,
+    modified: modified,
+    approvedAt: approvedAt,
+    rejectedAt: rejectedAt,
+    paymentProofUrl: paymentProofUrl ?? this.paymentProofUrl,
+    winningBid: winningBid,
+    depositTierDays: depositTierDays,
+    depositAmount: depositAmount,
+    depositPaidAt: depositPaidAt,
+    orderItemBreakdown: orderItemBreakdown,
+  );
 
   String get statusLabel => switch (status) {
-        'pending' => 'في الانتظار',
-        'approved' => 'مقبول',
-        'rejected' => 'مرفوض',
-        'cancelled' => 'ملغى',
-        _ => status,
-      };
+    'pending' => 'في الانتظار',
+    'approved' => 'مقبول',
+    'rejected' => 'مرفوض',
+    'cancelled' => 'ملغى',
+    _ => status,
+  };
 
   String get typeLabel => isAuction ? 'مزاد' : 'متجر';
 

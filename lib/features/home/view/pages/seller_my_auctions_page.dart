@@ -3,13 +3,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
+import '../../../../../core/widgets/shell_scaffold.dart';
+import '../../../../../core/widgets/price_text.dart';
 import '../../../auctions/model/auction_model.dart';
-import '../../../auctions/view/pages/auction_create_page.dart';
+import '../../../auctions/view/pages/auction_type_select_page.dart';
 import '../../../auctions/view/pages/auction_detail_page.dart';
 import '../../../auctions/view/pages/auction_edit_page.dart';
+import '../../../auctions/view/pages/finished_auction_page.dart';
 import '../../../auctions/viewmodel/auctions_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
+
 class SellerMyAuctionsPage extends StatelessWidget {
   SellerMyAuctionsPage({super.key});
 
@@ -52,14 +56,12 @@ class _SellerMyAuctionsViewState extends State<_SellerMyAuctionsView>
       MaterialPageRoute(
         builder: (_) => BlocProvider(
           create: (_) => sl<AuctionsBloc>(),
-          child: AuctionCreatePage(),
+          child: const AuctionTypeSelectPage(),
         ),
       ),
     );
     if (mounted) {
-      context
-          .read<AuctionsBloc>()
-          .add(AuctionsFilterChanged('my_auctions'));
+      context.read<AuctionsBloc>().add(AuctionsFilterChanged('my_auctions'));
     }
   }
 
@@ -76,7 +78,9 @@ class _SellerMyAuctionsViewState extends State<_SellerMyAuctionsView>
         if (!state.isCancelling && state.cancelError == null) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(AppLocalizations.of(context).auctionCancelledSuccess),
+              content: Text(
+                AppLocalizations.of(context).auctionCancelledSuccess,
+              ),
               backgroundColor: AppColors.primary,
             ),
           );
@@ -106,52 +110,67 @@ class _SellerMyAuctionsViewState extends State<_SellerMyAuctionsView>
               label: Text(
                 AppLocalizations.of(context).newAuction,
                 style: TextStyle(
-                    color: Colors.white, fontWeight: FontWeight.bold),
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
             body: NestedScrollView(
               headerSliverBuilder: (context, _) => [
                 SliverAppBar(
                   backgroundColor: Colors.white,
-                  foregroundColor: AppColors.primary,
+                  foregroundColor: Colors.black,
                   surfaceTintColor: Colors.transparent,
                   elevation: 0,
                   pinned: true,
                   title: Text(
-                    totalCount > 0 ? AppLocalizations.of(context).myAuctionsWithCount(totalCount) : AppLocalizations.of(context).myAuctions,
-                    style: TextStyle(
+                    totalCount > 0
+                        ? AppLocalizations.of(
+                            context,
+                          ).myAuctionsWithCount(totalCount)
+                        : AppLocalizations.of(context).myAuctions,
+                    style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 17,
-                      color: AppColors.primary,
+                      color: Colors.black,
                     ),
                   ),
-                  leading: IconButton(
-                    icon: Icon(Icons.arrow_forward_ios_rounded, size: 20),
-                    onPressed: () => Navigator.pop(context),
+                  leading: ShellBackButton(
+                    color: Colors.black,
+                    onPressed: () => Navigator.of(context).maybePop(),
                   ),
                   actions: [
                     IconButton(
-                      icon: Icon(Icons.refresh_rounded, size: 20),
+                      icon: const Icon(Icons.refresh_rounded, size: 20),
                       onPressed: _refresh,
                     ),
                   ],
                   bottom: TabBar(
                     controller: _tabs,
-                    labelColor: AppColors.primary,
-                    unselectedLabelColor: AppColors.textSecondary,
-                    indicatorColor: AppColors.primary,
+                    labelColor: Colors.black,
+                    unselectedLabelColor: Colors.black45,
+                    indicatorColor: Colors.black,
                     indicatorWeight: 2.5,
                     tabs: [
-                      Tab(text: AppLocalizations.of(context).activeTabWithCount(active.length)),
-                      Tab(text: AppLocalizations.of(context).endedTabWithCount(ended.length)),
+                      Tab(
+                        text: AppLocalizations.of(
+                          context,
+                        ).activeTabWithCount(active.length),
+                      ),
+                      Tab(
+                        text: AppLocalizations.of(
+                          context,
+                        ).endedTabWithCount(ended.length),
+                      ),
                     ],
                   ),
                 ),
               ],
               body: state.status == AuctionsStatus.loading
                   ? Center(
-                      child:
-                          CircularProgressIndicator(color: AppColors.primary),
+                      child: CircularProgressIndicator(
+                        color: AppColors.primary,
+                      ),
                     )
                   : TabBarView(
                       controller: _tabs,
@@ -204,8 +223,7 @@ class _AuctionList extends StatelessWidget {
       child: ListView.builder(
         padding: EdgeInsets.fromLTRB(16, 16, 16, 100),
         itemCount: auctions.length,
-        itemBuilder: (context, i) =>
-            _AuctionListTile(auction: auctions[i]),
+        itemBuilder: (context, i) => _AuctionListTile(auction: auctions[i]),
       ),
     );
   }
@@ -242,7 +260,9 @@ class _EmptyState extends StatelessWidget {
             ),
             SizedBox(height: 24),
             Text(
-              isEnded ? AppLocalizations.of(context).noEndedAuctions : AppLocalizations.of(context).noActiveAuctions,
+              isEnded
+                  ? AppLocalizations.of(context).noEndedAuctions
+                  : AppLocalizations.of(context).noActiveAuctions,
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -254,8 +274,7 @@ class _EmptyState extends StatelessWidget {
               isEnded
                   ? AppLocalizations.of(context).endedAuctionsWillAppearHere
                   : AppLocalizations.of(context).createFirstAuction,
-              style: TextStyle(
-                  fontSize: 13, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
               textAlign: TextAlign.center,
             ),
           ],
@@ -272,13 +291,25 @@ class _AuctionListTile extends StatelessWidget {
 
   _AuctionListTile({required this.auction});
 
+  /// Ended auctions open the finished view (items + winners);
+  /// live/upcoming ones open the regular auction detail.
+  void _openDetail(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => auction.isEnded
+            ? FinishedAuctionPage(auctionId: auction.id)
+            : AuctionDetailPage(auctionId: auction.id),
+      ),
+    );
+  }
+
   void _confirmCancel(BuildContext context) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(AppLocalizations.of(context).cancelAuctionTitle),
-        content: Text(
-            AppLocalizations.of(context).cancelAuctionConfirm),
+        content: Text(AppLocalizations.of(context).cancelAuctionConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
@@ -287,9 +318,9 @@ class _AuctionListTile extends StatelessWidget {
           TextButton(
             onPressed: () {
               Navigator.pop(ctx);
-              context
-                  .read<AuctionsBloc>()
-                  .add(AuctionCancelRequested(auction.id));
+              context.read<AuctionsBloc>().add(
+                AuctionCancelRequested(auction.id),
+              );
             },
             child: Text(
               AppLocalizations.of(context).cancelAuctionTitle,
@@ -304,21 +335,19 @@ class _AuctionListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = auction;
-    final ring =
-        a.items.isNotEmpty ? a.items.first.bird.ringNumber : a.title;
-    final bids =
-        a.items.isNotEmpty ? a.items.first.bids.length : a.itemCount;
+    final ring = a.items.isNotEmpty ? a.items.first.bird.ringNumber : a.title;
+    final bids = a.items.isNotEmpty ? a.items.first.bids.length : a.itemCount;
 
     final statusColor = a.isActive
         ? AppColors.primary
         : a.isEnded
-            ? AppColors.textSecondary
-            : AppColors.orange;
+        ? AppColors.textSecondary
+        : AppColors.orange;
     final statusLabel = a.isActive
         ? AppLocalizations.of(context).statusActive
         : a.isEnded
-            ? AppLocalizations.of(context).statusEnded
-            : AppLocalizations.of(context).statusUpcoming;
+        ? AppLocalizations.of(context).statusEnded
+        : AppLocalizations.of(context).statusUpcoming;
 
     return Container(
       margin: EdgeInsets.only(bottom: 12),
@@ -338,15 +367,9 @@ class _AuctionListTile extends StatelessWidget {
         children: [
           // thumbnail
           GestureDetector(
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => AuctionDetailPage(auctionId: a.id),
-              ),
-            ),
+            onTap: () => _openDetail(context),
             child: ClipRRect(
-              borderRadius:
-                  BorderRadius.horizontal(right: Radius.circular(15)),
+              borderRadius: BorderRadius.horizontal(right: Radius.circular(15)),
               child: SizedBox(
                 width: 90,
                 height: 96,
@@ -356,14 +379,20 @@ class _AuctionListTile extends StatelessWidget {
                         fit: BoxFit.cover,
                         errorBuilder: (_, _, _) => Container(
                           color: AppColors.primaryLight,
-                          child: Icon(Icons.gavel_rounded,
-                              color: AppColors.primary, size: 32),
+                          child: Icon(
+                            Icons.gavel_rounded,
+                            color: AppColors.primary,
+                            size: 32,
+                          ),
                         ),
                       )
                     : Container(
                         color: AppColors.primaryLight,
-                        child: Icon(Icons.gavel_rounded,
-                            color: AppColors.primary, size: 32),
+                        child: Icon(
+                          Icons.gavel_rounded,
+                          color: AppColors.primary,
+                          size: 32,
+                        ),
                       ),
               ),
             ),
@@ -372,12 +401,7 @@ class _AuctionListTile extends StatelessWidget {
           // info
           Expanded(
             child: GestureDetector(
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => AuctionDetailPage(auctionId: a.id),
-                ),
-              ),
+              onTap: () => _openDetail(context),
               child: Padding(
                 padding: EdgeInsets.symmetric(vertical: 14),
                 child: Column(
@@ -399,7 +423,9 @@ class _AuctionListTile extends StatelessWidget {
                         SizedBox(width: 6),
                         Container(
                           padding: EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 3),
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             color: statusColor.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(8),
@@ -427,8 +453,8 @@ class _AuctionListTile extends StatelessWidget {
                     SizedBox(height: 10),
                     Row(
                       children: [
-                        Text(
-                          AppLocalizations.of(context).priceEgpFormat(a.currentPrice.toStringAsFixed(0)),
+                        PriceText(
+                          a.currentPrice,
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
@@ -436,14 +462,18 @@ class _AuctionListTile extends StatelessWidget {
                           ),
                         ),
                         SizedBox(width: 10),
-                        Icon(Icons.gavel_rounded,
-                            size: 12, color: AppColors.textSecondary),
+                        Icon(
+                          Icons.gavel_rounded,
+                          size: 12,
+                          color: AppColors.textSecondary,
+                        ),
                         SizedBox(width: 3),
                         Text(
                           AppLocalizations.of(context).bidsCountLabel(bids),
                           style: TextStyle(
-                              fontSize: 11,
-                              color: AppColors.textSecondary),
+                            fontSize: 11,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ],
                     ),
@@ -454,8 +484,11 @@ class _AuctionListTile extends StatelessWidget {
           ),
           // actions menu
           PopupMenuButton<String>(
-            icon: Icon(Icons.more_vert_rounded,
-                color: AppColors.textSecondary, size: 20),
+            icon: Icon(
+              Icons.more_vert_rounded,
+              color: AppColors.textSecondary,
+              size: 20,
+            ),
             onSelected: (value) {
               if (value == 'edit') {
                 Navigator.push(
@@ -470,12 +503,7 @@ class _AuctionListTile extends StatelessWidget {
               } else if (value == 'cancel') {
                 _confirmCancel(context);
               } else if (value == 'detail') {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => AuctionDetailPage(auctionId: a.id),
-                  ),
-                );
+                _openDetail(context);
               }
             },
             itemBuilder: (_) => [
@@ -484,8 +512,11 @@ class _AuctionListTile extends StatelessWidget {
                   value: 'edit',
                   child: Row(
                     children: [
-                      Icon(Icons.edit_outlined,
-                          size: 18, color: AppColors.primary),
+                      Icon(
+                        Icons.edit_outlined,
+                        size: 18,
+                        color: AppColors.primary,
+                      ),
                       SizedBox(width: 8),
                       Text(AppLocalizations.of(context).edit),
                     ],
@@ -495,11 +526,16 @@ class _AuctionListTile extends StatelessWidget {
                   value: 'cancel',
                   child: Row(
                     children: [
-                      Icon(Icons.cancel_outlined,
-                          size: 18, color: Colors.red.shade400),
+                      Icon(
+                        Icons.cancel_outlined,
+                        size: 18,
+                        color: Colors.red.shade400,
+                      ),
                       SizedBox(width: 8),
-                      Text(AppLocalizations.of(context).cancel,
-                          style: TextStyle(color: Colors.red.shade400)),
+                      Text(
+                        AppLocalizations.of(context).cancel,
+                        style: TextStyle(color: Colors.red.shade400),
+                      ),
                     ],
                   ),
                 ),
@@ -508,8 +544,11 @@ class _AuctionListTile extends StatelessWidget {
                 value: 'detail',
                 child: Row(
                   children: [
-                    Icon(Icons.visibility_outlined,
-                        size: 18, color: AppColors.textSecondary),
+                    Icon(
+                      Icons.visibility_outlined,
+                      size: 18,
+                      color: AppColors.textSecondary,
+                    ),
                     SizedBox(width: 8),
                     Text(AppLocalizations.of(context).viewDetails),
                   ],

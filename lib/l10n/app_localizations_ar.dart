@@ -63,7 +63,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get digitalId => 'الهوية الرقمية';
 
   @override
-  String get ringNumber => 'رقم الحلقة';
+  String get ringNumber => 'رقم الدبلة';
 
   @override
   String get breed => 'السلالة';
@@ -195,7 +195,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get follow => 'متابعة';
 
   @override
-  String get followed => 'متابَق';
+  String get followed => 'متابع';
+
+  @override
+  String get unfollow => 'إلغاء المتابعة';
+
+  @override
+  String unfollowConfirmTitle(String name) {
+    return 'إلغاء متابعة $name؟';
+  }
+
+  @override
+  String get unfollowConfirmBody =>
+      'لن تتمكن من إرسال رسائل لهذا البائع بعد إلغاء المتابعة، ولن تظهر مزاداته في قائمة متابعاتك.';
 
   @override
   String get newAuction => 'مزاد جديد';
@@ -357,6 +369,27 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sponsored => 'برعاية';
+
+  @override
+  String get mySponsors => 'رعاتي';
+
+  @override
+  String get mySponsorsLoadError => 'تعذر تحميل الرعاة';
+
+  @override
+  String get noSponsorsYet => 'لا يوجد رعاة متاحون لك حاليًا';
+
+  @override
+  String get show => 'إظهار';
+
+  @override
+  String get hide => 'إخفاء';
+
+  @override
+  String get selectAll => 'تحديد الكل';
+
+  @override
+  String get deselectAll => 'إلغاء تحديد الكل';
 
   @override
   String get deleteBirdTitle => 'حذف الطائر';
@@ -676,7 +709,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get complaintDescHint => 'اشرح ما حدث بوضوح...';
 
   @override
-  String get enterRingNumber => 'أدخل رقم الحلقة';
+  String get enterRingNumber => 'أدخل رقم الدبلة';
 
   @override
   String get reviewSuccess => 'تمت المراجعة بنجاح';
@@ -719,7 +752,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pigeonFormValidation =>
-      'يرجى إدخال رقم الحلقة والسلالة والإنجازات';
+      'يرجى إدخال رقم الدبلة والسلالة والإنجازات';
 
   @override
   String get birdDataUpdated => 'تم تعديل بيانات الطائر بنجاح';
@@ -818,6 +851,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get now => 'الآن';
 
   @override
+  String get youLabel => 'أنت';
+
+  @override
   String minutesAgo(int minutes) {
     return 'منذ $minutes دقيقة';
   }
@@ -875,7 +911,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get clear => 'مسح';
 
   @override
-  String get raceSearchHint => 'رقم الحلقة أو اسم المتسابق...';
+  String get raceSearchHint => 'رقم الدبلة أو اسم المتسابق...';
 
   @override
   String get raceSearchDesc => 'ابحث برقم حلقة الحمام أو اسم المتسابق';
@@ -1028,6 +1064,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get genderYoung => 'صغير';
 
   @override
+  String get genderUnspecified => 'غير محدد';
+
+  @override
   String get auctionEnded => 'انتهى';
 
   @override
@@ -1160,6 +1199,24 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String auctionStartsInDays(int count) {
+    return 'يبدأ خلال $count يوم';
+  }
+
+  @override
+  String auctionStartsInHours(int count) {
+    return 'يبدأ خلال $count ساعة';
+  }
+
+  @override
+  String auctionStartsInMinutes(int count) {
+    return 'يبدأ خلال $count دقيقة';
+  }
+
+  @override
+  String get auctionStartsInMoments => 'يبدأ خلال لحظات';
+
+  @override
   String get statusActive => 'نشط';
 
   @override
@@ -1173,6 +1230,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get statusUnsold => 'غير مُباع';
+
+  @override
+  String get statusReservedItem => 'محجوز';
+
+  @override
+  String get statusAwaitingDeposit => 'بانتظار العربون';
+
+  @override
+  String get finishedAuctions => 'المزادات المنتهية';
+
+  @override
+  String winnerLabel(Object arg0) {
+    return 'الفائز: $arg0';
+  }
+
+  @override
+  String get noWinner => 'بدون فائز';
+
+  @override
+  String get finalPriceLabel => 'السعر النهائي';
+
+  @override
+  String get auctionItemsAndWinners => 'عناصر المزاد والفائزون';
+
+  @override
+  String endedOnDate(Object arg0) {
+    return 'انتهى في $arg0';
+  }
 
   @override
   String get statusCancelled => 'ملغي';
@@ -1579,6 +1664,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String myBidDisplay(Object arg0) {
+    return 'عرضك الحالي: $arg0 ج.م';
+  }
+
+  @override
   String get yourAuctionCannotBid => 'لا يمكنك المزايدة على مزادك';
 
   @override
@@ -1928,6 +2018,94 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tierVipRange => '5,000+ نقطة';
+
+  @override
+  String get redeemableOffersSection => 'استبدل نقاطك بقسيمة';
+
+  @override
+  String get noRedeemableOffers =>
+      'لا توجد عروض قابلة للاستبدال بالنقاط حالياً';
+
+  @override
+  String redeemDiscountVoucherCta(Object cost) {
+    return 'استبدل $cost نقطة بهذا الخصم';
+  }
+
+  @override
+  String redeemCashbackVoucherCta(Object cost) {
+    return 'استبدل $cost نقطة بهذا الكاش باك';
+  }
+
+  @override
+  String confirmRedeemOfferMessage(Object cost) {
+    return 'سيتم خصم $cost نقطة من رصيدك لتفعيل هذه القسيمة.';
+  }
+
+  @override
+  String redeemOfferSuccess(Object cost) {
+    return 'تم استبدال $cost نقطة بنجاح';
+  }
+
+  @override
+  String get redeemPackageWithPointsBannerTitle => 'استبدل باقة مجانية بالنقاط';
+
+  @override
+  String get redeemPackageWithPointsBannerSubtitle =>
+      'استخدم نقاطك بدلاً من الدفع اليدوي';
+
+  @override
+  String get membershipLevelSectionTitle => 'مستوى عضويتك';
+
+  @override
+  String membershipLevelOrdersToNext(Object count, Object label) {
+    return '$count طلبات مكتملة إضافية للوصول إلى $label';
+  }
+
+  @override
+  String get membershipLevelMaxReached => 'لقد وصلت إلى أعلى مستوى';
+
+  @override
+  String membershipDiscountPerk(Object percent) {
+    return 'خصم $percent% على الطلبات المكتملة';
+  }
+
+  @override
+  String membershipCashbackPerk(Object percent) {
+    return 'كاش باك $percent% على الطلبات المكتملة';
+  }
+
+  @override
+  String get levelBasic => 'أساسي';
+
+  @override
+  String get levelVerified => 'موثّق';
+
+  @override
+  String get levelReliable => 'موثوق';
+
+  @override
+  String get levelGolden => 'ذهبي';
+
+  @override
+  String get levelElite => 'النخبة';
+
+  @override
+  String get levelLegendary => 'أسطوري';
+
+  @override
+  String get manualPaymentWithProofOption => 'دفع يدوي بإثبات';
+
+  @override
+  String get paidWithPointsLabel => 'تم الدفع بالنقاط';
+
+  @override
+  String get orderItemBreakdownTitle => 'تفاصيل السعر';
+
+  @override
+  String get grossTotalLabel => 'السعر الأصلي';
+
+  @override
+  String get discountAppliedLabel => 'الخصم المطبق';
 
   @override
   String get convertCashbackToPoints => 'حوّل كاش باك إلى نقاط PP';
@@ -2478,6 +2656,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String allAuctionsLoaded(int count) {
+    return 'تم عرض كل المزادات ($count)';
+  }
+
+  @override
   String get myBidsTooltip => 'مزايداتي';
 
   @override
@@ -2575,7 +2758,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pigeonBasicData => 'بيانات الطائر الأساسية';
 
   @override
-  String get ringNumberRequired => 'رقم الحلقة *';
+  String get ringNumberRequired => 'رقم الدبلة *';
 
   @override
   String get breedRequired => 'السلالة *';
@@ -3009,7 +3192,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get alsaaa => 'الساعة';
 
   @override
-  String get brnamjAlwft => 'برنامج اللوفت';
+  String get brnamjAlwft => 'PP';
+
+  @override
+  String get brnamjAlloft => 'Loft M';
 
   @override
   String get active2 => 'مزادات نشطة';
@@ -3958,4 +4144,115 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get viewAllBadges => 'عرض جميع الأوسمة';
+
+  @override
+  String get badgePurchasable => 'قابل للشراء';
+
+  @override
+  String buyBadgeFor(int cost) {
+    return 'شراء مقابل $cost نقطة';
+  }
+
+  @override
+  String get badgePurchasedSuccess => 'تم شراء الشارة بنجاح!';
+
+  @override
+  String get badgePurchaseFailed => 'فشل في شراء الشارة';
+
+  @override
+  String get confirmPurchaseTitle => 'تأكيد الشراء';
+
+  @override
+  String pointsWillBeDeducted(int cost) {
+    return 'سيتم خصم $cost نقطة من رصيدك';
+  }
+
+  @override
+  String get badgeRequestSubmitted => 'تم إرسال طلب الشراء للمراجعة';
+
+  @override
+  String get badgeRequestSubmitFailed => 'فشل إرسال طلب الشراء';
+
+  @override
+  String get badgeRequestPending => 'قيد المراجعة';
+
+  @override
+  String get badgeRequestPendingInfo =>
+      'طلبك قيد مراجعة الإدارة، وسيتم إعلامك فور اتخاذ القرار.';
+
+  @override
+  String get badgeRequestRejectedBanner =>
+      'تم رفض طلبك السابق وتمت إعادة النقاط إلى رصيدك';
+
+  @override
+  String badgeRequestRejectedReason(String reason) {
+    return 'السبب: $reason';
+  }
+
+  @override
+  String get badgeRequestNoteLabel => 'ملاحظة';
+
+  @override
+  String get badgeRequestNoteHint => 'أضف ملاحظة اختيارية لهذا الطلب';
+
+  @override
+  String get submitRequestBtn => 'إرسال الطلب';
+
+  @override
+  String get howYouEarnedThisBadge => 'كيف حصلت على هذه الوسمة';
+
+  @override
+  String get badgeRevokedOn => 'تاريخ الإلغاء';
+
+  @override
+  String get criteriaActivityType => 'نوع النشاط';
+
+  @override
+  String get birdColour => 'لون الحمامة';
+
+  @override
+  String get birdColourHint => 'مثال: أبيض، رمادي...';
+
+  @override
+  String get birdPriceField => 'السعر (ج.م)';
+
+  @override
+  String get irpaSupport => 'طلب مساعدة IRPA';
+
+  @override
+  String get irpaSupportHint =>
+      'فريق IRPA جاهز لمساعدتك في المزادات، اللوقت، والعضويات.';
+
+  @override
+  String get callAction => 'اتصال';
+
+  @override
+  String get whatsappAction => 'واتساب';
+
+  @override
+  String get sendToTeam => 'إرسال للفريق';
+
+  @override
+  String get writeYourQuestion => 'اكتب سؤالك أو مشكلتك...';
+
+  @override
+  String get messageSentSuccess => 'تم إرسال رسالتك بنجاح';
+
+  @override
+  String get noSupportContact => 'لا يوجد رقم تواصل متاح حالياً';
+
+  @override
+  String get contactUs => 'تواصل معنا';
+
+  @override
+  String get sortBy => 'ترتيب حسب';
+
+  @override
+  String get sortDefault => 'الافتراضي';
+
+  @override
+  String get sortMostRecent => 'الأحدث';
+
+  @override
+  String get sortMostBidders => 'الأكثر مزايدين';
 }

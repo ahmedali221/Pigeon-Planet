@@ -3,9 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
+import '../../../../core/widgets/home_list_controls.dart';
+import '../../../home/view/widgets/welcome_tape_bar.dart';
 import '../../model/electronic_clock_model.dart';
 import '../../viewmodel/clocks_bloc.dart';
 import '../widgets/clock_card.dart';
+import 'agent_request_page.dart';
 import 'clock_detail_page.dart';
 
 class ElectronicClocksPage extends StatelessWidget {
@@ -14,7 +17,9 @@ class ElectronicClocksPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => sl<ClocksBloc>()..add(ClocksListLoaded()),
+      create: (_) => sl<ClocksBloc>()
+        ..add(ClocksListLoaded())
+        ..add(ClockAgentsLoaded()),
       child: const _ClocksView(),
     );
   }
@@ -58,13 +63,14 @@ class _ClocksViewState extends State<_ClocksView>
           _ClocksHeader(
             showFilter: _tabController.index == 0,
             onFilterInStock: (val) => context.read<ClocksBloc>().add(
-                  ClocksListLoaded(
-                    search: _searchController.text,
-                    inStockOnly: val,
-                  ),
-                ),
+              ClocksListLoaded(
+                search: _searchController.text,
+                inStockOnly: val,
+              ),
+            ),
           ),
           _ClocksTabBar(controller: _tabController),
+          const WelcomeTapeBar(),
           Expanded(
             child: TabBarView(
               controller: _tabController,
@@ -96,8 +102,7 @@ class _ClocksTabBar extends StatelessWidget {
         labelColor: AppColors.primary,
         unselectedLabelColor: AppColors.textSecondary,
         indicatorColor: AppColors.primary,
-        labelStyle:
-            const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+        labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
         unselectedLabelStyle: const TextStyle(fontSize: 14),
         tabs: const [
           Tab(text: 'الساعات'),
@@ -110,49 +115,202 @@ class _ClocksTabBar extends StatelessWidget {
 
 // ── Clocks tab content ────────────────────────────────────────────────────────
 
-class _ClocksTabContent extends StatelessWidget {
+class _ClocksTabContent extends StatefulWidget {
   final TextEditingController searchController;
 
   const _ClocksTabContent({required this.searchController});
 
   @override
+  State<_ClocksTabContent> createState() => _ClocksTabContentState();
+}
+
+class _ClocksTabContentState extends State<_ClocksTabContent> {
+  static const _allBrandsLabel = 'كل الماركات';
+  static const _countOptions = [6, 12, 18, 24];
+
+  String _selectedBrand = _allBrandsLabel;
+  bool _searchOpen = false;
+  bool _isHorizontal = false;
+  int _displayCount = _countOptions.first;
+
+  List<String> _brandOptions(List<ElectronicClockModel> clocks) {
+    final brands =
+        clocks.map((c) => c.brand).where((b) => b.isNotEmpty).toSet().toList()
+          ..sort();
+    return [_allBrandsLabel, ...brands];
+  }
+
+  List<ElectronicClockModel> _applyBrandFilter(
+    List<ElectronicClockModel> clocks,
+  ) {
+    if (_selectedBrand == _allBrandsLabel) return clocks;
+    return clocks.where((c) => c.brand == _selectedBrand).toList();
+  }
+
+  void _navigateToClock(BuildContext context, ElectronicClockModel clock) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => ClockDetailPage(clockId: clock.id)),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        _SearchBar(
-          controller: searchController,
-          onChanged: (q) =>
-              context.read<ClocksBloc>().add(ClocksSearchChanged(q)),
-        ),
-        BlocBuilder<ClocksBloc, ClocksState>(
-          buildWhen: (p, c) =>
-              p.listStatus != c.listStatus || p.clocks != c.clocks,
-          builder: (context, state) => _StatsRow(
-            count: state.clocks.length,
-            loading: state.listStatus == ClocksListStatus.loading,
+    return BlocBuilder<ClocksBloc, ClocksState>(
+      buildWhen: (p, c) =>
+          p.listStatus != c.listStatus ||
+          p.clocks != c.clocks ||
+          p.errorMessage != c.errorMessage,
+      builder: (context, state) {
+        final brandOptions = _brandOptions(state.clocks);
+        final safeBrand = brandOptions.contains(_selectedBrand)
+            ? _selectedBrand
+            : _allBrandsLabel;
+        final filtered = _applyBrandFilter(state.clocks);
+        final isLoading = state.listStatus == ClocksListStatus.loading;
+        final isError = state.listStatus == ClocksListStatus.error;
+
+        return SingleChildScrollView(
+          padding: const EdgeInsets.only(top: 12, bottom: 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // ── Section header ─────────────────────────────────────────────
+              HomeSectionHeader(
+                title: 'الساعات الإلكترونية',
+                leading: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryLight,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Icons.timer_rounded,
+                    color: AppColors.primary,
+                    size: 18,
+                  ),
+                ),
+                badgeText: state.clocks.isEmpty
+                    ? null
+                    : '${state.clocks.length}',
+              ),
+
+              const SizedBox(height: 10),
+
+              // ── Filter row ───────────────────────────────────────────────────
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: HomeFilterDropdown(
+                        value: safeBrand,
+                        options: brandOptions,
+                        onChanged: (v) => setState(() => _selectedBrand = v),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    // Count dropdown — shown only in vertical/grid mode
+                    if (!_isHorizontal) ...[
+                      HomeCountDropdown(
+                        value: _displayCount,
+                        options: _countOptions,
+                        onChanged: (v) => setState(() => _displayCount = v),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                    HomeIconToggleButton(
+                      icon: _searchOpen
+                          ? Icons.close_rounded
+                          : Icons.search_rounded,
+                      active: _searchOpen,
+                      onTap: () => setState(() {
+                        _searchOpen = !_searchOpen;
+                        if (!_searchOpen) {
+                          widget.searchController.clear();
+                          context.read<ClocksBloc>().add(
+                            ClocksSearchChanged(''),
+                          );
+                        }
+                      }),
+                    ),
+                    const SizedBox(width: 8),
+                    // Layout toggle
+                    HomeIconToggleButton(
+                      icon: _isHorizontal
+                          ? Icons.grid_view_rounded
+                          : Icons.view_carousel_rounded,
+                      onTap: () =>
+                          setState(() => _isHorizontal = !_isHorizontal),
+                    ),
+                  ],
+                ),
+              ),
+
+              // ── Search field ─────────────────────────────────────────────────
+              if (_searchOpen) ...[
+                const SizedBox(height: 8),
+                HomeSearchField(
+                  controller: widget.searchController,
+                  hintText: 'ابحث عن ساعة...',
+                  onChanged: (q) =>
+                      context.read<ClocksBloc>().add(ClocksSearchChanged(q)),
+                ),
+              ],
+
+              const SizedBox(height: 8),
+
+              // ── Count label ────────────────────────────────────────────────────
+              HomeResultsCountLabel(
+                text: 'عرض ${filtered.length} من ${state.clocks.length} ساعة',
+              ),
+
+              const SizedBox(height: 10),
+
+              // ── Content ────────────────────────────────────────────────────────
+              if (isLoading)
+                const _ClockSkeletonList()
+              else if (isError)
+                Padding(
+                  padding: const EdgeInsets.only(top: 24),
+                  child: _ErrorView(
+                    message: state.errorMessage ?? 'حدث خطأ',
+                    onRetry: () =>
+                        context.read<ClocksBloc>().add(ClocksListLoaded()),
+                  ),
+                )
+              else if (filtered.isEmpty)
+                HomeEmptyState(
+                  icon: Icons.timer_off_rounded,
+                  message: state.clocks.isEmpty
+                      ? 'لا توجد ساعات متاحة حالياً'
+                      : 'لا توجد ساعات مطابقة',
+                )
+              else if (_isHorizontal)
+                // ── Horizontal carousel ──────────────────────────────────────────
+                HomeResponsiveCarousel(
+                  itemCount: filtered.length,
+                  itemBuilder: (context, i) => ClockCard(
+                    clock: filtered[i],
+                    onTap: () => _navigateToClock(context, filtered[i]),
+                  ),
+                )
+              else
+                // ── Responsive grid ──────────────────────────────────────────────
+                HomeResponsiveGrid(
+                  itemCount: filtered.length > _displayCount
+                      ? _displayCount
+                      : filtered.length,
+                  aspectRatioFor: (cols) => cols == 1 ? 1.6 : 0.68,
+                  itemBuilder: (context, i) => ClockCard(
+                    clock: filtered[i],
+                    onTap: () => _navigateToClock(context, filtered[i]),
+                  ),
+                ),
+            ],
           ),
-        ),
-        Expanded(
-          child: BlocBuilder<ClocksBloc, ClocksState>(
-            buildWhen: (p, c) =>
-                p.listStatus != c.listStatus || p.clocks != c.clocks,
-            builder: (context, state) {
-              if (state.listStatus == ClocksListStatus.loading) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              if (state.listStatus == ClocksListStatus.error) {
-                return _ErrorView(
-                  message: state.errorMessage ?? 'حدث خطأ',
-                  onRetry: () =>
-                      context.read<ClocksBloc>().add(ClocksListLoaded()),
-                );
-              }
-              if (state.clocks.isEmpty) return const _EmptyView();
-              return _ClockGrid(clocks: state.clocks);
-            },
-          ),
-        ),
-      ],
+        );
+      },
     );
   }
 }
@@ -162,31 +320,60 @@ class _ClocksTabContent extends StatelessWidget {
 class _AgentsTabContent extends StatelessWidget {
   const _AgentsTabContent();
 
-  List<ClockAgentModel> _extractAgents(List<ElectronicClockModel> clocks) {
-    final seen = <int>{};
-    return clocks
-        .where((c) => c.agent != null)
-        .map((c) => c.agent!)
-        .where((a) => seen.add(a.id))
-        .toList();
-  }
-
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ClocksBloc, ClocksState>(
       buildWhen: (p, c) =>
-          p.listStatus != c.listStatus || p.clocks != c.clocks,
+          p.agentsLoading != c.agentsLoading || p.agents != c.agents,
       builder: (context, state) {
-        if (state.listStatus == ClocksListStatus.loading) {
+        if (state.agentsLoading && state.agents.isEmpty) {
           return const Center(child: CircularProgressIndicator());
         }
-        final agents = _extractAgents(state.clocks);
-        if (agents.isEmpty) return const _EmptyAgentsView();
-        return ListView.separated(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-          itemCount: agents.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 10),
-          itemBuilder: (_, i) => _AgentCard(agent: agents[i]),
+        final agents = state.agents;
+
+        return Column(
+          children: [
+            Expanded(
+              child: agents.isEmpty
+                  ? const _EmptyAgentsView()
+                  : ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+                      itemCount: agents.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 10),
+                      itemBuilder: (_, i) => _AgentCard(agent: agents[i]),
+                    ),
+            ),
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const AgentRequestPage(),
+                      ),
+                    ),
+                    icon: const Icon(Icons.badge_outlined, size: 18),
+                    label: const Text(
+                      'اطلب أن تصبح وكيلاً',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         );
       },
     );
@@ -216,65 +403,107 @@ class _AgentCard extends StatelessWidget {
           ),
         ],
       ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 28,
+                backgroundColor: AppColors.border,
+                backgroundImage: agent.imageUrl != null
+                    ? NetworkImage(agent.imageUrl!)
+                    : null,
+                child: agent.imageUrl == null
+                    ? const Icon(
+                        Icons.person,
+                        size: 24,
+                        color: AppColors.textHint,
+                      )
+                    : null,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            agent.name,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        const Icon(
+                          Icons.verified_rounded,
+                          size: 15,
+                          color: AppColors.primary,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    _AgentInfoRow(
+                      icon: Icons.location_on_outlined,
+                      value: agent.governorate,
+                    ),
+                    _AgentInfoRow(
+                      icon: Icons.phone_outlined,
+                      value: agent.phoneNumber,
+                    ),
+                    if (agent.whatsappNumber.isNotEmpty)
+                      _AgentInfoRow(
+                        icon: Icons.chat_bubble_outline_rounded,
+                        value: agent.whatsappNumber,
+                      ),
+                    if (agent.email.isNotEmpty)
+                      _AgentInfoRow(
+                        icon: Icons.email_outlined,
+                        value: agent.email,
+                      ),
+                    if (agent.country.isNotEmpty)
+                      _AgentInfoRow(
+                        icon: Icons.flag_outlined,
+                        value: agent.country,
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AgentInfoRow extends StatelessWidget {
+  final IconData icon;
+  final String value;
+
+  const _AgentInfoRow({required this.icon, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
       child: Row(
         children: [
-          CircleAvatar(
-            radius: 30,
-            backgroundColor: AppColors.border,
-            backgroundImage: agent.photoUrl != null
-                ? NetworkImage(agent.photoUrl!)
-                : null,
-            child: agent.photoUrl == null
-                ? const Icon(Icons.person, size: 26, color: AppColors.textHint)
-                : null,
-          ),
-          const SizedBox(width: 14),
+          Icon(icon, size: 14, color: AppColors.textSecondary),
+          const SizedBox(width: 4),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      agent.name,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    const Icon(Icons.verified_rounded,
-                        size: 15, color: AppColors.primary),
-                  ],
-                ),
-                const SizedBox(height: 5),
-                Row(
-                  children: [
-                    const Icon(Icons.location_on_outlined,
-                        size: 14, color: AppColors.textSecondary),
-                    const SizedBox(width: 4),
-                    Text(
-                      agent.governorate,
-                      style: const TextStyle(
-                          fontSize: 13, color: AppColors.textSecondary),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    const Icon(Icons.phone_outlined,
-                        size: 14, color: AppColors.textSecondary),
-                    const SizedBox(width: 4),
-                    Text(
-                      agent.phoneNumber,
-                      style: const TextStyle(
-                          fontSize: 13, color: AppColors.textSecondary),
-                    ),
-                  ],
-                ),
-              ],
+            child: Text(
+              value,
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+              ),
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],
@@ -283,36 +512,39 @@ class _AgentCard extends StatelessWidget {
   }
 }
 
-// ── Grid ──────────────────────────────────────────────────────────────────────
+// ── Loading skeleton ────────────────────────────────────────────────────────────
 
-class _ClockGrid extends StatelessWidget {
-  final List<ElectronicClockModel> clocks;
-
-  const _ClockGrid({required this.clocks});
+class _ClockSkeletonList extends StatelessWidget {
+  const _ClockSkeletonList();
 
   @override
   Widget build(BuildContext context) {
-    return GridView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-        childAspectRatio: 0.73,
+    final screenH = MediaQuery.sizeOf(context).height;
+    return SizedBox(
+      height: screenH * 0.30,
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        itemCount: 4,
+        itemBuilder: (_, _) => const _ClockSkeletonCard(),
       ),
-      itemCount: clocks.length,
-      itemBuilder: (context, index) {
-        final clock = clocks[index];
-        return ClockCard(
-          clock: clock,
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => ClockDetailPage(clockId: clock.id),
-            ),
-          ),
-        );
-      },
+    );
+  }
+}
+
+class _ClockSkeletonCard extends StatelessWidget {
+  const _ClockSkeletonCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width * 0.42;
+    return Container(
+      width: width,
+      margin: const EdgeInsets.symmetric(horizontal: 5),
+      decoration: BoxDecoration(
+        color: AppColors.border,
+        borderRadius: BorderRadius.circular(14),
+      ),
     );
   }
 }
@@ -359,8 +591,10 @@ class _ClocksHeaderState extends State<_ClocksHeader> {
                 },
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: _inStockOnly
                         ? Colors.white
@@ -370,8 +604,7 @@ class _ClocksHeaderState extends State<_ClocksHeader> {
                   child: Text(
                     'المتاح فقط',
                     style: TextStyle(
-                      color:
-                          _inStockOnly ? AppColors.primary : Colors.white,
+                      color: _inStockOnly ? AppColors.primary : Colors.white,
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                     ),
@@ -396,107 +629,7 @@ class _ClocksHeaderState extends State<_ClocksHeader> {
   }
 }
 
-// ── Search bar ────────────────────────────────────────────────────────────────
-
-class _SearchBar extends StatelessWidget {
-  final TextEditingController controller;
-  final ValueChanged<String> onChanged;
-
-  const _SearchBar({required this.controller, required this.onChanged});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      child: Container(
-        height: 44,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Row(
-          children: [
-            const SizedBox(width: 12),
-            const Icon(Icons.search, color: AppColors.textHint, size: 20),
-            const SizedBox(width: 8),
-            Expanded(
-              child: TextField(
-                controller: controller,
-                onChanged: onChanged,
-                decoration: const InputDecoration(
-                  hintText: 'ابحث عن ساعة...',
-                  hintStyle:
-                      TextStyle(color: AppColors.textHint, fontSize: 14),
-                  border: InputBorder.none,
-                  isDense: true,
-                  contentPadding: EdgeInsets.zero,
-                ),
-                style: const TextStyle(fontSize: 14),
-              ),
-            ),
-            const SizedBox(width: 12),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ── Stats row ─────────────────────────────────────────────────────────────────
-
-class _StatsRow extends StatelessWidget {
-  final int count;
-  final bool loading;
-
-  const _StatsRow({required this.count, required this.loading});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-      child: Row(
-        children: [
-          const SizedBox(width: 4),
-          Text(
-            loading ? 'جارٍ التحميل…' : '$count ساعة',
-            style: const TextStyle(
-                fontSize: 13, color: AppColors.textSecondary),
-          ),
-          const SizedBox(width: 4),
-          const Icon(
-            Icons.inventory_2_outlined,
-            size: 15,
-            color: AppColors.textSecondary,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 // ── Empty / Error states ──────────────────────────────────────────────────────
-
-class _EmptyView extends StatelessWidget {
-  const _EmptyView();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.timer_off_rounded, size: 56, color: AppColors.textHint),
-          SizedBox(height: 12),
-          Text(
-            'لا توجد ساعات متاحة',
-            style: TextStyle(fontSize: 15, color: AppColors.textSecondary),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 class _EmptyAgentsView extends StatelessWidget {
   const _EmptyAgentsView();
@@ -539,13 +672,14 @@ class _ErrorView extends StatelessWidget {
               message,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                  fontSize: 14, color: AppColors.textSecondary),
+                fontSize: 14,
+                color: AppColors.textSecondary,
+              ),
             ),
             const SizedBox(height: 16),
             FilledButton(
               onPressed: onRetry,
-              style:
-                  FilledButton.styleFrom(backgroundColor: AppColors.primary),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
               child: const Text('إعادة المحاولة'),
             ),
           ],

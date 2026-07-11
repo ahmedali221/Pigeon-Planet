@@ -40,11 +40,13 @@ class TransfersRepositoryImpl implements TransfersRepository {
     String? note,
   }) async {
     try {
-      return Right(await _dataSource.createTransfer(
-        assetId: assetId,
-        toProfileId: toProfileId,
-        note: note,
-      ));
+      return Right(
+        await _dataSource.createTransfer(
+          assetId: assetId,
+          toProfileId: toProfileId,
+          note: note,
+        ),
+      );
     } on ApiException catch (e) {
       return Left(_map(e));
     } catch (_) {
@@ -53,8 +55,7 @@ class TransfersRepositoryImpl implements TransfersRepository {
   }
 
   @override
-  Future<Either<Failure, List<SellerModel>>> searchSellers(
-      String query) async {
+  Future<Either<Failure, List<SellerModel>>> searchSellers(String query) async {
     try {
       return Right(await _dataSource.searchSellers(query));
     } on ApiException catch (e) {

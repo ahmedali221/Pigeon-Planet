@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 
 import '../../../core/error/exceptions.dart';
 import '../../../core/error/failures.dart';
+import 'agent_request_model.dart';
 import 'clocks_repository.dart';
 import 'datasources/clocks_remote_datasource.dart';
 import 'electronic_clock_model.dart';
@@ -53,6 +54,15 @@ class ClocksRepositoryImpl implements ClocksRepository {
   }
 
   @override
+  Future<Either<Failure, List<ClockAgentModel>>> getAgents() async {
+    try {
+      return Right(await _dataSource.getAgents());
+    } catch (e) {
+      return Left(_handleError(e));
+    }
+  }
+
+  @override
   Future<Either<Failure, ClockOrderModel>> placeOrder({
     required int clockId,
     required int quantity,
@@ -70,11 +80,15 @@ class ClocksRepositoryImpl implements ClocksRepository {
   Future<Either<Failure, ClockOrderModel>> submitPaymentProof({
     required int orderId,
     required String proofUrl,
+    required int paymentMethodId,
     String note = '',
   }) async {
     try {
       return Right(await _dataSource.submitPaymentProof(
-          orderId: orderId, proofUrl: proofUrl, note: note));
+          orderId: orderId,
+          proofUrl: proofUrl,
+          paymentMethodId: paymentMethodId,
+          note: note));
     } catch (e) {
       return Left(_handleError(e));
     }
@@ -84,6 +98,64 @@ class ClocksRepositoryImpl implements ClocksRepository {
   Future<Either<Failure, List<ClockOrderModel>>> getMyOrders() async {
     try {
       return Right(await _dataSource.getMyOrders());
+    } catch (e) {
+      return Left(_handleError(e));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<AgentConditionModel>>> getAgentConditions() async {
+    try {
+      return Right(await _dataSource.getAgentConditions());
+    } catch (e) {
+      return Left(_handleError(e));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<AvailableGovernorate>>> getAvailableGovernorates() async {
+    try {
+      return Right(await _dataSource.getAvailableGovernorates());
+    } catch (e) {
+      return Left(_handleError(e));
+    }
+  }
+
+  @override
+  Future<Either<Failure, AgentRequestModel>> submitAgentRequest({
+    required String name,
+    required String imageUrl,
+    required String phone,
+    required String whatsappNumber,
+    required String email,
+    required String country,
+    required String clubName,
+    required String description,
+    required String governorate,
+    required String documentUrl,
+  }) async {
+    try {
+      return Right(await _dataSource.submitAgentRequest(
+        name: name,
+        imageUrl: imageUrl,
+        phone: phone,
+        whatsappNumber: whatsappNumber,
+        email: email,
+        country: country,
+        clubName: clubName,
+        description: description,
+        governorate: governorate,
+        documentUrl: documentUrl,
+      ));
+    } catch (e) {
+      return Left(_handleError(e));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<AgentRequestModel>>> getMyAgentRequests() async {
+    try {
+      return Right(await _dataSource.getMyAgentRequests());
     } catch (e) {
       return Left(_handleError(e));
     }

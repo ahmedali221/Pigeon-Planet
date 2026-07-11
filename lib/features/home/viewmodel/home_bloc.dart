@@ -49,18 +49,20 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     final isSeller = event.isSeller;
 
     // Immediately render the page with skeletons in every section.
-    emit(state.copyWith(
-      status: HomeStatus.loading,
-      clearError: true,
-      activeAuctionsLoading: true,
-      endingSoonLoading: true,
-      comingSoonLoading: true,
-      sellersLoading: true,
-      announcementsLoading: true,
-      summaryLoading: true,
-      sellerPrivateLoading: isSeller,
-      featuredBirdsLoading: true,
-    ));
+    emit(
+      state.copyWith(
+        status: HomeStatus.loading,
+        clearError: true,
+        activeAuctionsLoading: true,
+        endingSoonLoading: true,
+        comingSoonLoading: true,
+        sellersLoading: true,
+        announcementsLoading: true,
+        summaryLoading: true,
+        sellerPrivateLoading: isSeller,
+        featuredBirdsLoading: true,
+      ),
+    );
 
     // Fire all independent sections in parallel — each emits as soon as it resolves.
     await Future.wait([
@@ -86,7 +88,9 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   }
 
   Future<void> _loadFeaturedBirds(Emitter<HomeState> emit) async {
-    final result = await _auctionsRepository.getSellerBirds(isMarketListed: true);
+    final result = await _auctionsRepository.getSellerBirds(
+      isMarketListed: true,
+    );
     final birds = result.fold((_) => <BirdSummaryModel>[], (list) => list);
     emit(state.copyWith(featuredBirds: birds, featuredBirdsLoading: false));
   }
@@ -94,37 +98,34 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   Future<void> _loadActiveAuctions(Emitter<HomeState> emit) async {
     String? errorMsg;
     final result = await _auctionsRepository.getActiveAuctions();
-    final auctions = result.fold(
-      (failure) {
-        errorMsg = failure.toString();
-        return <AuctionModel>[];
-      },
-      (list) => list,
+    final auctions = result.fold((failure) {
+      errorMsg = failure.toString();
+      return <AuctionModel>[];
+    }, (list) => list);
+    emit(
+      state.copyWith(
+        activeAuctions: auctions,
+        activeAuctionsLoading: false,
+        errorMessage: errorMsg,
+        clearError: errorMsg == null,
+      ),
     );
-    emit(state.copyWith(
-      activeAuctions: auctions,
-      activeAuctionsLoading: false,
-      errorMessage: errorMsg,
-      clearError: errorMsg == null,
-    ));
   }
 
   Future<void> _loadEndingSoon(Emitter<HomeState> emit) async {
     final result = await _auctionsRepository.getEndingSoon();
-    final auctions = result.fold(
-      (_) => <AuctionModel>[],
-      (list) => list,
+    final auctions = result.fold((_) => <AuctionModel>[], (list) => list);
+    emit(
+      state.copyWith(endingSoonAuctions: auctions, endingSoonLoading: false),
     );
-    emit(state.copyWith(endingSoonAuctions: auctions, endingSoonLoading: false));
   }
 
   Future<void> _loadComingSoon(Emitter<HomeState> emit) async {
     final result = await _auctionsRepository.getAuctions();
-    final auctions = result.fold(
-      (_) => <AuctionModel>[],
-      (page) => page.items,
+    final auctions = result.fold((_) => <AuctionModel>[], (page) => page.items);
+    emit(
+      state.copyWith(comingSoonAuctions: auctions, comingSoonLoading: false),
     );
-    emit(state.copyWith(comingSoonAuctions: auctions, comingSoonLoading: false));
   }
 
   Future<void> _loadSellers(Emitter<HomeState> emit) async {
@@ -139,9 +140,16 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   Future<void> _loadAnnouncements(Emitter<HomeState> emit) async {
     try {
       final announcements = await _sellerHomeRemote.fetchAnnouncements();
-      emit(state.copyWith(announcements: announcements, announcementsLoading: false));
+      emit(
+        state.copyWith(
+          announcements: announcements,
+          announcementsLoading: false,
+        ),
+      );
     } catch (_) {
-      emit(state.copyWith(announcements: const [], announcementsLoading: false));
+      emit(
+        state.copyWith(announcements: const [], announcementsLoading: false),
+      );
     }
   }
 
@@ -160,14 +168,13 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       }(),
       () async {
         try {
-          remoteCustomerSummary =
-              await _sellerHomeRemote.fetchCustomerHomeSummary();
+          remoteCustomerSummary = await _sellerHomeRemote
+              .fetchCustomerHomeSummary();
         } catch (_) {}
       }(),
       () async {
         try {
-          unreadCount =
-              await _sellerHomeRemote.fetchUnreadNotificationCount();
+          unreadCount = await _sellerHomeRemote.fetchUnreadNotificationCount();
         } catch (_) {}
       }(),
       () async {
@@ -179,57 +186,72 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       }(),
     ]);
 
-    final sellerSummary = remoteSellerSummary ??
+    final sellerSummary =
+        remoteSellerSummary ??
         _buildSellerSummary(
           myAuctions: const [],
           myBirds: const [],
           pointsBalance: pointsBalance,
           unreadCount: unreadCount,
         );
-    final customerSummary = remoteCustomerSummary ??
+    final customerSummary =
+        remoteCustomerSummary ??
         _buildCustomerSummary(
           pointsBalance: pointsBalance,
           unreadCount: unreadCount,
         );
 
-    emit(state.copyWith(
-      sellerSummary: sellerSummary,
-      customerSummary: customerSummary,
-      unreadNotificationCount: unreadCount,
-      pointsBalance: pointsBalance,
-      summaryLoading: false,
-    ));
+    emit(
+      state.copyWith(
+        sellerSummary: sellerSummary,
+        customerSummary: customerSummary,
+        unreadNotificationCount: unreadCount,
+        pointsBalance: pointsBalance,
+        summaryLoading: false,
+      ),
+    );
   }
 
-  Future<void> _loadSellerPrivate(Emitter<HomeState> emit, bool isSeller) async {
-    final birdsResult = await _auctionsRepository.getSellerBirds(mineOnly: true);
-    final myBirds =
-        birdsResult.fold((_) => <BirdSummaryModel>[], (list) => list);
+  Future<void> _loadSellerPrivate(
+    Emitter<HomeState> emit,
+    bool isSeller,
+  ) async {
+    final birdsResult = await _auctionsRepository.getSellerBirds(
+      mineOnly: true,
+    );
+    final myBirds = birdsResult.fold(
+      (_) => <BirdSummaryModel>[],
+      (list) => list,
+    );
     // Emit birds immediately so the metrics count updates as soon as possible.
     emit(state.copyWith(myBirds: myBirds));
 
     final auctionsResult = await _auctionsRepository.getMyAuctions();
-    final myAuctions =
-        auctionsResult.fold((_) => <AuctionModel>[], (list) => list);
+    final myAuctions = auctionsResult.fold(
+      (_) => <AuctionModel>[],
+      (list) => list,
+    );
 
     // If the summary API failed (nickname is empty), build a fallback from local data
     // but preserve any notifications that were already fetched from the API.
     final existingSummary = state.sellerSummary;
-    final needsFallback = existingSummary == null ||
-        existingSummary.nickname.isEmpty;
-    emit(state.copyWith(
-      myAuctions: myAuctions,
-      sellerSummary: needsFallback
-          ? _buildSellerSummary(
-              myAuctions: myAuctions,
-              myBirds: myBirds,
-              pointsBalance: state.pointsBalance,
-              unreadCount: state.unreadNotificationCount,
-              existingNotifications: existingSummary?.notifications,
-            )
-          : null, // keep the API-fetched summary
-      sellerPrivateLoading: false,
-    ));
+    final needsFallback =
+        existingSummary == null || existingSummary.nickname.isEmpty;
+    emit(
+      state.copyWith(
+        myAuctions: myAuctions,
+        sellerSummary: needsFallback
+            ? _buildSellerSummary(
+                myAuctions: myAuctions,
+                myBirds: myBirds,
+                pointsBalance: state.pointsBalance,
+                unreadCount: state.unreadNotificationCount,
+                existingNotifications: existingSummary?.notifications,
+              )
+            : null, // keep the API-fetched summary
+        sellerPrivateLoading: false,
+      ),
+    );
   }
 
   Future<void> _onUnreadCountTick(

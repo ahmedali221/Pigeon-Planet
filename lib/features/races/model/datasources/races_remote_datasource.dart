@@ -1,7 +1,7 @@
 import '../race_model.dart';
 
 abstract class RacesRemoteDataSource {
-  Future<RacePage> getRaces({int page, String? seasonYear, String? stationName});
+  Future<RacePage> getRaces({int page, String? raceType, String? seasonYear, String? stationName});
   Future<RaceModel> getRaceDetail(int raceId);
   Future<RaceResultPage> getRaceResults(int raceId, {int page});
   Future<RaceResultPage> searchResults({
@@ -15,7 +15,7 @@ abstract class RacesRemoteDataSource {
     String? stationName,
     String? rank,
     String? pointName,
-    String? hobbyistName,
     int page,
   });
+  Future<RaceFilterOptions> getFilterOptions();
 }

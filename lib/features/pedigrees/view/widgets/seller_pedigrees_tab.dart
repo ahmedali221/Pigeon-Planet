@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
+import '../../../home/view/widgets/welcome_tape_bar.dart';
 import '../../model/pedigree_tree_model.dart';
 import '../../viewmodel/pedigree_tree_cubit.dart';
 import '../pages/loft_bird_detail_page.dart';
@@ -18,7 +19,7 @@ class SellerPedigreesTab extends StatelessWidget {
         final cubit = context.read<PedigreeTreeCubit>();
         return Scaffold(
           backgroundColor: AppColors.pageBackground,
-          appBar: const PPWAppBar(title: 'برنامج اللوفت'),
+          appBar: const PPWAppBar(title: 'PPS'),
           floatingActionButton: FloatingActionButton.extended(
             onPressed: () => Navigator.push(
               context,
@@ -34,9 +35,16 @@ class SellerPedigreesTab extends StatelessWidget {
             backgroundColor: AppColors.purple,
             foregroundColor: Colors.white,
           ),
-          body: state.birds.isEmpty
-              ? const _EmptyState()
-              : _BirdList(birds: state.birds, cubit: cubit),
+          body: Column(
+            children: [
+              const WelcomeTapeBar(),
+              Expanded(
+                child: state.birds.isEmpty
+                    ? const _EmptyState()
+                    : _BirdList(birds: state.birds, cubit: cubit),
+              ),
+            ],
+          ),
         );
       },
     );
@@ -56,8 +64,7 @@ class _BirdList extends StatelessWidget {
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
       itemCount: birds.length,
-      itemBuilder: (context, i) =>
-          _BirdTile(bird: birds[i], cubit: cubit),
+      itemBuilder: (context, i) => _BirdTile(bird: birds[i], cubit: cubit),
     );
   }
 }
@@ -73,14 +80,14 @@ class _BirdTile extends StatelessWidget {
     final genderColor = bird.gender == 'male'
         ? AppColors.blue
         : bird.gender == 'female'
-            ? AppColors.purple
-            : AppColors.primary;
+        ? AppColors.purple
+        : AppColors.primary;
 
     final genderIcon = bird.gender == 'male'
         ? Icons.male_rounded
         : bird.gender == 'female'
-            ? Icons.female_rounded
-            : Icons.flutter_dash;
+        ? Icons.female_rounded
+        : Icons.flutter_dash;
 
     return GestureDetector(
       onTap: () => Navigator.push(
@@ -166,8 +173,11 @@ class _BirdTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded,
-                  color: AppColors.textSecondary, size: 20),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.textSecondary,
+                size: 20,
+              ),
             ],
           ),
         ),
@@ -196,8 +206,11 @@ class _EmptyState extends StatelessWidget {
                 color: AppColors.purpleLight,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.account_tree_rounded,
-                  color: AppColors.purple, size: 44),
+              child: const Icon(
+                Icons.account_tree_rounded,
+                color: AppColors.purple,
+                size: 44,
+              ),
             ),
             const SizedBox(height: 20),
             const Text(

@@ -31,11 +31,25 @@ class FeedAuctionItemModel {
       source: json['source'] as String? ?? 'discovery',
       currentPrice: double.tryParse(item['current_price']?.toString() ?? '') ?? 0.0,
       sellerNickname: item['seller_nickname'] as String? ?? '',
-      sellerId: null,
+      sellerId: _readId(item['seller_id']) ??
+          _readId(item['seller']) ??
+          _readId(item['seller_profile']) ??
+          _readId(item['seller_profile_id']) ??
+          _readId(item['owner']),
       thumbnailUrl: item['thumbnail_url'] as String?,
       timeRemaining: item['time_remaining'] as int?,
       status: item['status'] as String? ?? 'active',
     );
+  }
+
+  static int? _readId(dynamic value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    if (value is String) return int.tryParse(value);
+    if (value is Map<String, dynamic>) {
+      return _readId(value['id']) ?? _readId(value['pk']);
+    }
+    return null;
   }
 }
 

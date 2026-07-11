@@ -15,7 +15,7 @@ class RaceResultModel {
   // Extended fields – club tab
   final String? country;
   final String? clubName;
-  final double? points;
+  final int? points;
   final int? totalBirds;
   final String? resultLines1;
   final String? resultLines2;
@@ -75,7 +75,7 @@ class RaceResultModel {
       basketNumber: json['basket_number'] as int?,
       country: json['country'] as String? ?? raceJson?['country'] as String?,
       clubName: json['club_name'] as String? ?? raceJson?['club_name'] as String?,
-      points: double.tryParse(json['points']?.toString() ?? ''),
+      points: json['points'] as int?,
       totalBirds: json['total_birds'] as int? ?? raceJson?['total_birds'] as int?,
       resultLines1: json['result_lines_1'] as String?,
       resultLines2: json['result_lines_2'] as String?,
@@ -93,6 +93,7 @@ class RaceResultModel {
 class RaceModel {
   final int id;
   final String title;
+  final String raceType;
   final int seasonYear;
   final String stationName;
   final String releaseDatetime;
@@ -112,6 +113,7 @@ class RaceModel {
   const RaceModel({
     required this.id,
     required this.title,
+    this.raceType = 'CLUB',
     required this.seasonYear,
     required this.stationName,
     required this.releaseDatetime,
@@ -134,6 +136,7 @@ class RaceModel {
     return RaceModel(
       id: json['id'] as int,
       title: json['title'] as String? ?? '',
+      raceType: json['race_type'] as String? ?? 'CLUB',
       seasonYear: json['season_year'] as int? ?? 0,
       stationName: json['station_name'] as String? ?? '',
       releaseDatetime: json['release_datetime'] as String? ?? '',
@@ -171,4 +174,47 @@ class RaceResultPage {
   final bool hasMore;
 
   const RaceResultPage({required this.results, required this.hasMore});
+}
+
+class RaceFilterOptions {
+  final List<int> seasonYears;
+  final List<String> stationNames;
+  final List<String> countries;
+  final List<String> clubNames;
+  final List<String> pointNames;
+
+  const RaceFilterOptions({
+    required this.seasonYears,
+    required this.stationNames,
+    required this.countries,
+    required this.clubNames,
+    required this.pointNames,
+  });
+
+  factory RaceFilterOptions.fromJson(Map<String, dynamic> json) =>
+      RaceFilterOptions(
+        seasonYears: (json['season_years'] as List<dynamic>? ?? [])
+            .map((e) => e as int)
+            .toList(),
+        stationNames: (json['station_names'] as List<dynamic>? ?? [])
+            .map((e) => e as String)
+            .toList(),
+        countries: (json['countries'] as List<dynamic>? ?? [])
+            .map((e) => e as String)
+            .toList(),
+        clubNames: (json['club_names'] as List<dynamic>? ?? [])
+            .map((e) => e as String)
+            .toList(),
+        pointNames: (json['point_names'] as List<dynamic>? ?? [])
+            .map((e) => e as String)
+            .toList(),
+      );
+
+  static const empty = RaceFilterOptions(
+    seasonYears: [],
+    stationNames: [],
+    countries: [],
+    clubNames: [],
+    pointNames: [],
+  );
 }

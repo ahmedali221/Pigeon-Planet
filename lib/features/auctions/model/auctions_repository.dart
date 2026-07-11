@@ -1,16 +1,22 @@
 import 'package:dartz/dartz.dart';
+import 'package:file_picker/file_picker.dart';
 import '../../../core/error/failures.dart';
 import 'asset_rating_model.dart';
+import 'deposit_proof_model.dart';
+import 'auction_bird_model.dart';
+import 'auction_comment_model.dart';
 import 'auction_item_model.dart';
 import 'auction_model.dart';
 import 'auction_create_payload.dart';
 import 'bid_model.dart';
 import 'bird_summary_model.dart';
 import 'datasources/auctions_remote_datasource.dart';
+import 'seller_term_model.dart';
 
 abstract class AuctionsRepository {
   Future<Either<Failure, AuctionPageResult>> getAuctions({int page = 1});
   Future<Either<Failure, List<AuctionModel>>> getActiveAuctions();
+  Future<Either<Failure, List<AuctionModel>>> getUpcomingAuctions();
   Future<Either<Failure, List<AuctionModel>>> getEndingSoon({int minutes = 60});
   Future<Either<Failure, List<AuctionModel>>> getMyAuctions({String? status});
   Future<Either<Failure, AuctionModel>> getAuctionDetail(int id);
@@ -19,6 +25,7 @@ abstract class AuctionsRepository {
   Future<Either<Failure, List<BidModel>>> getBidsForItem(int itemId);
   Future<Either<Failure, AuctionModel>> createAuction(AuctionCreatePayload payload);
   Future<Either<Failure, void>> cancelAuction(int id);
+  Future<Either<Failure, void>> closeAuction(int id);
   Future<Either<Failure, AuctionModel>> updateAuction(int id, {String? title, String? description, String? tags});
   Future<Either<Failure, void>> buyNow(int itemId);
   Future<Either<Failure, BidPageResult>> getMyBids({int page = 1});
@@ -28,4 +35,29 @@ abstract class AuctionsRepository {
     bool? isMarketListed,
   });
   Future<Either<Failure, List<AssetRatingModel>>> getAssetRatings(int assetId);
+
+  // ── Auction Birds ─────────────────────────────────────────────────────────
+  Future<Either<Failure, AuctionBirdModel>> createAuctionBird(Map<String, dynamic> data);
+  Future<Either<Failure, List<AuctionBirdModel>>> getAuctionBirds();
+
+  // ── Seller Terms ──────────────────────────────────────────────────────────
+  Future<Either<Failure, List<SellerTermModel>>> getSellerTerms();
+  Future<Either<Failure, SellerTermModel>> createSellerTerm(String title, String body);
+  Future<Either<Failure, SellerTermModel>> updateSellerTerm(int id, String title, String body);
+  Future<Either<Failure, void>> deleteSellerTerm(int id);
+
+  // ── Item Discussion ───────────────────────────────────────────────────────
+  Future<Either<Failure, List<AuctionCommentModel>>> getItemComments(int itemId);
+  Future<Either<Failure, AuctionCommentModel>> postItemComment(int itemId, String body);
+
+  // ── Post-win: wins & deposits (عربون) ─────────────────────────────────────
+  Future<Either<Failure, List<AuctionItemModel>>> getMyWins();
+  Future<Either<Failure, DepositProofModel>> submitDepositProof({
+    required int itemId,
+    required int tierDays,
+    required String paymentMethod,
+    required PlatformFile proofFile,
+  });
+  Future<Either<Failure, DepositProofModel>> approveDepositProof(int proofId);
+  Future<Either<Failure, DepositProofModel>> rejectDepositProof(int proofId, {String? reason});
 }

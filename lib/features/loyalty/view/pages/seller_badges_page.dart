@@ -27,6 +27,9 @@ IconData _badgeIcon(String type) => switch (type) {
       'FIRST_MARKET_SALE_CONFIRMED' => Icons.point_of_sale_rounded,
       'TRUSTED_BUYER' => Icons.verified_user_rounded,
       'TRUSTED_SELLER' => Icons.verified_rounded,
+      'GOLDEN_WINGS' => Icons.auto_awesome_rounded,
+      'VIP_BUYER' => Icons.diamond_rounded,
+      'PREMIUM_SELLER' => Icons.workspace_premium_rounded,
       _ => Icons.military_tech_rounded,
     };
 
@@ -80,7 +83,29 @@ class _BadgesViewState extends State<_BadgesView>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return BlocBuilder<BadgesBloc, BadgesState>(
+    return BlocConsumer<BadgesBloc, BadgesState>(
+      listenWhen: (prev, curr) =>
+          curr.status == BadgesStatus.purchaseSuccess ||
+          curr.status == BadgesStatus.purchaseError,
+      listener: (context, state) {
+        if (state.status == BadgesStatus.purchaseSuccess) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(l10n.badgeRequestSubmitted),
+              backgroundColor: AppColors.primary,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        } else if (state.status == BadgesStatus.purchaseError) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(l10n.badgeRequestSubmitFailed),
+              backgroundColor: AppColors.error,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+      },
       builder: (context, state) {
         return Scaffold(
           backgroundColor: AppColors.pageBackground,
@@ -166,7 +191,7 @@ class _BadgesViewState extends State<_BadgesView>
         controller: _tabs,
         children: [
           _EarnedTab(badges: state.badges),
-          _CatalogTab(items: state.unearnedCatalog),
+          _CatalogTab(items: state.unearnedCatalog, state: state),
         ],
       ),
     );
@@ -200,7 +225,8 @@ class _EarnedTab extends StatelessWidget {
 
 class _CatalogTab extends StatelessWidget {
   final List<BadgeCatalogItem> items;
-  const _CatalogTab({required this.items});
+  final BadgesState state;
+  const _CatalogTab({required this.items, required this.state});
 
   @override
   Widget build(BuildContext context) {
@@ -214,7 +240,11 @@ class _CatalogTab extends StatelessWidget {
         childAspectRatio: 0.85,
       ),
       itemCount: items.length,
-      itemBuilder: (ctx, i) => _CatalogBadgeCard(item: items[i]),
+      itemBuilder: (ctx, i) => _CatalogBadgeCard(
+        item: items[i],
+        pendingRequest: state.pendingRequestFor(items[i].badgeType),
+        rejectedRequest: state.lastRejectedRequestFor(items[i].badgeType),
+      ),
     );
   }
 }
@@ -421,18 +451,56 @@ class _BadgeCard extends StatelessWidget {
 
 class _CatalogBadgeCard extends StatelessWidget {
   final BadgeCatalogItem item;
-  const _CatalogBadgeCard({required this.item});
+  final BadgePurchaseRequestModel? pendingRequest;
+  final BadgePurchaseRequestModel? rejectedRequest;
+  const _CatalogBadgeCard({
+    required this.item,
+    this.pendingRequest,
+    this.rejectedRequest,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final isPurchasable = item.isPurchasable;
+    final isPending = pendingRequest != null;
+
+    final chipBg = isPending
+        ? const Color(0xFFFFF3E0)
+        : isPurchasable
+            ? AppColors.primaryLight
+            : AppColors.inputBg;
+    final chipText = isPending
+        ? const Color(0xFFEF6C00)
+        : isPurchasable
+            ? AppColors.primary
+            : AppColors.textHint;
+    final chipLabel = isPending
+        ? l10n.badgeRequestPending
+        : isPurchasable
+            ? l10n.buyBadgeFor(item.pointCost!)
+            : l10n.badgeNotYetEarned;
+    final borderColor = isPending
+        ? const Color(0xFFEF6C00).withValues(alpha: 0.3)
+        : isPurchasable
+            ? AppColors.primary.withValues(alpha: 0.25)
+            : AppColors.textHint.withValues(alpha: 0.25);
+    final iconColor =
+        isPurchasable ? AppColors.primary : AppColors.textHint;
+    final iconBg = isPurchasable ? AppColors.primaryLight : AppColors.inputBg;
+
     return GestureDetector(
-      onTap: () => _showCatalogModal(context, item),
+      onTap: () => _showCatalogModal(
+        context,
+        item,
+        pendingRequest: pendingRequest,
+        rejectedRequest: rejectedRequest,
+      ),
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-              color: AppColors.textHint.withValues(alpha: 0.25), width: 1),
+          border: Border.all(color: borderColor, width: 1),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.03),
@@ -450,16 +518,18 @@ class _CatalogBadgeCard extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: AppColors.inputBg,
+                  color: chipBg,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  AppLocalizations.of(context).badgeNotYetEarned,
+                  chipLabel,
                   style: TextStyle(
                     fontSize: 9,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textHint,
+                    color: chipText,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               const SizedBox(height: 10),
@@ -467,28 +537,27 @@ class _CatalogBadgeCard extends StatelessWidget {
                 width: 56,
                 height: 56,
                 decoration: BoxDecoration(
-                  color: AppColors.inputBg,
+                  color: iconBg,
                   shape: BoxShape.circle,
-                  border: Border.all(
-                      color: AppColors.textHint.withValues(alpha: 0.25),
-                      width: 2),
+                  border: Border.all(color: borderColor, width: 2),
                 ),
                 child: item.iconUrl.isNotEmpty
                     ? ClipOval(
                         child: Image.network(
                           item.iconUrl,
                           fit: BoxFit.cover,
-                          colorBlendMode: BlendMode.saturation,
-                          color: Colors.grey,
+                          colorBlendMode:
+                              isPurchasable ? null : BlendMode.saturation,
+                          color: isPurchasable ? null : Colors.grey,
                           errorBuilder: (_, _, _) => Icon(
                             _badgeIcon(item.badgeType),
                             size: 28,
-                            color: AppColors.textHint,
+                            color: iconColor,
                           ),
                         ),
                       )
                     : Icon(_badgeIcon(item.badgeType),
-                        size: 28, color: AppColors.textHint),
+                        size: 28, color: iconColor),
               ),
               const SizedBox(height: 10),
               Text(
@@ -496,7 +565,9 @@ class _CatalogBadgeCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textSecondary,
+                  color: isPurchasable
+                      ? AppColors.textPrimary
+                      : AppColors.textSecondary,
                 ),
                 textAlign: TextAlign.center,
                 maxLines: 2,
@@ -531,12 +602,25 @@ void _showEarnedModal(BuildContext context, BadgeAwardModel badge) {
   );
 }
 
-void _showCatalogModal(BuildContext context, BadgeCatalogItem item) {
+void _showCatalogModal(
+  BuildContext context,
+  BadgeCatalogItem item, {
+  BadgePurchaseRequestModel? pendingRequest,
+  BadgePurchaseRequestModel? rejectedRequest,
+}) {
+  final bloc = context.read<BadgesBloc>();
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (_) => _CatalogBadgeSheet(item: item),
+    builder: (_) => BlocProvider.value(
+      value: bloc,
+      child: _CatalogBadgeSheet(
+        item: item,
+        pendingRequest: pendingRequest,
+        rejectedRequest: rejectedRequest,
+      ),
+    ),
   );
 }
 
@@ -687,7 +771,7 @@ class _EarnedBadgeSheet extends StatelessWidget {
                   const SizedBox(height: 16),
                   // How you won it
                   Text(
-                    'كيف حصلت على هذه الوسمة',
+                    l10n.howYouEarnedThisBadge,
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
@@ -715,7 +799,7 @@ class _EarnedBadgeSheet extends StatelessWidget {
                     _SheetInfoRow(
                       icon: Icons.cancel_outlined,
                       iconColor: AppColors.error,
-                      label: 'تاريخ الإلغاء',
+                      label: l10n.badgeRevokedOn,
                       value: _shortDate(badge.revokedAt!),
                     ),
                   ],
@@ -731,155 +815,409 @@ class _EarnedBadgeSheet extends StatelessWidget {
 
 // ── Catalog badge modal sheet ─────────────────────────────────────────────────
 
-class _CatalogBadgeSheet extends StatelessWidget {
+class _CatalogBadgeSheet extends StatefulWidget {
   final BadgeCatalogItem item;
-  const _CatalogBadgeSheet({required this.item});
+  final BadgePurchaseRequestModel? pendingRequest;
+  final BadgePurchaseRequestModel? rejectedRequest;
+  const _CatalogBadgeSheet({
+    required this.item,
+    this.pendingRequest,
+    this.rejectedRequest,
+  });
+
+  @override
+  State<_CatalogBadgeSheet> createState() => _CatalogBadgeSheetState();
+}
+
+class _CatalogBadgeSheetState extends State<_CatalogBadgeSheet> {
+  final _noteController = TextEditingController();
+
+  BadgeCatalogItem get item => widget.item;
+
+  @override
+  void dispose() {
+    _noteController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final hasThreshold = item.criteriaThreshold != null &&
-        item.criteriaThreshold! > 1;
+    final hasThreshold =
+        item.criteriaThreshold != null && item.criteriaThreshold! > 1;
+    final isPending = widget.pendingRequest != null;
 
-    return DraggableScrollableSheet(
-      initialChildSize: 0.55,
-      minChildSize: 0.4,
-      maxChildSize: 0.85,
-      builder: (_, controller) => Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        child: Column(
-          children: [
-            const SizedBox(height: 12),
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.inputBg,
-                borderRadius: BorderRadius.circular(2),
-              ),
+    return BlocConsumer<BadgesBloc, BadgesState>(
+      listenWhen: (prev, curr) =>
+          curr.status == BadgesStatus.purchaseSuccess ||
+          curr.status == BadgesStatus.purchaseError,
+      listener: (context, state) {
+        if (state.status == BadgesStatus.purchaseSuccess) {
+          Navigator.of(context).pop();
+        }
+      },
+      builder: (context, state) {
+        final isPurchasing = state.status == BadgesStatus.purchasing;
+
+        return DraggableScrollableSheet(
+          initialChildSize: item.isPurchasable ? 0.65 : 0.55,
+          minChildSize: 0.4,
+          maxChildSize: 0.85,
+          builder: (_, controller) => Container(
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
             ),
-            Expanded(
-              child: ListView(
-                controller: controller,
-                padding:
-                    const EdgeInsets.fromLTRB(24, 20, 24, 40),
-                children: [
-                  // Icon (greyed out)
-                  Center(
-                    child: Container(
-                      width: 80,
-                      height: 80,
-                      decoration: BoxDecoration(
-                        color: AppColors.inputBg,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                            color: AppColors.textHint
-                                .withValues(alpha: 0.3),
-                            width: 2.5),
-                      ),
-                      child: item.iconUrl.isNotEmpty
-                          ? ClipOval(
-                              child: Image.network(
-                                item.iconUrl,
-                                fit: BoxFit.cover,
-                                colorBlendMode: BlendMode.saturation,
-                                color: Colors.grey,
-                                errorBuilder: (_, _, _) => Icon(
+            child: Column(
+              children: [
+                const SizedBox(height: 12),
+                Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.inputBg,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                Expanded(
+                  child: ListView(
+                    controller: controller,
+                    padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+                    children: [
+                      // Icon
+                      Center(
+                        child: Container(
+                          width: 80,
+                          height: 80,
+                          decoration: BoxDecoration(
+                            color: item.isPurchasable
+                                ? AppColors.primaryLight
+                                : AppColors.inputBg,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: item.isPurchasable
+                                  ? AppColors.primary.withValues(alpha: 0.3)
+                                  : AppColors.textHint.withValues(alpha: 0.3),
+                              width: 2.5,
+                            ),
+                          ),
+                          child: item.iconUrl.isNotEmpty
+                              ? ClipOval(
+                                  child: Image.network(
+                                    item.iconUrl,
+                                    fit: BoxFit.cover,
+                                    colorBlendMode: item.isPurchasable
+                                        ? null
+                                        : BlendMode.saturation,
+                                    color: item.isPurchasable
+                                        ? null
+                                        : Colors.grey,
+                                    errorBuilder: (_, _, _) => Icon(
+                                      _badgeIcon(item.badgeType),
+                                      size: 38,
+                                      color: item.isPurchasable
+                                          ? AppColors.primary
+                                          : AppColors.textHint,
+                                    ),
+                                  ),
+                                )
+                              : Icon(
                                   _badgeIcon(item.badgeType),
                                   size: 38,
-                                  color: AppColors.textHint,
+                                  color: item.isPurchasable
+                                      ? AppColors.primary
+                                      : AppColors.textHint,
                                 ),
-                              ),
-                            )
-                          : Icon(_badgeIcon(item.badgeType),
-                              size: 38, color: AppColors.textHint),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  // Status chip
-                  Center(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: AppColors.inputBg,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        l10n.badgeNotYetEarned,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textHint,
                         ),
                       ),
-                    ),
+                      const SizedBox(height: 12),
+                      // Status chip
+                      Center(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: isPending
+                                ? const Color(0xFFFFF3E0)
+                                : item.isPurchasable
+                                    ? AppColors.primaryLight
+                                    : AppColors.inputBg,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            isPending
+                                ? l10n.badgeRequestPending
+                                : item.isPurchasable
+                                    ? l10n.badgePurchasable
+                                    : l10n.badgeNotYetEarned,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: isPending
+                                  ? const Color(0xFFEF6C00)
+                                  : item.isPurchasable
+                                      ? AppColors.primary
+                                      : AppColors.textHint,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      // Name
+                      Text(
+                        item.name.isNotEmpty ? item.name : item.badgeType,
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: item.isPurchasable
+                              ? AppColors.textPrimary
+                              : AppColors.textSecondary,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      if (item.description.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          item.description,
+                          style: TextStyle(
+                              fontSize: 14,
+                              color: AppColors.textSecondary,
+                              height: 1.5),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                      const SizedBox(height: 20),
+                      Divider(color: AppColors.inputBg, thickness: 1.5),
+                      const SizedBox(height: 16),
+                      if (item.isPurchasable) ...[
+                        // Purchase info section
+                        _SheetInfoRow(
+                          icon: Icons.toll_rounded,
+                          iconColor: AppColors.primary,
+                          label: l10n.buyBadgeFor(item.pointCost!),
+                          value: '',
+                        ),
+                        const SizedBox(height: 12),
+                        _SheetInfoRow(
+                          icon: Icons.info_outline_rounded,
+                          iconColor: AppColors.textSecondary,
+                          label: l10n.pointsWillBeDeducted(item.pointCost!),
+                          value: '',
+                        ),
+                        if (isPending) ...[
+                          const SizedBox(height: 20),
+                          Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFFF3E0),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Icon(Icons.hourglass_top_rounded,
+                                    size: 20, color: Color(0xFFEF6C00)),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    l10n.badgeRequestPendingInfo,
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      color: Color(0xFFEF6C00),
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ] else ...[
+                          if (widget.rejectedRequest != null) ...[
+                            const SizedBox(height: 20),
+                            Container(
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFFEBEE),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Icon(Icons.cancel_outlined,
+                                          size: 20, color: AppColors.error),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Text(
+                                          l10n.badgeRequestRejectedBanner,
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            color: AppColors.error,
+                                            height: 1.4,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  if ((widget.rejectedRequest!.rejectionReason ??
+                                          '')
+                                      .isNotEmpty) ...[
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      l10n.badgeRequestRejectedReason(
+                                        widget.rejectedRequest!
+                                            .rejectionReason!,
+                                      ),
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColors.error
+                                            .withValues(alpha: 0.85),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 20),
+                          Divider(color: AppColors.inputBg, thickness: 1.5),
+                          const SizedBox(height: 16),
+                          TextField(
+                            controller: _noteController,
+                            maxLines: 2,
+                            textAlign: TextAlign.start,
+                            decoration: InputDecoration(
+                              labelText: l10n.badgeRequestNoteLabel,
+                              hintText: l10n.badgeRequestNoteHint,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              contentPadding: const EdgeInsets.all(12),
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 24),
+                        // Buy / submit-request button
+                        SizedBox(
+                          width: double.infinity,
+                          height: 52,
+                          child: ElevatedButton(
+                            onPressed: (isPurchasing || isPending)
+                                ? null
+                                : () => _confirmAndBuy(context, l10n),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              disabledBackgroundColor:
+                                  AppColors.primary.withValues(alpha: 0.5),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                            ),
+                            child: isPurchasing
+                                ? const SizedBox(
+                                    width: 22,
+                                    height: 22,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2.5,
+                                    ),
+                                  )
+                                : Text(
+                                    isPending
+                                        ? l10n.badgeRequestPending
+                                        : l10n.submitRequestBtn,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                          ),
+                        ),
+                      ] else ...[
+                        // How to earn it
+                        Text(
+                          l10n.howToEarnThisBadge,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        _SheetInfoRow(
+                          icon: hasThreshold
+                              ? Icons.repeat_rounded
+                              : Icons.check_circle_outline_rounded,
+                          iconColor: AppColors.primary,
+                          label: hasThreshold
+                              ? l10n.badgeRequiredCount(
+                                  item.criteriaThreshold!)
+                              : l10n.badgeCriteriaOnce,
+                          value: '',
+                        ),
+                        if (item.criteriaTypeDisplay.isNotEmpty) ...[
+                          const SizedBox(height: 12),
+                          _SheetInfoRow(
+                            icon: Icons.category_outlined,
+                            iconColor: AppColors.textSecondary,
+                            label: l10n.criteriaActivityType,
+                            value: item.criteriaTypeDisplay,
+                          ),
+                        ],
+                      ],
+                    ],
                   ),
-                  const SizedBox(height: 10),
-                  // Name
-                  Text(
-                    item.name.isNotEmpty ? item.name : item.badgeType,
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textSecondary,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  if (item.description.isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      item.description,
-                      style: TextStyle(
-                          fontSize: 14,
-                          color: AppColors.textSecondary,
-                          height: 1.5),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                  const SizedBox(height: 20),
-                  Divider(color: AppColors.inputBg, thickness: 1.5),
-                  const SizedBox(height: 16),
-                  // How to earn it
-                  Text(
-                    l10n.howToEarnThisBadge,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  _SheetInfoRow(
-                    icon: hasThreshold
-                        ? Icons.repeat_rounded
-                        : Icons.check_circle_outline_rounded,
-                    iconColor: AppColors.primary,
-                    label: hasThreshold
-                        ? l10n.badgeRequiredCount(
-                            item.criteriaThreshold!)
-                        : l10n.badgeCriteriaOnce,
-                    value: '',
-                  ),
-                  if (item.criteriaTypeDisplay.isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    _SheetInfoRow(
-                      icon: Icons.category_outlined,
-                      iconColor: AppColors.textSecondary,
-                      label: 'نوع النشاط',
-                      value: item.criteriaTypeDisplay,
-                    ),
-                  ],
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
+  }
+
+  void _confirmAndBuy(BuildContext context, AppLocalizations l10n) {
+    showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.confirmPurchaseTitle),
+        content: Text(l10n.pointsWillBeDeducted(item.pointCost!)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(
+              l10n.cancel,
+              style: TextStyle(color: AppColors.textSecondary),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+            ),
+            child: Text(
+              l10n.confirm,
+              style: const TextStyle(color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    ).then((confirmed) {
+      if (confirmed == true && context.mounted) {
+        context.read<BadgesBloc>().add(
+              BadgePurchaseRequested(
+                item.badgeType,
+                buyerNote: _noteController.text.trim().isEmpty
+                    ? null
+                    : _noteController.text.trim(),
+              ),
+            );
+      }
+    });
   }
 }
 
