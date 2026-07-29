@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../model/pedigree_review_node.dart';
+
 abstract class PedigreesEvent extends Equatable {
   const PedigreesEvent();
   @override
@@ -46,6 +48,22 @@ class PedigreeReviewSubmitted extends PedigreesEvent {
 
   @override
   List<Object?> get props => [documentId, ringNumber, description];
+}
+
+class PedigreeTreeReviewSubmitted extends PedigreesEvent {
+  final int documentId;
+  final List<PedigreeReviewNode> nodes;
+
+  const PedigreeTreeReviewSubmitted({
+    required this.documentId,
+    required this.nodes,
+  });
+
+  @override
+  List<Object?> get props => [
+    documentId,
+    nodes.map((n) => n.toJson()).toList(),
+  ];
 }
 
 class PedigreeCreateSubmitted extends PedigreesEvent {

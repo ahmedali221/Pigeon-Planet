@@ -6,7 +6,6 @@ import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../core/di/injection.dart';
 import '../../model/lucky_wheel_spin_history_model.dart';
 import '../../viewmodel/lucky_wheel_history_cubit.dart';
-import '../../model/datasources/lucky_wheel_datasource.dart';
 
 import '../../../../l10n/app_localizations.dart';
 class LuckyWheelHistoryPage extends StatelessWidget {
@@ -15,7 +14,7 @@ class LuckyWheelHistoryPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => LuckyWheelHistoryCubit(sl<LuckyWheelDataSource>())..load(),
+      create: (_) => sl<LuckyWheelHistoryCubit>()..load(),
       child: _HistoryView(),
     );
   }
@@ -181,6 +180,7 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -200,7 +200,7 @@ class _EmptyState extends StatelessWidget {
           ),
           SizedBox(height: 16),
           Text(
-            'لا توجد لفات بعد',
+            l.migratedText116,
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
@@ -209,7 +209,7 @@ class _EmptyState extends StatelessWidget {
           ),
           SizedBox(height: 8),
           Text(
-            'ستظهر هنا نتائج لفات عجلة الحظ الخاصة بك',
+            l.migratedText117,
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
           ),

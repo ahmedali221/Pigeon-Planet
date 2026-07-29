@@ -6,7 +6,9 @@ import 'package:dio/dio.dart';
 
 import '../constants/api_constants.dart';
 import '../error/exceptions.dart';
+import '../locale/locale_service.dart';
 import 'token_storage.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class DioClient {
   final TokenStorage _tokenStorage;
@@ -175,7 +177,9 @@ class DioClient {
       name: 'DIO_ERROR',
     );
 
-    String message = 'حدث خطأ غير متوقع';
+    String message = LocaleService.isArabic
+        ? localizedText(ar: 'حدث خطأ غير متوقع', en: 'An unexpected error occurred')
+        : 'An unexpected error occurred';
     if (data is Map) {
       // Try standard single-message keys first
       final single = data['detail'] ?? data['message'] ?? data['error'];

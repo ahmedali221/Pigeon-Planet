@@ -8,6 +8,8 @@ import '../../model/pedigree_tree_model.dart';
 import '../../viewmodel/pedigree_tree_cubit.dart';
 import '../widgets/pedigree_node_form.dart';
 import 'loft_bird_detail_page.dart';
+import 'package:pigeon_planet/l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class PedigreeTreeAddPage extends StatefulWidget {
   // null = new bird; set = editing existing tree for that key
@@ -47,8 +49,8 @@ class _PedigreeTreeAddPageState extends State<PedigreeTreeAddPage> {
   void _onNext() {
     if (_currentStep == 0 && _drafts[''] == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('أدخل رقم حلقة الطائر الأصلي'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).migratedText130),
           backgroundColor: AppColors.error,
         ),
       );
@@ -61,9 +63,11 @@ class _PedigreeTreeAddPageState extends State<PedigreeTreeAddPage> {
 
   void _expandGeneration() => setState(() => _maxStep++);
 
-  void _saveTree() {
+  bool _saving = false;
+
+  Future<void> _saveTree() async {
     final root = _drafts[''];
-    if (root == null) return;
+    if (root == null || _saving) return;
 
     final cubit = context.read<PedigreeTreeCubit>();
 
@@ -75,7 +79,20 @@ class _PedigreeTreeAddPageState extends State<PedigreeTreeAddPage> {
       }
     }
 
-    cubit.saveTree(PedigreeTree(nodes: nodes));
+    setState(() => _saving = true);
+    await cubit.saveTree(PedigreeTree(nodes: nodes));
+    if (!mounted) return;
+    setState(() => _saving = false);
+
+    if (cubit.state.status == PedigreeTreeStatus.error) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(cubit.state.errorMessage ?? AppLocalizations.of(context).save9),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
 
     if (widget.existingTreeKey != null) {
       Navigator.pop(context);
@@ -102,8 +119,8 @@ class _PedigreeTreeAddPageState extends State<PedigreeTreeAddPage> {
       backgroundColor: AppColors.pageBackground,
       appBar: PPWAppBar(
         title: widget.existingTreeKey != null
-            ? 'تعديل شجرة النسب'
-            : 'إضافة شجرة النسب',
+            ? AppLocalizations.of(context).edit7
+            : AppLocalizations.of(context).add18,
       ),
       body: Column(
         children: [
@@ -123,8 +140,8 @@ class _PedigreeTreeAddPageState extends State<PedigreeTreeAddPage> {
               ),
               child: Text(
                 _currentStep == 0
-                    ? 'الطائر الأصلي — رقم الدبلة مطلوب'
-                    : '$genName — $ancestorCount ${ancestorCount == 1 ? 'سلف' : 'أسلاف'}',
+                    ? AppLocalizations.of(context).altayrAlaslyRqmAldblaMtlwb
+                    : localizedText(ar: '$genName — $ancestorCount ${ancestorCount == 1 ? 'سلف' : 'أسلاف'}', en: '$genName — $ancestorCount ${ancestorCount == 1 ? 'سلف' : 'أسلاف'}'),
                 style: const TextStyle(fontSize: 12, color: Colors.white),
               ),
             ),
@@ -230,7 +247,7 @@ class _GenerationStep extends StatelessWidget {
           TextButton.icon(
             onPressed: onExpand,
             icon: const Icon(Icons.expand_more_rounded, size: 18),
-            label: Text('إضافة ${PedigreeNode.generationName(step + 1)}'),
+            label: Text(localizedText(ar: 'إضافة ${PedigreeNode.generationName(step + 1)}', en: 'Add ${PedigreeNode.generationName(step + 1)}')),
             style: TextButton.styleFrom(
               foregroundColor: AppColors.textSecondary,
               padding: const EdgeInsets.symmetric(vertical: 8),
@@ -262,6 +279,7 @@ class _AncestorSlotState extends State<_AncestorSlot> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final label = PedigreeNode.positionLabel(widget.position);
     final isFilled = widget.draft != null;
 
@@ -306,8 +324,8 @@ class _AncestorSlotState extends State<_AncestorSlot> {
                     color: AppColors.primary,
                   ),
                 )
-              : const Text(
-                  'اختياري — اضغط للإضافة',
+              : Text(
+                  l.migratedText131,
                   style: TextStyle(fontSize: 11, color: AppColors.textHint),
                 ),
           children: [
@@ -365,6 +383,7 @@ class _BottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Container(
       color: Colors.white,
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
@@ -376,7 +395,7 @@ class _BottomNav extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: onBack,
                 icon: const Icon(Icons.chevron_right, size: 20),
-                label: const Text('السابق'),
+                label: Text(l.migratedText132),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.textSecondary,
                   side: const BorderSide(color: AppColors.border),
@@ -397,7 +416,7 @@ class _BottomNav extends StatelessWidget {
                 size: 20,
               ),
               label: Text(
-                isLast ? 'حفظ الشجرة' : 'التالي',
+                isLast ? AppLocalizations.of(context).save10 : l.next,
                 style: const TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../model/auction_bird_draft.dart';
+import 'package:pigeon_planet/l10n/app_localizations.dart';
 
 /// Displays one seller-entered past race record with a remove action.
 /// Used while building an [AuctionBirdDraft] for a Racing/One Loft Race bird.
@@ -53,7 +54,10 @@ class RaceRecordTile extends StatelessWidget {
                 ),
                 Text(
                   record.distanceKm != null
-                      ? '${_fmtDate(record.raceDate)} · ${record.distanceKm} كم'
+                      ? AppLocalizations.of(context).km2(
+                          _fmtDate(record.raceDate),
+                          record.distanceKm!,
+                        )
                       : _fmtDate(record.raceDate),
                   style: const TextStyle(
                     fontSize: 11,
@@ -113,7 +117,7 @@ class _RaceRecordDialogState extends State<RaceRecordDialog> {
     if (!_formKey.currentState!.validate()) return;
     if (_raceDate == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('يرجى اختيار تاريخ السباق')),
+        SnackBar(content: Text(AppLocalizations.of(context).migratedText067)),
       );
       return;
     }
@@ -127,8 +131,9 @@ class _RaceRecordDialogState extends State<RaceRecordDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return AlertDialog(
-      title: const Text('سجل سباق سابق'),
+      title: Text(l.migratedText068),
       content: Form(
         key: _formKey,
         child: SingleChildScrollView(
@@ -138,19 +143,19 @@ class _RaceRecordDialogState extends State<RaceRecordDialog> {
             children: [
               TextFormField(
                 controller: _raceNameCtrl,
-                decoration: const InputDecoration(labelText: 'اسم السباق/المحطة'),
+                decoration: InputDecoration(labelText: AppLocalizations.of(context).racingType10),
                 validator: (v) =>
-                    v == null || v.trim().isEmpty ? 'مطلوب' : null,
+                    v == null || v.trim().isEmpty ? AppLocalizations.of(context).mtlwb7 : null,
               ),
               const SizedBox(height: 12),
               InkWell(
                 onTap: _pickDate,
                 child: InputDecorator(
-                  decoration: const InputDecoration(labelText: 'تاريخ السباق'),
+                  decoration: InputDecoration(labelText: AppLocalizations.of(context).racingType11),
                   child: Text(
                     _raceDate != null
                         ? '${_raceDate!.year}-${_raceDate!.month.toString().padLeft(2, '0')}-${_raceDate!.day.toString().padLeft(2, '0')}'
-                        : 'اختر التاريخ',
+                        : l.pedigreeChooseDateHint,
                   ),
                 ),
               ),
@@ -159,16 +164,16 @@ class _RaceRecordDialogState extends State<RaceRecordDialog> {
                 controller: _distanceCtrl,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration:
-                    const InputDecoration(labelText: 'المسافة (كم) - اختياري'),
+                    InputDecoration(labelText: AppLocalizations.of(context).almsafaKmAkhtyary),
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _rankCtrl,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'الترتيب/المركز'),
+                decoration: InputDecoration(labelText: AppLocalizations.of(context).altrtybAlmrkz),
                 validator: (v) {
                   final n = int.tryParse(v?.trim() ?? '');
-                  if (n == null || n < 1) return 'أدخل رقمًا صحيحًا أكبر من صفر';
+                  if (n == null || n < 1) return AppLocalizations.of(context).enterValidNumber3;
                   return null;
                 },
               ),
@@ -179,11 +184,11 @@ class _RaceRecordDialogState extends State<RaceRecordDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('إلغاء'),
+          child: Text(l.cancel),
         ),
         ElevatedButton(
           onPressed: _save,
-          child: const Text('إضافة'),
+          child: Text(l.pedigreeAddButton),
         ),
       ],
     );

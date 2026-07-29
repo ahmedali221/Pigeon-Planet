@@ -6,6 +6,7 @@ import '../../viewmodel/seller_products_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/widgets/price_text.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 // ── Public color helper (used by page for section headers) ────────────────────
 
@@ -116,7 +117,7 @@ class SellerProductCard extends StatelessWidget {
                   SizedBox(width: 2),
                   IconButton(
                     onPressed: onTransfer,
-                    tooltip: 'نقل الملكية',
+                    tooltip: AppLocalizations.of(context).nqlAlmlkya,
                     icon: Icon(Icons.swap_horiz_rounded,
                         color: AppColors.orange, size: 20),
                     padding: EdgeInsets.zero,
@@ -173,8 +174,8 @@ class SellerProductCard extends StatelessWidget {
     showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: Text('حذف المنتج'),
-        content: Text('هل تريد حذف "${product.title}"؟'),
+        title: Text(AppLocalizations.of(context).migratedText220),
+        content: Text(localizedText(ar: 'هل تريد حذف "${product.title}"؟', en: 'Do you want to delete "${product.title}"?')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -341,8 +342,8 @@ class SellerProductGridCard extends StatelessWidget {
     showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: Text('حذف المنتج'),
-        content: Text('هل تريد حذف "${product.title}"؟'),
+        title: Text(AppLocalizations.of(context).migratedText220),
+        content: Text(localizedText(ar: 'هل تريد حذف "${product.title}"؟', en: 'Do you want to delete "${product.title}"?')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -466,6 +467,7 @@ class _MarketListedDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -478,7 +480,7 @@ class _MarketListedDot extends StatelessWidget {
           ),
         ),
         SizedBox(width: 4),
-        Text('معروض',
+        Text(l.migratedText221,
             style: TextStyle(fontSize: 11, color: AppColors.success)),
       ],
     );

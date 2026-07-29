@@ -5,6 +5,7 @@ import '../lucky_wheel_current_model.dart';
 import '../lucky_wheel_spin_history_model.dart';
 import '../wheel_spin_result_model.dart';
 import 'lucky_wheel_datasource.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class RealLuckyWheelDataSource implements LuckyWheelDataSource {
   final DioClient _dio;
@@ -21,7 +22,12 @@ class RealLuckyWheelDataSource implements LuckyWheelDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException('فشل تحميل بيانات عجلة الحظ');
+      throw ApiException(
+        localizedText(
+          ar: 'فشل تحميل بيانات عجلة الحظ',
+          en: 'Failed to load Lucky Wheel data',
+        ),
+      );
     }
   }
 
@@ -43,13 +49,18 @@ class RealLuckyWheelDataSource implements LuckyWheelDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException('فشل تدوير عجلة الحظ');
+      throw ApiException(
+        localizedText(
+          ar: 'فشل تدوير عجلة الحظ',
+          en: 'Failed to spin the Lucky Wheel',
+        ),
+      );
     }
   }
 
   @override
   Future<({List<LuckyWheelSpinHistoryModel> spins, bool hasMore})>
-      fetchSpinHistory({int page = 1}) async {
+  fetchSpinHistory({int page = 1}) async {
     try {
       final response = await _dio.get(
         ApiConstants.luckyWheelMySpins,
@@ -67,15 +78,23 @@ class RealLuckyWheelDataSource implements LuckyWheelDataSource {
       }
       return (
         spins: list
-            .map((e) =>
-                LuckyWheelSpinHistoryModel.fromJson(e as Map<String, dynamic>))
+            .map(
+              (e) => LuckyWheelSpinHistoryModel.fromJson(
+                e as Map<String, dynamic>,
+              ),
+            )
             .toList(),
         hasMore: hasMore,
       );
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException('فشل تحميل سجل عجلة الحظ');
+      throw ApiException(
+        localizedText(
+          ar: 'فشل تحميل سجل عجلة الحظ',
+          en: 'Failed to load Lucky Wheel history',
+        ),
+      );
     }
   }
 

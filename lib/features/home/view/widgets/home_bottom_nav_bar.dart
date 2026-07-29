@@ -5,7 +5,6 @@ import '../../../../../core/constants/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 
 const _loftManagerSvgAsset = 'assets/Loft M.svg';
-const _loftManagerLabel = 'LOFT M';
 const _pigeonScheduleSvgAsset = 'assets/PPS.svg';
 
 class HomeBottomNavBar extends StatelessWidget {
@@ -29,7 +28,7 @@ class HomeBottomNavBar extends StatelessWidget {
       _NavItem(icon: Icons.gavel_rounded, label: l.myAuctions, branchIndex: 1),
       _NavItem(
         svgAsset: _loftManagerSvgAsset,
-        label: _loftManagerLabel,
+        label: l.brnamjAlloft,
         branchIndex: 5,
         isLoft: true,
       ),
@@ -51,7 +50,7 @@ class HomeBottomNavBar extends StatelessWidget {
       _NavItem(icon: Icons.storefront_rounded, label: l.almtjr, branchIndex: 2),
       _NavItem(
         svgAsset: _loftManagerSvgAsset,
-        label: _loftManagerLabel,
+        label: l.brnamjAlloft,
         branchIndex: 5,
         isLoft: true,
       ),

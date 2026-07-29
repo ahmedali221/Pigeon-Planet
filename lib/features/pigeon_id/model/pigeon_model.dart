@@ -1,11 +1,15 @@
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 enum PigeonGender {
-  male('male', 'ذكر'),
-  female('female', 'أنثى'),
-  unspecified('unspecified', 'غير محدد');
+  male('male', 'ذكر', 'Male'),
+  female('female', 'أنثى', 'Female'),
+  unspecified('unspecified', 'غير محدد', 'Unspecified');
 
-  const PigeonGender(this.apiValue, this.label);
+  const PigeonGender(this.apiValue, this._labelAr, this._labelEn);
   final String apiValue;
-  final String label;
+  final String _labelAr;
+  final String _labelEn;
+
+  String get label => localizedText(ar: _labelAr, en: _labelEn);
 }
 
 class PigeonModel {

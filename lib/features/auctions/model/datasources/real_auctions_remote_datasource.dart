@@ -5,6 +5,7 @@ import '../../../../core/error/exceptions.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/services/cloudinary_service.dart';
 import '../asset_rating_model.dart';
+import '../auction_entry_deposit_model.dart';
 import '../deposit_proof_model.dart';
 import '../auction_bird_model.dart';
 import '../auction_comment_model.dart';
@@ -15,6 +16,7 @@ import '../bid_model.dart';
 import '../bird_summary_model.dart';
 import '../seller_term_model.dart';
 import 'auctions_remote_datasource.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class RealAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
   final DioClient _dio;
@@ -108,10 +110,13 @@ class RealAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
   }
 
   @override
-  Future<BidModel> placeBid(int itemId, double amount) async {
+  Future<BidModel> placeBid(int itemId, double amount, {String? bidMode}) async {
     final response = await _dio.post(
       ApiConstants.placeBid(itemId),
-      data: {'amount': amount.toStringAsFixed(2)},
+      data: {
+        'amount': amount.toStringAsFixed(2),
+        if (bidMode != null) 'bid_mode': bidMode,
+      },
     );
     return BidModel.fromJson(response.data as Map<String, dynamic>);
   }
@@ -336,7 +341,7 @@ class RealAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
     final proofUrl =
         await CloudinaryService.uploadPaymentProof(proofFile.path!);
     if (proofUrl == null) {
-      throw const ServerException('تعذر رفع إثبات الدفع. حاول مرة أخرى.');
+      throw ServerException(localizedText(ar: 'تعذر رفع إثبات الدفع. حاول مرة أخرى.', en: 'Unable to upload proof of payment. Try again.'));
     }
     final response = await _dio.post(
       ApiConstants.depositProofs,
@@ -365,5 +370,75 @@ class RealAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
       data: {if (reason != null && reason.isNotEmpty) 'reason': reason},
     );
     return DepositProofModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  // ── Pre-bid entry deposit (عربون الدخول) — independent from DepositProof ──
+
+  @override
+  Future<AuctionEntryDepositModel> submitEntryDeposit({
+    required int auctionId,
+    required String paymentMethod,
+    required PlatformFile proofFile,
+  }) async {
+    final proofUrl =
+        await CloudinaryService.uploadPaymentProof(proofFile.path!);
+    if (proofUrl == null) {
+      throw ServerException(localizedText(ar: 'تعذر رفع إثبات الدفع. حاول مرة أخرى.', en: 'Unable to upload proof of payment. Try again.'));
+    }
+    final response = await _dio.post(
+      ApiConstants.entryDeposits,
+      data: {
+        'auction_id': auctionId,
+        'payment_method': paymentMethod,
+        'proof_url': proofUrl,
+      },
+    );
+    return AuctionEntryDepositModel.fromJson(
+        response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<List<AuctionEntryDepositModel>> getEntryDeposits(
+      {int? auctionId}) async {
+    final response = await _dio.get(
+      ApiConstants.entryDeposits,
+      queryParameters: {if (auctionId != null) 'auction_id': auctionId},
+    );
+    final data = response.data;
+    if (data == null) return [];
+    final items = data is Map
+        ? (data['results'] as List<dynamic>? ?? [])
+        : (data is List ? data : []);
+    return items
+        .map((j) =>
+            AuctionEntryDepositModel.fromJson(j as Map<String, dynamic>))
+        .toList();
+  }
+
+  @override
+  Future<AuctionEntryDepositModel> approveEntryDeposit(int id) async {
+    final response =
+        await _dio.post(ApiConstants.approveEntryDeposit(id), data: {});
+    return AuctionEntryDepositModel.fromJson(
+        response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<AuctionEntryDepositModel> rejectEntryDeposit(int id,
+      {String? reason}) async {
+    final response = await _dio.post(
+      ApiConstants.rejectEntryDeposit(id),
+      data: {if (reason != null && reason.isNotEmpty) 'reason': reason},
+    );
+    return AuctionEntryDepositModel.fromJson(
+        response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<AuctionEntryDepositModel> markEntryDepositRefunded(int id) async {
+    final response =
+        await _dio.post(ApiConstants.markEntryDepositRefunded(id), data: {});
+    return AuctionEntryDepositModel.fromJson(
+        response.data as Map<String, dynamic>);
   }
 }

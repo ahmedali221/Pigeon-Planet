@@ -10,6 +10,7 @@ import '../../viewmodel/seller_products_bloc.dart';
 import '../widgets/seller_product_card.dart';
 import 'seller_product_form_page.dart';
 import '../../../../l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 const _kCategoryOrder = [
   'birds',
@@ -90,7 +91,7 @@ class _SellerProductsViewState extends State<_SellerProductsView> {
           foregroundColor: Colors.white,
           icon: Icon(Icons.add_rounded),
           label: Text(
-            'إضافة منتج',
+            AppLocalizations.of(context).migratedText215,
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
           onPressed: () => _openForm(context, product: null),
@@ -123,6 +124,7 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final topPadding = MediaQuery.of(context).padding.top;
     return Container(
       color: AppColors.primary,
@@ -145,7 +147,7 @@ class _Header extends StatelessWidget {
           ),
           Expanded(
             child: Text(
-              'منتجاتي',
+              l.myProducts,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: Colors.white,
@@ -174,7 +176,10 @@ class _Header extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
-                '${state.products.length} منتج',
+                localizedText(
+                  ar: '${state.products.length} منتج',
+                  en: '${state.products.length} Producer',
+                ),
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 12,
@@ -473,6 +478,7 @@ class _CategorySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final catColor = sellerCategoryColor(category);
     final catName = SellerProductModel.categoryNames[category] ?? category;
 
@@ -519,7 +525,7 @@ class _CategorySection extends StatelessWidget {
                       color: AppColors.primary,
                     ),
                     Text(
-                      'عرض الكل',
+                      l.viewAll,
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
@@ -643,7 +649,7 @@ class _EmptyState extends StatelessWidget {
           SizedBox(height: 8),
           if (!hasFilter)
             Text(
-              'اضغط + لإضافة منتجك الأول',
+              AppLocalizations.of(context).migratedText216,
               style: TextStyle(fontSize: 13, color: AppColors.textHint),
             ),
         ],

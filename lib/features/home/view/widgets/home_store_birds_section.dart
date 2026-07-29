@@ -176,7 +176,7 @@ class _HomeStoreBirdsSectionState extends State<HomeStoreBirdsSection> {
           const SizedBox(height: 8),
           HomeSearchField(
             controller: _searchCtrl,
-            hintText: 'ابحث باسم الطائر أو رقم الدبلة...',
+            hintText: AppLocalizations.of(context).search9,
             onChanged: (v) => setState(() => _query = v),
           ),
         ],
@@ -185,7 +185,7 @@ class _HomeStoreBirdsSectionState extends State<HomeStoreBirdsSection> {
 
         // ── Count label ────────────────────────────────────────────────────
         HomeResultsCountLabel(
-          text: 'عرض ${filtered.length} من ${widget.birds.length} طائر',
+          text: AppLocalizations.of(context).view12(filtered.length, widget.birds.length),
         ),
 
         const SizedBox(height: 10),
@@ -205,8 +205,8 @@ class _HomeStoreBirdsSectionState extends State<HomeStoreBirdsSection> {
           HomeEmptyState(
             icon: Icons.flutter_dash,
             message: widget.birds.isEmpty
-                ? 'لا توجد طيور في المتجر'
-                : 'لا توجد طيور مطابقة',
+                ? AppLocalizations.of(context).no92
+                : AppLocalizations.of(context).no93,
           )
         else if (_isHorizontal)
           // ── Horizontal carousel ──────────────────────────────────────────
@@ -239,7 +239,7 @@ class _HomeStoreBirdsSectionState extends State<HomeStoreBirdsSection> {
             !widget.isSellerView) ...[
           const SizedBox(height: 14),
           HomeViewAllButton(
-            label: 'عرض جميع الطيور (${widget.birds.length})',
+            label: AppLocalizations.of(context).view13(widget.birds.length),
             icon: Icons.flutter_dash,
             onTap: () {},
           ),

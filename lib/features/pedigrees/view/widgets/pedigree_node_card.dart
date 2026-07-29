@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../model/pedigree_tree_model.dart';
+import 'package:pigeon_planet/l10n/app_localizations.dart';
 
 const double kNodeCardWidth = 160.0;
 const double kNodeCardHeight = 130.0;
@@ -47,21 +48,17 @@ class _FilledCard extends StatelessWidget {
   final double width;
   final double height;
 
-  const _FilledCard(
-      {required this.node, required this.width, required this.height});
-
-  Color _genColor(int gen) => switch (gen) {
-        0 => AppColors.primary,
-        1 => AppColors.blue,
-        2 => AppColors.purple,
-        3 => AppColors.orange,
-        _ => AppColors.textSecondary,
-      };
+  const _FilledCard({
+    required this.node,
+    required this.width,
+    required this.height,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final genColor = _genColor(node.generation);
-    final hasDetails = node.breed != null || node.raceResults.isNotEmpty;
+    final genColor = AppColors.pedigreeGenerationColor(node.generation);
+    // breed carries the backend's free-text `description` field.
+    final hasDescription = node.breed?.trim().isNotEmpty == true;
 
     return Container(
       width: width,
@@ -81,13 +78,14 @@ class _FilledCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // ── Colored header: ring number + name + owner + gender ───
+          // ── Colored header: ring number + name + gender ───────────
           Container(
             padding: const EdgeInsets.fromLTRB(8, 7, 8, 7),
             decoration: BoxDecoration(
               color: genColor.withValues(alpha: 0.1),
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(9)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(9),
+              ),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -95,8 +93,8 @@ class _FilledCard extends StatelessWidget {
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      // Ring number
                       Text(
                         node.ringNumber,
                         style: TextStyle(
@@ -108,25 +106,14 @@ class _FilledCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      if (node.name != null) ...[
+                      if (node.name?.trim().isNotEmpty == true) ...[
                         const SizedBox(height: 2),
                         Text(
-                          node.name!,
+                          node.name!.trim(),
                           style: TextStyle(
                             fontSize: 9.5,
+                            fontWeight: FontWeight.w600,
                             color: genColor.withValues(alpha: 0.85),
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                      if (node.owner != null) ...[
-                        const SizedBox(height: 1),
-                        Text(
-                          node.owner!,
-                          style: TextStyle(
-                            fontSize: 9,
-                            color: genColor.withValues(alpha: 0.65),
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -137,7 +124,7 @@ class _FilledCard extends StatelessWidget {
                 ),
                 if (node.gender != null)
                   Padding(
-                    padding: const EdgeInsetsDirectional.only(start: 4),
+                    padding: EdgeInsetsDirectional.only(start: 4),
                     child: Icon(
                       node.gender == 'male'
                           ? Icons.male_rounded
@@ -151,8 +138,8 @@ class _FilledCard extends StatelessWidget {
               ],
             ),
           ),
-          // ── White body: breed + race results ──────────────────────
-          if (hasDetails)
+          // ── White body: description only ───────────────────────────
+          if (hasDescription)
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(8, 5, 8, 5),
@@ -160,70 +147,20 @@ class _FilledCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    if (node.breed != null)
-                      _FieldRow(label: 'السلالة', value: node.breed!),
-                    if (node.raceResults.isNotEmpty) ...[
-                      if (node.breed != null) const SizedBox(height: 3),
-                      Row(
-                        children: [
-                          const Icon(Icons.emoji_events_rounded,
-                              size: 10, color: AppColors.orange),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            child: Text(
-                              node.raceResults.take(2).join(' · '),
-                              style: const TextStyle(
-                                fontSize: 9,
-                                color: AppColors.textSecondary,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
+                    if (hasDescription)
+                      Text(
+                        node.breed!.trim(),
+                        style: const TextStyle(
+                          fontSize: 9,
+                          color: AppColors.textSecondary,
+                        ),
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ],
                   ],
                 ),
               ),
             ),
-        ],
-      ),
-    );
-  }
-}
-
-// ── Field row ─────────────────────────────────────────────────────────────────
-
-class _FieldRow extends StatelessWidget {
-  final String label;
-  final String value;
-
-  const _FieldRow({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 3),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Text(
-            '$label: ',
-            style: const TextStyle(fontSize: 8.5, color: AppColors.textHint),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: const TextStyle(
-                fontSize: 9.5,
-                fontWeight: FontWeight.w500,
-                color: AppColors.textPrimary,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
         ],
       ),
     );
@@ -241,6 +178,7 @@ class _EmptyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -254,13 +192,13 @@ class _EmptyCard extends StatelessWidget {
             style: BorderStyle.solid,
           ),
         ),
-        child: const Column(
+        child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(Icons.add_circle_outline, color: AppColors.primary, size: 24),
             SizedBox(height: 6),
             Text(
-              'إضافة سلف',
+              l.migratedText150,
               style: TextStyle(fontSize: 10, color: AppColors.primary),
             ),
           ],
@@ -269,4 +207,3 @@ class _EmptyCard extends StatelessWidget {
     );
   }
 }
-

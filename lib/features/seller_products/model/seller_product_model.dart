@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class SellerProductModel extends Equatable {
   final int id;
@@ -33,18 +34,18 @@ class SellerProductModel extends Equatable {
     this.reviewCount,
   });
 
-  static const categoryNames = {
-    'birds': 'طيور',
-    'supplies': 'مستلزمات',
-    'accessories': 'إكسسوارات',
-    'feeds': 'أعلاف',
-    'supplements': 'مكملات',
+  static Map<String, String> get categoryNames => {
+    'birds': localizedText(ar: 'طيور', en: 'Birds'),
+    'supplies': localizedText(ar: 'مستلزمات', en: 'Supplies'),
+    'accessories': localizedText(ar: 'إكسسوارات', en: 'Accessories'),
+    'feeds': localizedText(ar: 'أعلاف', en: 'Feed'),
+    'supplements': localizedText(ar: 'مكملات', en: 'Supplements'),
   };
 
-  static const statusNames = {
-    'available': 'متاح',
-    'sold': 'مباع',
-    'inactive': 'غير نشط',
+  static Map<String, String> get statusNames => {
+    'available': localizedText(ar: 'متاح', en: 'Available'),
+    'sold': localizedText(ar: 'مباع', en: 'Sold'),
+    'inactive': localizedText(ar: 'غير نشط', en: 'Inactive'),
   };
 
   String get categoryDisplayName => categoryNames[category] ?? category;
@@ -52,7 +53,10 @@ class SellerProductModel extends Equatable {
   bool get isAvailable => status == 'available';
   String? get thumbnailUrl => imageUrls.isNotEmpty ? imageUrls.first : null;
 
-  factory SellerProductModel.fromJson(Map<String, dynamic> json, String category) {
+  factory SellerProductModel.fromJson(
+    Map<String, dynamic> json,
+    String category,
+  ) {
     final ownerRaw = json['owner'];
     final ownerId = ownerRaw is Map
         ? (ownerRaw['id'] as int? ?? 0)
@@ -82,8 +86,11 @@ class SellerProductModel extends Equatable {
       created: json['created'] != null
           ? DateTime.tryParse(json['created'] as String)
           : null,
-      rating: double.tryParse((json['rating'] ?? json['avg_rating'])?.toString() ?? ''),
-      reviewCount: json['review_count'] as int? ?? json['ratings_count'] as int?,
+      rating: double.tryParse(
+        (json['rating'] ?? json['avg_rating'])?.toString() ?? '',
+      ),
+      reviewCount:
+          json['review_count'] as int? ?? json['ratings_count'] as int?,
     );
   }
 
@@ -98,27 +105,36 @@ class SellerProductModel extends Equatable {
     List<String>? imageUrls,
     double? rating,
     int? reviewCount,
-  }) =>
-      SellerProductModel(
-        id: id,
-        title: title ?? this.title,
-        description: description ?? this.description,
-        price: price ?? this.price,
-        count: count ?? this.count,
-        status: status ?? this.status,
-        isMarketListed: isMarketListed ?? this.isMarketListed,
-        isForAuction: isForAuction ?? this.isForAuction,
-        category: category,
-        ownerId: ownerId,
-        imageUrls: imageUrls ?? this.imageUrls,
-        created: created,
-        rating: rating ?? this.rating,
-        reviewCount: reviewCount ?? this.reviewCount,
-      );
+  }) => SellerProductModel(
+    id: id,
+    title: title ?? this.title,
+    description: description ?? this.description,
+    price: price ?? this.price,
+    count: count ?? this.count,
+    status: status ?? this.status,
+    isMarketListed: isMarketListed ?? this.isMarketListed,
+    isForAuction: isForAuction ?? this.isForAuction,
+    category: category,
+    ownerId: ownerId,
+    imageUrls: imageUrls ?? this.imageUrls,
+    created: created,
+    rating: rating ?? this.rating,
+    reviewCount: reviewCount ?? this.reviewCount,
+  );
 
   @override
   List<Object?> get props => [
-        id, category, title, price, count, status,
-        isMarketListed, isForAuction, ownerId, created, rating, reviewCount,
-      ];
+    id,
+    category,
+    title,
+    price,
+    count,
+    status,
+    isMarketListed,
+    isForAuction,
+    ownerId,
+    created,
+    rating,
+    reviewCount,
+  ];
 }

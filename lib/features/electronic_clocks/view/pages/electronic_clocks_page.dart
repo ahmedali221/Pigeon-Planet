@@ -10,6 +10,7 @@ import '../../viewmodel/clocks_bloc.dart';
 import '../widgets/clock_card.dart';
 import 'agent_request_page.dart';
 import 'clock_detail_page.dart';
+import 'package:pigeon_planet/l10n/app_localizations.dart';
 
 class ElectronicClocksPage extends StatelessWidget {
   const ElectronicClocksPage({super.key});
@@ -104,9 +105,9 @@ class _ClocksTabBar extends StatelessWidget {
         indicatorColor: AppColors.primary,
         labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
         unselectedLabelStyle: const TextStyle(fontSize: 14),
-        tabs: const [
-          Tab(text: 'الساعات'),
-          Tab(text: 'الوكلاء'),
+        tabs: [
+          Tab(text: AppLocalizations.of(context).alsaaat),
+          Tab(text: AppLocalizations.of(context).no79),
         ],
       ),
     );
@@ -125,10 +126,10 @@ class _ClocksTabContent extends StatefulWidget {
 }
 
 class _ClocksTabContentState extends State<_ClocksTabContent> {
-  static const _allBrandsLabel = 'كل الماركات';
+  String get _allBrandsLabel => AppLocalizations.of(context).klAlmarkat;
   static const _countOptions = [6, 12, 18, 24];
 
-  String _selectedBrand = _allBrandsLabel;
+  String _selectedBrand = '';
   bool _searchOpen = false;
   bool _isHorizontal = false;
   int _displayCount = _countOptions.first;
@@ -156,6 +157,7 @@ class _ClocksTabContentState extends State<_ClocksTabContent> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return BlocBuilder<ClocksBloc, ClocksState>(
       buildWhen: (p, c) =>
           p.listStatus != c.listStatus ||
@@ -163,9 +165,10 @@ class _ClocksTabContentState extends State<_ClocksTabContent> {
           p.errorMessage != c.errorMessage,
       builder: (context, state) {
         final brandOptions = _brandOptions(state.clocks);
-        final safeBrand = brandOptions.contains(_selectedBrand)
-            ? _selectedBrand
-            : _allBrandsLabel;
+        if (!brandOptions.contains(_selectedBrand)) {
+          _selectedBrand = _allBrandsLabel;
+        }
+        final safeBrand = _selectedBrand;
         final filtered = _applyBrandFilter(state.clocks);
         final isLoading = state.listStatus == ClocksListStatus.loading;
         final isError = state.listStatus == ClocksListStatus.error;
@@ -177,7 +180,7 @@ class _ClocksTabContentState extends State<_ClocksTabContent> {
             children: [
               // ── Section header ─────────────────────────────────────────────
               HomeSectionHeader(
-                title: 'الساعات الإلكترونية',
+                title: AppLocalizations.of(context).alsaaatAlilktrwnya,
                 leading: Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
@@ -252,7 +255,7 @@ class _ClocksTabContentState extends State<_ClocksTabContent> {
                 const SizedBox(height: 8),
                 HomeSearchField(
                   controller: widget.searchController,
-                  hintText: 'ابحث عن ساعة...',
+                  hintText: AppLocalizations.of(context).search5,
                   onChanged: (q) =>
                       context.read<ClocksBloc>().add(ClocksSearchChanged(q)),
                 ),
@@ -262,7 +265,9 @@ class _ClocksTabContentState extends State<_ClocksTabContent> {
 
               // ── Count label ────────────────────────────────────────────────────
               HomeResultsCountLabel(
-                text: 'عرض ${filtered.length} من ${state.clocks.length} ساعة',
+                text: AppLocalizations.of(
+                  context,
+                ).view4(filtered.length, state.clocks.length),
               ),
 
               const SizedBox(height: 10),
@@ -274,7 +279,7 @@ class _ClocksTabContentState extends State<_ClocksTabContent> {
                 Padding(
                   padding: const EdgeInsets.only(top: 24),
                   child: _ErrorView(
-                    message: state.errorMessage ?? 'حدث خطأ',
+                    message: state.errorMessage ?? l.errorOccurred7,
                     onRetry: () =>
                         context.read<ClocksBloc>().add(ClocksListLoaded()),
                   ),
@@ -283,8 +288,8 @@ class _ClocksTabContentState extends State<_ClocksTabContent> {
                 HomeEmptyState(
                   icon: Icons.timer_off_rounded,
                   message: state.clocks.isEmpty
-                      ? 'لا توجد ساعات متاحة حالياً'
-                      : 'لا توجد ساعات مطابقة',
+                      ? AppLocalizations.of(context).no80
+                      : AppLocalizations.of(context).no81,
                 )
               else if (_isHorizontal)
                 // ── Horizontal carousel ──────────────────────────────────────────
@@ -322,6 +327,7 @@ class _AgentsTabContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return BlocBuilder<ClocksBloc, ClocksState>(
       buildWhen: (p, c) =>
           p.agentsLoading != c.agentsLoading || p.agents != c.agents,
@@ -355,8 +361,8 @@ class _AgentsTabContent extends StatelessWidget {
                       ),
                     ),
                     icon: const Icon(Icons.badge_outlined, size: 18),
-                    label: const Text(
-                      'اطلب أن تصبح وكيلاً',
+                    label: Text(
+                      l.migratedText102,
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
@@ -569,6 +575,7 @@ class _ClocksHeaderState extends State<_ClocksHeader> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Container(
       color: AppColors.primary,
       padding: EdgeInsets.only(
@@ -602,7 +609,7 @@ class _ClocksHeaderState extends State<_ClocksHeader> {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    'المتاح فقط',
+                    l.migratedText103,
                     style: TextStyle(
                       color: _inStockOnly ? AppColors.primary : Colors.white,
                       fontSize: 11,
@@ -614,8 +621,8 @@ class _ClocksHeaderState extends State<_ClocksHeader> {
             ),
           ),
           const SizedBox(width: 8),
-          const Text(
-            'الساعة الإلكترونية',
+          Text(
+            l.migratedText104,
             style: TextStyle(
               color: Colors.white,
               fontSize: 18,
@@ -636,14 +643,15 @@ class _EmptyAgentsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    final l = AppLocalizations.of(context);
+    return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.storefront_outlined, size: 56, color: AppColors.textHint),
           SizedBox(height: 12),
           Text(
-            'لا يوجد وكلاء متاحون',
+            l.migratedText105,
             style: TextStyle(fontSize: 15, color: AppColors.textSecondary),
           ),
         ],
@@ -660,6 +668,7 @@ class _ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -680,7 +689,7 @@ class _ErrorView extends StatelessWidget {
             FilledButton(
               onPressed: onRetry,
               style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
-              child: const Text('إعادة المحاولة'),
+              child: Text(l.retry),
             ),
           ],
         ),

@@ -8,6 +8,7 @@ import '../../../seller_products/view/widgets/seller_product_card.dart';
 import '../../../seller_products/viewmodel/seller_products_bloc.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/price_text.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class HomeSellerMarketProductsSection extends StatelessWidget {
   const HomeSellerMarketProductsSection({super.key});
@@ -137,7 +138,7 @@ class _ProductsSectionBodyState extends State<_ProductsSectionBody> {
                 children: [
                   Expanded(
                     child: Text(
-                      'عرض ${filtered.length} من ${allNonBirds.length} منتج',
+                      localizedText(ar: 'عرض ${filtered.length} من ${allNonBirds.length} منتج', en: 'Show ${filtered.length} from ${allNonBirds.length} product'),
                       style: const TextStyle(
                         fontSize: 12,
                         color: AppColors.textSecondary,
@@ -181,7 +182,7 @@ class _ProductsSectionBodyState extends State<_ProductsSectionBody> {
                   textAlign: TextAlign.start,
                   style: const TextStyle(fontSize: 13),
                   decoration: InputDecoration(
-                    hintText: 'ابحث في منتجاتك...',
+                    hintText: AppLocalizations.of(context).search8,
                     hintStyle: const TextStyle(
                       color: AppColors.textHint,
                       fontSize: 13,
@@ -249,8 +250,8 @@ class _ProductsSectionBodyState extends State<_ProductsSectionBody> {
                       const SizedBox(height: 8),
                       Text(
                         allNonBirds.isEmpty
-                            ? 'لا توجد منتجات بعد'
-                            : 'لا توجد منتجات مطابقة',
+                            ? AppLocalizations.of(context).no90
+                            : AppLocalizations.of(context).no91,
                         style: const TextStyle(
                           fontSize: 13,
                           color: AppColors.textSecondary,
@@ -315,7 +316,7 @@ class _ProductsSectionBodyState extends State<_ProductsSectionBody> {
                     onPressed: () => _navigateToAll(context),
                     icon: const Icon(Icons.shopping_bag_rounded, size: 18),
                     label: Text(
-                      'عرض جميع المنتجات (${allNonBirds.length})',
+                      localizedText(ar: 'عرض جميع المنتجات (${allNonBirds.length})', en: 'Show all products (${allNonBirds.length})'),
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,

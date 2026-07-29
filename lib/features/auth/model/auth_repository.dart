@@ -21,6 +21,7 @@ abstract class AuthRepository {
     required String password,
     required String country,
     required String username,
+    required String loftName,
     String? avatarPath,
   });
 
@@ -28,7 +29,7 @@ abstract class AuthRepository {
 
   Future<Either<Failure, UserModel>> switchProfileById(int profileId);
 
-  Future<Either<Failure, void>> createSellerProfile();
+  Future<Either<Failure, void>> createSellerProfile({String? loftName});
 
   Future<Either<Failure, UserModel?>> getStoredUser();
 

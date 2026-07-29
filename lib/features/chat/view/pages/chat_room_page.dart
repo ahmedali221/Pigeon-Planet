@@ -77,6 +77,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return BlocConsumer<ChatBloc, ChatState>(
       listenWhen: (prev, curr) =>
           curr.sendStatus == ChatSendStatus.error ||
@@ -126,8 +127,8 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
                   ),
                 ),
                 if (state.roomStatus == ChatRoomStatus.loading)
-                  const Text(
-                    'جارٍ التحميل...',
+                  Text(
+                    l.loading2,
                     style: TextStyle(fontSize: 11, color: Colors.white70),
                   ),
               ],
@@ -165,7 +166,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
                   size: 64, color: AppColors.textHint),
               SizedBox(height: 16),
               Text(
-                'يجب متابعة البائع أولاً',
+                AppLocalizations.of(context).migratedText069,
                 style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -173,7 +174,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
               ),
               SizedBox(height: 8),
               Text(
-                'تابع هذا البائع لتتمكن من التواصل معه',
+                AppLocalizations.of(context).migratedText070,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     fontSize: 13, color: AppColors.textSecondary),
@@ -182,7 +183,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
               OutlinedButton.icon(
                 onPressed: () => Navigator.pop(context),
                 icon: Icon(Icons.arrow_back_rounded),
-                label: Text('العودة'),
+                label: Text(AppLocalizations.of(context).migratedText071),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.primary,
                   side: BorderSide(color: AppColors.primary),
@@ -207,7 +208,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
     if (state.messages.isEmpty) {
       return Center(
         child: Text(
-          'ابدأ المحادثة بإرسال رسالة',
+          AppLocalizations.of(context).migratedText072,
           style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
         ),
       );

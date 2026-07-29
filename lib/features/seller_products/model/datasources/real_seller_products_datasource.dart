@@ -1,6 +1,7 @@
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/network/dio_client.dart';
+import '../../../../core/locale/localized_text.dart';
 import '../seller_product_model.dart';
 import 'seller_products_datasource.dart';
 
@@ -30,10 +31,24 @@ class RealSellerProductsDataSource implements SellerProductsDataSource {
     } else if (data is Map && data.containsKey('id')) {
       return data['id'] as int;
     } else {
-      throw const ServerException('Could not resolve seller profile');
+      throw ServerException(
+        localizedText(
+          ar: 'تعذر تحديد ملف البائع',
+          en: 'Could not resolve seller profile',
+        ),
+        'Could not resolve seller profile',
+      );
     }
 
-    if (items.isEmpty) throw const ServerException('Could not resolve seller profile');
+    if (items.isEmpty) {
+      throw ServerException(
+        localizedText(
+          ar: 'تعذر تحديد ملف البائع',
+          en: 'Could not resolve seller profile',
+        ),
+        'Could not resolve seller profile',
+      );
+    }
 
     // Prefer the profile the backend considers active
     final active = items.cast<Map<String, dynamic>>().firstWhere(
@@ -49,8 +64,9 @@ class RealSellerProductsDataSource implements SellerProductsDataSource {
     String? category,
     int page = 1,
   }) async {
-    final categories =
-        category != null ? [category] : _categoryEndpoints.keys.toList();
+    final categories = category != null
+        ? [category]
+        : _categoryEndpoints.keys.toList();
     final results = <SellerProductModel>[];
     bool hasMore = false;
 
@@ -58,10 +74,10 @@ class RealSellerProductsDataSource implements SellerProductsDataSource {
       final endpoint = _categoryEndpoints[cat];
       if (endpoint == null) continue;
 
-      final response = await _dio.get(endpoint, queryParameters: {
-        'owner': profileId,
-        'page': page,
-      });
+      final response = await _dio.get(
+        endpoint,
+        queryParameters: {'owner': profileId, 'page': page},
+      );
 
       final data = response.data;
       List<dynamic> items;
@@ -74,9 +90,11 @@ class RealSellerProductsDataSource implements SellerProductsDataSource {
         continue;
       }
 
-      results.addAll(items
-          .whereType<Map<String, dynamic>>()
-          .map((e) => SellerProductModel.fromJson(e, cat)));
+      results.addAll(
+        items.whereType<Map<String, dynamic>>().map(
+          (e) => SellerProductModel.fromJson(e, cat),
+        ),
+      );
     }
 
     return (products: results, hasMore: hasMore);
@@ -84,21 +102,37 @@ class RealSellerProductsDataSource implements SellerProductsDataSource {
 
   @override
   Future<SellerProductModel> createProduct(
-      String category, Map<String, dynamic> data) async {
+    String category,
+    Map<String, dynamic> data,
+  ) async {
     final endpoint = _categoryEndpoints[category];
-    if (endpoint == null) throw ServerException('Unknown category: $category');
+    if (endpoint == null) {
+      throw ServerException(
+        localizedText(
+          ar: 'فئة غير معروفة: $category',
+          en: 'Unknown category: $category',
+        ),
+        'Unknown category: $category',
+      );
+    }
     final response = await _dio.post(endpoint, data: data);
     return SellerProductModel.fromJson(
-        response.data as Map<String, dynamic>, category);
+      response.data as Map<String, dynamic>,
+      category,
+    );
   }
 
   @override
   Future<SellerProductModel> updateProduct(
-      String category, int id, Map<String, dynamic> data) async {
-    final response =
-        await _dio.patch('/assets/$category/$id/', data: data);
+    String category,
+    int id,
+    Map<String, dynamic> data,
+  ) async {
+    final response = await _dio.patch('/assets/$category/$id/', data: data);
     return SellerProductModel.fromJson(
-        response.data as Map<String, dynamic>, category);
+      response.data as Map<String, dynamic>,
+      category,
+    );
   }
 
   @override

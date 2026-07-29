@@ -13,6 +13,8 @@ import '../../model/auction_create_payload.dart';
 import '../../viewmodel/auctions_bloc.dart';
 import '../widgets/auction_create_widgets.dart';
 import 'auction_bird_form_page.dart';
+import 'package:pigeon_planet/l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class _BirdEntry {
   final AuctionBirdDraft draft;
@@ -62,7 +64,7 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
   final TextEditingController _autoExtendCtrl = TextEditingController(
     text: '5',
   );
-  final TextEditingController _paymentDeadlineDaysCtrl =
+  final TextEditingController _entryDepositAmountCtrl =
       TextEditingController();
 
   String? _thumbnailUrl;
@@ -75,6 +77,10 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
   Set<int> _depositTiers = {};
   String? _failurePolicy;
   int? _selectedPackageId;
+
+  bool _requiresEntryDeposit = false;
+  Map<String, String> _entryDepositPaymentMethods = {};
+  DateTime? _entryDepositDeadline;
 
   bool _isSubmitting = false;
   // IDs collected as birds are sequentially created
@@ -94,7 +100,7 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
     _minBidCtrl.dispose();
     _tagsCtrl.dispose();
     _autoExtendCtrl.dispose();
-    _paymentDeadlineDaysCtrl.dispose();
+    _entryDepositAmountCtrl.dispose();
     for (final e in _birds) {
       e.dispose();
     }
@@ -109,27 +115,27 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
 
   bool _validateStep1() {
     if (_titleCtrl.text.trim().isEmpty) {
-      _showError('يرجى إدخال عنوان المزاد');
+      _showError(AppLocalizations.of(context).pleaseEnterAuctionTitle);
       return false;
     }
     if (_descCtrl.text.trim().isEmpty) {
-      _showError('يرجى إدخال الوصف');
+      _showError(AppLocalizations.of(context).yrjaIdkhalAlwsf3);
       return false;
     }
     if (_thumbnailUrl == null) {
-      _showError('يرجى رفع صورة الغلاف');
+      _showError(AppLocalizations.of(context).no50);
       return false;
     }
     if (_startTime == null || _endTime == null) {
-      _showError('يرجى تحديد وقتي البدء والانتهاء');
+      _showError(AppLocalizations.of(context).no51);
       return false;
     }
     if (!_endTime!.isAfter(_startTime!)) {
-      _showError('يجب أن يكون وقت الانتهاء بعد وقت البدء');
+      _showError(AppLocalizations.of(context).no52);
       return false;
     }
     if ((double.tryParse(_minBidCtrl.text.trim()) ?? 0) <= 0) {
-      _showError('يرجى إدخال الحد الأدنى للزيادة');
+      _showError(AppLocalizations.of(context).minimumBid8);
       return false;
     }
     return true;
@@ -137,24 +143,24 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
 
   bool _validateStep2() {
     if (_birds.length < 2) {
-      _showError('يجب إضافة طائرين على الأقل لمزاد السباق');
+      _showError(AppLocalizations.of(context).add12);
       return false;
     }
     final ringNumbers = _birds.map((e) => e.draft.ringNumber.trim()).toList();
     final uniqueRingNumbers = ringNumbers.toSet();
     if (uniqueRingNumbers.length != ringNumbers.length) {
-      _showError('لا يمكن إضافة نفس رقم الحلقة أكثر من مرة في نفس المزاد');
+      _showError(AppLocalizations.of(context).no53);
       return false;
     }
     bool allValid = true;
     setState(() {
       for (final entry in _birds) {
         final price = double.tryParse(entry.priceCtrl.text.trim()) ?? 0;
-        entry.priceError = price <= 0 ? 'يرجى إدخال سعر صحيح' : null;
+        entry.priceError = price <= 0 ? AppLocalizations.of(context).enterValidPrice : null;
         if (price <= 0) allValid = false;
       }
     });
-    if (!allValid) _showError('يرجى إدخال أسعار صحيحة لجميع الطيور');
+    if (!allValid) _showError(AppLocalizations.of(context).yrjaIdkhalAsaarShyhaLjmya2);
     return allValid;
   }
 
@@ -162,28 +168,31 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
     if (_autoExtend) {
       final minutes = int.tryParse(_autoExtendCtrl.text.trim()) ?? 0;
       if (minutes < 3 || minutes > 5) {
-        _showError('المهلة يجب أن تكون بين 3 و 5 دقائق');
-        return false;
-      }
-    }
-    if (!_isConditional && _paymentDeadlineDaysCtrl.text.trim().isNotEmpty) {
-      final days = int.tryParse(_paymentDeadlineDaysCtrl.text.trim()) ?? 0;
-      if (days <= 0) {
-        _showError('يرجى إدخال عدد أيام صحيح');
+        _showError(AppLocalizations.of(context).almhlaYjbAnTkwnByn5);
         return false;
       }
     }
     if (_isConditional) {
       if (_depositTiers.isEmpty) {
-        _showError('يرجى اختيار مدة سداد واحدة على الأقل للعربون');
+        _showError(AppLocalizations.of(context).yrjaAkhtyarMdaSdadAlarbwn3);
         return false;
       }
       if (_failurePolicy == null) {
-        _showError('يرجى تحديد الإجراء عند عدم دفع العربون');
+        _showError(AppLocalizations.of(context).yrjaThdydAlijraAndAdm3);
         return false;
       }
       if (_paymentMethods.isEmpty) {
-        _showError('يرجى إضافة طريقة دفع واحدة على الأقل');
+        _showError(AppLocalizations.of(context).add13);
+        return false;
+      }
+    }
+    if (_requiresEntryDeposit) {
+      if ((double.tryParse(_entryDepositAmountCtrl.text.trim()) ?? 0) <= 0) {
+        _showError(AppLocalizations.of(context).yrjaIdkhalMblghArbwnDkhwl3);
+        return false;
+      }
+      if (_entryDepositPaymentMethods.isEmpty) {
+        _showError(AppLocalizations.of(context).add14);
         return false;
       }
     }
@@ -218,7 +227,7 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
       if (urls.isEmpty) {
         setState(() => _isSubmitting = false);
         _showError(
-          'فشل رفع صور طائر "${entry.draft.name}"، يرجى المحاولة مجدداً',
+          AppLocalizations.of(context).fshlRfaSwrTayr2(entry.draft.name),
         );
         return;
       }
@@ -273,10 +282,6 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
       autoExtendMinutes: _autoExtend
           ? int.tryParse(_autoExtendCtrl.text.trim())
           : null,
-      paymentDeadlineDays:
-          !_isConditional && _paymentDeadlineDaysCtrl.text.trim().isNotEmpty
-          ? int.tryParse(_paymentDeadlineDaysCtrl.text.trim())
-          : null,
       minBidIncrement: _minBidCtrl.text.trim(),
       isConditional: _isConditional,
       paymentMethods: _isConditional ? _paymentMethods : {},
@@ -284,6 +289,15 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
           ? (_depositTiers.toList()..sort())
           : const [],
       failurePolicy: _isConditional ? _failurePolicy : null,
+      requiresEntryDeposit: _requiresEntryDeposit,
+      entryDepositAmount: _requiresEntryDeposit
+          ? _entryDepositAmountCtrl.text.trim()
+          : null,
+      entryDepositPaymentMethods:
+          _requiresEntryDeposit ? _entryDepositPaymentMethods : {},
+      entryDepositDeadline: _requiresEntryDeposit
+          ? _entryDepositDeadline?.toUtc().toIso8601String()
+          : null,
       tags: _tagsCtrl.text.trim().isNotEmpty ? _tagsCtrl.text.trim() : null,
       items: items,
       sellerPackageId: _selectedPackageId,
@@ -330,6 +344,7 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return BlocProvider.value(
       value: _auctionsBloc,
       child: BlocConsumer<AuctionsBloc, AuctionsState>(
@@ -379,7 +394,7 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
           return Scaffold(
             backgroundColor: AppColors.pageBackground,
             appBar: PPWAppBar(
-              title: 'مزاد سباق (One Loft Race)',
+              title: AppLocalizations.of(context).racingType6,
               showCartAction: false,
               leading: IconButton(
                 icon: const Icon(Icons.arrow_back_ios),
@@ -396,7 +411,7 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
               children: [
                 AcStepIndicator(
                   current: _step,
-                  labels: const ['التفاصيل', 'طيور السباق', 'الإعدادات'],
+                  labels: [l.details, AppLocalizations.of(context).racingType7, l.settings],
                 ),
                 Expanded(
                   child: SingleChildScrollView(
@@ -435,31 +450,31 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AcSectionCard(
-          title: 'معلومات المزاد',
+          title: AppLocalizations.of(context).auction21,
           children: [
-            AcFieldLabel('عنوان المزاد'),
+            AcFieldLabel(AppLocalizations.of(context).auctionTitleLabel),
             AcTextInput(
               controller: _titleCtrl,
-              hint: 'أدخل عنوان المزاد',
+              hint: AppLocalizations.of(context).auctionTitleHint,
               validator: (v) =>
-                  v == null || v.isEmpty ? 'هذا الحقل مطلوب' : null,
+                  v == null || v.isEmpty ? AppLocalizations.of(context).fieldRequiredError : null,
             ),
             const SizedBox(height: 12),
-            AcFieldLabel('الوصف'),
+            AcFieldLabel(AppLocalizations.of(context).description),
             AcTextInput(
               controller: _descCtrl,
-              hint: 'أدخل وصف المزاد',
+              hint: AppLocalizations.of(context).auctionDescHint,
               maxLines: 3,
               validator: (v) =>
-                  v == null || v.isEmpty ? 'هذا الحقل مطلوب' : null,
+                  v == null || v.isEmpty ? AppLocalizations.of(context).fieldRequiredError : null,
             ),
           ],
         ),
         const SizedBox(height: 16),
         AcSectionCard(
-          title: 'صورة الغلاف',
+          title: AppLocalizations.of(context).no54,
           children: [
-            AcFieldLabel('صورة الغلاف'),
+            AcFieldLabel(AppLocalizations.of(context).no55),
             AcThumbnailPicker(
               onUploaded: (url) => setState(() => _thumbnailUrl = url),
               uploadedUrl: _thumbnailUrl,
@@ -468,11 +483,11 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
         ),
         const SizedBox(height: 16),
         AcSectionCard(
-          title: 'التوقيت',
+          title: AppLocalizations.of(context).altwqyt3,
           children: [
-            AcFieldLabel('وقت البدء'),
+            AcFieldLabel(AppLocalizations.of(context).wqtAlbd3),
             AcDateButton(
-              hint: 'اختر وقت البدء',
+              hint: AppLocalizations.of(context).akhtrWqtAlbd3,
               onTap: () async {
                 final dt = await acPickDateTime(
                   context,
@@ -483,9 +498,9 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
               value: _startTime != null ? acFmtDt(_startTime!) : null,
             ),
             const SizedBox(height: 12),
-            AcFieldLabel('وقت الانتهاء'),
+            AcFieldLabel(AppLocalizations.of(context).no56),
             AcDateButton(
-              hint: 'اختر وقت الانتهاء',
+              hint: AppLocalizations.of(context).no57,
               onTap: () async {
                 final dt = await acPickDateTime(
                   context,
@@ -499,9 +514,9 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
         ),
         const SizedBox(height: 16),
         AcSectionCard(
-          title: 'إعدادات المزايدة',
+          title: AppLocalizations.of(context).iadadatAlmzayda3,
           children: [
-            AcFieldLabel('الحد الأدنى للزيادة'),
+            AcFieldLabel(AppLocalizations.of(context).minimumBid9),
             AcTextInput(
               controller: _minBidCtrl,
               hint: '1.00',
@@ -510,19 +525,19 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
               ),
               validator: (v) {
                 if ((double.tryParse(v ?? '') ?? 0) <= 0) {
-                  return 'يرجى إدخال قيمة صحيحة';
+                  return AppLocalizations.of(context).yrjaIdkhalQymaShyha3;
                 }
                 return null;
               },
             ),
             const SizedBox(height: 12),
-            AcFieldLabel('الوسوم (اختياري)'),
-            AcTextInput(controller: _tagsCtrl, hint: 'مثال: سباق، بطولة'),
+            AcFieldLabel(AppLocalizations.of(context).alwswmAkhtyary3),
+            AcTextInput(controller: _tagsCtrl, hint: AppLocalizations.of(context).racingType8),
           ],
         ),
         const SizedBox(height: 16),
         AcSectionCard(
-          title: 'الباقة',
+          title: AppLocalizations.of(context).package,
           children: [
             AcPackageSelector(
               selectedId: _selectedPackageId,
@@ -547,20 +562,20 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
               color: AppColors.primary.withValues(alpha: 0.4),
             ),
             const SizedBox(height: 16),
-            const Text(
-              'لم تتم إضافة أي طيور سباق بعد',
+            Text(
+              AppLocalizations.of(context).migratedText014,
               style: TextStyle(fontSize: 16, color: Colors.grey),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'مزاد السباق يتطلب طائرين على الأقل',
+            Text(
+              AppLocalizations.of(context).migratedText015,
               style: TextStyle(fontSize: 13, color: Colors.grey),
             ),
             const SizedBox(height: 24),
             ElevatedButton.icon(
               onPressed: _addBird,
               icon: const Icon(Icons.add),
-              label: const Text('أضف طائر سباق'),
+              label: Text(AppLocalizations.of(context).migratedText016),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
@@ -589,7 +604,7 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
           itemBuilder: (context, index) {
             final entry = _birds[index];
             return AcSectionCard(
-              title: 'طائر ${index + 1}',
+              title: AppLocalizations.of(context).tayr2(index + 1),
               trailing: IconButton(
                 icon: const Icon(Icons.delete_outline, color: Colors.red),
                 onPressed: () => _removeBird(index),
@@ -599,7 +614,7 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
                 const SizedBox(height: 10),
                 _RaceHistorySummary(entry: entry),
                 const SizedBox(height: 12),
-                AcFieldLabel('السعر الابتدائي'),
+                AcFieldLabel(AppLocalizations.of(context).no58),
                 AcTextInput(
                   controller: entry.priceCtrl,
                   hint: '0.00',
@@ -608,7 +623,7 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
                   ),
                   validator: (v) {
                     if ((double.tryParse(v ?? '') ?? 0) <= 0) {
-                      return 'يرجى إدخال سعر صحيح';
+                      return AppLocalizations.of(context).enterValidPrice;
                     }
                     return null;
                   },
@@ -629,7 +644,7 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
         OutlinedButton.icon(
           onPressed: _addBird,
           icon: const Icon(Icons.add),
-          label: const Text('أضف طائر سباق'),
+          label: Text(AppLocalizations.of(context).migratedText016),
           style: OutlinedButton.styleFrom(
             foregroundColor: AppColors.primary,
             side: BorderSide(color: AppColors.primary),
@@ -648,17 +663,17 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AcSectionCard(
-          title: 'التمديد التلقائي',
+          title: AppLocalizations.of(context).altmdydAltlqayy3,
           children: [
             AcToggleRow(
-              label: 'تمديد تلقائي',
-              subtitle: 'تمديد المزاد تلقائياً عند وجود مزايدة قرب الانتهاء',
+              label: AppLocalizations.of(context).autoExtend,
+              subtitle: AppLocalizations.of(context).no59,
               value: _autoExtend,
               onChanged: (v) => setState(() => _autoExtend = v),
             ),
             if (_autoExtend) ...[
               const SizedBox(height: 12),
-              AcFieldLabel('مدة التمديد (بالدقائق)'),
+              AcFieldLabel(AppLocalizations.of(context).mdaAltmdydBaldqayq3),
               AcTextInput(
                 controller: _autoExtendCtrl,
                 hint: '5',
@@ -667,7 +682,7 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
                   if (!_autoExtend) return null;
                   final minutes = int.tryParse(v?.trim() ?? '') ?? 0;
                   if (minutes < 3 || minutes > 5) {
-                    return 'المهلة يجب أن تكون بين 3 و 5 دقائق';
+                    return AppLocalizations.of(context).almhlaYjbAnTkwnByn6;
                   }
                   return null;
                 },
@@ -677,11 +692,11 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
         ),
         const SizedBox(height: 16),
         AcSectionCard(
-          title: 'شروط الدفع',
+          title: AppLocalizations.of(context).shrwtAldfa3,
           children: [
             AcToggleRow(
-              label: 'مزاد مشروط',
-              subtitle: 'تفعيل شروط دفع خاصة للمزاد',
+              label: AppLocalizations.of(context).auction22,
+              subtitle: AppLocalizations.of(context).auction23,
               value: _isConditional,
               onChanged: (v) => setState(() => _isConditional = v),
             ),
@@ -703,19 +718,51 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
               ),
             ] else ...[
               const SizedBox(height: 12),
-              const AcFieldLabel('مهلة الدفع بعد الفوز بالأيام (اختياري)'),
+              Text(
+                AppLocalizations.of(context).migratedText008,
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: 16),
+        AcSectionCard(
+          title: AppLocalizations.of(context).arbwnAldkhwlShrtLlmzayda3,
+          children: [
+            AcToggleRow(
+              label: AppLocalizations.of(context).auction24,
+              subtitle:
+                  AppLocalizations.of(context).migratedText009,
+              value: _requiresEntryDeposit,
+              onChanged: (v) => setState(() => _requiresEntryDeposit = v),
+            ),
+            if (_requiresEntryDeposit) ...[
+              const SizedBox(height: 12),
+              AcFieldLabel(AppLocalizations.of(context).mblghArbwnAldkhwl3),
               AcTextInput(
-                controller: _paymentDeadlineDaysCtrl,
-                hint: 'مثال: 3',
+                controller: _entryDepositAmountCtrl,
+                hint: '0.00',
                 maxLines: 1,
-                keyboardType: TextInputType.number,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
                 validator: (v) {
-                  if (v == null || v.trim().isEmpty) return null;
-                  if ((int.tryParse(v.trim()) ?? 0) <= 0) {
-                    return 'يرجى إدخال عدد أيام صحيح';
+                  if (!_requiresEntryDeposit) return null;
+                  if (v == null || v.trim().isEmpty) {
+                    return AppLocalizations.of(context).fieldRequiredError;
+                  }
+                  if ((double.tryParse(v.trim()) ?? 0) <= 0) {
+                    return AppLocalizations.of(context).yrjaIdkhalMblghShyh3;
                   }
                   return null;
                 },
+              ),
+              const SizedBox(height: 12),
+              AcPaymentMethodsSection(
+                depositDeadline: _entryDepositDeadline,
+                onChanged: (methods) =>
+                    setState(() => _entryDepositPaymentMethods = methods),
+                onDeadlineChanged: (date) =>
+                    setState(() => _entryDepositDeadline = date),
               ),
             ],
           ],
@@ -734,6 +781,7 @@ class _RaceHistorySummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     if (entry.loadingHistory) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 4),
@@ -757,7 +805,7 @@ class _RaceHistorySummary extends StatelessWidget {
               RaceRankBadge(rank: best.rank, size: 22),
               const SizedBox(width: 8),
               Text(
-                'أفضل ترتيب رسمي: #${best.rank} — ${entry.pastResults.length} سباق مسجل',
+                localizedText(ar: 'أفضل ترتيب رسمي: #${best.rank} — ${entry.pastResults.length} سباق مسجل', en: 'Best official standings: #${best.rank} — ${entry.pastResults.length} registered race'),
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -767,14 +815,14 @@ class _RaceHistorySummary extends StatelessWidget {
             ],
           )
         else
-          const Text(
-            'لا يوجد سجل سباقات رسمي لهذا الطائر',
+          Text(
+            l.migratedText017,
             style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
         if (manualCount > 0) ...[
           const SizedBox(height: 4),
           Text(
-            'سجل سباقات أدخله البائع: $manualCount',
+            localizedText(ar: 'سجل سباقات أدخله البائع: $manualCount', en: 'Race record entered by seller: $manualCount'),
             style: const TextStyle(
               fontSize: 12,
               color: AppColors.textSecondary,
@@ -784,7 +832,7 @@ class _RaceHistorySummary extends StatelessWidget {
         if (classification.isNotEmpty) ...[
           const SizedBox(height: 4),
           Text(
-            'التصنيف: $classification',
+            localizedText(ar: 'التصنيف: $classification', en: 'Category: $classification'),
             style: const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,

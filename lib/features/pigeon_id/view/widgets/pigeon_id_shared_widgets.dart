@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class PigeonStepHeader extends StatelessWidget {
   final int current;
@@ -25,7 +26,7 @@ class PigeonStepHeader extends StatelessWidget {
           Row(
             children: [
               Text(
-                'خطوة $current من $total',
+                localizedText(ar: 'خطوة $current من $total', en: 'Step $current from $total'),
                 style:
                     const TextStyle(color: Colors.white70, fontSize: 12),
               ),

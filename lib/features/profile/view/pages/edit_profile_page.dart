@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/currency/currency_cubit.dart';
+import '../../../../../core/services/permission_service.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../model/profile_model.dart';
 import '../../viewmodel/profile_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
+
 class EditProfilePage extends StatefulWidget {
   EditProfilePage({super.key});
 
@@ -18,6 +21,10 @@ class EditProfilePage extends StatefulWidget {
 class _EditProfilePageState extends State<EditProfilePage> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _nicknameCtrl;
+  late TextEditingController _loftNameCtrl;
+  late TextEditingController _nationalIdCtrl;
+  late TextEditingController _addressCtrl;
+  late TextEditingController _cityCtrl;
   late String _selectedCountry;
   late String _selectedCurrency;
 
@@ -26,6 +33,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
     super.initState();
     final profile = context.read<ProfileBloc>().state.profile!;
     _nicknameCtrl = TextEditingController(text: profile.nickname ?? '');
+    _loftNameCtrl = TextEditingController(text: profile.loftName ?? '');
+    _nationalIdCtrl = TextEditingController(text: profile.nationalId ?? '');
+    _addressCtrl = TextEditingController(text: profile.address ?? '');
+    _cityCtrl = TextEditingController(text: profile.city ?? '');
     _selectedCountry = profile.country.isNotEmpty
         ? profile.country
         : ProfileModel.countryCodes.first;
@@ -37,6 +48,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
   @override
   void dispose() {
     _nicknameCtrl.dispose();
+    _loftNameCtrl.dispose();
+    _nationalIdCtrl.dispose();
+    _addressCtrl.dispose();
+    _cityCtrl.dispose();
     super.dispose();
   }
 
@@ -45,20 +60,73 @@ class _EditProfilePageState extends State<EditProfilePage> {
     final profile = context.read<ProfileBloc>().state.profile!;
     final updated = profile.copyWith(
       nickname: profile.isSeller ? _nicknameCtrl.text.trim() : null,
+      loftName: profile.isSeller ? _loftNameCtrl.text.trim() : null,
       country: _selectedCountry,
       currency: _selectedCurrency,
+      nationalId: _nationalIdCtrl.text.trim(),
+      address: _addressCtrl.text.trim(),
+      city: _cityCtrl.text.trim(),
     );
     context.read<ProfileBloc>().add(ProfileUpdateRequested(updated));
+  }
+
+  Future<void> _editPhoto(BuildContext context, ProfileModel profile) async {
+    final granted = await PermissionService.ensureGalleryPermission(context);
+    if (!granted || !context.mounted) return;
+    final picked = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 80,
+    );
+    if (picked == null || !context.mounted) return;
+    context.read<ProfileBloc>().add(
+      ProfilePhotoUpdateRequested(
+        profileId: profile.id,
+        profileType: profile.type,
+        filePath: picked.path,
+      ),
+    );
+  }
+
+  Future<void> _editPhone(BuildContext context, String currentPhone) async {
+    final ctrl = TextEditingController(text: currentPhone);
+    final newPhone = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(AppLocalizations.of(context).migratedText184),
+        content: TextField(
+          controller: ctrl,
+          keyboardType: TextInputType.phone,
+          decoration: InputDecoration(
+            hintText: '+201000000000',
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(AppLocalizations.of(context).cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
+            child: Text(AppLocalizations.of(context).save),
+          ),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (newPhone == null || newPhone.isEmpty || newPhone == currentPhone) {
+      return;
+    }
+    if (!context.mounted) return;
+    context.read<ProfileBloc>().add(ProfilePhoneUpdateRequested(newPhone));
   }
 
   Future<void> _confirmDelete(BuildContext context) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('حذف الملف الشخصي'),
-        content: Text(
-          'هل أنت متأكد من حذف هذا الملف الشخصي؟ لا يمكن التراجع عن هذا الإجراء.',
-        ),
+        title: Text(AppLocalizations.of(context).migratedText185),
+        content: Text(AppLocalizations.of(context).migratedText186),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -66,7 +134,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(AppLocalizations.of(context).delete, style: TextStyle(color: Colors.red.shade600)),
+            child: Text(
+              AppLocalizations.of(context).delete,
+              style: TextStyle(color: Colors.red.shade600),
+            ),
           ),
         ],
       ),
@@ -83,16 +154,20 @@ class _EditProfilePageState extends State<EditProfilePage> {
       listenWhen: (prev, curr) =>
           curr.status == ProfileStatus.updated ||
           curr.status == ProfileStatus.deleted ||
+          curr.status == ProfileStatus.photoUpdated ||
+          curr.status == ProfileStatus.phoneUpdated ||
           (curr.status == ProfileStatus.error &&
               (prev.status == ProfileStatus.updating ||
-                  prev.status == ProfileStatus.deleting)),
+                  prev.status == ProfileStatus.deleting ||
+                  prev.status == ProfileStatus.photoUploading ||
+                  prev.status == ProfileStatus.phoneUpdating)),
       listener: (context, state) {
         if (state.status == ProfileStatus.updated) {
           context.read<CurrencyCubit>().setCurrency(_selectedCurrency);
           Navigator.pop(context, true);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('تم تحديث الملف الشخصي'),
+              content: Text(AppLocalizations.of(context).migratedText187),
               backgroundColor: Colors.green,
               behavior: SnackBarBehavior.floating,
             ),
@@ -105,10 +180,37 @@ class _EditProfilePageState extends State<EditProfilePage> {
             ..pop();
           return;
         }
+        if (state.status == ProfileStatus.photoUpdated) {
+          final newUrl = state.profile?.avatarUrl;
+          if (newUrl != null && newUrl.isNotEmpty) {
+            NetworkImage(newUrl).evict();
+          }
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(AppLocalizations.of(context).migratedText188),
+              backgroundColor: Colors.green,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+          return;
+        }
+        if (state.status == ProfileStatus.phoneUpdated) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(AppLocalizations.of(context).migratedText189),
+              backgroundColor: Colors.green,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+          return;
+        }
         if (state.status == ProfileStatus.error) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(state.errorMessage ?? AppLocalizations.of(context).errorOccurred),
+              content: Text(
+                state.errorMessage ??
+                    AppLocalizations.of(context).errorOccurred,
+              ),
               backgroundColor: Colors.red.shade600,
               behavior: SnackBarBehavior.floating,
             ),
@@ -118,13 +220,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
       builder: (context, state) {
         final profile = state.profile;
         if (profile == null) {
-          return Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
+          return Scaffold(body: Center(child: CircularProgressIndicator()));
         }
         final isBusy =
             state.status == ProfileStatus.updating ||
-            state.status == ProfileStatus.deleting;
+            state.status == ProfileStatus.deleting ||
+            state.status == ProfileStatus.phoneUpdating;
+        final isPhotoUploading = state.status == ProfileStatus.photoUploading;
 
         return Scaffold(
           backgroundColor: AppColors.pageBackground,
@@ -152,6 +254,70 @@ class _EditProfilePageState extends State<EditProfilePage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Center(
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        CircleAvatar(
+                          radius: 50,
+                          backgroundColor: AppColors.primary.withValues(
+                            alpha: 0.1,
+                          ),
+                          backgroundImage:
+                              (profile.avatarUrl != null &&
+                                  profile.avatarUrl!.isNotEmpty)
+                              ? NetworkImage(profile.avatarUrl!)
+                              : null,
+                          child:
+                              (profile.avatarUrl == null ||
+                                  profile.avatarUrl!.isEmpty)
+                              ? Icon(
+                                  Icons.person,
+                                  size: 50,
+                                  color: AppColors.primary,
+                                )
+                              : null,
+                        ),
+                        if (isPhotoUploading)
+                          Positioned.fill(
+                            child: CircleAvatar(
+                              radius: 50,
+                              backgroundColor: Colors.black38,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        Positioned(
+                          bottom: 0,
+                          right: 0,
+                          child: GestureDetector(
+                            onTap: isPhotoUploading
+                                ? null
+                                : () => _editPhoto(context, profile),
+                            child: Container(
+                              padding: EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                color: AppColors.primary,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Colors.white,
+                                  width: 2,
+                                ),
+                              ),
+                              child: Icon(
+                                Icons.camera_alt,
+                                size: 16,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 28),
                   if (profile.isSeller) ...[
                     _sectionLabel(AppLocalizations.of(context).no16),
                     SizedBox(height: 8),
@@ -168,6 +334,19 @@ class _EditProfilePageState extends State<EditProfilePage> {
                         }
                         return null;
                       },
+                    ),
+                    SizedBox(height: 20),
+                    _sectionLabel(
+                      AppLocalizations.of(context).sellerLoftNameLabel,
+                    ),
+                    SizedBox(height: 8),
+                    TextFormField(
+                      controller: _loftNameCtrl,
+                      enabled: !isBusy,
+                      decoration: _inputDecoration(
+                        hint: AppLocalizations.of(context).sellerLoftNameHint,
+                        icon: Icons.home_work_outlined,
+                      ),
                     ),
                     SizedBox(height: 20),
                   ],
@@ -200,6 +379,17 @@ class _EditProfilePageState extends State<EditProfilePage> {
                           },
                   ),
                   SizedBox(height: 20),
+                  _sectionLabel(AppLocalizations.of(context).city),
+                  SizedBox(height: 8),
+                  TextFormField(
+                    controller: _cityCtrl,
+                    enabled: !isBusy,
+                    decoration: _inputDecoration(
+                      hint: AppLocalizations.of(context).adkhlMdyntk,
+                      icon: Icons.location_city_outlined,
+                    ),
+                  ),
+                  SizedBox(height: 20),
                   _sectionLabel(AppLocalizations.of(context).alamla),
                   SizedBox(height: 8),
                   DropdownButtonFormField<String>(
@@ -222,6 +412,56 @@ class _EditProfilePageState extends State<EditProfilePage> {
                               setState(() => _selectedCurrency = val);
                             }
                           },
+                  ),
+                  SizedBox(height: 20),
+                  _sectionLabel(AppLocalizations.of(context).phoneNumber),
+                  SizedBox(height: 8),
+                  TextFormField(
+                    enabled: false,
+                    initialValue: profile.phoneNumber ?? '',
+                    decoration:
+                        _inputDecoration(
+                          hint: AppLocalizations.of(context).phoneNumber,
+                          icon: Icons.phone_outlined,
+                        ).copyWith(
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              Icons.edit,
+                              color: AppColors.primary,
+                              size: 20,
+                            ),
+                            onPressed: isBusy
+                                ? null
+                                : () => _editPhone(
+                                    context,
+                                    profile.phoneNumber ?? '',
+                                  ),
+                          ),
+                        ),
+                  ),
+                  SizedBox(height: 20),
+                  _sectionLabel(AppLocalizations.of(context).alrqmAlqwmy),
+                  SizedBox(height: 8),
+                  TextFormField(
+                    controller: _nationalIdCtrl,
+                    enabled: !isBusy,
+                    keyboardType: TextInputType.number,
+                    decoration: _inputDecoration(
+                      hint: AppLocalizations.of(context).adkhlAlrqmAlqwmy,
+                      icon: Icons.badge_outlined,
+                    ),
+                  ),
+                  SizedBox(height: 20),
+                  _sectionLabel(AppLocalizations.of(context).alanwan2),
+                  SizedBox(height: 8),
+                  TextFormField(
+                    controller: _addressCtrl,
+                    enabled: !isBusy,
+                    maxLines: 2,
+                    decoration: _inputDecoration(
+                      hint: AppLocalizations.of(context).adkhlAnwank,
+                      icon: Icons.location_on_outlined,
+                    ),
                   ),
                   SizedBox(height: 32),
                   SizedBox(
@@ -246,7 +486,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                               ),
                             )
                           : Text(
-                              'حفظ التغييرات',
+                              AppLocalizations.of(context).migratedText190,
                               style: TextStyle(fontSize: 16),
                             ),
                     ),
@@ -254,7 +494,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   SizedBox(height: 32),
                   Divider(),
                   SizedBox(height: 16),
-                  _sectionLabel(AppLocalizations.of(context).mntqaAlkhtr, color: Colors.red.shade700),
+                  _sectionLabel(
+                    AppLocalizations.of(context).mntqaAlkhtr,
+                    color: Colors.red.shade700,
+                  ),
                   SizedBox(height: 8),
                   Container(
                     decoration: BoxDecoration(
@@ -271,14 +514,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
                         color: Colors.red.shade600,
                       ),
                       title: Text(
-                        'حذف الملف الشخصي',
+                        AppLocalizations.of(context).migratedText185,
                         style: TextStyle(
                           color: Colors.red.shade700,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                       subtitle: Text(
-                        'سيتم تعطيل هذا الحساب نهائياً',
+                        AppLocalizations.of(context).migratedText191,
                         style: TextStyle(fontSize: 12),
                       ),
                       trailing: Icon(

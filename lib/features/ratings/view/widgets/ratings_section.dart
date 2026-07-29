@@ -161,7 +161,7 @@ class _RatingsSectionBody extends StatelessWidget {
                 Padding(
                   padding: EdgeInsets.symmetric(vertical: 12),
                   child: Text(
-                    'لا توجد تقييمات أو تعليقات بعد',
+                    AppLocalizations.of(context).migratedText203,
                     style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
                   ),
                 ),
@@ -443,7 +443,7 @@ class _RatingBottomSheetState extends State<_RatingBottomSheet> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'أضف تقييمك',
+            AppLocalizations.of(context).migratedText204,
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),
           SizedBox(height: 16),
@@ -552,7 +552,7 @@ class _CommentBottomSheetState extends State<_CommentBottomSheet> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'أضف تعليقك',
+            AppLocalizations.of(context).migratedText205,
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),
           SizedBox(height: 16),

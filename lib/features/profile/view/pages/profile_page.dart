@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
@@ -11,6 +13,9 @@ import '../../../payments/view/pages/payments_page.dart';
 import '../../../pedigrees/view/pages/pedigrees_page.dart';
 import '../../../feed/view/pages/following_page.dart';
 import '../../../feed/viewmodel/feed_bloc.dart';
+import '../../../home/model/datasources/points_remote_datasource.dart';
+import '../../../loyalty/view/pages/seller_badges_page.dart';
+import '../../../loyalty/view/widgets/badge_icon.dart';
 import '../../../promotions/view/pages/cashback_history_page.dart';
 import '../../../promotions/view/pages/promotions_offers_page.dart';
 import '../../model/profile_model.dart';
@@ -19,6 +24,7 @@ import 'edit_profile_page.dart';
 import '../../../notifications/view/pages/notifications_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class ProfilePage extends StatelessWidget {
   final int unreadNotificationCount;
@@ -50,8 +56,8 @@ class ProfilePage extends StatelessWidget {
             NetworkImage(newUrl).evict();
           }
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('تم تحديث صورة الملف الشخصي'),
+            SnackBar(
+              content: Text(AppLocalizations.of(context).migratedText188),
               behavior: SnackBarBehavior.floating,
             ),
           );
@@ -115,12 +121,12 @@ class ProfilePage extends StatelessWidget {
                   children: [
                     _GreenAvatarHeader(
                       profile: profile,
-                      isUploading:
-                          state.status == ProfileStatus.photoUploading,
+                      isUploading: state.status == ProfileStatus.photoUploading,
                       onEditPhoto: () async {
                         final granted =
                             await PermissionService.ensureGalleryPermission(
-                                context);
+                              context,
+                            );
                         if (!granted || !context.mounted) return;
                         final picked = await ImagePicker().pickImage(
                           source: ImageSource.gallery,
@@ -163,6 +169,8 @@ class ProfilePage extends StatelessWidget {
                           _PaymentsNavTile(),
                           SizedBox(height: 12),
                           _ComplaintsNavTile(),
+                          SizedBox(height: 12),
+                          _BadgesPreviewCard(),
                           SizedBox(height: 12),
                           if (!profile.isSeller) ...[
                             _CashbackHistoryNavTile(),
@@ -207,7 +215,7 @@ class _ProfileHeader extends StatelessWidget {
   }
 }
 
-class _GreenAvatarHeader extends StatelessWidget {
+class _GreenAvatarHeader extends StatefulWidget {
   final ProfileModel profile;
   final VoidCallback? onEditPhoto;
   final bool isUploading;
@@ -221,10 +229,71 @@ class _GreenAvatarHeader extends StatelessWidget {
   static const double avatarRadius = 70;
 
   @override
+  State<_GreenAvatarHeader> createState() => _GreenAvatarHeaderState();
+}
+
+class _GreenAvatarHeaderState extends State<_GreenAvatarHeader> {
+  late final Future<List<BadgeAwardModel>> _badgesFuture;
+
+  static const double barHeight = _GreenAvatarHeader.barHeight;
+  static const double avatarRadius = _GreenAvatarHeader.avatarRadius;
+
+  // Badges orbit the full circumference of the avatar, evenly spaced.
+  static const int _maxRingBadges = 8;
+  static const double _ringIconSize = 30;
+
+  @override
+  void initState() {
+    super.initState();
+    _badgesFuture = sl<PointsRemoteDataSource>().fetchMyBadges();
+  }
+
+  List<Widget> _badgeRing(List<BadgeAwardModel> badges) {
+    if (badges.isEmpty) return const [];
+    final shown = badges.take(_maxRingBadges).toList();
+    final count = shown.length;
+    return List.generate(count, (i) {
+      final angleDeg = count == 1 ? 270.0 : 360 * i / count;
+      final angleRad = angleDeg * math.pi / 180;
+      final cx = avatarRadius + avatarRadius * math.cos(angleRad);
+      final cy = avatarRadius + avatarRadius * math.sin(angleRad);
+      final badge = shown[i];
+      return Positioned(
+        left: cx - _ringIconSize / 2,
+        top: cy - _ringIconSize / 2,
+        child: Container(
+          width: _ringIconSize,
+          height: _ringIconSize,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white, width: 2),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.15),
+                blurRadius: 4,
+                offset: Offset(0, 1),
+              ),
+            ],
+          ),
+          child: BadgeIcon(
+            badgeType: badge.badgeType,
+            iconUrl: badge.iconUrl,
+            eligibleProfileType: badge.eligibleProfileType,
+            size: _ringIconSize,
+            color: AppColors.primary,
+          ),
+        ),
+      );
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final levelLabel = profile.isSeller
-        ? profile.sellerLevelLabel
-        : profile.customerLevelLabel;
+    final l = AppLocalizations.of(context);
+    final profile = widget.profile;
+    final onEditPhoto = widget.onEditPhoto;
+    final isUploading = widget.isUploading;
     final avatarUrl = profile.avatarUrl?.trim();
     final hasAvatar = avatarUrl != null && avatarUrl.isNotEmpty;
 
@@ -255,10 +324,14 @@ class _GreenAvatarHeader extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.camera_alt_outlined, color: Colors.white, size: 14),
+                  Icon(
+                    Icons.camera_alt_outlined,
+                    color: Colors.white,
+                    size: 14,
+                  ),
                   SizedBox(width: 4),
                   Text(
-                    'تعديل الصورة',
+                    l.migratedText193,
                     style: TextStyle(color: Colors.white, fontSize: 11),
                   ),
                 ],
@@ -307,60 +380,37 @@ class _GreenAvatarHeader extends StatelessWidget {
                     ),
                   ),
                 ),
-                // Level badge — bottom-right
-                if (levelLabel != null && levelLabel.isNotEmpty)
-                  Positioned(
-                    bottom: 0,
-                    right: -6,
-                    child: Container(
-                      width: 34,
-                      height: 34,
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2.5),
+                // Uploading overlay — shown directly on the photo while a
+                // new one is being saved (the only edit trigger is now the
+                // "تعديل الصورة" text button above the avatar)
+                if (isUploading)
+                  Positioned.fill(
+                    child: ClipOval(
+                      child: Container(
+                        color: Colors.black.withValues(alpha: 0.35),
+                        child: Center(
+                          child: SizedBox(
+                            width: 28,
+                            height: 28,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
                       ),
-                      child: Icon(Icons.workspace_premium_rounded, color: Colors.white, size: 18),
                     ),
                   ),
-                // Verified badge — bottom-left
-                if (profile.isValid)
-                  Positioned(
-                    bottom: 0,
-                    left: -6,
-                    child: Container(
-                      width: 34,
-                      height: 34,
-                      decoration: BoxDecoration(
-                        color: Color(0xFF2E7D32),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2.5),
-                      ),
-                      child: Icon(Icons.verified_rounded, color: Colors.white, size: 18),
-                    ),
-                  ),
-                // Camera edit button — bottom center
-                Positioned(
-                  bottom: -8,
-                  child: GestureDetector(
-                    onTap: isUploading ? null : onEditPhoto,
-                    child: Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2),
-                      ),
-                      child: isUploading
-                          ? Padding(
-                              padding: EdgeInsets.all(6),
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : Icon(Icons.camera_alt_rounded, color: Colors.white, size: 16),
+                // Earned-badge ring — small badge avatars orbiting the
+                // full circumference of the profile picture
+                FutureBuilder<List<BadgeAwardModel>>(
+                  future: _badgesFuture,
+                  builder: (context, snapshot) => SizedBox(
+                    width: avatarRadius * 2,
+                    height: avatarRadius * 2,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: _badgeRing(snapshot.data ?? const []),
                     ),
                   ),
                 ),
@@ -431,7 +481,10 @@ class _ProfileNameSection extends StatelessWidget {
                 }),
                 SizedBox(width: 6),
                 Text(
-                  '($ratingCount تقييم)',
+                  localizedText(
+                    ar: '($ratingCount تقييم)',
+                    en: '($ratingCount evaluation)',
+                  ),
                   style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 13,
@@ -551,6 +604,14 @@ class _InfoCard extends StatelessWidget {
             ),
             Divider(height: 1, indent: 16, endIndent: 16),
           ],
+          if (profile.isSeller && (profile.loftName ?? '').isNotEmpty) ...[
+            _InfoRow(
+              icon: Icons.home_work_outlined,
+              label: AppLocalizations.of(context).sellerLoftNameLabel,
+              value: profile.loftName!,
+            ),
+            Divider(height: 1, indent: 16, endIndent: 16),
+          ],
           if (!profile.isSeller) ...[
             _InfoRow(
               icon: Icons.account_balance_wallet_outlined,
@@ -626,6 +687,7 @@ class _RatingStatsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final avg = profile.avgRating ?? 0.0;
     final count = profile.ratingsCount ?? 0;
     return Container(
@@ -659,7 +721,7 @@ class _RatingStatsCard extends StatelessWidget {
                   ),
                   SizedBox(height: 4),
                   Text(
-                    'متوسط التقييم',
+                    l.averageRating,
                     style: TextStyle(
                       fontSize: 12,
                       color: AppColors.textSecondary,
@@ -689,7 +751,7 @@ class _RatingStatsCard extends StatelessWidget {
                   ),
                   SizedBox(height: 4),
                   Text(
-                    'عدد التقييمات',
+                    l.ratingsCount,
                     style: TextStyle(
                       fontSize: 12,
                       color: AppColors.textSecondary,
@@ -956,6 +1018,7 @@ class _ComplaintsNavTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return GestureDetector(
       onTap: () => Navigator.push(
         context,
@@ -992,7 +1055,7 @@ class _ComplaintsNavTile extends StatelessWidget {
             SizedBox(width: 14),
             Expanded(
               child: Text(
-                'الشكاوى',
+                l.complaints,
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
@@ -1012,11 +1075,177 @@ class _ComplaintsNavTile extends StatelessWidget {
   }
 }
 
+class _BadgesPreviewCard extends StatefulWidget {
+  _BadgesPreviewCard();
+
+  @override
+  State<_BadgesPreviewCard> createState() => _BadgesPreviewCardState();
+}
+
+class _BadgesPreviewCardState extends State<_BadgesPreviewCard> {
+  late final Future<List<BadgeAwardModel>> _future;
+
+  @override
+  void initState() {
+    super.initState();
+    _future = sl<PointsRemoteDataSource>().fetchMyBadges();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return FutureBuilder<List<BadgeAwardModel>>(
+      future: _future,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return _shell(
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 18),
+                child: SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(strokeWidth: 2.4),
+                ),
+              ),
+            ),
+          );
+        }
+        final badges = snapshot.data ?? [];
+        void openBadges() => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => BadgesPage()),
+        );
+        return _shell(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              GestureDetector(
+                onTap: openBadges,
+                behavior: HitTestBehavior.opaque,
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryLight,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.military_tech_rounded,
+                        color: AppColors.primary,
+                        size: 20,
+                      ),
+                    ),
+                    SizedBox(width: 14),
+                    Expanded(
+                      child: Text(
+                        l10n.myBadgesSection,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    if (badges.isNotEmpty) ...[
+                      Text(
+                        '${badges.length}',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                      SizedBox(width: 6),
+                    ],
+                    Icon(
+                      Icons.arrow_back_ios_rounded,
+                      color: AppColors.textSecondary,
+                      size: 14,
+                    ),
+                  ],
+                ),
+              ),
+              if (badges.isEmpty) ...[
+                SizedBox(height: 10),
+                Text(
+                  l10n.noBadgesYet,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ] else ...[
+                SizedBox(height: 12),
+                SizedBox(
+                  height: 66,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: badges.length,
+                    separatorBuilder: (context, index) => SizedBox(width: 14),
+                    itemBuilder: (context, i) {
+                      final badge = badges[i];
+                      return SizedBox(
+                        width: 52,
+                        child: Column(
+                          children: [
+                            BadgeIcon(
+                              badgeType: badge.badgeType,
+                              iconUrl: badge.iconUrl,
+                              eligibleProfileType: badge.eligibleProfileType,
+                              size: 44,
+                              color: AppColors.primary,
+                            ),
+                            SizedBox(height: 4),
+                            Text(
+                              badge.name.isEmpty ? badge.badgeType : badge.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 9,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _shell({required Widget child}) => Container(
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(14),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.06),
+          blurRadius: 8,
+          offset: Offset(0, 2),
+        ),
+      ],
+    ),
+    padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    child: child,
+  );
+}
+
 class _PedigreesNavTile extends StatelessWidget {
   _PedigreesNavTile();
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return GestureDetector(
       onTap: () => Navigator.push(
         context,
@@ -1053,7 +1282,7 @@ class _PedigreesNavTile extends StatelessWidget {
             SizedBox(width: 14),
             Expanded(
               child: Text(
-                'شهادات النسب',
+                l.shhadatAlnsb,
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
@@ -1078,6 +1307,7 @@ class _FollowingNavTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return GestureDetector(
       onTap: () => Navigator.push(
         context,
@@ -1119,7 +1349,7 @@ class _FollowingNavTile extends StatelessWidget {
             SizedBox(width: 14),
             Expanded(
               child: Text(
-                'من أتابع',
+                l.following,
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
@@ -1144,6 +1374,7 @@ class _PromotionsOffersNavTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return GestureDetector(
       onTap: () => Navigator.push(
         context,
@@ -1180,7 +1411,7 @@ class _PromotionsOffersNavTile extends StatelessWidget {
             SizedBox(width: 14),
             Expanded(
               child: Text(
-                'العروض والتخفيضات',
+                l.alarwdWaltkhfydat,
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
@@ -1205,6 +1436,7 @@ class _CashbackHistoryNavTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return GestureDetector(
       onTap: () => Navigator.push(
         context,
@@ -1241,7 +1473,7 @@ class _CashbackHistoryNavTile extends StatelessWidget {
             SizedBox(width: 14),
             Expanded(
               child: Text(
-                'سجل الكاش باك',
+                l.cashbackHistoryTitle,
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,

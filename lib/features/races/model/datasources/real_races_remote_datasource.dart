@@ -1,6 +1,7 @@
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/network/dio_client.dart';
+import '../../../../core/locale/localized_text.dart';
 import '../race_model.dart';
 import 'races_remote_datasource.dart';
 
@@ -14,13 +15,25 @@ class RealRacesRemoteDataSource implements RacesRemoteDataSource {
     T Function(Map<String, dynamic>) fromJson,
   ) {
     if (data == null) {
-      throw const ServerException('Unexpected response format');
+      throw ServerException(
+        localizedText(
+          ar: 'تنسيق الاستجابة غير متوقع',
+          en: 'Unexpected response format',
+        ),
+        'Unexpected response format',
+      );
     }
     final items = data is Map
         ? (data['results'] as List<dynamic>? ?? [])
         : (data is List ? data : null);
     if (items == null) {
-      throw const ServerException('Unexpected response format');
+      throw ServerException(
+        localizedText(
+          ar: 'تنسيق الاستجابة غير متوقع',
+          en: 'Unexpected response format',
+        ),
+        'Unexpected response format',
+      );
     }
     return (
       items: items.map((e) => fromJson(e as Map<String, dynamic>)).toList(),
@@ -38,10 +51,15 @@ class RealRacesRemoteDataSource implements RacesRemoteDataSource {
     final params = <String, dynamic>{
       'page': page,
       if (raceType != null && raceType.isNotEmpty) 'race_type': raceType,
-      if (seasonYear != null && seasonYear.isNotEmpty) 'season_year': seasonYear,
-      if (stationName != null && stationName.isNotEmpty) 'station_name': stationName,
+      if (seasonYear != null && seasonYear.isNotEmpty)
+        'season_year': seasonYear,
+      if (stationName != null && stationName.isNotEmpty)
+        'station_name': stationName,
     };
-    final response = await _dio.get(ApiConstants.races, queryParameters: params);
+    final response = await _dio.get(
+      ApiConstants.races,
+      queryParameters: params,
+    );
     final data = response.data;
     List<dynamic> items;
     bool hasMore = false;
@@ -51,7 +69,13 @@ class RealRacesRemoteDataSource implements RacesRemoteDataSource {
     } else if (data is List) {
       items = data;
     } else {
-      throw const ServerException('Unexpected response format');
+      throw ServerException(
+        localizedText(
+          ar: 'تنسيق الاستجابة غير متوقع',
+          en: 'Unexpected response format',
+        ),
+        'Unexpected response format',
+      );
     }
     return RacePage(
       races: items
@@ -74,10 +98,7 @@ class RealRacesRemoteDataSource implements RacesRemoteDataSource {
       queryParameters: {'page': page},
     );
     final pageData = _parsePage(response.data, RaceResultModel.fromJson);
-    return RaceResultPage(
-      results: pageData.items,
-      hasMore: pageData.hasMore,
-    );
+    return RaceResultPage(results: pageData.items, hasMore: pageData.hasMore);
   }
 
   @override
@@ -105,8 +126,10 @@ class RealRacesRemoteDataSource implements RacesRemoteDataSource {
       'race_id': ?raceId,
       if (clubName != null && clubName.isNotEmpty) 'club_name': clubName,
       if (country != null && country.isNotEmpty) 'country': country,
-      if (seasonYear != null && seasonYear.isNotEmpty) 'season_year': seasonYear,
-      if (stationName != null && stationName.isNotEmpty) 'station_name': stationName,
+      if (seasonYear != null && seasonYear.isNotEmpty)
+        'season_year': seasonYear,
+      if (stationName != null && stationName.isNotEmpty)
+        'station_name': stationName,
       if (rank != null && rank.isNotEmpty) 'rank': rank,
       if (pointName != null && pointName.isNotEmpty) 'point_name': pointName,
     };
@@ -115,10 +138,7 @@ class RealRacesRemoteDataSource implements RacesRemoteDataSource {
       queryParameters: params,
     );
     final pageData = _parsePage(response.data, RaceResultModel.fromJson);
-    return RaceResultPage(
-      results: pageData.items,
-      hasMore: pageData.hasMore,
-    );
+    return RaceResultPage(results: pageData.items, hasMore: pageData.hasMore);
   }
 
   @override

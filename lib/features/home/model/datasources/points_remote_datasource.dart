@@ -58,6 +58,7 @@ class BadgeAwardModel {
   final String? expiresAt;
   final String? revokedAt;
   final String iconUrl;
+  final String eligibleProfileType;
 
   const BadgeAwardModel({
     required this.id,
@@ -69,6 +70,7 @@ class BadgeAwardModel {
     this.expiresAt,
     this.revokedAt,
     required this.iconUrl,
+    required this.eligibleProfileType,
   });
 
   factory BadgeAwardModel.fromJson(Map<String, dynamic> json) {
@@ -82,6 +84,7 @@ class BadgeAwardModel {
       expiresAt: json['expires_at'] as String?,
       revokedAt: json['revoked_at'] as String?,
       iconUrl: json['icon_url'] as String? ?? '',
+      eligibleProfileType: json['eligible_profile_type'] as String? ?? '',
     );
   }
 }
@@ -95,6 +98,7 @@ class BadgeCatalogItem {
   final int? criteriaThreshold;
   final int? pointCost;
   final String iconUrl;
+  final String eligibleProfileType;
 
   const BadgeCatalogItem({
     required this.badgeType,
@@ -105,10 +109,13 @@ class BadgeCatalogItem {
     required this.criteriaThreshold,
     required this.pointCost,
     required this.iconUrl,
+    required this.eligibleProfileType,
   });
 
-  bool get isPurchasable =>
-      criteriaType == 'purchasable' && (pointCost ?? 0) > 0;
+  // Any active badge with a manager-assigned point_cost can be bought with
+  // points, regardless of its criteria_type — an achievement badge can be
+  // both earned via its criteria AND purchasable once a price is set.
+  bool get isPurchasable => (pointCost ?? 0) > 0;
 
   factory BadgeCatalogItem.fromJson(Map<String, dynamic> json) =>
       BadgeCatalogItem(
@@ -120,6 +127,7 @@ class BadgeCatalogItem {
         criteriaThreshold: _readCriteriaThreshold(json['criteria_value']),
         pointCost: _readPointCost(json),
         iconUrl: json['icon_url'] as String? ?? '',
+        eligibleProfileType: json['eligible_profile_type'] as String? ?? '',
       );
 
   static int? _readCriteriaThreshold(dynamic value) {

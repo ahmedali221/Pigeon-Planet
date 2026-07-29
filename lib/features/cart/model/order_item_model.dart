@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class OrderItemModel extends Equatable {
   final int id;
@@ -109,19 +110,19 @@ class OrderItemModel extends Equatable {
   String get statusLabel {
     switch (status) {
       case 'approved':
-        return 'تمت الموافقة';
+        return localizedText(ar: 'تمت الموافقة', en: 'Approved');
       case 'rejected':
-        return 'مرفوض';
+        return localizedText(ar: 'مرفوض', en: 'unacceptable');
       case 'pending_seller':
-        return 'في انتظار البائع';
+        return localizedText(ar: 'في انتظار البائع', en: 'Waiting for seller');
       case 'awaiting_payment_review':
-        return 'بانتظار مراجعة الدفع';
+        return localizedText(ar: 'بانتظار مراجعة الدفع', en: 'Waiting for payment review');
       case 'ready_handoff':
-        return 'جاهز للتسليم';
+        return localizedText(ar: 'جاهز للتسليم', en: 'Ready for delivery');
       case 'completed':
-        return 'مكتمل';
+        return localizedText(ar: 'مكتمل', en: 'complete');
       case 'cancelled':
-        return 'ملغى';
+        return localizedText(ar: 'ملغى', en: 'Canceled');
       default:
         return status;
     }

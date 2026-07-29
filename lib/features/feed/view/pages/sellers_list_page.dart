@@ -23,12 +23,12 @@ class SellersListPage extends StatefulWidget {
 }
 
 class _SellersListPageState extends State<SellersListPage> {
-  static const _allCountries = 'كل الدول';
+  String get _allCountries => AppLocalizations.of(context).klAldwl;
 
   final _scrollController = ScrollController();
   final _searchController = TextEditingController();
   String _query = '';
-  String _selectedCountry = _allCountries;
+  String _selectedCountry = '';
   bool _searchOpen = false;
   _RoomsLayoutMode _layoutMode = _RoomsLayoutMode.grid;
 
@@ -190,8 +190,7 @@ class _SellersListPageState extends State<SellersListPage> {
                           HomeSearchField(
                             controller: _searchController,
                             hintText: AppLocalizations.of(context).search2,
-                            onChanged: (v) =>
-                                setState(() => _query = v.trim()),
+                            onChanged: (v) => setState(() => _query = v.trim()),
                           ),
                         ],
 
@@ -200,18 +199,19 @@ class _SellersListPageState extends State<SellersListPage> {
                         // ── Content ───────────────────────────────────────
                         Expanded(
                           child: RefreshIndicator(
-                            onRefresh: () async =>
-                                context.read<FeedBloc>().add(
-                                  const FeedSellersListRequested(),
-                                ),
+                            onRefresh: () async => context.read<FeedBloc>().add(
+                              const FeedSellersListRequested(),
+                            ),
                             child: CustomScrollView(
                               controller: _scrollController,
                               physics: const AlwaysScrollableScrollPhysics(),
                               slivers: [
                                 SliverToBoxAdapter(
                                   child: HomeResultsCountLabel(
-                                    text:
-                                        'عرض ${sellers.length} من ${state.sellersList.length} غرفة',
+                                    text: AppLocalizations.of(context).view5(
+                                      sellers.length,
+                                      state.sellersList.length,
+                                    ),
                                   ),
                                 ),
                                 const SliverToBoxAdapter(
@@ -268,8 +268,9 @@ class _SellersListPageState extends State<SellersListPage> {
                                           : HomeResponsiveGrid(
                                               itemCount: sellers.length,
                                               singleColumnAsList: true,
-                                              columnsFor: (w) =>
-                                                  w >= 1000 ? 3 : (w >= 620 ? 2 : 1),
+                                              columnsFor: (w) => w >= 1000
+                                                  ? 3
+                                                  : (w >= 620 ? 2 : 1),
                                               aspectRatioFor: (cols) => 0.6,
                                               itemBuilder: (context, i) =>
                                                   _RoomCard(
@@ -354,8 +355,8 @@ class _RoomsHeader extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'الغرف',
+                    Text(
+                      AppLocalizations.of(context).rooms,
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 24,
@@ -363,7 +364,7 @@ class _RoomsHeader extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'اكتشف الحسابات النشطة والمميزة',
+                      AppLocalizations.of(context).migratedText111,
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.78),
                         fontSize: 12,
@@ -826,6 +827,7 @@ class _ErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -845,8 +847,8 @@ class _ErrorState extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 18),
-            const Text(
-              'تعذّر تحميل الغرف',
+            Text(
+              l.migratedText112,
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w800,
@@ -855,8 +857,8 @@ class _ErrorState extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 6),
-            const Text(
-              'تحقق من الاتصال وحاول مرة أخرى',
+            Text(
+              l.migratedText113,
               style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
               textAlign: TextAlign.center,
             ),
@@ -864,7 +866,7 @@ class _ErrorState extends StatelessWidget {
             ElevatedButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('إعادة المحاولة'),
+              label: Text(l.retry),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,

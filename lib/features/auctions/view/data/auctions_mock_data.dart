@@ -1,5 +1,7 @@
+import 'package:pigeon_planet/core/locale/localized_text.dart';
+
 class AuctionsMockData {
-  static const List<Map<String, dynamic>> activeAuctions = [
+  static List<Map<String, dynamic>> get activeAuctions => [
     {
       'id': '1',
       'ring': 'Egy-20-9378',
@@ -9,7 +11,10 @@ class AuctionsMockData {
       'price': '1,000',
       'timeLeft': '5:12:15',
       'isFavorite': false,
-      'sponsor': 'شركة الطيور المصرية',
+      'sponsor': localizedText(
+        ar: 'شركة الطيور المصرية',
+        en: 'Egyptian Birds Company',
+      ),
       'seed': 61,
       'color': 0xFF3E7B52,
     },
@@ -22,7 +27,10 @@ class AuctionsMockData {
       'price': '2,000',
       'timeLeft': '2:45:30',
       'isFavorite': false,
-      'sponsor': 'أكاديمية الحمام الزاجل',
+      'sponsor': localizedText(
+        ar: 'أكاديمية الحمام الزاجل',
+        en: 'Carrier Pigeon Academy',
+      ),
       'seed': 62,
       'color': 0xFF4A6B8A,
     },
@@ -35,7 +43,10 @@ class AuctionsMockData {
       'price': '8,500',
       'timeLeft': '0:33:10',
       'isFavorite': true,
-      'sponsor': 'مزرعة الأبطال الأوروبية',
+      'sponsor': localizedText(
+        ar: 'مزرعة الأبطال الأوروبية',
+        en: 'European Champion Farm',
+      ),
       'seed': 63,
       'color': 0xFF2B5876,
     },
@@ -48,7 +59,10 @@ class AuctionsMockData {
       'price': '5,200',
       'timeLeft': '1:18:44',
       'isFavorite': false,
-      'sponsor': 'بيت الحمام الذهبي',
+      'sponsor': localizedText(
+        ar: 'بيت الحمام الذهبي',
+        en: 'Golden pigeon house',
+      ),
       'seed': 64,
       'color': 0xFF5D4037,
     },
@@ -61,7 +75,10 @@ class AuctionsMockData {
       'price': '3,750',
       'timeLeft': '3:05:22',
       'isFavorite': false,
-      'sponsor': 'نادي الزاجل السعودي',
+      'sponsor': localizedText(
+        ar: 'نادي الزاجل السعودي',
+        en: 'Saudi Al-Zajel Club',
+      ),
       'seed': 65,
       'color': 0xFF1A3A2A,
     },
@@ -74,21 +91,24 @@ class AuctionsMockData {
       'price': '12,000',
       'timeLeft': '6:50:05',
       'isFavorite': false,
-      'sponsor': 'الاتحاد الفرنسي للزاجل',
+      'sponsor': localizedText(
+        ar: 'الاتحاد الفرنسي للزاجل',
+        en: 'French Racing Pigeon Federation',
+      ),
       'seed': 66,
       'color': 0xFF6A1B9A,
     },
   ];
 
   // ── Single auction detail ──────────────────────────────────────────────────
-  static const Map<String, dynamic> auctionDetail = {
-    'name': 'زال أزرق نادر',
-    'breed': 'زاجل إنجليزي',
+  static Map<String, dynamic> get auctionDetail => {
+    'name': localizedText(ar: 'زال أزرق نادر', en: 'Rare blue pigeon'),
+    'breed': localizedText(ar: 'زاجل إنجليزي', en: 'English racing pigeon'),
     'isLimited': true,
     'imageCount': 5,
-    'age': 'غير محدد',
-    'location': 'القاهرة',
-    'breeder': 'أحمد محمود',
+    'age': localizedText(ar: 'غير محدد', en: 'Not specified'),
+    'location': localizedText(ar: 'القاهرة', en: 'Cairo'),
+    'breeder': localizedText(ar: 'أحمد محمود', en: 'Ahmed Mahmoud'),
     'hasCertifiedPedigree': true,
     'hasDNA': true,
     'hasHealthGuarantee': true,
@@ -100,45 +120,59 @@ class AuctionsMockData {
     'todayRequests': 45,
     'rating': 4.8,
     'reviewCount': 87,
-    'description':
-        'طائر نادر من أصول بلجيكية - إنجليزية، تم تربيته بعناية فائقة على مدار 3 سنوات. يتميز بهيكل جسدي مثالي وعيون تدل على الأصالة.',
+    'description': localizedText(
+      ar: 'طائر نادر من أصول بلجيكية - إنجليزية، تم تربيته بعناية فائقة على مدار 3 سنوات. يتميز بهيكل جسدي مثالي وعيون تدل على الأصالة.',
+      en: 'A rare bird of Belgian-English origins, raised with great care over a period of 3 years. He is distinguished by his perfect body structure and eyes that indicate originality.',
+    ),
     'seed': 70,
     'color': 0xFF3E7B52,
   };
 
-  static const List<Map<String, dynamic>> reviews = [
+  static List<Map<String, dynamic>> get reviews => [
     {
-      'name': 'أحمد السعيد',
-      'role': 'مربي محترف',
-      'initial': 'أ',
+      'name': localizedText(ar: 'أحمد السعيد', en: 'Ahmed Al-Saeed'),
+      'role': localizedText(ar: 'مربي محترف', en: 'Professional breeder'),
+      'initial': localizedText(ar: 'أ', en: 'A'),
       'avatarColor': 0xFF1E8449,
       'rating': 5,
-      'time': 'منذ 3 أيام',
-      'text':
-          '"نسب ممتازة والشهادات موثقة 100%، فرخه الأول فاز بالمركز السابع في أول سباق 450 كم، استثمار يستحق كل قرش 🏆"',
-      'badges': ['مربي موثق', '15 عام خبرة'],
+      'time': localizedText(ar: 'منذ 3 أيام', en: '3 days ago'),
+      'text': localizedText(
+        ar: '"نسب ممتازة والشهادات موثقة 100%، فرخه الأول فاز بالمركز السابع في أول سباق 450 كم، استثمار يستحق كل قرش 🏆"',
+        en: '"Excellent pedigrees and certificates are 100% authentic. His first chick won seventh place in the first 450 km race. An investment worth every penny 🏆"',
+      ),
+      'badges': [
+        localizedText(ar: 'مربي موثق', en: 'Certified breeder'),
+        localizedText(ar: '15 عام خبرة', en: '15 years of experience'),
+      ],
     },
     {
-      'name': 'محمد الخطيب',
-      'role': 'بطل محلي',
-      'initial': 'م',
+      'name': localizedText(ar: 'محمد الخطيب', en: 'Muhammad Al-Khatib'),
+      'role': localizedText(ar: 'بطل محلي', en: 'Local hero'),
+      'initial': localizedText(ar: 'م', en: 'M'),
       'avatarColor': 0xFF7D3C98,
       'rating': 5,
-      'time': 'من أسبوع',
-      'text':
-          '"بحث طويل عن خطوط دم قوية انتهى هنا، الطائر كما في الوصف تماماً، والأداء في التدريبات مبشر جداً 👍"',
-      'badges': ['مربي موثق', '2023 بطل'],
+      'time': localizedText(ar: 'من أسبوع', en: 'A week ago'),
+      'text': localizedText(
+        ar: '"بحث طويل عن خطوط دم قوية انتهى هنا، الطائر كما في الوصف تماماً، والأداء في التدريبات مبشر جداً 👍"',
+        en: '"A long search for strong bloodlines has ended here. The bird is exactly as described, and the performance in training is very promising 👍"',
+      ),
+      'badges': [
+        localizedText(ar: 'مربي موثق', en: 'Certified breeder'),
+        localizedText(ar: '2023 بطل', en: '2023 champion'),
+      ],
     },
     {
-      'name': 'سعود الدوسري',
-      'role': 'مربي متقدم',
-      'initial': 'س',
+      'name': localizedText(ar: 'سعود الدوسري', en: 'Saud Al-Dosari'),
+      'role': localizedText(ar: 'مربي متقدم', en: 'Advanced breeder'),
+      'initial': localizedText(ar: 'س', en: 'S'),
       'avatarColor': 0xFF2E86C1,
       'rating': 4,
-      'time': 'من أسبوعين',
-      'text':
-          '"طائر جيد من خط دم معروف، البائع محترف ومتعاون، أتمنى 🔥 معلومات أكثر عن التدريبات السابقة لكن بشكل عام راضي 👍"',
-      'badges': ['مربي موثق'],
+      'time': localizedText(ar: 'من أسبوعين', en: 'Two weeks ago'),
+      'text': localizedText(
+        ar: '"طائر جيد من خط دم معروف، البائع محترف ومتعاون، أتمنى 🔥 معلومات أكثر عن التدريبات السابقة لكن بشكل عام راضي 👍"',
+        en: '“A good bird from a well-known bloodline, the seller is professional and helpful, I wish 🔥 more information on previous training but overall satisfied 👍”',
+      ),
+      'badges': [localizedText(ar: 'مربي موثق', en: 'Certified breeder')],
     },
   ];
 }

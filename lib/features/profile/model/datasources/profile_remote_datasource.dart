@@ -15,4 +15,5 @@ abstract class ProfileRemoteDataSource {
     required String profileType,
     required String filePath,
   });
+  Future<String> updatePhoneNumber(String phoneNumber);
 }

@@ -56,7 +56,12 @@ class AuthRepositoryImpl implements AuthRepository {
     } on DemoException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (e, st) {
-      dev.log('registerPersonal error', error: e, stackTrace: st, name: 'AuthRepo');
+      dev.log(
+        'registerPersonal error',
+        error: e,
+        stackTrace: st,
+        name: 'AuthRepo',
+      );
       return Left(ServerFailure(e.toString()));
     }
   }
@@ -67,6 +72,7 @@ class AuthRepositoryImpl implements AuthRepository {
     required String password,
     required String country,
     required String username,
+    required String loftName,
     String? avatarPath,
   }) async {
     try {
@@ -75,6 +81,7 @@ class AuthRepositoryImpl implements AuthRepository {
         password: password,
         country: country,
         username: username,
+        loftName: loftName,
         avatarPath: avatarPath,
       );
       return Right(user);
@@ -83,10 +90,16 @@ class AuthRepositoryImpl implements AuthRepository {
     } on DemoException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (e, st) {
-      dev.log('registerProvider error', error: e, stackTrace: st, name: 'AuthRepo');
+      dev.log(
+        'registerProvider error',
+        error: e,
+        stackTrace: st,
+        name: 'AuthRepo',
+      );
       return Left(ServerFailure(e.toString()));
     }
   }
+
   @override
   Future<Either<Failure, UserModel>> switchProfile(String newProfile) async {
     try {
@@ -95,7 +108,12 @@ class AuthRepositoryImpl implements AuthRepository {
     } on ApiException catch (e) {
       return Left(_mapApiException(e));
     } catch (e, st) {
-      dev.log('switchProfile error', error: e, stackTrace: st, name: 'AuthRepo');
+      dev.log(
+        'switchProfile error',
+        error: e,
+        stackTrace: st,
+        name: 'AuthRepo',
+      );
       return Left(ServerFailure(e.toString()));
     }
   }
@@ -108,20 +126,30 @@ class AuthRepositoryImpl implements AuthRepository {
     } on ApiException catch (e) {
       return Left(_mapApiException(e));
     } catch (e, st) {
-      dev.log('switchProfileById error', error: e, stackTrace: st, name: 'AuthRepo');
+      dev.log(
+        'switchProfileById error',
+        error: e,
+        stackTrace: st,
+        name: 'AuthRepo',
+      );
       return Left(ServerFailure(e.toString()));
     }
   }
 
   @override
-  Future<Either<Failure, void>> createSellerProfile() async {
+  Future<Either<Failure, void>> createSellerProfile({String? loftName}) async {
     try {
-      await remoteDataSource.createSellerProfile();
+      await remoteDataSource.createSellerProfile(loftName: loftName);
       return const Right(null);
     } on ApiException catch (e) {
       return Left(_mapApiException(e));
     } catch (e, st) {
-      dev.log('createSellerProfile error', error: e, stackTrace: st, name: 'AuthRepo');
+      dev.log(
+        'createSellerProfile error',
+        error: e,
+        stackTrace: st,
+        name: 'AuthRepo',
+      );
       return Left(ServerFailure(e.toString()));
     }
   }

@@ -130,7 +130,7 @@ class _PigeonIdFormPageState extends State<PigeonIdFormPage> {
                       const SizedBox(height: 6),
                       PigeonAppInput(
                         controller: _ringCtrl,
-                        hint: 'EG-2024-001',
+                        hint: AppLocalizations.of(context).migratedText166,
                         onChanged: (v) => context
                             .read<PigeonIdBloc>()
                             .add(PigeonIdRingNumberChanged(v)),

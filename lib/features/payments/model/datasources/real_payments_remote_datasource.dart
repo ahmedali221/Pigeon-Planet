@@ -3,6 +3,7 @@ import 'package:file_picker/file_picker.dart';
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/network/dio_client.dart';
+import '../../../../core/locale/localized_text.dart';
 import '../../../../core/services/cloudinary_service.dart';
 import '../payment_request_model.dart';
 import 'payments_remote_datasource.dart';
@@ -22,15 +23,35 @@ class RealPaymentsRemoteDataSource implements PaymentsRemoteDataSource {
     } else if (data is List) {
       items = data;
     } else {
-      throw const ServerException('Unexpected response format');
+      throw ServerException(
+        localizedText(
+          ar: 'تنسيق الاستجابة غير متوقع',
+          en: 'Unexpected response format',
+        ),
+        'Unexpected response format',
+      );
     }
     return items.map((e) => _parse(e)).toList();
   }
 
   Future<String> _uploadProof(PlatformFile file) async {
-    assert(file.path != null, 'PlatformFile must have a path');
+    assert(
+      file.path != null,
+      localizedText(
+        ar: 'يجب أن يحتوي الملف على مسار',
+        en: 'PlatformFile must have a path',
+      ),
+    );
     final url = await CloudinaryService.uploadPaymentProof(file.path!);
-    if (url == null) throw const ServerException('Failed to upload payment proof');
+    if (url == null) {
+      throw ServerException(
+        localizedText(
+          ar: 'فشل رفع إثبات الدفع',
+          en: 'Failed to upload payment proof',
+        ),
+        'Failed to upload payment proof',
+      );
+    }
     return url;
   }
 
@@ -46,7 +67,10 @@ class RealPaymentsRemoteDataSource implements PaymentsRemoteDataSource {
     String? buyerNote,
     PlatformFile? proofFile,
   }) async {
-    assert(proofFile != null, 'payment_proof is required');
+    assert(
+      proofFile != null,
+      localizedText(ar: 'إثبات الدفع مطلوب', en: 'Payment proof is required'),
+    );
     final proofUrl = await _uploadProof(proofFile!);
     final response = await _dio.post(
       ApiConstants.auctionPaymentRequest,
@@ -65,7 +89,10 @@ class RealPaymentsRemoteDataSource implements PaymentsRemoteDataSource {
     String? buyerNote,
     PlatformFile? proofFile,
   }) async {
-    assert(proofFile != null, 'payment_proof is required');
+    assert(
+      proofFile != null,
+      localizedText(ar: 'إثبات الدفع مطلوب', en: 'Payment proof is required'),
+    );
     final proofUrl = await _uploadProof(proofFile!);
     final response = await _dio.post(
       ApiConstants.marketPaymentRequest,
@@ -109,7 +136,8 @@ class RealPaymentsRemoteDataSource implements PaymentsRemoteDataSource {
     String? sellerNote,
   }) async {
     final payload = <String, dynamic>{
-      if (sellerNote != null && sellerNote.isNotEmpty) 'seller_note': sellerNote,
+      if (sellerNote != null && sellerNote.isNotEmpty)
+        'seller_note': sellerNote,
     };
     final response = await _dio.post(
       ApiConstants.rejectPaymentRequest(requestId),

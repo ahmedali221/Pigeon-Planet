@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class ComplaintModel extends Equatable {
   final int id;
@@ -43,7 +44,7 @@ class ComplaintModel extends Equatable {
     return ComplaintModel(
       id: json['id'] as int,
       paymentRequestId: paymentRequestId,
-      title: json['title'] as String? ?? 'شكوى #${json['id']}',
+      title: json['title'] as String? ?? localizedText(ar: 'شكوى #${json['id']}', en: 'Complaint #${json['id']}'),
       complaintType: json['complaint_type'] as String? ?? 'post_sale',
       status: json['status'] as String? ?? 'open',
       description: json['description'] as String?,
@@ -76,18 +77,18 @@ class ComplaintModel extends Equatable {
   bool get isOpen => status == 'open';
 
   String get statusLabel => switch (status) {
-        'open' => 'مفتوحة',
-        'in_review' => 'قيد المراجعة',
-        'resolved' => 'محلولة',
-        'rejected' => 'مرفوضة',
-        'cancelled' => 'ملغاة',
+        'open' => localizedText(ar: 'مفتوحة', en: 'open'),
+        'in_review' => localizedText(ar: 'قيد المراجعة', en: 'Under review'),
+        'resolved' => localizedText(ar: 'محلولة', en: 'Solved'),
+        'rejected' => localizedText(ar: 'مرفوضة', en: 'Rejected'),
+        'cancelled' => localizedText(ar: 'ملغاة', en: 'Canceled'),
         _ => status,
       };
 
   String get typeLabel => switch (complaintType) {
-        'post_sale' => 'ما بعد البيع',
-        'payment_rejected' => 'دفع مرفوض',
-        'other' => 'أخرى',
+        'post_sale' => localizedText(ar: 'ما بعد البيع', en: 'After sales'),
+        'payment_rejected' => localizedText(ar: 'دفع مرفوض', en: 'Payment rejected'),
+        'other' => localizedText(ar: 'أخرى', en: 'Other'),
         _ => complaintType,
       };
 

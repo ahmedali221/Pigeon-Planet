@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_strings.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'login_page.dart';
 import 'register_personal_page.dart';
@@ -11,6 +10,7 @@ class AccountTypePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColors.white,
       body: Column(
@@ -25,18 +25,18 @@ class AccountTypePage extends StatelessWidget {
               child: Column(
                 children: [
                   // Welcome text
-                  const Text(
-                    AppStrings.welcome,
-                    style: TextStyle(
+                  Text(
+                    l.welcome,
+                    style: const TextStyle(
                       fontSize: 26,
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
-                    AppStrings.chooseAccountType,
-                    style: TextStyle(
+                  Text(
+                    l.chooseAccountType,
+                    style: const TextStyle(
                       fontSize: 14,
                       color: AppColors.textSecondary,
                     ),
@@ -46,8 +46,8 @@ class AccountTypePage extends StatelessWidget {
 
                   // Personal account card
                   _AccountTypeCard(
-                    title: AppStrings.personalAccount,
-                    subtitle: AppStrings.personalAccountSub,
+                    title: l.personalAccount,
+                    subtitle: l.personalAccountSub,
                     icon: Icons.person_rounded,
                     accentColor: AppColors.primary,
                     bgColor: AppColors.primaryLight,
@@ -63,8 +63,8 @@ class AccountTypePage extends StatelessWidget {
 
                   // Service provider card
                   _AccountTypeCard(
-                    title: AppStrings.serviceProvider,
-                    subtitle: AppStrings.serviceProviderSub,
+                    title: l.sellerMode,
+                    subtitle: l.serviceProviderSubtitle,
                     icon: Icons.work_rounded,
                     accentColor: AppColors.orange,
                     bgColor: AppColors.orangeLight,
@@ -78,14 +78,14 @@ class AccountTypePage extends StatelessWidget {
 
                   const SizedBox(height: 28),
 
-                  // Divider with "أو"
+                  // Divider with "or"
                   Row(
                     children: [
                       const Expanded(child: Divider(color: AppColors.divider)),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: Text(
-                          AppStrings.orText,
+                          l.orText,
                           style: const TextStyle(
                             color: AppColors.textHint,
                             fontSize: 13,
@@ -98,9 +98,9 @@ class AccountTypePage extends StatelessWidget {
 
                   const SizedBox(height: 16),
 
-                  const Text(
-                    AppStrings.alreadyHaveAccount,
-                    style: TextStyle(
+                  Text(
+                    l.alreadyHaveAccount,
+                    style: const TextStyle(
                       fontSize: 14,
                       color: AppColors.textSecondary,
                     ),
@@ -117,7 +117,7 @@ class AccountTypePage extends StatelessWidget {
                         context,
                         MaterialPageRoute(builder: (_) => LoginPage()),
                       ),
-                      child: const Text(AppStrings.login),
+                      child: Text(l.login),
                     ),
                   ),
 
@@ -161,9 +161,9 @@ class _Header extends StatelessWidget {
       ),
       child: Column(
         children: [
-          const Text(
-            AppStrings.appName,
-            style: TextStyle(
+          Text(
+            AppLocalizations.of(context).appName,
+            style: const TextStyle(
               color: AppColors.white,
               fontSize: 22,
               fontWeight: FontWeight.bold,
@@ -171,7 +171,7 @@ class _Header extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            AppStrings.appTagline,
+            AppLocalizations.of(context).appTagline,
             style: TextStyle(
               color: AppColors.white.withValues(alpha: 0.85),
               fontSize: 13,
@@ -275,9 +275,9 @@ class _Footer extends StatelessWidget {
               size: 16,
             ),
             const SizedBox(width: 6),
-            const Text(
-              AppStrings.trustedPlatform,
-              style: TextStyle(
+            Text(
+              l.trustedPlatform,
+              style: const TextStyle(
                 fontSize: 13,
                 color: AppColors.textSecondary,
                 fontWeight: FontWeight.w500,
@@ -292,7 +292,7 @@ class _Footer extends StatelessWidget {
             style: const TextStyle(fontSize: 11, color: AppColors.textHint),
             children: [
               TextSpan(
-                text: AppStrings.termsLink,
+                text: l.termsLink,
                 style: const TextStyle(
                   color: AppColors.primary,
                   fontWeight: FontWeight.w600,
@@ -300,7 +300,7 @@ class _Footer extends StatelessWidget {
               ),
               TextSpan(text: l.andConnector),
               TextSpan(
-                text: AppStrings.privacyLink,
+                text: l.privacyLink,
                 style: const TextStyle(
                   color: AppColors.primary,
                   fontWeight: FontWeight.w600,

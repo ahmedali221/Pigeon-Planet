@@ -3,6 +3,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../model/ownership_transfer_model.dart';
 import '../widgets/transfer_widgets.dart';
+import 'package:pigeon_planet/l10n/app_localizations.dart';
 
 class TransferDetailPage extends StatelessWidget {
   final OwnershipTransferModel transfer;
@@ -12,7 +13,7 @@ class TransferDetailPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.pageBackground,
-      appBar: PPWAppBar(title: 'تفاصيل النقل #${transfer.id}'),
+      appBar: PPWAppBar(title: AppLocalizations.of(context).tfasylAlnql(transfer.id)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -61,7 +62,11 @@ class _HeaderCard extends StatelessWidget {
           Text(
             transfer.assetTitle.isNotEmpty
                 ? transfer.assetTitle
-                : 'طير #${transfer.assetId ?? transfer.auctionBirdId}',
+                : AppLocalizations.of(
+                    context,
+                  ).birdNumber(
+                    transfer.assetId ?? transfer.auctionBirdId ?? '-',
+                  ),
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 18,
@@ -94,7 +99,7 @@ class _PartiesCard extends StatelessWidget {
         children: [
           Expanded(
             child: TransferProfileChip(
-              name: transfer.fromProfile?.displayName ?? 'مالك أصلي',
+              name: transfer.fromProfile?.displayName ?? AppLocalizations.of(context).malkAsly,
               icon: Icons.person_outline_rounded,
               color: AppColors.textSecondary,
             ),
@@ -141,20 +146,20 @@ class _DetailsCard extends StatelessWidget {
         children: [
           _Row(
             icon: Icons.tag_rounded,
-            label: 'رقم النقل',
+            label: AppLocalizations.of(context).rqmAlnql,
             value: '#${transfer.id}',
           ),
           const Divider(height: 1, indent: 16, endIndent: 16),
           _Row(
             icon: Icons.swap_horiz_rounded,
-            label: 'نوع النقل',
+            label: AppLocalizations.of(context).nwaAlnql,
             value: transfer.typeLabel,
           ),
           if (transfer.assetId != null) ...[
             const Divider(height: 1, indent: 16, endIndent: 16),
             _Row(
               icon: Icons.inventory_2_outlined,
-              label: 'رقم الأصل',
+              label: AppLocalizations.of(context).rqmAlasl,
               value: '#${transfer.assetId}',
             ),
           ],
@@ -162,7 +167,7 @@ class _DetailsCard extends StatelessWidget {
             const Divider(height: 1, indent: 16, endIndent: 16),
             _Row(
               icon: Icons.gavel_rounded,
-              label: 'رقم الطير (مزاد)',
+              label: AppLocalizations.of(context).auction41,
               value: '#${transfer.auctionBirdId}',
             ),
           ],
@@ -170,20 +175,20 @@ class _DetailsCard extends StatelessWidget {
             const Divider(height: 1, indent: 16, endIndent: 16),
             _Row(
               icon: Icons.phone_outlined,
-              label: 'هاتف المرسل',
+              label: AppLocalizations.of(context).hatfAlmrsl,
               value: transfer.fromProfile!.phone!,
             ),
           ],
           const Divider(height: 1, indent: 16, endIndent: 16),
           _Row(
             icon: Icons.phone_android_outlined,
-            label: 'هاتف المستلم',
+            label: AppLocalizations.of(context).hatfAlmstlm,
             value: transfer.toProfile.phone ?? '-',
           ),
           const Divider(height: 1, indent: 16, endIndent: 16),
           _Row(
             icon: Icons.calendar_today_outlined,
-            label: 'تاريخ النقل',
+            label: AppLocalizations.of(context).tarykhAlnql,
             value: formattedDate,
           ),
         ],
@@ -239,6 +244,7 @@ class _NoteCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -250,8 +256,8 @@ class _NoteCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'ملاحظة',
+          Text(
+            l.badgeRequestNoteLabel,
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.bold,

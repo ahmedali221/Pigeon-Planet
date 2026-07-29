@@ -12,6 +12,18 @@ final _excludedPathParts = [
   '${Platform.pathSeparator}.dart_tool${Platform.pathSeparator}',
 ];
 
+// These files intentionally keep Arabic and English values side-by-side and
+// select between them through LocaleService or an explicit locale branch.
+const _verifiedBilingualCatalogs = [
+  'lib/core/constants/app_countries.dart',
+  'lib/core/currency/currency_catalog.dart',
+  'lib/core/error/exceptions.dart',
+  'lib/core/error/failures.dart',
+  'lib/features/home/view/pages/points_history_page.dart',
+  'lib/features/pedigrees/model/pedigree_reference_data.dart',
+  'lib/features/pigeon_id/model/pigeon_model.dart',
+];
+
 const _localizationImportMarker = 'app_localizations';
 
 const _uiArgumentNames = {
@@ -28,23 +40,37 @@ const _uiArgumentNames = {
 };
 
 const _uiConstructors = {
-  'Text', 'SelectableText', 'TextSpan',
-  'SnackBar', 'AlertDialog', 'SimpleDialog', 'Tooltip',
-  'Semantics', 'Tab', 'Chip', 'InputDecoration',
+  'Text',
+  'SelectableText',
+  'TextSpan',
+  'SnackBar',
+  'AlertDialog',
+  'SimpleDialog',
+  'Tooltip',
+  'Semantics',
+  'Tab',
+  'Chip',
+  'InputDecoration',
 };
 
 const _ignoreLinePatterns = [
-  'import ', 'export ', 'part ', 'library ', '@JsonKey',
+  'import ',
+  'export ',
+  'part ',
+  'library ',
+  '@JsonKey',
 ];
 
 // Strings that are clearly NOT human-readable UI text.
 final _ignoreValuePatterns = [
   RegExp(r'^https?://'),
   RegExp(r'^/[A-Za-z0-9_/{}/.\-]+$'),
-  RegExp(r'^[A-Z0-9_]+$'),       // ALL_CAPS constants
-  RegExp(r'^[a-z0-9_]+$'),       // single lowercase token / snake_case key
-  RegExp(r'^[a-z]+/[a-z0-9+.\-]+$'),   // mime types
-  RegExp(r'^[a-zA-Z0-9_./:\-]+\.(png|jpg|jpeg|svg|webp|json|pdf|mp4|mov|arb|dart)$'),
+  RegExp(r'^[A-Z0-9_]+$'), // ALL_CAPS constants
+  RegExp(r'^[a-z0-9_]+$'), // single lowercase token / snake_case key
+  RegExp(r'^[a-z]+/[a-z0-9+.\-]+$'), // mime types
+  RegExp(
+    r'^[a-zA-Z0-9_./:\-]+\.(png|jpg|jpeg|svg|webp|json|pdf|mp4|mov|arb|dart)$',
+  ),
   RegExp(r'^#[0-9a-fA-F]{3,8}$'), // hex colors
   RegExp(r'^[0-9\s.,:;+\-/%#()]+$'), // pure numbers / punctuation
 ];
@@ -82,7 +108,12 @@ void main(List<String> args) {
               .toList();
 
     for (final file in files) {
-      _scanFile(file, findings, missingImportFiles);
+      _scanFile(
+        file,
+        findings,
+        missingImportFiles,
+        allHumanText: options.allHumanText,
+      );
     }
   }
 
@@ -100,11 +131,7 @@ void main(List<String> args) {
       ? findings.where((f) => f.severity == _Severity.high).toList()
       : findings;
 
-  _printReport(
-    filtered,
-    missingImportFiles,
-    options,
-  );
+  _printReport(filtered, missingImportFiles, options);
 
   if ((filtered.isNotEmpty || missingImportFiles.isNotEmpty) &&
       options.failOnFindings) {
@@ -119,8 +146,9 @@ void main(List<String> args) {
 void _scanFile(
   File file,
   List<_Finding> findings,
-  List<String> missingImportFiles,
-) {
+  List<String> missingImportFiles, {
+  required bool allHumanText,
+}) {
   final path = file.path;
   if (_excludedPathParts.any(path.contains)) return;
 
@@ -132,16 +160,14 @@ void _scanFile(
   }
 
   final normPath = _normalizePath(path);
-
-  // Check for Widget files that never import AppLocalizations.
-  if (_hasWidgetBuild(source) && !source.contains(_localizationImportMarker)) {
-    missingImportFiles.add(normPath);
-  }
+  if (_verifiedBilingualCatalogs.contains(normPath)) return;
+  final findingsBefore = findings.length;
 
   // Scan every string literal.
   for (final literal in _findStringLiterals(source)) {
     final value = _decodeForAudit(literal.rawValue);
     if (!_looksHumanReadable(value)) continue;
+    if (_isLocalizedTextArgument(source, literal.start)) continue;
 
     final lineStart = source.lastIndexOf('\n', literal.start) + 1;
     final lineEnd = source.indexOf('\n', literal.start);
@@ -162,29 +188,42 @@ void _scanFile(
     // Arabic text anywhere → HIGH finding.
     if (arabic) {
       final location = _lineColumn(source, literal.start);
-      findings.add(_Finding(
-        file: normPath,
-        line: location.line,
-        column: location.column,
-        text: value,
-        reason: uiReason ?? 'arabic text',
-        severity: _Severity.high,
-      ));
+      findings.add(
+        _Finding(
+          file: normPath,
+          line: location.line,
+          column: location.column,
+          text: value,
+          reason: uiReason ?? 'arabic text',
+          severity: _Severity.high,
+        ),
+      );
       continue;
     }
 
     // Non-Arabic: only flag if it's in a known UI position.
-    if (uiReason != null) {
+    if (uiReason != null || allHumanText) {
       final location = _lineColumn(source, literal.start);
-      findings.add(_Finding(
-        file: normPath,
-        line: location.line,
-        column: location.column,
-        text: value,
-        reason: uiReason,
-        severity: _Severity.medium,
-      ));
+      findings.add(
+        _Finding(
+          file: normPath,
+          line: location.line,
+          column: location.column,
+          text: value,
+          reason: uiReason ?? 'english text',
+          severity: _Severity.medium,
+        ),
+      );
     }
+  }
+
+  // Only report a missing import when the file also contains an actual
+  // unlocalized finding. Generic widgets often need no localized copy at all.
+  if (findings.length > findingsBefore &&
+      _hasWidgetBuild(source) &&
+      !source.contains(_localizationImportMarker) &&
+      !source.contains('localized_text.dart')) {
+    missingImportFiles.add(normPath);
   }
 }
 
@@ -195,8 +234,17 @@ void _scanFile(
 bool _hasWidgetBuild(String source) =>
     source.contains('Widget build(BuildContext');
 
-bool _containsArabic(String value) =>
-    RegExp(r'[؀-ۿ]').hasMatch(value);
+bool _containsArabic(String value) => RegExp(r'[؀-ۿ]').hasMatch(value);
+
+bool _isLocalizedTextArgument(String source, int literalStart) {
+  final lookStart = (literalStart - 100).clamp(0, source.length);
+  final before = source.substring(lookStart, literalStart);
+  if (RegExp(r'(?:ar|en)\s*:\s*$').hasMatch(before)) return true;
+  final callStart = before.lastIndexOf('localizedText(');
+  if (callStart < 0) return false;
+  final argumentPrefix = before.substring(callStart);
+  return argumentPrefix.contains('ar:') || argumentPrefix.contains('en:');
+}
 
 /// Returns the reason string if the literal appears in a UI position, else null.
 String? _uiPositionReason(String source, int literalStart) {
@@ -217,8 +265,7 @@ String? _uiPositionReason(String source, int literalStart) {
   }
 
   // SnackBar content Text pattern.
-  if (RegExp(r'SnackBar\s*\([^)]*content\s*:\s*Text\s*\(\s*$')
-      .hasMatch(tail)) {
+  if (RegExp(r'SnackBar\s*\([^)]*content\s*:\s*Text\s*\(\s*$').hasMatch(tail)) {
     return 'SnackBar content';
   }
 
@@ -275,9 +322,7 @@ Iterable<_StringLiteral> _findStringLiterals(String source) sync* {
     }
 
     final rawPrefix =
-        char == 'r' &&
-        index + 1 < source.length &&
-        _isQuote(source[index + 1]);
+        char == 'r' && index + 1 < source.length && _isQuote(source[index + 1]);
     final quoteIndex = rawPrefix ? index + 1 : index;
 
     if (!_isQuote(source[quoteIndex])) {
@@ -335,10 +380,44 @@ int _findLiteralEnd(
       index++;
       continue;
     }
+    if (!raw &&
+        source[index] == r'$' &&
+        index + 1 < source.length &&
+        source[index + 1] == '{') {
+      index = _findInterpolationEnd(source, index + 2);
+      continue;
+    }
     if (source[index] == quote) return index + 1;
     index++;
   }
   return -1;
+}
+
+int _findInterpolationEnd(String source, int index) {
+  var depth = 1;
+  String? quote;
+  while (index < source.length) {
+    final char = source[index];
+    if (quote != null) {
+      if (char == r'\') {
+        index += 2;
+        continue;
+      }
+      if (char == quote) quote = null;
+      index++;
+      continue;
+    }
+    if (_isQuote(char)) {
+      quote = char;
+    } else if (char == '{') {
+      depth++;
+    } else if (char == '}') {
+      depth--;
+      if (depth == 0) return index + 1;
+    }
+    index++;
+  }
+  return source.length;
 }
 
 bool _isQuote(String char) => char == "'" || char == '"';
@@ -405,11 +484,17 @@ void _printReport(
   if (findings.isEmpty) {
     buf.writeln('No unlocalized UI text found.');
   } else {
-    final highCount = findings.where((f) => f.severity == _Severity.high).length;
-    final medCount = findings.where((f) => f.severity == _Severity.medium).length;
+    final highCount = findings
+        .where((f) => f.severity == _Severity.high)
+        .length;
+    final medCount = findings
+        .where((f) => f.severity == _Severity.medium)
+        .length;
 
-    buf.writeln('Unlocalized UI text: ${findings.length} total'
-        '  [HIGH: $highCount  MED: $medCount]');
+    buf.writeln(
+      'Unlocalized UI text: ${findings.length} total'
+      '  [HIGH: $highCount  MED: $medCount]',
+    );
     buf.writeln();
 
     if (options.locationsOnly) {
@@ -521,6 +606,7 @@ Options:
   --locations-only     Show file:line:col for every finding (good for editors).
   --by-feature         Group findings by feature folder.
   --high-only          Show only HIGH severity (Arabic) findings.
+  --all-human-text     Also flag English text outside known UI positions.
   --output=<path>      Write the report to a file as well.
   --fail-on-findings   Exit code 1 when findings exist (for CI).
   --help, -h           Show this help.
@@ -544,6 +630,7 @@ class _Options {
     required this.locationsOnly,
     required this.byFeature,
     required this.highOnly,
+    required this.allHumanText,
     required this.outputPath,
     required this.failOnFindings,
     required this.showHelp,
@@ -553,6 +640,7 @@ class _Options {
   final bool locationsOnly;
   final bool byFeature;
   final bool highOnly;
+  final bool allHumanText;
   final String? outputPath;
   final bool failOnFindings;
   final bool showHelp;
@@ -562,6 +650,7 @@ class _Options {
     var locationsOnly = false;
     var byFeature = false;
     var highOnly = false;
+    var allHumanText = false;
     String? outputPath;
     var failOnFindings = false;
     var showHelp = false;
@@ -576,6 +665,8 @@ class _Options {
           byFeature = true;
         case '--high-only':
           highOnly = true;
+        case '--all-human-text':
+          allHumanText = true;
         case '--fail-on-findings':
           failOnFindings = true;
         case '--help':
@@ -603,6 +694,7 @@ class _Options {
       locationsOnly: locationsOnly,
       byFeature: byFeature,
       highOnly: highOnly,
+      allHumanText: allHumanText,
       outputPath: outputPath,
       failOnFindings: failOnFindings,
       showHelp: showHelp,

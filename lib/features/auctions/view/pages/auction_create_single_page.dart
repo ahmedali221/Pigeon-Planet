@@ -37,11 +37,15 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
   String? _failurePolicy;
   int? _selectedPackageId;
 
+  bool _requiresEntryDeposit = false;
+  Map<String, String> _entryDepositPaymentMethods = {};
+  DateTime? _entryDepositDeadline;
+
   final _startingPriceCtrl = TextEditingController();
   final _minBidCtrl = TextEditingController(text: '1.00');
   final _tagsCtrl = TextEditingController();
   final _autoExtendMinutesCtrl = TextEditingController();
-  final _paymentDeadlineDaysCtrl = TextEditingController();
+  final _entryDepositAmountCtrl = TextEditingController();
 
   bool _isSubmitting = false;
   bool _waitingForBird = false;
@@ -59,7 +63,7 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
     _minBidCtrl.dispose();
     _tagsCtrl.dispose();
     _autoExtendMinutesCtrl.dispose();
-    _paymentDeadlineDaysCtrl.dispose();
+    _entryDepositAmountCtrl.dispose();
     super.dispose();
   }
 
@@ -75,13 +79,13 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
     if (!(_formKey1.currentState?.validate() ?? false)) return false;
     if (_birdDraft == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('يرجى إضافة الطائر أولاً')),
+        SnackBar(content: Text(AppLocalizations.of(context).migratedText018)),
       );
       return false;
     }
     if ((double.tryParse(_startingPriceCtrl.text.trim()) ?? 0) <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('يرجى إدخال سعر ابتداء صحيح')),
+        SnackBar(content: Text(AppLocalizations.of(context).migratedText019)),
       );
       return false;
     }
@@ -93,47 +97,62 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
     final now = DateTime.now();
     if (_startTime == null || _endTime == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('يرجى تحديد وقت البداية والنهاية')),
+        SnackBar(content: Text(AppLocalizations.of(context).migratedText020)),
       );
       return false;
     }
     if (!_startTime!.isAfter(now)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('وقت البداية يجب أن يكون في المستقبل')),
+        SnackBar(content: Text(AppLocalizations.of(context).migratedText021)),
       );
       return false;
     }
     if (!_endTime!.isAfter(_startTime!)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('وقت النهاية يجب أن يكون بعد وقت البداية')),
+        SnackBar(content: Text(AppLocalizations.of(context).migratedText022)),
       );
       return false;
     }
     if ((double.tryParse(_minBidCtrl.text.trim()) ?? 0) <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('يرجى إدخال حد أدنى صحيح للمزايدة')),
+        SnackBar(content: Text(AppLocalizations.of(context).pleaseEnterValidMinBid)),
       );
       return false;
     }
     if (_isConditional) {
       if (_depositTiers.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('يرجى اختيار مدة سداد واحدة على الأقل للعربون')),
+          SnackBar(content: Text(AppLocalizations.of(context).yrjaAkhtyarMdaSdadAlarbwn3)),
         );
         return false;
       }
       if (_failurePolicy == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('يرجى تحديد الإجراء عند عدم دفع العربون')),
+          SnackBar(
+              content: Text(AppLocalizations.of(context).yrjaThdydAlijraAndAdm3)),
         );
         return false;
       }
       if (_paymentMethods.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('يرجى إضافة طريقة دفع واحدة على الأقل')),
+          SnackBar(
+              content: Text(AppLocalizations.of(context).add13)),
+        );
+        return false;
+      }
+    }
+    if (_requiresEntryDeposit) {
+      if ((double.tryParse(_entryDepositAmountCtrl.text.trim()) ?? 0) <= 0) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).yrjaIdkhalMblghArbwnDkhwl3)),
+        );
+        return false;
+      }
+      if (_entryDepositPaymentMethods.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+              content:
+                  Text(AppLocalizations.of(context).add14)),
         );
         return false;
       }
@@ -165,7 +184,7 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
     if (mediaUrls.isEmpty) {
       setState(() => _isSubmitting = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('فشل رفع الصور، يرجى المحاولة مجدداً')),
+        SnackBar(content: Text(AppLocalizations.of(context).migratedText023)),
       );
       return;
     }
@@ -192,6 +211,7 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return BlocProvider.value(
       value: _auctionsBloc,
       child: BlocConsumer<AuctionsBloc, AuctionsState>(
@@ -216,10 +236,6 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
               autoExtendMinutes: _autoExtend
                   ? int.tryParse(_autoExtendMinutesCtrl.text.trim())
                   : null,
-              paymentDeadlineDays: !_isConditional &&
-                      _paymentDeadlineDaysCtrl.text.trim().isNotEmpty
-                  ? int.tryParse(_paymentDeadlineDaysCtrl.text.trim())
-                  : null,
               minBidIncrement: _minBidCtrl.text.trim(),
               isConditional: _isConditional,
               paymentMethods: _isConditional ? _paymentMethods : {},
@@ -227,6 +243,15 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
                   ? (_depositTiers.toList()..sort())
                   : const [],
               failurePolicy: _isConditional ? _failurePolicy : null,
+              requiresEntryDeposit: _requiresEntryDeposit,
+              entryDepositAmount: _requiresEntryDeposit
+                  ? _entryDepositAmountCtrl.text.trim()
+                  : null,
+              entryDepositPaymentMethods:
+                  _requiresEntryDeposit ? _entryDepositPaymentMethods : {},
+              entryDepositDeadline: _requiresEntryDeposit
+                  ? _entryDepositDeadline?.toUtc().toIso8601String()
+                  : null,
               tags: _tagsCtrl.text.trim().isNotEmpty
                   ? _tagsCtrl.text.trim()
                   : null,
@@ -265,7 +290,7 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
           return Scaffold(
             backgroundColor: AppColors.pageBackground,
             appBar: PPWAppBar(
-              title: 'مزاد فردي',
+              title: AppLocalizations.of(context).singleType2,
               showCartAction: false,
               leading: IconButton(
                 icon: const Icon(Icons.arrow_back),
@@ -282,7 +307,7 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
               children: [
                 AcStepIndicator(
                   current: _step,
-                  labels: const ['الطائر', 'الإعدادات'],
+                  labels: [AppLocalizations.of(context).altayr, l.settings],
                 ),
                 Expanded(
                   child: SingleChildScrollView(
@@ -309,7 +334,7 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
       child: Column(
         children: [
           AcSectionCard(
-            title: 'الطائر',
+            title: AppLocalizations.of(context).altayr2,
             trailing: null,
             children: [
               if (_birdDraft == null)
@@ -335,7 +360,7 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
                     TextButton(
                       onPressed: _pickBird,
                       child: Text(
-                        'تغيير',
+                        AppLocalizations.of(context).change,
                         style: TextStyle(color: AppColors.primary),
                       ),
                     ),
@@ -344,10 +369,10 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
             ],
           ),
           AcSectionCard(
-            title: 'سعر الابتداء',
+            title: AppLocalizations.of(context).no60,
             trailing: null,
             children: [
-              const AcFieldLabel('سعر الابتداء *'),
+              AcFieldLabel(AppLocalizations.of(context).no61),
               AcTextInput(
                 controller: _startingPriceCtrl,
                 hint: '0.00',
@@ -355,9 +380,9 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
                 validator: (v) {
-                  if (v == null || v.trim().isEmpty) return 'هذا الحقل مطلوب';
+                  if (v == null || v.trim().isEmpty) return AppLocalizations.of(context).fieldRequiredError;
                   if ((double.tryParse(v.trim()) ?? 0) <= 0) {
-                    return 'يرجى إدخال قيمة صحيحة';
+                    return AppLocalizations.of(context).yrjaIdkhalQymaShyha4;
                   }
                   return null;
                 },
@@ -375,12 +400,12 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
       child: Column(
         children: [
           AcSectionCard(
-            title: 'التوقيت',
+            title: AppLocalizations.of(context).altwqyt4,
             trailing: null,
             children: [
-              const AcFieldLabel('وقت البداية'),
+              AcFieldLabel(AppLocalizations.of(context).wqtAlbdaya),
               AcDateButton(
-                hint: 'اختر وقت البداية',
+                hint: AppLocalizations.of(context).akhtrWqtAlbdaya,
                 value: _startTime != null ? acFmtDt(_startTime!) : null,
                 onTap: () async {
                   final picked = await acPickDateTime(
@@ -389,9 +414,9 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
                 },
               ),
               const SizedBox(height: 12),
-              const AcFieldLabel('وقت النهاية'),
+              AcFieldLabel(AppLocalizations.of(context).wqtAlnhaya),
               AcDateButton(
-                hint: 'اختر وقت النهاية',
+                hint: AppLocalizations.of(context).akhtrWqtAlnhaya,
                 value: _endTime != null ? acFmtDt(_endTime!) : null,
                 onTap: () async {
                   final picked = await acPickDateTime(context,
@@ -402,10 +427,10 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
             ],
           ),
           AcSectionCard(
-            title: 'إعدادات المزايدة',
+            title: AppLocalizations.of(context).iadadatAlmzayda4,
             trailing: null,
             children: [
-              const AcFieldLabel('الحد الأدنى للمزايدة'),
+              AcFieldLabel(AppLocalizations.of(context).minBidField),
               AcTextInput(
                 controller: _minBidCtrl,
                 hint: '1.00',
@@ -413,18 +438,18 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
                 validator: (v) {
-                  if (v == null || v.trim().isEmpty) return 'هذا الحقل مطلوب';
+                  if (v == null || v.trim().isEmpty) return AppLocalizations.of(context).fieldRequiredError;
                   if ((double.tryParse(v.trim()) ?? 0) <= 0) {
-                    return 'يرجى إدخال قيمة صحيحة';
+                    return AppLocalizations.of(context).yrjaIdkhalQymaShyha5;
                   }
                   return null;
                 },
               ),
               const SizedBox(height: 12),
-              const AcFieldLabel('الوسوم (اختياري)'),
+              AcFieldLabel(AppLocalizations.of(context).alwswmAkhtyary4),
               AcTextInput(
                 controller: _tagsCtrl,
-                hint: 'مثال: نادر، سريع',
+                hint: AppLocalizations.of(context).mthalNadrSrya,
                 maxLines: 1,
                 keyboardType: TextInputType.text,
                 validator: null,
@@ -432,18 +457,18 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
             ],
           ),
           AcSectionCard(
-            title: 'التمديد التلقائي',
+            title: AppLocalizations.of(context).altmdydAltlqayy4,
             trailing: null,
             children: [
               AcToggleRow(
-                label: 'تمديد تلقائي',
-                subtitle: 'تمديد المزاد عند وجود مزايدة في اللحظات الأخيرة',
+                label: AppLocalizations.of(context).autoExtend,
+                subtitle: AppLocalizations.of(context).auction25,
                 value: _autoExtend,
                 onChanged: (v) => setState(() => _autoExtend = v),
               ),
               if (_autoExtend) ...[
                 const SizedBox(height: 12),
-                const AcFieldLabel('مدة التمديد بالدقائق'),
+                AcFieldLabel(AppLocalizations.of(context).mdaAltmdydBaldqayq4),
                 AcTextInput(
                   controller: _autoExtendMinutesCtrl,
                   hint: '5',
@@ -452,11 +477,11 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
                   validator: (v) {
                     if (_autoExtend) {
                       if (v == null || v.trim().isEmpty) {
-                        return 'هذا الحقل مطلوب';
+                        return AppLocalizations.of(context).fieldRequiredError;
                       }
                       final minutes = int.tryParse(v.trim()) ?? 0;
                       if (minutes < 3 || minutes > 5) {
-                        return 'المهلة يجب أن تكون بين 3 و 5 دقائق';
+                        return AppLocalizations.of(context).almhlaYjbAnTkwnByn7;
                       }
                     }
                     return null;
@@ -466,13 +491,13 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
             ],
           ),
           AcSectionCard(
-            title: 'شروط المزاد',
+            title: AppLocalizations.of(context).auction26,
             trailing: null,
             children: [
               AcToggleRow(
-                label: 'مزاد مشروط بعربون',
+                label: AppLocalizations.of(context).auction27,
                 subtitle:
-                    'الفائز يدفع عربوناً خلال 60 دقيقة ثم يسدد الباقي خلال المدة المختارة',
+                    AppLocalizations.of(context).no62,
                 value: _isConditional,
                 onChanged: (v) => setState(() => _isConditional = v),
               ),
@@ -496,25 +521,57 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
                 ),
               ] else ...[
                 const SizedBox(height: 12),
-                const AcFieldLabel('مهلة الدفع بعد الفوز بالأيام (اختياري)'),
-                AcTextInput(
-                  controller: _paymentDeadlineDaysCtrl,
-                  hint: 'مثال: 3',
-                  maxLines: 1,
-                  keyboardType: TextInputType.number,
-                  validator: (v) {
-                    if (v == null || v.trim().isEmpty) return null;
-                    if ((int.tryParse(v.trim()) ?? 0) <= 0) {
-                      return 'يرجى إدخال عدد أيام صحيح';
-                    }
-                    return null;
-                  },
+                Text(
+                  AppLocalizations.of(context).migratedText008,
+                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                 ),
               ],
             ],
           ),
           AcSectionCard(
-            title: 'الباقة',
+            title: AppLocalizations.of(context).arbwnAldkhwlShrtLlmzayda4,
+            trailing: null,
+            children: [
+              AcToggleRow(
+                label: AppLocalizations.of(context).auction28,
+                subtitle:
+                    AppLocalizations.of(context).migratedText009,
+                value: _requiresEntryDeposit,
+                onChanged: (v) => setState(() => _requiresEntryDeposit = v),
+              ),
+              if (_requiresEntryDeposit) ...[
+                const SizedBox(height: 12),
+                AcFieldLabel(AppLocalizations.of(context).mblghArbwnAldkhwl4),
+                AcTextInput(
+                  controller: _entryDepositAmountCtrl,
+                  hint: '0.00',
+                  maxLines: 1,
+                  keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true),
+                  validator: (v) {
+                    if (!_requiresEntryDeposit) return null;
+                    if (v == null || v.trim().isEmpty) {
+                      return AppLocalizations.of(context).fieldRequiredError;
+                    }
+                    if ((double.tryParse(v.trim()) ?? 0) <= 0) {
+                      return AppLocalizations.of(context).yrjaIdkhalMblghShyh4;
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 12),
+                AcPaymentMethodsSection(
+                  depositDeadline: _entryDepositDeadline,
+                  onChanged: (methods) =>
+                      setState(() => _entryDepositPaymentMethods = methods),
+                  onDeadlineChanged: (date) =>
+                      setState(() => _entryDepositDeadline = date),
+                ),
+              ],
+            ],
+          ),
+          AcSectionCard(
+            title: AppLocalizations.of(context).package,
             trailing: null,
             children: [
               AcPackageSelector(

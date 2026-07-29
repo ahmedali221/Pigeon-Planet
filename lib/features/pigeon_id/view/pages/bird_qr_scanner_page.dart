@@ -161,6 +161,7 @@ class _CameraPermissionDeniedView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Container(
       color: Colors.black,
       child: Center(
@@ -171,7 +172,7 @@ class _CameraPermissionDeniedView extends StatelessWidget {
                 color: Colors.white38, size: 48),
             const SizedBox(height: 12),
             Text(
-              'يحتاج التطبيق إذن الوصول إلى الكاميرا لمسح الرمز',
+              l.migratedText158,
               style: const TextStyle(color: Colors.white54, fontSize: 14),
               textAlign: TextAlign.center,
             ),
@@ -185,7 +186,7 @@ class _CameraPermissionDeniedView extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12)),
               ),
-              child: const Text('فتح الإعدادات',
+              child: Text(l.openSettingsBtn,
                   style: TextStyle(color: Colors.white, fontSize: 14)),
             ),
           ],

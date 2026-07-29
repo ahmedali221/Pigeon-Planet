@@ -50,6 +50,10 @@ class ProfileRepositoryImpl implements ProfileRepository {
             filePath: filePath,
           ));
 
+  @override
+  Future<Either<Failure, String>> updatePhoneNumber(String phoneNumber) =>
+      _wrap(() => _dataSource.updatePhoneNumber(phoneNumber));
+
   Future<Either<Failure, T>> _wrap<T>(Future<T> Function() fn) async {
     try {
       return Right(await fn());

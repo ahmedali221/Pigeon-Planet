@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dartz/dartz.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -5,6 +7,8 @@ import '../../../core/error/exceptions.dart';
 import '../../../core/error/failures.dart';
 import 'datasources/pedigrees_remote_datasource.dart';
 import 'pedigree_document_model.dart';
+import 'pedigree_review_node.dart';
+import 'pedigree_review_result.dart';
 import 'pedigrees_repository.dart';
 
 class PedigreesRepositoryImpl implements PedigreesRepository {
@@ -22,7 +26,9 @@ class PedigreesRepositoryImpl implements PedigreesRepository {
   }
 
   @override
-  Future<Either<Failure, List<PedigreeDocumentModel>>> listDocuments({int? birdId}) async {
+  Future<Either<Failure, List<PedigreeDocumentModel>>> listDocuments({
+    int? birdId,
+  }) async {
     try {
       return Right(await _dataSource.listDocuments(birdId: birdId));
     } on ApiException catch (e) {
@@ -53,11 +59,13 @@ class PedigreesRepositoryImpl implements PedigreesRepository {
     int? birdId,
   }) async {
     try {
-      return Right(await _dataSource.createTextDocument(
-        ringNumber,
-        description: description,
-        birdId: birdId,
-      ));
+      return Right(
+        await _dataSource.createTextDocument(
+          ringNumber,
+          description: description,
+          birdId: birdId,
+        ),
+      );
     } on ApiException catch (e) {
       return Left(_map(e));
     } catch (_) {
@@ -83,11 +91,51 @@ class PedigreesRepositoryImpl implements PedigreesRepository {
     required String description,
   }) async {
     try {
-      return Right(await _dataSource.reviewDocument(
-        id,
-        ringNumber: ringNumber,
-        description: description,
-      ));
+      return Right(
+        await _dataSource.reviewDocument(
+          id,
+          ringNumber: ringNumber,
+          description: description,
+        ),
+      );
+    } on ApiException catch (e) {
+      return Left(_map(e));
+    } catch (_) {
+      return const Left(ServerFailure());
+    }
+  }
+
+  @override
+  Future<Either<Failure, PedigreeReviewResult>> reviewPedigree(
+    int id,
+    List<PedigreeReviewNode> nodes,
+  ) async {
+    try {
+      return Right(await _dataSource.reviewPedigree(id, nodes));
+    } on ApiException catch (e) {
+      return Left(_map(e));
+    } catch (_) {
+      return const Left(ServerFailure());
+    }
+  }
+
+  @override
+  Future<Either<Failure, dynamic>> fetchReportTemplates() async {
+    try {
+      return Right(await _dataSource.fetchReportTemplates());
+    } on ApiException catch (e) {
+      return Left(_map(e));
+    } catch (_) {
+      return const Left(ServerFailure());
+    }
+  }
+
+  @override
+  Future<Either<Failure, Uint8List>> generateReport(
+    Map<String, dynamic> payload,
+  ) async {
+    try {
+      return Right(await _dataSource.generateReport(payload));
     } on ApiException catch (e) {
       return Left(_map(e));
     } catch (_) {

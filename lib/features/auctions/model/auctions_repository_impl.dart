@@ -3,6 +3,7 @@ import 'package:file_picker/file_picker.dart';
 import '../../../core/error/exceptions.dart';
 import '../../../core/error/failures.dart';
 import 'asset_rating_model.dart';
+import 'auction_entry_deposit_model.dart';
 import 'deposit_proof_model.dart';
 import 'auction_bird_model.dart';
 import 'auction_comment_model.dart';
@@ -49,8 +50,12 @@ class AuctionsRepositoryImpl implements AuctionsRepository {
       _wrap(() => _dataSource.getAuctionItemDetail(id));
 
   @override
-  Future<Either<Failure, BidModel>> placeBid(int itemId, double amount) =>
-      _wrap(() => _dataSource.placeBid(itemId, amount));
+  Future<Either<Failure, BidModel>> placeBid(
+    int itemId,
+    double amount, {
+    String? bidMode,
+  }) =>
+      _wrap(() => _dataSource.placeBid(itemId, amount, bidMode: bidMode));
 
   @override
   Future<Either<Failure, List<BidModel>>> getBidsForItem(int itemId) =>
@@ -161,6 +166,39 @@ class AuctionsRepositoryImpl implements AuctionsRepository {
   @override
   Future<Either<Failure, DepositProofModel>> rejectDepositProof(int proofId, {String? reason}) =>
       _wrap(() => _dataSource.rejectDepositProof(proofId, reason: reason));
+
+  // ── Pre-bid entry deposit (عربون الدخول) — independent from DepositProof ──
+
+  @override
+  Future<Either<Failure, AuctionEntryDepositModel>> submitEntryDeposit({
+    required int auctionId,
+    required String paymentMethod,
+    required PlatformFile proofFile,
+  }) =>
+      _wrap(() => _dataSource.submitEntryDeposit(
+            auctionId: auctionId,
+            paymentMethod: paymentMethod,
+            proofFile: proofFile,
+          ));
+
+  @override
+  Future<Either<Failure, List<AuctionEntryDepositModel>>> getEntryDeposits(
+          {int? auctionId}) =>
+      _wrap(() => _dataSource.getEntryDeposits(auctionId: auctionId));
+
+  @override
+  Future<Either<Failure, AuctionEntryDepositModel>> approveEntryDeposit(int id) =>
+      _wrap(() => _dataSource.approveEntryDeposit(id));
+
+  @override
+  Future<Either<Failure, AuctionEntryDepositModel>> rejectEntryDeposit(int id,
+          {String? reason}) =>
+      _wrap(() => _dataSource.rejectEntryDeposit(id, reason: reason));
+
+  @override
+  Future<Either<Failure, AuctionEntryDepositModel>> markEntryDepositRefunded(
+          int id) =>
+      _wrap(() => _dataSource.markEntryDepositRefunded(id));
 
   Future<Either<Failure, T>> _wrap<T>(Future<T> Function() call) async {
     try {

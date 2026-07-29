@@ -1,6 +1,7 @@
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/network/dio_client.dart';
+import '../../../../core/locale/localized_text.dart';
 import '../../../home/model/seller_model.dart';
 import '../ownership_transfer_model.dart';
 import 'transfers_remote_datasource.dart';
@@ -20,7 +21,13 @@ class RealTransfersRemoteDataSource implements TransfersRemoteDataSource {
     } else if (data is List) {
       items = data;
     } else {
-      throw const ServerException('Unexpected response format');
+      throw ServerException(
+        localizedText(
+          ar: 'تنسيق الاستجابة غير متوقع',
+          en: 'Unexpected response format',
+        ),
+        'Unexpected response format',
+      );
     }
     return items.map(_parse).toList();
   }
@@ -65,7 +72,13 @@ class RealTransfersRemoteDataSource implements TransfersRemoteDataSource {
     } else if (data is List) {
       items = data;
     } else {
-      throw const ServerException('Unexpected response format');
+      throw ServerException(
+        localizedText(
+          ar: 'تنسيق الاستجابة غير متوقع',
+          en: 'Unexpected response format',
+        ),
+        'Unexpected response format',
+      );
     }
     return items
         .map((e) => SellerModel.fromJson(e as Map<String, dynamic>))

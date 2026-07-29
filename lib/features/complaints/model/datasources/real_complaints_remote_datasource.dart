@@ -3,6 +3,7 @@ import '../../../../core/error/exceptions.dart';
 import '../../../../core/network/dio_client.dart';
 import '../complaint_model.dart';
 import 'complaints_remote_datasource.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class RealComplaintsRemoteDataSource implements ComplaintsRemoteDataSource {
   final DioClient _dio;
@@ -23,7 +24,7 @@ class RealComplaintsRemoteDataSource implements ComplaintsRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException('فشل تحميل الشكاوى');
+      throw ApiException(localizedText(ar: 'فشل تحميل الشكاوى', en: 'Failed to load complaints'));
     }
   }
 
@@ -48,7 +49,7 @@ class RealComplaintsRemoteDataSource implements ComplaintsRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException('فشل في تقديم الشكوى');
+      throw ApiException(localizedText(ar: 'فشل في تقديم الشكوى', en: 'Failed to file a complaint'));
     }
   }
 
@@ -62,7 +63,7 @@ class RealComplaintsRemoteDataSource implements ComplaintsRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException('فشل تحميل تفاصيل الشكوى');
+      throw ApiException(localizedText(ar: 'فشل تحميل تفاصيل الشكوى', en: 'Failed to load complaint details'));
     }
   }
 
@@ -73,7 +74,7 @@ class RealComplaintsRemoteDataSource implements ComplaintsRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException('فشل في إلغاء الشكوى');
+      throw ApiException(localizedText(ar: 'فشل في إلغاء الشكوى', en: 'Failed to cancel the complaint'));
     }
   }
 
@@ -85,7 +86,7 @@ class RealComplaintsRemoteDataSource implements ComplaintsRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException('فشل في إعادة فتح الشكوى');
+      throw ApiException(localizedText(ar: 'فشل في إعادة فتح الشكوى', en: 'Failed to reopen complaint'));
     }
   }
 }

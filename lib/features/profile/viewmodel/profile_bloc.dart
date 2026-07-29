@@ -19,6 +19,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     on<ProfileRoomsLoadRequested>(_onRoomsLoad);
     on<ProfileCreateRoomRequested>(_onCreateRoom);
     on<ProfilePhotoUpdateRequested>(_onPhotoUpdateRequested);
+    on<ProfilePhoneUpdateRequested>(_onPhoneUpdateRequested);
   }
 
   Future<void> _onStarted(
@@ -107,6 +108,20 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
           status: ProfileStatus.error, errorMessage: f.message)),
       (updated) =>
           emit(state.copyWith(status: ProfileStatus.photoUpdated, profile: updated)),
+    );
+  }
+
+  Future<void> _onPhoneUpdateRequested(
+      ProfilePhoneUpdateRequested event, Emitter<ProfileState> emit) async {
+    emit(state.copyWith(status: ProfileStatus.phoneUpdating));
+    final result = await _repository.updatePhoneNumber(event.phoneNumber);
+    result.fold(
+      (f) => emit(state.copyWith(
+          status: ProfileStatus.error, errorMessage: f.message)),
+      (phoneNumber) => emit(state.copyWith(
+        status: ProfileStatus.phoneUpdated,
+        profile: state.profile?.copyWith(phoneNumber: phoneNumber),
+      )),
     );
   }
 }

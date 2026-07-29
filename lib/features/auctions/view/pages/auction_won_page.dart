@@ -8,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/utils/auction_labels.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/file_source_sheet.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../core/widgets/price_text.dart';
@@ -16,6 +17,7 @@ import '../../../payments/view/pages/payments_page.dart';
 import '../../model/auction_item_model.dart';
 import '../../model/deposit_proof_model.dart';
 import '../../viewmodel/auction_wins_bloc.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 /// صفحة "فزت بالمزاد" — تعرض حالة ما بعد الفوز وتقود الفائز خلال الدفع:
 ///
@@ -45,7 +47,7 @@ class _AuctionWonView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.pageBackground,
-      appBar: const PPWAppBar(title: 'نتيجة المزاد'),
+      appBar: PPWAppBar(title: AppLocalizations.of(context).auction32),
       body: BlocConsumer<AuctionWinsBloc, AuctionWinsState>(
         listenWhen: (p, c) => (p.isSubmittingDeposit && !c.isSubmittingDeposit),
         listener: (context, state) {
@@ -59,8 +61,8 @@ class _AuctionWonView extends StatelessWidget {
             );
           } else if (state.depositSubmitted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('تم إرسال إثبات العربون — بانتظار مراجعة البائع'),
+              SnackBar(
+                content: Text(AppLocalizations.of(context).migratedText032),
                 backgroundColor: AppColors.success,
                 behavior: SnackBarBehavior.floating,
               ),
@@ -118,10 +120,10 @@ class _AuctionWonView extends StatelessWidget {
         _InfoBanner(
           icon: Icons.info_outline_rounded,
           color: AppColors.textSecondary,
-          title: 'لم يعد هذا الفوز نشطاً',
+          title: AppLocalizations.of(context).active4,
           body: item.isDepositForfeited
-              ? 'انتهت مهلة سداد المبلغ المتبقي وتم خصم العربون بالكامل لصالح البائع.'
-              : 'تم إلغاء الفوز أو ترسية المزاد على مزايد آخر. راجع الإشعارات لمزيد من التفاصيل.',
+              ? AppLocalizations.of(context).anthtMhlaSdadAlmblghAlmtbqy
+              : AppLocalizations.of(context).cancel3,
         ),
       ];
     }
@@ -135,9 +137,11 @@ class _AuctionWonView extends StatelessWidget {
           _InfoBanner(
             icon: Icons.hourglass_top_rounded,
             color: AppColors.orange,
-            title: 'العربون قيد المراجعة',
-            body:
-                'تم إرسال إثبات دفع العربون (${context.priceString(proof.amount ?? 0)} — سداد خلال ${proof.tierDays} يوم). بانتظار موافقة البائع.',
+            title: AppLocalizations.of(context).alarbwnQydAlmrajaa,
+            body: AppLocalizations.of(context).depositProofPendingApproval(
+              context.priceString(proof.amount ?? 0),
+              proof.tierDays ?? '-',
+            ),
           ),
         ];
       }
@@ -148,10 +152,10 @@ class _AuctionWonView extends StatelessWidget {
           _InfoBanner(
             icon: Icons.error_outline_rounded,
             color: AppColors.error,
-            title: 'تم رفض إثبات العربون',
+            title: AppLocalizations.of(context).tmRfdIthbatAlarbwn,
             body: proof.rejectionReason.isNotEmpty
-                ? 'السبب: ${proof.rejectionReason}\nيمكنك إعادة الإرسال قبل انتهاء المهلة.'
-                : 'يمكنك إعادة إرسال إثبات صحيح قبل انتهاء المهلة.',
+                ? AppLocalizations.of(context).submit2(proof.rejectionReason)
+                : AppLocalizations.of(context).submit3,
           ),
           const SizedBox(height: 12),
         ],
@@ -167,9 +171,8 @@ class _AuctionWonView extends StatelessWidget {
         _InfoBanner(
           icon: Icons.verified_rounded,
           color: AppColors.success,
-          title: 'الطير محجوز باسمك 🎉',
-          body:
-              'تم قبول العربون وقفل الطير من أي مزايدة أخرى. أكمل سداد المبلغ المتبقي قبل انتهاء المدة.',
+          title: AppLocalizations.of(context).altyrMhjwzBasmk,
+          body: AppLocalizations.of(context).migratedText033,
         ),
         const SizedBox(height: 12),
         _BalanceCard(item: item),
@@ -181,8 +184,8 @@ class _AuctionWonView extends StatelessWidget {
         _PayButton(
           item: item,
           label: item.winnerPaymentRequestId != null
-              ? 'عرض تفاصيل طلب الدفع'
-              : 'سداد المبلغ المتبقي',
+              ? AppLocalizations.of(context).view2
+              : AppLocalizations.of(context).sdadAlmblghAlmtbqy,
           amount: item.remainingAmount ?? item.currentPrice,
         ),
       ];
@@ -195,8 +198,8 @@ class _AuctionWonView extends StatelessWidget {
           _InfoBanner(
             icon: Icons.emoji_events_rounded,
             color: AppColors.success,
-            title: 'تم إتمام الشراء 🎉',
-            body: 'تم اعتماد الدفع ونقل ملكية الطير إليك. مبروك!',
+            title: AppLocalizations.of(context).tmItmamAlshra,
+            body: AppLocalizations.of(context).tmAatmadAldfaWnqlMlkya,
           ),
           const SizedBox(height: 12),
           _ViewPaymentsButton(itemId: item.id),
@@ -217,8 +220,8 @@ class _AuctionWonView extends StatelessWidget {
         _PayButton(
           item: item,
           label: item.winnerPaymentRequestId != null
-              ? 'عرض تفاصيل طلب الدفع'
-              : 'دفع المبلغ كاملاً وإرسال الإثبات',
+              ? AppLocalizations.of(context).view3
+              : AppLocalizations.of(context).submit4,
           amount: item.currentPrice,
         ),
       ];
@@ -228,8 +231,8 @@ class _AuctionWonView extends StatelessWidget {
       _InfoBanner(
         icon: Icons.info_outline_rounded,
         color: AppColors.textSecondary,
-        title: 'حالة غير متاحة',
-        body: 'لا يمكن عرض حالة هذا العنصر حالياً. حاول التحديث.',
+        title: AppLocalizations.of(context).notAvailable3,
+        body: AppLocalizations.of(context).no68,
       ),
     ];
   }
@@ -315,7 +318,7 @@ class _WonHeaderCard extends StatelessWidget {
                 const SizedBox(height: 6),
                 PriceText(
                   item.currentPrice,
-                  prefix: 'مزايدتك الفائزة: ',
+                  prefix: AppLocalizations.of(context).mzaydtkAlfayza,
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 14,
@@ -378,11 +381,16 @@ class _CountdownTextState extends State<_CountdownText> {
   Widget build(BuildContext context) {
     final diff = widget.deadline.difference(DateTime.now());
     if (diff.isNegative) {
-      return Text('انتهت المهلة', style: widget.style);
+      return Text(
+        AppLocalizations.of(context).deadlineExpired,
+        style: widget.style,
+      );
     }
     final String text;
     if (diff.inDays > 0) {
-      text = '${diff.inDays} يوم و ${diff.inHours % 24} ساعة';
+      text = AppLocalizations.of(
+        context,
+      ).durationDaysHours(diff.inDays, diff.inHours % 24);
     } else {
       final h = diff.inHours;
       final m = (diff.inMinutes % 60).toString().padLeft(2, '0');
@@ -399,6 +407,7 @@ class _DepositCountdownCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -414,8 +423,8 @@ class _DepositCountdownCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'المتبقي لدفع العربون',
+                Text(
+                  l.migratedText034,
                   style: TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,
@@ -433,8 +442,8 @@ class _DepositCountdownCard extends StatelessWidget {
                     ),
                   ),
                 const SizedBox(height: 2),
-                const Text(
-                  'عدم دفع العربون خلال المهلة يؤدي إلى إلغاء الفوز والحظر من المزايدة',
+                Text(
+                  l.migratedText035,
                   style: TextStyle(
                     fontSize: 11,
                     color: AppColors.textSecondary,
@@ -455,6 +464,7 @@ class _FinalDeadlineCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -470,8 +480,8 @@ class _FinalDeadlineCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'المتبقي لإتمام الدفع',
+                Text(
+                  l.migratedText036,
                   style: TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,
@@ -566,8 +576,8 @@ class _DepositSubmitSectionState extends State<_DepositSubmitSection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            '1. اختر مدة سداد المبلغ المتبقي',
+          Text(
+            AppLocalizations.of(context).migratedText037,
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.bold,
@@ -575,25 +585,39 @@ class _DepositSubmitSectionState extends State<_DepositSubmitSection> {
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
-            'نسبة العربون تعتمد على المدة التي تختارها — المدد يحددها البائع مسبقاً.',
-            style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+          Text(
+            item.auctionDepositTiers.length <= 1
+                ? AppLocalizations.of(context).auction33
+                : AppLocalizations.of(context).nsbaAlarbwnTatmdAlaAlmda,
+            style: const TextStyle(
+              fontSize: 11,
+              color: AppColors.textSecondary,
+            ),
           ),
           const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: item.auctionDepositTiers
-                .map(
-                  (tier) => _TierChip(
-                    tier: tier,
-                    amount: item.currentPrice * tier.percent / 100,
-                    selected: _selectedTier?.days == tier.days,
-                    onTap: () => setState(() => _selectedTier = tier),
-                  ),
-                )
-                .toList(),
-          ),
+          if (item.auctionDepositTiers.length <= 1) ...[
+            if (_selectedTier != null)
+              _TierChip(
+                tier: _selectedTier!,
+                amount: item.currentPrice * _selectedTier!.percent / 100,
+                selected: true,
+                onTap: null,
+              ),
+          ] else
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: item.auctionDepositTiers
+                  .map(
+                    (tier) => _TierChip(
+                      tier: tier,
+                      amount: item.currentPrice * tier.percent / 100,
+                      selected: _selectedTier?.days == tier.days,
+                      onTap: () => setState(() => _selectedTier = tier),
+                    ),
+                  )
+                  .toList(),
+            ),
           if (_depositAmount != null) ...[
             const SizedBox(height: 10),
             Container(
@@ -604,7 +628,10 @@ class _DepositSubmitSectionState extends State<_DepositSubmitSection> {
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
-                'العربون المطلوب: ${context.priceString(_depositAmount!)}  •  المتبقي بعد العربون: ${context.priceString(item.currentPrice - _depositAmount!)}',
+                localizedText(
+                  ar: 'العربون المطلوب: ${context.priceString(_depositAmount!)}  •  المتبقي بعد العربون: ${context.priceString(item.currentPrice - _depositAmount!)}',
+                  en: 'Required deposit: ${context.priceString(_depositAmount!)} • Remaining after the deposit: ${context.priceString(item.currentPrice - _depositAmount!)}',
+                ),
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
@@ -614,8 +641,8 @@ class _DepositSubmitSectionState extends State<_DepositSubmitSection> {
             ),
           ],
           const SizedBox(height: 16),
-          const Text(
-            '2. ادفع عبر إحدى طرق الدفع',
+          Text(
+            AppLocalizations.of(context).migratedText038,
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.bold,
@@ -632,8 +659,8 @@ class _DepositSubmitSectionState extends State<_DepositSubmitSection> {
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
-            '3. ارفع إثبات الدفع',
+          Text(
+            AppLocalizations.of(context).migratedText039,
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.bold,
@@ -670,7 +697,7 @@ class _DepositSubmitSectionState extends State<_DepositSubmitSection> {
                   Text(
                     _proofFile != null
                         ? _proofFile!.name
-                        : 'اضغط لاختيار صورة أو ملف الإثبات',
+                        : AppLocalizations.of(context).no69,
                     style: const TextStyle(
                       fontSize: 12,
                       color: AppColors.textSecondary,
@@ -700,8 +727,8 @@ class _DepositSubmitSectionState extends State<_DepositSubmitSection> {
                       color: Colors.white,
                       size: 18,
                     ),
-              label: const Text(
-                'إرسال إثبات العربون',
+              label: Text(
+                AppLocalizations.of(context).migratedText040,
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 15,
@@ -730,7 +757,7 @@ class _TierChip extends StatelessWidget {
   final DepositTier tier;
   final double amount;
   final bool selected;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const _TierChip({
     required this.tier,
@@ -756,7 +783,7 @@ class _TierChip extends StatelessWidget {
         child: Column(
           children: [
             Text(
-              '${tier.days} يوم',
+              localizedText(ar: '${tier.days} يوم', en: '${tier.days} day'),
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
@@ -765,7 +792,10 @@ class _TierChip extends StatelessWidget {
             ),
             const SizedBox(height: 2),
             Text(
-              'عربون ${tier.percent}%',
+              localizedText(
+                ar: 'عربون ${tier.percent}%',
+                en: 'A deposit ${tier.percent}%',
+              ),
               style: TextStyle(
                 fontSize: 11,
                 color: selected ? Colors.white70 : AppColors.textSecondary,
@@ -820,7 +850,7 @@ class _MethodTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    paymentMethodLabel(method),
+                    paymentMethodLabel(method, AppLocalizations.of(context)),
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
@@ -848,8 +878,8 @@ class _MethodTile extends StatelessWidget {
               onPressed: () {
                 Clipboard.setData(ClipboardData(text: account));
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('تم نسخ رقم الحساب'),
+                  SnackBar(
+                    content: Text(AppLocalizations.of(context).migratedText041),
                     behavior: SnackBarBehavior.floating,
                     duration: Duration(seconds: 1),
                   ),
@@ -881,8 +911,8 @@ class _PaymentMethodsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'طرق الدفع المتاحة',
+          Text(
+            AppLocalizations.of(context).migratedText042,
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.bold,
@@ -902,7 +932,7 @@ class _PaymentMethodsCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    paymentMethodLabel(entry.key),
+                    paymentMethodLabel(entry.key, AppLocalizations.of(context)),
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -932,8 +962,10 @@ class _PaymentMethodsCard extends StatelessWidget {
                     onPressed: () {
                       Clipboard.setData(ClipboardData(text: entry.value));
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('تم نسخ رقم الحساب'),
+                        SnackBar(
+                          content: Text(
+                            AppLocalizations.of(context).migratedText041,
+                          ),
                           behavior: SnackBarBehavior.floating,
                           duration: Duration(seconds: 1),
                         ),
@@ -970,18 +1002,20 @@ class _BalanceCard extends StatelessWidget {
       child: Column(
         children: [
           _AmountRow(
-            label: 'مزايدتك الفائزة',
+            label: AppLocalizations.of(context).mzaydtkAlfayza2,
             value: context.priceString(item.currentPrice),
           ),
           const SizedBox(height: 8),
           _AmountRow(
-            label: 'العربون المدفوع (${item.depositTierDays ?? '-'} يوم)',
+            label: AppLocalizations.of(
+              context,
+            ).alarbwnAlmdfwaYwm(item.depositTierDays ?? '-'),
             value: '- ${context.priceString(item.depositAmount ?? 0)}',
             valueColor: AppColors.success,
           ),
           const Divider(height: 20, color: AppColors.divider),
           _AmountRow(
-            label: 'المبلغ المتبقي',
+            label: AppLocalizations.of(context).almblghAlmtbqy,
             value: context.priceString(remaining),
             bold: true,
             valueColor: AppColors.primary,
@@ -996,8 +1030,8 @@ class _BalanceCard extends StatelessWidget {
                   color: AppColors.orange,
                 ),
                 const SizedBox(width: 6),
-                const Text(
-                  'المتبقي للسداد: ',
+                Text(
+                  AppLocalizations.of(context).migratedText043,
                   style: TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,
@@ -1014,8 +1048,8 @@ class _BalanceCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 6),
-            const Text(
-              'عدم سداد المبلغ المتبقي خلال المدة = خسارة العربون بالكامل (100%) لصالح البائع.',
+            Text(
+              AppLocalizations.of(context).migratedText044,
               style: TextStyle(fontSize: 11, color: AppColors.error),
             ),
           ],
@@ -1070,6 +1104,7 @@ class _InstantAmountCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -1079,8 +1114,8 @@ class _InstantAmountCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          const Text(
-            'مزاد فوري — المطلوب دفع المبلغ كاملاً',
+          Text(
+            l.migratedText045,
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -1132,11 +1167,14 @@ class _PayButton extends StatelessWidget {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => AlertDialog(
-          title: const Text('إرسال إثبات الدفع'),
+          title: Text(AppLocalizations.of(context).migratedText046),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              PriceText(amount, prefix: 'المبلغ المطلوب: '),
+              PriceText(
+                amount,
+                prefix: AppLocalizations.of(context).almblghAlmtlwb,
+              ),
               const SizedBox(height: 12),
               OutlinedButton.icon(
                 onPressed: () async {
@@ -1156,15 +1194,17 @@ class _PayButton extends StatelessWidget {
                       : AppColors.primary,
                 ),
                 label: Text(
-                  proofFile != null ? proofFile!.name : 'إرفاق إثبات الدفع',
+                  proofFile != null
+                      ? proofFile!.name
+                      : AppLocalizations.of(context).irfaqIthbatAldfa,
                   style: const TextStyle(fontSize: 12),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
               const SizedBox(height: 12),
               TextField(
-                decoration: const InputDecoration(
-                  labelText: 'ملاحظة (اختياري)',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).no70,
                   border: OutlineInputBorder(),
                 ),
                 onChanged: (v) => note = v,
@@ -1175,7 +1215,7 @@ class _PayButton extends StatelessWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('إلغاء'),
+              child: Text(AppLocalizations.of(context).cancel),
             ),
             ElevatedButton(
               onPressed: proofFile != null
@@ -1184,7 +1224,10 @@ class _PayButton extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
               ),
-              child: const Text('إرسال', style: TextStyle(color: Colors.white)),
+              child: Text(
+                AppLocalizations.of(context).send,
+                style: TextStyle(color: Colors.white),
+              ),
             ),
           ],
         ),
@@ -1247,6 +1290,7 @@ class _ViewPaymentsButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return SizedBox(
       width: double.infinity,
       height: 50,
@@ -1262,8 +1306,8 @@ class _ViewPaymentsButton extends StatelessWidget {
           color: AppColors.primary,
           size: 18,
         ),
-        label: const Text(
-          'عرض تفاصيل الدفع',
+        label: Text(
+          l.viewPaymentDetails,
           style: TextStyle(
             color: AppColors.primary,
             fontSize: 15,
@@ -1348,6 +1392,7 @@ class _ErrorRetry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -1371,7 +1416,7 @@ class _ErrorRetry extends StatelessWidget {
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
               ),
-              child: const Text('إعادة المحاولة'),
+              child: Text(l.retry),
             ),
           ],
         ),

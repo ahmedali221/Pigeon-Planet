@@ -3,6 +3,7 @@ import '../../../../core/error/exceptions.dart';
 import '../../../../core/network/dio_client.dart';
 import '../referral_model.dart';
 import 'referrals_remote_datasource.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class RealReferralsRemoteDataSource implements ReferralsRemoteDataSource {
   final DioClient _dio;
@@ -17,7 +18,7 @@ class RealReferralsRemoteDataSource implements ReferralsRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException('فشل في إنشاء كود الإحالة');
+      throw ApiException(localizedText(ar: 'فشل في إنشاء كود الإحالة', en: 'Failed to generate referral code'));
     }
   }
 
@@ -28,7 +29,7 @@ class RealReferralsRemoteDataSource implements ReferralsRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException('فشل في استخدام كود الإحالة');
+      throw ApiException(localizedText(ar: 'فشل في استخدام كود الإحالة', en: 'Failed to use referral code'));
     }
   }
 }

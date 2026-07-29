@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:developer' as dev;
+import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
@@ -109,15 +111,39 @@ class CloudinaryService {
     required String resourceType,
     required String folder,
   }) async {
+    final url =
+        'https://api.cloudinary.com/v1_1/$_cloudName/$resourceType/upload';
     try {
+      final localTime = DateTime.now();
       final timestamp =
-          (DateTime.now().millisecondsSinceEpoch ~/ 1000).toString();
+          (localTime.millisecondsSinceEpoch ~/ 1000).toString();
       final params = {'folder': folder, 'timestamp': timestamp};
       final signature = _sign(params);
 
-      final dio = Dio();
+      final file = File(filePath);
+      final exists = await file.exists();
+      final sizeBytes = exists ? await file.length() : -1;
+
+      dev.log(
+        'Request: POST $url\n'
+        'localTime=$localTime timestamp=$timestamp folder=$folder\n'
+        'filePath=$filePath exists=$exists sizeBytes=$sizeBytes',
+        name: 'CLOUDINARY',
+      );
+
+      if (!exists) {
+        dev.log('File does not exist at path, aborting upload.',
+            name: 'CLOUDINARY_ERROR');
+        return null;
+      }
+
+      final dio = Dio(BaseOptions(
+        connectTimeout: const Duration(seconds: 60),
+        sendTimeout: const Duration(seconds: 60),
+        receiveTimeout: const Duration(seconds: 60),
+      ));
       final response = await dio.post(
-        'https://api.cloudinary.com/v1_1/$_cloudName/$resourceType/upload',
+        url,
         data: FormData.fromMap({
           'file': await MultipartFile.fromFile(filePath),
           'api_key': _apiKey,
@@ -126,8 +152,24 @@ class CloudinaryService {
           'signature': signature,
         }),
       );
+
+      dev.log(
+        'Response: ${response.statusCode} secure_url=${response.data['secure_url']}',
+        name: 'CLOUDINARY',
+      );
       return response.data['secure_url'] as String?;
     } catch (e) {
+      if (e is DioException) {
+        dev.log(
+          'Upload failed: type=${e.type} '
+          'status=${e.response?.statusCode} '
+          'message=${e.message}\n'
+          'body=${e.response?.data}',
+          name: 'CLOUDINARY_ERROR',
+        );
+      } else {
+        dev.log('Upload failed: $e', name: 'CLOUDINARY_ERROR');
+      }
       return null;
     }
   }

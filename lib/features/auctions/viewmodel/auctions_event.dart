@@ -46,10 +46,20 @@ class AuctionDetailRequested extends AuctionsEvent {
 class AuctionBidPlaced extends AuctionsEvent {
   final int itemId;
   final double amount;
-  const AuctionBidPlaced({required this.itemId, required this.amount});
+
+  /// Required only when the auction is conditional — the bidder's per-bid
+  /// choice of payment mode (BidMode.instant / BidMode.conditional). Null
+  /// for non-conditional auctions, where there's nothing to choose.
+  final String? bidMode;
+
+  const AuctionBidPlaced({
+    required this.itemId,
+    required this.amount,
+    this.bidMode,
+  });
 
   @override
-  List<Object?> get props => [itemId, amount];
+  List<Object?> get props => [itemId, amount, bidMode];
 }
 
 class AuctionSellerBirdsRequested extends AuctionsEvent {

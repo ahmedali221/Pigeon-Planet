@@ -13,12 +13,8 @@ import '../../../../core/services/cloudinary_service.dart';
 import '../../../../core/services/permission_service.dart';
 import '../../model/electronic_clock_model.dart';
 import '../../viewmodel/clocks_bloc.dart';
-
-const Map<String, String> _kPaymentMethodLabels = {
-  'instapay': 'إنستاباي',
-  'wallet_cash': 'محفظة إلكترونية',
-  'bank_account': 'حساب بنكي',
-};
+import 'package:pigeon_planet/l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class ClockDetailPage extends StatelessWidget {
   final int clockId;
@@ -67,8 +63,8 @@ class _DetailBody extends StatelessWidget {
           onDone: () {
             context.read<ClocksBloc>().add(ClocksOrderReset());
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('تم إرسال إثبات الدفع، سيتم المراجعة قريباً'),
+              SnackBar(
+                content: Text(AppLocalizations.of(context).migratedText090),
                 behavior: SnackBarBehavior.floating,
               ),
             );
@@ -80,6 +76,7 @@ class _DetailBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return BlocBuilder<ClocksBloc, ClocksState>(
       buildWhen: (p, c) =>
           p.detailStatus != c.detailStatus ||
@@ -100,12 +97,12 @@ class _DetailBody extends StatelessWidget {
                   const Icon(Icons.error_outline,
                       size: 48, color: AppColors.error),
                   const SizedBox(height: 12),
-                  Text(state.errorMessage ?? 'حدث خطأ',
+                  Text(state.errorMessage ?? l.errorOccurred7,
                       textAlign: TextAlign.center),
                   const SizedBox(height: 16),
                   OutlinedButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('رجوع'),
+                    child: Text(l.migratedText091),
                   ),
                 ],
               ),
@@ -155,6 +152,7 @@ class _ClockImageSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final topPad = MediaQuery.of(context).padding.top;
     final imageUrl = clock.firstImageUrl;
     return SizedBox(
@@ -236,7 +234,7 @@ class _ClockImageSection extends StatelessWidget {
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    clock.inStock ? 'متاح' : 'نفذ المخزون',
+                    clock.inStock ? l.mtah : AppLocalizations.of(context).nfthAlmkhzwn,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 11,
@@ -261,6 +259,7 @@ class _InfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.all(16),
@@ -294,7 +293,7 @@ class _InfoCard extends StatelessWidget {
                       ],
                     ),
                     Text(
-                      '${clock.reviewCount} تقييم',
+                      localizedText(ar: '${clock.reviewCount} تقييم', en: '${clock.reviewCount} Evaluation'),
                       style: const TextStyle(
                           fontSize: 10, color: AppColors.textHint),
                     ),
@@ -317,8 +316,8 @@ class _InfoCard extends StatelessWidget {
             const SizedBox(height: 14),
             const Divider(height: 1, color: AppColors.divider),
             const SizedBox(height: 14),
-            const Text(
-              'الوصف',
+            Text(
+              l.description,
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
@@ -339,8 +338,8 @@ class _InfoCard extends StatelessWidget {
             const SizedBox(height: 16),
             const Divider(height: 1, color: AppColors.divider),
             const SizedBox(height: 14),
-            const Text(
-              'المميزات',
+            Text(
+              l.featuresChip,
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
@@ -504,14 +503,14 @@ class _ClockVideoSectionState extends State<_ClockVideoSection> {
 
     return GestureDetector(
       onTap: _startVideo,
-      child: const Center(
+      child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.play_circle_outline_rounded,
                 color: Colors.white70, size: 64),
             SizedBox(height: 10),
-            Text('اضغط لتشغيل الفيديو',
+            Text(AppLocalizations.of(context).migratedText092,
                 style: TextStyle(color: Colors.white60, fontSize: 13)),
           ],
         ),
@@ -529,6 +528,7 @@ class _BottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Container(
       padding: EdgeInsets.fromLTRB(
         20,
@@ -553,7 +553,7 @@ class _BottomBar extends StatelessWidget {
               onPressed: clock.inStock ? onOrder : null,
               icon: const Icon(Icons.shopping_cart_rounded, size: 18),
               label: Text(
-                clock.inStock ? 'اطلب الآن' : 'نفذ المخزون',
+                clock.inStock ? AppLocalizations.of(context).now6 : AppLocalizations.of(context).nfthAlmkhzwn2,
                 style: const TextStyle(
                     fontSize: 15, fontWeight: FontWeight.bold),
               ),
@@ -572,7 +572,7 @@ class _BottomBar extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('السعر',
+              Text(l.price,
                   style: TextStyle(fontSize: 11, color: AppColors.textHint)),
               PriceText(
                 clock.price,
@@ -616,6 +616,7 @@ class _OrderSheetState extends State<_OrderSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return BlocConsumer<ClocksBloc, ClocksState>(
       listenWhen: (p, c) => p.orderStatus != c.orderStatus,
       listener: (context, state) {
@@ -625,7 +626,7 @@ class _OrderSheetState extends State<_OrderSheet> {
         } else if (state.orderStatus == ClockOrderStatus.error) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(state.errorMessage ?? 'حدث خطأ أثناء الطلب'),
+              content: Text(state.errorMessage ?? AppLocalizations.of(context).errorOccurred9),
               behavior: SnackBarBehavior.floating,
             ),
           );
@@ -673,7 +674,7 @@ class _OrderSheetState extends State<_OrderSheet> {
               const SizedBox(height: 4),
               PriceText(
                 widget.clock.price,
-                suffix: ' / قطعة',
+                suffix: AppLocalizations.of(context).qtaa2,
                 style: const TextStyle(
                     fontSize: 13, color: AppColors.textSecondary),
               ),
@@ -686,7 +687,7 @@ class _OrderSheetState extends State<_OrderSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('الإجمالي',
+                        Text(l.total,
                             style: TextStyle(
                                 fontSize: 11, color: AppColors.textHint)),
                         PriceText(
@@ -700,7 +701,7 @@ class _OrderSheetState extends State<_OrderSheet> {
                       ],
                     ),
                   ),
-                  const Text('الكمية',
+                  Text(l.quantity,
                       style: TextStyle(
                           fontSize: 13, color: AppColors.textSecondary)),
                   const SizedBox(width: 12),
@@ -722,7 +723,7 @@ class _OrderSheetState extends State<_OrderSheet> {
                 controller: _noteController,
                 maxLines: 2,
                 decoration: InputDecoration(
-                  hintText: 'ملاحظة (اختياري)',
+                  hintText: AppLocalizations.of(context).no77,
                   hintStyle: const TextStyle(
                       color: AppColors.textHint, fontSize: 13),
                   border: OutlineInputBorder(
@@ -767,7 +768,7 @@ class _OrderSheetState extends State<_OrderSheet> {
                             color: Colors.white,
                           ),
                         )
-                      : const Text('تأكيد الطلب',
+                      : Text(l.orderConfirmationTitle,
                           style: TextStyle(
                               fontSize: 15, fontWeight: FontWeight.bold)),
                 ),
@@ -901,8 +902,8 @@ class _PaymentProofSheetState extends State<_PaymentProofSheet> {
 
     if (url == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('فشل رفع الصورة، حاول مرة أخرى'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).pedigreePhotoUploadFailedError),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -921,7 +922,7 @@ class _PaymentProofSheetState extends State<_PaymentProofSheet> {
           children: [
             ListTile(
               leading: const Icon(Icons.camera_alt_rounded),
-              title: const Text('التقاط صورة'),
+              title: Text(AppLocalizations.of(context).takePhoto),
               onTap: () {
                 Navigator.of(context).pop();
                 _pickImage(ImageSource.camera);
@@ -929,7 +930,7 @@ class _PaymentProofSheetState extends State<_PaymentProofSheet> {
             ),
             ListTile(
               leading: const Icon(Icons.photo_library_rounded),
-              title: const Text('اختيار من المعرض'),
+              title: Text(AppLocalizations.of(context).chooseFromGallery),
               onTap: () {
                 Navigator.of(context).pop();
                 _pickImage(ImageSource.gallery);
@@ -943,6 +944,7 @@ class _PaymentProofSheetState extends State<_PaymentProofSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return BlocConsumer<ClocksBloc, ClocksState>(
       listenWhen: (p, c) => p.orderStatus != c.orderStatus,
       listener: (context, state) {
@@ -952,7 +954,7 @@ class _PaymentProofSheetState extends State<_PaymentProofSheet> {
         } else if (state.orderStatus == ClockOrderStatus.error) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(state.errorMessage ?? 'حدث خطأ'),
+              content: Text(state.errorMessage ?? l.errorOccurred7),
               behavior: SnackBarBehavior.floating,
             ),
           );
@@ -989,8 +991,8 @@ class _PaymentProofSheetState extends State<_PaymentProofSheet> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'إثبات الدفع',
+              Text(
+                l.paymentProofTitle,
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -998,8 +1000,8 @@ class _PaymentProofSheetState extends State<_PaymentProofSheet> {
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
-                'أرسل المبلغ وارفق صورة إيصال الدفع',
+              Text(
+                l.migratedText093,
                 style: TextStyle(
                     fontSize: 12, color: AppColors.textSecondary, height: 1.5),
               ),
@@ -1015,13 +1017,13 @@ class _PaymentProofSheetState extends State<_PaymentProofSheet> {
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: AppColors.border),
                   ),
-                  child: const Row(
+                  child: Row(
                     children: [
                       Icon(Icons.info_outline, color: AppColors.textHint),
                       SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'لا توجد وسائل دفع متاحة لهذه الساعة حالياً، تواصل مع الإدارة',
+                          l.migratedText094,
                           style: TextStyle(
                               fontSize: 13, color: AppColors.textSecondary),
                         ),
@@ -1030,8 +1032,8 @@ class _PaymentProofSheetState extends State<_PaymentProofSheet> {
                   ),
                 )
               else ...[
-                const Text(
-                  'اختر وسيلة الدفع',
+                Text(
+                  l.migratedText095,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
@@ -1083,13 +1085,13 @@ class _PaymentProofSheetState extends State<_PaymentProofSheet> {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: _isUploading
-                      ? const Center(
+                      ? Center(
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               CircularProgressIndicator(strokeWidth: 2),
                               SizedBox(height: 8),
-                              Text('جارٍ الرفع...',
+                              Text(l.uploadingLabel,
                                   style: TextStyle(
                                       fontSize: 12,
                                       color: AppColors.textSecondary)),
@@ -1118,13 +1120,13 @@ class _PaymentProofSheetState extends State<_PaymentProofSheet> {
                                         color: AppColors.success,
                                         borderRadius: BorderRadius.circular(8),
                                       ),
-                                      child: const Row(
+                                      child: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           Icon(Icons.check_circle,
                                               color: Colors.white, size: 14),
                                           SizedBox(width: 4),
-                                          Text('تم الرفع',
+                                          Text(l.migratedText096,
                                               style: TextStyle(
                                                   color: Colors.white,
                                                   fontSize: 11)),
@@ -1144,7 +1146,7 @@ class _PaymentProofSheetState extends State<_PaymentProofSheet> {
                                         color: Colors.black54,
                                         borderRadius: BorderRadius.circular(8),
                                       ),
-                                      child: const Text('تغيير',
+                                      child: Text(l.change,
                                           style: TextStyle(
                                               color: Colors.white,
                                               fontSize: 11)),
@@ -1153,18 +1155,18 @@ class _PaymentProofSheetState extends State<_PaymentProofSheet> {
                                 ),
                               ],
                             )
-                          : const Column(
+                          : Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Icon(Icons.add_photo_alternate_outlined,
                                     size: 36, color: AppColors.textHint),
                                 SizedBox(height: 8),
-                                Text('اضغط لإضافة صورة الإيصال',
+                                Text(l.migratedText097,
                                     style: TextStyle(
                                         fontSize: 13,
                                         color: AppColors.textSecondary)),
                                 SizedBox(height: 4),
-                                Text('كاميرا أو معرض الصور',
+                                Text(l.migratedText098,
                                     style: TextStyle(
                                         fontSize: 11,
                                         color: AppColors.textHint)),
@@ -1178,7 +1180,7 @@ class _PaymentProofSheetState extends State<_PaymentProofSheet> {
                 controller: _noteController,
                 maxLines: 2,
                 decoration: InputDecoration(
-                  hintText: 'ملاحظة للإدارة (اختياري)',
+                  hintText: AppLocalizations.of(context).no78,
                   hintStyle: const TextStyle(
                       color: AppColors.textHint, fontSize: 13),
                   border: OutlineInputBorder(
@@ -1208,8 +1210,8 @@ class _PaymentProofSheetState extends State<_PaymentProofSheet> {
                       : () {
                           if (_selectedMethod == null) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('يرجى اختيار وسيلة الدفع أولاً'),
+                              SnackBar(
+                                content: Text(l.migratedText099),
                                 behavior: SnackBarBehavior.floating,
                               ),
                             );
@@ -1217,8 +1219,8 @@ class _PaymentProofSheetState extends State<_PaymentProofSheet> {
                           }
                           if (_uploadedUrl == null) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('الرجاء رفع صورة الإيصال أولاً'),
+                              SnackBar(
+                                content: Text(l.migratedText100),
                                 behavior: SnackBarBehavior.floating,
                               ),
                             );
@@ -1247,7 +1249,7 @@ class _PaymentProofSheetState extends State<_PaymentProofSheet> {
                             color: Colors.white,
                           ),
                         )
-                      : const Text('إرسال إثبات الدفع',
+                      : Text(l.migratedText046,
                           style: TextStyle(
                               fontSize: 15, fontWeight: FontWeight.bold)),
                 ),
@@ -1271,14 +1273,21 @@ class _PaymentMethodOption extends StatelessWidget {
     required this.onTap,
   });
 
-  String get _label =>
-      _kPaymentMethodLabels[method.methodType] ?? method.methodType;
+  String _label(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return {
+          'instapay': l.paymentMethodInstapay,
+          'wallet_cash': l.paymentMethodCashWallet,
+          'bank_account': l.hsabBnky,
+        }[method.methodType] ??
+        method.methodType;
+  }
 
   void _copyDetails(BuildContext context) {
     Clipboard.setData(ClipboardData(text: method.details));
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('تم نسخ البيانات'),
+      SnackBar(
+        content: Text(AppLocalizations.of(context).migratedText101),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -1286,6 +1295,7 @@ class _PaymentMethodOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(10),
@@ -1316,7 +1326,7 @@ class _PaymentMethodOption extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    _label,
+                    _label(context),
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
@@ -1356,7 +1366,7 @@ class _PaymentMethodOption extends StatelessWidget {
                     InkWell(
                       onTap: () => _copyDetails(context),
                       borderRadius: BorderRadius.circular(6),
-                      child: const Padding(
+                      child: Padding(
                         padding: EdgeInsets.all(4),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -1364,7 +1374,7 @@ class _PaymentMethodOption extends StatelessWidget {
                             Icon(Icons.copy_rounded,
                                 size: 14, color: AppColors.primary),
                             SizedBox(width: 2),
-                            Text('نسخ',
+                            Text(l.copy,
                                 style: TextStyle(
                                     fontSize: 11, color: AppColors.primary)),
                           ],

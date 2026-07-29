@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'pp';
+  String get appName => 'Pigeon Planet';
 
   @override
   String get login => 'Login';
@@ -186,6 +186,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get description => 'Description';
 
   @override
+  String get notes => 'Notes';
+
+  @override
   String get errorOccurred => 'An error occurred';
 
   @override
@@ -237,8 +240,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addBirdBtn => '+ Add Bird';
 
   @override
-  String birdNumber(int number) {
-    return 'Bird $number';
+  String birdNumber(Object number) {
+    return 'Bird #$number';
   }
 
   @override
@@ -768,6 +771,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chooseFromGallery => 'Choose from Gallery';
+
+  @override
+  String get uploadPedigreeDocument => 'Upload Pedigree Certificate';
+
+  @override
+  String get pedigreeScanAi => 'AI Pedigree Scan';
+
+  @override
+  String get uploadingLabel => 'Uploading...';
 
   @override
   String requiredField(Object label) {
@@ -2632,7 +2644,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Create a new bird profile and add it to the auction';
 
   @override
-  String get chooseFromMyBirds => 'TODO: اختيار من طيوري';
+  String get chooseFromMyBirds => 'Selection of my birds';
 
   @override
   String get chooseFromMyBirdsSub =>
@@ -2865,357 +2877,357 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listInMarketDesc => 'The bird will appear to buyers in the market';
 
   @override
-  String get auction => 'TODO: هذا المزاد يقبل طائراً واحداً فقط';
+  String get auction => 'This auction accepts only one bird';
 
   @override
-  String get adfMnIla =>
-      'TODO: أضف من ٢ إلى ١٠ طيور — كل طائر يُزايد عليه بشكل مستقل';
+  String get adfMnIla => 'Add 2 to 10 birds — each bird is bid independently';
 
   @override
   String get pairType =>
-      'TODO: أضف طائراً واحداً ثم اختر زوجه من بطاقة الطائر (ذكر + أنثى)';
+      'Add one bird, then choose a pair from the bird card (male + female)';
 
   @override
   String get pairType2 =>
-      'TODO: مزاد تناسل — طائر واحد مع زوجه (ذكر + أنثى) من بطاقة الطائر';
+      'Breeding Auction — One bird with a pair (male + female) from the bird card';
 
   @override
-  String get racingType => 'TODO: أضف طائرين على الأقل لمجموعة السباق';
+  String get racingType => 'Add at least two birds to the racing group';
 
   @override
-  String get packageLabel => 'TODO: باقة';
+  String get packageLabel => 'Bouquet';
 
   @override
-  String get pointsLabel => 'TODO: نقاط';
+  String get pointsLabel => 'points';
 
   @override
-  String get singleType => 'TODO: فردي';
+  String get singleType => 'individual';
 
   @override
-  String get multipleType => 'TODO: متعدد';
+  String get multipleType => 'Multiple';
 
   @override
-  String get pairType3 => 'TODO: زوج';
+  String get pairType3 => 'husband';
 
   @override
-  String get breedingType => 'TODO: تناسل';
+  String get breedingType => 'reproduction';
 
   @override
-  String get racingType2 => 'TODO: سباق';
+  String get racingType2 => 'race';
 
   @override
-  String get add => 'TODO: إضافة طائر جديد';
+  String get add => 'Add a new bird';
 
   @override
-  String get auction2 => 'TODO: أنشئ بيانات طائر جديد وأضفه إلى المزاد';
+  String get auction2 => 'Create a new bird\'s data and add it to the auction';
 
   @override
-  String get chooseBird => 'TODO: اختر طائراً موجوداً لم يُدرج في مزاد أو متجر';
+  String get chooseBird =>
+      'Choose an existing bird that is not listed at an auction or store';
 
   @override
-  String get notSpecified => 'TODO: غير محدد';
+  String get notSpecified => 'Not specified';
 
   @override
   String sna(Object years) {
-    return 'TODO: $years سنة';
+    return '$years year';
   }
 
   @override
-  String get aqlMnSna => 'TODO: أقل من سنة';
+  String get aqlMnSna => 'Less than a year';
 
   @override
-  String get notAvailable2 => 'TODO: غير متاح';
+  String get notAvailable2 => 'Not available';
 
   @override
-  String get no => 'TODO: لا يوجد وصف.';
+  String get no => 'There is no description.';
 
   @override
-  String get no2 => 'TODO: ملاحظة للبائع (اختياري)';
+  String get no2 => 'Note to seller (optional)';
 
   @override
-  String get no3 => 'TODO: هذا مزادك — لا يمكنك المزايدة';
+  String get no3 => 'This is your auction — you can\'t bid';
 
   @override
-  String get auctionEnded2 => 'TODO: انتهى المزاد';
+  String get auctionEnded2 => 'The auction has ended';
 
   @override
-  String get auctionNotStarted => 'TODO: المزاد لم يبدأ بعد';
+  String get auctionNotStarted => 'The auction has not started yet';
 
   @override
-  String get sold => 'TODO: مُباع';
+  String get sold => 'Sold';
 
   @override
-  String get sold2 => 'TODO: غير مُباع';
+  String get sold2 => 'Unsold';
 
   @override
-  String get active => 'TODO: نشط';
+  String get active => 'active';
 
   @override
-  String get expired2 => 'TODO: منتهي';
+  String get expired2 => 'finished';
 
   @override
-  String get upcoming => 'TODO: قادم';
+  String get upcoming => 'coming';
 
   @override
-  String get enterValidNumber2 => 'TODO: أدخل رقمًا صحيحًا';
+  String get enterValidNumber2 => 'Enter a valid number';
 
   @override
   String minimumBid(Object value) {
-    return 'TODO: الحد الأدنى $value';
+    return 'Minimum $value';
   }
 
   @override
-  String get minimumBid2 => 'TODO: الحد الأدنى';
+  String get minimumBid2 => 'minimum';
 
   @override
-  String get currentPrice2 => 'TODO: السعر الحالي';
+  String get currentPrice2 => 'Current price';
 
   @override
   String jM(Object value) {
-    return 'TODO: $value ج.م';
+    return '$value EGP';
   }
 
   @override
-  String get minimumBid3 => 'TODO: الحد الأدنى';
+  String get minimumBid3 => 'minimum';
 
   @override
   String jM2(Object value) {
-    return 'TODO: $value ج.م';
+    return '$value EGP';
   }
 
   @override
-  String get jM3 => 'TODO: ج.م';
+  String get jM3 => 'J.M';
 
   @override
-  String get all2 => 'TODO: الكل';
+  String get all2 => 'everyone';
 
   @override
-  String get ynthyQryba => 'TODO: ينتهي قريباً 🕐';
+  String get ynthyQryba => 'Ends soon 🕐';
 
   @override
-  String get auction3 => 'TODO: مزاداتي ✈️';
+  String get auction3 => 'My auctions ✈️';
 
   @override
   String no4(Object _searchQuery) {
-    return 'TODO: لا توجد نتائج لـ \"$_searchQuery\"';
+    return 'No results for \"$_searchQuery\"';
   }
 
   @override
-  String get loading => 'TODO: تحميل المزيد';
+  String get loading => 'Load more';
 
   @override
-  String get loading2 => 'TODO: جارٍ التحميل...';
+  String get loading2 => 'Loading...';
 
   @override
-  String get myBids2 => 'TODO: مزايداتي';
+  String get myBids2 => 'My bids';
 
   @override
-  String get refresh => 'TODO: تحديث';
+  String get refresh => 'to update';
 
   @override
   String sna2(Object years) {
-    return 'TODO: $years سنة';
+    return '$years year';
   }
 
   @override
-  String get buyer => 'TODO: مشتري';
+  String get buyer => 'Buyer';
 
   @override
-  String get user => 'TODO: مستخدم';
+  String get user => 'user';
 
   @override
   String shhr(int floor) {
-    return 'TODO: $floor شهر';
+    return '$floor month';
   }
 
   @override
   String ywm(int inDays) {
-    return 'TODO: $inDays يوم';
+    return '$inDays day';
   }
 
   @override
   String saaa(int inHours) {
-    return 'TODO: $inHours ساعة';
+    return '$inHours Hour';
   }
 
   @override
-  String get now2 => 'TODO: الآن';
+  String get now2 => 'now';
 
   @override
-  String get loading3 => 'TODO: فشل تحميل الرسائل';
+  String get loading3 => 'Failed to load messages';
 
   @override
-  String get errorOccurred2 => 'TODO: حدث خطأ';
+  String get errorOccurred2 => 'An error occurred';
 
   @override
-  String get now3 => 'TODO: الآن';
+  String get now3 => 'now';
 
   @override
   String mnthD(int inMinutes) {
-    return 'TODO: منذ $inMinutes د';
+    return 'Since $inMinutes d';
   }
 
   @override
   String mnthS(int inHours) {
-    return 'TODO: منذ $inHours س';
+    return 'Since $inHours Q';
   }
 
   @override
   String mnthAyam(int inDays) {
-    return 'TODO: منذ $inDays أيام';
+    return '$inDays days ago';
   }
 
   @override
-  String get paymentRejectionDispute => 'TODO: اعتراض على رفض الدفع';
+  String get paymentRejectionDispute => 'Objection to refusal of payment';
 
   @override
-  String get postSaleComplaint => 'TODO: شكوى ما بعد البيع';
+  String get postSaleComplaint => 'After-sales complaint';
 
   @override
-  String get submitComplaint => 'TODO: تقديم شكوى';
+  String get submitComplaint => 'File a complaint';
 
   @override
-  String get submit => 'TODO: جاري الإرسال...';
+  String get submit => 'Sending...';
 
   @override
-  String get submitComplaintAction => 'TODO: تقديم الشكوى';
+  String get submitComplaintAction => 'Submit a complaint';
 
   @override
   String shkwa(Object id) {
-    return 'TODO: شكوى #$id';
+    return 'Complaint #$id';
   }
 
   @override
-  String get complaintNumber => 'TODO: رقم الشكوى';
+  String get complaintNumber => 'Complaint number';
 
   @override
-  String get paymentRequest => 'TODO: طلب الدفع';
+  String get paymentRequest => 'Payment request';
 
   @override
-  String get type => 'TODO: النوع';
+  String get type => 'Type';
 
   @override
-  String get creationDate => 'TODO: تاريخ الإنشاء';
+  String get creationDate => 'Creation date';
 
   @override
-  String get resolutionDate => 'TODO: تاريخ الحل';
+  String get resolutionDate => 'Solution date';
 
   @override
-  String get cancel2 => 'TODO: تاريخ الإلغاء';
+  String get cancel2 => 'Cancellation date';
 
   @override
-  String get no5 => 'TODO: لا يوجد وصف';
+  String get no5 => 'There is no description';
 
   @override
-  String get complaints => 'TODO: الشكاوى';
+  String get complaints => 'Complaints';
 
   @override
-  String get following => 'TODO: من أتابع';
+  String get following => 'Who do I follow?';
 
   @override
   String almrbwnAlmtabawn(int length) {
-    return 'TODO: المربّون المتابَعون ($length)';
+    return 'Followed breeders ($length)';
   }
 
   @override
   String albaqatAlmtabaa(int length) {
-    return 'TODO: الباقات المتابَعة ($length)';
+    return 'Follow-up packages ($length)';
   }
 
   @override
-  String get peopleMayKnow => 'TODO: مربيون قد تعرفهم';
+  String get peopleMayKnow => 'Breeders you may know';
 
   @override
-  String get refresh2 => 'TODO: تحديث';
+  String get refresh2 => 'to update';
 
   @override
-  String get room => 'TODO: غرفة';
+  String get room => 'room';
 
   @override
-  String get listed => 'TODO: معروضة';
+  String get listed => 'Shown';
 
   @override
-  String get search2 => 'TODO: ابحث باسم الغرفة أو الدولة';
+  String get search2 => 'Search by room or country name';
 
   @override
-  String get auction4 => 'TODO: مزاد';
+  String get auction4 => 'Auction';
 
   @override
-  String get item => 'TODO: عنصر';
+  String get item => 'component';
 
   @override
-  String get rating => 'TODO: تقييم';
+  String get rating => 'evaluation';
 
   @override
-  String get no6 => 'TODO: لا توجد غرف حالياً';
+  String get no6 => 'There are no rooms currently available';
 
   @override
-  String get no7 => 'TODO: لا توجد نتائج مطابقة';
+  String get no7 => 'No matching results found';
 
   @override
-  String get search3 => 'TODO: جرّب البحث باسم آخر أو دولة مختلفة';
+  String get search3 => 'Try searching by another name or a different country';
 
   @override
-  String get refresh3 => 'TODO: اسحب للأسفل للتحديث والمحاولة مجدداً';
+  String get refresh3 => 'Swipe down to refresh and try again';
 
   @override
-  String get room2 => 'TODO: غرفة';
+  String get room2 => 'room';
 
   @override
   String mrbyMhtrfMn(String country) {
-    return 'TODO: مربي محترف من $country';
+    return 'Professional breeder from $country';
   }
 
   @override
-  String get hmamZajl => 'TODO: حمام زاجل';
+  String get hmamZajl => 'Carrier pigeon';
 
   @override
-  String get mrbyMhtrf => 'TODO: مربي محترف';
+  String get mrbyMhtrf => 'Professional breeder';
 
   @override
-  String get auction5 => 'TODO: مزادات';
+  String get auction5 => 'Auctions';
 
   @override
-  String get pairType4 => 'TODO: مزاد زوج تربية';
+  String get pairType4 => 'Breeding pair auction';
 
   @override
-  String get auction6 => 'TODO: مزاد زاجل بلجيكي';
+  String get auction6 => 'Belgian homing auction';
 
   @override
-  String get sarMbdyyJM => 'TODO: سعر مبدئي: ج.م 5,000';
+  String get sarMbdyyJM => 'Starting price: EGP 5,000';
 
   @override
-  String get sarMbdyyJM2 => 'TODO: سعر مبدئي: ج.م 12,000';
+  String get sarMbdyyJM2 => 'Starting price: EGP 12,000';
 
   @override
-  String get klAlanwaa => 'TODO: كل الأنواع';
+  String get klAlanwaa => 'All types';
 
   @override
-  String get thanya => 'TODO: ثانية';
+  String get thanya => 'second';
 
   @override
-  String get dqyqa => 'TODO: دقيقة';
+  String get dqyqa => 'minute';
 
   @override
-  String get saaa2 => 'TODO: ساعة';
+  String get saaa2 => 'hour';
 
   @override
-  String get ywm2 => 'TODO: يوم';
+  String get ywm2 => 'day';
 
   @override
-  String get alryysya => 'TODO: الرئيسية';
+  String get alryysya => 'Home';
 
   @override
-  String get auction7 => 'TODO: المزادات';
+  String get auction7 => 'Auctions';
 
   @override
-  String get almtjr => 'TODO: المتجر';
+  String get almtjr => 'Store';
 
   @override
-  String get rooms => 'TODO: الغرف';
+  String get rooms => 'Rooms';
 
   @override
-  String get alntayj => 'TODO: النتائج';
+  String get alntayj => 'Results';
 
   @override
   String get alsaaa => 'Timer';
@@ -3224,52 +3236,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String get brnamjAlwft => 'Loft Program';
 
   @override
-  String get brnamjAlloft => 'Loft';
+  String get brnamjAlloft => 'LOFT M';
 
   @override
-  String get active2 => 'TODO: مزادات نشطة';
+  String get active2 => 'Active auctions';
 
   @override
-  String get tnthyQryba => 'TODO: تنتهي قريباً';
+  String get tnthyQryba => 'Expires soon';
 
   @override
   String alawsma(int length) {
-    return 'TODO: الأوسمة ($length)';
+    return 'Decorations ($length)';
   }
 
   @override
-  String get mlgha => 'TODO: مُلغى';
+  String get mlgha => 'Canceled';
 
   @override
-  String get sjlAjlaAlhz => 'TODO: سجل عجلة الحظ';
+  String get sjlAjlaAlhz => 'Lucky Wheel history';
 
   @override
-  String get tmAlfwz => 'TODO: تم الفوز';
+  String get tmAlfwz => 'Won done';
 
   @override
-  String get lmTfz => 'TODO: لم تفز';
+  String get lmTfz => 'You didn\'t win';
 
   @override
-  String get loading4 => 'TODO: حدث خطأ في تحميل العجلة';
+  String get loading4 => 'An error occurred in loading the wheel';
 
   @override
   String get auction8 =>
-      'TODO: حصلت على دورة مجانية بعد انتهاء مزادك بعملية بيع مدفوعة';
+      'You get a free spin after your auction ends with a paid sale';
 
   @override
-  String get auction9 => 'TODO: حصلت على دورة مجانية بعد مشاركتك في المزاد';
+  String get auction9 =>
+      'You got a free spin after participating in the auction';
 
   @override
-  String get thanyna => 'TODO: 🎉 تهانينا!';
+  String get thanyna => '🎉 Congratulations!';
 
   @override
-  String get jrbHzkMraAkhra => 'TODO: 🎲 جرّب حظك مرة أخرى!';
+  String get jrbHzkMraAkhra => '🎲 Try your luck again!';
 
   @override
-  String get rayaAstlmJayztk => 'TODO: رائع! استلم جائزتك';
+  String get rayaAstlmJayztk => 'amazing! Receive your award';
 
   @override
-  String get upcoming2 => 'TODO: حسناً، في المرة القادمة';
+  String get upcoming2 => 'Well, next time';
 
   @override
   String get spinAgain => '🎰 Spin Again!';
@@ -3338,54 +3351,54 @@ class AppLocalizationsEn extends AppLocalizations {
       'The prize list is currently empty. Refresh the page to try again.';
 
   @override
-  String get loading5 => 'TODO: فشل تحميل الإشعارات';
+  String get loading5 => 'Notifications failed to load';
 
   @override
   String tlbDfa(Object id) {
-    return 'TODO: طلب دفع #$id';
+    return 'Payment request #$id';
   }
 
   @override
-  String get rqmAltlb => 'TODO: رقم الطلب';
+  String get rqmAltlb => 'order number';
 
   @override
-  String get type2 => 'TODO: النوع';
+  String get type2 => 'Type';
 
   @override
-  String get almntj => 'TODO: المنتج';
+  String get almntj => 'Product';
 
   @override
-  String get alfya => 'TODO: الفئة';
+  String get alfya => 'Category';
 
   @override
-  String get buyer2 => 'TODO: رقم المشتري';
+  String get buyer2 => 'Buyer number';
 
   @override
-  String get auction10 => 'TODO: رقم قطعة المزاد';
+  String get auction10 => 'Auction lot number';
 
   @override
-  String get item2 => 'TODO: رقم عنصر الطلب';
+  String get item2 => 'Order item number';
 
   @override
-  String get creationDate2 => 'TODO: تاريخ الإنشاء';
+  String get creationDate2 => 'Creation date';
 
   @override
-  String get tarykhAlqbwl => 'TODO: تاريخ القبول';
+  String get tarykhAlqbwl => 'Acceptance date';
 
   @override
-  String get tarykhAlrfd => 'TODO: تاريخ الرفض';
+  String get tarykhAlrfd => 'Date of rejection';
 
   @override
-  String get no8 => 'TODO: ملاحظة المشتري';
+  String get no8 => 'Buyer Note';
 
   @override
-  String get no9 => 'TODO: ملاحظة البائع';
+  String get no9 => 'Seller Note';
 
   @override
-  String get fthAlswra => 'TODO: فتح الصورة';
+  String get fthAlswra => 'Open the image';
 
   @override
-  String get irfaqIthbatAldfa => 'TODO: إرفاق إثبات الدفع';
+  String get irfaqIthbatAldfa => 'Attach proof of payment';
 
   @override
   String get resubmitPaymentTitle => 'Resubmit Payment Request';
@@ -3401,649 +3414,653 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shhadaNsb(Object id) {
-    return 'TODO: شهادة نسب #$id';
+    return 'Certificate of lineage #$id';
   }
 
   @override
-  String get tmtAlmrajaa => 'TODO: تمت المراجعة';
+  String get tmtAlmrajaa => 'Reviewed';
 
   @override
-  String get save2 => 'TODO: تم حفظ البيانات المُراجَعة بنجاح.';
+  String get save2 => 'The reviewed data has been saved successfully.';
 
   @override
-  String get tmtAlmaalja => 'TODO: تمت المعالجة';
+  String get tmtAlmaalja => 'Processed';
 
   @override
   String get tmAstkhrajAlbyanatRajahaAdnah =>
-      'TODO: تم استخراج البيانات. راجعها أدناه.';
+      'Data were extracted. Check it out below.';
 
   @override
-  String get fshlAltarfAltlqayy => 'TODO: فشل التعرف التلقائي';
+  String get fshlAltarfAltlqayy => 'Automatic recognition failed';
 
   @override
   String get lmYtmAltarfTlqayyaYmknk =>
-      'TODO: لم يتم التعرف تلقائياً، يمكنك المراجعة اليدوية.';
+      'It is not recognized automatically, you can review manually.';
 
   @override
-  String get mrfwa => 'TODO: مرفوع';
+  String get mrfwa => 'Up';
 
   @override
-  String get jaryMaaljaAlmlf => 'TODO: جاري معالجة الملف.';
+  String get jaryMaaljaAlmlf => 'The file is being processed.';
 
   @override
-  String get save3 => 'TODO: جاري الحفظ...';
+  String get save3 => 'Saving...';
 
   @override
-  String get save4 => 'TODO: حفظ المراجعة';
+  String get save4 => 'Save the review';
 
   @override
-  String get shhadatAlnsb => 'TODO: شهادات النسب';
+  String get shhadatAlnsb => 'Lineage certificates';
 
   @override
-  String get rfaShhada => 'TODO: رفع شهادة';
+  String get rfaShhada => 'Upload a certificate';
 
   @override
-  String get jaryAlrfa => 'TODO: جاري الرفع...';
+  String get jaryAlrfa => 'Uploading...';
 
   @override
-  String get tmtAlmrajaa2 => 'TODO: تمت المراجعة';
+  String get tmtAlmrajaa2 => 'Reviewed';
 
   @override
-  String get tmtAlmaalja2 => 'TODO: تمت المعالجة';
+  String get tmtAlmaalja2 => 'Processed';
 
   @override
-  String get fshlMrajaaYdwya => 'TODO: OCR فشل — مراجعة يدوية';
+  String get fshlMrajaaYdwya => 'OCR failed — manual review';
 
   @override
-  String get mrfwa2 => 'TODO: مرفوع';
+  String get mrfwa2 => 'Up';
 
   @override
-  String get mshRmz => 'TODO: مسح رمز QR';
+  String get mshRmz => 'Scan the QR code';
 
   @override
-  String get no10 => 'TODO: الفلاش';
+  String get no10 => 'Flash';
 
   @override
-  String get loading6 => 'TODO: جارٍ تحميل بيانات الطائر...';
+  String get loading6 => 'Loading bird data...';
 
   @override
   String get wjhAlkamyraNhwRmzAla =>
-      'TODO: وجّه الكاميرا نحو رمز QR على بطاقة الطائر';
+      'Point the camera at the QR code on the bird\'s tag';
 
   @override
-  String get delete2 => 'TODO: حدث خطأ أثناء الحذف';
+  String get delete2 => 'An error occurred while deleting';
 
   @override
-  String get alhala => 'TODO: الحالة';
+  String get alhala => 'the condition';
 
   @override
-  String get mwthq => 'TODO: موثّق ✓';
+  String get mwthq => 'Notarized ✓';
 
   @override
-  String get loading7 => 'TODO: تعذّر تحميل وثائق النسب';
+  String get loading7 => 'Unable to download lineage documents';
 
   @override
-  String get jarAlmaalja => 'TODO: جارٍ المعالجة';
+  String get jarAlmaalja => 'Processing';
 
   @override
-  String get tmtAlmaalja3 => 'TODO: تمت المعالجة';
+  String get tmtAlmaalja3 => 'Processed';
 
   @override
-  String get mraja => 'TODO: مراجع';
+  String get mraja => 'References';
 
   @override
-  String get fshl => 'TODO: فشل';
+  String get fshl => 'to fail';
 
   @override
   String wthyqa(Object id) {
-    return 'TODO: وثيقة #$id';
+    return 'Document #$id';
   }
 
   @override
-  String get swrAlhmama => 'TODO: صور الحمامة';
+  String get swrAlhmama => 'Pigeon photos';
 
   @override
-  String get next2 => 'TODO: التالي — تسجيل فيديو زاجل';
+  String get next2 => 'Next — live video recording';
 
   @override
-  String get akhtyary => 'TODO: اختياري';
+  String get akhtyary => 'optional';
 
   @override
-  String get mrajaaAlbyanat => 'TODO: مراجعة البيانات';
+  String get mrajaaAlbyanat => 'Data review';
 
   @override
-  String get almrajaaAlnhayya => 'TODO: المراجعة النهائية';
+  String get almrajaaAlnhayya => 'Final review';
 
   @override
-  String get albyanatAlasasya => 'TODO: البيانات الأساسية';
+  String get albyanatAlasasya => 'Basic data';
 
   @override
-  String get thkr => 'TODO: ذكر 🔵';
+  String get thkr => 'Male 🔵';
 
   @override
-  String get antha => 'TODO: أنثى 🔴';
+  String get antha => 'Female 🔴';
 
   @override
   String alswr(int length) {
-    return 'TODO: الصور ($length)';
+    return 'Pictures ($length)';
   }
 
   @override
-  String get fydywZajl => 'TODO: فيديو زاجل';
+  String get fydywZajl => 'A live video';
 
   @override
-  String get tmTsjylFydywZajlBnjah => 'TODO: تم تسجيل فيديو زاجل بنجاح ✓';
+  String get tmTsjylFydywZajlBnjah =>
+      'Zajel video has been recorded successfully ✓';
 
   @override
-  String get lmYtmTsjylAlfydywBad => 'TODO: لم يتم تسجيل الفيديو بعد';
+  String get lmYtmTsjylAlfydywBad => 'The video has not been recorded yet';
 
   @override
   String racingType3(int length) {
-    return 'TODO: نتائج السباقات ($length)';
+    return 'Race results ($length)';
   }
 
   @override
-  String get inshaAlhwyaAlrqmya => 'TODO: إنشاء الهوية الرقمية';
+  String get inshaAlhwyaAlrqmya => 'Create a digital identity';
 
   @override
-  String get mktml => 'TODO: مكتمل';
+  String get mktml => 'complete';
 
   @override
-  String get naqs => 'TODO: ناقص';
+  String get naqs => 'minus';
 
   @override
-  String get btaqaAltayr => 'TODO: بطاقة الطائر';
+  String get btaqaAltayr => 'Bird card';
 
   @override
-  String get sraaAltyran => 'TODO: سرعة الطيران';
+  String get sraaAltyran => 'Airspeed';
 
   @override
-  String get alqdraAlaAlthml => 'TODO: القدرة على التحمل';
+  String get alqdraAlaAlthml => 'Endurance';
 
   @override
-  String get almrby => 'TODO: المربّي';
+  String get almrby => 'Breeder';
 
   @override
-  String get no11 => 'TODO: الجسم كاملاً';
+  String get no11 => 'The whole body';
 
   @override
-  String get no12 => 'TODO: وجّه الكاميرا لالتقاط الحمامة بالكامل من الجانب';
+  String get no12 =>
+      'Point the camera to capture the entire pigeon from the side';
 
   @override
-  String get aljnahYmynYsar => 'TODO: الجناح (يمين / يسار)';
+  String get aljnahYmynYsar => 'Wing (right/left)';
 
   @override
-  String get afrdAljnahWqrbhMnAlkamyra => 'TODO: افرد الجناح وقربه من الكاميرا';
+  String get afrdAljnahWqrbhMnAlkamyra =>
+      'Spread the wing and bring it close to the camera';
 
   @override
-  String get alaynMakrw => 'TODO: العين (ماكرو)';
+  String get alaynMakrw => 'eye (macro)';
 
   @override
-  String get no13 => 'TODO: قرّب الكاميرا من العين لالتقاط التفاصيل';
+  String get no13 => 'Bring the camera closer to the eye to capture details';
 
   @override
   String get takdMnWdwhArqamAldbla =>
-      'TODO: تأكد من وضوح أرقام الدبلة في المربع أسفل الشاشة';
+      'Make sure the dial numbers are clear in the box at the bottom of the screen';
 
   @override
-  String get rqmAldbla => 'TODO: رقم الدبلة';
+  String get rqmAldbla => 'Ring number';
 
   @override
-  String get mtlwbIthnAlkamyra => 'TODO: مطلوب إذن الكاميرا';
+  String get mtlwbIthnAlkamyra => 'Camera permission is required';
 
   @override
-  String get no14 => 'TODO: لا توجد كاميرا متاحة';
+  String get no14 => 'No camera available';
 
   @override
-  String get tathrTshghylAlkamyra => 'TODO: تعذّر تشغيل الكاميرا';
+  String get tathrTshghylAlkamyra => 'The camera could not be turned on';
 
   @override
-  String get fshlDmjAlfydyw => 'TODO: فشل دمج الفيديو';
+  String get fshlDmjAlfydyw => 'Video merging failed';
 
   @override
-  String get fshlDmjAlfydyw2 => 'TODO: فشل دمج الفيديو';
+  String get fshlDmjAlfydyw2 => 'Video merging failed';
 
   @override
   String get thabtSybdaAltsjylTlqayya =>
-      'TODO: ثابت ✓ — سيبدأ التسجيل تلقائياً';
+      'Fixed ✓ — Recording will start automatically';
 
   @override
-  String get thbtAlkamyraLbdAltsjyl => 'TODO: ثبّت الكاميرا لبدء التسجيل';
+  String get thbtAlkamyraLbdAltsjyl =>
+      'Stabilize the camera to start recording';
 
   @override
-  String get add2 => 'TODO: إضافة غرفة جديدة';
+  String get add2 => 'Add a new room';
 
   @override
-  String get errorOccurred3 => 'TODO: حدث خطأ، حاول مجدداً';
+  String get errorOccurred3 => 'An error occurred, try again';
 
   @override
-  String get mthalHmamAlzajlAlthhby => 'TODO: مثال: حمام الزاجل الذهبي';
+  String get mthalHmamAlzajlAlthhby => 'Example: golden carrier pigeon';
 
   @override
-  String get rooms2 => 'TODO: أدخل اسم الغرفة';
+  String get rooms2 => 'Enter the room name';
 
   @override
-  String get no15 => 'TODO: الاسم قصير جداً';
+  String get no15 => 'The name is too short';
 
   @override
-  String get no16 => 'TODO: الاسم المعروض';
+  String get no16 => 'Display name';
 
   @override
-  String get asmkFyAlmnsa => 'TODO: اسمك في المنصة';
+  String get asmkFyAlmnsa => 'Your name on the platform';
 
   @override
-  String get no17 => 'TODO: الاسم مطلوب';
+  String get no17 => 'Name required';
 
   @override
-  String get akhtrDwltk => 'TODO: اختر دولتك';
+  String get akhtrDwltk => 'Choose your country';
 
   @override
-  String get alamla => 'TODO: العملة';
+  String get alamla => 'Currency';
 
   @override
-  String get akhtrAlamla => 'TODO: اختر العملة';
+  String get akhtrAlamla => 'Select currency';
 
   @override
-  String get mntqaAlkhtr => 'TODO: منطقة الخطر';
+  String get mntqaAlkhtr => 'Danger zone';
 
   @override
-  String get msr => 'TODO: مصر';
+  String get msr => 'Egypt';
 
   @override
-  String get alsawdya => 'TODO: السعودية';
+  String get alsawdya => 'Saudi Arabia';
 
   @override
-  String get alimarat => 'TODO: الإمارات';
+  String get alimarat => 'The UAE';
 
   @override
-  String get alkwyt => 'TODO: الكويت';
+  String get alkwyt => 'Kuwait';
 
   @override
-  String get qtr => 'TODO: قطر';
+  String get qtr => 'Qatar';
 
   @override
-  String get albhryn => 'TODO: البحرين';
+  String get albhryn => 'Bahrain';
 
   @override
-  String get aman => 'TODO: عُمان';
+  String get aman => 'Oman';
 
   @override
-  String get alardn => 'TODO: الأردن';
+  String get alardn => 'Jordan';
 
   @override
-  String get alaraq => 'TODO: العراق';
+  String get alaraq => 'Iraq';
 
   @override
-  String get lbnan => 'TODO: لبنان';
+  String get lbnan => 'Lebanon';
 
   @override
-  String get swrya => 'TODO: سوريا';
+  String get swrya => 'Syria';
 
   @override
-  String get flstyn => 'TODO: فلسطين';
+  String get flstyn => 'Palestine';
 
   @override
-  String get alymn => 'TODO: اليمن';
+  String get alymn => 'Yemen';
 
   @override
-  String get almghrb => 'TODO: المغرب';
+  String get almghrb => 'Morocco';
 
   @override
-  String get twns => 'TODO: تونس';
+  String get twns => 'Tunisia';
 
   @override
-  String get aljzayr => 'TODO: الجزائر';
+  String get aljzayr => 'Algeria';
 
   @override
-  String get lybya => 'TODO: ليبيا';
+  String get lybya => 'Libya';
 
   @override
-  String get alswdan => 'TODO: السودان';
+  String get alswdan => 'Sudan';
 
   @override
-  String get trkya => 'TODO: تركيا';
+  String get trkya => 'Türkiye';
 
   @override
-  String get errorOccurred4 => 'TODO: حدث خطأ، حاول مجدداً';
+  String get errorOccurred4 => 'An error occurred, try again';
 
   @override
-  String get edit2 => 'TODO: تعديل الغرفة';
+  String get edit2 => 'Room modification';
 
   @override
-  String get rooms3 => 'TODO: اسم الغرفة';
+  String get rooms3 => 'Room name';
 
   @override
-  String get mthalHmamAlzajlAlthhby2 => 'TODO: مثال: حمام الزاجل الذهبي';
+  String get mthalHmamAlzajlAlthhby2 => 'Example: golden carrier pigeon';
 
   @override
-  String get rooms4 => 'TODO: أدخل اسم الغرفة';
+  String get rooms4 => 'Enter the room name';
 
   @override
-  String get no18 => 'TODO: الاسم قصير جداً';
+  String get no18 => 'The name is too short';
 
   @override
-  String get aldwla => 'TODO: الدولة';
+  String get aldwla => 'State';
 
   @override
-  String get loading8 => 'TODO: حدث خطأ في تحميل الملف الشخصي';
+  String get loading8 => 'An error occurred loading the profile';
 
   @override
-  String get buyer3 => 'TODO: مشتري';
+  String get buyer3 => 'Buyer';
 
   @override
-  String get baya => 'TODO: بائع';
+  String get baya => 'Seller';
 
   @override
-  String get ghyrMfal => 'TODO: غير مفعّل';
+  String get ghyrMfal => 'Inactive';
 
   @override
-  String get mfal => 'TODO: مفعّل';
+  String get mfal => 'Activated';
 
   @override
-  String get salh => 'TODO: صالح';
+  String get salh => 'righteous';
 
   @override
-  String get ghyrSalh => 'TODO: غير صالح';
+  String get ghyrSalh => 'Invalid';
 
   @override
-  String get rsydAlkashbak => 'TODO: رصيد الكاشباك';
+  String get rsydAlkashbak => 'Cashback balance';
 
   @override
-  String get alamla2 => 'TODO: العملة';
+  String get alamla2 => 'Currency';
 
   @override
-  String get no19 => 'TODO: تاريخ الانضمام';
+  String get no19 => 'Joining date';
 
   @override
-  String get altlbatAlmktmla => 'TODO: الطلبات المكتملة';
+  String get altlbatAlmktmla => 'Completed orders';
 
   @override
-  String get aldawatAlnajha => 'TODO: الدعوات الناجحة';
+  String get aldawatAlnajha => 'Successful invitations';
 
   @override
-  String get khsmAlmstwa => 'TODO: خصم المستوى';
+  String get khsmAlmstwa => 'Level discount';
 
   @override
-  String get kashBakAlmstwa => 'TODO: كاش باك المستوى';
+  String get kashBakAlmstwa => 'Cashback level';
 
   @override
-  String get alarwdWaltkhfydat => 'TODO: العروض والتخفيضات';
+  String get alarwdWaltkhfydat => 'Offers and discounts';
 
   @override
-  String get arwdkAlkhasa => 'TODO: عروضك الخاصة';
+  String get arwdkAlkhasa => 'Your special offers';
 
   @override
-  String get arwdAltkhfyd => 'TODO: عروض التخفيض';
+  String get arwdAltkhfyd => 'Discount offers';
 
   @override
-  String get arwdAlkashBak => 'TODO: عروض الكاش باك';
+  String get arwdAlkashBak => 'Cashback offers';
 
   @override
-  String get tkhfyd => 'TODO: تخفيض';
+  String get tkhfyd => 'discount';
 
   @override
-  String get kashBak => 'TODO: كاش باك';
+  String get kashBak => 'Cashback';
 
   @override
-  String get racingType4 => 'TODO: تفاصيل السباق';
+  String get racingType4 => 'Race details';
 
   @override
-  String get loading9 => 'TODO: حدث خطأ في تحميل السباق';
+  String get loading9 => 'An error occurred loading the race';
 
   @override
-  String get no20 => 'TODO: وقت الإطلاق';
+  String get no20 => 'Launch time';
 
   @override
-  String get addAltywr => 'TODO: عدد الطيور';
+  String get addAltywr => 'Number of birds';
 
   @override
-  String get addAlmtsabqyn => 'TODO: عدد المتسابقين';
+  String get addAlmtsabqyn => 'Number of contestants';
 
   @override
-  String get almsafaAlmkhtta => 'TODO: المسافة المخططة';
+  String get almsafaAlmkhtta => 'Planned distance';
 
   @override
-  String get halaAltqs => 'TODO: حالة الطقس';
+  String get halaAltqs => 'weather';
 
   @override
-  String get no21 => 'TODO: ملاحظات';
+  String get no21 => 'comments';
 
   @override
-  String get errorOccurred5 => 'TODO: حدث خطأ';
+  String get errorOccurred5 => 'An error occurred';
 
   @override
-  String get search4 => 'TODO: ابحث برقم حلقة الحمام أو اسم المتسابق';
+  String get search4 => 'Search by pigeon ring number or racer name';
 
   @override
-  String get errorOccurred6 => 'TODO: حدث خطأ';
+  String get errorOccurred6 => 'An error occurred';
 
   @override
-  String get no22 => 'TODO: لا توجد نتائج مطابقة';
+  String get no22 => 'No matching results found';
 
   @override
-  String get altalyqat => 'TODO: التعليقات';
+  String get altalyqat => 'Comments';
 
   @override
-  String get brnamjAlihala => 'TODO: برنامج الإحالة';
+  String get brnamjAlihala => 'Referral program';
 
   @override
-  String get loading10 => 'TODO: فشل في تحميل الكود';
+  String get loading10 => 'Failed to load code';
 
   @override
-  String get adkhlAlkwdHna => 'TODO: أدخل الكود هنا...';
+  String get adkhlAlkwdHna => 'Enter the code here...';
 
   @override
-  String get alfya2 => 'TODO: الفئة';
+  String get alfya2 => 'Category';
 
   @override
-  String get asmAlmntj => 'TODO: اسم المنتج';
+  String get asmAlmntj => 'Product name';
 
   @override
-  String get mthalAlfHmamBrymks => 'TODO: مثال: علف حمام بريمكس';
+  String get mthalAlfHmamBrymks => 'Example: premix pigeon feed';
 
   @override
-  String get no23 => 'TODO: الاسم يجب أن يكون 3 أحرف على الأقل';
+  String get no23 => 'The name must be at least 3 characters long';
 
   @override
-  String get sfAlmntjBshklWadh => 'TODO: صف المنتج بشكل واضح...';
+  String get sfAlmntjBshklWadh => 'Describe the product clearly...';
 
   @override
-  String get alwsfMtlwb => 'TODO: الوصف مطلوب';
+  String get alwsfMtlwb => 'Description required';
 
   @override
-  String get alsarJM => 'TODO: السعر (ج.م)';
+  String get alsarJM => 'Price (EGP)';
 
   @override
-  String get sarGhyrSalh => 'TODO: سعر غير صالح';
+  String get sarGhyrSalh => 'Invalid price';
 
   @override
-  String get kmyaGhyrSalha => 'TODO: كمية غير صالحة';
+  String get kmyaGhyrSalha => 'Invalid quantity';
 
   @override
-  String get alhala2 => 'TODO: الحالة';
+  String get alhala2 => 'the condition';
 
   @override
-  String get alswrHta => 'TODO: الصور (حتى 5)';
+  String get alswrHta => 'Photos (up to 5)';
 
   @override
-  String get packageLabel2 => 'TODO: الباقة المستخدمة';
+  String get packageLabel2 => 'Package used';
 
   @override
-  String get add3 => 'TODO: إضافة المنتج';
+  String get add3 => 'Add product';
 
   @override
-  String get save5 => 'TODO: حفظ التعديلات';
+  String get save5 => 'Save modifications';
 
   @override
-  String get edit3 => 'TODO: تعديل المنتج';
+  String get edit3 => 'Modify the product';
 
   @override
-  String get add4 => 'TODO: إضافة منتج جديد';
+  String get add4 => 'Add a new product';
 
   @override
-  String get iksswarat => 'TODO: إكسسوارات';
+  String get iksswarat => 'accessories';
 
   @override
-  String get no24 => 'TODO: أعلاف والحبوب';
+  String get no24 => 'Feed and grains';
 
   @override
-  String get no25 => 'TODO: مكملات غذائية';
+  String get no25 => 'Nutritional supplements';
 
   @override
-  String get mtah => 'TODO: متاح';
+  String get mtah => 'available';
 
   @override
-  String get mbaa => 'TODO: مباع';
+  String get mbaa => 'Sold out';
 
   @override
-  String get active3 => 'TODO: غير نشط';
+  String get active3 => 'Inactive';
 
   @override
-  String get errorOccurred7 => 'TODO: حدث خطأ';
+  String get errorOccurred7 => 'An error occurred';
 
   @override
-  String get all3 => 'TODO: الكل';
+  String get all3 => 'everyone';
 
   @override
-  String get iksswarat2 => 'TODO: إكسسوارات';
+  String get iksswarat2 => 'accessories';
 
   @override
-  String get no26 => 'TODO: مكملات';
+  String get no26 => 'Supplements';
 
   @override
-  String get no27 => 'TODO: أعلاف';
+  String get no27 => 'Feed';
 
   @override
-  String get lmTdfAyMntjatBad => 'TODO: لم تضف أي منتجات بعد';
+  String get lmTdfAyMntjatBad => 'You haven\'t added any products yet';
 
   @override
-  String get no28 => 'TODO: لا توجد منتجات في هذه الفئة';
+  String get no28 => 'There are no products in this category';
 
   @override
-  String get loading11 => 'TODO: حدث خطأ في تحميل المنتجات';
+  String get loading11 => 'An error occurred loading products';
 
   @override
   String jM4(double price) {
-    return 'TODO: $price ج.م';
+    return '$price EGP';
   }
 
   @override
   String qtaa(int count) {
-    return 'TODO: $count قطعة';
+    return '$count Piece';
   }
 
   @override
-  String get alakthrShabya => 'TODO: الأكثر شعبية';
+  String get alakthrShabya => 'Most popular';
 
   @override
-  String get shhr2 => 'TODO: شهر';
+  String get shhr2 => 'month';
 
   @override
-  String get shhran => 'TODO: شهران';
+  String get shhran => 'Two months';
 
   @override
   String ashhr(int days) {
-    return 'TODO: $days أشهر';
+    return '$days months';
   }
 
   @override
   String ywm3(Object days) {
-    return 'TODO: $days يوم';
+    return '$days day';
   }
 
   @override
   String nqtaIjmalya(Object points) {
-    return 'TODO: $points نقطة إجمالية';
+    return '$points Total point';
   }
 
   @override
   String auction11(Object auctionCost) {
-    return 'TODO: إنشاء مزاد: $auctionCost نقطة لكل مزاد';
+    return 'Create an auction: $auctionCost Points per auction';
   }
 
   @override
   String nshrMntjNqtaLklMntj(Object productCost) {
-    return 'TODO: نشر منتج: $productCost نقطة لكل منتج';
+    return 'Post a product: $productCost Point for each product';
   }
 
   @override
   String salhaLmda(Object value) {
-    return 'TODO: صالحة لمدة $value';
+    return 'Valid for $value';
   }
 
   @override
   String get no29 =>
-      'TODO: تم تقديم طلب الاشتراك بنجاح سيتم تفعيل الباقة من قِبَل المشرف قريباً';
+      'The subscription request has been submitted successfully. The package will be activated by the admin soon';
 
   @override
-  String get errorOccurred8 => 'TODO: حدث خطأ غير متوقع';
+  String get errorOccurred8 => 'An unexpected error occurred';
 
   @override
-  String get bantzarTfaylAlmshrf => 'TODO: بانتظار تفعيل المشرف';
+  String get bantzarTfaylAlmshrf => 'Waiting for admin activation';
 
   @override
-  String get tmIrfaqIthbatAldfa => 'TODO: تم إرفاق إثبات الدفع';
+  String get tmIrfaqIthbatAldfa => 'Proof of payment is attached';
 
   @override
-  String get lmYrfqIthbatAldfa => 'TODO: لم يُرفق إثبات الدفع';
+  String get lmYrfqIthbatAldfa => 'No proof of payment is included';
 
   @override
-  String get ynayr => 'TODO: يناير';
+  String get ynayr => 'January';
 
   @override
-  String get ywnyw => 'TODO: يونيو';
+  String get ywnyw => 'June';
 
   @override
-  String get mayw => 'TODO: مايو';
+  String get mayw => 'May';
 
   @override
-  String get fbrayr => 'TODO: فبراير';
+  String get fbrayr => 'February';
 
   @override
-  String get mars => 'TODO: مارس';
+  String get mars => 'March';
 
   @override
-  String get abryl => 'TODO: أبريل';
+  String get abryl => 'April';
 
   @override
-  String get dysmbr => 'TODO: ديسمبر';
+  String get dysmbr => 'December';
 
   @override
-  String get ywlyw => 'TODO: يوليو';
+  String get ywlyw => 'July';
 
   @override
-  String get aghsts => 'TODO: أغسطس';
+  String get aghsts => 'August';
 
   @override
-  String get sbtmbr => 'TODO: سبتمبر';
+  String get sbtmbr => 'September';
 
   @override
-  String get aktwbr => 'TODO: أكتوبر';
+  String get aktwbr => 'October';
 
   @override
-  String get nwfmbr => 'TODO: نوفمبر';
+  String get nwfmbr => 'November';
 
   @override
   String auction12(Object auctionCost) {
-    return 'TODO: مزاد: $auctionCost نقطة';
+    return 'Auction: $auctionCost point';
   }
 
   @override
   String mntjNqta(Object productCost) {
-    return 'TODO: منتج: $productCost نقطة';
+    return 'Product: $productCost point';
   }
 
   @override
-  String get akhtrMlf => 'TODO: اختر ملف (JPG / PNG / PDF)';
+  String get akhtrMlf => 'Choose file (JPG/PNG/PDF)';
 
   @override
-  String get jM5 => 'TODO: ج.م';
+  String get jM5 => 'J.M';
 
   @override
-  String get packageLabel3 => 'TODO: اختر هذه الباقة';
+  String get packageLabel3 => 'Choose this package';
 
   @override
-  String get subscribe => 'TODO: اشترك الآن';
+  String get subscribe => 'Subscribe now';
 
   @override
   String get racingChampion => 'racing, champion, ...';
@@ -4286,4 +4303,2781 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sortMostBidders => 'Most Bidders';
+
+  @override
+  String get buyPointsCardTitle => 'Buy Points';
+
+  @override
+  String get buyPointsCardSubtitle =>
+      'Buy extra points with cash via payment proof';
+
+  @override
+  String get permissionRequiredTitle => 'Permission Required';
+
+  @override
+  String get openSettingsBtn => 'Open Settings';
+
+  @override
+  String get galleryPermissionRationale =>
+      'The app needs access to your photos to choose an image from the gallery.';
+
+  @override
+  String get cameraPermissionRationale =>
+      'The app needs camera access to take a photo.';
+
+  @override
+  String get microphonePermissionRationale =>
+      'The app needs microphone access to record video.';
+
+  @override
+  String get welcome => 'Welcome';
+
+  @override
+  String get appTagline => 'Pigeon racing auction platform';
+
+  @override
+  String get chooseAccountType => 'Choose your account type to get started';
+
+  @override
+  String get orText => 'or';
+
+  @override
+  String get alreadyHaveAccount => 'Already have an account?';
+
+  @override
+  String get trustedPlatform => 'A trusted, certified platform';
+
+  @override
+  String get termsNotice =>
+      'By continuing, you agree to the Terms & Conditions and Privacy Policy';
+
+  @override
+  String get termsLink => 'Terms & Conditions';
+
+  @override
+  String get privacyLink => 'Privacy Policy';
+
+  @override
+  String get noAccount => 'Don\'t have an account?';
+
+  @override
+  String get createNewAccount => 'Create New Account';
+
+  @override
+  String get cityHint => 'Choose your country first';
+
+  @override
+  String get cityHintActive => 'Enter your city/governorate';
+
+  @override
+  String get agreeToTerms => 'I agree to the Terms & Conditions and ';
+
+  @override
+  String get idPhoto => 'ID or Personal Card Photo';
+
+  @override
+  String get uploadIdHint => 'Tap to upload your ID photo';
+
+  @override
+  String get companyName => 'Company / Store Name';
+
+  @override
+  String get companyNameHint => 'Enter your business name';
+
+  @override
+  String get businessType => 'Business Type';
+
+  @override
+  String get businessTypeHint => 'e.g. pigeon supplies, medicine, feed';
+
+  @override
+  String get commercialReg => 'Commercial Registration Number (optional)';
+
+  @override
+  String get commercialRegHint => 'Commercial registration number';
+
+  @override
+  String get taxCardPhoto => 'Tax Card or Commercial Registration Photo';
+
+  @override
+  String get uploadDocHint => 'Tap to upload the image';
+
+  @override
+  String get invalidCredentials => 'Invalid email or password';
+
+  @override
+  String get loginSuccess => 'Logged in successfully';
+
+  @override
+  String get demoAccountsLabel => 'Demo Accounts';
+
+  @override
+  String get fieldRequiredError => 'This field is required';
+
+  @override
+  String get invalidEmailError => 'Invalid email address';
+
+  @override
+  String get passwordTooShortError => 'Password must be at least 8 characters';
+
+  @override
+  String get passwordAllNumericError => 'Password cannot be numbers only';
+
+  @override
+  String get passwordsDoNotMatchError => 'Passwords do not match';
+
+  @override
+  String get invalidPhoneError => 'Invalid phone number';
+
+  @override
+  String get usernameTooShortError => 'Username must be at least 3 characters';
+
+  @override
+  String get usernameTooLongError => 'Username cannot exceed 150 characters';
+
+  @override
+  String get usernameInvalidCharsError =>
+      'Only letters, numbers, and . @ + - _ are allowed';
+
+  @override
+  String get paymentMethodBankTransfer => 'Bank Transfer';
+
+  @override
+  String get paymentMethodInstapay => 'InstaPay';
+
+  @override
+  String get paymentMethodCashWallet => 'E-Wallet';
+
+  @override
+  String get failurePolicyReopen => 'Reopen the auction for 6 hours';
+
+  @override
+  String get failurePolicySecondBidder => 'Award to the previous bidder';
+
+  @override
+  String get countryHint => 'Choose your country';
+
+  @override
+  String get pedigreeEnterRingNumberError => 'Enter the ring number';
+
+  @override
+  String get pedigreeAddPhotoError => 'Please add a photo of the bird';
+
+  @override
+  String get pedigreeSoldFieldsRequiredError =>
+      'When status is \"Sold\", you must enter the sale price, buyer name and buyer phone';
+
+  @override
+  String get pedigreeOlrPointNameRequiredError =>
+      'When status is \"Active OLR\" or \"Lost OLR\", you must enter the point name';
+
+  @override
+  String get pedigreeOwnerNameRequiredError => 'Enter the owner name';
+
+  @override
+  String get pedigreePhotoUploadFailedError =>
+      'Failed to upload the photo, please try again';
+
+  @override
+  String get pedigreeSaveFailedError => 'Failed to save';
+
+  @override
+  String get pedigreeEditBirdTitle => 'Edit Bird';
+
+  @override
+  String get pedigreeAddBirdTitle => 'Add Bird';
+
+  @override
+  String get pedigreeBirdPhotoLabel => 'Bird photo *';
+
+  @override
+  String get pedigreeNameLabel => 'Name';
+
+  @override
+  String get pedigreeNameHint => 'Bird name';
+
+  @override
+  String get pedigreeRingNumberLabel => 'Ring number';
+
+  @override
+  String get pedigreeRingColourLabel => 'Ring colour';
+
+  @override
+  String get pedigreeStatusLabel => 'Status';
+
+  @override
+  String get pedigreeSalePriceLabel => 'Sale price';
+
+  @override
+  String get pedigreeBuyerNameLabel => 'Buyer name';
+
+  @override
+  String get pedigreeBuyerPhoneLabel => 'Buyer phone';
+
+  @override
+  String get pedigreeBuyerPhoneHint => 'Buyer\'s phone number';
+
+  @override
+  String get pedigreePointNameLabel => 'Point name';
+
+  @override
+  String get pedigreeOwnerLabel => 'Owner *';
+
+  @override
+  String get pedigreeOwnerHint => 'Owner name';
+
+  @override
+  String get pedigreeBirthdayLabel => 'Birth date';
+
+  @override
+  String get pedigreeRecordDateLabel => 'Flying record date';
+
+  @override
+  String get pedigreeColourLabel => 'Colour';
+
+  @override
+  String get pedigreeFatherLabel => 'Father';
+
+  @override
+  String get pedigreeMotherLabel => 'Mother';
+
+  @override
+  String get pedigreeParentInheritHint =>
+      'Choosing a father or mother from your birds automatically inherits its pedigree tree.';
+
+  @override
+  String get pedigreeSaveChangesButton => 'Save changes';
+
+  @override
+  String get pedigreeSaveBirdButton => 'Save bird';
+
+  @override
+  String get pedigreeChooseDateHint => 'Choose date';
+
+  @override
+  String get pedigreeDeleteBirdTitle => 'Delete Bird';
+
+  @override
+  String get pedigreeDeleteBirdConfirm =>
+      'Are you sure you want to delete this bird?';
+
+  @override
+  String get pedigreeViewTreeButton => 'Pedigree tree';
+
+  @override
+  String get pedigreeMedicationsTitle => 'Medications';
+
+  @override
+  String get pedigreeAddButton => 'Add';
+
+  @override
+  String get pedigreeNoMedicationsMessage => 'No medications recorded yet';
+
+  @override
+  String get pedigreeDeleteMedicationTitle => 'Delete record';
+
+  @override
+  String get pedigreeDeleteMedicationConfirm =>
+      'Are you sure you want to delete this treatment record?';
+
+  @override
+  String get pedigreeAddMedicationTitle => 'Add medication';
+
+  @override
+  String get pedigreeEditMedicationTitle => 'Edit medication';
+
+  @override
+  String get pedigreeTreatmentDateLabel => 'Treatment date';
+
+  @override
+  String get pedigreeTreatmentTypeLabel => 'Treatment type';
+
+  @override
+  String get pedigreeTreatmentTypeHint => 'e.g. Antibiotic';
+
+  @override
+  String get pedigreeDosageLabel => 'Dosage';
+
+  @override
+  String get pedigreeDosageHint => 'e.g. 5ml twice daily';
+
+  @override
+  String get pedigreeMedicationNotesLabel => 'Notes (optional)';
+
+  @override
+  String pedigreeMedicationSummary(String date, String dosage) {
+    return 'Date: $date   •   Dosage: $dosage';
+  }
+
+  @override
+  String get pedigreeCertRingNumberRequiredError =>
+      'Enter the bird\'s ring number';
+
+  @override
+  String get pedigreeCertGenericError => 'An error occurred, please try again';
+
+  @override
+  String get pedigreeCertAddTitle => 'Add Pedigree Certificate';
+
+  @override
+  String get pedigreeCertInfoBanner =>
+      'Enter the bird\'s pedigree details to add them to its record';
+
+  @override
+  String get pedigreeCertDataSectionTitle => 'Pedigree Details';
+
+  @override
+  String get pedigreeCertRingNumberLabel => 'Bird ring number *';
+
+  @override
+  String get pedigreeCertRingNumberHint => 'Enter the band number';
+
+  @override
+  String get pedigreeCertDescriptionLabel => 'Pedigree description';
+
+  @override
+  String get pedigreeCertDescriptionHint =>
+      'Enter a pedigree description (optional)';
+
+  @override
+  String get pedigreeCertSavingLabel => 'Saving...';
+
+  @override
+  String get pedigreeCertSaveButton => 'Save pedigree certificate';
+
+  @override
+  String get almalwmatAlasasya => 'Basic information';
+
+  @override
+  String get mthalSbyd => 'Example: Speed';
+
+  @override
+  String get mtlwb => 'required';
+
+  @override
+  String get mthal => 'Example: EG-2024-123456';
+
+  @override
+  String get mtlwb2 => 'required';
+
+  @override
+  String get mthalAbyd => 'Example: white';
+
+  @override
+  String get mtlwb3 => 'required';
+
+  @override
+  String get mthalHwmr => 'Example: Homer';
+
+  @override
+  String get mtlwb4 => 'required';
+
+  @override
+  String get mwasfatIdafyaAnAltayr =>
+      'Additional specifications about the bird...';
+
+  @override
+  String get racingType5 => 'Race data';
+
+  @override
+  String get altsnyfAkhtyary => 'Classification (optional)';
+
+  @override
+  String get previous2 => 'Record of previous races (optional)';
+
+  @override
+  String swrAltayrMtlwbSwrAla(Object _minImages) {
+    return 'Photos of the bird (at least $_minImages photos required)';
+  }
+
+  @override
+  String get lmYtmMnhIthnAlwswl =>
+      'Permission to access the images has not been granted';
+
+  @override
+  String get fydywAlzajlMtlwb => 'Al-Zajel video (required)';
+
+  @override
+  String get iaadaTswyrAlfydyw => 'Reshoot the video';
+
+  @override
+  String get tswyrFydywAlzajl => 'Filming a video of Al-Zajel';
+
+  @override
+  String get yrjaIdkhalAlwsf => 'Please enter a description';
+
+  @override
+  String get no30 => 'Please upload the cover image';
+
+  @override
+  String get no31 => 'Please select start and end times';
+
+  @override
+  String get no32 => 'The end time must be later than the start time';
+
+  @override
+  String get minimumBid4 => 'Please enter the minimum increase';
+
+  @override
+  String get add5 => 'At least two birds must be added';
+
+  @override
+  String multipleType2(Object _maxBirds) {
+    return 'The maximum number of birds in a multi-auction is $_maxBirds';
+  }
+
+  @override
+  String get no33 =>
+      'The same ring number cannot be added more than once in the same auction';
+
+  @override
+  String get yrjaIdkhalAsaarShyhaLjmya =>
+      'Please enter correct prices for all birds';
+
+  @override
+  String get almhlaYjbAnTkwnByn =>
+      'The time limit should be between 3 and 5 minutes';
+
+  @override
+  String get yrjaAkhtyarMdaSdadAlarbwn =>
+      'Please choose the term to pay the deposit';
+
+  @override
+  String get yrjaThdydAlijraAndAdm =>
+      'Please specify the procedure when the deposit is not paid';
+
+  @override
+  String get add6 => 'Please add at least one payment method';
+
+  @override
+  String get yrjaIdkhalMblghArbwnDkhwl =>
+      'Please enter a valid entry deposit amount';
+
+  @override
+  String get add7 =>
+      'Please add at least one payment method to your entry deposit';
+
+  @override
+  String fshlRfaSwrTayr(Object name) {
+    return 'Failed to upload bird photos \"$name\", please try again.';
+  }
+
+  @override
+  String get multipleType3 => 'Multiple auction';
+
+  @override
+  String get auction13 => 'Auction information';
+
+  @override
+  String get no34 => 'Cover photo';
+
+  @override
+  String get no35 => 'Cover photo';
+
+  @override
+  String get altwqyt => 'Timing';
+
+  @override
+  String get wqtAlbd => 'Start time';
+
+  @override
+  String get akhtrWqtAlbd => 'Choose a start time';
+
+  @override
+  String get no36 => 'End time';
+
+  @override
+  String get no37 => 'Choose an end time';
+
+  @override
+  String get iadadatAlmzayda => 'Bidding settings';
+
+  @override
+  String get minimumBid5 => 'Minimum increase';
+
+  @override
+  String get yrjaIdkhalQymaShyha => 'Please enter a valid value';
+
+  @override
+  String get alwswmAkhtyary => 'Tags (optional)';
+
+  @override
+  String get mthalNadrMmyz => 'Example: rare, special';
+
+  @override
+  String tayr(Object value) {
+    return 'Bird $value';
+  }
+
+  @override
+  String get no38 => 'Starting price';
+
+  @override
+  String get altmdydAltlqayy => 'Automatic extension';
+
+  @override
+  String get no39 =>
+      'Automatically extend the auction when there is a bid near the end';
+
+  @override
+  String get mdaAltmdydBaldqayq => 'Extension duration (minutes)';
+
+  @override
+  String get almhlaYjbAnTkwnByn2 =>
+      'The time limit should be between 3 and 5 minutes';
+
+  @override
+  String get shrwtAldfa => 'Payment terms';
+
+  @override
+  String get auction14 => 'Conditional auction';
+
+  @override
+  String get auction15 => 'Activate special payment terms for the auction';
+
+  @override
+  String get arbwnAldkhwlShrtLlmzayda =>
+      'Entry deposit (condition for bidding)';
+
+  @override
+  String get auction16 => 'This auction requires an entry deposit to bid';
+
+  @override
+  String get ok =>
+      'The customer must pay this deposit and obtain your approval before he can bid on this…';
+
+  @override
+  String get mblghArbwnAldkhwl => 'Entrance deposit amount';
+
+  @override
+  String get yrjaIdkhalMblghShyh => 'Please enter a valid amount';
+
+  @override
+  String get yrjaIdkhalAlwsf2 => 'Please enter a description';
+
+  @override
+  String get no40 => 'Please upload the cover image';
+
+  @override
+  String get no41 => 'The end time must be later than the start time';
+
+  @override
+  String get minimumBid6 => 'Please enter the minimum increase';
+
+  @override
+  String get no42 => 'Please enter the starting price for the pair';
+
+  @override
+  String get almhlaYjbAnTkwnByn3 =>
+      'The time limit should be between 3 and 5 minutes';
+
+  @override
+  String get yrjaAkhtyarMdaSdadAlarbwn2 =>
+      'Please choose the term to pay the deposit';
+
+  @override
+  String get yrjaThdydAlijraAndAdm2 =>
+      'Please specify the procedure when the deposit is not paid';
+
+  @override
+  String get add8 => 'Please add at least one payment method';
+
+  @override
+  String get yrjaIdkhalMblghArbwnDkhwl2 =>
+      'Please enter a valid entry deposit amount';
+
+  @override
+  String get add9 =>
+      'Please add at least one payment method to your entry deposit';
+
+  @override
+  String get add10 => 'Please add the first bird';
+
+  @override
+  String get add11 => 'Please add a second bird';
+
+  @override
+  String get no43 =>
+      'The same bird (same ring number) cannot be selected twice';
+
+  @override
+  String get fshlRfaSwrAltayrAlawl =>
+      'Failed to upload photos of the first bird, please try again';
+
+  @override
+  String get fshlRfaSwrAltayrAlthany =>
+      'Failed to upload photos of the second bird, please try again';
+
+  @override
+  String get altayrAlawl => 'The first bird';
+
+  @override
+  String get altayrAlthany => 'The second bird';
+
+  @override
+  String get auction17 => 'Auction information';
+
+  @override
+  String get no44 => 'Cover photo';
+
+  @override
+  String get no45 => 'Cover photo';
+
+  @override
+  String get altwqyt2 => 'Timing';
+
+  @override
+  String get wqtAlbd2 => 'Start time';
+
+  @override
+  String get akhtrWqtAlbd2 => 'Choose a start time';
+
+  @override
+  String get no46 => 'End time';
+
+  @override
+  String get no47 => 'Choose an end time';
+
+  @override
+  String get iadadatAlmzayda2 => 'Bidding settings';
+
+  @override
+  String get minimumBid7 => 'Minimum increase';
+
+  @override
+  String get yrjaIdkhalQymaShyha2 => 'Please enter a valid value';
+
+  @override
+  String get alwswmAkhtyary2 => 'Tags (optional)';
+
+  @override
+  String get mthalNadrMmyz2 => 'Example: rare, special';
+
+  @override
+  String get no48 => 'The starting price of the pair';
+
+  @override
+  String get altmdydAltlqayy2 => 'Automatic extension';
+
+  @override
+  String get no49 =>
+      'Automatically extend the auction when there is a bid near the end';
+
+  @override
+  String get mdaAltmdydBaldqayq2 => 'Extension duration (minutes)';
+
+  @override
+  String get almhlaYjbAnTkwnByn4 =>
+      'The time limit should be between 3 and 5 minutes';
+
+  @override
+  String get shrwtAldfa2 => 'Payment terms';
+
+  @override
+  String get auction18 => 'Conditional auction';
+
+  @override
+  String get auction19 => 'Activate special payment terms for the auction';
+
+  @override
+  String get arbwnAldkhwlShrtLlmzayda2 =>
+      'Entry deposit (condition for bidding)';
+
+  @override
+  String get auction20 => 'This auction requires an entry deposit to bid';
+
+  @override
+  String get ok2 =>
+      'The customer must pay this deposit and obtain your approval before he can bid on this…';
+
+  @override
+  String get mblghArbwnAldkhwl2 => 'Entrance deposit amount';
+
+  @override
+  String get yrjaIdkhalMblghShyh2 => 'Please enter a valid amount';
+
+  @override
+  String get pairType5 => 'My husband\'s auction';
+
+  @override
+  String get altayrAlawl2 => 'The first bird';
+
+  @override
+  String get altayrAlthany2 => 'The second bird';
+
+  @override
+  String get alasaar => 'Prices';
+
+  @override
+  String get yrjaIdkhalAlwsf3 => 'Please enter a description';
+
+  @override
+  String get no50 => 'Please upload the cover image';
+
+  @override
+  String get no51 => 'Please select start and end times';
+
+  @override
+  String get no52 => 'The end time must be later than the start time';
+
+  @override
+  String get minimumBid8 => 'Please enter the minimum increase';
+
+  @override
+  String get add12 =>
+      'A minimum of two birds must be added to the race auction';
+
+  @override
+  String get no53 =>
+      'The same ring number cannot be added more than once in the same auction';
+
+  @override
+  String get yrjaIdkhalAsaarShyhaLjmya2 =>
+      'Please enter correct prices for all birds';
+
+  @override
+  String get almhlaYjbAnTkwnByn5 =>
+      'The time limit should be between 3 and 5 minutes';
+
+  @override
+  String get yrjaAkhtyarMdaSdadAlarbwn3 =>
+      'Please choose the term to pay the deposit';
+
+  @override
+  String get yrjaThdydAlijraAndAdm3 =>
+      'Please specify the procedure when the deposit is not paid';
+
+  @override
+  String get add13 => 'Please add at least one payment method';
+
+  @override
+  String get yrjaIdkhalMblghArbwnDkhwl3 =>
+      'Please enter a valid entry deposit amount';
+
+  @override
+  String get add14 =>
+      'Please add at least one payment method to your entry deposit';
+
+  @override
+  String fshlRfaSwrTayr2(Object name) {
+    return 'Failed to upload bird photos \"$name\", please try again.';
+  }
+
+  @override
+  String get racingType6 => 'One Loft Race Auction';
+
+  @override
+  String get racingType7 => 'Racing birds';
+
+  @override
+  String get auction21 => 'Auction information';
+
+  @override
+  String get no54 => 'Cover photo';
+
+  @override
+  String get no55 => 'Cover photo';
+
+  @override
+  String get altwqyt3 => 'Timing';
+
+  @override
+  String get wqtAlbd3 => 'Start time';
+
+  @override
+  String get akhtrWqtAlbd3 => 'Choose a start time';
+
+  @override
+  String get no56 => 'End time';
+
+  @override
+  String get no57 => 'Choose an end time';
+
+  @override
+  String get iadadatAlmzayda3 => 'Bidding settings';
+
+  @override
+  String get minimumBid9 => 'Minimum increase';
+
+  @override
+  String get yrjaIdkhalQymaShyha3 => 'Please enter a valid value';
+
+  @override
+  String get alwswmAkhtyary3 => 'Tags (optional)';
+
+  @override
+  String get racingType8 => 'Example: race, championship';
+
+  @override
+  String tayr2(Object value) {
+    return 'Bird $value';
+  }
+
+  @override
+  String get no58 => 'Starting price';
+
+  @override
+  String get altmdydAltlqayy3 => 'Automatic extension';
+
+  @override
+  String get no59 =>
+      'Automatically extend the auction when there is a bid near the end';
+
+  @override
+  String get mdaAltmdydBaldqayq3 => 'Extension duration (minutes)';
+
+  @override
+  String get almhlaYjbAnTkwnByn6 =>
+      'The time limit should be between 3 and 5 minutes';
+
+  @override
+  String get shrwtAldfa3 => 'Payment terms';
+
+  @override
+  String get auction22 => 'Conditional auction';
+
+  @override
+  String get auction23 => 'Activate special payment terms for the auction';
+
+  @override
+  String get arbwnAldkhwlShrtLlmzayda3 =>
+      'Entry deposit (condition for bidding)';
+
+  @override
+  String get auction24 => 'This auction requires an entry deposit to bid';
+
+  @override
+  String get ok3 =>
+      'The customer must pay this deposit and obtain your approval before he can bid on this…';
+
+  @override
+  String get mblghArbwnAldkhwl3 => 'Entrance deposit amount';
+
+  @override
+  String get yrjaIdkhalMblghShyh3 => 'Please enter a valid amount';
+
+  @override
+  String get singleType2 => 'Individual auction';
+
+  @override
+  String get altayr => 'The bird';
+
+  @override
+  String get altayr2 => 'The bird';
+
+  @override
+  String get no60 => 'Starting price';
+
+  @override
+  String get no61 => 'Starting price *';
+
+  @override
+  String get yrjaIdkhalQymaShyha4 => 'Please enter a valid value';
+
+  @override
+  String get altwqyt4 => 'Timing';
+
+  @override
+  String get wqtAlbdaya => 'Start time';
+
+  @override
+  String get akhtrWqtAlbdaya => 'Choose a start time';
+
+  @override
+  String get wqtAlnhaya => 'End time';
+
+  @override
+  String get akhtrWqtAlnhaya => 'Choose an end time';
+
+  @override
+  String get iadadatAlmzayda4 => 'Bidding settings';
+
+  @override
+  String get yrjaIdkhalQymaShyha5 => 'Please enter a valid value';
+
+  @override
+  String get alwswmAkhtyary4 => 'Tags (optional)';
+
+  @override
+  String get mthalNadrSrya => 'Example: rare, fast';
+
+  @override
+  String get altmdydAltlqayy4 => 'Automatic extension';
+
+  @override
+  String get auction25 =>
+      'Extending the auction when there is a last-minute bid';
+
+  @override
+  String get mdaAltmdydBaldqayq4 => 'Extension duration in minutes';
+
+  @override
+  String get almhlaYjbAnTkwnByn7 =>
+      'The time limit should be between 3 and 5 minutes';
+
+  @override
+  String get auction26 => 'Auction terms';
+
+  @override
+  String get auction27 => 'Auction subject to deposit';
+
+  @override
+  String get no62 =>
+      'The winner pays a deposit within 60 minutes and then pays the rest within the chosen period';
+
+  @override
+  String get arbwnAldkhwlShrtLlmzayda4 =>
+      'Entry deposit (condition for bidding)';
+
+  @override
+  String get auction28 => 'This auction requires an entry deposit to bid';
+
+  @override
+  String get ok4 =>
+      'The customer must pay this deposit and obtain your approval before he can bid on this…';
+
+  @override
+  String get mblghArbwnAldkhwl4 => 'Entrance deposit amount';
+
+  @override
+  String get yrjaIdkhalMblghShyh4 => 'Please enter a valid amount';
+
+  @override
+  String get ok5 => 'The seller must approve the entry deposit before bidding';
+
+  @override
+  String get now4 => 'You won the auction — pay your deposit now';
+
+  @override
+  String get altyrMhjwzLkAkmlAlsdad =>
+      'The bird is reserved for you — complete payment';
+
+  @override
+  String get auction29 => 'You won the auction — complete your purchase';
+
+  @override
+  String auction30(int length) {
+    return 'The auction will be ended immediately and all birds ($length) will be awarded to the highest bidder…';
+  }
+
+  @override
+  String get auction31 =>
+      'The auction will be ended immediately and awarded to the highest bidder. If there are no bids, the bid will be considered...';
+
+  @override
+  String no63(Object percent, Object days) {
+    return 'Pay your $percent% deposit now, then the rest within $days day when you win';
+  }
+
+  @override
+  String get no64 =>
+      'Pay a deposit now, then the rest within the period specified by the seller upon winning';
+
+  @override
+  String get mzaydaAadya => 'Regular bidding';
+
+  @override
+  String get no65 => 'Full payment within 48 hours upon winning';
+
+  @override
+  String get mzaydaMshrwtaBarbwn => 'Bidding conditional upon deposit';
+
+  @override
+  String tlbatArbwnAldkhwlBantzarAlmrajaa(int pendingCount) {
+    return 'Entry deposit requests ($pendingCount awaiting review)';
+  }
+
+  @override
+  String get tlbatArbwnAldkhwl => 'Entry deposit requests';
+
+  @override
+  String get no66 =>
+      '1 hour upon winning) or conditional bidding with a deposit (payment of deposit within 60 minutes';
+
+  @override
+  String get no67 =>
+      'To reserve the bird, then the rest during the following period).';
+
+  @override
+  String get singleType3 => 'Individual auction';
+
+  @override
+  String get tayrWahdAlsarYbdaMn =>
+      'One bird — price starts at your bid and goes up by bids';
+
+  @override
+  String get multipleType4 => 'Multiple auction';
+
+  @override
+  String get multipleType5 =>
+      'Multiple birds in one auction — each bird has an independent price and bids';
+
+  @override
+  String get pairType6 => 'My husband\'s auction';
+
+  @override
+  String get tayranBsarWahdMshtrkThkran =>
+      'Two birds for one shared price — two males, two females or a mix';
+
+  @override
+  String get racingType9 => 'One Loft Race Auction';
+
+  @override
+  String get view =>
+      'Multiple racing birds — Independent bidding for each bird, displaying results and rankings from previous races';
+
+  @override
+  String get auction32 => 'Auction result';
+
+  @override
+  String get active4 => 'This win is no longer active';
+
+  @override
+  String get anthtMhlaSdadAlmblghAlmtbqy =>
+      'The deadline for paying the remaining amount has expired and the entire deposit has been deducted in favor of the seller.';
+
+  @override
+  String get cancel3 =>
+      'The win has been canceled or the auction has been awarded to another bidder. See notices for more details.';
+
+  @override
+  String get alarbwnQydAlmrajaa => 'The deposit is under review';
+
+  @override
+  String get tmRfdIthbatAlarbwn => 'Proof of the deposit was rejected';
+
+  @override
+  String submit2(Object rejectionReason) {
+    return 'Reason: $rejectionReason You can resubmit before the timeout expires.';
+  }
+
+  @override
+  String get submit3 =>
+      'You can resubmit a valid proof before the time limit expires.';
+
+  @override
+  String get altyrMhjwzBasmk => 'The bird is reserved in your name 🎉';
+
+  @override
+  String get tmQbwlAlarbwnWqflAltyr =>
+      'The deposit was accepted and the bird was locked away from any other bidder. Complete the payment of the remaining amount before the end...';
+
+  @override
+  String get view2 => 'View payment request details';
+
+  @override
+  String get sdadAlmblghAlmtbqy => 'Pay the remaining amount';
+
+  @override
+  String get tmItmamAlshra => 'Purchase completed 🎉';
+
+  @override
+  String get tmAatmadAldfaWnqlMlkya =>
+      'Payment has been approved and ownership of the bird has been transferred to you. Congrats!';
+
+  @override
+  String get view3 => 'View payment request details';
+
+  @override
+  String get submit4 => 'Pay the full amount and send proof';
+
+  @override
+  String get notAvailable3 => 'Status not available';
+
+  @override
+  String get no68 =>
+      'The status of this item cannot be viewed currently. Try updating.';
+
+  @override
+  String get mzaydtkAlfayza => 'Your winning bid:';
+
+  @override
+  String get auction33 =>
+      'The payment term and deposit percentage are fixed—set by the seller when creating the auction.';
+
+  @override
+  String get nsbaAlarbwnTatmdAlaAlmda =>
+      'The deposit percentage depends on the period you choose - the periods are determined by the seller in advance.';
+
+  @override
+  String get no69 => 'Click to choose an image or proof file';
+
+  @override
+  String get mzaydtkAlfayza2 => 'Your winning bid';
+
+  @override
+  String get almblghAlmtbqy => 'The remaining amount';
+
+  @override
+  String get almblghAlmtlwb => 'Amount required:';
+
+  @override
+  String get no70 => 'Note (optional)';
+
+  @override
+  String get tlbatArbwnAldkhwl2 => 'Entry deposit requests';
+
+  @override
+  String get sbbAlrfdAkhtyary => 'Reason for rejection (optional)';
+
+  @override
+  String get bantzarAlmrajaa => 'Waiting for review';
+
+  @override
+  String get matmd => 'Certified';
+
+  @override
+  String get mrfwd => 'unacceptable';
+
+  @override
+  String get amyl => 'client';
+
+  @override
+  String get auction34 => 'My winning auctions';
+
+  @override
+  String get auction35 => 'My winning auctions';
+
+  @override
+  String get bantzarAlarbwnDqyqa => 'Waiting for the deposit - 60 minutes';
+
+  @override
+  String get mhjwzBantzarSdadAlmtbqy => 'Reserved — pending payment of balance';
+
+  @override
+  String get mktmlTmNqlAlmlkya => 'Completed — Ownership has been transferred';
+
+  @override
+  String get bantzarMrajaaAldfa => 'Waiting for payment review';
+
+  @override
+  String get bantzarAldfaAlkaml => 'Awaiting full payment';
+
+  @override
+  String get shrwtAlbaya => 'Seller\'s terms';
+
+  @override
+  String get edit4 => 'Modify the condition';
+
+  @override
+  String get add15 => 'Add a new condition';
+
+  @override
+  String get alanwan => 'the address';
+
+  @override
+  String get mtlwb5 => 'required';
+
+  @override
+  String get mthalSyasaAlirjaa => 'Example: return policy';
+
+  @override
+  String get mtlwb6 => 'required';
+
+  @override
+  String get aktbTfasylAlshrtHna => 'Enter the condition details here...';
+
+  @override
+  String get add16 => 'Add condition';
+
+  @override
+  String get rqmAlaybanAwAlhsab => 'IBAN or account number';
+
+  @override
+  String get instaBay => 'InstaPay';
+
+  @override
+  String get save6 => 'Cash wallet';
+
+  @override
+  String get save7 => 'Wallet number';
+
+  @override
+  String get mwadSdadAlwdyaa => 'Deposit payment deadline';
+
+  @override
+  String get no71 => 'Choose a due date';
+
+  @override
+  String get mdaSdadAlarbwn => 'Duration of payment of the deposit';
+
+  @override
+  String get no72 => 'If the winner does not pay the deposit within 60 minutes';
+
+  @override
+  String get auction36 => 'Reopen the auction for a short period (6 hours)';
+
+  @override
+  String get previous3 =>
+      'Awarding the bird to the previous bidder (at the same price)';
+
+  @override
+  String get fwdafwn => 'Vodafone';
+
+  @override
+  String get no73 => 'communication';
+
+  @override
+  String get awrnj => 'Orange';
+
+  @override
+  String get sbbAlrfdAkhtyary2 => 'Reason for rejection (optional)';
+
+  @override
+  String get bantzarMrajatk => 'Waiting for your review';
+
+  @override
+  String get matmdAltyrMhjwzLlfayz =>
+      'Certified — The bird is reserved for the winner';
+
+  @override
+  String get mrfwd2 => 'unacceptable';
+
+  @override
+  String get now5 => 'Accepted — you can bid now';
+
+  @override
+  String get mrfwd3 => 'unacceptable';
+
+  @override
+  String get ok6 =>
+      'Obtain the seller\'s approval before you can bid on this auction.';
+
+  @override
+  String get tqdymTlbArbwnAldkhwl => 'Submit a request for an entry deposit';
+
+  @override
+  String get iaadaTqdymAltlb => 'Resubmit the application';
+
+  @override
+  String km2(Object value, Object distanceKm) {
+    return '$value · $distanceKm km';
+  }
+
+  @override
+  String get racingType10 => 'Race/station name';
+
+  @override
+  String get mtlwb7 => 'required';
+
+  @override
+  String get racingType11 => 'Race history';
+
+  @override
+  String get almsafaKmAkhtyary => 'Distance (km) - optional';
+
+  @override
+  String get altrtybAlmrkz => 'Ranking/position';
+
+  @override
+  String get enterValidNumber3 => 'Enter an integer greater than zero';
+
+  @override
+  String get tlbTwkyl => 'Request for power of attorney';
+
+  @override
+  String get shrwtAltwkyl => 'Power of attorney terms and conditions';
+
+  @override
+  String get btqdymHthaAltlbAqrBan =>
+      'By submitting this application, I declare that all data and documents provided are correct';
+
+  @override
+  String get cancel4 =>
+      'and complete, I understand that any misleading information may result in the order being rejected or cancelled';
+
+  @override
+  String get no74 =>
+      'Power of attorney later. I agree to abide by the Pigeon Planet platform policies and regulations';
+
+  @override
+  String get no75 =>
+      'agents, and I bear full responsibility for the activities that take place';
+
+  @override
+  String get basmyFyAlmhafzaAlmkhssa =>
+      'In my name in the designated governorate.';
+
+  @override
+  String get akhtyarMlf => 'Choose a file';
+
+  @override
+  String get alswraAlshkhsya => 'Personal photo';
+
+  @override
+  String get asmAlwkyl => 'Agent name';
+
+  @override
+  String get rqmWatsab => 'WhatsApp number';
+
+  @override
+  String get asmAlnadyAltabaLh => 'The name of the club he belongs to';
+
+  @override
+  String get mthalJmayaAlabtalAlmhtrfynBasywt =>
+      'Example: Professional Champions Association in Assiut';
+
+  @override
+  String get nbthaTaryfya => 'Introduction';
+
+  @override
+  String get aktbNbthaMkhtsraAnKhbrtk =>
+      'Write a brief summary of your experience and the reason for submitting this application...';
+
+  @override
+  String get aljnsyaAldwla => 'Nationality/Country';
+
+  @override
+  String get almhafza => 'Governorate';
+
+  @override
+  String get no76 => 'There are no governorates available';
+
+  @override
+  String get akhtrAlmhafza => 'Select the governorate';
+
+  @override
+  String get yrjaAkhtyarAlmhafza => 'Please select a governorate';
+
+  @override
+  String get hsabBnky => 'Bank account';
+
+  @override
+  String get nfthAlmkhzwn => 'Out of stock';
+
+  @override
+  String get now6 => 'Order now';
+
+  @override
+  String get nfthAlmkhzwn2 => 'Out of stock';
+
+  @override
+  String get errorOccurred9 => 'An error occurred during the request';
+
+  @override
+  String get qtaa2 => '/ piece';
+
+  @override
+  String get no77 => 'Note (optional)';
+
+  @override
+  String get no78 => 'Note to management (optional)';
+
+  @override
+  String get alsaaat => 'Watches';
+
+  @override
+  String get no79 => 'Agents';
+
+  @override
+  String get klAlmarkat => 'All brands';
+
+  @override
+  String get alsaaatAlilktrwnya => 'Electronic watches';
+
+  @override
+  String get search5 => 'I\'m looking for a watch...';
+
+  @override
+  String view4(int shown, int total) {
+    return 'Showing $shown of $total clocks';
+  }
+
+  @override
+  String get no80 => 'There are no hours available at this time';
+
+  @override
+  String get no81 => 'There are no matching watches';
+
+  @override
+  String get klAldwl => 'All countries';
+
+  @override
+  String view5(int shown, int total) {
+    return 'Showing $shown of $total rooms';
+  }
+
+  @override
+  String get pointsLabel2 => 'Earn points';
+
+  @override
+  String get pointsLabel3 => 'Exchange points';
+
+  @override
+  String get no82 => 'Expiry';
+
+  @override
+  String get tsjylHsab => 'Register an account';
+
+  @override
+  String get auction37 => 'Complete an auction';
+
+  @override
+  String get mkafaaQymaAltlb => 'Order value bonus';
+
+  @override
+  String get mkafaaItmamAltlb => 'Reward for completing the order';
+
+  @override
+  String get auction38 => 'Post an auction';
+
+  @override
+  String get rating2 => 'Rating received';
+
+  @override
+  String get qbwlIhala => 'Accept a referral';
+
+  @override
+  String get awlMzaydaMktmla => 'First completed bid';
+
+  @override
+  String get fayzBalmwsm => 'Season winner';
+
+  @override
+  String get thwylKashbak => 'Cashback transfer';
+
+  @override
+  String get shraShara => 'Buy a badge';
+
+  @override
+  String get edit5 => 'Administrative modification';
+
+  @override
+  String get notSpecified2 => 'Unspecified source';
+
+  @override
+  String get nqta => 'a point';
+
+  @override
+  String get mkafaaTrhybyaBadTsjylAlhsab =>
+      'Welcome bonus after account registration.';
+
+  @override
+  String get pointsLabel4 => 'Points you won from the Lucky Wheel.';
+
+  @override
+  String get auction39 =>
+      'A reward associated with the completion of an auction.';
+
+  @override
+  String get mkafaaMhswbaBnaAlaQyma =>
+      'Bonus calculated based on the order value.';
+
+  @override
+  String get mkafaaIdafyaBsbbItmamAltlb =>
+      'Additional bonus due to order completion.';
+
+  @override
+  String get pointsLabel5 => 'Points added due to posting an auction.';
+
+  @override
+  String get pointsLabel6 =>
+      'Points due to a rating associated with your account.';
+
+  @override
+  String get mkafaaBsbbQbwlIhalaAw =>
+      'Bonus due to accepting a referral or invitation.';
+
+  @override
+  String get mkafaaAwlMzaydaMktmla => 'Bonus for first completed bid.';
+
+  @override
+  String get mkafaaMrtbtaBntyjaAwFwz =>
+      'A bonus tied to a result or win in a season.';
+
+  @override
+  String get pointsLabel7 => 'Convert cashback balance into points.';
+
+  @override
+  String get pointsLabel8 => 'Deduct points for purchasing a badge.';
+
+  @override
+  String get edit6 => 'Modification made by management.';
+
+  @override
+  String get save8 => 'This movement is recorded in the points wallet.';
+
+  @override
+  String add17(Object points, Object value) {
+    return '$points point added to your balance. Reason: $value. After this procedure...';
+  }
+
+  @override
+  String tmKhsmNqtaMnRsydk(Object points, Object value) {
+    return '$points point has been deducted from your balance. Reason: $value. After this process, I…';
+  }
+
+  @override
+  String tghyrRsydkBqymaNqtaAlsbb(Object points, Object value) {
+    return 'Your balance changed by $points points. Reason: $value. The balance after the operation...';
+  }
+
+  @override
+  String get pointsLabel9 => 'Point movement details';
+
+  @override
+  String get mathaYanyHtha => 'What does this mean?';
+
+  @override
+  String get tfasylAlamlya => 'Process details';
+
+  @override
+  String get alsbb => 'the reason';
+
+  @override
+  String get nwaAlhrka => 'Movement type';
+
+  @override
+  String get pointsLabel10 => 'Number of points';
+
+  @override
+  String get alrsydBadAlamlya => 'Balance after the transaction';
+
+  @override
+  String get almsdr => 'Source';
+
+  @override
+  String get shrhAlmsdr => 'Explain the source';
+
+  @override
+  String get kwdAlmsdr => 'Source code';
+
+  @override
+  String get rqmAlmsdr => 'Source number';
+
+  @override
+  String get rqmAlamlya => 'Transaction number';
+
+  @override
+  String get rqmAlmlf => 'File number';
+
+  @override
+  String get altarykhWalwqt => 'Date and time';
+
+  @override
+  String view6(Object shown, int length) {
+    return 'View $shown from $length auction';
+  }
+
+  @override
+  String get no83 => 'There are no matching auctions';
+
+  @override
+  String view7(int length) {
+    return 'View all auctions ($length)';
+  }
+
+  @override
+  String get no84 => 'Search by name or origin...';
+
+  @override
+  String view8(Object shown, int length) {
+    return 'View $shown from $length auction';
+  }
+
+  @override
+  String get no85 => 'There are no matching auctions';
+
+  @override
+  String get klAldwl2 => 'All countries';
+
+  @override
+  String get no86 => 'Search by name or country...';
+
+  @override
+  String view9(Object shown, int length) {
+    return 'View $shown from $length breeder';
+  }
+
+  @override
+  String get no87 => 'There are no matching breeders';
+
+  @override
+  String get search6 => 'Search by title, description, or episode number...';
+
+  @override
+  String view10(Object shown, int length) {
+    return 'View $shown from $length Upcoming auction';
+  }
+
+  @override
+  String get no88 => 'There are no matching upcoming auctions';
+
+  @override
+  String view11(int length) {
+    return 'View all auctions ($length)';
+  }
+
+  @override
+  String get search7 => 'Search auctions...';
+
+  @override
+  String get no89 => 'There are no matching auctions';
+
+  @override
+  String get search8 => 'Search your products...';
+
+  @override
+  String get no90 => 'There are no products yet';
+
+  @override
+  String get no91 => 'There are no matching products';
+
+  @override
+  String get search9 => 'Search by bird name or bird number...';
+
+  @override
+  String view12(int shown, int total) {
+    return 'Showing $shown of $total birds';
+  }
+
+  @override
+  String get no92 => 'There are no birds in the store';
+
+  @override
+  String get no93 => 'There are no matching birds';
+
+  @override
+  String view13(int length) {
+    return 'Show all birds ($length)';
+  }
+
+  @override
+  String get qymaAlfwzAlkamla => 'Full win value';
+
+  @override
+  String alarbwnAlmdfwaYwm(Object depositTierDays) {
+    return 'The deposit paid ($depositTierDays days)';
+  }
+
+  @override
+  String get alarbwnAlmdfwa2 => 'Paid deposit';
+
+  @override
+  String get tarykhDfaAlarbwn => 'Date of payment of the deposit';
+
+  @override
+  String get almtbqyHthaAltlb => 'Remaining (this order)';
+
+  @override
+  String get alajyal => 'Generations';
+
+  @override
+  String get no94 => 'Ancestors';
+
+  @override
+  String get altayr3 => 'The bird';
+
+  @override
+  String get tathrtAlqraa => 'Unable to read';
+
+  @override
+  String get save9 => 'The tree could not be saved';
+
+  @override
+  String get edit7 => 'Editing the lineage tree';
+
+  @override
+  String get add18 => 'Adding a family tree';
+
+  @override
+  String get altayrAlaslyRqmAldblaMtlwb =>
+      'Original bird — drum number required';
+
+  @override
+  String get save10 => 'Save the tree';
+
+  @override
+  String get altayrFqt => 'Only the bird';
+
+  @override
+  String hta(Object value) {
+    return 'Until $value';
+  }
+
+  @override
+  String shhadaNsb2(Object exportKey) {
+    return 'Certificate of lineage $exportKey';
+  }
+
+  @override
+  String get fshlTsdyrAlswra => 'Image export failed';
+
+  @override
+  String get fshlTsdyrMlf => 'Failed to export PDF file';
+
+  @override
+  String get pedigreeImageSaved => 'Image saved to your gallery';
+
+  @override
+  String get pedigreeImageSaveFailed =>
+      'Couldn\'t save the image to your gallery — check photo access permission';
+
+  @override
+  String get pedigreePdfSaved => 'PDF saved to the location you chose';
+
+  @override
+  String get akhtrMrbaaWahdaAlaAlaql =>
+      'Choose at least one box and mark its position';
+
+  @override
+  String get yjbThdydAhdAlmrbaatBaatbarh =>
+      'One of the squares must be marked as the bird itself';
+
+  @override
+  String get no95 =>
+      'The same position cannot be selected for more than one square';
+
+  @override
+  String get adkhlRqmAlhlqaLklMrba =>
+      'Enter the episode number for each box checked';
+
+  @override
+  String get mrajaaAlshjraAlkamla => 'Review the full tree';
+
+  @override
+  String get almwdaFyAlshjra => 'Position in the tree';
+
+  @override
+  String get rqmAlhlqa => 'Episode number *';
+
+  @override
+  String get no96 => 'Name (optional)';
+
+  @override
+  String get lmYtmRfaShhadaNsb =>
+      'A pedigree certificate has not yet been uploaded for this bird';
+
+  @override
+  String get no97 => 'There are no pedigree certificates for this bird yet';
+
+  @override
+  String get auction40 => 'Auction details';
+
+  @override
+  String get view14 =>
+      'Open the details of any auction and press the \"View Certificate of Pedigree\" button';
+
+  @override
+  String get mnBtaqaAltayr => 'From the bird card';
+
+  @override
+  String get afthBtaqaAltayrWadghtAla =>
+      'Open the bird\'s card and press the \"Certificate of Pedigree\" button';
+
+  @override
+  String get altywrAlmwthqa => 'Documented birds';
+
+  @override
+  String get shhadatAlnsbAlmwthqaTzhrBshara =>
+      'Authenticated parentage certificates appear with a green badge on the bird’s tag';
+
+  @override
+  String get save11 => 'Unable to save modifications';
+
+  @override
+  String get mthal2 => 'Example: EG 3603-2022';
+
+  @override
+  String get asmAltayrAkhtyary => 'Bird name (optional)';
+
+  @override
+  String get asmAlmalkAkhtyary => 'Owner\'s name (optional)';
+
+  @override
+  String get no98 => 'Breed type (optional)';
+
+  @override
+  String get racingType12 => 'Race results';
+
+  @override
+  String get mthal3 => 'Example: 30th 200km 1602p';
+
+  @override
+  String get akhtrMnTywrk => 'Choose from your birds';
+
+  @override
+  String get no99 => 'Search by episode number or name';
+
+  @override
+  String get no100 => 'Union';
+
+  @override
+  String get alsna => 'Sunnah';
+
+  @override
+  String get alrqm => 'Number';
+
+  @override
+  String get search10 => 'Search for the country';
+
+  @override
+  String get submit5 =>
+      'A request to purchase points has been sent, awaiting management review';
+
+  @override
+  String get adkhlMdyntk => 'Enter your city';
+
+  @override
+  String get alrqmAlqwmy => 'National number';
+
+  @override
+  String get adkhlAlrqmAlqwmy => 'Enter the national number';
+
+  @override
+  String get alanwan2 => 'the address';
+
+  @override
+  String get adkhlAnwank => 'Enter your address';
+
+  @override
+  String get tnzylKswra => 'Download as image';
+
+  @override
+  String get nqlAlmlkya => 'Transfer of ownership';
+
+  @override
+  String get nqlAlmlkya2 => 'Transfer of ownership';
+
+  @override
+  String get search11 => 'Search by seller name or phone number';
+
+  @override
+  String get no101 => 'Add a note for transfer...';
+
+  @override
+  String tfasylAlnql(Object id) {
+    return 'Transportation details #$id';
+  }
+
+  @override
+  String get malkAsly => 'Original owner';
+
+  @override
+  String get rqmAlnql => 'Transport number';
+
+  @override
+  String get nwaAlnql => 'Transport type';
+
+  @override
+  String get rqmAlasl => 'Origin number';
+
+  @override
+  String get auction41 => 'Bird number (auction)';
+
+  @override
+  String get hatfAlmrsl => 'Sender\'s phone';
+
+  @override
+  String get hatfAlmstlm => 'Recipient\'s phone';
+
+  @override
+  String get tarykhAlnql => 'Transfer date';
+
+  @override
+  String sjlMlkya(Object assetTitle) {
+    return 'Ownership record: $assetTitle';
+  }
+
+  @override
+  String get sjlNqlAlmlkya => 'Ownership transfer record';
+
+  @override
+  String get malkAsly2 => 'Original owner';
+
+  @override
+  String egpigeonsPigeons(Object buyerRole) {
+    return '$buyerRole 1 — EG Pigeons';
+  }
+
+  @override
+  String gulfWings(Object buyerRole) {
+    return '$buyerRole 2 — Gulf Wings';
+  }
+
+  @override
+  String dohaPigeons(Object buyerRole) {
+    return '$buyerRole 5 — Doha Pigeons';
+  }
+
+  @override
+  String egpigeonsPigeons2(Object sellerRole) {
+    return '$sellerRole 1 — EG Pigeons';
+  }
+
+  @override
+  String gulfWings2(Object sellerRole) {
+    return '$sellerRole 2 — Gulf Wings';
+  }
+
+  @override
+  String dohaPigeons2(Object sellerRole) {
+    return '$sellerRole 5 — Doha Pigeons';
+  }
+
+  @override
+  String get exampleMailCom => 'example@mail.com';
+
+  @override
+  String depositReviewSummary(Object winner, Object days, Object amount) {
+    return 'Winner: $winner • Duration: $days days • Deposit: $amount';
+  }
+
+  @override
+  String get agentConsentText =>
+      'By submitting this request, I confirm that all provided information and documents are accurate and complete. I understand that misleading information may result in rejection or later revocation of the agency. I agree to follow Pigeon Planet\'s agent policies and rules and accept full responsibility for activity performed in my name in the assigned governorate.';
+
+  @override
+  String get conditionalAuctionExplanation =>
+      'When bidding, you can choose between a standard bid (full payment within 48 hours after winning) or a deposit-based conditional bid (pay the deposit within 60 minutes to reserve the bird, then pay the balance within the stated period).';
+
+  @override
+  String entryDepositRequirement(Object amount) {
+    return 'You must pay an entry deposit of $amount and receive seller approval before bidding in this auction.';
+  }
+
+  @override
+  String depositProofPendingApproval(Object amount, Object days) {
+    return 'Deposit payment proof submitted ($amount — payment within $days days). Awaiting seller approval.';
+  }
+
+  @override
+  String get deadlineExpired => 'The deadline has expired';
+
+  @override
+  String durationDaysHours(int days, int hours) {
+    return '$days days and $hours hours';
+  }
+
+  @override
+  String distanceInKm(Object distance) {
+    return '$distance km';
+  }
+
+  @override
+  String get migratedText001 => 'You must shoot a video of the carrier';
+
+  @override
+  String get migratedText002 => 'Select the category';
+
+  @override
+  String get migratedText003 => 'Add previous race record';
+
+  @override
+  String get migratedText004 => 'Add photos';
+
+  @override
+  String get migratedText005 =>
+      'Please activate permission from app settings to continue';
+
+  @override
+  String get migratedText006 => 'No birds have been added yet';
+
+  @override
+  String get migratedText007 => 'Add a bird';
+
+  @override
+  String get migratedText008 =>
+      'Upon winning the regular auction, the winner must pay the full value of the bird within 48 hours.';
+
+  @override
+  String get migratedText009 =>
+      'Customer must pay this deposit and obtain your approval before they can bid on this auction';
+
+  @override
+  String get migratedText010 => 'Add the first bird of the pair';
+
+  @override
+  String get migratedText011 => 'Add the first bird';
+
+  @override
+  String get migratedText012 => 'Add the second bird to the pair';
+
+  @override
+  String get migratedText013 => 'Add the second bird';
+
+  @override
+  String get migratedText014 => 'No racing birds have been added yet';
+
+  @override
+  String get migratedText015 =>
+      'The racing auction requires a minimum of two birds';
+
+  @override
+  String get migratedText016 => 'Add a racing bird';
+
+  @override
+  String get migratedText017 =>
+      'There is no official racing record for this bird';
+
+  @override
+  String get migratedText018 => 'Please add the bird first';
+
+  @override
+  String get migratedText019 => 'Please enter a valid starting price';
+
+  @override
+  String get migratedText020 => 'Please specify a start and end time';
+
+  @override
+  String get migratedText021 => 'The start time must be in the future';
+
+  @override
+  String get migratedText022 =>
+      'The end time must be later than the start time';
+
+  @override
+  String get migratedText023 => 'Failed to upload images, please try again';
+
+  @override
+  String get migratedText024 =>
+      'The auction has ended and the results have been awarded';
+
+  @override
+  String get migratedText025 => 'End the auction now';
+
+  @override
+  String get migratedText026 =>
+      'The auction will be ended immediately and awarded to the highest bidder. If there are no bids the bird will be considered unsold. Are you sure?';
+
+  @override
+  String get migratedText027 => 'End the auction';
+
+  @override
+  String get migratedText028 => 'Choose the bid type';
+
+  @override
+  String get migratedText029 => 'Racing record as stated by seller';
+
+  @override
+  String get migratedText030 => 'Choose the auction type';
+
+  @override
+  String get migratedText031 => 'Select the type of auction you want to create';
+
+  @override
+  String get migratedText032 =>
+      'Proof of deposit has been sent — awaiting seller review';
+
+  @override
+  String get migratedText033 =>
+      'The deposit was accepted and the bird was locked away from any other bidder. Complete the payment of the remaining amount before the end of the period.';
+
+  @override
+  String get migratedText034 => 'The remaining amount is to pay the deposit';
+
+  @override
+  String get migratedText035 =>
+      'Failure to pay the deposit within the deadline will result in cancellation of the win and ban from bidding';
+
+  @override
+  String get migratedText036 => 'Remaining amount to complete payment';
+
+  @override
+  String get migratedText037 =>
+      '1. Duration of payment of the remaining amount';
+
+  @override
+  String get migratedText038 => '2. Pay via one of the payment methods';
+
+  @override
+  String get migratedText039 => '3. Upload proof of payment';
+
+  @override
+  String get migratedText040 => 'Send proof of deposit';
+
+  @override
+  String get migratedText041 => 'The account number has been copied';
+
+  @override
+  String get migratedText042 => 'Available payment methods';
+
+  @override
+  String get migratedText043 => 'Remaining payment:';
+
+  @override
+  String get migratedText044 =>
+      'Failure to pay the remaining amount within the period = loss of the entire deposit (100%) in favor of the seller.';
+
+  @override
+  String get migratedText045 => 'Instant Auction — Full payment required';
+
+  @override
+  String get migratedText046 => 'Submit proof of payment';
+
+  @override
+  String get migratedText047 => 'There are no deposit requests yet';
+
+  @override
+  String get migratedText048 => 'The request for an entry deposit was rejected';
+
+  @override
+  String get migratedText049 => 'This customer\'s deposit has been refunded';
+
+  @override
+  String get migratedText050 => 'The proof image could not be displayed';
+
+  @override
+  String get migratedText051 => 'Mark as refund';
+
+  @override
+  String get migratedText052 => 'Haven\'t won any auctions yet';
+
+  @override
+  String get migratedText053 => 'There are no conditions yet';
+
+  @override
+  String get migratedText054 =>
+      'Add your terms as a seller and they will appear on all of your auctions';
+
+  @override
+  String get migratedText055 => 'Add a condition';
+
+  @override
+  String get migratedText056 => 'Choose a cover photo';
+
+  @override
+  String get migratedText057 =>
+      'Choose only one term — the deposit percentage is fixed for each term, and the buyer cannot change it.';
+
+  @override
+  String get migratedText058 => 'Auction created successfully!';
+
+  @override
+  String get migratedText059 =>
+      'Your auction will be visible to buyers once it\'s been reviewed';
+
+  @override
+  String get migratedText060 => 'Go to the main page';
+
+  @override
+  String get migratedText061 => 'PIGEON PLANET';
+
+  @override
+  String get migratedText062 => 'He refused to prove the deposit';
+
+  @override
+  String get migratedText063 => 'The deposit (conditional auction deposit)';
+
+  @override
+  String get migratedText064 => 'Accepting and reserving birds';
+
+  @override
+  String get migratedText065 => 'An entry deposit is required to bid';
+
+  @override
+  String get migratedText066 => 'Choose payment method';
+
+  @override
+  String get migratedText067 => 'Please select a race date';
+
+  @override
+  String get migratedText068 => 'Previous racing record';
+
+  @override
+  String get migratedText069 => 'You must follow the seller first';
+
+  @override
+  String get migratedText070 => 'Follow this seller to be able to contact him';
+
+  @override
+  String get migratedText071 => 'Return';
+
+  @override
+  String get migratedText072 => 'Start the conversation by sending a message';
+
+  @override
+  String get migratedText073 => 'There are no talks yet';
+
+  @override
+  String get migratedText074 => 'Connect with sellers from their profile page';
+
+  @override
+  String get migratedText075 => 'No complaints yet';
+
+  @override
+  String get migratedText076 => 'Management note';
+
+  @override
+  String get migratedText077 =>
+      'Your request has been sent successfully, it will be reviewed soon';
+
+  @override
+  String get migratedText078 =>
+      'Please read the following terms and requirements carefully before submitting your power of attorney request';
+
+  @override
+  String get migratedText079 => 'I agree to the terms and complete the order';
+
+  @override
+  String get migratedText080 =>
+      'No terms have been set yet. You can go ahead and submit the application.';
+
+  @override
+  String get migratedText081 => 'Acknowledgment of consent';
+
+  @override
+  String get migratedText082 => 'File upload failed, try again';
+
+  @override
+  String get migratedText083 => 'Please upload a personal photo first';
+
+  @override
+  String get migratedText084 => 'Please upload your ID document first';
+
+  @override
+  String get migratedText085 => 'Select country';
+
+  @override
+  String get migratedText086 => 'Uploaded successfully';
+
+  @override
+  String get migratedText087 => 'Click to choose an image';
+
+  @override
+  String get migratedText088 => 'Identity document/document';
+
+  @override
+  String get migratedText089 =>
+      'Click to upload a photo of your ID or document';
+
+  @override
+  String get migratedText090 =>
+      'Payment proof has been sent, will be reviewed soon';
+
+  @override
+  String get migratedText091 => 'Back';
+
+  @override
+  String get migratedText092 => 'Click to play the video';
+
+  @override
+  String get migratedText093 =>
+      'Send the amount and attach a photo of the payment receipt';
+
+  @override
+  String get migratedText094 =>
+      'There are no payment methods available for this hour currently, contact the administration';
+
+  @override
+  String get migratedText095 => 'Choose the payment method';
+
+  @override
+  String get migratedText096 => 'Uploaded';
+
+  @override
+  String get migratedText097 => 'Click to add a photo of your receipt';
+
+  @override
+  String get migratedText098 => 'Camera or photo gallery';
+
+  @override
+  String get migratedText099 => 'Please choose a payment method first';
+
+  @override
+  String get migratedText100 => 'Please upload a photo of your receipt first';
+
+  @override
+  String get migratedText101 => 'The data has been copied';
+
+  @override
+  String get migratedText102 => 'Apply to become an agent';
+
+  @override
+  String get migratedText103 => 'Available only';
+
+  @override
+  String get migratedText104 => 'Electronic clock';
+
+  @override
+  String get migratedText105 => 'There are no agents available';
+
+  @override
+  String get migratedText106 => 'do';
+
+  @override
+  String get migratedText107 => 'Don\'t follow anyone yet';
+
+  @override
+  String get migratedText108 =>
+      'Find and follow breeders to see their auctions and products first';
+
+  @override
+  String get migratedText109 => 'There are no suggestions currently';
+
+  @override
+  String get migratedText110 => 'Follow sellers to get similar suggestions';
+
+  @override
+  String get migratedText111 => 'Discover active and featured accounts';
+
+  @override
+  String get migratedText112 => 'Unable to load rooms';
+
+  @override
+  String get migratedText113 => 'Check the connection and try again';
+
+  @override
+  String get migratedText114 => 'Room control';
+
+  @override
+  String get migratedText115 => 'Show all statistics';
+
+  @override
+  String get migratedText116 => 'No rolls yet';
+
+  @override
+  String get migratedText117 =>
+      'Your Lucky Wheel spin results will appear here';
+
+  @override
+  String get migratedText118 => 'Loading...';
+
+  @override
+  String get migratedText119 => 'Read all';
+
+  @override
+  String get migratedText120 => 'Details of the deposit';
+
+  @override
+  String get migratedText121 => 'Adjusting proportions';
+
+  @override
+  String get migratedText122 => 'No pedigree found';
+
+  @override
+  String get migratedText123 => 'View the complete pedigree';
+
+  @override
+  String get migratedText124 => 'All cases';
+
+  @override
+  String get migratedText125 => 'All colors';
+
+  @override
+  String get migratedText126 => 'There are no pedigree certificates';
+
+  @override
+  String get migratedText127 => 'Extracted data (OCR)';
+
+  @override
+  String get migratedText128 =>
+      'No squares have been detected in the image yet';
+
+  @override
+  String get migratedText129 => 'Manual review';
+
+  @override
+  String get migratedText130 => 'Enter the original bird\'s ring number';
+
+  @override
+  String get migratedText131 => 'Optional — Click to add';
+
+  @override
+  String get migratedText132 => 'the previous';
+
+  @override
+  String get migratedText133 => 'Number of generations required to be exported';
+
+  @override
+  String get migratedText134 => 'Save as image';
+
+  @override
+  String get migratedText135 => 'Save as PDF file';
+
+  @override
+  String get migratedText136 => 'Modify the tree';
+
+  @override
+  String get migratedText137 => 'Pigeon lineage certificate';
+
+  @override
+  String get migratedText138 => 'A photo of the bird is not available';
+
+  @override
+  String get migratedText139 => 'Data of the owner of the lineage certificate';
+
+  @override
+  String get migratedText140 => 'No data available';
+
+  @override
+  String get migratedText141 => 'LOFT-Manager • Pigeon Planet';
+
+  @override
+  String get migratedText142 =>
+      'For each square, determine its place in the family tree (bird, father, mother...) and correct the ring number if necessary. Only one square must be the \"same bird\".';
+
+  @override
+  String get migratedText143 => 'Save the complete tree';
+
+  @override
+  String get migratedText144 => 'This box could not be read';
+
+  @override
+  String get migratedText145 => 'Ignore this box';
+
+  @override
+  String get migratedText146 => 'Show lineage';
+
+  @override
+  String get migratedText147 => 'Discover documented birds';
+
+  @override
+  String get migratedText148 =>
+      'You can view the pedigree certificate for any bird through its details page';
+
+  @override
+  String get migratedText149 => 'How to reach';
+
+  @override
+  String get migratedText150 => 'Add predecessor';
+
+  @override
+  String get migratedText151 => 'Modify data';
+
+  @override
+  String get migratedText152 => 'Enter the ring number before saving';
+
+  @override
+  String get migratedText153 => 'Modify lineage card data';
+
+  @override
+  String get migratedText154 => 'Add a race result';
+
+  @override
+  String get migratedText155 => 'Add a photo of the bird *';
+
+  @override
+  String get migratedText156 => 'There are no birds';
+
+  @override
+  String get migratedText157 =>
+      'Add your birds and their pedigrees to display here';
+
+  @override
+  String get migratedText158 =>
+      'The app needs camera access permission to scan the code';
+
+  @override
+  String get migratedText159 => 'Pigeon Planet';
+
+  @override
+  String get migratedText160 => 'Scan to check';
+
+  @override
+  String get migratedText161 => 'Verified digital identity — Planet Pigeons';
+
+  @override
+  String get migratedText162 => 'Back to my birds';
+
+  @override
+  String get migratedText163 => 'Lineage documents';
+
+  @override
+  String get migratedText164 => 'There are no pedigree documents for this bird';
+
+  @override
+  String get migratedText165 => 'the pictures';
+
+  @override
+  String get migratedText166 => 'EG-2024-001';
+
+  @override
+  String get migratedText167 =>
+      'You must add at least 4 photos (maximum 8 photos) from different angles: side, front, from above, ring';
+
+  @override
+  String get migratedText168 => 'Minimum completed';
+
+  @override
+  String get migratedText169 => 'Digital verification code';
+
+  @override
+  String get migratedText170 => 'Click the Register button to start';
+
+  @override
+  String get migratedText171 => 'Merging videos...';
+
+  @override
+  String get migratedText172 => 'This may take a few seconds';
+
+  @override
+  String get migratedText173 => 'Skip the video and continue';
+
+  @override
+  String get migratedText174 => 'Filming was successful!';
+
+  @override
+  String get migratedText175 => 'The video is merged and watermark added';
+
+  @override
+  String get migratedText176 => 'Show preview';
+
+  @override
+  String get migratedText177 => 'Buy points';
+
+  @override
+  String get migratedText178 => 'Choose a points package to purchase with cash';
+
+  @override
+  String get migratedText179 =>
+      'There are no points packages currently available';
+
+  @override
+  String get migratedText180 => 'A request to buy points is pending';
+
+  @override
+  String get migratedText181 => 'buy it now';
+
+  @override
+  String get migratedText182 =>
+      'You can attach a photo or file of proof of payment for your admin to review';
+
+  @override
+  String get migratedText183 =>
+      'The room has been created successfully, you can switch to it now';
+
+  @override
+  String get migratedText184 => 'Edit phone number';
+
+  @override
+  String get migratedText185 => 'Delete profile';
+
+  @override
+  String get migratedText186 =>
+      'Are you sure you want to delete this profile? This action cannot be undone.';
+
+  @override
+  String get migratedText187 => 'Profile has been updated';
+
+  @override
+  String get migratedText188 => 'Profile picture has been updated';
+
+  @override
+  String get migratedText189 => 'Phone number has been updated';
+
+  @override
+  String get migratedText190 => 'Save changes';
+
+  @override
+  String get migratedText191 => 'This account will be permanently disabled';
+
+  @override
+  String get migratedText192 => 'The room has been successfully updated';
+
+  @override
+  String get migratedText193 => 'Edit the image';
+
+  @override
+  String get migratedText194 => 'current';
+
+  @override
+  String get migratedText195 => 'Delete room';
+
+  @override
+  String get migratedText196 => 'There are no offers available now';
+
+  @override
+  String get migratedText197 =>
+      'Follow us to get the latest offers and discounts';
+
+  @override
+  String get migratedText198 => 'The image has been saved successfully';
+
+  @override
+  String get migratedText199 => 'The image could not be saved';
+
+  @override
+  String get migratedText200 => 'There are no results for this race yet';
+
+  @override
+  String get migratedText201 => 'Contestant/Episode';
+
+  @override
+  String get migratedText202 => 'Speed/distance';
+
+  @override
+  String get migratedText203 => 'There are no ratings or comments yet';
+
+  @override
+  String get migratedText204 => 'Add your rating';
+
+  @override
+  String get migratedText205 => 'Add your comment';
+
+  @override
+  String get migratedText206 => 'Referral code successfully used! 🎉';
+
+  @override
+  String get migratedText207 => 'Your referral code';
+
+  @override
+  String get migratedText208 =>
+      'Share this code with your friends and earn rewards when they register';
+
+  @override
+  String get migratedText209 => 'Share link copied';
+
+  @override
+  String get migratedText210 => 'Copy the share link';
+
+  @override
+  String get migratedText211 => 'The code has been copied';
+
+  @override
+  String get migratedText212 => 'Use a referral code';
+
+  @override
+  String get migratedText213 => 'Enter the refer a friend code to get a reward';
+
+  @override
+  String get migratedText214 => 'Use the code';
+
+  @override
+  String get migratedText215 => 'Add a product';
+
+  @override
+  String get migratedText216 => 'Click + to add your first product';
+
+  @override
+  String get migratedText217 => 'Uploading pictures...';
+
+  @override
+  String get migratedText218 =>
+      'The product will be shown to buyers in the store';
+
+  @override
+  String get migratedText219 => 'No active package—deployment will be rejected';
+
+  @override
+  String get migratedText220 => 'Delete the product';
+
+  @override
+  String get migratedText221 => 'Offered';
+
+  @override
+  String get migratedText222 => 'Choose your package';
+
+  @override
+  String get migratedText223 => 'Sign up to be able to create auctions';
+
+  @override
+  String get migratedText224 => 'There are no packages currently available';
+
+  @override
+  String get migratedText225 => 'Available packages';
+
+  @override
+  String get migratedText226 => 'Pending subscription request';
+
+  @override
+  String get migratedText227 => 'Remaining points';
+
+  @override
+  String get migratedText228 =>
+      'Your points are running out, renew your subscription soon';
+
+  @override
+  String get migratedText229 => 'Ownership has been transferred successfully';
+
+  @override
+  String get migratedText230 => 'The bird to be transported';
+
+  @override
+  String get migratedText231 => 'bird';
+
+  @override
+  String get migratedText232 => 'Recipient';
+
+  @override
+  String get migratedText233 => 'Confirmation of ownership transfer';
+
+  @override
+  String get migratedText234 => 'There is no ownership transfer record yet';
+
+  @override
+  String fileSizeKilobytes(Object name, Object size) {
+    return '$name ($size KB)';
+  }
+
+  @override
+  String get sellerLoftNameLabel => 'Loft name';
+
+  @override
+  String get sellerLoftNameHint => 'Enter your loft name';
+
+  @override
+  String get sellerLoftNameRequiredError => 'Loft name is required';
+
+  @override
+  String get loftDrawerAllPigeons => 'My Pigeons';
+
+  @override
+  String get loftDrawerStock => 'Stock';
+
+  @override
+  String get loftDrawerFlying => 'Flying';
+
+  @override
+  String get loftDrawerStatusSection => 'Bird Status';
+
+  @override
+  String get loftDrawerDead => 'Dead';
+
+  @override
+  String get loftDrawerLost => 'Lost';
+
+  @override
+  String get loftDrawerSold => 'Sold';
+
+  @override
+  String get loftDrawerLostOlr => 'Lost OLR';
+
+  @override
+  String get loftDrawerActiveRace => 'Active OLR';
+
+  @override
+  String get loftDrawerMedicationLog => 'My Pigeons\' Medication Log';
+
+  @override
+  String get loftDrawerProfile => 'Profile';
+
+  @override
+  String get loftDrawerPackages => 'Package Plan';
+
+  @override
+  String get pedigreePackagesTitle => 'Pedigree Packages';
+
+  @override
+  String get pedigreePackagesSubtitle => 'Subscribe to add pedigree birds';
+
+  @override
+  String get pedigreePackagesEmptyCatalog =>
+      'No pedigree packages available yet';
+
+  @override
+  String pedigreePackagesQuotaFeature(Object limit) {
+    return 'Up to $limit birds';
+  }
+
+  @override
+  String get pedigreePackagesRemainingBirdsLabel => 'Remaining birds';
+
+  @override
+  String get pedigreePackagesLowQuotaWarning =>
+      'Your bird quota is running low — renew soon';
+
+  @override
+  String get pedigreePackagesExhaustedWarning =>
+      'Your bird quota is exhausted. Renew your package to add more birds.';
+
+  @override
+  String get pedigreePackagesNoActiveMessage =>
+      'No active pedigree package. Subscribe below to start adding birds.';
+
+  @override
+  String get pedigreePackagesRenewCta => 'Renew';
+
+  @override
+  String get close => 'Close';
 }

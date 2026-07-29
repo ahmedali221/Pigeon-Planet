@@ -8,6 +8,8 @@ enum ProfileStatus {
   updated,
   photoUploading,
   photoUpdated,
+  phoneUpdating,
+  phoneUpdated,
   deleting,
   deleted,
   error,

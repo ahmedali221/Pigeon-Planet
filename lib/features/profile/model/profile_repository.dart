@@ -18,4 +18,5 @@ abstract class ProfileRepository {
     required String profileType,
     required String filePath,
   });
+  Future<Either<Failure, String>> updatePhoneNumber(String phoneNumber);
 }

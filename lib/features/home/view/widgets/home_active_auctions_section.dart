@@ -169,7 +169,7 @@ class _HomeActiveAuctionsSectionState extends State<HomeActiveAuctionsSection> {
                   ? _displayCount
                   : filtered.length;
             }
-            return 'عرض $shown من ${widget.auctions.length} مزاد';
+            return AppLocalizations.of(context).view6(shown, widget.auctions.length);
           }(),
         ),
 
@@ -177,7 +177,7 @@ class _HomeActiveAuctionsSectionState extends State<HomeActiveAuctionsSection> {
 
         // ── Content: grid or horizontal scroll ──────────────────────────────
         if (filtered.isEmpty)
-          const HomeEmptyState(message: 'لا توجد مزادات مطابقة')
+          HomeEmptyState(message: AppLocalizations.of(context).no83)
         else if (_isHorizontal)
           // ── Horizontal carousel ───────────────────────────────────────────
           HomeResponsiveCarousel(
@@ -203,7 +203,7 @@ class _HomeActiveAuctionsSectionState extends State<HomeActiveAuctionsSection> {
           const SizedBox(height: 14),
           if (!widget.isSellerView)
             HomeViewAllButton(
-              label: 'عرض جميع المزادات (${widget.auctions.length})',
+              label: AppLocalizations.of(context).view7(widget.auctions.length),
               icon: Icons.gavel_rounded,
               onTap: () => Navigator.push(
                 context,

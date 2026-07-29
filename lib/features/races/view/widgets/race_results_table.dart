@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../model/race_model.dart';
 import 'race_rank_badge.dart';
+import 'package:pigeon_planet/l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 /// Ranked table of race results — rank, competitor/ring number, speed/distance.
 class RaceResultsTable extends StatelessWidget {
@@ -12,6 +14,7 @@ class RaceResultsTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Column(
       children: [
         Container(
@@ -25,7 +28,7 @@ class RaceResultsTable extends StatelessWidget {
               SizedBox(
                 width: 36,
                 child: Text(
-                  'المركز',
+                  l.rankLabel,
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
@@ -38,7 +41,7 @@ class RaceResultsTable extends StatelessWidget {
               Expanded(
                 flex: 3,
                 child: Text(
-                  'المتسابق / الحلقة',
+                  l.migratedText201,
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
@@ -50,7 +53,7 @@ class RaceResultsTable extends StatelessWidget {
               Expanded(
                 flex: 2,
                 child: Text(
-                  'السرعة / المسافة',
+                  l.migratedText202,
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
@@ -113,7 +116,7 @@ class RaceResultsTable extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                        '${r.speed.toStringAsFixed(2)} م/ث',
+                        localizedText(ar: '${r.speed.toStringAsFixed(2)} م/ث', en: '${r.speed.toStringAsFixed(2)} m/s'),
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
@@ -121,7 +124,7 @@ class RaceResultsTable extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '${r.distanceKm.toStringAsFixed(2)} كم',
+                        localizedText(ar: '${r.distanceKm.toStringAsFixed(2)} كم', en: '${r.distanceKm.toStringAsFixed(2)} How many'),
                         style: const TextStyle(
                           fontSize: 11,
                           color: AppColors.textSecondary,

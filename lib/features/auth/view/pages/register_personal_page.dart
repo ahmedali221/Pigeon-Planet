@@ -131,7 +131,7 @@ class _RegisterPersonalPageState extends State<RegisterPersonalPage> {
                       hint: l.usernameHint,
                       controller: _usernameCtrl,
                       keyboardType: TextInputType.text,
-                      validator: AppValidators.username,
+                      validator: AppValidators.username(context),
                     ),
 
                     const SizedBox(height: 16),
@@ -142,7 +142,7 @@ class _RegisterPersonalPageState extends State<RegisterPersonalPage> {
                       helperText: l.phoneHelper,
                       controller: _phoneCtrl,
                       keyboardType: TextInputType.phone,
-                      validator: AppValidators.phone,
+                      validator: AppValidators.phone(context),
                     ),
 
                     const SizedBox(height: 16),
@@ -158,7 +158,7 @@ class _RegisterPersonalPageState extends State<RegisterPersonalPage> {
                       label: l.password,
                       hint: l.passwordHint,
                       controller: _passwordCtrl,
-                      validator: AppValidators.password,
+                      validator: AppValidators.password(context),
                     ),
 
                     const SizedBox(height: 16),
@@ -167,8 +167,8 @@ class _RegisterPersonalPageState extends State<RegisterPersonalPage> {
                       label: l.confirmPassword,
                       hint: l.confirmPasswordHint,
                       controller: _confirmPasswordCtrl,
-                      validator: (v) => AppValidators.confirmPassword(
-                        v,
+                      validator: AppValidators.confirmPassword(
+                        context,
                         _passwordCtrl.text,
                       ),
                     ),

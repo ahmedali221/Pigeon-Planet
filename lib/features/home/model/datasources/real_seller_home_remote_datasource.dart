@@ -29,19 +29,6 @@ class RealSellerHomeRemoteDataSource implements SellerHomeRemoteDataSource {
   }
 
   @override
-  Future<int> fetchUnreadNotificationCount() async {
-    try {
-      final response = await _dio.get(ApiConstants.notificationsUnreadCount);
-      final data = response.data;
-      if (data is int) return data;
-      if (data is Map) return (data['unread_count'] as num?)?.toInt() ?? 0;
-      return 0;
-    } catch (_) {
-      return 0;
-    }
-  }
-
-  @override
   Future<List<SellerModel>> fetchSellers({int page = 1}) async {
     final response = await _dio.get(
       ApiConstants.feedSellersList,

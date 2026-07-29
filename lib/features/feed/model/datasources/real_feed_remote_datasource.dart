@@ -7,6 +7,7 @@ import '../seller_block_model.dart';
 import '../seller_follow_model.dart';
 import '../seller_package_follow_model.dart';
 import 'feed_remote_datasource.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 export 'feed_remote_datasource.dart' show SellerListResult;
 
@@ -22,7 +23,12 @@ class RealFeedRemoteDataSource implements FeedRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (e) {
-      throw ApiException('فشل في متابعة البائع');
+      throw ApiException(
+        localizedText(
+          ar: 'فشل في متابعة البائع',
+          en: 'Failed to follow seller',
+        ),
+      );
     }
   }
 
@@ -33,7 +39,9 @@ class RealFeedRemoteDataSource implements FeedRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (e) {
-      throw ApiException('فشل في إلغاء المتابعة');
+      throw ApiException(
+        localizedText(ar: 'فشل في إلغاء المتابعة', en: 'Failed to unfollow'),
+      );
     }
   }
 
@@ -44,7 +52,12 @@ class RealFeedRemoteDataSource implements FeedRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException('فشل في متابعة الباقة');
+      throw ApiException(
+        localizedText(
+          ar: 'فشل في متابعة الباقة',
+          en: 'Failed to proceed with the package',
+        ),
+      );
     }
   }
 
@@ -55,7 +68,12 @@ class RealFeedRemoteDataSource implements FeedRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException('فشل في إلغاء متابعة الباقة');
+      throw ApiException(
+        localizedText(
+          ar: 'فشل في إلغاء متابعة الباقة',
+          en: 'Failed to unfollow the package',
+        ),
+      );
     }
   }
 
@@ -68,13 +86,19 @@ class RealFeedRemoteDataSource implements FeedRemoteDataSource {
           ? data
           : (data is Map ? (data['results'] as List? ?? []) : []);
       return list
-          .map((e) =>
-              SellerPackageFollowModel.fromJson(e as Map<String, dynamic>))
+          .map(
+            (e) => SellerPackageFollowModel.fromJson(e as Map<String, dynamic>),
+          )
           .toList();
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException('فشل تحميل قائمة الباقات المتابعة');
+      throw ApiException(
+        localizedText(
+          ar: 'فشل تحميل قائمة الباقات المتابعة',
+          en: 'Failed to download package list. Continue',
+        ),
+      );
     }
   }
 
@@ -92,7 +116,12 @@ class RealFeedRemoteDataSource implements FeedRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (e) {
-      throw ApiException('فشل تحميل قائمة المتابعين');
+      throw ApiException(
+        localizedText(
+          ar: 'فشل تحميل قائمة المتابعين',
+          en: 'Failed to load follower list',
+        ),
+      );
     }
   }
 
@@ -113,7 +142,12 @@ class RealFeedRemoteDataSource implements FeedRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (e) {
-      throw ApiException('فشل تحميل اقتراحات البائعين');
+      throw ApiException(
+        localizedText(
+          ar: 'فشل تحميل اقتراحات البائعين',
+          en: 'Failed to load seller suggestions',
+        ),
+      );
     }
   }
 
@@ -131,7 +165,12 @@ class RealFeedRemoteDataSource implements FeedRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (e) {
-      throw ApiException('فشل تحميل قائمة المحظورين');
+      throw ApiException(
+        localizedText(
+          ar: 'فشل تحميل قائمة المحظورين',
+          en: 'Failed to load banned list',
+        ),
+      );
     }
   }
 
@@ -142,7 +181,12 @@ class RealFeedRemoteDataSource implements FeedRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (e) {
-      throw ApiException('فشل في حظر الملف الشخصي');
+      throw ApiException(
+        localizedText(
+          ar: 'فشل في حظر الملف الشخصي',
+          en: 'Failed to block profile',
+        ),
+      );
     }
   }
 
@@ -153,7 +197,9 @@ class RealFeedRemoteDataSource implements FeedRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (e) {
-      throw ApiException('فشل في إلغاء الحظر');
+      throw ApiException(
+        localizedText(ar: 'فشل في إلغاء الحظر', en: 'Failed to unblock'),
+      );
     }
   }
 
@@ -176,7 +222,12 @@ class RealFeedRemoteDataSource implements FeedRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (e) {
-      throw ApiException('فشل تحميل قائمة المربّين');
+      throw ApiException(
+        localizedText(
+          ar: 'فشل تحميل قائمة المربّين',
+          en: 'Failed to load breeder list',
+        ),
+      );
     }
   }
 
@@ -192,14 +243,18 @@ class RealFeedRemoteDataSource implements FeedRemoteDataSource {
       final results = data['results'] as List<dynamic>? ?? [];
       final nextCursor = data['next_cursor'] as String?;
       final items = results
-          .map((e) =>
-              FeedAuctionItemModel.fromJson(e as Map<String, dynamic>))
+          .map((e) => FeedAuctionItemModel.fromJson(e as Map<String, dynamic>))
           .toList();
       return FeedAuctionResult(items: items, nextCursor: nextCursor);
     } on ApiException {
       rethrow;
     } catch (e) {
-      throw ApiException('فشل تحميل مزادات المتابعين');
+      throw ApiException(
+        localizedText(
+          ar: 'فشل تحميل مزادات المتابعين',
+          en: 'Follower auctions failed to load',
+        ),
+      );
     }
   }
 }

@@ -13,6 +13,7 @@ import '../../viewmodel/packages_state.dart';
 import '../widgets/package_card.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 class PackagesPage extends StatelessWidget {
   PackagesPage({super.key});
 
@@ -215,7 +216,7 @@ class _PackagesViewState extends State<_PackagesView> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'اختر باقتك',
+                  AppLocalizations.of(context).migratedText222,
                   style: TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 18,
@@ -223,7 +224,7 @@ class _PackagesViewState extends State<_PackagesView> {
                   ),
                 ),
                 Text(
-                  'اشترك لتتمكن من إنشاء المزادات',
+                  AppLocalizations.of(context).migratedText223,
                   style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 12,
@@ -267,7 +268,7 @@ class _PackagesViewState extends State<_PackagesView> {
     if (state.packages.isEmpty) {
       return Center(
         child: Text(
-          'لا توجد باقات متاحة حالياً',
+          AppLocalizations.of(context).migratedText224,
           style: TextStyle(color: AppColors.textSecondary, fontSize: 15),
         ),
       );
@@ -284,7 +285,7 @@ class _PackagesViewState extends State<_PackagesView> {
           ],
           SizedBox(height: 8),
           Text(
-            'الباقات المتاحة',
+            AppLocalizations.of(context).migratedText225,
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w600,
@@ -395,7 +396,7 @@ class _PendingPackageBanner extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'طلب اشتراك معلق',
+                      AppLocalizations.of(context).migratedText226,
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
@@ -550,7 +551,7 @@ class _ActivePackageBanner extends StatelessWidget {
               SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'باقتك الحالية: ${active.package.name}',
+                  localizedText(ar: 'باقتك الحالية: ${active.package.name}', en: 'Your current package: ${active.package.name}'),
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 15,
@@ -567,7 +568,7 @@ class _ActivePackageBanner extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'النقاط المتبقية',
+                AppLocalizations.of(context).migratedText227,
                 style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.85),
                   fontSize: 13,
@@ -612,7 +613,7 @@ class _ActivePackageBanner extends StatelessWidget {
               Spacer(),
               if (active.expiresAt != null)
                 Text(
-                  'تنتهي ${_formatDate(active.expiresAt!, l10n)}',
+                  localizedText(ar: 'تنتهي ${_formatDate(active.expiresAt!, l10n)}', en: 'Ending ${_formatDate(active.expiresAt!, l10n)}'),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.8),
                     fontSize: 11,
@@ -641,7 +642,7 @@ class _ActivePackageBanner extends StatelessWidget {
                       color: AppColors.orange, size: 15),
                   SizedBox(width: 6),
                   Text(
-                    'نقاطك على وشك النفاد، جدد اشتراكك قريباً',
+                    AppLocalizations.of(context).migratedText228,
                     style: TextStyle(
                       color: AppColors.orange,
                       fontSize: 12,
@@ -733,7 +734,7 @@ class _ProofPickerSheetState extends State<_ProofPickerSheet> {
           ),
           SizedBox(height: 20),
           Text(
-            'إثبات الدفع',
+            AppLocalizations.of(context).paymentProofTitle,
             style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.bold,
@@ -742,7 +743,7 @@ class _ProofPickerSheetState extends State<_ProofPickerSheet> {
           ),
           SizedBox(height: 6),
           Text(
-            'يمكنك إرفاق صورة أو ملف إثبات الدفع ليتمكن المشرف من مراجعته',
+            AppLocalizations.of(context).migratedText182,
             style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
           ),
           SizedBox(height: 20),
@@ -784,7 +785,7 @@ class _ProofPickerSheetState extends State<_ProofPickerSheet> {
                 elevation: 0,
               ),
               child: Text(
-                'تأكيد الطلب',
+                AppLocalizations.of(context).orderConfirmationTitle,
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
               ),
             ),

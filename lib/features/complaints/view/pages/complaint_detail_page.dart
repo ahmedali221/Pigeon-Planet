@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
@@ -332,6 +332,7 @@ class _AdminNoteCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(16),
@@ -349,7 +350,7 @@ class _AdminNoteCard extends StatelessWidget {
                   color: AppColors.blue, size: 16),
               SizedBox(width: 6),
               Text(
-                'ملاحظة الإدارة',
+                l.migratedText076,
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,

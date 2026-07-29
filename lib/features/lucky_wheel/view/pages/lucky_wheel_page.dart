@@ -10,6 +10,7 @@ import '../../model/wheel_prize_model.dart';
 import '../../viewmodel/lucky_wheel_bloc.dart';
 import '../widgets/spin_result_sheet.dart';
 import '../widgets/wheel_painter.dart';
+import 'lucky_wheel_history_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
 
@@ -126,6 +127,18 @@ class _LuckyWheelViewState extends State<_LuckyWheelView>
                   fontSize: 18,
                 ),
               ),
+              actions: [
+                IconButton(
+                  tooltip: AppLocalizations.of(context).sjlAjlaAlhz,
+                  icon: const Icon(Icons.history_rounded, color: Colors.white),
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => LuckyWheelHistoryPage(),
+                    ),
+                  ),
+                ),
+              ],
             ),
             body: _buildBody(context, state),
           );

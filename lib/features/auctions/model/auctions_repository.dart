@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:file_picker/file_picker.dart';
 import '../../../core/error/failures.dart';
 import 'asset_rating_model.dart';
+import 'auction_entry_deposit_model.dart';
 import 'deposit_proof_model.dart';
 import 'auction_bird_model.dart';
 import 'auction_comment_model.dart';
@@ -21,7 +22,11 @@ abstract class AuctionsRepository {
   Future<Either<Failure, List<AuctionModel>>> getMyAuctions({String? status});
   Future<Either<Failure, AuctionModel>> getAuctionDetail(int id);
   Future<Either<Failure, AuctionItemModel>> getAuctionItemDetail(int id);
-  Future<Either<Failure, BidModel>> placeBid(int itemId, double amount);
+  Future<Either<Failure, BidModel>> placeBid(
+    int itemId,
+    double amount, {
+    String? bidMode,
+  });
   Future<Either<Failure, List<BidModel>>> getBidsForItem(int itemId);
   Future<Either<Failure, AuctionModel>> createAuction(AuctionCreatePayload payload);
   Future<Either<Failure, void>> cancelAuction(int id);
@@ -60,4 +65,15 @@ abstract class AuctionsRepository {
   });
   Future<Either<Failure, DepositProofModel>> approveDepositProof(int proofId);
   Future<Either<Failure, DepositProofModel>> rejectDepositProof(int proofId, {String? reason});
+
+  // ── Pre-bid entry deposit (عربون الدخول) — independent from DepositProof ──
+  Future<Either<Failure, AuctionEntryDepositModel>> submitEntryDeposit({
+    required int auctionId,
+    required String paymentMethod,
+    required PlatformFile proofFile,
+  });
+  Future<Either<Failure, List<AuctionEntryDepositModel>>> getEntryDeposits({int? auctionId});
+  Future<Either<Failure, AuctionEntryDepositModel>> approveEntryDeposit(int id);
+  Future<Either<Failure, AuctionEntryDepositModel>> rejectEntryDeposit(int id, {String? reason});
+  Future<Either<Failure, AuctionEntryDepositModel>> markEntryDepositRefunded(int id);
 }

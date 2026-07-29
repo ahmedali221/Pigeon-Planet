@@ -1,0 +1,7 @@
+"CFBundleDisplayName" = "Pigeon Planet";
+"CFBundleName" = "Pigeon Planet";
+"NSCameraUsageDescription" = "Camera access is needed to capture pigeon identification photos.";
+"NSPhotoLibraryUsageDescription" = "Photo library access is needed to select pigeon photos.";
+"NSPhotoLibraryAddUsageDescription" = "Photo library access is needed to save pigeon photos.";
+"NSMicrophoneUsageDescription" = "Microphone access is needed to record pigeon videos.";
+"NSUserNotificationUsageDescription" = "Notifications keep you informed about auctions, messages, and updates.";

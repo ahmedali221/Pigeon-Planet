@@ -9,16 +9,22 @@ import 'core/locale/locale_service.dart';
 import 'l10n/app_localizations.dart';
 import 'features/auth/viewmodel/auth_bloc.dart';
 import 'features/chat/viewmodel/chat_badge_cubit.dart';
+import 'features/notifications/viewmodel/app_notifications_cubit.dart';
 import 'features/profile/viewmodel/display_name_cubit.dart';
 import 'core/currency/currency_cubit.dart';
 
 import 'core/network/dio_client.dart';
+import 'core/services/app_lifecycle_service.dart';
+import 'core/services/local_notification_service.dart';
 import 'core/services/permission_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   setupDependencies();
+  sl<AppLifecycleService>().start();
+  await LocalNotificationService.initialize();
   await PermissionService.requestStartupPermissions();
+  await LocalNotificationService.requestPermission();
 
   // Redirect to auth when a 401 is received from any API call.
   sl<DioClient>().onUnauthorized.listen((_) {
@@ -39,21 +45,19 @@ class PigeonPlanetApp extends StatelessWidget {
           lazy: false,
           create: (_) => sl<AuthBloc>()..add(const AuthCheckRequested()),
         ),
-        BlocProvider<ChatBadgeCubit>(
-          create: (_) => sl<ChatBadgeCubit>(),
+        BlocProvider<ChatBadgeCubit>(create: (_) => sl<ChatBadgeCubit>()),
+        BlocProvider<AppNotificationsCubit>(
+          lazy: false,
+          create: (_) => sl<AppNotificationsCubit>(),
         ),
-        BlocProvider<DisplayNameCubit>(
-          create: (_) => sl<DisplayNameCubit>(),
-        ),
-        BlocProvider<CurrencyCubit>(
-          create: (_) => sl<CurrencyCubit>(),
-        ),
+        BlocProvider<DisplayNameCubit>(create: (_) => sl<DisplayNameCubit>()),
+        BlocProvider<CurrencyCubit>(create: (_) => sl<CurrencyCubit>()),
       ],
       child: ValueListenableBuilder<Locale>(
         valueListenable: LocaleService.notifier,
         builder: (_, locale, _) {
           return MaterialApp.router(
-            title: 'pp',
+            onGenerateTitle: (context) => AppLocalizations.of(context).appName,
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light,
             locale: locale,
@@ -72,15 +76,12 @@ class PigeonPlanetApp extends StatelessWidget {
             builder: (context, child) {
               final mq = MediaQuery.of(context);
               final systemScale = mq.textScaler.scale(1.0);
-              final screenScale =
-                  (mq.size.width / 390.0).clamp(0.82, 1.18);
+              final screenScale = (mq.size.width / 390.0).clamp(0.82, 1.18);
               const baseReduction = 0.90;
-              final combined =
-                  (systemScale * screenScale * baseReduction).clamp(0.70, 1.25);
+              final combined = (systemScale * screenScale * baseReduction)
+                  .clamp(0.70, 1.25);
               return MediaQuery(
-                data: mq.copyWith(
-                  textScaler: TextScaler.linear(combined),
-                ),
+                data: mq.copyWith(textScaler: TextScaler.linear(combined)),
                 child: child!,
               );
             },

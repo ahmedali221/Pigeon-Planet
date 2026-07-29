@@ -3,10 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_strings.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/ppw_button.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../viewmodel/auth_bloc.dart';
 import '../widgets/app_text_field.dart';
 
@@ -24,13 +24,13 @@ class _DemoAccount {
   final String role;
 }
 
-const _demoAccounts = [
-  _DemoAccount(label: 'عميل 1 — EG Pigeons', phone: '+201000000001', role: 'customer'),
-  _DemoAccount(label: 'عميل 2 — Gulf Wings', phone: '+201000000002', role: 'customer'),
-  _DemoAccount(label: 'عميل 5 — Doha Pigeons', phone: '+201000000005', role: 'customer'),
-  _DemoAccount(label: 'بائع 1 — EG Pigeons', phone: '+201000000001', role: 'seller'),
-  _DemoAccount(label: 'بائع 2 — Gulf Wings', phone: '+201000000002', role: 'seller'),
-  _DemoAccount(label: 'بائع 5 — Doha Pigeons', phone: '+201000000005', role: 'seller'),
+List<_DemoAccount> _demoAccounts(AppLocalizations l) => [
+  _DemoAccount(label: l.egpigeonsPigeons(l.buyerRole), phone: '+201000000001', role: 'customer'),
+  _DemoAccount(label: l.gulfWings(l.buyerRole), phone: '+201000000002', role: 'customer'),
+  _DemoAccount(label: l.dohaPigeons(l.buyerRole), phone: '+201000000005', role: 'customer'),
+  _DemoAccount(label: l.egpigeonsPigeons2(l.sellerRole), phone: '+201000000001', role: 'seller'),
+  _DemoAccount(label: l.gulfWings2(l.sellerRole), phone: '+201000000002', role: 'seller'),
+  _DemoAccount(label: l.dohaPigeons2(l.sellerRole), phone: '+201000000005', role: 'seller'),
 ];
 
 class _LoginPageState extends State<LoginPage> {
@@ -62,6 +62,7 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColors.white,
       body: SafeArea(
@@ -73,8 +74,8 @@ class _LoginPageState extends State<LoginPage> {
         listener: (context, state) {
           if (state is AuthSuccess) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text(AppStrings.loginSuccess),
+              SnackBar(
+                content: Text(l.loginSuccess),
                 backgroundColor: AppColors.success,
               ),
             );
@@ -98,18 +99,18 @@ class _LoginPageState extends State<LoginPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    AppStrings.login,
-                    style: TextStyle(
+                  Text(
+                    l.login,
+                    style: const TextStyle(
                       fontSize: 26,
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
-                    AppStrings.welcomeBack,
-                    style: TextStyle(
+                  Text(
+                    l.welcomeBack,
+                    style: const TextStyle(
                       fontSize: 14,
                       color: AppColors.textSecondary,
                     ),
@@ -118,20 +119,20 @@ class _LoginPageState extends State<LoginPage> {
                   const SizedBox(height: 32),
 
                   AppTextField(
-                    label: AppStrings.phoneNumber,
-                    hint: AppStrings.phoneHint,
+                    label: l.phoneNumber,
+                    hint: l.phoneHint,
                     controller: _phoneCtrl,
                     keyboardType: TextInputType.phone,
-                    validator: AppValidators.phone,
+                    validator: AppValidators.phone(context),
                   ),
 
                   const SizedBox(height: 18),
 
                   AppPasswordField(
-                    label: AppStrings.password,
-                    hint: AppStrings.passwordHint,
+                    label: l.password,
+                    hint: l.passwordHint,
                     controller: _passwordCtrl,
-                    validator: AppValidators.requiredField,
+                    validator: AppValidators.requiredField(context),
                   ),
 
                   const SizedBox(height: 12),
@@ -145,9 +146,9 @@ class _LoginPageState extends State<LoginPage> {
                         minimumSize: Size.zero,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      child: const Text(
-                        AppStrings.forgotPassword,
-                        style: TextStyle(
+                      child: Text(
+                        l.forgotPassword,
+                        style: const TextStyle(
                           color: AppColors.primary,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
@@ -160,23 +161,23 @@ class _LoginPageState extends State<LoginPage> {
 
                   PpwSubmitButton(
                     isLoading: isLoading,
-                    label: AppStrings.login,
+                    label: l.login,
                     onPressed: () => _submit(context),
                   ),
 
                   const SizedBox(height: 24),
 
-                  const Row(
+                  Row(
                     children: [
-                      Expanded(child: Divider()),
+                      const Expanded(child: Divider()),
                       Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
                         child: Text(
-                          'حسابات تجريبية',
-                          style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                          l.demoAccountsLabel,
+                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                         ),
                       ),
-                      Expanded(child: Divider()),
+                      const Expanded(child: Divider()),
                     ],
                   ),
 
@@ -186,7 +187,7 @@ class _LoginPageState extends State<LoginPage> {
                     spacing: 8,
                     runSpacing: 8,
                     alignment: WrapAlignment.center,
-                    children: _demoAccounts.map((account) {
+                    children: _demoAccounts(l).map((account) {
                       return OutlinedButton(
                         onPressed: () => _fillDemo(account),
                         style: OutlinedButton.styleFrom(
@@ -203,7 +204,7 @@ class _LoginPageState extends State<LoginPage> {
                   Center(
                     child: Text.rich(
                       TextSpan(
-                        text: '${AppStrings.noAccount} ',
+                        text: '${l.noAccount} ',
                         style: const TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 14,
@@ -212,9 +213,9 @@ class _LoginPageState extends State<LoginPage> {
                           WidgetSpan(
                             child: GestureDetector(
                               onTap: () => Navigator.pop(context),
-                              child: const Text(
-                                AppStrings.createNewAccount,
-                                style: TextStyle(
+                              child: Text(
+                                l.createNewAccount,
+                                style: const TextStyle(
                                   color: AppColors.primary,
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,

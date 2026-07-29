@@ -91,6 +91,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       password: event.password,
       country: event.country,
       username: event.username,
+      loftName: event.loftName,
       avatarPath: event.avatarPath,
     );
     result.fold(

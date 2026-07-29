@@ -6,16 +6,18 @@ import 'auction_create_multi_page.dart';
 import 'auction_create_pair_page.dart';
 import 'auction_create_racing_page.dart';
 import 'auction_create_single_page.dart';
+import 'package:pigeon_planet/l10n/app_localizations.dart';
 
 class AuctionTypeSelectPage extends StatelessWidget {
   const AuctionTypeSelectPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColors.pageBackground,
-      appBar: const PPWAppBar(
-        title: 'نوع المزاد',
+      appBar: PPWAppBar(
+        title: l.auctionTypeField,
         showCartAction: false,
       ),
       body: ListView(
@@ -23,7 +25,7 @@ class AuctionTypeSelectPage extends StatelessWidget {
         children: [
           const SizedBox(height: 8),
           Text(
-            'اختر نوع المزاد',
+            l.migratedText030,
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
@@ -32,7 +34,7 @@ class AuctionTypeSelectPage extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'حدد نوع المزاد الذي تريد إنشاءه',
+            l.migratedText031,
             style: TextStyle(
               fontSize: 13,
               color: AppColors.textSecondary,
@@ -42,8 +44,8 @@ class AuctionTypeSelectPage extends StatelessWidget {
           _TypeCard(
             icon: Icons.looks_one_rounded,
             color: AppColors.primary,
-            title: 'مزاد فردي',
-            description: 'طائر واحد — السعر يبدأ من تسعيرتك ويرتفع بالمزايدات',
+            title: AppLocalizations.of(context).singleType3,
+            description: AppLocalizations.of(context).tayrWahdAlsarYbdaMn,
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const AuctionCreateSinglePage()),
@@ -53,8 +55,8 @@ class AuctionTypeSelectPage extends StatelessWidget {
           _TypeCard(
             icon: Icons.format_list_numbered_rounded,
             color: AppColors.blue,
-            title: 'مزاد متعدد',
-            description: 'طيور متعددة في مزاد واحد — كل طائر له سعر ومزايدات مستقلة',
+            title: AppLocalizations.of(context).multipleType4,
+            description: AppLocalizations.of(context).multipleType5,
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const AuctionCreateMultiPage()),
@@ -64,8 +66,8 @@ class AuctionTypeSelectPage extends StatelessWidget {
           _TypeCard(
             icon: Icons.people_alt_rounded,
             color: AppColors.orange,
-            title: 'مزاد زوجي',
-            description: 'طائران بسعر واحد مشترك — ذكران أو أنثيان أو مختلطان',
+            title: AppLocalizations.of(context).pairType6,
+            description: AppLocalizations.of(context).tayranBsarWahdMshtrkThkran,
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const AuctionCreatePairPage()),
@@ -75,9 +77,9 @@ class AuctionTypeSelectPage extends StatelessWidget {
           _TypeCard(
             icon: Icons.flag_rounded,
             color: AppColors.error,
-            title: 'مزاد سباق (One Loft Race)',
+            title: AppLocalizations.of(context).racingType9,
             description:
-                'عدة طيور سباق — مزايدة مستقلة لكل طائر، مع عرض نتائج وتصنيف السباقات السابقة',
+                AppLocalizations.of(context).view,
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const AuctionCreateRacingPage()),

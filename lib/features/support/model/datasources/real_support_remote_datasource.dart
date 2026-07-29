@@ -3,6 +3,7 @@ import '../../../../core/error/exceptions.dart';
 import '../../../../core/network/dio_client.dart';
 import '../support_contact_model.dart';
 import 'support_remote_datasource.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class RealSupportRemoteDataSource implements SupportRemoteDataSource {
   final DioClient _dio;
@@ -19,7 +20,7 @@ class RealSupportRemoteDataSource implements SupportRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException('فشل تحميل بيانات التواصل');
+      throw ApiException(localizedText(ar: 'فشل تحميل بيانات التواصل', en: 'Failed to load contact information'));
     }
   }
 
@@ -30,7 +31,7 @@ class RealSupportRemoteDataSource implements SupportRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException('فشل إرسال الرسالة');
+      throw ApiException(localizedText(ar: 'فشل إرسال الرسالة', en: 'Failed to send message'));
     }
   }
 }

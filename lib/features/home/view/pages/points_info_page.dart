@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/shell_scaffold.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../point_purchases/view/pages/point_packages_page.dart';
 import '../../../promotions/view/widgets/redeemable_offers_section.dart';
 import '../../../subscription/view/pages/packages_page.dart';
 import '../widgets/membership_level_card.dart';
@@ -109,6 +110,20 @@ class PointsInfoPage extends StatelessWidget {
               onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => PointsHistoryPage()),
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            // ── Buy points with cash ────────────────────────────────────────
+            _NavCard(
+              icon: Icons.add_card_rounded,
+              color: AppColors.success,
+              colorBg: AppColors.primaryLight,
+              title: l10n.buyPointsCardTitle,
+              subtitle: l10n.buyPointsCardSubtitle,
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PointPackagesPage()),
               ),
             ),
             const SizedBox(height: 24),

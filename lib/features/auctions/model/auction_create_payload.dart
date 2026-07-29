@@ -29,7 +29,6 @@ class AuctionCreatePayload {
   final bool autoExtendEnabled;
   final int? autoExtendMinutes;
   final bool depositRequired;
-  final int? paymentDeadlineDays;
   final String minBidIncrement;
   final bool isConditional;
   final Map<String, String> paymentMethods;
@@ -41,6 +40,14 @@ class AuctionCreatePayload {
   /// Conditional auctions: 'reopen' | 'second_bidder' — what happens when the
   /// winner doesn't pay the deposit within 60 minutes.
   final String? failurePolicy;
+
+  /// Pre-bid entry-deposit gate — independent from isConditional (post-win).
+  /// Locked at creation; there is no edit path for these fields afterward.
+  final bool requiresEntryDeposit;
+  final String? entryDepositAmount;
+  final Map<String, String> entryDepositPaymentMethods;
+  final String? entryDepositDeadline;
+
   final String? tags;
   final List<AuctionItemInput> items;
   final int? sellerPackageId;
@@ -61,13 +68,16 @@ class AuctionCreatePayload {
     this.autoExtendEnabled = false,
     this.autoExtendMinutes,
     this.depositRequired = false,
-    this.paymentDeadlineDays,
     required this.minBidIncrement,
     this.isConditional = false,
     this.paymentMethods = const {},
     this.depositDeadline,
     this.depositTiers = const [],
     this.failurePolicy,
+    this.requiresEntryDeposit = false,
+    this.entryDepositAmount,
+    this.entryDepositPaymentMethods = const {},
+    this.entryDepositDeadline,
     this.tags,
     required this.items,
     this.sellerPackageId,
@@ -84,14 +94,19 @@ class AuctionCreatePayload {
         'auto_extend_enabled': autoExtendEnabled,
         if (autoExtendMinutes != null) 'auto_extend_minutes': autoExtendMinutes,
         'deposit_required': depositRequired,
-        if (paymentDeadlineDays != null)
-          'payment_deadline_days': paymentDeadlineDays,
         'min_bid_increment': minBidIncrement,
         'is_conditional': isConditional,
         'payment_methods': isConditional ? paymentMethods : {},
         if (isConditional) 'deposit_tiers': depositTiers,
         if (isConditional && failurePolicy != null && failurePolicy!.isNotEmpty)
           'failure_policy': failurePolicy,
+        'requires_entry_deposit': requiresEntryDeposit,
+        if (requiresEntryDeposit) ...{
+          'entry_deposit_amount': entryDepositAmount,
+          'entry_deposit_payment_methods': entryDepositPaymentMethods,
+          if (entryDepositDeadline != null)
+            'entry_deposit_deadline': entryDepositDeadline,
+        },
         if (tags != null && tags!.isNotEmpty) 'tags': tags,
         if (sellerPackageId != null) 'seller_package_id': sellerPackageId,
         if (thumbnailUrl != null && thumbnailUrl!.isNotEmpty)
@@ -112,13 +127,16 @@ class AuctionCreatePayload {
         autoExtendEnabled: autoExtendEnabled,
         autoExtendMinutes: autoExtendMinutes,
         depositRequired: depositRequired,
-        paymentDeadlineDays: paymentDeadlineDays,
         minBidIncrement: minBidIncrement,
         isConditional: isConditional,
         paymentMethods: paymentMethods,
         depositDeadline: depositDeadline,
         depositTiers: depositTiers,
         failurePolicy: failurePolicy,
+        requiresEntryDeposit: requiresEntryDeposit,
+        entryDepositAmount: entryDepositAmount,
+        entryDepositPaymentMethods: entryDepositPaymentMethods,
+        entryDepositDeadline: entryDepositDeadline,
         tags: tags,
         items: items,
         sellerPackageId: sellerPackageId ?? this.sellerPackageId,

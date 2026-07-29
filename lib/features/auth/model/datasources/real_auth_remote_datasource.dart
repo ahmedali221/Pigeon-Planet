@@ -7,6 +7,7 @@ import '../../../../core/network/dio_client.dart';
 import '../../../../core/network/token_storage.dart';
 import '../user_model.dart';
 import 'auth_remote_datasource.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class RealAuthRemoteDataSource implements AuthRemoteDataSource {
   final DioClient _dio;
@@ -36,7 +37,13 @@ class RealAuthRemoteDataSource implements AuthRemoteDataSource {
     final avatarUrl = _avatarUrlFrom(payload);
 
     if (profileType == 'Manager') {
-      throw const ForbiddenException('هذا التطبيق مخصص للمشترين والبائعين فقط');
+      throw ForbiddenException(
+        localizedText(
+          ar: 'هذا التطبيق مخصص للمشترين والبائعين فقط',
+          en: 'This application is intended for buyers and sellers only',
+        ),
+        'This app is for buyers and sellers only',
+      );
     }
 
     return UserModel(
@@ -84,6 +91,7 @@ class RealAuthRemoteDataSource implements AuthRemoteDataSource {
     required String password,
     required String country,
     required String username,
+    required String loftName,
     String? avatarPath,
   }) async {
     final countryCode = _toCountryCode(country);
@@ -104,7 +112,7 @@ class RealAuthRemoteDataSource implements AuthRemoteDataSource {
       currency: currency,
     );
     await login(phoneNumber: phoneNumber, password: password);
-    await createSellerProfile();
+    await createSellerProfile(loftName: loftName);
     return switchProfile('Seller');
   }
 
@@ -236,7 +244,8 @@ class RealAuthRemoteDataSource implements AuthRemoteDataSource {
     final payload = DioClient.decodeJwtPayload(access);
     final userId = payload['user_id'] as int? ?? 0;
     final profileType = response.data['profile'] as String? ?? 'Seller';
-    final newProfileId = (response.data['profile_id'] as int?) ?? payload['profile_id'] as int?;
+    final newProfileId =
+        (response.data['profile_id'] as int?) ?? payload['profile_id'] as int?;
     final avatarUrl = _avatarUrlFrom(payload);
     return UserModel(
       id: userId,
@@ -265,7 +274,7 @@ class RealAuthRemoteDataSource implements AuthRemoteDataSource {
   }
 
   @override
-  Future<void> createSellerProfile() async {
+  Future<void> createSellerProfile({String? loftName}) async {
     var meta = await _tokenStorage.getCustomerMeta();
 
     if (meta == null) {
@@ -295,7 +304,11 @@ class RealAuthRemoteDataSource implements AuthRemoteDataSource {
     try {
       await _dio.post(
         ApiConstants.mySellers,
-        data: {'country': meta.country, 'currency': meta.currency},
+        data: {
+          'country': meta.country,
+          'currency': meta.currency,
+          if ((loftName ?? '').isNotEmpty) 'loft_name': loftName,
+        },
       );
     } on DioException catch (e) {
       // 400 = "Profile already exists" — not an error, proceed to switch
@@ -312,25 +325,25 @@ class RealAuthRemoteDataSource implements AuthRemoteDataSource {
 
   // Maps country name/code → ISO 2-letter code the backend expects
   String _toCountryCode(String country) {
-    const map = {
-      'مصر': 'EG',
-      'السعودية': 'SA',
-      'الإمارات': 'AE',
-      'الكويت': 'KW',
-      'قطر': 'QA',
-      'البحرين': 'BH',
-      'عمان': 'OM',
-      'الأردن': 'JO',
-      'العراق': 'IQ',
-      'لبنان': 'LB',
-      'سوريا': 'SY',
-      'ليبيا': 'LY',
-      'تونس': 'TN',
-      'المغرب': 'MA',
-      'الجزائر': 'DZ',
-      'السودان': 'SD',
-      'اليمن': 'YE',
-      'فلسطين': 'PS',
+    final map = {
+      localizedText(ar: 'مصر', en: 'Egypt'): 'EG',
+      localizedText(ar: 'السعودية', en: 'Saudi Arabia'): 'SA',
+      localizedText(ar: 'الإمارات', en: 'The UAE'): 'AE',
+      localizedText(ar: 'الكويت', en: 'Kuwait'): 'KW',
+      localizedText(ar: 'قطر', en: 'Qatar'): 'QA',
+      localizedText(ar: 'البحرين', en: 'Bahrain'): 'BH',
+      localizedText(ar: 'عمان', en: 'Oman'): 'OM',
+      localizedText(ar: 'الأردن', en: 'Jordan'): 'JO',
+      localizedText(ar: 'العراق', en: 'Iraq'): 'IQ',
+      localizedText(ar: 'لبنان', en: 'Lebanon'): 'LB',
+      localizedText(ar: 'سوريا', en: 'Syria'): 'SY',
+      localizedText(ar: 'ليبيا', en: 'Libya'): 'LY',
+      localizedText(ar: 'تونس', en: 'Tunisia'): 'TN',
+      localizedText(ar: 'المغرب', en: 'Morocco'): 'MA',
+      localizedText(ar: 'الجزائر', en: 'Algeria'): 'DZ',
+      localizedText(ar: 'السودان', en: 'Sudan'): 'SD',
+      localizedText(ar: 'اليمن', en: 'Yemen'): 'YE',
+      localizedText(ar: 'فلسطين', en: 'Palestine'): 'PS',
       'egypt': 'EG',
       'saudi': 'SA',
       'uae': 'AE',

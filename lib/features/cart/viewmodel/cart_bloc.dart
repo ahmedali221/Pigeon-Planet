@@ -8,6 +8,7 @@ import '../model/order_item_model.dart';
 import '../model/order_model.dart';
 import '../../payments/model/payment_request_model.dart';
 import '../../payments/model/payments_repository.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 part 'cart_event.dart';
 part 'cart_state.dart';
@@ -303,7 +304,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         if (request == null) {
           emit(state.copyWith(
             itemActioning: false,
-            itemActionError: 'لم يتم العثور على طلب دفع معلق لهذا المنتج',
+            itemActionError: localizedText(ar: 'لم يتم العثور على طلب دفع معلق لهذا المنتج', en: 'No pending payment request was found for this product'),
           ));
           return;
         }
@@ -340,7 +341,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         if (request == null) {
           emit(state.copyWith(
             itemActioning: false,
-            itemActionError: 'لم يتم العثور على طلب دفع معلق لهذا المنتج',
+            itemActionError: localizedText(ar: 'لم يتم العثور على طلب دفع معلق لهذا المنتج', en: 'No pending payment request was found for this product'),
           ));
           return;
         }

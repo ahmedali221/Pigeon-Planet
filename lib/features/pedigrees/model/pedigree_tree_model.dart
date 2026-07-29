@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class PedigreeNode extends Equatable {
   // Position encoding: '' = subject, 'f' = father, 'm' = mother,
@@ -7,18 +8,25 @@ class PedigreeNode extends Equatable {
   final String ringNumber;
   final String? name;
   final String? owner;
+  final String? photo;
   final String? gender; // 'male' | 'female' | null
   final String? breed;
+  final String? notes;
   final List<String> raceResults;
+  // Backend PedigreeBird primary key once persisted (null before first save).
+  final int? birdId;
 
   const PedigreeNode({
     required this.position,
     required this.ringNumber,
     this.name,
     this.owner,
+    this.photo,
     this.gender,
     this.breed,
+    this.notes,
     this.raceResults = const [],
+    this.birdId,
   });
 
   int get generation => position.length;
@@ -28,26 +36,32 @@ class PedigreeNode extends Equatable {
       position.isEmpty ? '' : position.substring(0, position.length - 1);
 
   static String positionLabel(String pos) {
-    if (pos.isEmpty) return 'الطائر';
+    if (pos.isEmpty) return localizedText(ar: 'الطائر', en: 'Bird');
     return _buildLabel(pos);
   }
 
   static String _buildLabel(String pos) {
-    if (pos.length == 1) return pos == 'f' ? 'الأب' : 'الأم';
+    if (pos.length == 1) {
+      return pos == 'f'
+          ? localizedText(ar: 'الأب', en: 'Father')
+          : localizedText(ar: 'الأم', en: 'Mother');
+    }
     final last = pos[pos.length - 1];
-    final prefix = last == 'f' ? 'أب ' : 'أم ';
+    final prefix = last == 'f'
+        ? localizedText(ar: 'أب ', en: "Father's ")
+        : localizedText(ar: 'أم ', en: "Mother's ");
     return prefix + _buildLabel(pos.substring(0, pos.length - 1));
   }
 
   static String generationName(int gen) {
     return switch (gen) {
-      0 => 'الطائر',
-      1 => 'الجيل الأول',
-      2 => 'الجيل الثاني',
-      3 => 'الجيل الثالث',
-      4 => 'الجيل الرابع',
-      5 => 'الجيل الخامس',
-      _ => 'الجيل السادس',
+      0 => localizedText(ar: 'الطائر', en: 'Bird'),
+      1 => localizedText(ar: 'الجيل الأول', en: 'First generation'),
+      2 => localizedText(ar: 'الجيل الثاني', en: 'Second generation'),
+      3 => localizedText(ar: 'الجيل الثالث', en: 'Third generation'),
+      4 => localizedText(ar: 'الجيل الرابع', en: 'Fourth generation'),
+      5 => localizedText(ar: 'الجيل الخامس', en: 'Fifth generation'),
+      _ => localizedText(ar: 'الجيل السادس', en: 'Sixth generation'),
     };
   }
 
@@ -72,30 +86,46 @@ class PedigreeNode extends Equatable {
   }
 
   Map<String, dynamic> toJson() => {
-        'position': position,
-        'ringNumber': ringNumber,
-        if (name != null) 'name': name,
-        if (owner != null) 'owner': owner,
-        if (gender != null) 'gender': gender,
-        if (breed != null) 'breed': breed,
-        'raceResults': raceResults,
-      };
+    'position': position,
+    'ringNumber': ringNumber,
+    if (name != null) 'name': name,
+    if (owner != null) 'owner': owner,
+    if (photo != null) 'photo': photo,
+    if (gender != null) 'gender': gender,
+    if (breed != null) 'breed': breed,
+    if (notes != null) 'notes': notes,
+    'raceResults': raceResults,
+    if (birdId != null) 'birdId': birdId,
+  };
 
   factory PedigreeNode.fromJson(Map<String, dynamic> json) => PedigreeNode(
-        position: json['position'] as String,
-        ringNumber: json['ringNumber'] as String,
-        name: json['name'] as String?,
-        owner: json['owner'] as String?,
-        gender: json['gender'] as String?,
-        breed: json['breed'] as String?,
-        raceResults: (json['raceResults'] as List<dynamic>? ?? [])
-            .map((e) => e as String)
-            .toList(),
-      );
+    position: json['position'] as String,
+    ringNumber: json['ringNumber'] as String,
+    name: json['name'] as String?,
+    owner: json['owner'] as String?,
+    photo: json['photo'] as String?,
+    gender: json['gender'] as String?,
+    breed: json['breed'] as String?,
+    notes: json['notes'] as String?,
+    raceResults: (json['raceResults'] as List<dynamic>? ?? [])
+        .map((e) => e as String)
+        .toList(),
+    birdId: json['birdId'] as int?,
+  );
 
   @override
-  List<Object?> get props =>
-      [position, ringNumber, name, owner, gender, breed, raceResults];
+  List<Object?> get props => [
+    position,
+    ringNumber,
+    name,
+    owner,
+    photo,
+    gender,
+    breed,
+    notes,
+    raceResults,
+    birdId,
+  ];
 }
 
 class PedigreeTree extends Equatable {
@@ -112,15 +142,14 @@ class PedigreeTree extends Equatable {
   }
 
   Map<String, dynamic> toJson() => {
-        'nodes': nodes.map((k, v) => MapEntry(k, v.toJson())),
-      };
+    'nodes': nodes.map((k, v) => MapEntry(k, v.toJson())),
+  };
 
   factory PedigreeTree.fromJson(Map<String, dynamic> json) {
     final raw = json['nodes'] as Map<String, dynamic>? ?? {};
     return PedigreeTree(
       nodes: raw.map(
-        (k, v) =>
-            MapEntry(k, PedigreeNode.fromJson(v as Map<String, dynamic>)),
+        (k, v) => MapEntry(k, PedigreeNode.fromJson(v as Map<String, dynamic>)),
       ),
     );
   }

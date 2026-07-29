@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../../l10n/app_localizations.dart';
+
 class PermissionService {
   /// Requests photo/gallery access. Returns true if granted or limited.
   /// permission_handler 11.x maps Permission.photos to READ_MEDIA_IMAGES on
@@ -77,19 +79,20 @@ class PermissionService {
     if (!context.mounted) return false;
 
     if (status.isPermanentlyDenied || status.isRestricted) {
+      final l = AppLocalizations.of(context);
       final openSettingsConfirmed = await showDialog<bool>(
             context: context,
             builder: (dialogContext) => AlertDialog(
-              title: const Text('الإذن مطلوب'),
+              title: Text(l.permissionRequiredTitle),
               content: Text(rationale),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext, false),
-                  child: const Text('إلغاء'),
+                  child: Text(l.cancel),
                 ),
                 ElevatedButton(
                   onPressed: () => Navigator.pop(dialogContext, true),
-                  child: const Text('فتح الإعدادات'),
+                  child: Text(l.openSettingsBtn),
                 ),
               ],
             ),
@@ -110,20 +113,20 @@ class PermissionService {
   static Future<bool> ensureGalleryPermission(BuildContext context) => ensure(
         context,
         Permission.photos,
-        rationale: 'يحتاج التطبيق إذن الوصول إلى الصور لاختيار صورة من المعرض.',
+        rationale: AppLocalizations.of(context).galleryPermissionRationale,
       );
 
   static Future<bool> ensureCameraPermission(BuildContext context) => ensure(
         context,
         Permission.camera,
-        rationale: 'يحتاج التطبيق إذن الوصول إلى الكاميرا لالتقاط صورة.',
+        rationale: AppLocalizations.of(context).cameraPermissionRationale,
       );
 
   static Future<bool> ensureMicrophonePermission(BuildContext context) =>
       ensure(
         context,
         Permission.microphone,
-        rationale: 'يحتاج التطبيق إذن الوصول إلى الميكروفون لتسجيل الفيديو.',
+        rationale: AppLocalizations.of(context).microphonePermissionRationale,
       );
 
   /// Video recording needs both camera and microphone — used by the Zajel

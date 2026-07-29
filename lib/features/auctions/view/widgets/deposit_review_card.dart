@@ -6,6 +6,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/price_text.dart';
 import '../../model/auction_item_model.dart';
 import '../../viewmodel/auction_wins_bloc.dart';
+import 'package:pigeon_planet/l10n/app_localizations.dart';
 
 /// بطاقة مراجعة العربون — تظهر لصاحب المزاد عندما يرسل الفائز إثبات
 /// دفع العربون: تعرض الصورة والمدة والمبلغ مع زرّي الموافقة والرفض.
@@ -57,10 +58,10 @@ class _DepositReviewBody extends StatelessWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('رفض إثبات العربون'),
+        title: Text(AppLocalizations.of(context).migratedText062),
         content: TextField(
-          decoration: const InputDecoration(
-            labelText: 'سبب الرفض (اختياري)',
+          decoration: InputDecoration(
+            labelText: AppLocalizations.of(context).sbbAlrfdAkhtyary2,
             border: OutlineInputBorder(),
           ),
           onChanged: (v) => reason = v,
@@ -69,7 +70,7 @@ class _DepositReviewBody extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('إلغاء'),
+            child: Text(AppLocalizations.of(context).cancel),
           ),
           ElevatedButton(
             onPressed: () {
@@ -81,7 +82,7 @@ class _DepositReviewBody extends StatelessWidget {
               ));
             },
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('رفض', style: TextStyle(color: Colors.white)),
+            child: Text(AppLocalizations.of(context).reject, style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -90,11 +91,12 @@ class _DepositReviewBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final proof = item.depositProof!;
     final (statusLabel, statusColor) = switch (proof.status) {
-      'pending' => ('بانتظار مراجعتك', AppColors.orange),
-      'approved' => ('معتمد — الطير محجوز للفائز', AppColors.success),
-      _ => ('مرفوض', AppColors.error),
+      'pending' => (AppLocalizations.of(context).bantzarMrajatk, AppColors.orange),
+      'approved' => (AppLocalizations.of(context).matmdAltyrMhjwzLlfayz, AppColors.success),
+      _ => (AppLocalizations.of(context).mrfwd2, AppColors.error),
     };
 
     return Container(
@@ -115,9 +117,9 @@ class _DepositReviewBody extends StatelessWidget {
                   const Icon(Icons.receipt_long_rounded,
                       color: AppColors.primary, size: 20),
                   const SizedBox(width: 8),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'العربون (عربون المزاد المشروط)',
+                      l.migratedText063,
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
@@ -147,7 +149,11 @@ class _DepositReviewBody extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                'الفائز: ${item.winnerUsername ?? '—'}  •  المدة: ${proof.tierDays ?? '-'} يوم  •  العربون: ${context.priceString(proof.amount ?? 0)}',
+                AppLocalizations.of(context).depositReviewSummary(
+                  item.winnerUsername ?? '—',
+                  proof.tierDays ?? '-',
+                  context.priceString(proof.amount ?? 0),
+                ),
                 style: const TextStyle(
                     fontSize: 12, color: AppColors.textSecondary),
               ),
@@ -164,8 +170,8 @@ class _DepositReviewBody extends StatelessWidget {
                       height: 80,
                       color: AppColors.pageBackground,
                       alignment: Alignment.center,
-                      child: const Text(
-                        'تعذر عرض صورة الإثبات',
+                      child: Text(
+                        l.migratedText050,
                         style: TextStyle(
                             fontSize: 12, color: AppColors.textSecondary),
                       ),
@@ -198,8 +204,8 @@ class _DepositReviewBody extends StatelessWidget {
                               )
                             : const Icon(Icons.check_rounded,
                                 color: Colors.white, size: 18),
-                        label: const Text(
-                          'قبول وحجز الطير',
+                        label: Text(
+                          l.migratedText064,
                           style: TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
@@ -223,8 +229,8 @@ class _DepositReviewBody extends StatelessWidget {
                             : () => _confirmReject(context, proof.id),
                         icon: const Icon(Icons.close_rounded,
                             color: AppColors.error, size: 18),
-                        label: const Text(
-                          'رفض',
+                        label: Text(
+                          l.reject,
                           style: TextStyle(
                             color: AppColors.error,
                             fontWeight: FontWeight.bold,

@@ -9,6 +9,7 @@ import '../../features/auctions/model/datasources/auctions_remote_datasource.dar
 import '../../features/auctions/model/datasources/real_auctions_remote_datasource.dart';
 import '../../features/auctions/model/auctions_repository.dart';
 import '../../features/auctions/model/auctions_repository_impl.dart';
+import '../../features/auctions/viewmodel/auction_entry_deposit_bloc.dart';
 import '../../features/auctions/viewmodel/auction_wins_bloc.dart';
 import '../../features/auctions/viewmodel/auctions_bloc.dart';
 import '../../features/market/model/datasources/market_remote_datasource.dart';
@@ -40,6 +41,10 @@ import '../../features/home/viewmodel/home_bloc.dart';
 import '../../features/notifications/model/datasources/notifications_remote_datasource.dart';
 import '../../features/subscription/model/datasources/subscription_packages_remote_datasource.dart';
 import '../../features/subscription/viewmodel/packages_bloc.dart';
+import '../../features/pedigree_packages/model/datasources/pedigree_packages_remote_datasource.dart';
+import '../../features/pedigree_packages/viewmodel/pedigree_packages_bloc.dart';
+import '../../features/point_purchases/model/datasources/point_purchases_remote_datasource.dart';
+import '../../features/point_purchases/viewmodel/point_purchases_bloc.dart';
 import '../../features/seller_products/model/datasources/seller_products_datasource.dart';
 import '../../features/seller_products/model/datasources/real_seller_products_datasource.dart';
 import '../../features/seller_products/model/seller_products_repository.dart';
@@ -71,13 +76,25 @@ import '../../features/insights/model/insights_repository_impl.dart';
 import '../../features/insights/viewmodel/insights_bloc.dart';
 import '../../features/notifications/model/notifications_repository.dart';
 import '../../features/notifications/model/notifications_repository_impl.dart';
+import '../../features/notifications/viewmodel/app_notifications_cubit.dart';
 import '../../features/notifications/viewmodel/notifications_bloc.dart';
+import '../services/app_lifecycle_service.dart';
 import '../../features/pedigrees/model/datasources/pedigrees_remote_datasource.dart';
 import '../../features/pedigrees/model/datasources/real_pedigrees_remote_datasource.dart';
+import '../../features/pedigrees/model/datasources/pedigree_birds_remote_datasource.dart';
+import '../../features/pedigrees/model/datasources/real_pedigree_birds_remote_datasource.dart';
 import '../../features/pedigrees/model/pedigrees_repository.dart';
 import '../../features/pedigrees/model/pedigrees_repository_impl.dart';
+import '../../features/pedigrees/model/pedigree_birds_repository.dart';
+import '../../features/pedigrees/model/pedigree_birds_repository_impl.dart';
+import '../../features/pedigrees/model/datasources/pedigree_medications_remote_datasource.dart';
+import '../../features/pedigrees/model/datasources/real_pedigree_medications_remote_datasource.dart';
+import '../../features/pedigrees/model/pedigree_medications_repository.dart';
+import '../../features/pedigrees/model/pedigree_medications_repository_impl.dart';
 import '../../features/pedigrees/viewmodel/pedigrees_bloc.dart';
 import '../../features/pedigrees/viewmodel/pedigree_tree_cubit.dart';
+import '../../features/pedigrees/viewmodel/pedigree_medications_cubit.dart';
+import '../../features/pedigrees/viewmodel/pedigree_birds_bloc.dart';
 import '../../features/chat/model/datasources/chat_remote_datasource.dart';
 import '../../features/chat/model/datasources/real_chat_remote_datasource.dart';
 import '../../features/chat/model/chat_repository.dart';
@@ -101,6 +118,7 @@ import '../../features/loyalty/viewmodel/badges_bloc.dart';
 import '../../features/lucky_wheel/model/datasources/lucky_wheel_datasource.dart';
 import '../../features/lucky_wheel/model/datasources/real_lucky_wheel_datasource.dart';
 import '../../features/lucky_wheel/viewmodel/lucky_wheel_bloc.dart';
+import '../../features/lucky_wheel/viewmodel/lucky_wheel_history_cubit.dart';
 import '../../features/referrals/model/datasources/referrals_remote_datasource.dart';
 import '../../features/referrals/model/datasources/real_referrals_remote_datasource.dart';
 import '../../features/referrals/model/referrals_repository.dart';
@@ -163,6 +181,7 @@ void setupDependencies() {
     () => AuctionsBloc(repository: sl(), racesRepository: sl()),
   );
   sl.registerFactory(() => AuctionWinsBloc(repository: sl()));
+  sl.registerFactory(() => AuctionEntryDepositBloc(repository: sl()));
 
   // ── Market ────────────────────────────────────────────────────────────────
   sl.registerLazySingleton<MarketRemoteDataSource>(
@@ -192,10 +211,12 @@ void setupDependencies() {
     () => RealCartRemoteDataSource(sl()),
   );
   sl.registerLazySingleton<CartRepository>(() => CartRepositoryImpl(sl()));
-  sl.registerLazySingleton(() => CartBloc(
-        repository: sl<CartRepository>(),
-        paymentsRepository: sl<PaymentsRepository>(),
-      ));
+  sl.registerLazySingleton(
+    () => CartBloc(
+      repository: sl<CartRepository>(),
+      paymentsRepository: sl<PaymentsRepository>(),
+    ),
+  );
 
   // ── Profile ───────────────────────────────────────────────────────────────
   sl.registerLazySingleton<ProfileRemoteDataSource>(
@@ -233,11 +254,29 @@ void setupDependencies() {
   sl.registerLazySingleton<NotificationsRepository>(
     () => NotificationsRepositoryImpl(sl()),
   );
-  sl.registerFactory(() => NotificationsBloc(repository: sl()));
+  sl.registerLazySingleton<AppLifecycleService>(() => AppLifecycleService());
+  sl.registerLazySingleton<AppNotificationsCubit>(
+    () => AppNotificationsCubit(
+      repository: sl(),
+      lifecycleService: sl(),
+      authBloc: sl(),
+    ),
+  );
+  sl.registerFactory(
+    () => NotificationsBloc(repository: sl(), notificationsCubit: sl()),
+  );
   sl.registerLazySingleton<SubscriptionPackagesRemoteDataSource>(
     () => RealSubscriptionPackagesRemoteDataSource(sl()),
   );
   sl.registerFactory(() => PackagesBloc(datasource: sl()));
+  sl.registerLazySingleton<PedigreePackagesRemoteDataSource>(
+    () => RealPedigreePackagesRemoteDataSource(sl()),
+  );
+  sl.registerFactory(() => PedigreePackagesBloc(datasource: sl()));
+  sl.registerLazySingleton<PointPurchasesRemoteDataSource>(
+    () => RealPointPurchasesRemoteDataSource(sl()),
+  );
+  sl.registerFactory(() => PointPurchasesBloc(datasource: sl()));
   sl.registerLazySingleton<ActivityRemoteDataSource>(
     () => RealActivityRemoteDataSource(sl()),
   );
@@ -296,7 +335,21 @@ void setupDependencies() {
     () => PedigreesRepositoryImpl(sl()),
   );
   sl.registerFactory(() => PedigreesBloc(repository: sl()));
-  sl.registerLazySingleton(() => PedigreeTreeCubit());
+  sl.registerLazySingleton<PedigreeBirdsRemoteDataSource>(
+    () => RealPedigreeBirdsRemoteDataSource(sl()),
+  );
+  sl.registerLazySingleton<PedigreeBirdsRepository>(
+    () => PedigreeBirdsRepositoryImpl(sl()),
+  );
+  sl.registerFactory(() => PedigreeBirdsBloc(repository: sl()));
+  sl.registerLazySingleton(() => PedigreeTreeCubit(sl()));
+  sl.registerLazySingleton<PedigreeMedicationsRemoteDataSource>(
+    () => RealPedigreeMedicationsRemoteDataSource(sl()),
+  );
+  sl.registerLazySingleton<PedigreeMedicationsRepository>(
+    () => PedigreeMedicationsRepositoryImpl(sl()),
+  );
+  sl.registerFactory(() => PedigreeMedicationsCubit(repository: sl()));
 
   // ── Chat ──────────────────────────────────────────────────────────────────
   sl.registerLazySingleton<ChatRemoteDataSource>(
@@ -329,7 +382,9 @@ void setupDependencies() {
   sl.registerLazySingleton<LoyaltyRemoteDataSource>(
     () => RealLoyaltyRemoteDataSource(sl()),
   );
-  sl.registerFactory(() => BadgesBloc(datasource: sl<PointsRemoteDataSource>()));
+  sl.registerFactory(
+    () => BadgesBloc(datasource: sl<PointsRemoteDataSource>()),
+  );
 
   // ── Home ──────────────────────────────────────────────────────────────────
   sl.registerFactory(
@@ -337,6 +392,7 @@ void setupDependencies() {
       auctionsRepository: sl(),
       sellerHomeRemote: sl(),
       pointsRemote: sl(),
+      notificationsCubit: sl(),
     ),
   );
 
@@ -345,6 +401,9 @@ void setupDependencies() {
     () => RealLuckyWheelDataSource(sl()),
   );
   sl.registerFactory(() => LuckyWheelBloc(datasource: sl()));
+  sl.registerFactory<LuckyWheelHistoryCubit>(
+    () => LuckyWheelHistoryCubit(sl()),
+  );
 
   // ── Referrals ─────────────────────────────────────────────────────────────
   sl.registerLazySingleton<ReferralsRemoteDataSource>(
@@ -368,9 +427,7 @@ void setupDependencies() {
   sl.registerLazySingleton<ClocksRemoteDataSource>(
     () => RealClocksRemoteDataSource(sl()),
   );
-  sl.registerLazySingleton<ClocksRepository>(
-    () => ClocksRepositoryImpl(sl()),
-  );
+  sl.registerLazySingleton<ClocksRepository>(() => ClocksRepositoryImpl(sl()));
   sl.registerFactory(() => ClocksBloc(repository: sl()));
   sl.registerFactory(() => AgentRequestBloc(sl()));
 

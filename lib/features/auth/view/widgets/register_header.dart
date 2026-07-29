@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_strings.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class RegisterHeader extends StatelessWidget {
   final IconData icon;
@@ -69,18 +69,19 @@ class TermsCheckbox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Row(
       children: [
         Text.rich(
           TextSpan(
-            text: AppStrings.agreeToTerms,
+            text: l.agreeToTerms,
             style: const TextStyle(
               fontSize: 13,
               color: AppColors.textSecondary,
             ),
             children: [
               TextSpan(
-                text: AppStrings.privacyPolicy,
+                text: l.privacyLink,
                 style: const TextStyle(
                   color: AppColors.primary,
                   fontWeight: FontWeight.w600,

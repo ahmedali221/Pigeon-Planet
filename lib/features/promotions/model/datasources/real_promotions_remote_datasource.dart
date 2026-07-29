@@ -6,6 +6,7 @@ import '../cashback_transaction_model.dart';
 import '../discount_offer_model.dart';
 import '../user_promotion_grant_model.dart';
 import 'promotions_remote_datasource.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class RealPromotionsRemoteDataSource implements PromotionsRemoteDataSource {
   final DioClient _dio;
@@ -13,8 +14,12 @@ class RealPromotionsRemoteDataSource implements PromotionsRemoteDataSource {
   RealPromotionsRemoteDataSource(this._dio);
 
   List<T> _extractList<T>(
-      dynamic data, T Function(Map<String, dynamic>) fromJson) {
-    final list = data is List ? data : (data is Map ? (data['results'] as List? ?? []) : []);
+    dynamic data,
+    T Function(Map<String, dynamic>) fromJson,
+  ) {
+    final list = data is List
+        ? data
+        : (data is Map ? (data['results'] as List? ?? []) : []);
     return list.map((e) => fromJson(e as Map<String, dynamic>)).toList();
   }
 
@@ -31,7 +36,9 @@ class RealPromotionsRemoteDataSource implements PromotionsRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException('فشل تحميل العروض');
+      throw ApiException(
+        localizedText(ar: 'فشل تحميل العروض', en: 'Failed to load offers'),
+      );
     }
   }
 
@@ -43,7 +50,12 @@ class RealPromotionsRemoteDataSource implements PromotionsRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException('فشل تحميل عروض الكاش باك');
+      throw ApiException(
+        localizedText(
+          ar: 'فشل تحميل عروض الكاش باك',
+          en: 'Failed to load cashback offers',
+        ),
+      );
     }
   }
 
@@ -54,25 +66,33 @@ class RealPromotionsRemoteDataSource implements PromotionsRemoteDataSource {
       final data = response.data;
       if (data is Map) {
         return double.tryParse(
-                data['cashback_balance']?.toString() ??
-                    data['balance']?.toString() ??
-                    '0') ??
+              data['cashback_balance']?.toString() ??
+                  data['balance']?.toString() ??
+                  '0',
+            ) ??
             0.0;
       }
       return 0.0;
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException('فشل تحميل رصيد الكاش باك');
+      throw ApiException(
+        localizedText(
+          ar: 'فشل تحميل رصيد الكاش باك',
+          en: 'Failed to load cashback balance',
+        ),
+      );
     }
   }
 
   @override
   Future<({List<CashbackTransactionModel> items, bool hasMore})>
-      fetchCashbackTransactions({int page = 1}) async {
+  fetchCashbackTransactions({int page = 1}) async {
     try {
-      final response = await _dio
-          .get(ApiConstants.cashbackTransactions, queryParameters: {'page': page});
+      final response = await _dio.get(
+        ApiConstants.cashbackTransactions,
+        queryParameters: {'page': page},
+      );
       final data = response.data;
       return (
         items: _extractList(data, CashbackTransactionModel.fromJson),
@@ -81,16 +101,24 @@ class RealPromotionsRemoteDataSource implements PromotionsRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException('فشل تحميل سجل الكاش باك');
+      throw ApiException(
+        localizedText(
+          ar: 'فشل تحميل سجل الكاش باك',
+          en: 'Failed to load cashback history',
+        ),
+      );
     }
   }
 
   @override
-  Future<({List<UserPromotionGrantModel> items, bool hasMore})> fetchMyGrants(
-      {int page = 1}) async {
+  Future<({List<UserPromotionGrantModel> items, bool hasMore})> fetchMyGrants({
+    int page = 1,
+  }) async {
     try {
-      final response = await _dio
-          .get(ApiConstants.myPromotionGrants, queryParameters: {'page': page});
+      final response = await _dio.get(
+        ApiConstants.myPromotionGrants,
+        queryParameters: {'page': page},
+      );
       final data = response.data;
       return (
         items: _extractList(data, UserPromotionGrantModel.fromJson),
@@ -99,7 +127,12 @@ class RealPromotionsRemoteDataSource implements PromotionsRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException('فشل تحميل العروض الخاصة');
+      throw ApiException(
+        localizedText(
+          ar: 'فشل تحميل العروض الخاصة',
+          en: 'Failed to load special offers',
+        ),
+      );
     }
   }
 
@@ -111,7 +144,12 @@ class RealPromotionsRemoteDataSource implements PromotionsRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException('فشل تحميل عروض الخصم القابلة للاستبدال');
+      throw ApiException(
+        localizedText(
+          ar: 'فشل تحميل عروض الخصم القابلة للاستبدال',
+          en: 'Failed to load redeemable discount offers',
+        ),
+      );
     }
   }
 
@@ -123,7 +161,12 @@ class RealPromotionsRemoteDataSource implements PromotionsRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException('فشل تحميل عروض الكاش باك القابلة للاستبدال');
+      throw ApiException(
+        localizedText(
+          ar: 'فشل تحميل عروض الكاش باك القابلة للاستبدال',
+          en: 'Failed to load redeemable cashback offers',
+        ),
+      );
     }
   }
 
@@ -143,7 +186,12 @@ class RealPromotionsRemoteDataSource implements PromotionsRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException('فشل استبدال النقاط بعرض الخصم');
+      throw ApiException(
+        localizedText(
+          ar: 'فشل استبدال النقاط بعرض الخصم',
+          en: 'Failed to redeem points for discount offer',
+        ),
+      );
     }
   }
 
@@ -163,7 +211,12 @@ class RealPromotionsRemoteDataSource implements PromotionsRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException('فشل استبدال النقاط بعرض الكاش باك');
+      throw ApiException(
+        localizedText(
+          ar: 'فشل استبدال النقاط بعرض الكاش باك',
+          en: 'Failed to redeem points for cashback offer',
+        ),
+      );
     }
   }
 }

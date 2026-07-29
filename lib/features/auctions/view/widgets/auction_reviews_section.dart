@@ -1,7 +1,8 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../model/asset_rating_model.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class AuctionReviewsSection extends StatelessWidget {
   final List<AssetRatingModel> reviews;
@@ -124,7 +125,7 @@ class _ReviewCard extends StatelessWidget {
   String _roleLabel(BuildContext context) =>
       review.ownerType == 'Customer' ? AppLocalizations.of(context).buyer : AppLocalizations.of(context).user;
 
-  String get _initial => review.ownerType == 'Customer' ? 'م' : 'م';
+  String get _initial => review.ownerType == 'Customer' ? localizedText(ar: 'م', en: 'M') : localizedText(ar: 'م', en: 'M');
 
   Color get _avatarColor => _avatarColors[index % _avatarColors.length];
 

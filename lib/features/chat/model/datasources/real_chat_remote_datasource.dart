@@ -4,6 +4,7 @@ import '../../../../core/network/dio_client.dart';
 import '../chat_conversation_model.dart';
 import '../chat_message_model.dart';
 import 'chat_remote_datasource.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class RealChatRemoteDataSource implements ChatRemoteDataSource {
   final DioClient _dio;
@@ -25,7 +26,7 @@ class RealChatRemoteDataSource implements ChatRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException('فشل تحميل المحادثات');
+      throw ApiException(localizedText(ar: 'فشل تحميل المحادثات', en: 'Failed to load conversations'));
     }
   }
 
@@ -42,7 +43,7 @@ class RealChatRemoteDataSource implements ChatRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException('فشل في بدء المحادثة');
+      throw ApiException(localizedText(ar: 'فشل في بدء المحادثة', en: 'Failed to start a conversation'));
     }
   }
 
@@ -61,7 +62,7 @@ class RealChatRemoteDataSource implements ChatRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException('فشل تحميل الرسائل');
+      throw ApiException(localizedText(ar: 'فشل تحميل الرسائل', en: 'Failed to load messages'));
     }
   }
 
@@ -84,7 +85,7 @@ class RealChatRemoteDataSource implements ChatRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException('فشل تحديث الرسائل');
+      throw ApiException(localizedText(ar: 'فشل تحديث الرسائل', en: 'Failed to update messages'));
     }
   }
 
@@ -100,7 +101,7 @@ class RealChatRemoteDataSource implements ChatRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException('فشل في إرسال الرسالة');
+      throw ApiException(localizedText(ar: 'فشل في إرسال الرسالة', en: 'Failed to send message'));
     }
   }
 

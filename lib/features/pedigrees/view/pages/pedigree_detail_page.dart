@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/constants/app_colors.dart';
@@ -7,8 +7,11 @@ import '../../model/pedigree_document_model.dart';
 import '../../viewmodel/pedigrees_bloc.dart';
 import '../../viewmodel/pedigrees_event.dart';
 import '../../viewmodel/pedigrees_state.dart';
+import 'pedigree_review_editor_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
+
 class PedigreeDetailPage extends StatefulWidget {
   final PedigreeDocumentModel document;
   final bool isReadOnly;
@@ -31,12 +34,14 @@ class _PedigreeDetailPageState extends State<PedigreeDetailPage> {
   void initState() {
     super.initState();
     _ringCtrl = TextEditingController(
-      text: widget.document.reviewedBirdRingNumber ??
+      text:
+          widget.document.reviewedBirdRingNumber ??
           widget.document.extractedBirdRingNumber ??
           '',
     );
     _descCtrl = TextEditingController(
-      text: widget.document.reviewedDescription ??
+      text:
+          widget.document.reviewedDescription ??
           widget.document.extractedDescription ??
           '',
     );
@@ -61,11 +66,13 @@ class _PedigreeDetailPageState extends State<PedigreeDetailPage> {
       );
       return;
     }
-    context.read<PedigreesBloc>().add(PedigreeReviewSubmitted(
-          documentId: doc.id,
-          ringNumber: ring,
-          description: desc,
-        ));
+    context.read<PedigreesBloc>().add(
+      PedigreeReviewSubmitted(
+        documentId: doc.id,
+        ringNumber: ring,
+        description: desc,
+      ),
+    );
   }
 
   @override
@@ -84,7 +91,8 @@ class _PedigreeDetailPageState extends State<PedigreeDetailPage> {
       },
       builder: (context, state) {
         // Use the live document from state if available, else fall back to initial.
-        final doc = (state.selectedDocument?.id == widget.document.id
+        final doc =
+            (state.selectedDocument?.id == widget.document.id
                 ? state.selectedDocument
                 : null) ??
             widget.document;
@@ -109,8 +117,35 @@ class _PedigreeDetailPageState extends State<PedigreeDetailPage> {
                 ],
                 _ExtractedFieldsCard(doc: doc),
                 SizedBox(height: 16),
-                if (!widget.isReadOnly &&
-                    (doc.canReview || doc.isReviewed)) ...[
+                if (!widget.isReadOnly && !doc.isReviewed) ...[
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: ElevatedButton.icon(
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => BlocProvider.value(
+                            value: context.read<PedigreesBloc>(),
+                            child: PedigreeReviewEditorPage(document: doc),
+                          ),
+                        ),
+                      ),
+                      icon: const Icon(Icons.account_tree_rounded, size: 18),
+                      label: Text(
+                        localizedText(ar: 'مراجعة وتعديل', en: 'Review & Edit'),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.purple,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 16),
+                ] else if (!widget.isReadOnly && doc.isReviewed) ...[
                   _ReviewForm(
                     ringCtrl: _ringCtrl,
                     descCtrl: _descCtrl,
@@ -144,29 +179,29 @@ class _StatusCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final (icon, label, color, desc) = switch (doc.status) {
       'reviewed' => (
-          Icons.check_circle_rounded,
-          AppLocalizations.of(context).tmtAlmrajaa,
-          AppColors.success,
-          AppLocalizations.of(context).save2,
-        ),
+        Icons.check_circle_rounded,
+        AppLocalizations.of(context).tmtAlmrajaa,
+        AppColors.success,
+        AppLocalizations.of(context).save2,
+      ),
       'processed' => (
-          Icons.auto_awesome_rounded,
-          AppLocalizations.of(context).tmtAlmaalja,
-          AppColors.blue,
-          AppLocalizations.of(context).tmAstkhrajAlbyanatRajahaAdnah,
-        ),
+        Icons.auto_awesome_rounded,
+        AppLocalizations.of(context).tmtAlmaalja,
+        AppColors.blue,
+        AppLocalizations.of(context).tmAstkhrajAlbyanatRajahaAdnah,
+      ),
       'failed' => (
-          Icons.warning_amber_rounded,
-          AppLocalizations.of(context).fshlAltarfAltlqayy,
-          AppColors.orange,
-          AppLocalizations.of(context).lmYtmAltarfTlqayyaYmknk,
-        ),
+        Icons.warning_amber_rounded,
+        AppLocalizations.of(context).fshlAltarfAltlqayy,
+        AppColors.orange,
+        AppLocalizations.of(context).lmYtmAltarfTlqayyaYmknk,
+      ),
       _ => (
-          Icons.upload_rounded,
-          AppLocalizations.of(context).mrfwa,
-          AppColors.textSecondary,
-          AppLocalizations.of(context).jaryMaaljaAlmlf,
-        ),
+        Icons.upload_rounded,
+        AppLocalizations.of(context).mrfwa,
+        AppColors.textSecondary,
+        AppLocalizations.of(context).jaryMaaljaAlmlf,
+      ),
     };
 
     return Container(
@@ -184,15 +219,22 @@ class _StatusCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label,
-                    style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
-                        color: color)),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                    color: color,
+                  ),
+                ),
                 SizedBox(height: 4),
-                Text(desc,
-                    style: TextStyle(
-                        fontSize: 13, color: AppColors.textSecondary)),
+                Text(
+                  desc,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
               ],
             ),
           ),
@@ -218,9 +260,10 @@ class _FilePreviewCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
-              color: Colors.black.withValues(alpha: 0.06),
-              blurRadius: 8,
-              offset: Offset(0, 2)),
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
         ],
       ),
       clipBehavior: Clip.hardEdge,
@@ -229,19 +272,30 @@ class _FilePreviewCard extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.picture_as_pdf_rounded,
-                      color: AppColors.error, size: 48),
+                  Icon(
+                    Icons.picture_as_pdf_rounded,
+                    color: AppColors.error,
+                    size: 48,
+                  ),
                   SizedBox(height: 8),
-                  Text(AppLocalizations.of(context).pdfFile,
-                      style: TextStyle(color: AppColors.textSecondary)),
+                  Text(
+                    AppLocalizations.of(context).pdfFile,
+                    style: TextStyle(color: AppColors.textSecondary),
+                  ),
                 ],
               ),
             )
-          : Image.network(url, fit: BoxFit.cover,
+          : Image.network(
+              url,
+              fit: BoxFit.cover,
               errorBuilder: (_, _, _) => Center(
-                child: Icon(Icons.broken_image_outlined,
-                    color: AppColors.textHint, size: 40),
-              )),
+                child: Icon(
+                  Icons.broken_image_outlined,
+                  color: AppColors.textHint,
+                  size: 40,
+                ),
+              ),
+            ),
     );
   }
 }
@@ -254,6 +308,7 @@ class _ExtractedFieldsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Container(
       padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -261,58 +316,71 @@ class _ExtractedFieldsCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
-              color: Colors.black.withValues(alpha: 0.06),
-              blurRadius: 8,
-              offset: Offset(0, 2)),
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'البيانات المستخرجة (OCR)',
+            l.migratedText127,
             style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 14,
-                color: AppColors.textPrimary),
+              fontWeight: FontWeight.bold,
+              fontSize: 14,
+              color: AppColors.textPrimary,
+            ),
           ),
           SizedBox(height: 12),
-          _FieldRow(
-            label: AppLocalizations.of(context).ringNumber,
-            value: doc.extractedBirdRingNumber,
-          ),
-          Divider(height: 20),
-          _FieldRow(
-            label: AppLocalizations.of(context).description,
-            value: doc.extractedDescription,
-          ),
+          if (doc.extractedBoxes.isEmpty)
+            Text(
+              l.migratedText128,
+              style: TextStyle(fontSize: 12, color: AppColors.textHint),
+            )
+          else
+            for (int i = 0; i < doc.extractedBoxes.length; i++) ...[
+              if (i > 0) Divider(height: 20),
+              _BoxSummaryRow(
+                box: doc.extractedBoxes[i] as Map<String, dynamic>,
+              ),
+            ],
         ],
       ),
     );
   }
 }
 
-class _FieldRow extends StatelessWidget {
-  final String label;
-  final String? value;
-  const _FieldRow({required this.label, this.value});
+class _BoxSummaryRow extends StatelessWidget {
+  final Map<String, dynamic> box;
+  const _BoxSummaryRow({required this.box});
 
   @override
   Widget build(BuildContext context) {
+    final lines = (box['lines'] as List<dynamic>? ?? const [])
+        .map((e) => e.toString())
+        .where((s) => s.trim().isNotEmpty)
+        .join(' / ');
+    final ocrError = box['ocr_error'] as String?;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('$label: ',
-            style: TextStyle(
-                fontSize: 13,
-                color: AppColors.textSecondary,
-                fontWeight: FontWeight.w500)),
+        SizedBox(
+          width: 60,
+          child: Text(
+            box['box_id'] as String? ?? '—',
+            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+          ),
+        ),
         Expanded(
           child: Text(
-            value?.isNotEmpty == true ? value! : '—',
+            lines.isNotEmpty
+                ? lines
+                : (ocrError?.isNotEmpty == true ? AppLocalizations.of(context).tathrtAlqraa : '—'),
             style: TextStyle(
               fontSize: 13,
-              color: value?.isNotEmpty == true
+              color: lines.isNotEmpty
                   ? AppColors.textPrimary
                   : AppColors.textHint,
             ),
@@ -349,9 +417,10 @@ class _ReviewForm extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
-              color: Colors.black.withValues(alpha: 0.06),
-              blurRadius: 8,
-              offset: Offset(0, 2)),
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
         ],
       ),
       child: Column(
@@ -359,20 +428,23 @@ class _ReviewForm extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.edit_note_rounded,
-                  color: AppColors.purple, size: 20),
+              Icon(Icons.edit_note_rounded, color: AppColors.purple, size: 20),
               SizedBox(width: 8),
               Text(
-                'المراجعة اليدوية',
+                AppLocalizations.of(context).migratedText129,
                 style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                    color: AppColors.textPrimary),
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                  color: AppColors.textPrimary,
+                ),
               ),
               if (isReviewed) ...[
                 SizedBox(width: 8),
-                Icon(Icons.check_circle_rounded,
-                    color: AppColors.success, size: 16),
+                Icon(
+                  Icons.check_circle_rounded,
+                  color: AppColors.success,
+                  size: 16,
+                ),
               ],
             ],
           ),
@@ -389,8 +461,7 @@ class _ReviewForm extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
                 borderSide: BorderSide.none,
               ),
-              prefixIcon:
-                  Icon(Icons.tag_rounded, color: AppColors.purple),
+              prefixIcon: Icon(Icons.tag_rounded, color: AppColors.purple),
             ),
           ),
           SizedBox(height: 12),
@@ -407,8 +478,7 @@ class _ReviewForm extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
                 borderSide: BorderSide.none,
               ),
-              prefixIcon:
-                  Icon(Icons.notes_rounded, color: AppColors.purple),
+              prefixIcon: Icon(Icons.notes_rounded, color: AppColors.purple),
             ),
           ),
           SizedBox(height: 16),
@@ -422,15 +492,22 @@ class _ReviewForm extends StatelessWidget {
                       width: 16,
                       height: 16,
                       child: CircularProgressIndicator(
-                          strokeWidth: 2, color: Colors.white),
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
                     )
                   : Icon(Icons.save_rounded, size: 18),
-              label: Text(isReviewing ? AppLocalizations.of(context).save3 : AppLocalizations.of(context).save4),
+              label: Text(
+                isReviewing
+                    ? AppLocalizations.of(context).save3
+                    : AppLocalizations.of(context).save4,
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.purple,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 elevation: 0,
               ),
             ),
@@ -461,9 +538,10 @@ class _ErrorBanner extends StatelessWidget {
           Icon(Icons.error_outline, color: AppColors.error, size: 18),
           SizedBox(width: 10),
           Expanded(
-            child: Text(message,
-                style: TextStyle(
-                    color: AppColors.error, fontSize: 13)),
+            child: Text(
+              message,
+              style: TextStyle(color: AppColors.error, fontSize: 13),
+            ),
           ),
         ],
       ),

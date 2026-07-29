@@ -15,10 +15,7 @@ class AuthLoginRequested extends AuthEvent {
   final String phoneNumber;
   final String password;
 
-  const AuthLoginRequested({
-    required this.phoneNumber,
-    required this.password,
-  });
+  const AuthLoginRequested({required this.phoneNumber, required this.password});
 
   @override
   List<Object?> get props => [phoneNumber, password];
@@ -40,7 +37,13 @@ class AuthRegisterPersonalRequested extends AuthEvent {
   });
 
   @override
-  List<Object?> get props => [phoneNumber, password, country, username, avatarPath];
+  List<Object?> get props => [
+    phoneNumber,
+    password,
+    country,
+    username,
+    avatarPath,
+  ];
 }
 
 class AuthRegisterProviderRequested extends AuthEvent {
@@ -48,6 +51,7 @@ class AuthRegisterProviderRequested extends AuthEvent {
   final String password;
   final String country;
   final String username;
+  final String loftName;
   final String? avatarPath;
 
   const AuthRegisterProviderRequested({
@@ -55,11 +59,19 @@ class AuthRegisterProviderRequested extends AuthEvent {
     required this.password,
     required this.country,
     required this.username,
+    required this.loftName,
     this.avatarPath,
   });
 
   @override
-  List<Object?> get props => [phoneNumber, password, country, username, avatarPath];
+  List<Object?> get props => [
+    phoneNumber,
+    password,
+    country,
+    username,
+    loftName,
+    avatarPath,
+  ];
 }
 
 /// Switch active profile.
@@ -70,8 +82,10 @@ class AuthSwitchProfileRequested extends AuthEvent {
   final int? profileId;
 
   const AuthSwitchProfileRequested({this.newProfile, this.profileId})
-      : assert(newProfile != null || profileId != null,
-            'Must provide either newProfile or profileId');
+    : assert(
+        newProfile != null || profileId != null,
+        'Must provide either newProfile or profileId',
+      );
 
   @override
   List<Object?> get props => [newProfile, profileId];

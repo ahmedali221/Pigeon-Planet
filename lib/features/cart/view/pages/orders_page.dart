@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
@@ -244,7 +245,9 @@ class _OrderCard extends StatelessWidget {
                   if (order.created != null) ...[
                     const SizedBox(height: 2),
                     Text(
-                      '${order.created!.year}-${order.created!.month.toString().padLeft(2, '0')}-${order.created!.day.toString().padLeft(2, '0')}',
+                      DateFormat.yMd(
+                        Localizations.localeOf(context).toLanguageTag(),
+                      ).format(order.created!),
                       style: const TextStyle(
                           fontSize: 11, color: AppColors.textHint),
                     ),

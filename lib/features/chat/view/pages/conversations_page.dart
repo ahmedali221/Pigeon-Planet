@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
@@ -9,6 +9,7 @@ import '../../viewmodel/chat_bloc.dart';
 import 'chat_room_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 class ConversationsPage extends StatelessWidget {
   ConversationsPage({super.key});
 
@@ -96,7 +97,7 @@ class ConversationsPage extends StatelessWidget {
                         ),
                         SizedBox(height: 16),
                         Text(
-                          'لا توجد محادثات بعد',
+                          AppLocalizations.of(context).migratedText073,
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
@@ -105,7 +106,7 @@ class ConversationsPage extends StatelessWidget {
                         ),
                         SizedBox(height: 8),
                         Text(
-                          'تواصل مع البائعين من صفحة ملفاتهم الشخصية',
+                          AppLocalizations.of(context).migratedText074,
                           style: TextStyle(
                               fontSize: 13, color: AppColors.textSecondary),
                           textAlign: TextAlign.center,
@@ -205,7 +206,7 @@ class _ConversationTile extends StatelessWidget {
               child: Text(
                 partnerNickname.isNotEmpty
                     ? partnerNickname.characters.first
-                    : '؟',
+                    : localizedText(ar: '؟', en: '?'),
                 style: TextStyle(
                   color: AppColors.primary,
                   fontSize: 18,

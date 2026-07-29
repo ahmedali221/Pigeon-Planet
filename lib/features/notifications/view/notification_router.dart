@@ -7,11 +7,13 @@ import '../../auctions/model/auctions_repository.dart';
 import '../../auctions/view/pages/auction_detail_page.dart';
 import '../../auctions/view/pages/auction_item_detail_page.dart';
 import '../../auctions/view/pages/auction_won_page.dart';
+import '../../auctions/view/pages/entry_deposit_requests_page.dart';
 import '../../auctions/viewmodel/auctions_bloc.dart';
 import '../../auth/viewmodel/auth_bloc.dart';
 import '../../feed/viewmodel/feed_bloc.dart';
 import '../../payments/view/pages/payments_page.dart';
 import '../model/notification_model.dart';
+import 'package:pigeon_planet/l10n/app_localizations.dart';
 
 /// يوجّه الضغط على الإشعار إلى الشاشة الصحيحة حسب نوعه.
 ///
@@ -60,6 +62,33 @@ class NotificationRouter {
       // ── البائع: نتائج/إعادة فتح المزاد ─────────────────────────────────
       case NotificationType.auctionEnded:
       case NotificationType.auctionReopened:
+        final auctionId =
+            (notification.metadata['auction_id'] as num?)?.toInt() ?? objectId;
+        if (auctionId == null) return false;
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => AuctionDetailPage(auctionId: auctionId),
+          ),
+        );
+        return true;
+
+      // ── البائع: مراجعة طلبات عربون الدخول ──────────────────────────────
+      case NotificationType.entryDepositSubmitted:
+        final auctionId =
+            (notification.metadata['auction_id'] as num?)?.toInt() ?? objectId;
+        if (auctionId == null) return false;
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => _EntryDepositAuctionLoaderPage(auctionId: auctionId),
+          ),
+        );
+        return true;
+
+      // ── العميل: نتيجة طلب عربون الدخول — يفتح تفاصيل المزاد ─────────────
+      case NotificationType.entryDepositApproved:
+      case NotificationType.entryDepositRejected:
         final auctionId =
             (notification.metadata['auction_id'] as num?)?.toInt() ?? objectId;
         if (auctionId == null) return false;
@@ -166,12 +195,13 @@ class _AuctionItemLoaderPageState extends State<_AuctionItemLoaderPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
-        title: const Text(
-          'جارٍ التحميل…',
+        title: Text(
+          l.migratedText118,
           style: TextStyle(color: Colors.white, fontSize: 16),
         ),
         iconTheme: const IconThemeData(color: Colors.white),
@@ -205,7 +235,94 @@ class _AuctionItemLoaderPageState extends State<_AuctionItemLoaderPage> {
                         backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white,
                       ),
-                      child: const Text('إعادة المحاولة'),
+                      child: Text(l.retry),
+                    ),
+                  ],
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+/// يحمّل المزاد ثم يفتح صفحة طلبات عربون الدخول — يُستخدم للوصول العميق
+/// من إشعار "طلب عربون دخول جديد" حيث لا يتوفر النموذج جاهزاً.
+class _EntryDepositAuctionLoaderPage extends StatefulWidget {
+  final int auctionId;
+  const _EntryDepositAuctionLoaderPage({required this.auctionId});
+
+  @override
+  State<_EntryDepositAuctionLoaderPage> createState() =>
+      _EntryDepositAuctionLoaderPageState();
+}
+
+class _EntryDepositAuctionLoaderPageState
+    extends State<_EntryDepositAuctionLoaderPage> {
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() => _error = null);
+    final repository = sl<AuctionsRepository>();
+    final result = await repository.getAuctionDetail(widget.auctionId);
+    if (!mounted) return;
+    result.fold((f) => setState(() => _error = f.message), (auction) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (_) => EntryDepositRequestsPage(auction: auction),
+        ),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Scaffold(
+      backgroundColor: AppColors.pageBackground,
+      appBar: AppBar(
+        backgroundColor: AppColors.primary,
+        title: Text(
+          l.migratedText118,
+          style: TextStyle(color: Colors.white, fontSize: 16),
+        ),
+        iconTheme: const IconThemeData(color: Colors.white),
+      ),
+      body: Center(
+        child: _error == null
+            ? const CircularProgressIndicator(color: AppColors.primary)
+            : Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.error_outline,
+                      size: 48,
+                      color: AppColors.error,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      _error!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 14,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton(
+                      onPressed: _load,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                      ),
+                      child: Text(l.retry),
                     ),
                   ],
                 ),

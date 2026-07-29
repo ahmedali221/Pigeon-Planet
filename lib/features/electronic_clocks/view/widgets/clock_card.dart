@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../model/electronic_clock_model.dart';
 import 'package:pigeon_planet/core/widgets/price_text.dart';
+import 'package:pigeon_planet/l10n/app_localizations.dart';
 
 class ClockCard extends StatelessWidget {
   final ElectronicClockModel clock;
@@ -11,6 +12,7 @@ class ClockCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -85,8 +87,8 @@ class ClockCard extends StatelessWidget {
                         color: AppColors.textHint,
                         borderRadius: BorderRadius.circular(6),
                       ),
-                      child: const Text(
-                        'نفذ',
+                      child: Text(
+                        l.migratedText106,
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 9,

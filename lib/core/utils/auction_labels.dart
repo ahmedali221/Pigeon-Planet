@@ -17,16 +17,16 @@ String localizedAuctionType(String type, AppLocalizations l) {
   }
 }
 
-String paymentMethodLabel(String method) => switch (method) {
-  'bank_transfer' => 'تحويل بنكي',
-  'instapay' => 'إنستاباي',
-  'cash_wallet' => 'محفظة إلكترونية',
+String paymentMethodLabel(String method, AppLocalizations l) => switch (method) {
+  'bank_transfer' => l.paymentMethodBankTransfer,
+  'instapay' => l.paymentMethodInstapay,
+  'cash_wallet' => l.paymentMethodCashWallet,
   _ => method,
 };
 
-String failurePolicyLabel(String policy) => switch (policy) {
-  'reopen' => 'إعادة فتح المزاد لمدة 6 ساعات',
-  'second_bidder' => 'ترسية الطير على المزايد السابق',
+String failurePolicyLabel(String policy, AppLocalizations l) => switch (policy) {
+  'reopen' => l.failurePolicyReopen,
+  'second_bidder' => l.failurePolicySecondBidder,
   _ => policy,
 };
 

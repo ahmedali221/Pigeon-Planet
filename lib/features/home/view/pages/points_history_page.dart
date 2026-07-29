@@ -217,11 +217,11 @@ class _TransactionTile extends StatelessWidget {
     final isAr = Directionality.of(context) == TextDirection.rtl;
     switch (tx.transactionType) {
       case 'earn':
-        return isAr ? 'ربح نقاط' : 'Earned points';
+        return isAr ? AppLocalizations.of(context).pointsLabel2 : 'Earned points';
       case 'spend':
-        return isAr ? 'صرف نقاط' : 'Spent points';
+        return isAr ? AppLocalizations.of(context).pointsLabel3 : 'Spent points';
       case 'expire':
-        return isAr ? 'انتهاء صلاحية' : 'Expired points';
+        return isAr ? AppLocalizations.of(context).no82 : 'Expired points';
       default:
         return tx.transactionTypeDisplay.isNotEmpty
             ? tx.transactionTypeDisplay
@@ -248,21 +248,21 @@ class _TransactionTile extends StatelessWidget {
       'manager_adjustment': 'Admin adjustment',
     };
     final ar = <String, String>{
-      'onboarding': 'تسجيل حساب',
-      'lucky_wheel': 'عجلة الحظ',
-      'auction_completed': 'إتمام مزاد',
-      'order_completed_amount': 'مكافأة قيمة الطلب',
-      'order_completed_bonus': 'مكافأة إتمام الطلب',
-      'auction_posted': 'نشر مزاد',
-      'rating_received': 'تقييم مستلم',
-      'referral_accepted': 'قبول إحالة',
-      'first_bid_completed': 'أول مزايدة مكتملة',
-      'season_winner': 'فائز بالموسم',
-      'cashback_points_purchase': 'تحويل كاشباك',
-      'badge_purchased': 'شراء شارة',
-      'manager_adjustment': 'تعديل إداري',
+      'onboarding': AppLocalizations.of(context).tsjylHsab,
+      'lucky_wheel': AppLocalizations.of(context).luckyWheelTitle,
+      'auction_completed': AppLocalizations.of(context).auction37,
+      'order_completed_amount': AppLocalizations.of(context).mkafaaQymaAltlb,
+      'order_completed_bonus': AppLocalizations.of(context).mkafaaItmamAltlb,
+      'auction_posted': AppLocalizations.of(context).auction38,
+      'rating_received': AppLocalizations.of(context).rating2,
+      'referral_accepted': AppLocalizations.of(context).qbwlIhala,
+      'first_bid_completed': AppLocalizations.of(context).awlMzaydaMktmla,
+      'season_winner': AppLocalizations.of(context).fayzBalmwsm,
+      'cashback_points_purchase': AppLocalizations.of(context).thwylKashbak,
+      'badge_purchased': AppLocalizations.of(context).shraShara,
+      'manager_adjustment': AppLocalizations.of(context).edit5,
     };
-    if (raw.isEmpty) return isAr ? 'مصدر غير محدد' : 'No source';
+    if (raw.isEmpty) return isAr ? AppLocalizations.of(context).notSpecified2 : 'No source';
     if (isAr && (tx.sourceTypeDisplay ?? '').isNotEmpty) {
       return tx.sourceTypeDisplay!;
     }
@@ -289,7 +289,7 @@ class _TransactionTile extends StatelessWidget {
   String _signedPoints(BuildContext context) {
     final isAr = Directionality.of(context) == TextDirection.rtl;
     final sign = _isEarn ? '+' : '-';
-    final unit = isAr ? 'نقطة' : 'pts';
+    final unit = isAr ? AppLocalizations.of(context).nqta : 'pts';
     return '$sign${tx.points} $unit';
   }
 
@@ -298,57 +298,57 @@ class _TransactionTile extends StatelessWidget {
     switch (tx.sourceType) {
       case 'onboarding':
         return isAr
-            ? 'مكافأة ترحيبية بعد تسجيل الحساب.'
+            ? AppLocalizations.of(context).mkafaaTrhybyaBadTsjylAlhsab
             : 'A welcome reward after account registration.';
       case 'lucky_wheel':
         return isAr
-            ? 'نقاط فزت بها من عجلة الحظ.'
+            ? AppLocalizations.of(context).pointsLabel4
             : 'Points won from the lucky wheel.';
       case 'auction_completed':
         return isAr
-            ? 'مكافأة مرتبطة بإتمام عملية مزاد.'
+            ? AppLocalizations.of(context).auction39
             : 'A reward connected to a completed auction.';
       case 'order_completed_amount':
         return isAr
-            ? 'مكافأة محسوبة بناء على قيمة الطلب.'
+            ? AppLocalizations.of(context).mkafaaMhswbaBnaAlaQyma
             : 'A reward calculated from the order value.';
       case 'order_completed_bonus':
         return isAr
-            ? 'مكافأة إضافية بسبب إتمام الطلب.'
+            ? AppLocalizations.of(context).mkafaaIdafyaBsbbItmamAltlb
             : 'An extra bonus for completing the order.';
       case 'auction_posted':
         return isAr
-            ? 'نقاط تمت إضافتها بسبب نشر مزاد.'
+            ? AppLocalizations.of(context).pointsLabel5
             : 'Points added for publishing an auction.';
       case 'rating_received':
         return isAr
-            ? 'نقاط بسبب تقييم مرتبط بحسابك.'
+            ? AppLocalizations.of(context).pointsLabel6
             : 'Points connected to a rating on your profile.';
       case 'referral_accepted':
         return isAr
-            ? 'مكافأة بسبب قبول إحالة أو دعوة.'
+            ? AppLocalizations.of(context).mkafaaBsbbQbwlIhalaAw
             : 'A reward for an accepted referral or invite.';
       case 'first_bid_completed':
         return isAr
-            ? 'مكافأة أول مزايدة مكتملة.'
+            ? AppLocalizations.of(context).mkafaaAwlMzaydaMktmla
             : 'A reward for your first completed bid.';
       case 'season_winner':
         return isAr
-            ? 'مكافأة مرتبطة بنتيجة أو فوز في موسم.'
+            ? AppLocalizations.of(context).mkafaaMrtbtaBntyjaAwFwz
             : 'A reward connected to a season result or win.';
       case 'cashback_points_purchase':
         return isAr
-            ? 'تحويل من رصيد الكاشباك إلى نقاط.'
+            ? AppLocalizations.of(context).pointsLabel7
             : 'Cashback balance converted into points.';
       case 'badge_purchased':
-        return isAr ? 'خصم نقاط لشراء شارة.' : 'Points spent to buy a badge.';
+        return isAr ? AppLocalizations.of(context).pointsLabel8 : 'Points spent to buy a badge.';
       case 'manager_adjustment':
         return isAr
-            ? 'تعديل تم إجراؤه من الإدارة.'
+            ? AppLocalizations.of(context).edit6
             : 'An adjustment made by the admin team.';
       default:
         return isAr
-            ? 'تم تسجيل هذه الحركة في محفظة النقاط.'
+            ? AppLocalizations.of(context).save8
             : 'This movement was recorded in your points wallet.';
     }
   }
@@ -582,7 +582,7 @@ class _TransactionDetailsSheet extends StatelessWidget {
                       children: [
                         Text(
                           isAr
-                              ? 'تفاصيل حركة النقاط'
+                              ? AppLocalizations.of(context).pointsLabel9
                               : 'Points movement details',
                           style: TextStyle(
                             color: AppColors.textPrimary,
@@ -624,7 +624,7 @@ class _TransactionDetailsSheet extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      isAr ? 'ماذا يعني هذا؟' : 'What does this mean?',
+                      isAr ? AppLocalizations.of(context).mathaYanyHtha : 'What does this mean?',
                       style: TextStyle(
                         color: color,
                         fontSize: 13,
@@ -645,7 +645,7 @@ class _TransactionDetailsSheet extends StatelessWidget {
               ),
               SizedBox(height: 16),
               Text(
-                isAr ? 'تفاصيل العملية' : 'Transaction details',
+                isAr ? AppLocalizations.of(context).tfasylAlamlya : 'Transaction details',
                 style: TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 14,
@@ -653,46 +653,46 @@ class _TransactionDetailsSheet extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 10),
-              _DetailRow(label: isAr ? 'السبب' : 'Reason', value: title),
+              _DetailRow(label: isAr ? AppLocalizations.of(context).alsbb : 'Reason', value: title),
               _DetailRow(
-                label: isAr ? 'نوع الحركة' : 'Movement type',
+                label: isAr ? AppLocalizations.of(context).nwaAlhrka : 'Movement type',
                 value: typeLabel,
               ),
               _DetailRow(
-                label: isAr ? 'عدد النقاط' : 'Points',
+                label: isAr ? AppLocalizations.of(context).pointsLabel10 : 'Points',
                 value: signedPoints,
                 valueColor: color,
               ),
               _DetailRow(
-                label: isAr ? 'الرصيد بعد العملية' : 'Balance after',
+                label: isAr ? AppLocalizations.of(context).alrsydBadAlamlya : 'Balance after',
                 value: '${tx.balanceAfter}',
               ),
-              _DetailRow(label: isAr ? 'المصدر' : 'Source', value: sourceLabel),
+              _DetailRow(label: isAr ? AppLocalizations.of(context).almsdr : 'Source', value: sourceLabel),
               _DetailRow(
-                label: isAr ? 'شرح المصدر' : 'Source meaning',
+                label: isAr ? AppLocalizations.of(context).shrhAlmsdr : 'Source meaning',
                 value: sourceMeaning,
               ),
               if ((tx.sourceType ?? '').isNotEmpty)
                 _DetailRow(
-                  label: isAr ? 'كود المصدر' : 'Source code',
+                  label: isAr ? AppLocalizations.of(context).kwdAlmsdr : 'Source code',
                   value: tx.sourceType!,
                 ),
               if ((tx.sourceId ?? '').isNotEmpty)
                 _DetailRow(
-                  label: isAr ? 'رقم المصدر' : 'Source ID',
+                  label: isAr ? AppLocalizations.of(context).rqmAlmsdr : 'Source ID',
                   value: tx.sourceId!,
                 ),
               _DetailRow(
-                label: isAr ? 'رقم العملية' : 'Transaction ID',
+                label: isAr ? AppLocalizations.of(context).rqmAlamlya : 'Transaction ID',
                 value: '#${tx.id}',
               ),
               if (tx.profileId != null)
                 _DetailRow(
-                  label: isAr ? 'رقم الملف' : 'Profile ID',
+                  label: isAr ? AppLocalizations.of(context).rqmAlmlf : 'Profile ID',
                   value: '${tx.profileId}',
                 ),
               _DetailRow(
-                label: isAr ? 'التاريخ والوقت' : 'Date and time',
+                label: isAr ? AppLocalizations.of(context).altarykhWalwqt : 'Date and time',
                 value: created,
               ),
             ],
@@ -802,6 +802,7 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -809,7 +810,7 @@ class _EmptyState extends StatelessWidget {
           Icon(Icons.receipt_long_rounded, size: 56, color: AppColors.textHint),
           SizedBox(height: 12),
           Text(
-            'لا توجد معاملات نقاط بعد',
+            l.noPointsTransactions,
             style: TextStyle(color: AppColors.textSecondary, fontSize: 15),
           ),
         ],

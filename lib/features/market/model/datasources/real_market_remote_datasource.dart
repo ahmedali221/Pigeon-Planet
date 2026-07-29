@@ -1,6 +1,7 @@
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/network/dio_client.dart';
+import '../../../../core/locale/localized_text.dart';
 import '../cashback_offer_model.dart';
 import '../discount_offer_model.dart';
 import '../market_feed_result.dart';
@@ -47,7 +48,13 @@ class RealMarketRemoteDataSource implements MarketRemoteDataSource {
     } else if (data is List) {
       items = data;
     } else {
-      throw const ServerException('Unexpected response format');
+      throw ServerException(
+        localizedText(
+          ar: 'تنسيق الاستجابة غير متوقع',
+          en: 'Unexpected response format',
+        ),
+        'Unexpected response format',
+      );
     }
 
     return items
@@ -75,7 +82,9 @@ class RealMarketRemoteDataSource implements MarketRemoteDataSource {
       );
       item['source'] ??= json['source'];
       final rawType =
-          item['asset_type'] as String? ?? item['category'] as String? ?? 'supply';
+          item['asset_type'] as String? ??
+          item['category'] as String? ??
+          'supply';
       final categoryId = _mapAssetType(rawType);
       return ProductModel.fromJson(item, categoryId);
     }).toList();
@@ -120,10 +129,10 @@ class RealMarketRemoteDataSource implements MarketRemoteDataSource {
   }
 
   String _mapAssetType(String raw) => switch (raw) {
-        'supply' => 'supplies',
-        'accessory' => 'accessories',
-        'feed' => 'feeds',
-        'supplement' => 'supplements',
-        _ => raw,
-      };
+    'supply' => 'supplies',
+    'accessory' => 'accessories',
+    'feed' => 'feeds',
+    'supplement' => 'supplements',
+    _ => raw,
+  };
 }

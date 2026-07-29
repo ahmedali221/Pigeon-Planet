@@ -1,47 +1,70 @@
-import '../constants/app_strings.dart';
+import 'package:flutter/material.dart';
+
+import '../../l10n/app_localizations.dart';
 
 class AppValidators {
   AppValidators._();
 
-  static String? requiredField(String? value) {
-    if (value == null || value.trim().isEmpty) return AppStrings.fieldRequired;
-    return null;
+  static String? Function(String?) requiredField(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return (value) {
+      if (value == null || value.trim().isEmpty) return l.fieldRequiredError;
+      return null;
+    };
   }
 
-  static String? email(String? value) {
-    if (value == null || value.trim().isEmpty) return AppStrings.fieldRequired;
-    final regex = RegExp(r'^[\w\-.]+@([\w\-]+\.)+[\w\-]{2,4}$');
-    if (!regex.hasMatch(value.trim())) return AppStrings.invalidEmail;
-    return null;
+  static String? Function(String?) email(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return (value) {
+      if (value == null || value.trim().isEmpty) return l.fieldRequiredError;
+      final regex = RegExp(r'^[\w\-.]+@([\w\-]+\.)+[\w\-]{2,4}$');
+      if (!regex.hasMatch(value.trim())) return l.invalidEmailError;
+      return null;
+    };
   }
 
-  static String? password(String? value) {
-    if (value == null || value.trim().isEmpty) return AppStrings.fieldRequired;
-    if (value.length < 8) return AppStrings.passwordTooShort;
-    if (RegExp(r'^\d+$').hasMatch(value)) return AppStrings.passwordAllNumeric;
-    return null;
+  static String? Function(String?) password(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return (value) {
+      if (value == null || value.trim().isEmpty) return l.fieldRequiredError;
+      if (value.length < 8) return l.passwordTooShortError;
+      if (RegExp(r'^\d+$').hasMatch(value)) return l.passwordAllNumericError;
+      return null;
+    };
   }
 
-  static String? confirmPassword(String? value, String original) {
-    if (value == null || value.trim().isEmpty) return AppStrings.fieldRequired;
-    if (value != original) return AppStrings.passwordsDoNotMatch;
-    return null;
+  static String? Function(String?) confirmPassword(
+    BuildContext context,
+    String original,
+  ) {
+    final l = AppLocalizations.of(context);
+    return (value) {
+      if (value == null || value.trim().isEmpty) return l.fieldRequiredError;
+      if (value != original) return l.passwordsDoNotMatchError;
+      return null;
+    };
   }
 
-  static String? phone(String? value) {
-    if (value == null || value.trim().isEmpty) return AppStrings.fieldRequired;
-    final trimmed = value.trim();
-    // Backend requires E.164 format: + followed by 7–14 digits
-    if (!RegExp(r'^\+\d{7,14}$').hasMatch(trimmed)) return AppStrings.invalidPhone;
-    return null;
+  static String? Function(String?) phone(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return (value) {
+      if (value == null || value.trim().isEmpty) return l.fieldRequiredError;
+      final trimmed = value.trim();
+      // Backend requires E.164 format: + followed by 7–14 digits
+      if (!RegExp(r'^\+\d{7,14}$').hasMatch(trimmed)) return l.invalidPhoneError;
+      return null;
+    };
   }
 
-  static String? username(String? value) {
-    if (value == null || value.trim().isEmpty) return AppStrings.fieldRequired;
-    final v = value.trim();
-    if (v.length < 3) return AppStrings.usernameTooShort;
-    if (v.length > 150) return AppStrings.usernameTooLong;
-    if (!RegExp(r'^[\w.@+\-]+$').hasMatch(v)) return AppStrings.usernameInvalidChars;
-    return null;
+  static String? Function(String?) username(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return (value) {
+      if (value == null || value.trim().isEmpty) return l.fieldRequiredError;
+      final v = value.trim();
+      if (v.length < 3) return l.usernameTooShortError;
+      if (v.length > 150) return l.usernameTooLongError;
+      if (!RegExp(r'^[\w.@+\-]+$').hasMatch(v)) return l.usernameInvalidCharsError;
+      return null;
+    };
   }
 }

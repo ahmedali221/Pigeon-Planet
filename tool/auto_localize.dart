@@ -18,19 +18,48 @@ final _skipPathFragments = [
 ];
 
 const _uiArgumentNames = {
-  'text', 'title', 'subtitle', 'label', 'labelText',
-  'hint', 'hintText', 'helperText', 'errorText',
-  'semanticLabel', 'tooltip', 'message', 'content',
-  'placeholder', 'emptyMessage', 'emptyText', 'noDataText',
-  'prefixText', 'suffixText', 'counterText',
-  'description', 'body', 'header', 'footer',
-  'confirmText', 'cancelText', 'buttonText', 'actionText',
+  'text',
+  'title',
+  'subtitle',
+  'label',
+  'labelText',
+  'hint',
+  'hintText',
+  'helperText',
+  'errorText',
+  'semanticLabel',
+  'tooltip',
+  'message',
+  'content',
+  'placeholder',
+  'emptyMessage',
+  'emptyText',
+  'noDataText',
+  'prefixText',
+  'suffixText',
+  'counterText',
+  'description',
+  'body',
+  'header',
+  'footer',
+  'confirmText',
+  'cancelText',
+  'buttonText',
+  'actionText',
 };
 
 const _uiConstructors = {
-  'Text', 'SelectableText', 'TextSpan',
-  'SnackBar', 'AlertDialog', 'SimpleDialog', 'Tooltip',
-  'Semantics', 'Tab', 'Chip', 'InputDecoration',
+  'Text',
+  'SelectableText',
+  'TextSpan',
+  'SnackBar',
+  'AlertDialog',
+  'SimpleDialog',
+  'Tooltip',
+  'Semantics',
+  'Tab',
+  'Chip',
+  'InputDecoration',
 };
 
 final _ignoreValuePatterns = [
@@ -39,13 +68,19 @@ final _ignoreValuePatterns = [
   RegExp(r'^[A-Z0-9_]+$'),
   RegExp(r'^[a-z0-9_]+$'),
   RegExp(r'^[a-z]+/[a-z0-9+.\-]+$'),
-  RegExp(r'^[a-zA-Z0-9_./:\-]+\.(png|jpg|jpeg|svg|webp|json|pdf|mp4|mov|arb|dart)$'),
+  RegExp(
+    r'^[a-zA-Z0-9_./:\-]+\.(png|jpg|jpeg|svg|webp|json|pdf|mp4|mov|arb|dart)$',
+  ),
   RegExp(r'^#[0-9a-fA-F]{3,8}$'),
   RegExp(r'^[0-9\s.,:;+\-/%#()]+$'),
 ];
 
 const _ignoreLinePatterns = [
-  'import ', 'export ', 'part ', 'library ', '@JsonKey',
+  'import ',
+  'export ',
+  'part ',
+  'library ',
+  '@JsonKey',
 ];
 
 // ---------------------------------------------------------------------------
@@ -55,6 +90,7 @@ const _ignoreLinePatterns = [
 void main(List<String> args) {
   final dryRun = args.contains('--dry-run');
   final verbose = args.contains('--verbose');
+  final createMissing = args.contains('--create-missing');
 
   if (args.contains('--help') || args.contains('-h')) {
     _printHelp();
@@ -86,6 +122,24 @@ void main(List<String> args) {
       valueToKey.putIfAbsent(e.value as String, () => e.key);
     }
   }
+  var nextMigratedKey =
+      arArb.keys
+          .map((key) => RegExp(r'^migratedText(\d+)$').firstMatch(key))
+          .whereType<RegExpMatch>()
+          .map((match) => int.parse(match.group(1)!))
+          .fold<int>(0, (max, value) => value > max ? value : max) +
+      1;
+
+  String createKey(String value) {
+    final key = 'migratedText${nextMigratedKey.toString().padLeft(3, '0')}';
+    nextMigratedKey++;
+    arArb[key] = value;
+    arArb['@$key'] = <String, dynamic>{};
+    enArb[key] = _containsArabic(value) ? 'TODO: $value' : value;
+    enArb['@$key'] = <String, dynamic>{};
+    valueToKey[value] = key;
+    return key;
+  }
 
   // --- Scan and fix files ---------------------------------------------------
   var filesFixed = 0;
@@ -112,6 +166,8 @@ void main(List<String> args) {
       valueToKey: valueToKey,
       dryRun: dryRun,
       verbose: verbose,
+      createMissing: createMissing,
+      createKey: createKey,
     );
 
     if (result.stringsFixed > 0) {
@@ -119,6 +175,11 @@ void main(List<String> args) {
       stringsFixed += result.stringsFixed;
     }
     unmatched.addAll(result.unmatched);
+  }
+
+  if (createMissing && !dryRun) {
+    _writeArb(arFile, arArb);
+    _writeArb(enFile, enArb);
   }
 
   // --- Summary --------------------------------------------------------------
@@ -155,6 +216,8 @@ _FileResult _processFile({
   required Map<String, String> valueToKey,
   required bool dryRun,
   required bool verbose,
+  required bool createMissing,
+  required String Function(String value) createKey,
 }) {
   final unmatched = <_UnmatchedEntry>[];
   // Each replacement: start/end offsets in source + replacement text.
@@ -185,22 +248,21 @@ _FileResult _processFile({
 
     if (!arabic && uiReason == null) continue;
 
-    final key = valueToKey[value];
+    var key = valueToKey[value];
+    if (key == null && createMissing) {
+      key = createKey(value);
+    }
     if (key == null) {
       final loc = _lineColumn(source, literal.start);
-      unmatched.add(_UnmatchedEntry(
-        file: _norm(file.path),
-        line: loc.line,
-        text: value,
-      ));
+      unmatched.add(
+        _UnmatchedEntry(file: _norm(file.path), line: loc.line, text: value),
+      );
       continue;
     }
 
-    replacements.add(_Replacement(
-      start: literal.start,
-      end: literal.end,
-      newText: 'l.$key',
-    ));
+    replacements.add(
+      _Replacement(start: literal.start, end: literal.end, newText: 'l.$key'),
+    );
   }
 
   if (replacements.isEmpty) return _FileResult(0, unmatched);
@@ -209,7 +271,8 @@ _FileResult _processFile({
   replacements.sort((a, b) => b.start.compareTo(a.start));
   var modified = source;
   for (final r in replacements) {
-    modified = modified.substring(0, r.start) + r.newText + modified.substring(r.end);
+    modified =
+        modified.substring(0, r.start) + r.newText + modified.substring(r.end);
   }
 
   // Strip `const` before any widget whose argument is now `l.xxx`
@@ -226,11 +289,26 @@ _FileResult _processFile({
   }
 
   if (verbose) {
-    print('  [${dryRun ? "dry" : "fix"}] ${_norm(file.path)}  '
-        '(${replacements.length} strings)');
+    print(
+      '  [${dryRun ? "dry" : "fix"}] ${_norm(file.path)}  '
+      '(${replacements.length} strings)',
+    );
   }
 
   return _FileResult(replacements.length, unmatched);
+}
+
+void _writeArb(File file, Map<String, dynamic> values) {
+  final buffer = StringBuffer('{\n');
+  var index = 0;
+  for (final entry in values.entries) {
+    buffer.write('  ${jsonEncode(entry.key)}: ${jsonEncode(entry.value)}');
+    if (index < values.length - 1) buffer.write(',');
+    buffer.write('\n');
+    index++;
+  }
+  buffer.write('}\n');
+  file.writeAsStringSync(buffer.toString());
 }
 
 // ---------------------------------------------------------------------------
@@ -242,10 +320,14 @@ String _ensureImport(String source) {
   const marker = 'app_localizations';
   if (source.contains(marker)) return source;
 
-  const importLine = "import 'package:pigeon_planet/l10n/app_localizations.dart';";
+  const importLine =
+      "import 'package:pigeon_planet/l10n/app_localizations.dart';";
 
   // Find the last import/part line, insert after it.
-  final importRegex = RegExp(r"^(import|export|part|library) ", multiLine: true);
+  final importRegex = RegExp(
+    r"^(import|export|part|library) ",
+    multiLine: true,
+  );
   final matches = importRegex.allMatches(source).toList();
   if (matches.isEmpty) {
     return '$importLine\n$source';
@@ -283,7 +365,8 @@ String _ensureLVar(String source) {
 
     // Insert after the `{`.
     const inject = '\n    final l = AppLocalizations.of(context);';
-    result = result.substring(0, adjustedBracePos + 1) +
+    result =
+        result.substring(0, adjustedBracePos + 1) +
         inject +
         result.substring(adjustedBracePos + 1);
     offset += inject.length;
@@ -345,12 +428,17 @@ Iterable<_StringLiteral> _findStringLiterals(String source) sync* {
     }
 
     final quote = source[quoteIndex];
-    final triple = quoteIndex + 2 < source.length &&
+    final triple =
+        quoteIndex + 2 < source.length &&
         source[quoteIndex + 1] == quote &&
         source[quoteIndex + 2] == quote;
     final contentStart = quoteIndex + (triple ? 3 : 1);
     final literalEnd = _findLiteralEnd(
-      source, contentStart, quote, triple: triple, raw: rawPrefix,
+      source,
+      contentStart,
+      quote,
+      triple: triple,
+      raw: rawPrefix,
     );
 
     if (literalEnd == -1) {
@@ -368,11 +456,17 @@ Iterable<_StringLiteral> _findStringLiterals(String source) sync* {
 }
 
 int _findLiteralEnd(
-  String source, int index, String quote, {
-  required bool triple, required bool raw,
+  String source,
+  int index,
+  String quote, {
+  required bool triple,
+  required bool raw,
 }) {
   while (index < source.length) {
-    if (!raw && source[index] == r'\') { index += 2; continue; }
+    if (!raw && source[index] == r'\') {
+      index += 2;
+      continue;
+    }
     if (triple) {
       if (index + 2 < source.length &&
           source[index] == quote &&
@@ -464,7 +558,12 @@ _Location _lineColumn(String source, int offset) {
   var line = 1;
   var column = 1;
   for (var i = 0; i < offset; i++) {
-    if (source.codeUnitAt(i) == 10) { line++; column = 1; } else { column++; }
+    if (source.codeUnitAt(i) == 10) {
+      line++;
+      column = 1;
+    } else {
+      column++;
+    }
   }
   return _Location(line, column);
 }
@@ -514,21 +613,33 @@ After running:
 // ---------------------------------------------------------------------------
 
 class _StringLiteral {
-  const _StringLiteral({required this.start, required this.end, required this.rawValue});
+  const _StringLiteral({
+    required this.start,
+    required this.end,
+    required this.rawValue,
+  });
   final int start;
   final int end;
   final String rawValue;
 }
 
 class _Replacement {
-  const _Replacement({required this.start, required this.end, required this.newText});
+  const _Replacement({
+    required this.start,
+    required this.end,
+    required this.newText,
+  });
   final int start;
   final int end;
   final String newText;
 }
 
 class _UnmatchedEntry {
-  const _UnmatchedEntry({required this.file, required this.line, required this.text});
+  const _UnmatchedEntry({
+    required this.file,
+    required this.line,
+    required this.text,
+  });
   final String file;
   final int line;
   final String text;

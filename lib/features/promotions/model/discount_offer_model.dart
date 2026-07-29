@@ -1,3 +1,4 @@
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 class DiscountOfferModel {
   final int id;
   final String title;
@@ -59,8 +60,8 @@ class DiscountOfferModel {
   double get numericValue => double.tryParse(value) ?? 0;
 
   String get displayTarget {
-    if (targetType == 'all') return 'جميع المنتجات';
-    if (targetType == 'category') return category ?? 'فئة';
+    if (targetType == 'all') return localizedText(ar: 'جميع المنتجات', en: 'All products');
+    if (targetType == 'category') return category ?? localizedText(ar: 'فئة', en: 'category');
     return 'منتج #${asset ?? ''}';
   }
 }

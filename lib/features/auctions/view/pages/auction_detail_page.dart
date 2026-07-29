@@ -88,7 +88,7 @@ class _AuctionOverviewView extends StatelessWidget {
               context.read<AuctionsBloc>().add(AuctionCancelRequested(auctionId));
             },
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
-            child: Text(l.cancelAuctionTitle, style: const TextStyle(color: Colors.white)),
+            child: Text(l.cancelAuctionTitle, style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -555,6 +555,7 @@ class _SellerTermsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
@@ -564,10 +565,10 @@ class _SellerTermsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.fromLTRB(14, 14, 14, 8),
             child: Text(
-              'شروط البائع',
+              l.shrwtAlbaya,
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,

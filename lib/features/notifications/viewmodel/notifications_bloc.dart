@@ -3,35 +3,51 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'app_notifications_cubit.dart';
 import '../model/notification_model.dart';
 import '../model/notifications_repository.dart';
 
 part 'notifications_event.dart';
 part 'notifications_state.dart';
 
-class _SilentPollTick extends NotificationsEvent {
-  const _SilentPollTick();
+class _UnreadCountSynced extends NotificationsEvent {
+  final int unreadCount;
+  const _UnreadCountSynced(this.unreadCount);
 }
 
 class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
   final NotificationsRepository _repository;
-  Timer? _pollTimer;
+  final AppNotificationsCubit _notificationsCubit;
+  late final StreamSubscription<AppNotificationsState> _notificationsSub;
 
-  NotificationsBloc({required NotificationsRepository repository})
-      : _repository = repository,
+  NotificationsBloc({
+    required NotificationsRepository repository,
+    required AppNotificationsCubit notificationsCubit,
+  })  : _repository = repository,
+        _notificationsCubit = notificationsCubit,
         super(const NotificationsState()) {
     on<NotificationsStarted>(_onStarted);
     on<NotificationsRefreshRequested>(_onRefresh);
     on<NotificationsLoadMoreRequested>(_onLoadMore);
     on<NotificationMarkReadRequested>(_onMarkRead);
     on<NotificationMarkAllReadRequested>(_onMarkAllRead);
-    on<_SilentPollTick>(_onSilentPoll);
+    on<_UnreadCountSynced>(_onUnreadCountSynced);
+    _notificationsSub = _notificationsCubit.stream.listen(
+      (s) => add(_UnreadCountSynced(s.unreadCount)),
+    );
   }
 
   @override
   Future<void> close() {
-    _pollTimer?.cancel();
+    _notificationsSub.cancel();
     return super.close();
+  }
+
+  void _onUnreadCountSynced(
+    _UnreadCountSynced event,
+    Emitter<NotificationsState> emit,
+  ) {
+    emit(state.copyWith(unreadCount: event.unreadCount));
   }
 
   Future<void> _onStarted(
@@ -40,9 +56,6 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
   ) async {
     emit(state.copyWith(status: NotificationsStatus.loading));
     await _load(emit);
-    _pollTimer ??= Timer.periodic(const Duration(seconds: 30), (_) {
-      if (!isClosed) add(const _SilentPollTick());
-    });
   }
 
   Future<void> _onRefresh(
@@ -71,17 +84,6 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
         hasMore: page.hasMore,
         currentPage: nextPage,
       )),
-    );
-  }
-
-  Future<void> _onSilentPoll(
-    _SilentPollTick event,
-    Emitter<NotificationsState> emit,
-  ) async {
-    final countResult = await _repository.getUnreadCount();
-    countResult.fold(
-      (_) {},
-      (count) => emit(state.copyWith(unreadCount: count)),
     );
   }
 

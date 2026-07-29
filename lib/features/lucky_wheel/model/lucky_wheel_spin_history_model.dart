@@ -1,3 +1,4 @@
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 class LuckyWheelSpinHistoryModel {
   final int id;
   final String status;
@@ -25,7 +26,7 @@ class LuckyWheelSpinHistoryModel {
   }
 
   String get prizeLabel =>
-      prizeSnapshot['label'] as String? ?? 'بدون جائزة';
+      prizeSnapshot['label'] as String? ?? localizedText(ar: 'بدون جائزة', en: 'No prize');
 
   String get prizeType =>
       prizeSnapshot['prize_type'] as String? ?? 'no_prize';

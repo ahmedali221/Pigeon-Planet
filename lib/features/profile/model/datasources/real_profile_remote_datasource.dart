@@ -3,6 +3,7 @@ import '../../../../core/network/dio_client.dart';
 import '../../../../core/services/cloudinary_service.dart';
 import '../profile_model.dart';
 import 'profile_remote_datasource.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class RealProfileRemoteDataSource implements ProfileRemoteDataSource {
   final DioClient _dio;
@@ -24,7 +25,12 @@ class RealProfileRemoteDataSource implements ProfileRemoteDataSource {
       results = [];
     }
     if (results.isEmpty) {
-      throw Exception('لم يتم العثور على الملف الشخصي');
+      throw Exception(
+        localizedText(
+          ar: 'لم يتم العثور على الملف الشخصي',
+          en: 'Profile not found',
+        ),
+      );
     }
     return ProfileModel.fromJson(results.first as Map<String, dynamic>);
   }
@@ -54,11 +60,7 @@ class RealProfileRemoteDataSource implements ProfileRemoteDataSource {
   }) async {
     await _dio.post(
       ApiConstants.mySellers,
-      data: {
-        'nickname': nickname,
-        'country': country,
-        'currency': currency,
-      },
+      data: {'nickname': nickname, 'country': country, 'currency': currency},
     );
   }
 
@@ -71,12 +73,19 @@ class RealProfileRemoteDataSource implements ProfileRemoteDataSource {
     final body = profile.isSeller
         ? {
             'nickname': profile.nickname ?? '',
+            'loft_name': profile.loftName ?? '',
             'country': profile.country,
             'currency': profile.currency,
+            'national_id': profile.nationalId ?? '',
+            'address': profile.address ?? '',
+            'city': profile.city ?? '',
           }
         : {
             'country': profile.country,
             'currency': profile.currency,
+            'national_id': profile.nationalId ?? '',
+            'address': profile.address ?? '',
+            'city': profile.city ?? '',
           };
 
     final response = await _dio.patch(endpoint, data: body);
@@ -105,9 +114,25 @@ class RealProfileRemoteDataSource implements ProfileRemoteDataSource {
       filePath,
       '${profileType.toLowerCase()}_$profileId',
     );
-    if (avatarUrl == null) throw Exception('Failed to upload avatar');
+    if (avatarUrl == null) {
+      throw Exception(
+        localizedText(
+          ar: 'فشل رفع صورة الملف الشخصي',
+          en: 'Failed to upload avatar',
+        ),
+      );
+    }
 
     final response = await _dio.patch(endpoint, data: {'avatar': avatarUrl});
     return ProfileModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<String> updatePhoneNumber(String phoneNumber) async {
+    final response = await _dio.patch(
+      ApiConstants.changePhone,
+      data: {'phone_number': phoneNumber},
+    );
+    return response.data['phone_number'] as String;
   }
 }

@@ -61,8 +61,8 @@ class _EditRoomPageState extends State<EditRoomPage> {
         if (state.status == ProfileStatus.updated) {
           Navigator.pop(context, true);
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('تم تحديث الغرفة بنجاح'),
+            SnackBar(
+              content: Text(AppLocalizations.of(context).migratedText192),
               backgroundColor: AppColors.primary,
             ),
           );
@@ -148,8 +148,8 @@ class _EditRoomPageState extends State<EditRoomPage> {
                                 color: Colors.white,
                               ),
                             )
-                          : const Text(
-                              'حفظ التعديلات',
+                          : Text(
+                              AppLocalizations.of(context).pedigreeSaveChangesButton,
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,

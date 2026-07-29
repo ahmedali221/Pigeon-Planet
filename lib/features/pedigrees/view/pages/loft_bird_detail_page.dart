@@ -8,6 +8,8 @@ import '../../viewmodel/pedigree_tree_cubit.dart';
 import '../widgets/pedigree_node_detail_sheet.dart';
 import 'pedigree_tree_add_page.dart';
 import 'pedigree_tree_page.dart';
+import 'package:pigeon_planet/l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 // Shows a single bird's ancestor list + link to the visual tree canvas.
 class LoftBirdDetailPage extends StatelessWidget {
@@ -22,6 +24,7 @@ class LoftBirdDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return BlocBuilder<PedigreeTreeCubit, PedigreeTreeState>(
       builder: (context, state) {
         final tree = state.trees[treeKey];
@@ -47,14 +50,14 @@ class LoftBirdDetailPage extends StatelessWidget {
                     ),
                   ),
                   icon: const Icon(Icons.edit_rounded),
-                  label: const Text('تعديل النسب'),
+                  label: Text(l.migratedText121),
                   backgroundColor: AppColors.purple,
                   foregroundColor: Colors.white,
                 ),
           body: tree == null
-              ? const Center(
+              ? Center(
                   child: Text(
-                    'لم يتم العثور على شجرة النسب',
+                    l.migratedText122,
                     style: TextStyle(color: AppColors.textSecondary),
                   ),
                 )
@@ -100,18 +103,23 @@ class _BirdDetailBody extends StatelessWidget {
 
     for (int gen = 0; gen <= maxGen; gen++) {
       final nodes = tree.nodesForGeneration(gen)
-        ..sort((a, b) => PedigreeNode.slotIndex(a.position)
-            .compareTo(PedigreeNode.slotIndex(b.position)));
+        ..sort(
+          (a, b) => PedigreeNode.slotIndex(
+            a.position,
+          ).compareTo(PedigreeNode.slotIndex(b.position)),
+        );
       if (nodes.isEmpty) continue;
       items.add(_GenSectionHeader(gen: gen));
       items.add(const SizedBox(height: 8));
       for (final node in nodes) {
-        items.add(_AncestorTile(
-          node: node,
-          treeKey: treeKey,
-          isReadOnly: isReadOnly,
-          cubit: cubit,
-        ));
+        items.add(
+          _AncestorTile(
+            node: node,
+            treeKey: treeKey,
+            isReadOnly: isReadOnly,
+            cubit: cubit,
+          ),
+        );
         items.add(const SizedBox(height: 10));
       }
       items.add(const SizedBox(height: 6));
@@ -134,6 +142,7 @@ class _MetaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final ancestorCount = tree.nodes.length - 1; // exclude root
     final maxGen = tree.maxGeneration;
 
@@ -200,14 +209,14 @@ class _MetaCard extends StatelessWidget {
             children: [
               _StatChip(
                 icon: Icons.account_tree_rounded,
-                label: 'الأجيال',
+                label: AppLocalizations.of(context).alajyal,
                 value: '$maxGen',
                 color: AppColors.primary,
               ),
               const SizedBox(height: 8),
               _StatChip(
                 icon: Icons.people_outline_rounded,
-                label: 'الأسلاف',
+                label: AppLocalizations.of(context).no94,
                 value: '$ancestorCount',
                 color: AppColors.blue,
               ),
@@ -215,7 +224,7 @@ class _MetaCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 _StatChip(
                   icon: Icons.person_outline_rounded,
-                  label: 'المربّي',
+                  label: l.almrby,
                   value: root!.owner!,
                   color: AppColors.purple,
                 ),
@@ -224,7 +233,7 @@ class _MetaCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 _StatChip(
                   icon: Icons.category_outlined,
-                  label: 'السلالة',
+                  label: l.breed,
                   value: root!.breed!,
                   color: AppColors.orange,
                 ),
@@ -268,10 +277,7 @@ class _StatChip extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: Colors.black87,
-                ),
+                style: const TextStyle(fontSize: 12, color: Colors.black87),
               ),
               Text(
                 value,
@@ -306,6 +312,7 @@ class _ViewTreeBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final tree = context.read<PedigreeTreeCubit>().state.trees[treeKey];
     final nodeCount = tree?.nodes.length ?? 0;
     final maxGen = tree?.maxGeneration ?? 0;
@@ -339,16 +346,19 @@ class _ViewTreeBanner extends StatelessWidget {
                 color: Colors.white.withValues(alpha: 0.2),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.account_tree_rounded,
-                  color: Colors.white, size: 22),
+              child: const Icon(
+                Icons.account_tree_rounded,
+                color: Colors.white,
+                size: 22,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'عرض شجرة النسب كاملة',
+                  Text(
+                    l.migratedText123,
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
@@ -356,7 +366,7 @@ class _ViewTreeBanner extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '$nodeCount سلف • حتى الجيل $maxGen',
+                    localizedText(ar: '$nodeCount سلف • حتى الجيل $maxGen', en: '$nodeCount ancestor • up to generation $maxGen'),
                     style: TextStyle(
                       fontSize: 12,
                       color: Colors.white.withValues(alpha: 0.85),
@@ -365,8 +375,11 @@ class _ViewTreeBanner extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.arrow_back_ios_rounded,
-                color: Colors.white, size: 14),
+            const Icon(
+              Icons.arrow_back_ios_rounded,
+              color: Colors.white,
+              size: 14,
+            ),
           ],
         ),
       ),
@@ -381,12 +394,12 @@ class _GenSectionHeader extends StatelessWidget {
   const _GenSectionHeader({required this.gen});
 
   Color get _color => switch (gen) {
-        0 => AppColors.primary,
-        1 => AppColors.blue,
-        2 => AppColors.purple,
-        3 => AppColors.orange,
-        _ => AppColors.textSecondary,
-      };
+    0 => AppColors.primary,
+    1 => AppColors.blue,
+    2 => AppColors.purple,
+    3 => AppColors.orange,
+    _ => AppColors.textSecondary,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -474,8 +487,8 @@ class _AncestorTile extends StatelessWidget {
                 node.gender == 'male'
                     ? Icons.male_rounded
                     : node.gender == 'female'
-                        ? Icons.female_rounded
-                        : Icons.pets_rounded,
+                    ? Icons.female_rounded
+                    : Icons.pets_rounded,
                 color: genColor,
                 size: 20,
               ),
@@ -497,20 +510,21 @@ class _AncestorTile extends StatelessWidget {
                   Text(
                     node.name ?? PedigreeNode.positionLabel(node.position),
                     style: const TextStyle(
-                        fontSize: 12, color: AppColors.textSecondary),
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ],
               ),
             ),
             Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
                 color: genColor.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
-                node.generation == 0 ? 'الطائر' : 'ج${node.generation}',
+                node.generation == 0 ? AppLocalizations.of(context).altayr3 : localizedText(ar: 'ج${node.generation}', en: 'C${node.generation}'),
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
@@ -519,8 +533,11 @@ class _AncestorTile extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            const Icon(Icons.arrow_back_ios_rounded,
-                color: AppColors.textSecondary, size: 14),
+            const Icon(
+              Icons.arrow_back_ios_rounded,
+              color: AppColors.textSecondary,
+              size: 14,
+            ),
           ],
         ),
       ),

@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// Application name
   ///
   /// In ar, this message translates to:
-  /// **'pp'**
+  /// **'كوكب الحمام'**
   String get appName;
 
   /// Login button / page title
@@ -452,6 +452,12 @@ abstract class AppLocalizations {
   /// **'الوصف'**
   String get description;
 
+  /// No description provided for @notes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات'**
+  String get notes;
+
   /// No description provided for @errorOccurred.
   ///
   /// In ar, this message translates to:
@@ -551,8 +557,8 @@ abstract class AppLocalizations {
   /// No description provided for @birdNumber.
   ///
   /// In ar, this message translates to:
-  /// **'طائر {number}'**
-  String birdNumber(int number);
+  /// **'طير #{number}'**
+  String birdNumber(Object number);
 
   /// No description provided for @pairedBird.
   ///
@@ -1574,6 +1580,24 @@ abstract class AppLocalizations {
   /// **'اختيار من المعرض'**
   String get chooseFromGallery;
 
+  /// No description provided for @uploadPedigreeDocument.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفع شهادة نسب'**
+  String get uploadPedigreeDocument;
+
+  /// No description provided for @pedigreeScanAi.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح النسب الذكي'**
+  String get pedigreeScanAi;
+
+  /// No description provided for @uploadingLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ الرفع...'**
+  String get uploadingLabel;
+
   /// No description provided for @requiredField.
   ///
   /// In ar, this message translates to:
@@ -2063,7 +2087,7 @@ abstract class AppLocalizations {
   /// No description provided for @passwordHint.
   ///
   /// In ar, this message translates to:
-  /// **'12 حرفاً على الأقل، أرقام وحروف'**
+  /// **'8 أحرف على الأقل، أرقام وحروف'**
   String get passwordHint;
 
   /// No description provided for @confirmPasswordHint.
@@ -6023,7 +6047,7 @@ abstract class AppLocalizations {
   /// No description provided for @brnamjAlloft.
   ///
   /// In ar, this message translates to:
-  /// **'Loft M'**
+  /// **'LOFT M'**
   String get brnamjAlloft;
 
   /// No description provided for @active2.
@@ -8011,6 +8035,5094 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الأكثر مزايدين'**
   String get sortMostBidders;
+
+  /// No description provided for @buyPointsCardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشترِ نقاط'**
+  String get buyPointsCardTitle;
+
+  /// No description provided for @buyPointsCardSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشترِ نقاطاً إضافية نقداً عبر إثبات دفع'**
+  String get buyPointsCardSubtitle;
+
+  /// No description provided for @permissionRequiredTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإذن مطلوب'**
+  String get permissionRequiredTitle;
+
+  /// No description provided for @openSettingsBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح الإعدادات'**
+  String get openSettingsBtn;
+
+  /// No description provided for @galleryPermissionRationale.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج التطبيق إذن الوصول إلى الصور لاختيار صورة من المعرض.'**
+  String get galleryPermissionRationale;
+
+  /// No description provided for @cameraPermissionRationale.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج التطبيق إذن الوصول إلى الكاميرا لالتقاط صورة.'**
+  String get cameraPermissionRationale;
+
+  /// No description provided for @microphonePermissionRationale.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج التطبيق إذن الوصول إلى الميكروفون لتسجيل الفيديو.'**
+  String get microphonePermissionRationale;
+
+  /// No description provided for @welcome.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحباً بك'**
+  String get welcome;
+
+  /// No description provided for @appTagline.
+  ///
+  /// In ar, this message translates to:
+  /// **'منصة مزادات الحمام الزاجل'**
+  String get appTagline;
+
+  /// No description provided for @chooseAccountType.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر نوع الحساب للبدء'**
+  String get chooseAccountType;
+
+  /// No description provided for @orText.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو'**
+  String get orText;
+
+  /// No description provided for @alreadyHaveAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك حساب بالفعل؟'**
+  String get alreadyHaveAccount;
+
+  /// No description provided for @trustedPlatform.
+  ///
+  /// In ar, this message translates to:
+  /// **'منصة آمنة ومعتمدة'**
+  String get trustedPlatform;
+
+  /// No description provided for @termsNotice.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالمتابعة، أنت توافق على الشروط والأحكام وسياسة الخصوصية'**
+  String get termsNotice;
+
+  /// No description provided for @termsLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشروط والأحكام'**
+  String get termsLink;
+
+  /// No description provided for @privacyLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'سياسة الخصوصية'**
+  String get privacyLink;
+
+  /// No description provided for @noAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليس لديك حساب؟'**
+  String get noAccount;
+
+  /// No description provided for @createNewAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء حساب جديد'**
+  String get createNewAccount;
+
+  /// No description provided for @cityHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الدولة أولاً'**
+  String get cityHint;
+
+  /// No description provided for @cityHintActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل المحافظة / المدينة'**
+  String get cityHintActive;
+
+  /// No description provided for @agreeToTerms.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوافق على الشروط والأحكام و'**
+  String get agreeToTerms;
+
+  /// No description provided for @idPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة الهوية أو البطاقة الشخصية'**
+  String get idPhoto;
+
+  /// No description provided for @uploadIdHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'انقر لرفع صورة الهوية'**
+  String get uploadIdHint;
+
+  /// No description provided for @companyName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الشركة / المتجر'**
+  String get companyName;
+
+  /// No description provided for @companyNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل اسم العمل التجاري'**
+  String get companyNameHint;
+
+  /// No description provided for @businessType.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع النشاط التجاري'**
+  String get businessType;
+
+  /// No description provided for @businessTypeHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: مستلزمات حمام، أدوية، أعلاف'**
+  String get businessTypeHint;
+
+  /// No description provided for @commercialReg.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم السجل التجاري (اختياري)'**
+  String get commercialReg;
+
+  /// No description provided for @commercialRegHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم السجل التجاري'**
+  String get commercialRegHint;
+
+  /// No description provided for @taxCardPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة البطاقة الضريبية أو السجل التجاري'**
+  String get taxCardPhoto;
+
+  /// No description provided for @uploadDocHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'انقر لرفع الصورة'**
+  String get uploadDocHint;
+
+  /// No description provided for @invalidCredentials.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني أو كلمة المرور غير صحيحة'**
+  String get invalidCredentials;
+
+  /// No description provided for @loginSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تسجيل الدخول بنجاح'**
+  String get loginSuccess;
+
+  /// No description provided for @demoAccountsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابات تجريبية'**
+  String get demoAccountsLabel;
+
+  /// No description provided for @fieldRequiredError.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الحقل مطلوب'**
+  String get fieldRequiredError;
+
+  /// No description provided for @invalidEmailError.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني غير صحيح'**
+  String get invalidEmailError;
+
+  /// No description provided for @passwordTooShortError.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور يجب أن تكون 8 أحرف على الأقل'**
+  String get passwordTooShortError;
+
+  /// No description provided for @passwordAllNumericError.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور لا يمكن أن تكون أرقاماً فقط'**
+  String get passwordAllNumericError;
+
+  /// No description provided for @passwordsDoNotMatchError.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمتا المرور غير متطابقتين'**
+  String get passwordsDoNotMatchError;
+
+  /// No description provided for @invalidPhoneError.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الهاتف غير صحيح'**
+  String get invalidPhoneError;
+
+  /// No description provided for @usernameTooShortError.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المستخدم يجب أن يكون 3 أحرف على الأقل'**
+  String get usernameTooShortError;
+
+  /// No description provided for @usernameTooLongError.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المستخدم لا يتجاوز 150 حرفاً'**
+  String get usernameTooLongError;
+
+  /// No description provided for @usernameInvalidCharsError.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُسمح فقط بالحروف والأرقام والرموز: . @ + - _'**
+  String get usernameInvalidCharsError;
+
+  /// No description provided for @paymentMethodBankTransfer.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحويل بنكي'**
+  String get paymentMethodBankTransfer;
+
+  /// No description provided for @paymentMethodInstapay.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنستاباي'**
+  String get paymentMethodInstapay;
+
+  /// No description provided for @paymentMethodCashWallet.
+  ///
+  /// In ar, this message translates to:
+  /// **'محفظة إلكترونية'**
+  String get paymentMethodCashWallet;
+
+  /// No description provided for @failurePolicyReopen.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة فتح المزاد لمدة 6 ساعات'**
+  String get failurePolicyReopen;
+
+  /// No description provided for @failurePolicySecondBidder.
+  ///
+  /// In ar, this message translates to:
+  /// **'ترسية الطير على المزايد السابق'**
+  String get failurePolicySecondBidder;
+
+  /// No description provided for @countryHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر دولتك'**
+  String get countryHint;
+
+  /// No description provided for @pedigreeEnterRingNumberError.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رقم الحلقة'**
+  String get pedigreeEnterRingNumberError;
+
+  /// No description provided for @pedigreeAddPhotoError.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إضافة صورة الطائر'**
+  String get pedigreeAddPhotoError;
+
+  /// No description provided for @pedigreeSoldFieldsRequiredError.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند اختيار \"مباع\" يجب إدخال ثمن البيع واسم المشترى ورقمه'**
+  String get pedigreeSoldFieldsRequiredError;
+
+  /// No description provided for @pedigreeOlrPointNameRequiredError.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند اختيار \"نشط في OLR\" أو \"مفقود في OLR\" يجب إدخال اسم النقطة'**
+  String get pedigreeOlrPointNameRequiredError;
+
+  /// No description provided for @pedigreeOwnerNameRequiredError.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل اسم المالك'**
+  String get pedigreeOwnerNameRequiredError;
+
+  /// No description provided for @pedigreePhotoUploadFailedError.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل رفع الصورة، حاول مرة أخرى'**
+  String get pedigreePhotoUploadFailedError;
+
+  /// No description provided for @pedigreeSaveFailedError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر الحفظ'**
+  String get pedigreeSaveFailedError;
+
+  /// No description provided for @pedigreeEditBirdTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الطائر'**
+  String get pedigreeEditBirdTitle;
+
+  /// No description provided for @pedigreeAddBirdTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة طائر'**
+  String get pedigreeAddBirdTitle;
+
+  /// No description provided for @pedigreeBirdPhotoLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة الطائر *'**
+  String get pedigreeBirdPhotoLabel;
+
+  /// No description provided for @pedigreeNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get pedigreeNameLabel;
+
+  /// No description provided for @pedigreeNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الطائر'**
+  String get pedigreeNameHint;
+
+  /// No description provided for @pedigreeRingNumberLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الحلقة'**
+  String get pedigreeRingNumberLabel;
+
+  /// No description provided for @pedigreeRingColourLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'لون الحلقة'**
+  String get pedigreeRingColourLabel;
+
+  /// No description provided for @pedigreeStatusLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالة'**
+  String get pedigreeStatusLabel;
+
+  /// No description provided for @pedigreeSalePriceLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثمن البيع'**
+  String get pedigreeSalePriceLabel;
+
+  /// No description provided for @pedigreeBuyerNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المشترى'**
+  String get pedigreeBuyerNameLabel;
+
+  /// No description provided for @pedigreeBuyerPhoneLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم المشترى'**
+  String get pedigreeBuyerPhoneLabel;
+
+  /// No description provided for @pedigreeBuyerPhoneHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم هاتف المشترى'**
+  String get pedigreeBuyerPhoneHint;
+
+  /// No description provided for @pedigreePointNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم النقطة'**
+  String get pedigreePointNameLabel;
+
+  /// No description provided for @pedigreeOwnerLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المالك *'**
+  String get pedigreeOwnerLabel;
+
+  /// No description provided for @pedigreeOwnerHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المالك'**
+  String get pedigreeOwnerHint;
+
+  /// No description provided for @pedigreeBirthdayLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الميلاد'**
+  String get pedigreeBirthdayLabel;
+
+  /// No description provided for @pedigreeRecordDateLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ التحليق'**
+  String get pedigreeRecordDateLabel;
+
+  /// No description provided for @pedigreeColourLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللون'**
+  String get pedigreeColourLabel;
+
+  /// No description provided for @pedigreeFatherLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأب'**
+  String get pedigreeFatherLabel;
+
+  /// No description provided for @pedigreeMotherLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأم'**
+  String get pedigreeMotherLabel;
+
+  /// No description provided for @pedigreeParentInheritHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند اختيار أب أو أم من طيورك، سيرث الطائر شجرة نسبه تلقائيًا.'**
+  String get pedigreeParentInheritHint;
+
+  /// No description provided for @pedigreeSaveChangesButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ التعديلات'**
+  String get pedigreeSaveChangesButton;
+
+  /// No description provided for @pedigreeSaveBirdButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ الطائر'**
+  String get pedigreeSaveBirdButton;
+
+  /// No description provided for @pedigreeChooseDateHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر التاريخ'**
+  String get pedigreeChooseDateHint;
+
+  /// No description provided for @pedigreeDeleteBirdTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الطائر'**
+  String get pedigreeDeleteBirdTitle;
+
+  /// No description provided for @pedigreeDeleteBirdConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل أنت متأكد من حذف هذا الطائر؟'**
+  String get pedigreeDeleteBirdConfirm;
+
+  /// No description provided for @pedigreeViewTreeButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'شجرة النسب'**
+  String get pedigreeViewTreeButton;
+
+  /// No description provided for @pedigreeMedicationsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما تم تقديمه من علاج للطائر '**
+  String get pedigreeMedicationsTitle;
+
+  /// No description provided for @pedigreeAddButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة'**
+  String get pedigreeAddButton;
+
+  /// No description provided for @pedigreeNoMedicationsMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أدوية مسجلة بعد'**
+  String get pedigreeNoMedicationsMessage;
+
+  /// No description provided for @pedigreeDeleteMedicationTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف السجل'**
+  String get pedigreeDeleteMedicationTitle;
+
+  /// No description provided for @pedigreeDeleteMedicationConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل أنت متأكد من حذف سجل العلاج هذا؟'**
+  String get pedigreeDeleteMedicationConfirm;
+
+  /// No description provided for @pedigreeAddMedicationTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة دواء'**
+  String get pedigreeAddMedicationTitle;
+
+  /// No description provided for @pedigreeEditMedicationTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الدواء'**
+  String get pedigreeEditMedicationTitle;
+
+  /// No description provided for @pedigreeTreatmentDateLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ العلاج'**
+  String get pedigreeTreatmentDateLabel;
+
+  /// No description provided for @pedigreeTreatmentTypeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع العلاج'**
+  String get pedigreeTreatmentTypeLabel;
+
+  /// No description provided for @pedigreeTreatmentTypeHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: مضاد حيوي'**
+  String get pedigreeTreatmentTypeHint;
+
+  /// No description provided for @pedigreeDosageLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجرعة'**
+  String get pedigreeDosageLabel;
+
+  /// No description provided for @pedigreeDosageHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: 5 مل مرتين يومياً'**
+  String get pedigreeDosageHint;
+
+  /// No description provided for @pedigreeMedicationNotesLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات (اختياري)'**
+  String get pedigreeMedicationNotesLabel;
+
+  /// No description provided for @pedigreeMedicationSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ: {date}   •   الجرعة: {dosage}'**
+  String pedigreeMedicationSummary(String date, String dosage);
+
+  /// No description provided for @pedigreeCertRingNumberRequiredError.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رقم حلقة الطائر'**
+  String get pedigreeCertRingNumberRequiredError;
+
+  /// No description provided for @pedigreeCertGenericError.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدث خطأ، حاول مجدداً'**
+  String get pedigreeCertGenericError;
+
+  /// No description provided for @pedigreeCertAddTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة شهادة نسب'**
+  String get pedigreeCertAddTitle;
+
+  /// No description provided for @pedigreeCertInfoBanner.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل بيانات نسب الطائر لإضافتها إلى سجله'**
+  String get pedigreeCertInfoBanner;
+
+  /// No description provided for @pedigreeCertDataSectionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات النسب'**
+  String get pedigreeCertDataSectionTitle;
+
+  /// No description provided for @pedigreeCertRingNumberLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم حلقة الطائر *'**
+  String get pedigreeCertRingNumberLabel;
+
+  /// No description provided for @pedigreeCertRingNumberHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رقم الدبلة'**
+  String get pedigreeCertRingNumberHint;
+
+  /// No description provided for @pedigreeCertDescriptionLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصف النسب'**
+  String get pedigreeCertDescriptionLabel;
+
+  /// No description provided for @pedigreeCertDescriptionHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل وصفاً للنسب (اختياري)'**
+  String get pedigreeCertDescriptionHint;
+
+  /// No description provided for @pedigreeCertSavingLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ الحفظ...'**
+  String get pedigreeCertSavingLabel;
+
+  /// No description provided for @pedigreeCertSaveButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ شهادة النسب'**
+  String get pedigreeCertSaveButton;
+
+  /// No description provided for @almalwmatAlasasya.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعلومات الأساسية'**
+  String get almalwmatAlasasya;
+
+  /// No description provided for @mthalSbyd.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: سبيد'**
+  String get mthalSbyd;
+
+  /// No description provided for @mtlwb.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطلوب'**
+  String get mtlwb;
+
+  /// No description provided for @mthal.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: EG-2024-123456'**
+  String get mthal;
+
+  /// No description provided for @mtlwb2.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطلوب'**
+  String get mtlwb2;
+
+  /// No description provided for @mthalAbyd.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: أبيض'**
+  String get mthalAbyd;
+
+  /// No description provided for @mtlwb3.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطلوب'**
+  String get mtlwb3;
+
+  /// No description provided for @mthalHwmr.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: هومر'**
+  String get mthalHwmr;
+
+  /// No description provided for @mtlwb4.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطلوب'**
+  String get mtlwb4;
+
+  /// No description provided for @mwasfatIdafyaAnAltayr.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواصفات إضافية عن الطائر...'**
+  String get mwasfatIdafyaAnAltayr;
+
+  /// No description provided for @racingType5.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات السباق'**
+  String get racingType5;
+
+  /// No description provided for @altsnyfAkhtyary.
+  ///
+  /// In ar, this message translates to:
+  /// **'التصنيف (اختياري)'**
+  String get altsnyfAkhtyary;
+
+  /// No description provided for @previous2.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل السباقات السابقة (اختياري)'**
+  String get previous2;
+
+  /// No description provided for @swrAltayrMtlwbSwrAla.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور الطائر (مطلوب {_minImages} صور على الأقل)'**
+  String swrAltayrMtlwbSwrAla(Object _minImages);
+
+  /// No description provided for @lmYtmMnhIthnAlwswl.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم منح إذن الوصول إلى الصور'**
+  String get lmYtmMnhIthnAlwswl;
+
+  /// No description provided for @fydywAlzajlMtlwb.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيديو الزاجل (مطلوب)'**
+  String get fydywAlzajlMtlwb;
+
+  /// No description provided for @iaadaTswyrAlfydyw.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة تصوير الفيديو'**
+  String get iaadaTswyrAlfydyw;
+
+  /// No description provided for @tswyrFydywAlzajl.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصوير فيديو الزاجل'**
+  String get tswyrFydywAlzajl;
+
+  /// No description provided for @yrjaIdkhalAlwsf.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال الوصف'**
+  String get yrjaIdkhalAlwsf;
+
+  /// No description provided for @no30.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى رفع صورة الغلاف'**
+  String get no30;
+
+  /// No description provided for @no31.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى تحديد وقتي البدء والانتهاء'**
+  String get no31;
+
+  /// No description provided for @no32.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب أن يكون وقت الانتهاء بعد وقت البدء'**
+  String get no32;
+
+  /// No description provided for @minimumBid4.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال الحد الأدنى للزيادة'**
+  String get minimumBid4;
+
+  /// No description provided for @add5.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب إضافة طائرين على الأقل'**
+  String get add5;
+
+  /// No description provided for @multipleType2.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحد الأقصى لعدد الطيور في المزاد المتعدد هو {_maxBirds}'**
+  String multipleType2(Object _maxBirds);
+
+  /// No description provided for @no33.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن إضافة نفس رقم الحلقة أكثر من مرة في نفس المزاد'**
+  String get no33;
+
+  /// No description provided for @yrjaIdkhalAsaarShyhaLjmya.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال أسعار صحيحة لجميع الطيور'**
+  String get yrjaIdkhalAsaarShyhaLjmya;
+
+  /// No description provided for @almhlaYjbAnTkwnByn.
+  ///
+  /// In ar, this message translates to:
+  /// **'المهلة يجب أن تكون بين 3 و 5 دقائق'**
+  String get almhlaYjbAnTkwnByn;
+
+  /// No description provided for @yrjaAkhtyarMdaSdadAlarbwn.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى اختيار مدة سداد العربون'**
+  String get yrjaAkhtyarMdaSdadAlarbwn;
+
+  /// No description provided for @yrjaThdydAlijraAndAdm.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى تحديد الإجراء عند عدم دفع العربون'**
+  String get yrjaThdydAlijraAndAdm;
+
+  /// No description provided for @add6.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إضافة طريقة دفع واحدة على الأقل'**
+  String get add6;
+
+  /// No description provided for @yrjaIdkhalMblghArbwnDkhwl.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال مبلغ عربون دخول صحيح'**
+  String get yrjaIdkhalMblghArbwnDkhwl;
+
+  /// No description provided for @add7.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إضافة طريقة دفع واحدة على الأقل لعربون الدخول'**
+  String get add7;
+
+  /// No description provided for @fshlRfaSwrTayr.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل رفع صور طائر \"{name}\"، يرجى المحاولة مجدداً'**
+  String fshlRfaSwrTayr(Object name);
+
+  /// No description provided for @multipleType3.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزاد متعدد'**
+  String get multipleType3;
+
+  /// No description provided for @auction13.
+  ///
+  /// In ar, this message translates to:
+  /// **'معلومات المزاد'**
+  String get auction13;
+
+  /// No description provided for @no34.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة الغلاف'**
+  String get no34;
+
+  /// No description provided for @no35.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة الغلاف'**
+  String get no35;
+
+  /// No description provided for @altwqyt.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوقيت'**
+  String get altwqyt;
+
+  /// No description provided for @wqtAlbd.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت البدء'**
+  String get wqtAlbd;
+
+  /// No description provided for @akhtrWqtAlbd.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر وقت البدء'**
+  String get akhtrWqtAlbd;
+
+  /// No description provided for @no36.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت الانتهاء'**
+  String get no36;
+
+  /// No description provided for @no37.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر وقت الانتهاء'**
+  String get no37;
+
+  /// No description provided for @iadadatAlmzayda.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات المزايدة'**
+  String get iadadatAlmzayda;
+
+  /// No description provided for @minimumBid5.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحد الأدنى للزيادة'**
+  String get minimumBid5;
+
+  /// No description provided for @yrjaIdkhalQymaShyha.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال قيمة صحيحة'**
+  String get yrjaIdkhalQymaShyha;
+
+  /// No description provided for @alwswmAkhtyary.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوسوم (اختياري)'**
+  String get alwswmAkhtyary;
+
+  /// No description provided for @mthalNadrMmyz.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: نادر، مميز'**
+  String get mthalNadrMmyz;
+
+  /// No description provided for @tayr.
+  ///
+  /// In ar, this message translates to:
+  /// **'طائر {value}'**
+  String tayr(Object value);
+
+  /// No description provided for @no38.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر الابتدائي'**
+  String get no38;
+
+  /// No description provided for @altmdydAltlqayy.
+  ///
+  /// In ar, this message translates to:
+  /// **'التمديد التلقائي'**
+  String get altmdydAltlqayy;
+
+  /// No description provided for @no39.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمديد المزاد تلقائياً عند وجود مزايدة قرب الانتهاء'**
+  String get no39;
+
+  /// No description provided for @mdaAltmdydBaldqayq.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدة التمديد (بالدقائق)'**
+  String get mdaAltmdydBaldqayq;
+
+  /// No description provided for @almhlaYjbAnTkwnByn2.
+  ///
+  /// In ar, this message translates to:
+  /// **'المهلة يجب أن تكون بين 3 و 5 دقائق'**
+  String get almhlaYjbAnTkwnByn2;
+
+  /// No description provided for @shrwtAldfa.
+  ///
+  /// In ar, this message translates to:
+  /// **'شروط الدفع'**
+  String get shrwtAldfa;
+
+  /// No description provided for @auction14.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزاد مشروط'**
+  String get auction14;
+
+  /// No description provided for @auction15.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل شروط دفع خاصة للمزاد'**
+  String get auction15;
+
+  /// No description provided for @arbwnAldkhwlShrtLlmzayda.
+  ///
+  /// In ar, this message translates to:
+  /// **'عربون الدخول (شرط للمزايدة)'**
+  String get arbwnAldkhwlShrtLlmzayda;
+
+  /// No description provided for @auction16.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتطلب هذا المزاد عربون دخول للمزايدة'**
+  String get auction16;
+
+  /// No description provided for @ok.
+  ///
+  /// In ar, this message translates to:
+  /// **'العميل يجب أن يدفع هذا العربون ويحصل على موافقتك قبل أن يتمكن من المزايدة على هذ…'**
+  String get ok;
+
+  /// No description provided for @mblghArbwnAldkhwl.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبلغ عربون الدخول'**
+  String get mblghArbwnAldkhwl;
+
+  /// No description provided for @yrjaIdkhalMblghShyh.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال مبلغ صحيح'**
+  String get yrjaIdkhalMblghShyh;
+
+  /// No description provided for @yrjaIdkhalAlwsf2.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال الوصف'**
+  String get yrjaIdkhalAlwsf2;
+
+  /// No description provided for @no40.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى رفع صورة الغلاف'**
+  String get no40;
+
+  /// No description provided for @no41.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب أن يكون وقت الانتهاء بعد وقت البدء'**
+  String get no41;
+
+  /// No description provided for @minimumBid6.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال الحد الأدنى للزيادة'**
+  String get minimumBid6;
+
+  /// No description provided for @no42.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال السعر الابتدائي للزوج'**
+  String get no42;
+
+  /// No description provided for @almhlaYjbAnTkwnByn3.
+  ///
+  /// In ar, this message translates to:
+  /// **'المهلة يجب أن تكون بين 3 و 5 دقائق'**
+  String get almhlaYjbAnTkwnByn3;
+
+  /// No description provided for @yrjaAkhtyarMdaSdadAlarbwn2.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى اختيار مدة سداد العربون'**
+  String get yrjaAkhtyarMdaSdadAlarbwn2;
+
+  /// No description provided for @yrjaThdydAlijraAndAdm2.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى تحديد الإجراء عند عدم دفع العربون'**
+  String get yrjaThdydAlijraAndAdm2;
+
+  /// No description provided for @add8.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إضافة طريقة دفع واحدة على الأقل'**
+  String get add8;
+
+  /// No description provided for @yrjaIdkhalMblghArbwnDkhwl2.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال مبلغ عربون دخول صحيح'**
+  String get yrjaIdkhalMblghArbwnDkhwl2;
+
+  /// No description provided for @add9.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إضافة طريقة دفع واحدة على الأقل لعربون الدخول'**
+  String get add9;
+
+  /// No description provided for @add10.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إضافة الطائر الأول'**
+  String get add10;
+
+  /// No description provided for @add11.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إضافة الطائر الثاني'**
+  String get add11;
+
+  /// No description provided for @no43.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن اختيار نفس الطائر (نفس رقم الحلقة) مرتين'**
+  String get no43;
+
+  /// No description provided for @fshlRfaSwrAltayrAlawl.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل رفع صور الطائر الأول، يرجى المحاولة مجدداً'**
+  String get fshlRfaSwrAltayrAlawl;
+
+  /// No description provided for @fshlRfaSwrAltayrAlthany.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل رفع صور الطائر الثاني، يرجى المحاولة مجدداً'**
+  String get fshlRfaSwrAltayrAlthany;
+
+  /// No description provided for @altayrAlawl.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطائر الأول'**
+  String get altayrAlawl;
+
+  /// No description provided for @altayrAlthany.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطائر الثاني'**
+  String get altayrAlthany;
+
+  /// No description provided for @auction17.
+  ///
+  /// In ar, this message translates to:
+  /// **'معلومات المزاد'**
+  String get auction17;
+
+  /// No description provided for @no44.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة الغلاف'**
+  String get no44;
+
+  /// No description provided for @no45.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة الغلاف'**
+  String get no45;
+
+  /// No description provided for @altwqyt2.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوقيت'**
+  String get altwqyt2;
+
+  /// No description provided for @wqtAlbd2.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت البدء'**
+  String get wqtAlbd2;
+
+  /// No description provided for @akhtrWqtAlbd2.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر وقت البدء'**
+  String get akhtrWqtAlbd2;
+
+  /// No description provided for @no46.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت الانتهاء'**
+  String get no46;
+
+  /// No description provided for @no47.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر وقت الانتهاء'**
+  String get no47;
+
+  /// No description provided for @iadadatAlmzayda2.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات المزايدة'**
+  String get iadadatAlmzayda2;
+
+  /// No description provided for @minimumBid7.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحد الأدنى للزيادة'**
+  String get minimumBid7;
+
+  /// No description provided for @yrjaIdkhalQymaShyha2.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال قيمة صحيحة'**
+  String get yrjaIdkhalQymaShyha2;
+
+  /// No description provided for @alwswmAkhtyary2.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوسوم (اختياري)'**
+  String get alwswmAkhtyary2;
+
+  /// No description provided for @mthalNadrMmyz2.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: نادر، مميز'**
+  String get mthalNadrMmyz2;
+
+  /// No description provided for @no48.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر الابتدائي للزوج'**
+  String get no48;
+
+  /// No description provided for @altmdydAltlqayy2.
+  ///
+  /// In ar, this message translates to:
+  /// **'التمديد التلقائي'**
+  String get altmdydAltlqayy2;
+
+  /// No description provided for @no49.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمديد المزاد تلقائياً عند وجود مزايدة قرب الانتهاء'**
+  String get no49;
+
+  /// No description provided for @mdaAltmdydBaldqayq2.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدة التمديد (بالدقائق)'**
+  String get mdaAltmdydBaldqayq2;
+
+  /// No description provided for @almhlaYjbAnTkwnByn4.
+  ///
+  /// In ar, this message translates to:
+  /// **'المهلة يجب أن تكون بين 3 و 5 دقائق'**
+  String get almhlaYjbAnTkwnByn4;
+
+  /// No description provided for @shrwtAldfa2.
+  ///
+  /// In ar, this message translates to:
+  /// **'شروط الدفع'**
+  String get shrwtAldfa2;
+
+  /// No description provided for @auction18.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزاد مشروط'**
+  String get auction18;
+
+  /// No description provided for @auction19.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل شروط دفع خاصة للمزاد'**
+  String get auction19;
+
+  /// No description provided for @arbwnAldkhwlShrtLlmzayda2.
+  ///
+  /// In ar, this message translates to:
+  /// **'عربون الدخول (شرط للمزايدة)'**
+  String get arbwnAldkhwlShrtLlmzayda2;
+
+  /// No description provided for @auction20.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتطلب هذا المزاد عربون دخول للمزايدة'**
+  String get auction20;
+
+  /// No description provided for @ok2.
+  ///
+  /// In ar, this message translates to:
+  /// **'العميل يجب أن يدفع هذا العربون ويحصل على موافقتك قبل أن يتمكن من المزايدة على هذ…'**
+  String get ok2;
+
+  /// No description provided for @mblghArbwnAldkhwl2.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبلغ عربون الدخول'**
+  String get mblghArbwnAldkhwl2;
+
+  /// No description provided for @yrjaIdkhalMblghShyh2.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال مبلغ صحيح'**
+  String get yrjaIdkhalMblghShyh2;
+
+  /// No description provided for @pairType5.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزاد زوجي'**
+  String get pairType5;
+
+  /// No description provided for @altayrAlawl2.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطائر الأول'**
+  String get altayrAlawl2;
+
+  /// No description provided for @altayrAlthany2.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطائر الثاني'**
+  String get altayrAlthany2;
+
+  /// No description provided for @alasaar.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسعار'**
+  String get alasaar;
+
+  /// No description provided for @yrjaIdkhalAlwsf3.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال الوصف'**
+  String get yrjaIdkhalAlwsf3;
+
+  /// No description provided for @no50.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى رفع صورة الغلاف'**
+  String get no50;
+
+  /// No description provided for @no51.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى تحديد وقتي البدء والانتهاء'**
+  String get no51;
+
+  /// No description provided for @no52.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب أن يكون وقت الانتهاء بعد وقت البدء'**
+  String get no52;
+
+  /// No description provided for @minimumBid8.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال الحد الأدنى للزيادة'**
+  String get minimumBid8;
+
+  /// No description provided for @add12.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب إضافة طائرين على الأقل لمزاد السباق'**
+  String get add12;
+
+  /// No description provided for @no53.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن إضافة نفس رقم الحلقة أكثر من مرة في نفس المزاد'**
+  String get no53;
+
+  /// No description provided for @yrjaIdkhalAsaarShyhaLjmya2.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال أسعار صحيحة لجميع الطيور'**
+  String get yrjaIdkhalAsaarShyhaLjmya2;
+
+  /// No description provided for @almhlaYjbAnTkwnByn5.
+  ///
+  /// In ar, this message translates to:
+  /// **'المهلة يجب أن تكون بين 3 و 5 دقائق'**
+  String get almhlaYjbAnTkwnByn5;
+
+  /// No description provided for @yrjaAkhtyarMdaSdadAlarbwn3.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى اختيار مدة سداد العربون'**
+  String get yrjaAkhtyarMdaSdadAlarbwn3;
+
+  /// No description provided for @yrjaThdydAlijraAndAdm3.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى تحديد الإجراء عند عدم دفع العربون'**
+  String get yrjaThdydAlijraAndAdm3;
+
+  /// No description provided for @add13.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إضافة طريقة دفع واحدة على الأقل'**
+  String get add13;
+
+  /// No description provided for @yrjaIdkhalMblghArbwnDkhwl3.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال مبلغ عربون دخول صحيح'**
+  String get yrjaIdkhalMblghArbwnDkhwl3;
+
+  /// No description provided for @add14.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إضافة طريقة دفع واحدة على الأقل لعربون الدخول'**
+  String get add14;
+
+  /// No description provided for @fshlRfaSwrTayr2.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل رفع صور طائر \"{name}\"، يرجى المحاولة مجدداً'**
+  String fshlRfaSwrTayr2(Object name);
+
+  /// No description provided for @racingType6.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزاد سباق (One Loft Race)'**
+  String get racingType6;
+
+  /// No description provided for @racingType7.
+  ///
+  /// In ar, this message translates to:
+  /// **'طيور السباق'**
+  String get racingType7;
+
+  /// No description provided for @auction21.
+  ///
+  /// In ar, this message translates to:
+  /// **'معلومات المزاد'**
+  String get auction21;
+
+  /// No description provided for @no54.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة الغلاف'**
+  String get no54;
+
+  /// No description provided for @no55.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة الغلاف'**
+  String get no55;
+
+  /// No description provided for @altwqyt3.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوقيت'**
+  String get altwqyt3;
+
+  /// No description provided for @wqtAlbd3.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت البدء'**
+  String get wqtAlbd3;
+
+  /// No description provided for @akhtrWqtAlbd3.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر وقت البدء'**
+  String get akhtrWqtAlbd3;
+
+  /// No description provided for @no56.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت الانتهاء'**
+  String get no56;
+
+  /// No description provided for @no57.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر وقت الانتهاء'**
+  String get no57;
+
+  /// No description provided for @iadadatAlmzayda3.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات المزايدة'**
+  String get iadadatAlmzayda3;
+
+  /// No description provided for @minimumBid9.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحد الأدنى للزيادة'**
+  String get minimumBid9;
+
+  /// No description provided for @yrjaIdkhalQymaShyha3.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال قيمة صحيحة'**
+  String get yrjaIdkhalQymaShyha3;
+
+  /// No description provided for @alwswmAkhtyary3.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوسوم (اختياري)'**
+  String get alwswmAkhtyary3;
+
+  /// No description provided for @racingType8.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: سباق، بطولة'**
+  String get racingType8;
+
+  /// No description provided for @tayr2.
+  ///
+  /// In ar, this message translates to:
+  /// **'طائر {value}'**
+  String tayr2(Object value);
+
+  /// No description provided for @no58.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر الابتدائي'**
+  String get no58;
+
+  /// No description provided for @altmdydAltlqayy3.
+  ///
+  /// In ar, this message translates to:
+  /// **'التمديد التلقائي'**
+  String get altmdydAltlqayy3;
+
+  /// No description provided for @no59.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمديد المزاد تلقائياً عند وجود مزايدة قرب الانتهاء'**
+  String get no59;
+
+  /// No description provided for @mdaAltmdydBaldqayq3.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدة التمديد (بالدقائق)'**
+  String get mdaAltmdydBaldqayq3;
+
+  /// No description provided for @almhlaYjbAnTkwnByn6.
+  ///
+  /// In ar, this message translates to:
+  /// **'المهلة يجب أن تكون بين 3 و 5 دقائق'**
+  String get almhlaYjbAnTkwnByn6;
+
+  /// No description provided for @shrwtAldfa3.
+  ///
+  /// In ar, this message translates to:
+  /// **'شروط الدفع'**
+  String get shrwtAldfa3;
+
+  /// No description provided for @auction22.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزاد مشروط'**
+  String get auction22;
+
+  /// No description provided for @auction23.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل شروط دفع خاصة للمزاد'**
+  String get auction23;
+
+  /// No description provided for @arbwnAldkhwlShrtLlmzayda3.
+  ///
+  /// In ar, this message translates to:
+  /// **'عربون الدخول (شرط للمزايدة)'**
+  String get arbwnAldkhwlShrtLlmzayda3;
+
+  /// No description provided for @auction24.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتطلب هذا المزاد عربون دخول للمزايدة'**
+  String get auction24;
+
+  /// No description provided for @ok3.
+  ///
+  /// In ar, this message translates to:
+  /// **'العميل يجب أن يدفع هذا العربون ويحصل على موافقتك قبل أن يتمكن من المزايدة على هذ…'**
+  String get ok3;
+
+  /// No description provided for @mblghArbwnAldkhwl3.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبلغ عربون الدخول'**
+  String get mblghArbwnAldkhwl3;
+
+  /// No description provided for @yrjaIdkhalMblghShyh3.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال مبلغ صحيح'**
+  String get yrjaIdkhalMblghShyh3;
+
+  /// No description provided for @singleType2.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزاد فردي'**
+  String get singleType2;
+
+  /// No description provided for @altayr.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطائر'**
+  String get altayr;
+
+  /// No description provided for @altayr2.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطائر'**
+  String get altayr2;
+
+  /// No description provided for @no60.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر الابتداء'**
+  String get no60;
+
+  /// No description provided for @no61.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر الابتداء *'**
+  String get no61;
+
+  /// No description provided for @yrjaIdkhalQymaShyha4.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال قيمة صحيحة'**
+  String get yrjaIdkhalQymaShyha4;
+
+  /// No description provided for @altwqyt4.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوقيت'**
+  String get altwqyt4;
+
+  /// No description provided for @wqtAlbdaya.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت البداية'**
+  String get wqtAlbdaya;
+
+  /// No description provided for @akhtrWqtAlbdaya.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر وقت البداية'**
+  String get akhtrWqtAlbdaya;
+
+  /// No description provided for @wqtAlnhaya.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت النهاية'**
+  String get wqtAlnhaya;
+
+  /// No description provided for @akhtrWqtAlnhaya.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر وقت النهاية'**
+  String get akhtrWqtAlnhaya;
+
+  /// No description provided for @iadadatAlmzayda4.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات المزايدة'**
+  String get iadadatAlmzayda4;
+
+  /// No description provided for @yrjaIdkhalQymaShyha5.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال قيمة صحيحة'**
+  String get yrjaIdkhalQymaShyha5;
+
+  /// No description provided for @alwswmAkhtyary4.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوسوم (اختياري)'**
+  String get alwswmAkhtyary4;
+
+  /// No description provided for @mthalNadrSrya.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: نادر، سريع'**
+  String get mthalNadrSrya;
+
+  /// No description provided for @altmdydAltlqayy4.
+  ///
+  /// In ar, this message translates to:
+  /// **'التمديد التلقائي'**
+  String get altmdydAltlqayy4;
+
+  /// No description provided for @auction25.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمديد المزاد عند وجود مزايدة في اللحظات الأخيرة'**
+  String get auction25;
+
+  /// No description provided for @mdaAltmdydBaldqayq4.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدة التمديد بالدقائق'**
+  String get mdaAltmdydBaldqayq4;
+
+  /// No description provided for @almhlaYjbAnTkwnByn7.
+  ///
+  /// In ar, this message translates to:
+  /// **'المهلة يجب أن تكون بين 3 و 5 دقائق'**
+  String get almhlaYjbAnTkwnByn7;
+
+  /// No description provided for @auction26.
+  ///
+  /// In ar, this message translates to:
+  /// **'شروط المزاد'**
+  String get auction26;
+
+  /// No description provided for @auction27.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزاد مشروط بعربون'**
+  String get auction27;
+
+  /// No description provided for @no62.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفائز يدفع عربوناً خلال 60 دقيقة ثم يسدد الباقي خلال المدة المختارة'**
+  String get no62;
+
+  /// No description provided for @arbwnAldkhwlShrtLlmzayda4.
+  ///
+  /// In ar, this message translates to:
+  /// **'عربون الدخول (شرط للمزايدة)'**
+  String get arbwnAldkhwlShrtLlmzayda4;
+
+  /// No description provided for @auction28.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتطلب هذا المزاد عربون دخول للمزايدة'**
+  String get auction28;
+
+  /// No description provided for @ok4.
+  ///
+  /// In ar, this message translates to:
+  /// **'العميل يجب أن يدفع هذا العربون ويحصل على موافقتك قبل أن يتمكن من المزايدة على هذ…'**
+  String get ok4;
+
+  /// No description provided for @mblghArbwnAldkhwl4.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبلغ عربون الدخول'**
+  String get mblghArbwnAldkhwl4;
+
+  /// No description provided for @yrjaIdkhalMblghShyh4.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال مبلغ صحيح'**
+  String get yrjaIdkhalMblghShyh4;
+
+  /// No description provided for @ok5.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب الحصول على موافقة البائع على عربون الدخول قبل المزايدة'**
+  String get ok5;
+
+  /// No description provided for @now4.
+  ///
+  /// In ar, this message translates to:
+  /// **'فزت بالمزاد — ادفع العربون الآن'**
+  String get now4;
+
+  /// No description provided for @altyrMhjwzLkAkmlAlsdad.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطير محجوز لك — أكمل السداد'**
+  String get altyrMhjwzLkAkmlAlsdad;
+
+  /// No description provided for @auction29.
+  ///
+  /// In ar, this message translates to:
+  /// **'فزت بالمزاد — أكمل الشراء'**
+  String get auction29;
+
+  /// No description provided for @auction30.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم إنهاء المزاد فوراً وترسية جميع الطيور ({length}) على أعلى مز…'**
+  String auction30(int length);
+
+  /// No description provided for @auction31.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم إنهاء المزاد فوراً وترسيته على أعلى مزايد. إذا لم توجد مزايدات سيُعتبر الطي…'**
+  String get auction31;
+
+  /// No description provided for @no63.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع عربون {percent}% الآن، ثم الباقي خلال {days} يوم عند الفوز'**
+  String no63(Object percent, Object days);
+
+  /// No description provided for @no64.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع عربوناً الآن، ثم الباقي خلال المدة التي حددها البائع عند الفوز'**
+  String get no64;
+
+  /// No description provided for @mzaydaAadya.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزايدة عادية'**
+  String get mzaydaAadya;
+
+  /// No description provided for @no65.
+  ///
+  /// In ar, this message translates to:
+  /// **'سداد كامل القيمة خلال 48 ساعة عند الفوز'**
+  String get no65;
+
+  /// No description provided for @mzaydaMshrwtaBarbwn.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزايدة مشروطة بعربون'**
+  String get mzaydaMshrwtaBarbwn;
+
+  /// No description provided for @tlbatArbwnAldkhwlBantzarAlmrajaa.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبات عربون الدخول ({pendingCount} بانتظار المراجعة)'**
+  String tlbatArbwnAldkhwlBantzarAlmrajaa(int pendingCount);
+
+  /// No description provided for @tlbatArbwnAldkhwl.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبات عربون الدخول'**
+  String get tlbatArbwnAldkhwl;
+
+  /// No description provided for @no66.
+  ///
+  /// In ar, this message translates to:
+  /// **'ساعة عند الفوز) أو مزايدة مشروطة بعربون (سداد عربون خلال 60 دقيقة'**
+  String get no66;
+
+  /// No description provided for @no67.
+  ///
+  /// In ar, this message translates to:
+  /// **'لحجز الطير، ثم الباقي خلال المدة الآتية).'**
+  String get no67;
+
+  /// No description provided for @singleType3.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزاد فردي'**
+  String get singleType3;
+
+  /// No description provided for @tayrWahdAlsarYbdaMn.
+  ///
+  /// In ar, this message translates to:
+  /// **'طائر واحد — السعر يبدأ من تسعيرتك ويرتفع بالمزايدات'**
+  String get tayrWahdAlsarYbdaMn;
+
+  /// No description provided for @multipleType4.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزاد متعدد'**
+  String get multipleType4;
+
+  /// No description provided for @multipleType5.
+  ///
+  /// In ar, this message translates to:
+  /// **'طيور متعددة في مزاد واحد — كل طائر له سعر ومزايدات مستقلة'**
+  String get multipleType5;
+
+  /// No description provided for @pairType6.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزاد زوجي'**
+  String get pairType6;
+
+  /// No description provided for @tayranBsarWahdMshtrkThkran.
+  ///
+  /// In ar, this message translates to:
+  /// **'طائران بسعر واحد مشترك — ذكران أو أنثيان أو مختلطان'**
+  String get tayranBsarWahdMshtrkThkran;
+
+  /// No description provided for @racingType9.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزاد سباق (One Loft Race)'**
+  String get racingType9;
+
+  /// No description provided for @view.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدة طيور سباق — مزايدة مستقلة لكل طائر، مع عرض نتائج وتصنيف السباقات السابقة'**
+  String get view;
+
+  /// No description provided for @auction32.
+  ///
+  /// In ar, this message translates to:
+  /// **'نتيجة المزاد'**
+  String get auction32;
+
+  /// No description provided for @active4.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يعد هذا الفوز نشطاً'**
+  String get active4;
+
+  /// No description provided for @anthtMhlaSdadAlmblghAlmtbqy.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت مهلة سداد المبلغ المتبقي وتم خصم العربون بالكامل لصالح البائع.'**
+  String get anthtMhlaSdadAlmblghAlmtbqy;
+
+  /// No description provided for @cancel3.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إلغاء الفوز أو ترسية المزاد على مزايد آخر. راجع الإشعارات لمزيد من التفاصيل.'**
+  String get cancel3;
+
+  /// No description provided for @alarbwnQydAlmrajaa.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربون قيد المراجعة'**
+  String get alarbwnQydAlmrajaa;
+
+  /// No description provided for @tmRfdIthbatAlarbwn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم رفض إثبات العربون'**
+  String get tmRfdIthbatAlarbwn;
+
+  /// No description provided for @submit2.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبب: {rejectionReason} يمكنك إعادة الإرسال قبل انتهاء المهلة.'**
+  String submit2(Object rejectionReason);
+
+  /// No description provided for @submit3.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك إعادة إرسال إثبات صحيح قبل انتهاء المهلة.'**
+  String get submit3;
+
+  /// No description provided for @altyrMhjwzBasmk.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطير محجوز باسمك 🎉'**
+  String get altyrMhjwzBasmk;
+
+  /// No description provided for @tmQbwlAlarbwnWqflAltyr.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم قبول العربون وقفل الطير من أي مزايدة أخرى. أكمل سداد المبلغ المتبقي قبل انتها…'**
+  String get tmQbwlAlarbwnWqflAltyr;
+
+  /// No description provided for @view2.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض تفاصيل طلب الدفع'**
+  String get view2;
+
+  /// No description provided for @sdadAlmblghAlmtbqy.
+  ///
+  /// In ar, this message translates to:
+  /// **'سداد المبلغ المتبقي'**
+  String get sdadAlmblghAlmtbqy;
+
+  /// No description provided for @tmItmamAlshra.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إتمام الشراء 🎉'**
+  String get tmItmamAlshra;
+
+  /// No description provided for @tmAatmadAldfaWnqlMlkya.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم اعتماد الدفع ونقل ملكية الطير إليك. مبروك!'**
+  String get tmAatmadAldfaWnqlMlkya;
+
+  /// No description provided for @view3.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض تفاصيل طلب الدفع'**
+  String get view3;
+
+  /// No description provided for @submit4.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفع المبلغ كاملاً وإرسال الإثبات'**
+  String get submit4;
+
+  /// No description provided for @notAvailable3.
+  ///
+  /// In ar, this message translates to:
+  /// **'حالة غير متاحة'**
+  String get notAvailable3;
+
+  /// No description provided for @no68.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن عرض حالة هذا العنصر حالياً. حاول التحديث.'**
+  String get no68;
+
+  /// No description provided for @mzaydtkAlfayza.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزايدتك الفائزة:'**
+  String get mzaydtkAlfayza;
+
+  /// No description provided for @auction33.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدة السداد ونسبة العربون ثابتتان — حددهما البائع عند إنشاء المزاد.'**
+  String get auction33;
+
+  /// No description provided for @nsbaAlarbwnTatmdAlaAlmda.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسبة العربون تعتمد على المدة التي تختارها — المدد يحددها البائع مسبقاً.'**
+  String get nsbaAlarbwnTatmdAlaAlmda;
+
+  /// No description provided for @no69.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط لاختيار صورة أو ملف الإثبات'**
+  String get no69;
+
+  /// No description provided for @mzaydtkAlfayza2.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزايدتك الفائزة'**
+  String get mzaydtkAlfayza2;
+
+  /// No description provided for @almblghAlmtbqy.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ المتبقي'**
+  String get almblghAlmtbqy;
+
+  /// No description provided for @almblghAlmtlwb.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ المطلوب:'**
+  String get almblghAlmtlwb;
+
+  /// No description provided for @no70.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة (اختياري)'**
+  String get no70;
+
+  /// No description provided for @tlbatArbwnAldkhwl2.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبات عربون الدخول'**
+  String get tlbatArbwnAldkhwl2;
+
+  /// No description provided for @sbbAlrfdAkhtyary.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب الرفض (اختياري)'**
+  String get sbbAlrfdAkhtyary;
+
+  /// No description provided for @bantzarAlmrajaa.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار المراجعة'**
+  String get bantzarAlmrajaa;
+
+  /// No description provided for @matmd.
+  ///
+  /// In ar, this message translates to:
+  /// **'معتمد'**
+  String get matmd;
+
+  /// No description provided for @mrfwd.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفوض'**
+  String get mrfwd;
+
+  /// No description provided for @amyl.
+  ///
+  /// In ar, this message translates to:
+  /// **'عميل'**
+  String get amyl;
+
+  /// No description provided for @auction34.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزاداتي الفائزة'**
+  String get auction34;
+
+  /// No description provided for @auction35.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزاداتي الفائزة'**
+  String get auction35;
+
+  /// No description provided for @bantzarAlarbwnDqyqa.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار العربون — 60 دقيقة'**
+  String get bantzarAlarbwnDqyqa;
+
+  /// No description provided for @mhjwzBantzarSdadAlmtbqy.
+  ///
+  /// In ar, this message translates to:
+  /// **'محجوز — بانتظار سداد المتبقي'**
+  String get mhjwzBantzarSdadAlmtbqy;
+
+  /// No description provided for @mktmlTmNqlAlmlkya.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتمل — تم نقل الملكية'**
+  String get mktmlTmNqlAlmlkya;
+
+  /// No description provided for @bantzarMrajaaAldfa.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار مراجعة الدفع'**
+  String get bantzarMrajaaAldfa;
+
+  /// No description provided for @bantzarAldfaAlkaml.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار الدفع الكامل'**
+  String get bantzarAldfaAlkaml;
+
+  /// No description provided for @shrwtAlbaya.
+  ///
+  /// In ar, this message translates to:
+  /// **'شروط البائع'**
+  String get shrwtAlbaya;
+
+  /// No description provided for @edit4.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الشرط'**
+  String get edit4;
+
+  /// No description provided for @add15.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة شرط جديد'**
+  String get add15;
+
+  /// No description provided for @alanwan.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get alanwan;
+
+  /// No description provided for @mtlwb5.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطلوب'**
+  String get mtlwb5;
+
+  /// No description provided for @mthalSyasaAlirjaa.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: سياسة الإرجاع'**
+  String get mthalSyasaAlirjaa;
+
+  /// No description provided for @mtlwb6.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطلوب'**
+  String get mtlwb6;
+
+  /// No description provided for @aktbTfasylAlshrtHna.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب تفاصيل الشرط هنا...'**
+  String get aktbTfasylAlshrtHna;
+
+  /// No description provided for @add16.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة الشرط'**
+  String get add16;
+
+  /// No description provided for @rqmAlaybanAwAlhsab.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الآيبان أو الحساب'**
+  String get rqmAlaybanAwAlhsab;
+
+  /// No description provided for @instaBay.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنستا باي'**
+  String get instaBay;
+
+  /// No description provided for @save6.
+  ///
+  /// In ar, this message translates to:
+  /// **'محفظة نقدية'**
+  String get save6;
+
+  /// No description provided for @save7.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم المحفظة'**
+  String get save7;
+
+  /// No description provided for @mwadSdadAlwdyaa.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد سداد الوديعة'**
+  String get mwadSdadAlwdyaa;
+
+  /// No description provided for @no71.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر موعد الاستحقاق'**
+  String get no71;
+
+  /// No description provided for @mdaSdadAlarbwn.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدة سداد العربون'**
+  String get mdaSdadAlarbwn;
+
+  /// No description provided for @no72.
+  ///
+  /// In ar, this message translates to:
+  /// **'في حال عدم دفع الفائز للعربون خلال 60 دقيقة'**
+  String get no72;
+
+  /// No description provided for @auction36.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة فتح المزاد لمدة قصيرة (6 ساعات)'**
+  String get auction36;
+
+  /// No description provided for @previous3.
+  ///
+  /// In ar, this message translates to:
+  /// **'ترسية الطير على المزايد السابق (بنفس سعره)'**
+  String get previous3;
+
+  /// No description provided for @fwdafwn.
+  ///
+  /// In ar, this message translates to:
+  /// **'فودافون'**
+  String get fwdafwn;
+
+  /// No description provided for @no73.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصالات'**
+  String get no73;
+
+  /// No description provided for @awrnj.
+  ///
+  /// In ar, this message translates to:
+  /// **'أورنج'**
+  String get awrnj;
+
+  /// No description provided for @sbbAlrfdAkhtyary2.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب الرفض (اختياري)'**
+  String get sbbAlrfdAkhtyary2;
+
+  /// No description provided for @bantzarMrajatk.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار مراجعتك'**
+  String get bantzarMrajatk;
+
+  /// No description provided for @matmdAltyrMhjwzLlfayz.
+  ///
+  /// In ar, this message translates to:
+  /// **'معتمد — الطير محجوز للفائز'**
+  String get matmdAltyrMhjwzLlfayz;
+
+  /// No description provided for @mrfwd2.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفوض'**
+  String get mrfwd2;
+
+  /// No description provided for @now5.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم القبول — يمكنك المزايدة الآن'**
+  String get now5;
+
+  /// No description provided for @mrfwd3.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفوض'**
+  String get mrfwd3;
+
+  /// No description provided for @ok6.
+  ///
+  /// In ar, this message translates to:
+  /// **'والحصول على موافقة البائع قبل التمكن من المزايدة على هذا المزاد.'**
+  String get ok6;
+
+  /// No description provided for @tqdymTlbArbwnAldkhwl.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقديم طلب عربون الدخول'**
+  String get tqdymTlbArbwnAldkhwl;
+
+  /// No description provided for @iaadaTqdymAltlb.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة تقديم الطلب'**
+  String get iaadaTqdymAltlb;
+
+  /// No description provided for @km2.
+  ///
+  /// In ar, this message translates to:
+  /// **'{value} · {distanceKm} كم'**
+  String km2(Object value, Object distanceKm);
+
+  /// No description provided for @racingType10.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم السباق/المحطة'**
+  String get racingType10;
+
+  /// No description provided for @mtlwb7.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطلوب'**
+  String get mtlwb7;
+
+  /// No description provided for @racingType11.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ السباق'**
+  String get racingType11;
+
+  /// No description provided for @almsafaKmAkhtyary.
+  ///
+  /// In ar, this message translates to:
+  /// **'المسافة (كم) - اختياري'**
+  String get almsafaKmAkhtyary;
+
+  /// No description provided for @altrtybAlmrkz.
+  ///
+  /// In ar, this message translates to:
+  /// **'الترتيب/المركز'**
+  String get altrtybAlmrkz;
+
+  /// No description provided for @enterValidNumber3.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رقمًا صحيحًا أكبر من صفر'**
+  String get enterValidNumber3;
+
+  /// No description provided for @tlbTwkyl.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب توكيل'**
+  String get tlbTwkyl;
+
+  /// No description provided for @shrwtAltwkyl.
+  ///
+  /// In ar, this message translates to:
+  /// **'شروط التوكيل'**
+  String get shrwtAltwkyl;
+
+  /// No description provided for @btqdymHthaAltlbAqrBan.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتقديم هذا الطلب، أقر بأن جميع البيانات والمستندات المقدمة صحيحة'**
+  String get btqdymHthaAltlbAqrBan;
+
+  /// No description provided for @cancel4.
+  ///
+  /// In ar, this message translates to:
+  /// **'وكاملة، وأتفهم أن أي معلومات مضللة قد تؤدي إلى رفض الطلب أو إلغاء'**
+  String get cancel4;
+
+  /// No description provided for @no74.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوكيل لاحقاً. أوافق على التقيد بسياسات وأنظمة منصة Pigeon Planet'**
+  String get no74;
+
+  /// No description provided for @no75.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخاصة بالوكلاء، وأتحمل المسؤولية الكاملة عن الأنشطة التي تجري'**
+  String get no75;
+
+  /// No description provided for @basmyFyAlmhafzaAlmkhssa.
+  ///
+  /// In ar, this message translates to:
+  /// **'باسمي في المحافظة المخصصة.'**
+  String get basmyFyAlmhafzaAlmkhssa;
+
+  /// No description provided for @akhtyarMlf.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار ملف'**
+  String get akhtyarMlf;
+
+  /// No description provided for @alswraAlshkhsya.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة الشخصية'**
+  String get alswraAlshkhsya;
+
+  /// No description provided for @asmAlwkyl.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الوكيل'**
+  String get asmAlwkyl;
+
+  /// No description provided for @rqmWatsab.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم واتساب'**
+  String get rqmWatsab;
+
+  /// No description provided for @asmAlnadyAltabaLh.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم النادي التابع له'**
+  String get asmAlnadyAltabaLh;
+
+  /// No description provided for @mthalJmayaAlabtalAlmhtrfynBasywt.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: جمعية الأبطال المحترفين بأسيوط'**
+  String get mthalJmayaAlabtalAlmhtrfynBasywt;
+
+  /// No description provided for @nbthaTaryfya.
+  ///
+  /// In ar, this message translates to:
+  /// **'نبذة تعريفية'**
+  String get nbthaTaryfya;
+
+  /// No description provided for @aktbNbthaMkhtsraAnKhbrtk.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب نبذة مختصرة عن خبرتك وسبب تقديمك لهذا الطلب...'**
+  String get aktbNbthaMkhtsraAnKhbrtk;
+
+  /// No description provided for @aljnsyaAldwla.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجنسية / الدولة'**
+  String get aljnsyaAldwla;
+
+  /// No description provided for @almhafza.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحافظة'**
+  String get almhafza;
+
+  /// No description provided for @no76.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد محافظات متاحة'**
+  String get no76;
+
+  /// No description provided for @akhtrAlmhafza.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر المحافظة'**
+  String get akhtrAlmhafza;
+
+  /// No description provided for @yrjaAkhtyarAlmhafza.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى اختيار المحافظة'**
+  String get yrjaAkhtyarAlmhafza;
+
+  /// No description provided for @hsabBnky.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساب بنكي'**
+  String get hsabBnky;
+
+  /// No description provided for @nfthAlmkhzwn.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفذ المخزون'**
+  String get nfthAlmkhzwn;
+
+  /// No description provided for @now6.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب الآن'**
+  String get now6;
+
+  /// No description provided for @nfthAlmkhzwn2.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفذ المخزون'**
+  String get nfthAlmkhzwn2;
+
+  /// No description provided for @errorOccurred9.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدث خطأ أثناء الطلب'**
+  String get errorOccurred9;
+
+  /// No description provided for @qtaa2.
+  ///
+  /// In ar, this message translates to:
+  /// **'/ قطعة'**
+  String get qtaa2;
+
+  /// No description provided for @no77.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة (اختياري)'**
+  String get no77;
+
+  /// No description provided for @no78.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة للإدارة (اختياري)'**
+  String get no78;
+
+  /// No description provided for @alsaaat.
+  ///
+  /// In ar, this message translates to:
+  /// **'الساعات'**
+  String get alsaaat;
+
+  /// No description provided for @no79.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوكلاء'**
+  String get no79;
+
+  /// No description provided for @klAlmarkat.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الماركات'**
+  String get klAlmarkat;
+
+  /// No description provided for @alsaaatAlilktrwnya.
+  ///
+  /// In ar, this message translates to:
+  /// **'الساعات الإلكترونية'**
+  String get alsaaatAlilktrwnya;
+
+  /// No description provided for @search5.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن ساعة...'**
+  String get search5;
+
+  /// No description provided for @view4.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض {shown} من {total} ساعة'**
+  String view4(int shown, int total);
+
+  /// No description provided for @no80.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد ساعات متاحة حالياً'**
+  String get no80;
+
+  /// No description provided for @no81.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد ساعات مطابقة'**
+  String get no81;
+
+  /// No description provided for @klAldwl.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الدول'**
+  String get klAldwl;
+
+  /// No description provided for @view5.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض {shown} من {total} غرفة'**
+  String view5(int shown, int total);
+
+  /// No description provided for @pointsLabel2.
+  ///
+  /// In ar, this message translates to:
+  /// **'ربح نقاط'**
+  String get pointsLabel2;
+
+  /// No description provided for @pointsLabel3.
+  ///
+  /// In ar, this message translates to:
+  /// **'صرف نقاط'**
+  String get pointsLabel3;
+
+  /// No description provided for @no82.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهاء صلاحية'**
+  String get no82;
+
+  /// No description provided for @tsjylHsab.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل حساب'**
+  String get tsjylHsab;
+
+  /// No description provided for @auction37.
+  ///
+  /// In ar, this message translates to:
+  /// **'إتمام مزاد'**
+  String get auction37;
+
+  /// No description provided for @mkafaaQymaAltlb.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكافأة قيمة الطلب'**
+  String get mkafaaQymaAltlb;
+
+  /// No description provided for @mkafaaItmamAltlb.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكافأة إتمام الطلب'**
+  String get mkafaaItmamAltlb;
+
+  /// No description provided for @auction38.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشر مزاد'**
+  String get auction38;
+
+  /// No description provided for @rating2.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقييم مستلم'**
+  String get rating2;
+
+  /// No description provided for @qbwlIhala.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبول إحالة'**
+  String get qbwlIhala;
+
+  /// No description provided for @awlMzaydaMktmla.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول مزايدة مكتملة'**
+  String get awlMzaydaMktmla;
+
+  /// No description provided for @fayzBalmwsm.
+  ///
+  /// In ar, this message translates to:
+  /// **'فائز بالموسم'**
+  String get fayzBalmwsm;
+
+  /// No description provided for @thwylKashbak.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحويل كاشباك'**
+  String get thwylKashbak;
+
+  /// No description provided for @shraShara.
+  ///
+  /// In ar, this message translates to:
+  /// **'شراء شارة'**
+  String get shraShara;
+
+  /// No description provided for @edit5.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل إداري'**
+  String get edit5;
+
+  /// No description provided for @notSpecified2.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصدر غير محدد'**
+  String get notSpecified2;
+
+  /// No description provided for @nqta.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقطة'**
+  String get nqta;
+
+  /// No description provided for @mkafaaTrhybyaBadTsjylAlhsab.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكافأة ترحيبية بعد تسجيل الحساب.'**
+  String get mkafaaTrhybyaBadTsjylAlhsab;
+
+  /// No description provided for @pointsLabel4.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقاط فزت بها من عجلة الحظ.'**
+  String get pointsLabel4;
+
+  /// No description provided for @auction39.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكافأة مرتبطة بإتمام عملية مزاد.'**
+  String get auction39;
+
+  /// No description provided for @mkafaaMhswbaBnaAlaQyma.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكافأة محسوبة بناء على قيمة الطلب.'**
+  String get mkafaaMhswbaBnaAlaQyma;
+
+  /// No description provided for @mkafaaIdafyaBsbbItmamAltlb.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكافأة إضافية بسبب إتمام الطلب.'**
+  String get mkafaaIdafyaBsbbItmamAltlb;
+
+  /// No description provided for @pointsLabel5.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقاط تمت إضافتها بسبب نشر مزاد.'**
+  String get pointsLabel5;
+
+  /// No description provided for @pointsLabel6.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقاط بسبب تقييم مرتبط بحسابك.'**
+  String get pointsLabel6;
+
+  /// No description provided for @mkafaaBsbbQbwlIhalaAw.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكافأة بسبب قبول إحالة أو دعوة.'**
+  String get mkafaaBsbbQbwlIhalaAw;
+
+  /// No description provided for @mkafaaAwlMzaydaMktmla.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكافأة أول مزايدة مكتملة.'**
+  String get mkafaaAwlMzaydaMktmla;
+
+  /// No description provided for @mkafaaMrtbtaBntyjaAwFwz.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكافأة مرتبطة بنتيجة أو فوز في موسم.'**
+  String get mkafaaMrtbtaBntyjaAwFwz;
+
+  /// No description provided for @pointsLabel7.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحويل من رصيد الكاشباك إلى نقاط.'**
+  String get pointsLabel7;
+
+  /// No description provided for @pointsLabel8.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم نقاط لشراء شارة.'**
+  String get pointsLabel8;
+
+  /// No description provided for @edit6.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل تم إجراؤه من الإدارة.'**
+  String get edit6;
+
+  /// No description provided for @save8.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تسجيل هذه الحركة في محفظة النقاط.'**
+  String get save8;
+
+  /// No description provided for @add17.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت إضافة {points} نقطة إلى رصيدك. السبب: {value}. بعد هذه العملي…'**
+  String add17(Object points, Object value);
+
+  /// No description provided for @tmKhsmNqtaMnRsydk.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم خصم {points} نقطة من رصيدك. السبب: {value}. بعد هذه العملية أص…'**
+  String tmKhsmNqtaMnRsydk(Object points, Object value);
+
+  /// No description provided for @tghyrRsydkBqymaNqtaAlsbb.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغير رصيدك بقيمة {points} نقطة. السبب: {value}. الرصيد بعد العملي…'**
+  String tghyrRsydkBqymaNqtaAlsbb(Object points, Object value);
+
+  /// No description provided for @pointsLabel9.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل حركة النقاط'**
+  String get pointsLabel9;
+
+  /// No description provided for @mathaYanyHtha.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماذا يعني هذا؟'**
+  String get mathaYanyHtha;
+
+  /// No description provided for @tfasylAlamlya.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل العملية'**
+  String get tfasylAlamlya;
+
+  /// No description provided for @alsbb.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبب'**
+  String get alsbb;
+
+  /// No description provided for @nwaAlhrka.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الحركة'**
+  String get nwaAlhrka;
+
+  /// No description provided for @pointsLabel10.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد النقاط'**
+  String get pointsLabel10;
+
+  /// No description provided for @alrsydBadAlamlya.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد بعد العملية'**
+  String get alrsydBadAlamlya;
+
+  /// No description provided for @almsdr.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصدر'**
+  String get almsdr;
+
+  /// No description provided for @shrhAlmsdr.
+  ///
+  /// In ar, this message translates to:
+  /// **'شرح المصدر'**
+  String get shrhAlmsdr;
+
+  /// No description provided for @kwdAlmsdr.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود المصدر'**
+  String get kwdAlmsdr;
+
+  /// No description provided for @rqmAlmsdr.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم المصدر'**
+  String get rqmAlmsdr;
+
+  /// No description provided for @rqmAlamlya.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم العملية'**
+  String get rqmAlamlya;
+
+  /// No description provided for @rqmAlmlf.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الملف'**
+  String get rqmAlmlf;
+
+  /// No description provided for @altarykhWalwqt.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ والوقت'**
+  String get altarykhWalwqt;
+
+  /// No description provided for @view6.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض {shown} من {length} مزاد'**
+  String view6(Object shown, int length);
+
+  /// No description provided for @no83.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مزادات مطابقة'**
+  String get no83;
+
+  /// No description provided for @view7.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض جميع المزادات ({length})'**
+  String view7(int length);
+
+  /// No description provided for @no84.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالاسم أو المنشأ...'**
+  String get no84;
+
+  /// No description provided for @view8.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض {shown} من {length} مزاد'**
+  String view8(Object shown, int length);
+
+  /// No description provided for @no85.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مزادات مطابقة'**
+  String get no85;
+
+  /// No description provided for @klAldwl2.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الدول'**
+  String get klAldwl2;
+
+  /// No description provided for @no86.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالاسم أو الدولة...'**
+  String get no86;
+
+  /// No description provided for @view9.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض {shown} من {length} مربي'**
+  String view9(Object shown, int length);
+
+  /// No description provided for @no87.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد مربيون مطابقون'**
+  String get no87;
+
+  /// No description provided for @search6.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالعنوان أو الوصف أو رقم الحلقة...'**
+  String get search6;
+
+  /// No description provided for @view10.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض {shown} من {length} مزاد قادم'**
+  String view10(Object shown, int length);
+
+  /// No description provided for @no88.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مزادات قادمة مطابقة'**
+  String get no88;
+
+  /// No description provided for @view11.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض جميع المزادات ({length})'**
+  String view11(int length);
+
+  /// No description provided for @search7.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث في المزادات...'**
+  String get search7;
+
+  /// No description provided for @no89.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مزادات مطابقة'**
+  String get no89;
+
+  /// No description provided for @search8.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث في منتجاتك...'**
+  String get search8;
+
+  /// No description provided for @no90.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد منتجات بعد'**
+  String get no90;
+
+  /// No description provided for @no91.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد منتجات مطابقة'**
+  String get no91;
+
+  /// No description provided for @search9.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث باسم الطائر أو رقم الدبلة...'**
+  String get search9;
+
+  /// No description provided for @view12.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض {shown} من {total} طائر'**
+  String view12(int shown, int total);
+
+  /// No description provided for @no92.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد طيور في المتجر'**
+  String get no92;
+
+  /// No description provided for @no93.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد طيور مطابقة'**
+  String get no93;
+
+  /// No description provided for @view13.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض جميع الطيور ({length})'**
+  String view13(int length);
+
+  /// No description provided for @qymaAlfwzAlkamla.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيمة الفوز الكاملة'**
+  String get qymaAlfwzAlkamla;
+
+  /// No description provided for @alarbwnAlmdfwaYwm.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربون المدفوع ({depositTierDays} يوم)'**
+  String alarbwnAlmdfwaYwm(Object depositTierDays);
+
+  /// No description provided for @alarbwnAlmdfwa2.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربون المدفوع'**
+  String get alarbwnAlmdfwa2;
+
+  /// No description provided for @tarykhDfaAlarbwn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ دفع العربون'**
+  String get tarykhDfaAlarbwn;
+
+  /// No description provided for @almtbqyHthaAltlb.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتبقي (هذا الطلب)'**
+  String get almtbqyHthaAltlb;
+
+  /// No description provided for @alajyal.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأجيال'**
+  String get alajyal;
+
+  /// No description provided for @no94.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسلاف'**
+  String get no94;
+
+  /// No description provided for @altayr3.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطائر'**
+  String get altayr3;
+
+  /// No description provided for @tathrtAlqraa.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت القراءة'**
+  String get tathrtAlqraa;
+
+  /// No description provided for @save9.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر حفظ الشجرة'**
+  String get save9;
+
+  /// No description provided for @edit7.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل شجرة النسب'**
+  String get edit7;
+
+  /// No description provided for @add18.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة شجرة النسب'**
+  String get add18;
+
+  /// No description provided for @altayrAlaslyRqmAldblaMtlwb.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطائر الأصلي — رقم الدبلة مطلوب'**
+  String get altayrAlaslyRqmAldblaMtlwb;
+
+  /// No description provided for @save10.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ الشجرة'**
+  String get save10;
+
+  /// No description provided for @altayrFqt.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطائر فقط'**
+  String get altayrFqt;
+
+  /// No description provided for @hta.
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى {value}'**
+  String hta(Object value);
+
+  /// No description provided for @shhadaNsb2.
+  ///
+  /// In ar, this message translates to:
+  /// **'شهادة نسب {exportKey}'**
+  String shhadaNsb2(Object exportKey);
+
+  /// No description provided for @fshlTsdyrAlswra.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل تصدير الصورة'**
+  String get fshlTsdyrAlswra;
+
+  /// No description provided for @fshlTsdyrMlf.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل تصدير ملف PDF'**
+  String get fshlTsdyrMlf;
+
+  /// No description provided for @pedigreeImageSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ الصورة في معرض الصور'**
+  String get pedigreeImageSaved;
+
+  /// No description provided for @pedigreeImageSaveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر حفظ الصورة في المعرض، تحقق من إذن الوصول للصور'**
+  String get pedigreeImageSaveFailed;
+
+  /// No description provided for @pedigreePdfSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ ملف PDF في الموقع الذي اخترته'**
+  String get pedigreePdfSaved;
+
+  /// No description provided for @akhtrMrbaaWahdaAlaAlaql.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر مربعاً واحداً على الأقل وحدد موضعه'**
+  String get akhtrMrbaaWahdaAlaAlaql;
+
+  /// No description provided for @yjbThdydAhdAlmrbaatBaatbarh.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب تحديد أحد المربعات باعتباره الطائر نفسه'**
+  String get yjbThdydAhdAlmrbaatBaatbarh;
+
+  /// No description provided for @no95.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن اختيار نفس الموضع لأكثر من مربع'**
+  String get no95;
+
+  /// No description provided for @adkhlRqmAlhlqaLklMrba.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رقم الحلقة لكل مربع محدد'**
+  String get adkhlRqmAlhlqaLklMrba;
+
+  /// No description provided for @mrajaaAlshjraAlkamla.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة الشجرة الكاملة'**
+  String get mrajaaAlshjraAlkamla;
+
+  /// No description provided for @almwdaFyAlshjra.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموضع في الشجرة'**
+  String get almwdaFyAlshjra;
+
+  /// No description provided for @rqmAlhlqa.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الحلقة *'**
+  String get rqmAlhlqa;
+
+  /// No description provided for @no96.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم (اختياري)'**
+  String get no96;
+
+  /// No description provided for @lmYtmRfaShhadaNsb.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم رفع شهادة نسب لهذا الطائر بعد'**
+  String get lmYtmRfaShhadaNsb;
+
+  /// No description provided for @no97.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد شهادات نسب لهذا الطائر بعد'**
+  String get no97;
+
+  /// No description provided for @auction40.
+  ///
+  /// In ar, this message translates to:
+  /// **'من تفاصيل المزاد'**
+  String get auction40;
+
+  /// No description provided for @view14.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح تفاصيل أي مزاد واضغط على زر \"عرض شهادة النسب\"'**
+  String get view14;
+
+  /// No description provided for @mnBtaqaAltayr.
+  ///
+  /// In ar, this message translates to:
+  /// **'من بطاقة الطائر'**
+  String get mnBtaqaAltayr;
+
+  /// No description provided for @afthBtaqaAltayrWadghtAla.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح بطاقة الطائر واضغط على زر \"شهادة النسب\"'**
+  String get afthBtaqaAltayrWadghtAla;
+
+  /// No description provided for @altywrAlmwthqa.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطيور الموثّقة'**
+  String get altywrAlmwthqa;
+
+  /// No description provided for @shhadatAlnsbAlmwthqaTzhrBshara.
+  ///
+  /// In ar, this message translates to:
+  /// **'شهادات النسب الموثّقة تظهر بشارة خضراء على بطاقة الطائر'**
+  String get shhadatAlnsbAlmwthqaTzhrBshara;
+
+  /// No description provided for @save11.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر حفظ التعديلات'**
+  String get save11;
+
+  /// No description provided for @mthal2.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: EG 3603-2022'**
+  String get mthal2;
+
+  /// No description provided for @asmAltayrAkhtyary.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الطائر (اختياري)'**
+  String get asmAltayrAkhtyary;
+
+  /// No description provided for @asmAlmalkAkhtyary.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المالك (اختياري)'**
+  String get asmAlmalkAkhtyary;
+
+  /// No description provided for @no98.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع السلالة (اختياري)'**
+  String get no98;
+
+  /// No description provided for @racingType12.
+  ///
+  /// In ar, this message translates to:
+  /// **'نتائج السباق'**
+  String get racingType12;
+
+  /// No description provided for @mthal3.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: 30th 200km 1602p'**
+  String get mthal3;
+
+  /// No description provided for @akhtrMnTywrk.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر من طيورك'**
+  String get akhtrMnTywrk;
+
+  /// No description provided for @no99.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث برقم الحلقة أو الاسم'**
+  String get no99;
+
+  /// No description provided for @no100.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاتحاد'**
+  String get no100;
+
+  /// No description provided for @alsna.
+  ///
+  /// In ar, this message translates to:
+  /// **'السنة'**
+  String get alsna;
+
+  /// No description provided for @alrqm.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم'**
+  String get alrqm;
+
+  /// No description provided for @search10.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن الدولة'**
+  String get search10;
+
+  /// No description provided for @submit5.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال طلب شراء النقاط، بانتظار مراجعة الإدارة'**
+  String get submit5;
+
+  /// No description provided for @adkhlMdyntk.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل مدينتك'**
+  String get adkhlMdyntk;
+
+  /// No description provided for @alrqmAlqwmy.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم القومي'**
+  String get alrqmAlqwmy;
+
+  /// No description provided for @adkhlAlrqmAlqwmy.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل الرقم القومي'**
+  String get adkhlAlrqmAlqwmy;
+
+  /// No description provided for @alanwan2.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get alanwan2;
+
+  /// No description provided for @adkhlAnwank.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل عنوانك'**
+  String get adkhlAnwank;
+
+  /// No description provided for @tnzylKswra.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل كصورة'**
+  String get tnzylKswra;
+
+  /// No description provided for @nqlAlmlkya.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقل الملكية'**
+  String get nqlAlmlkya;
+
+  /// No description provided for @nqlAlmlkya2.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقل الملكية'**
+  String get nqlAlmlkya2;
+
+  /// No description provided for @search11.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث باسم البائع أو رقم الهاتف'**
+  String get search11;
+
+  /// No description provided for @no101.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف ملاحظة للنقل...'**
+  String get no101;
+
+  /// No description provided for @tfasylAlnql.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل النقل #{id}'**
+  String tfasylAlnql(Object id);
+
+  /// No description provided for @malkAsly.
+  ///
+  /// In ar, this message translates to:
+  /// **'مالك أصلي'**
+  String get malkAsly;
+
+  /// No description provided for @rqmAlnql.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم النقل'**
+  String get rqmAlnql;
+
+  /// No description provided for @nwaAlnql.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع النقل'**
+  String get nwaAlnql;
+
+  /// No description provided for @rqmAlasl.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الأصل'**
+  String get rqmAlasl;
+
+  /// No description provided for @auction41.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الطير (مزاد)'**
+  String get auction41;
+
+  /// No description provided for @hatfAlmrsl.
+  ///
+  /// In ar, this message translates to:
+  /// **'هاتف المرسل'**
+  String get hatfAlmrsl;
+
+  /// No description provided for @hatfAlmstlm.
+  ///
+  /// In ar, this message translates to:
+  /// **'هاتف المستلم'**
+  String get hatfAlmstlm;
+
+  /// No description provided for @tarykhAlnql.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ النقل'**
+  String get tarykhAlnql;
+
+  /// No description provided for @sjlMlkya.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل ملكية: {assetTitle}'**
+  String sjlMlkya(Object assetTitle);
+
+  /// No description provided for @sjlNqlAlmlkya.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل نقل الملكية'**
+  String get sjlNqlAlmlkya;
+
+  /// No description provided for @malkAsly2.
+  ///
+  /// In ar, this message translates to:
+  /// **'مالك أصلي'**
+  String get malkAsly2;
+
+  /// No description provided for @egpigeonsPigeons.
+  ///
+  /// In ar, this message translates to:
+  /// **'{buyerRole} 1 — EG Pigeons'**
+  String egpigeonsPigeons(Object buyerRole);
+
+  /// No description provided for @gulfWings.
+  ///
+  /// In ar, this message translates to:
+  /// **'{buyerRole} 2 — Gulf Wings'**
+  String gulfWings(Object buyerRole);
+
+  /// No description provided for @dohaPigeons.
+  ///
+  /// In ar, this message translates to:
+  /// **'{buyerRole} 5 — Doha Pigeons'**
+  String dohaPigeons(Object buyerRole);
+
+  /// No description provided for @egpigeonsPigeons2.
+  ///
+  /// In ar, this message translates to:
+  /// **'{sellerRole} 1 — EG Pigeons'**
+  String egpigeonsPigeons2(Object sellerRole);
+
+  /// No description provided for @gulfWings2.
+  ///
+  /// In ar, this message translates to:
+  /// **'{sellerRole} 2 — Gulf Wings'**
+  String gulfWings2(Object sellerRole);
+
+  /// No description provided for @dohaPigeons2.
+  ///
+  /// In ar, this message translates to:
+  /// **'{sellerRole} 5 — Doha Pigeons'**
+  String dohaPigeons2(Object sellerRole);
+
+  /// No description provided for @exampleMailCom.
+  ///
+  /// In ar, this message translates to:
+  /// **'example@mail.com'**
+  String get exampleMailCom;
+
+  /// No description provided for @depositReviewSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفائز: {winner} • المدة: {days} يوم • العربون: {amount}'**
+  String depositReviewSummary(Object winner, Object days, Object amount);
+
+  /// No description provided for @agentConsentText.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتقديم هذا الطلب، أقر بأن جميع البيانات والمستندات المقدمة صحيحة وكاملة، وأتفهم أن أي معلومات مضللة قد تؤدي إلى رفض الطلب أو إلغاء التوكيل لاحقاً. أوافق على التقيد بسياسات وأنظمة منصة Pigeon Planet الخاصة بالوكلاء، وأتحمل المسؤولية الكاملة عن الأنشطة التي تجري باسمي في المحافظة المخصصة.'**
+  String get agentConsentText;
+
+  /// No description provided for @conditionalAuctionExplanation.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند المزايدة يمكنك الاختيار بين مزايدة عادية (سداد كامل خلال 48 ساعة عند الفوز) أو مزايدة مشروطة بعربون (سداد عربون خلال 60 دقيقة لحجز الطير، ثم الباقي خلال المدة الآتية).'**
+  String get conditionalAuctionExplanation;
+
+  /// No description provided for @entryDepositRequirement.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب دفع عربون قدره {amount} والحصول على موافقة البائع قبل التمكن من المزايدة على هذا المزاد.'**
+  String entryDepositRequirement(Object amount);
+
+  /// No description provided for @depositProofPendingApproval.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال إثبات دفع العربون ({amount} — سداد خلال {days} يوم). بانتظار موافقة البائع.'**
+  String depositProofPendingApproval(Object amount, Object days);
+
+  /// No description provided for @deadlineExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت المهلة'**
+  String get deadlineExpired;
+
+  /// No description provided for @durationDaysHours.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days} يوم و {hours} ساعة'**
+  String durationDaysHours(int days, int hours);
+
+  /// No description provided for @distanceInKm.
+  ///
+  /// In ar, this message translates to:
+  /// **'{distance} كم'**
+  String distanceInKm(Object distance);
+
+  /// No description provided for @migratedText001.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب تصوير فيديو الزاجل'**
+  String get migratedText001;
+
+  /// No description provided for @migratedText002.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر التصنيف'**
+  String get migratedText002;
+
+  /// No description provided for @migratedText003.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة سجل سباق سابق'**
+  String get migratedText003;
+
+  /// No description provided for @migratedText004.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة صور'**
+  String get migratedText004;
+
+  /// No description provided for @migratedText005.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى تفعيل الإذن من إعدادات التطبيق للمتابعة'**
+  String get migratedText005;
+
+  /// No description provided for @migratedText006.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تتم إضافة أي طيور بعد'**
+  String get migratedText006;
+
+  /// No description provided for @migratedText007.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف طائر'**
+  String get migratedText007;
+
+  /// No description provided for @migratedText008.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند الفوز بالمزاد العادي، يجب على الفائز سداد قيمة الطير كاملة خلال 48 ساعة.'**
+  String get migratedText008;
+
+  /// No description provided for @migratedText009.
+  ///
+  /// In ar, this message translates to:
+  /// **'العميل يجب أن يدفع هذا العربون ويحصل على موافقتك قبل أن يتمكن من المزايدة على هذا المزاد'**
+  String get migratedText009;
+
+  /// No description provided for @migratedText010.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف الطائر الأول للزوج'**
+  String get migratedText010;
+
+  /// No description provided for @migratedText011.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف الطائر الأول'**
+  String get migratedText011;
+
+  /// No description provided for @migratedText012.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف الطائر الثاني للزوج'**
+  String get migratedText012;
+
+  /// No description provided for @migratedText013.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف الطائر الثاني'**
+  String get migratedText013;
+
+  /// No description provided for @migratedText014.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تتم إضافة أي طيور سباق بعد'**
+  String get migratedText014;
+
+  /// No description provided for @migratedText015.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزاد السباق يتطلب طائرين على الأقل'**
+  String get migratedText015;
+
+  /// No description provided for @migratedText016.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف طائر سباق'**
+  String get migratedText016;
+
+  /// No description provided for @migratedText017.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد سجل سباقات رسمي لهذا الطائر'**
+  String get migratedText017;
+
+  /// No description provided for @migratedText018.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إضافة الطائر أولاً'**
+  String get migratedText018;
+
+  /// No description provided for @migratedText019.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال سعر ابتداء صحيح'**
+  String get migratedText019;
+
+  /// No description provided for @migratedText020.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى تحديد وقت البداية والنهاية'**
+  String get migratedText020;
+
+  /// No description provided for @migratedText021.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت البداية يجب أن يكون في المستقبل'**
+  String get migratedText021;
+
+  /// No description provided for @migratedText022.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت النهاية يجب أن يكون بعد وقت البداية'**
+  String get migratedText022;
+
+  /// No description provided for @migratedText023.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل رفع الصور، يرجى المحاولة مجدداً'**
+  String get migratedText023;
+
+  /// No description provided for @migratedText024.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنهاء المزاد وترسية النتائج'**
+  String get migratedText024;
+
+  /// No description provided for @migratedText025.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنهاء المزاد الآن'**
+  String get migratedText025;
+
+  /// No description provided for @migratedText026.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم إنهاء المزاد فوراً وترسيته على أعلى مزايد. إذا لم توجد مزايدات سيُعتبر الطير غير مباع. هل أنت متأكد؟'**
+  String get migratedText026;
+
+  /// No description provided for @migratedText027.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنهاء المزاد'**
+  String get migratedText027;
+
+  /// No description provided for @migratedText028.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر نوع المزايدة'**
+  String get migratedText028;
+
+  /// No description provided for @migratedText029.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل السباقات كما ذكره البائع'**
+  String get migratedText029;
+
+  /// No description provided for @migratedText030.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر نوع المزاد'**
+  String get migratedText030;
+
+  /// No description provided for @migratedText031.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدد نوع المزاد الذي تريد إنشاءه'**
+  String get migratedText031;
+
+  /// No description provided for @migratedText032.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال إثبات العربون — بانتظار مراجعة البائع'**
+  String get migratedText032;
+
+  /// No description provided for @migratedText033.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم قبول العربون وقفل الطير من أي مزايدة أخرى. أكمل سداد المبلغ المتبقي قبل انتهاء المدة.'**
+  String get migratedText033;
+
+  /// No description provided for @migratedText034.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتبقي لدفع العربون'**
+  String get migratedText034;
+
+  /// No description provided for @migratedText035.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدم دفع العربون خلال المهلة يؤدي إلى إلغاء الفوز والحظر من المزايدة'**
+  String get migratedText035;
+
+  /// No description provided for @migratedText036.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتبقي لإتمام الدفع'**
+  String get migratedText036;
+
+  /// No description provided for @migratedText037.
+  ///
+  /// In ar, this message translates to:
+  /// **'1. مدة سداد المبلغ المتبقي'**
+  String get migratedText037;
+
+  /// No description provided for @migratedText038.
+  ///
+  /// In ar, this message translates to:
+  /// **'2. ادفع عبر إحدى طرق الدفع'**
+  String get migratedText038;
+
+  /// No description provided for @migratedText039.
+  ///
+  /// In ar, this message translates to:
+  /// **'3. ارفع إثبات الدفع'**
+  String get migratedText039;
+
+  /// No description provided for @migratedText040.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال إثبات العربون'**
+  String get migratedText040;
+
+  /// No description provided for @migratedText041.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نسخ رقم الحساب'**
+  String get migratedText041;
+
+  /// No description provided for @migratedText042.
+  ///
+  /// In ar, this message translates to:
+  /// **'طرق الدفع المتاحة'**
+  String get migratedText042;
+
+  /// No description provided for @migratedText043.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتبقي للسداد:'**
+  String get migratedText043;
+
+  /// No description provided for @migratedText044.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدم سداد المبلغ المتبقي خلال المدة = خسارة العربون بالكامل (100%) لصالح البائع.'**
+  String get migratedText044;
+
+  /// No description provided for @migratedText045.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزاد فوري — المطلوب دفع المبلغ كاملاً'**
+  String get migratedText045;
+
+  /// No description provided for @migratedText046.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال إثبات الدفع'**
+  String get migratedText046;
+
+  /// No description provided for @migratedText047.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد طلبات عربون دخول حتى الآن'**
+  String get migratedText047;
+
+  /// No description provided for @migratedText048.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفض طلب عربون الدخول'**
+  String get migratedText048;
+
+  /// No description provided for @migratedText049.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم استرداد العربون لهذا العميل'**
+  String get migratedText049;
+
+  /// No description provided for @migratedText050.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر عرض صورة الإثبات'**
+  String get migratedText050;
+
+  /// No description provided for @migratedText051.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد كمسترد'**
+  String get migratedText051;
+
+  /// No description provided for @migratedText052.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تفز بأي مزاد بعد'**
+  String get migratedText052;
+
+  /// No description provided for @migratedText053.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد شروط بعد'**
+  String get migratedText053;
+
+  /// No description provided for @migratedText054.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف شروطك كبائع وستظهر على جميع مزاداتك'**
+  String get migratedText054;
+
+  /// No description provided for @migratedText055.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف شرطاً'**
+  String get migratedText055;
+
+  /// No description provided for @migratedText056.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر صورة الغلاف'**
+  String get migratedText056;
+
+  /// No description provided for @migratedText057.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر مدة واحدة فقط — نسبة العربون ثابتة لكل مدة، ولا يمكن للمشتري تغييرها.'**
+  String get migratedText057;
+
+  /// No description provided for @migratedText058.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنشاء المزاد بنجاح!'**
+  String get migratedText058;
+
+  /// No description provided for @migratedText059.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيظهر مزادك للمشترين فور انتهاء مراجعته'**
+  String get migratedText059;
+
+  /// No description provided for @migratedText060.
+  ///
+  /// In ar, this message translates to:
+  /// **'الذهاب للرئيسية'**
+  String get migratedText060;
+
+  /// No description provided for @migratedText061.
+  ///
+  /// In ar, this message translates to:
+  /// **'PIGEON PLANET'**
+  String get migratedText061;
+
+  /// No description provided for @migratedText062.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفض إثبات العربون'**
+  String get migratedText062;
+
+  /// No description provided for @migratedText063.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربون (عربون المزاد المشروط)'**
+  String get migratedText063;
+
+  /// No description provided for @migratedText064.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبول وحجز الطير'**
+  String get migratedText064;
+
+  /// No description provided for @migratedText065.
+  ///
+  /// In ar, this message translates to:
+  /// **'عربون الدخول مطلوب للمزايدة'**
+  String get migratedText065;
+
+  /// No description provided for @migratedText066.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر طريقة الدفع'**
+  String get migratedText066;
+
+  /// No description provided for @migratedText067.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى اختيار تاريخ السباق'**
+  String get migratedText067;
+
+  /// No description provided for @migratedText068.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل سباق سابق'**
+  String get migratedText068;
+
+  /// No description provided for @migratedText069.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب متابعة البائع أولاً'**
+  String get migratedText069;
+
+  /// No description provided for @migratedText070.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابع هذا البائع لتتمكن من التواصل معه'**
+  String get migratedText070;
+
+  /// No description provided for @migratedText071.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة'**
+  String get migratedText071;
+
+  /// No description provided for @migratedText072.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ المحادثة بإرسال رسالة'**
+  String get migratedText072;
+
+  /// No description provided for @migratedText073.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد محادثات بعد'**
+  String get migratedText073;
+
+  /// No description provided for @migratedText074.
+  ///
+  /// In ar, this message translates to:
+  /// **'تواصل مع البائعين من صفحة ملفاتهم الشخصية'**
+  String get migratedText074;
+
+  /// No description provided for @migratedText075.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد شكاوى حتى الآن'**
+  String get migratedText075;
+
+  /// No description provided for @migratedText076.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة الإدارة'**
+  String get migratedText076;
+
+  /// No description provided for @migratedText077.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال طلبك بنجاح، سيتم المراجعة قريباً'**
+  String get migratedText077;
+
+  /// No description provided for @migratedText078.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى قراءة الشروط والمتطلبات التالية بعناية قبل تقديم طلب التوكيل'**
+  String get migratedText078;
+
+  /// No description provided for @migratedText079.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوافق على الشروط وأكمل الطلب'**
+  String get migratedText079;
+
+  /// No description provided for @migratedText080.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم تحديد شروط بعد. يمكنك المتابعة وتقديم الطلب.'**
+  String get migratedText080;
+
+  /// No description provided for @migratedText081.
+  ///
+  /// In ar, this message translates to:
+  /// **'إقرار الموافقة'**
+  String get migratedText081;
+
+  /// No description provided for @migratedText082.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل رفع الملف، حاول مرة أخرى'**
+  String get migratedText082;
+
+  /// No description provided for @migratedText083.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى رفع صورة شخصية أولاً'**
+  String get migratedText083;
+
+  /// No description provided for @migratedText084.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى رفع وثيقة الهوية أولاً'**
+  String get migratedText084;
+
+  /// No description provided for @migratedText085.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الدولة'**
+  String get migratedText085;
+
+  /// No description provided for @migratedText086.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الرفع بنجاح'**
+  String get migratedText086;
+
+  /// No description provided for @migratedText087.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط لاختيار صورة'**
+  String get migratedText087;
+
+  /// No description provided for @migratedText088.
+  ///
+  /// In ar, this message translates to:
+  /// **'وثيقة الهوية / المستند'**
+  String get migratedText088;
+
+  /// No description provided for @migratedText089.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط لرفع صورة الهوية أو المستند'**
+  String get migratedText089;
+
+  /// No description provided for @migratedText090.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال إثبات الدفع، سيتم المراجعة قريباً'**
+  String get migratedText090;
+
+  /// No description provided for @migratedText091.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع'**
+  String get migratedText091;
+
+  /// No description provided for @migratedText092.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط لتشغيل الفيديو'**
+  String get migratedText092;
+
+  /// No description provided for @migratedText093.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسل المبلغ وارفق صورة إيصال الدفع'**
+  String get migratedText093;
+
+  /// No description provided for @migratedText094.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد وسائل دفع متاحة لهذه الساعة حالياً، تواصل مع الإدارة'**
+  String get migratedText094;
+
+  /// No description provided for @migratedText095.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر وسيلة الدفع'**
+  String get migratedText095;
+
+  /// No description provided for @migratedText096.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الرفع'**
+  String get migratedText096;
+
+  /// No description provided for @migratedText097.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط لإضافة صورة الإيصال'**
+  String get migratedText097;
+
+  /// No description provided for @migratedText098.
+  ///
+  /// In ar, this message translates to:
+  /// **'كاميرا أو معرض الصور'**
+  String get migratedText098;
+
+  /// No description provided for @migratedText099.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى اختيار وسيلة الدفع أولاً'**
+  String get migratedText099;
+
+  /// No description provided for @migratedText100.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرجاء رفع صورة الإيصال أولاً'**
+  String get migratedText100;
+
+  /// No description provided for @migratedText101.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نسخ البيانات'**
+  String get migratedText101;
+
+  /// No description provided for @migratedText102.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب أن تصبح وكيلاً'**
+  String get migratedText102;
+
+  /// No description provided for @migratedText103.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتاح فقط'**
+  String get migratedText103;
+
+  /// No description provided for @migratedText104.
+  ///
+  /// In ar, this message translates to:
+  /// **'الساعة الإلكترونية'**
+  String get migratedText104;
+
+  /// No description provided for @migratedText105.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد وكلاء متاحون'**
+  String get migratedText105;
+
+  /// No description provided for @migratedText106.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفذ'**
+  String get migratedText106;
+
+  /// No description provided for @migratedText107.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تتابع أحداً بعد'**
+  String get migratedText107;
+
+  /// No description provided for @migratedText108.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن مربيين وتابعهم لترى مزاداتهم ومنتجاتهم أولاً'**
+  String get migratedText108;
+
+  /// No description provided for @migratedText109.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد اقتراحات حالياً'**
+  String get migratedText109;
+
+  /// No description provided for @migratedText110.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابع بائعين لتحصل على اقتراحات مشابهة'**
+  String get migratedText110;
+
+  /// No description provided for @migratedText111.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتشف الحسابات النشطة والمميزة'**
+  String get migratedText111;
+
+  /// No description provided for @migratedText112.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل الغرف'**
+  String get migratedText112;
+
+  /// No description provided for @migratedText113.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحقق من الاتصال وحاول مرة أخرى'**
+  String get migratedText113;
+
+  /// No description provided for @migratedText114.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحكم الغرف'**
+  String get migratedText114;
+
+  /// No description provided for @migratedText115.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعرض جميع الاحصائيات'**
+  String get migratedText115;
+
+  /// No description provided for @migratedText116.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد لفات بعد'**
+  String get migratedText116;
+
+  /// No description provided for @migratedText117.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستظهر هنا نتائج لفات عجلة الحظ الخاصة بك'**
+  String get migratedText117;
+
+  /// No description provided for @migratedText118.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ التحميل…'**
+  String get migratedText118;
+
+  /// No description provided for @migratedText119.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراءة الكل'**
+  String get migratedText119;
+
+  /// No description provided for @migratedText120.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل العربون'**
+  String get migratedText120;
+
+  /// No description provided for @migratedText121.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل النسب'**
+  String get migratedText121;
+
+  /// No description provided for @migratedText122.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم العثور على شجرة النسب'**
+  String get migratedText122;
+
+  /// No description provided for @migratedText123.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض شجرة النسب كاملة'**
+  String get migratedText123;
+
+  /// No description provided for @migratedText124.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الحالات'**
+  String get migratedText124;
+
+  /// No description provided for @migratedText125.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الألوان'**
+  String get migratedText125;
+
+  /// No description provided for @migratedText126.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد شهادات نسب'**
+  String get migratedText126;
+
+  /// No description provided for @migratedText127.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيانات المستخرجة (OCR)'**
+  String get migratedText127;
+
+  /// No description provided for @migratedText128.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم اكتشاف أي مربعات في الصورة بعد'**
+  String get migratedText128;
+
+  /// No description provided for @migratedText129.
+  ///
+  /// In ar, this message translates to:
+  /// **'المراجعة اليدوية'**
+  String get migratedText129;
+
+  /// No description provided for @migratedText130.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رقم حلقة الطائر الأصلي'**
+  String get migratedText130;
+
+  /// No description provided for @migratedText131.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختياري — اضغط للإضافة'**
+  String get migratedText131;
+
+  /// No description provided for @migratedText132.
+  ///
+  /// In ar, this message translates to:
+  /// **'السابق'**
+  String get migratedText132;
+
+  /// No description provided for @migratedText133.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الأجيال المطلوب تصديرها'**
+  String get migratedText133;
+
+  /// No description provided for @migratedText134.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ كصورة'**
+  String get migratedText134;
+
+  /// No description provided for @migratedText135.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ كملف PDF'**
+  String get migratedText135;
+
+  /// No description provided for @migratedText136.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الشجرة'**
+  String get migratedText136;
+
+  /// No description provided for @migratedText137.
+  ///
+  /// In ar, this message translates to:
+  /// **'شهادة نسب الحمام'**
+  String get migratedText137;
+
+  /// No description provided for @migratedText138.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة الطائر غير متاحة'**
+  String get migratedText138;
+
+  /// No description provided for @migratedText139.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات مالك شهادة النسب'**
+  String get migratedText139;
+
+  /// No description provided for @migratedText140.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد بيانات متاحة'**
+  String get migratedText140;
+
+  /// No description provided for @migratedText141.
+  ///
+  /// In ar, this message translates to:
+  /// **'LOFT-Manager • Pigeon Planet'**
+  String get migratedText141;
+
+  /// No description provided for @migratedText142.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدد لكل مربع مكانه في شجرة النسب (الطائر، الأب، الأم...) وصحّح رقم الحلقة إن لزم. مربع واحد فقط يجب أن يكون \"الطائر نفسه\".'**
+  String get migratedText142;
+
+  /// No description provided for @migratedText143.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ الشجرة الكاملة'**
+  String get migratedText143;
+
+  /// No description provided for @migratedText144.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت قراءة هذا المربع'**
+  String get migratedText144;
+
+  /// No description provided for @migratedText145.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاهل هذا المربع'**
+  String get migratedText145;
+
+  /// No description provided for @migratedText146.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض النسب'**
+  String get migratedText146;
+
+  /// No description provided for @migratedText147.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتشف الطيور الموثّقة'**
+  String get migratedText147;
+
+  /// No description provided for @migratedText148.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك الاطلاع على شهادة نسب أي طائر من خلال صفحة تفاصيله'**
+  String get migratedText148;
+
+  /// No description provided for @migratedText149.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيفية الوصول'**
+  String get migratedText149;
+
+  /// No description provided for @migratedText150.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة سلف'**
+  String get migratedText150;
+
+  /// No description provided for @migratedText151.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل البيانات'**
+  String get migratedText151;
+
+  /// No description provided for @migratedText152.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رقم الدبلة قبل الحفظ'**
+  String get migratedText152;
+
+  /// No description provided for @migratedText153.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل بيانات بطاقة النسب'**
+  String get migratedText153;
+
+  /// No description provided for @migratedText154.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة نتيجة سباق'**
+  String get migratedText154;
+
+  /// No description provided for @migratedText155.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف صورة الطائر *'**
+  String get migratedText155;
+
+  /// No description provided for @migratedText156.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد طيور'**
+  String get migratedText156;
+
+  /// No description provided for @migratedText157.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف طيورك وأشجار نسبها لعرضها هنا'**
+  String get migratedText157;
+
+  /// No description provided for @migratedText158.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج التطبيق إذن الوصول إلى الكاميرا لمسح الرمز'**
+  String get migratedText158;
+
+  /// No description provided for @migratedText159.
+  ///
+  /// In ar, this message translates to:
+  /// **'Pigeon Planet'**
+  String get migratedText159;
+
+  /// No description provided for @migratedText160.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح للتحقق'**
+  String get migratedText160;
+
+  /// No description provided for @migratedText161.
+  ///
+  /// In ar, this message translates to:
+  /// **'هوية رقمية موثّقة — كوكب الحمام'**
+  String get migratedText161;
+
+  /// No description provided for @migratedText162.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة لطيوري'**
+  String get migratedText162;
+
+  /// No description provided for @migratedText163.
+  ///
+  /// In ar, this message translates to:
+  /// **'وثائق النسب'**
+  String get migratedText163;
+
+  /// No description provided for @migratedText164.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد وثائق نسب مرفوعة لهذا الطائر'**
+  String get migratedText164;
+
+  /// No description provided for @migratedText165.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصور'**
+  String get migratedText165;
+
+  /// No description provided for @migratedText166.
+  ///
+  /// In ar, this message translates to:
+  /// **'EG-2024-001'**
+  String get migratedText166;
+
+  /// No description provided for @migratedText167.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب إضافة ٤ صور على الأقل (حد أقصى ٨ صور) من زوايا مختلفة: جانبي، أمامي، من فوق، الحلقة'**
+  String get migratedText167;
+
+  /// No description provided for @migratedText168.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتمل الحد الأدنى'**
+  String get migratedText168;
+
+  /// No description provided for @migratedText169.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز التحقق الرقمي'**
+  String get migratedText169;
+
+  /// No description provided for @migratedText170.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط زر التسجيل للبدء'**
+  String get migratedText170;
+
+  /// No description provided for @migratedText171.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري دمج مقاطع الفيديو...'**
+  String get migratedText171;
+
+  /// No description provided for @migratedText172.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا قد يستغرق بضع ثوانٍ'**
+  String get migratedText172;
+
+  /// No description provided for @migratedText173.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخطي الفيديو والمتابعة'**
+  String get migratedText173;
+
+  /// No description provided for @migratedText174.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التصوير بنجاح!'**
+  String get migratedText174;
+
+  /// No description provided for @migratedText175.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم دمج الفيديو وإضافة العلامة المائية'**
+  String get migratedText175;
+
+  /// No description provided for @migratedText176.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض المعاينة'**
+  String get migratedText176;
+
+  /// No description provided for @migratedText177.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشترِ النقاط'**
+  String get migratedText177;
+
+  /// No description provided for @migratedText178.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر باقة نقاط لشرائها نقداً'**
+  String get migratedText178;
+
+  /// No description provided for @migratedText179.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد باقات نقاط متاحة حالياً'**
+  String get migratedText179;
+
+  /// No description provided for @migratedText180.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب شراء نقاط معلق'**
+  String get migratedText180;
+
+  /// No description provided for @migratedText181.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشترِ الآن'**
+  String get migratedText181;
+
+  /// No description provided for @migratedText182.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك إرفاق صورة أو ملف إثبات الدفع ليتمكن المشرف من مراجعته'**
+  String get migratedText182;
+
+  /// No description provided for @migratedText183.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنشاء الغرفة بنجاح، يمكنك التبديل إليها الآن'**
+  String get migratedText183;
+
+  /// No description provided for @migratedText184.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل رقم الهاتف'**
+  String get migratedText184;
+
+  /// No description provided for @migratedText185.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الملف الشخصي'**
+  String get migratedText185;
+
+  /// No description provided for @migratedText186.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل أنت متأكد من حذف هذا الملف الشخصي؟ لا يمكن التراجع عن هذا الإجراء.'**
+  String get migratedText186;
+
+  /// No description provided for @migratedText187.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث الملف الشخصي'**
+  String get migratedText187;
+
+  /// No description provided for @migratedText188.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث صورة الملف الشخصي'**
+  String get migratedText188;
+
+  /// No description provided for @migratedText189.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث رقم الهاتف'**
+  String get migratedText189;
+
+  /// No description provided for @migratedText190.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ التغييرات'**
+  String get migratedText190;
+
+  /// No description provided for @migratedText191.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم تعطيل هذا الحساب نهائياً'**
+  String get migratedText191;
+
+  /// No description provided for @migratedText192.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث الغرفة بنجاح'**
+  String get migratedText192;
+
+  /// No description provided for @migratedText193.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الصورة'**
+  String get migratedText193;
+
+  /// No description provided for @migratedText194.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالية'**
+  String get migratedText194;
+
+  /// No description provided for @migratedText195.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الغرفة'**
+  String get migratedText195;
+
+  /// No description provided for @migratedText196.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد عروض متاحة الآن'**
+  String get migratedText196;
+
+  /// No description provided for @migratedText197.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابعنا للحصول على أحدث العروض والتخفيضات'**
+  String get migratedText197;
+
+  /// No description provided for @migratedText198.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ الصورة بنجاح'**
+  String get migratedText198;
+
+  /// No description provided for @migratedText199.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر حفظ الصورة'**
+  String get migratedText199;
+
+  /// No description provided for @migratedText200.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد نتائج لهذا السباق بعد'**
+  String get migratedText200;
+
+  /// No description provided for @migratedText201.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتسابق / الحلقة'**
+  String get migratedText201;
+
+  /// No description provided for @migratedText202.
+  ///
+  /// In ar, this message translates to:
+  /// **'السرعة / المسافة'**
+  String get migratedText202;
+
+  /// No description provided for @migratedText203.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد تقييمات أو تعليقات بعد'**
+  String get migratedText203;
+
+  /// No description provided for @migratedText204.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف تقييمك'**
+  String get migratedText204;
+
+  /// No description provided for @migratedText205.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف تعليقك'**
+  String get migratedText205;
+
+  /// No description provided for @migratedText206.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم استخدام كود الإحالة بنجاح! 🎉'**
+  String get migratedText206;
+
+  /// No description provided for @migratedText207.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود الإحالة الخاص بك'**
+  String get migratedText207;
+
+  /// No description provided for @migratedText208.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك هذا الكود مع أصدقائك وأرباح مكافآت عند تسجيلهم'**
+  String get migratedText208;
+
+  /// No description provided for @migratedText209.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نسخ رابط المشاركة'**
+  String get migratedText209;
+
+  /// No description provided for @migratedText210.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ رابط المشاركة'**
+  String get migratedText210;
+
+  /// No description provided for @migratedText211.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نسخ الكود'**
+  String get migratedText211;
+
+  /// No description provided for @migratedText212.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدام كود إحالة'**
+  String get migratedText212;
+
+  /// No description provided for @migratedText213.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل كود إحالة صديق للحصول على مكافأة'**
+  String get migratedText213;
+
+  /// No description provided for @migratedText214.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدام الكود'**
+  String get migratedText214;
+
+  /// No description provided for @migratedText215.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة منتج'**
+  String get migratedText215;
+
+  /// No description provided for @migratedText216.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط + لإضافة منتجك الأول'**
+  String get migratedText216;
+
+  /// No description provided for @migratedText217.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري رفع الصور...'**
+  String get migratedText217;
+
+  /// No description provided for @migratedText218.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيظهر المنتج للمشترين في المتجر'**
+  String get migratedText218;
+
+  /// No description provided for @migratedText219.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد باقة نشطة — ستُرفض عملية النشر'**
+  String get migratedText219;
+
+  /// No description provided for @migratedText220.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف المنتج'**
+  String get migratedText220;
+
+  /// No description provided for @migratedText221.
+  ///
+  /// In ar, this message translates to:
+  /// **'معروض'**
+  String get migratedText221;
+
+  /// No description provided for @migratedText222.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر باقتك'**
+  String get migratedText222;
+
+  /// No description provided for @migratedText223.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشترك لتتمكن من إنشاء المزادات'**
+  String get migratedText223;
+
+  /// No description provided for @migratedText224.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد باقات متاحة حالياً'**
+  String get migratedText224;
+
+  /// No description provided for @migratedText225.
+  ///
+  /// In ar, this message translates to:
+  /// **'الباقات المتاحة'**
+  String get migratedText225;
+
+  /// No description provided for @migratedText226.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب اشتراك معلق'**
+  String get migratedText226;
+
+  /// No description provided for @migratedText227.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقاط المتبقية'**
+  String get migratedText227;
+
+  /// No description provided for @migratedText228.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقاطك على وشك النفاد، جدد اشتراكك قريباً'**
+  String get migratedText228;
+
+  /// No description provided for @migratedText229.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نقل الملكية بنجاح'**
+  String get migratedText229;
+
+  /// No description provided for @migratedText230.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطير المراد نقله'**
+  String get migratedText230;
+
+  /// No description provided for @migratedText231.
+  ///
+  /// In ar, this message translates to:
+  /// **'طير'**
+  String get migratedText231;
+
+  /// No description provided for @migratedText232.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستلم'**
+  String get migratedText232;
+
+  /// No description provided for @migratedText233.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد نقل الملكية'**
+  String get migratedText233;
+
+  /// No description provided for @migratedText234.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد سجل نقل ملكية بعد'**
+  String get migratedText234;
+
+  /// No description provided for @fileSizeKilobytes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} ({size} ك.ب)'**
+  String fileSizeKilobytes(Object name, Object size);
+
+  /// No description provided for @sellerLoftNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم اللوفت'**
+  String get sellerLoftNameLabel;
+
+  /// No description provided for @sellerLoftNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل اسم اللوفت'**
+  String get sellerLoftNameHint;
+
+  /// No description provided for @sellerLoftNameRequiredError.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم اللوفت مطلوب'**
+  String get sellerLoftNameRequiredError;
+
+  /// No description provided for @loftDrawerAllPigeons.
+  ///
+  /// In ar, this message translates to:
+  /// **'حمامي'**
+  String get loftDrawerAllPigeons;
+
+  /// No description provided for @loftDrawerStock.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستوك'**
+  String get loftDrawerStock;
+
+  /// No description provided for @loftDrawerFlying.
+  ///
+  /// In ar, this message translates to:
+  /// **'طيران'**
+  String get loftDrawerFlying;
+
+  /// No description provided for @loftDrawerStatusSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'حالة الطيور'**
+  String get loftDrawerStatusSection;
+
+  /// No description provided for @loftDrawerDead.
+  ///
+  /// In ar, this message translates to:
+  /// **'مات'**
+  String get loftDrawerDead;
+
+  /// No description provided for @loftDrawerLost.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفقود'**
+  String get loftDrawerLost;
+
+  /// No description provided for @loftDrawerSold.
+  ///
+  /// In ar, this message translates to:
+  /// **'مباع'**
+  String get loftDrawerSold;
+
+  /// No description provided for @loftDrawerLostOlr.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفقود في OLR'**
+  String get loftDrawerLostOlr;
+
+  /// No description provided for @loftDrawerActiveRace.
+  ///
+  /// In ar, this message translates to:
+  /// **'موجود في OLR'**
+  String get loftDrawerActiveRace;
+
+  /// No description provided for @loftDrawerMedicationLog.
+  ///
+  /// In ar, this message translates to:
+  /// **'جدول الادويه لحمامي'**
+  String get loftDrawerMedicationLog;
+
+  /// No description provided for @loftDrawerProfile.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف الشخصي'**
+  String get loftDrawerProfile;
+
+  /// No description provided for @loftDrawerPackages.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطه اشتراك الباقة'**
+  String get loftDrawerPackages;
+
+  /// No description provided for @pedigreePackagesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقات النسب'**
+  String get pedigreePackagesTitle;
+
+  /// No description provided for @pedigreePackagesSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشترك لتتمكن من إضافة طيور للنسب'**
+  String get pedigreePackagesSubtitle;
+
+  /// No description provided for @pedigreePackagesEmptyCatalog.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد باقات نسب متاحة حالياً'**
+  String get pedigreePackagesEmptyCatalog;
+
+  /// No description provided for @pedigreePackagesQuotaFeature.
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى {limit} طائر'**
+  String pedigreePackagesQuotaFeature(Object limit);
+
+  /// No description provided for @pedigreePackagesRemainingBirdsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطيور المتبقية'**
+  String get pedigreePackagesRemainingBirdsLabel;
+
+  /// No description provided for @pedigreePackagesLowQuotaWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصة الطيور في باقتك على وشك النفاد، جدد قريباً'**
+  String get pedigreePackagesLowQuotaWarning;
+
+  /// No description provided for @pedigreePackagesExhaustedWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفدت حصة الطيور في باقتك. جدد الباقة لإضافة المزيد من الطيور.'**
+  String get pedigreePackagesExhaustedWarning;
+
+  /// No description provided for @pedigreePackagesNoActiveMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد باقة نسب نشطة. اشترك بالأسفل لتبدأ في إضافة الطيور.'**
+  String get pedigreePackagesNoActiveMessage;
+
+  /// No description provided for @pedigreePackagesRenewCta.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجديد'**
+  String get pedigreePackagesRenewCta;
+
+  /// No description provided for @close.
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق'**
+  String get close;
 }
 
 class _AppLocalizationsDelegate

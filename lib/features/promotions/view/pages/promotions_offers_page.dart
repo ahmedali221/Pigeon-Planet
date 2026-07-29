@@ -11,6 +11,7 @@ import '../../model/user_promotion_grant_model.dart';
 import '../../viewmodel/promotions_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 class PromotionsOffersPage extends StatelessWidget {
   PromotionsOffersPage({super.key});
 
@@ -223,7 +224,7 @@ class _GrantTile extends StatelessWidget {
                   if (expiresAt != null) ...[
                     SizedBox(height: 3),
                     Text(
-                      'ينتهي: ${expiresAt.year}-${expiresAt.month.toString().padLeft(2, '0')}-${expiresAt.day.toString().padLeft(2, '0')}',
+                      localizedText(ar: 'ينتهي: ${expiresAt.year}-${expiresAt.month.toString().padLeft(2, '0')}-${expiresAt.day.toString().padLeft(2, '0')}', en: 'Ends: ${expiresAt.year}-${expiresAt.month.toString().padLeft(2, '0')}-${expiresAt.day.toString().padLeft(2, '0')}'),
                       style: TextStyle(
                           fontSize: 11, color: AppColors.textHint),
                     ),
@@ -440,7 +441,7 @@ class _OfferCard extends StatelessWidget {
                               fontSize: 11, color: AppColors.textHint),
                         ),
                         Text(
-                          'حد أدنى ${context.priceString(minimumOrder)}',
+                          localizedText(ar: 'حد أدنى ${context.priceString(minimumOrder)}', en: 'Minimum ${context.priceString(minimumOrder)}'),
                           style: TextStyle(
                               fontSize: 11, color: AppColors.textHint),
                         ),
@@ -462,6 +463,7 @@ class _EmptyOffersState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -478,7 +480,7 @@ class _EmptyOffersState extends StatelessWidget {
           ),
           SizedBox(height: 16),
           Text(
-            'لا توجد عروض متاحة الآن',
+            l.migratedText196,
             style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
@@ -486,7 +488,7 @@ class _EmptyOffersState extends StatelessWidget {
           ),
           SizedBox(height: 8),
           Text(
-            'تابعنا للحصول على أحدث العروض والتخفيضات',
+            l.migratedText197,
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
           ),

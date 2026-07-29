@@ -12,6 +12,7 @@ import '../../viewmodel/complaints_state.dart';
 import 'complaint_detail_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 class ComplaintsPage extends StatelessWidget {
   ComplaintsPage({super.key});
 
@@ -160,7 +161,7 @@ class _ComplaintCard extends StatelessWidget {
                   ),
                   SizedBox(height: 4),
                   Text(
-                    '${complaint.typeLabel} · طلب دفع #${complaint.paymentRequestId}',
+                    localizedText(ar: '${complaint.typeLabel} · طلب دفع #${complaint.paymentRequestId}', en: '${complaint.typeLabel} · Payment request #${complaint.paymentRequestId}'),
                     style: TextStyle(
                       fontSize: 12,
                       color: AppColors.textSecondary,
@@ -206,6 +207,7 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -217,7 +219,7 @@ class _EmptyState extends StatelessWidget {
           ),
           SizedBox(height: 12),
           Text(
-            'لا توجد شكاوى حتى الآن',
+            l.migratedText075,
             style: TextStyle(color: AppColors.textSecondary, fontSize: 15),
           ),
         ],

@@ -6,6 +6,7 @@ import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../viewmodel/feed_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 class PeopleYouMayKnowPage extends StatefulWidget {
   PeopleYouMayKnowPage({super.key});
 
@@ -75,7 +76,7 @@ class _PeopleYouMayKnowPageState extends State<PeopleYouMayKnowPage> {
                     ),
                     SizedBox(height: 16),
                     Text(
-                      'لا توجد اقتراحات حالياً',
+                      AppLocalizations.of(context).migratedText109,
                       style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -83,7 +84,7 @@ class _PeopleYouMayKnowPageState extends State<PeopleYouMayKnowPage> {
                     ),
                     SizedBox(height: 8),
                     Text(
-                      'تابع بائعين لتحصل على اقتراحات مشابهة',
+                      AppLocalizations.of(context).migratedText110,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                           fontSize: 13, color: AppColors.textSecondary),
@@ -169,7 +170,7 @@ class _SuggestionCard extends StatelessWidget {
                 radius: 25,
                 backgroundColor: AppColors.primaryLight,
                 child: Text(
-                  seller.nickname.isNotEmpty ? seller.nickname[0] : '؟',
+                  seller.nickname.isNotEmpty ? seller.nickname[0] : localizedText(ar: '؟', en: '?'),
                   style: TextStyle(
                     color: AppColors.primary,
                     fontWeight: FontWeight.bold,

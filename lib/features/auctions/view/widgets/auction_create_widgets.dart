@@ -14,6 +14,7 @@ import '../../../subscription/model/datasources/subscription_packages_remote_dat
 import '../../../subscription/model/subscription_package_model.dart';
 import '../../../subscription/view/pages/packages_page.dart';
 import '../../model/auction_bird_draft.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 // ── Step indicator ─────────────────────────────────────────────────────────────
 
@@ -57,8 +58,11 @@ class AcStepIndicator extends StatelessWidget {
                   ),
                   child: Center(
                     child: isDone
-                        ? const Icon(Icons.check_rounded,
-                            size: 14, color: Colors.white)
+                        ? const Icon(
+                            Icons.check_rounded,
+                            size: 14,
+                            color: Colors.white,
+                          )
                         : Text(
                             '$step',
                             style: TextStyle(
@@ -162,7 +166,7 @@ class AcFieldLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsetsDirectional.only(bottom: 6),
+      padding: EdgeInsetsDirectional.only(bottom: 6),
       child: Text(
         text,
         style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
@@ -202,8 +206,10 @@ class AcTextInput extends StatelessWidget {
         hintStyle: const TextStyle(color: AppColors.textHint, fontSize: 14),
         filled: true,
         fillColor: AppColors.pageBackground,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
@@ -241,23 +247,26 @@ class AcDateButton extends StatelessWidget {
       onTap: onTap,
       child: Container(
         width: double.infinity,
-        padding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         decoration: BoxDecoration(
           color: AppColors.pageBackground,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           children: [
-            const Icon(Icons.calendar_today_rounded,
-                size: 16, color: AppColors.textSecondary),
+            const Icon(
+              Icons.calendar_today_rounded,
+              size: 16,
+              color: AppColors.textSecondary,
+            ),
             const SizedBox(width: 10),
             Text(
               value ?? hint,
               style: TextStyle(
                 fontSize: 14,
-                color:
-                    value != null ? AppColors.textPrimary : AppColors.textHint,
+                color: value != null
+                    ? AppColors.textPrimary
+                    : AppColors.textHint,
               ),
             ),
           ],
@@ -315,6 +324,7 @@ class _AcThumbnailPickerState extends State<AcThumbnailPicker> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final displayPath = _localPath;
     final displayUrl = widget.uploadedUrl;
 
@@ -339,12 +349,18 @@ class _AcThumbnailPickerState extends State<AcThumbnailPicker> {
                   child: CircularProgressIndicator.adaptive(strokeWidth: 2),
                 )
               else ...[
-                const Icon(Icons.add_photo_alternate_outlined,
-                    size: 32, color: AppColors.textHint),
+                const Icon(
+                  Icons.add_photo_alternate_outlined,
+                  size: 32,
+                  color: AppColors.textHint,
+                ),
                 const SizedBox(height: 6),
-                const Text(
-                  'اختر صورة الغلاف',
-                  style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                Text(
+                  l.migratedText056,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ],
             ],
@@ -387,18 +403,23 @@ class _AcThumbnailPickerState extends State<AcThumbnailPicker> {
             child: GestureDetector(
               onTap: _pick,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.black.withValues(alpha: 0.55),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(Icons.edit_rounded, color: Colors.white, size: 14),
                     SizedBox(width: 4),
-                    Text('تغيير',
-                        style: TextStyle(color: Colors.white, fontSize: 12)),
+                    Text(
+                      l.change,
+                      style: TextStyle(color: Colors.white, fontSize: 12),
+                    ),
                   ],
                 ),
               ),
@@ -446,7 +467,9 @@ class AcToggleRow extends StatelessWidget {
               Text(
                 subtitle,
                 style: const TextStyle(
-                    fontSize: 12, color: AppColors.textSecondary),
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                ),
               ),
             ],
           ),
@@ -470,13 +493,15 @@ class AcBirdChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final genderLabel = bird.gender == 'male'
-        ? 'ذكر'
+        ? l.male
         : bird.gender == 'female'
-            ? 'أنثى'
-            : 'غير محدد';
-    final thumbnail =
-        bird.localImageFiles.isNotEmpty ? bird.localImageFiles.first : null;
+        ? l.female
+        : l.notSpecified;
+    final thumbnail = bird.localImageFiles.isNotEmpty
+        ? bird.localImageFiles.first
+        : null;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -490,8 +515,7 @@ class AcBirdChip extends StatelessWidget {
           CircleAvatar(
             radius: 16,
             backgroundColor: AppColors.primaryLight,
-            backgroundImage:
-                thumbnail != null ? FileImage(thumbnail) : null,
+            backgroundImage: thumbnail != null ? FileImage(thumbnail) : null,
             child: thumbnail == null
                 ? Text(
                     bird.name.isNotEmpty ? bird.name[0].toUpperCase() : '?',
@@ -529,7 +553,10 @@ class AcBirdChip extends StatelessWidget {
           ),
           Text(
             genderLabel,
-            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
           ),
         ],
       ),
@@ -585,8 +612,7 @@ class _AcPaymentMethodsSectionState extends State<AcPaymentMethodsSection> {
       map['instapay'] = _instapayCtrl.text.trim();
     }
     if (_cashWalletEnabled && _walletCtrl.text.trim().isNotEmpty) {
-      map['cash_wallet'] =
-          '${_walletCtrl.text.trim()} ($_cashWalletOperator)';
+      map['cash_wallet'] = '${_walletCtrl.text.trim()} ($_cashWalletOperator)';
     }
     return map;
   }
@@ -596,7 +622,8 @@ class _AcPaymentMethodsSectionState extends State<AcPaymentMethodsSection> {
   Future<void> _pickDeadline() async {
     final date = await showDatePicker(
       context: context,
-      initialDate: widget.depositDeadline ?? DateTime.now().add(const Duration(days: 3)),
+      initialDate:
+          widget.depositDeadline ?? DateTime.now().add(const Duration(days: 3)),
       firstDate: DateTime.now(),
       lastDate: DateTime.now().add(const Duration(days: 365)),
     );
@@ -604,11 +631,13 @@ class _AcPaymentMethodsSectionState extends State<AcPaymentMethodsSection> {
     final time = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(
-          widget.depositDeadline ?? DateTime.now()),
+        widget.depositDeadline ?? DateTime.now(),
+      ),
     );
     if (time == null || !mounted) return;
-    widget.onDeadlineChanged?.call(DateTime(
-        date.year, date.month, date.day, time.hour, time.minute));
+    widget.onDeadlineChanged?.call(
+      DateTime(date.year, date.month, date.day, time.hour, time.minute),
+    );
   }
 
   String _fmtDt(DateTime dt) =>
@@ -616,12 +645,13 @@ class _AcPaymentMethodsSectionState extends State<AcPaymentMethodsSection> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Bank transfer
         _MethodToggle(
-          label: 'تحويل بنكي',
+          label: l.paymentMethodBankTransfer,
           icon: Icons.account_balance_rounded,
           enabled: _bankEnabled,
           onToggle: (v) => setState(() {
@@ -633,7 +663,7 @@ class _AcPaymentMethodsSectionState extends State<AcPaymentMethodsSection> {
           const SizedBox(height: 8),
           _MethodInput(
             controller: _bankCtrl,
-            hint: 'رقم الآيبان أو الحساب',
+            hint: AppLocalizations.of(context).rqmAlaybanAwAlhsab,
             onChanged: (_) => _notify(),
           ),
           const SizedBox(height: 12),
@@ -642,7 +672,7 @@ class _AcPaymentMethodsSectionState extends State<AcPaymentMethodsSection> {
 
         // InstaPay
         _MethodToggle(
-          label: 'إنستا باي',
+          label: AppLocalizations.of(context).instaBay,
           icon: Icons.flash_on_rounded,
           enabled: _instapayEnabled,
           onToggle: (v) => setState(() {
@@ -654,7 +684,7 @@ class _AcPaymentMethodsSectionState extends State<AcPaymentMethodsSection> {
           const SizedBox(height: 8),
           _MethodInput(
             controller: _instapayCtrl,
-            hint: 'رقم الهاتف',
+            hint: l.phoneNumber,
             onChanged: (_) => _notify(),
           ),
           const SizedBox(height: 12),
@@ -663,7 +693,7 @@ class _AcPaymentMethodsSectionState extends State<AcPaymentMethodsSection> {
 
         // Cash wallet
         _MethodToggle(
-          label: 'محفظة نقدية',
+          label: AppLocalizations.of(context).save6,
           icon: Icons.wallet_rounded,
           enabled: _cashWalletEnabled,
           onToggle: (v) => setState(() {
@@ -675,7 +705,7 @@ class _AcPaymentMethodsSectionState extends State<AcPaymentMethodsSection> {
           const SizedBox(height: 8),
           _MethodInput(
             controller: _walletCtrl,
-            hint: 'رقم المحفظة',
+            hint: AppLocalizations.of(context).save7,
             onChanged: (_) => _notify(),
           ),
           const SizedBox(height: 8),
@@ -692,12 +722,12 @@ class _AcPaymentMethodsSectionState extends State<AcPaymentMethodsSection> {
 
         // Deposit deadline (deprecated — hidden unless a handler is passed)
         if (widget.onDeadlineChanged != null) ...[
-          const AcFieldLabel('موعد سداد الوديعة'),
+          AcFieldLabel(AppLocalizations.of(context).mwadSdadAlwdyaa),
           AcDateButton(
             value: widget.depositDeadline != null
                 ? _fmtDt(widget.depositDeadline!)
                 : null,
-            hint: 'اختر موعد الاستحقاق',
+            hint: AppLocalizations.of(context).no71,
             onTap: _pickDeadline,
           ),
         ],
@@ -711,7 +741,9 @@ class _AcPaymentMethodsSectionState extends State<AcPaymentMethodsSection> {
 /// Fixed tier mapping per the client spec: payment period → deposit percent.
 const Map<int, int> acDepositTierPercent = {7: 30, 14: 40, 30: 50};
 
-/// Multi-select for the deposit tiers the seller wants to offer buyers.
+/// Single-select for the one deposit tier the seller commits to for this
+/// auction. The buyer never chooses a tier — they only choose regular vs.
+/// conditional bidding — so exactly one tier must be picked here.
 class AcDepositTiersSelector extends StatelessWidget {
   const AcDepositTiersSelector({
     super.key,
@@ -727,9 +759,9 @@ class AcDepositTiersSelector extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const AcFieldLabel('مدد السداد المتاحة للمشتري'),
-        const Text(
-          'المشتري يختار من المدد التي تحددها — نسبة العربون ثابتة لكل مدة.',
+        AcFieldLabel(AppLocalizations.of(context).mdaSdadAlarbwn),
+        Text(
+          AppLocalizations.of(context).migratedText057,
           style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
         ),
         const SizedBox(height: 10),
@@ -739,22 +771,17 @@ class AcDepositTiersSelector extends StatelessWidget {
           children: acDepositTierPercent.entries.map((entry) {
             final isSelected = selected.contains(entry.key);
             return GestureDetector(
-              onTap: () {
-                final next = Set<int>.from(selected);
-                if (isSelected) {
-                  next.remove(entry.key);
-                } else {
-                  next.add(entry.key);
-                }
-                onChanged(next);
-              },
+              onTap: () => onChanged({entry.key}),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
-                  color:
-                      isSelected ? AppColors.primary : AppColors.primaryLight,
+                  color: isSelected
+                      ? AppColors.primary
+                      : AppColors.primaryLight,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: isSelected ? AppColors.primary : AppColors.border,
@@ -763,7 +790,10 @@ class AcDepositTiersSelector extends StatelessWidget {
                 child: Column(
                   children: [
                     Text(
-                      '${entry.key} يوم',
+                      localizedText(
+                        ar: '${entry.key} يوم',
+                        en: '${entry.key} day',
+                      ),
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
@@ -772,7 +802,10 @@ class AcDepositTiersSelector extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'عربون ${entry.value}%',
+                      localizedText(
+                        ar: 'عربون ${entry.value}%',
+                        en: 'A deposit ${entry.value}%',
+                      ),
                       style: TextStyle(
                         fontSize: 11,
                         color: isSelected
@@ -808,16 +841,16 @@ class AcFailurePolicySelector extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const AcFieldLabel('في حال عدم دفع الفائز للعربون خلال 60 دقيقة'),
+        AcFieldLabel(AppLocalizations.of(context).no72),
         const SizedBox(height: 8),
         _PolicyOption(
-          label: 'إعادة فتح المزاد لمدة قصيرة (6 ساعات)',
+          label: AppLocalizations.of(context).auction36,
           selected: value == 'reopen',
           onTap: () => onChanged('reopen'),
         ),
         const SizedBox(height: 8),
         _PolicyOption(
-          label: 'ترسية الطير على المزايد السابق (بنفس سعره)',
+          label: AppLocalizations.of(context).previous3,
           selected: value == 'second_bidder',
           onTap: () => onChanged('second_bidder'),
         ),
@@ -937,8 +970,10 @@ class _MethodInput extends StatelessWidget {
         hintStyle: const TextStyle(color: AppColors.textHint, fontSize: 13),
         filled: true,
         fillColor: AppColors.pageBackground,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 10,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
           borderSide: BorderSide.none,
@@ -954,27 +989,28 @@ class _OperatorPicker extends StatelessWidget {
   final String value;
   final ValueChanged<String> onChanged;
 
-  static const _operators = [
-    ('vodafone', 'فودافون'),
-    ('etisalat', 'اتصالات'),
-    ('orange', 'أورنج'),
-    ('we', 'WE'),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final operators = [
+      ('vodafone', l.fwdafwn),
+      ('etisalat', l.no73),
+      ('orange', l.awrnj),
+      ('we', 'WE'),
+    ];
     return Wrap(
       spacing: 8,
-      children: _operators.map((op) {
+      children: operators.map((op) {
         final selected = value == op.$1;
         return GestureDetector(
           onTap: () => onChanged(op.$1),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 150),
-            padding:
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: selected ? AppColors.primaryLight : AppColors.pageBackground,
+              color: selected
+                  ? AppColors.primaryLight
+                  : AppColors.pageBackground,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: selected ? AppColors.primary : AppColors.border,
@@ -1021,11 +1057,11 @@ class _AcPackageSelectorState extends State<AcPackageSelector> {
     _future = sl<SubscriptionPackagesRemoteDataSource>()
         .fetchActivePackages()
         .then((list) {
-      if (list.length == 1 && mounted) {
-        widget.onSelected(list.first.id);
-      }
-      return list;
-    });
+          if (list.length == 1 && mounted) {
+            widget.onSelected(list.first.id);
+          }
+          return list;
+        });
   }
 
   @override
@@ -1049,18 +1085,21 @@ class _AcPackageSelectorState extends State<AcPackageSelector> {
         final packages = snap.data ?? [];
         if (packages.isEmpty) {
           return Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
               color: AppColors.orangeLight,
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                  color: AppColors.orange.withValues(alpha: 0.4)),
+                color: AppColors.orange.withValues(alpha: 0.4),
+              ),
             ),
             child: Row(
               children: [
-                const Icon(Icons.warning_amber_rounded,
-                    color: AppColors.orange, size: 18),
+                const Icon(
+                  Icons.warning_amber_rounded,
+                  color: AppColors.orange,
+                  size: 18,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -1081,8 +1120,10 @@ class _AcPackageSelectorState extends State<AcPackageSelector> {
                     foregroundColor: AppColors.orange,
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                   ),
-                  child: Text(l.subscribe,
-                      style: const TextStyle(fontSize: 12)),
+                  child: Text(
+                    l.subscribe,
+                    style: const TextStyle(fontSize: 12),
+                  ),
                 ),
               ],
             ),
@@ -1091,18 +1132,21 @@ class _AcPackageSelectorState extends State<AcPackageSelector> {
         if (packages.length == 1) {
           final p = packages.first;
           return Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
               color: AppColors.primaryLight,
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                  color: AppColors.primary.withValues(alpha: 0.3)),
+                color: AppColors.primary.withValues(alpha: 0.3),
+              ),
             ),
             child: Row(
               children: [
-                const Icon(Icons.verified_rounded,
-                    color: AppColors.primary, size: 18),
+                const Icon(
+                  Icons.verified_rounded,
+                  color: AppColors.primary,
+                  size: 18,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -1138,7 +1182,9 @@ class _AcPackageSelectorState extends State<AcPackageSelector> {
                 child: Container(
                   margin: const EdgeInsets.only(bottom: 8),
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 14, vertical: 10),
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     color: widget.selectedId == p.id
                         ? AppColors.primaryLight
@@ -1176,7 +1222,9 @@ class _AcPackageSelectorState extends State<AcPackageSelector> {
                             ),
                             Text(
                               l.packagePointsInfo(
-                                  p.remainingPoints, p.auctionCost),
+                                p.remainingPoints,
+                                p.auctionCost,
+                              ),
                               style: const TextStyle(
                                 fontSize: 11,
                                 color: AppColors.textSecondary,
@@ -1212,6 +1260,7 @@ class AcBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Container(
       color: Colors.white,
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -1224,7 +1273,8 @@ class AcBottomBar extends StatelessWidget {
             backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14)),
+              borderRadius: BorderRadius.circular(14),
+            ),
             elevation: 0,
           ),
           child: isLoading
@@ -1232,12 +1282,16 @@ class AcBottomBar extends StatelessWidget {
                   width: 22,
                   height: 22,
                   child: CircularProgressIndicator(
-                      color: Colors.white, strokeWidth: 2.5),
+                    color: Colors.white,
+                    strokeWidth: 2.5,
+                  ),
                 )
               : Text(
-                  isLastStep ? 'إنشاء المزاد' : 'التالي  ←',
+                  isLastStep ? l.createAuction : l.nextArrow,
                   style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.bold),
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
         ),
       ),
@@ -1251,7 +1305,9 @@ String acFmtDt(DateTime dt) =>
     '${dt.day}/${dt.month}/${dt.year}  ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
 
 Future<DateTime?> acPickDateTime(
-    BuildContext context, DateTime? initial) async {
+  BuildContext context,
+  DateTime? initial,
+) async {
   final date = await showDatePicker(
     context: context,
     initialDate: initial ?? DateTime.now().add(const Duration(hours: 1)),
@@ -1283,6 +1339,7 @@ class _AuctionCreatedDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       backgroundColor: AppColors.white,
@@ -1305,8 +1362,8 @@ class _AuctionCreatedDialog extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            const Text(
-              'تم إنشاء المزاد بنجاح!',
+            Text(
+              l.migratedText058,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 18,
@@ -1315,8 +1372,8 @@ class _AuctionCreatedDialog extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'سيظهر مزادك للمشترين فور انتهاء مراجعته',
+            Text(
+              l.migratedText059,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13,
@@ -1340,12 +1397,9 @@ class _AuctionCreatedDialog extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: const Text(
-                  'الذهاب للرئيسية',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
+                child: Text(
+                  l.migratedText060,
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                 ),
               ),
             ),

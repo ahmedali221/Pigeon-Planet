@@ -9,6 +9,8 @@ import '../../viewmodel/notifications_bloc.dart';
 import '../notification_router.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
+
 class NotificationsPage extends StatelessWidget {
   NotificationsPage({super.key});
 
@@ -30,11 +32,15 @@ class _NotificationsView extends StatelessWidget {
       listenWhen: (p, c) => p.isActing && !c.isActing,
       listener: (context, state) {
         if (state.actionError != null) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(AppLocalizations.of(context).notificationUpdateError),
-            backgroundColor: AppColors.error,
-            behavior: SnackBarBehavior.floating,
-          ));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                AppLocalizations.of(context).notificationUpdateError,
+              ),
+              backgroundColor: AppColors.error,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
         }
       },
       buildWhen: (p, c) =>
@@ -53,78 +59,79 @@ class _NotificationsView extends StatelessWidget {
                 unreadCount: unread,
                 isLoading: isLoading,
                 onBack: () => Navigator.pop(context),
-                onRefresh: () => context
-                    .read<NotificationsBloc>()
-                    .add(NotificationsRefreshRequested()),
+                onRefresh: () => context.read<NotificationsBloc>().add(
+                  NotificationsRefreshRequested(),
+                ),
                 onMarkAll: unread > 0
-                    ? () => context
-                        .read<NotificationsBloc>()
-                        .add(NotificationMarkAllReadRequested())
+                    ? () => context.read<NotificationsBloc>().add(
+                        NotificationMarkAllReadRequested(),
+                      )
                     : null,
               ),
               Expanded(
                 child: isLoading
                     ? Center(
                         child: CircularProgressIndicator(
-                            color: AppColors.primary),
+                          color: AppColors.primary,
+                        ),
                       )
                     : state.status == NotificationsStatus.error &&
-                            state.notifications.isEmpty
-                        ? _ErrorView(
-                            message: state.errorMessage,
-                            onRetry: () => context
-                                .read<NotificationsBloc>()
-                                .add(NotificationsRefreshRequested()),
-                          )
-                        : state.notifications.isEmpty
-                            ? _EmptyView()
-                            : RefreshIndicator(
-                                color: AppColors.primary,
-                                onRefresh: () async => context
+                          state.notifications.isEmpty
+                    ? _ErrorView(
+                        message: state.errorMessage,
+                        onRetry: () => context.read<NotificationsBloc>().add(
+                          NotificationsRefreshRequested(),
+                        ),
+                      )
+                    : state.notifications.isEmpty
+                    ? _EmptyView()
+                    : RefreshIndicator(
+                        color: AppColors.primary,
+                        onRefresh: () async => context
+                            .read<NotificationsBloc>()
+                            .add(NotificationsRefreshRequested()),
+                        child: ListView.separated(
+                          padding: EdgeInsets.symmetric(vertical: 8),
+                          itemCount:
+                              state.notifications.length +
+                              (state.hasMore ? 1 : 0),
+                          separatorBuilder: (_, i) {
+                            if (i >= state.notifications.length - 1) {
+                              return SizedBox.shrink();
+                            }
+                            return Divider(
+                              height: 1,
+                              indent: 16,
+                              endIndent: 16,
+                              color: AppColors.divider,
+                            );
+                          },
+                          itemBuilder: (context, i) {
+                            if (i == state.notifications.length) {
+                              return _LoadMoreButton(
+                                loading:
+                                    state.status ==
+                                    NotificationsStatus.loadingMore,
+                                onTap: () => context
                                     .read<NotificationsBloc>()
-                                    .add(NotificationsRefreshRequested()),
-                                child: ListView.separated(
-                                  padding:
-                                      EdgeInsets.symmetric(vertical: 8),
-                                  itemCount: state.notifications.length +
-                                      (state.hasMore ? 1 : 0),
-                                  separatorBuilder: (_, i) {
-                                    if (i >= state.notifications.length - 1) {
-                                      return SizedBox.shrink();
-                                    }
-                                    return Divider(
-                                      height: 1,
-                                      indent: 16,
-                                      endIndent: 16,
-                                      color: AppColors.divider,
-                                    );
-                                  },
-                                  itemBuilder: (context, i) {
-                                    if (i == state.notifications.length) {
-                                      return _LoadMoreButton(
-                                        loading: state.status ==
-                                            NotificationsStatus.loadingMore,
-                                        onTap: () => context
-                                            .read<NotificationsBloc>()
-                                            .add(NotificationsLoadMoreRequested()),
-                                      );
-                                    }
-                                    final item = state.notifications[i];
-                                    return _NotificationTile(
-                                      item: item,
-                                      onTap: () {
-                                        if (!item.isRead) {
-                                          context
-                                              .read<NotificationsBloc>()
-                                              .add(NotificationMarkReadRequested(
-                                                  item.id));
-                                        }
-                                        NotificationRouter.open(context, item);
-                                      },
-                                    );
-                                  },
-                                ),
-                              ),
+                                    .add(NotificationsLoadMoreRequested()),
+                              );
+                            }
+                            final item = state.notifications[i];
+                            return _NotificationTile(
+                              item: item,
+                              onTap: () {
+                                if (!item.isRead) {
+                                  context.read<NotificationsBloc>().add(
+                                    NotificationMarkReadRequested(item.id),
+                                  );
+                                }
+                                NotificationRouter.open(context, item);
+                              },
+                            );
+                          },
+                        ),
+                      ),
               ),
             ],
           ),
@@ -172,9 +179,10 @@ class _NotificationsHeader extends StatelessWidget {
                   child: Text(
                     AppLocalizations.of(context).notifications,
                     style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold),
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ),
@@ -182,11 +190,12 @@ class _NotificationsHeader extends StatelessWidget {
                 TextButton(
                   onPressed: onMarkAll,
                   child: Text(
-                    'قراءة الكل',
+                    AppLocalizations.of(context).migratedText119,
                     style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600),
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 )
               else
@@ -200,19 +209,22 @@ class _NotificationsHeader extends StatelessWidget {
             Container(
               width: double.infinity,
               margin: EdgeInsets.fromLTRB(0, 8, 0, 12),
-              padding:
-                  EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 11),
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
-                'لديك $unreadCount إشعار غير مقروء',
+                localizedText(
+                  ar: 'لديك $unreadCount إشعار غير مقروء',
+                  en: 'You have $unreadCount unread notice',
+                ),
                 textAlign: TextAlign.start,
                 style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600),
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
         ],
@@ -232,12 +244,16 @@ class _EmptyView extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.notifications_none_rounded,
-              size: 64, color: AppColors.textHint),
+          Icon(
+            Icons.notifications_none_rounded,
+            size: 64,
+            color: AppColors.textHint,
+          ),
           SizedBox(height: 12),
-          Text(AppLocalizations.of(context).noNotifications,
-              style: TextStyle(
-                  color: AppColors.textSecondary, fontSize: 15)),
+          Text(
+            AppLocalizations.of(context).noNotifications,
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 15),
+          ),
         ],
       ),
     );
@@ -260,10 +276,11 @@ class _ErrorView extends StatelessWidget {
           children: [
             Icon(Icons.error_outline, size: 48, color: AppColors.error),
             SizedBox(height: 12),
-            Text(message ?? AppLocalizations.of(context).loading5,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                    color: AppColors.textSecondary, fontSize: 14)),
+            Text(
+              message ?? AppLocalizations.of(context).loading5,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
+            ),
             SizedBox(height: 16),
             ElevatedButton(
               onPressed: onRetry,
@@ -271,7 +288,8 @@ class _ErrorView extends StatelessWidget {
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
               child: Text(AppLocalizations.of(context).retry),
             ),
@@ -310,27 +328,28 @@ class _NotificationTile extends StatelessWidget {
                     Text(
                       item.title,
                       style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: item.isRead
-                              ? FontWeight.w600
-                              : FontWeight.bold,
-                          color: AppColors.textPrimary),
+                        fontSize: 14,
+                        fontWeight: item.isRead
+                            ? FontWeight.w600
+                            : FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                     if (item.body.isNotEmpty) ...[
                       SizedBox(height: 4),
                       Text(
                         item.body,
                         style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textSecondary,
-                            height: 1.5),
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                          height: 1.5,
+                        ),
                       ),
                     ],
                     SizedBox(height: 8),
                     Text(
                       item.timeAgo,
-                      style: TextStyle(
-                          fontSize: 11, color: AppColors.textHint),
+                      style: TextStyle(fontSize: 11, color: AppColors.textHint),
                     ),
                   ],
                 ),
@@ -342,9 +361,7 @@ class _NotificationTile extends StatelessWidget {
                   height: 8,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: item.isRead
-                        ? Colors.transparent
-                        : AppColors.primary,
+                    color: item.isRead ? Colors.transparent : AppColors.primary,
                   ),
                 ),
               ),
@@ -505,6 +522,21 @@ class _NotificationIcon extends StatelessWidget {
         const Color(0xFFFFEBEE),
         const Color(0xFFE53935),
       ),
+      NotificationType.entryDepositSubmitted => (
+        Icons.fact_check_outlined,
+        AppColors.purpleLight,
+        AppColors.purple,
+      ),
+      NotificationType.entryDepositApproved => (
+        Icons.verified_rounded,
+        const Color(0xFFE8F5E9),
+        const Color(0xFF2E7D32),
+      ),
+      NotificationType.entryDepositRejected => (
+        Icons.block_rounded,
+        const Color(0xFFFFEBEE),
+        const Color(0xFFE53935),
+      ),
       NotificationType.unknown => (
         Icons.notifications_rounded,
         AppColors.pageBackground,
@@ -542,17 +574,22 @@ class _LoadMoreButton extends StatelessWidget {
             foregroundColor: AppColors.primary,
             side: BorderSide(color: AppColors.primary),
             shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12)),
+              borderRadius: BorderRadius.circular(12),
+            ),
           ),
           child: loading
               ? SizedBox(
                   width: 20,
                   height: 20,
                   child: CircularProgressIndicator(
-                      strokeWidth: 2.5, color: AppColors.primary),
+                    strokeWidth: 2.5,
+                    color: AppColors.primary,
+                  ),
                 )
-              : Text(AppLocalizations.of(context).loadMore,
-                  style: TextStyle(fontWeight: FontWeight.bold)),
+              : Text(
+                  AppLocalizations.of(context).loadMore,
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
         ),
       ),
     );

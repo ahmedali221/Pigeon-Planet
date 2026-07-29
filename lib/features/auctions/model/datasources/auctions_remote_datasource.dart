@@ -3,6 +3,7 @@ import 'package:file_picker/file_picker.dart';
 import '../asset_rating_model.dart';
 import '../auction_bird_model.dart';
 import '../auction_comment_model.dart';
+import '../auction_entry_deposit_model.dart';
 import '../auction_item_model.dart';
 import '../auction_model.dart';
 import '../auction_create_payload.dart';
@@ -22,7 +23,7 @@ abstract class AuctionsRemoteDataSource {
   Future<List<AuctionModel>> getMyAuctions({String? status});
   Future<AuctionModel> getAuctionDetail(int id);
   Future<AuctionItemModel> getAuctionItemDetail(int id);
-  Future<BidModel> placeBid(int itemId, double amount);
+  Future<BidModel> placeBid(int itemId, double amount, {String? bidMode});
   Future<List<BidModel>> getBidsForItem(int itemId);
   Future<AuctionModel> createAuction(AuctionCreatePayload payload);
   Future<void> cancelAuction(int id);
@@ -61,4 +62,15 @@ abstract class AuctionsRemoteDataSource {
   });
   Future<DepositProofModel> approveDepositProof(int proofId);
   Future<DepositProofModel> rejectDepositProof(int proofId, {String? reason});
+
+  // ── Pre-bid entry deposit (عربون الدخول) — independent from DepositProof ──
+  Future<AuctionEntryDepositModel> submitEntryDeposit({
+    required int auctionId,
+    required String paymentMethod,
+    required PlatformFile proofFile,
+  });
+  Future<List<AuctionEntryDepositModel>> getEntryDeposits({int? auctionId});
+  Future<AuctionEntryDepositModel> approveEntryDeposit(int id);
+  Future<AuctionEntryDepositModel> rejectEntryDeposit(int id, {String? reason});
+  Future<AuctionEntryDepositModel> markEntryDepositRefunded(int id);
 }

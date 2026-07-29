@@ -4,6 +4,8 @@ import '../../../../../core/constants/app_colors.dart';
 import '../../model/pedigree_tree_model.dart';
 import '../../viewmodel/pedigree_tree_cubit.dart';
 import 'pedigree_node_form.dart';
+import 'package:pigeon_planet/l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 void showPedigreeNodeDetail({
   required BuildContext context,
@@ -40,6 +42,7 @@ class _PedigreeNodeDetailSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return DraggableScrollableSheet(
       initialChildSize: 0.6,
       minChildSize: 0.4,
@@ -94,15 +97,12 @@ class _PedigreeNodeDetailSheet extends StatelessWidget {
                   ),
                   if (!isReadOnly)
                     IconButton(
-                      onPressed: () {
-                        Navigator.pop(context);
-                        _openEdit(context);
-                      },
+                      onPressed: () => _openEdit(context),
                       icon: const Icon(
                         Icons.edit_rounded,
                         color: AppColors.primary,
                       ),
-                      tooltip: 'تعديل',
+                      tooltip: l.edit,
                     ),
                 ],
               ),
@@ -114,9 +114,22 @@ class _PedigreeNodeDetailSheet extends StatelessWidget {
                 controller: scrollCtrl,
                 padding: const EdgeInsets.all(20),
                 children: [
+                  if (node.photo?.trim().isNotEmpty == true) ...[
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.network(
+                        node.photo!,
+                        height: 180,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                  ],
                   _InfoRow(
                     icon: Icons.tag_rounded,
-                    label: 'رقم الدبلة',
+                    label: l.rqmAldbla,
                     value: node.ringNumber,
                     valueColor: AppColors.primary,
                     valueBold: true,
@@ -124,36 +137,42 @@ class _PedigreeNodeDetailSheet extends StatelessWidget {
                   if (node.name != null)
                     _InfoRow(
                       icon: Icons.pets_rounded,
-                      label: 'الاسم',
+                      label: l.pedigreeNameLabel,
                       value: node.name!,
                     ),
                   if (node.owner != null)
                     _InfoRow(
                       icon: Icons.person_rounded,
-                      label: 'المالك',
+                      label: l.pedigreeOwnerLabel,
                       value: node.owner!,
                     ),
                   if (node.breed != null)
                     _InfoRow(
                       icon: Icons.category_rounded,
-                      label: 'السلالة',
+                      label: l.description,
                       value: node.breed!,
+                    ),
+                  if (node.notes?.trim().isNotEmpty == true)
+                    _InfoRow(
+                      icon: Icons.notes_rounded,
+                      label: l.notes,
+                      value: node.notes!.trim(),
                     ),
                   if (node.gender != null)
                     _InfoRow(
                       icon: node.gender == 'male'
                           ? Icons.male_rounded
                           : Icons.female_rounded,
-                      label: 'الجنس',
-                      value: node.gender == 'male' ? 'ذكر' : 'أنثى',
+                      label: l.gender,
+                      value: node.gender == 'male' ? l.male : l.female,
                       valueColor: node.gender == 'male'
                           ? AppColors.blue
                           : AppColors.purple,
                     ),
                   if (node.raceResults.isNotEmpty) ...[
                     const SizedBox(height: 16),
-                    const Text(
-                      'نتائج السباق',
+                    Text(
+                      l.racingType12,
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
@@ -194,6 +213,27 @@ class _PedigreeNodeDetailSheet extends StatelessWidget {
                         ),
                       ),
                   ],
+                  if (!isReadOnly) ...[
+                    const SizedBox(height: 18),
+                    SizedBox(
+                      height: 48,
+                      child: ElevatedButton.icon(
+                        onPressed: () => _openEdit(context),
+                        icon: const Icon(Icons.edit_rounded, size: 18),
+                        label: Text(
+                          l.migratedText151,
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -203,30 +243,80 @@ class _PedigreeNodeDetailSheet extends StatelessWidget {
     );
   }
 
-  void _openEdit(BuildContext context) {
-    showModalBottomSheet(
+  Future<void> _openEdit(BuildContext context) async {
+    final updated = await showModalBottomSheet<PedigreeNode>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => _EditSheet(
-        node: node,
-        onSave: (n) {
-          if (n != null) cubit.upsertNode(treeKey, n);
-        },
-      ),
+      builder: (_) => _EditSheet(node: node, cubit: cubit, treeKey: treeKey),
     );
+    if (updated != null && context.mounted) {
+      Navigator.pop(context);
+    }
   }
 }
 
-class _EditSheet extends StatelessWidget {
+class _EditSheet extends StatefulWidget {
   final PedigreeNode node;
-  final ValueChanged<PedigreeNode?> onSave;
+  final PedigreeTreeCubit cubit;
+  final String treeKey;
 
-  const _EditSheet({required this.node, required this.onSave});
+  const _EditSheet({
+    required this.node,
+    required this.cubit,
+    required this.treeKey,
+  });
+
+  @override
+  State<_EditSheet> createState() => _EditSheetState();
+}
+
+class _EditSheetState extends State<_EditSheet> {
+  late PedigreeNode? _draft;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _draft = widget.node;
+  }
+
+  Future<void> _save() async {
+    final draft = _draft;
+    if (draft == null || draft.ringNumber.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).migratedText152),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
+
+    setState(() => _saving = true);
+    await widget.cubit.upsertNode(widget.treeKey, draft);
+    if (!mounted) return;
+
+    if (widget.cubit.state.status == PedigreeTreeStatus.error) {
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            widget.cubit.state.errorMessage ??
+                AppLocalizations.of(context).save11,
+          ),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
+
+    Navigator.pop(context, draft);
+  }
 
   @override
   Widget build(BuildContext context) {
-    PedigreeNode? draft = node;
+    final l = AppLocalizations.of(context);
     return DraggableScrollableSheet(
       initialChildSize: 0.85,
       minChildSize: 0.5,
@@ -253,9 +343,9 @@ class _EditSheet extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
               child: Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'تعديل بيانات السلف',
+                      l.migratedText153,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -264,11 +354,14 @@ class _EditSheet extends StatelessWidget {
                     ),
                   ),
                   TextButton(
-                    onPressed: () {
-                      onSave(draft);
-                      Navigator.pop(context);
-                    },
-                    child: const Text('حفظ'),
+                    onPressed: _saving ? null : _save,
+                    child: _saving
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(l.save),
                   ),
                 ],
               ),
@@ -280,10 +373,10 @@ class _EditSheet extends StatelessWidget {
                 padding: const EdgeInsets.all(20),
                 children: [
                   PedigreeNodeForm(
-                    position: node.position,
-                    initialValue: node,
-                    ringRequired: node.generation == 0,
-                    onChanged: (n) => draft = n,
+                    position: widget.node.position,
+                    initialValue: widget.node,
+                    ringRequired: true,
+                    onChanged: (node) => _draft = node,
                   ),
                 ],
               ),
@@ -376,7 +469,7 @@ class _GenCircle extends StatelessWidget {
       ),
       child: Center(
         child: Text(
-          gen == 0 ? '🕊️' : 'ج$gen',
+          gen == 0 ? '🕊️' : localizedText(ar: 'ج$gen', en: 'C$gen'),
           style: TextStyle(
             fontSize: gen == 0 ? 22 : 16,
             fontWeight: FontWeight.bold,

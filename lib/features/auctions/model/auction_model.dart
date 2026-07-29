@@ -1,3 +1,4 @@
+import 'auction_entry_deposit_model.dart';
 import 'auction_event_model.dart';
 import 'auction_item_model.dart';
 import 'seller_term_model.dart';
@@ -39,6 +40,20 @@ class AuctionModel {
   final DateTime? created;
   final int biddersCount;
 
+  /// Pre-bid entry-deposit gate — independent from [isConditional] (which is
+  /// the post-win deposit). If true, a customer must have an approved
+  /// [myEntryDeposit] before they can place any bid on this auction.
+  final bool requiresEntryDeposit;
+  final double? entryDepositAmount;
+  final Map<String, String> entryDepositPaymentMethods;
+  final DateTime? entryDepositDeadline;
+
+  /// The requesting customer's own entry-deposit submission, if any.
+  final AuctionEntryDepositModel? myEntryDeposit;
+
+  /// Owner-only: pending entry-deposit requests awaiting review.
+  final int? entryDepositPendingCount;
+
   const AuctionModel({
     required this.id,
     required this.title,
@@ -75,6 +90,12 @@ class AuctionModel {
     this.sellerTerms = const [],
     this.created,
     this.biddersCount = 0,
+    this.requiresEntryDeposit = false,
+    this.entryDepositAmount,
+    this.entryDepositPaymentMethods = const {},
+    this.entryDepositDeadline,
+    this.myEntryDeposit,
+    this.entryDepositPendingCount,
   });
 
   factory AuctionModel.fromJson(Map<String, dynamic> json) {
@@ -101,6 +122,12 @@ class AuctionModel {
         ? Map<String, String>.from(
             rawMethods.map((k, v) => MapEntry(k.toString(), v.toString())))
         : {};
+    final rawEntryDepositMethods = json['entry_deposit_payment_methods'];
+    final Map<String, String> entryDepositPaymentMethods =
+        rawEntryDepositMethods is Map
+            ? Map<String, String>.from(rawEntryDepositMethods
+                .map((k, v) => MapEntry(k.toString(), v.toString())))
+            : {};
     final ownerId = _readId(json['owner']);
 
     return AuctionModel(
@@ -148,6 +175,20 @@ class AuctionModel {
           ? DateTime.tryParse(json['created'] as String)
           : null,
       biddersCount: json['bidders_count'] as int? ?? 0,
+      requiresEntryDeposit: json['requires_entry_deposit'] as bool? ?? false,
+      entryDepositAmount: json['entry_deposit_amount'] != null
+          ? double.tryParse(json['entry_deposit_amount'].toString())
+          : null,
+      entryDepositPaymentMethods: entryDepositPaymentMethods,
+      entryDepositDeadline: json['entry_deposit_deadline'] != null
+          ? DateTime.tryParse(json['entry_deposit_deadline'].toString())
+          : null,
+      myEntryDeposit: json['my_entry_deposit'] != null
+          ? AuctionEntryDepositModel.fromJson(
+              json['my_entry_deposit'] as Map<String, dynamic>)
+          : null,
+      entryDepositPendingCount:
+          (json['entry_deposit_pending_count'] as num?)?.toInt(),
     );
   }
 

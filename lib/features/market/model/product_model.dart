@@ -1,3 +1,4 @@
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 class ProductModel {
   final String id;
   final String categoryId;
@@ -32,7 +33,7 @@ class ProductModel {
   bool get isInactive => status == 'inactive';
   bool get isPlatformProduct => saleChannel == 'PLATFORM';
   String get displaySellerName =>
-      isPlatformProduct ? 'متجر بيجن بلانيت' : (sellerNickname ?? '');
+      isPlatformProduct ? localizedText(ar: 'متجر بيجن بلانيت', en: 'Big Planet Store') : (sellerNickname ?? '');
 
   const ProductModel({
     required this.id,

@@ -5,6 +5,7 @@ import '../../../../../core/widgets/price_text.dart';
 import '../../../auctions/view/pages/auction_detail_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class HomeAuctionsSection extends StatefulWidget {
   final List<Map<String, dynamic>> auctions;
@@ -99,7 +100,7 @@ class _HomeAuctionsSectionState extends State<HomeAuctionsSection> {
           const SizedBox(height: 8),
           HomeSearchField(
             controller: _searchCtrl,
-            hintText: 'ابحث بالاسم أو المنشأ...',
+            hintText: AppLocalizations.of(context).no84,
             onChanged: (v) => setState(() => _query = v),
           ),
         ],
@@ -114,14 +115,14 @@ class _HomeAuctionsSectionState extends State<HomeAuctionsSection> {
                 : (filtered.length > _displayCount
                       ? _displayCount
                       : filtered.length);
-            return 'عرض $shown من ${widget.auctions.length} مزاد';
+            return AppLocalizations.of(context).view8(shown, widget.auctions.length);
           }(),
         ),
 
         const SizedBox(height: 10),
 
         if (filtered.isEmpty)
-          const HomeEmptyState(message: 'لا توجد مزادات مطابقة')
+          HomeEmptyState(message: AppLocalizations.of(context).no85)
         else if (_isHorizontal)
           // ── Horizontal carousel ─────────────────────────────────────────
           HomeResponsiveCarousel(
@@ -407,7 +408,7 @@ class _AuctionCard extends StatelessWidget {
                         radius: 10,
                         backgroundColor: AppColors.primaryLight,
                         child: Text(
-                          'م',
+                          localizedText(ar: 'م', en: 'M'),
                           style: const TextStyle(
                             fontSize: 10,
                             color: AppColors.primary,

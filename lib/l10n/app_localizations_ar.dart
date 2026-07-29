@@ -9,7 +9,7 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appName => 'pp';
+  String get appName => 'كوكب الحمام';
 
   @override
   String get login => 'تسجيل الدخول';
@@ -186,6 +186,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get description => 'الوصف';
 
   @override
+  String get notes => 'ملاحظات';
+
+  @override
   String get errorOccurred => 'حدث خطأ';
 
   @override
@@ -237,8 +240,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get addBirdBtn => '+ إضافة طائر';
 
   @override
-  String birdNumber(int number) {
-    return 'طائر $number';
+  String birdNumber(Object number) {
+    return 'طير #$number';
   }
 
   @override
@@ -762,6 +765,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chooseFromGallery => 'اختيار من المعرض';
+
+  @override
+  String get uploadPedigreeDocument => 'رفع شهادة نسب';
+
+  @override
+  String get pedigreeScanAi => 'مسح النسب الذكي';
+
+  @override
+  String get uploadingLabel => 'جارٍ الرفع...';
 
   @override
   String requiredField(Object label) {
@@ -3198,7 +3210,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get brnamjAlwft => 'PP';
 
   @override
-  String get brnamjAlloft => 'Loft M';
+  String get brnamjAlloft => 'LOFT M';
 
   @override
   String get active2 => 'مزادات نشطة';
@@ -4258,4 +4270,2706 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sortMostBidders => 'الأكثر مزايدين';
+
+  @override
+  String get buyPointsCardTitle => 'اشترِ نقاط';
+
+  @override
+  String get buyPointsCardSubtitle => 'اشترِ نقاطاً إضافية نقداً عبر إثبات دفع';
+
+  @override
+  String get permissionRequiredTitle => 'الإذن مطلوب';
+
+  @override
+  String get openSettingsBtn => 'فتح الإعدادات';
+
+  @override
+  String get galleryPermissionRationale =>
+      'يحتاج التطبيق إذن الوصول إلى الصور لاختيار صورة من المعرض.';
+
+  @override
+  String get cameraPermissionRationale =>
+      'يحتاج التطبيق إذن الوصول إلى الكاميرا لالتقاط صورة.';
+
+  @override
+  String get microphonePermissionRationale =>
+      'يحتاج التطبيق إذن الوصول إلى الميكروفون لتسجيل الفيديو.';
+
+  @override
+  String get welcome => 'مرحباً بك';
+
+  @override
+  String get appTagline => 'منصة مزادات الحمام الزاجل';
+
+  @override
+  String get chooseAccountType => 'اختر نوع الحساب للبدء';
+
+  @override
+  String get orText => 'أو';
+
+  @override
+  String get alreadyHaveAccount => 'لديك حساب بالفعل؟';
+
+  @override
+  String get trustedPlatform => 'منصة آمنة ومعتمدة';
+
+  @override
+  String get termsNotice =>
+      'بالمتابعة، أنت توافق على الشروط والأحكام وسياسة الخصوصية';
+
+  @override
+  String get termsLink => 'الشروط والأحكام';
+
+  @override
+  String get privacyLink => 'سياسة الخصوصية';
+
+  @override
+  String get noAccount => 'ليس لديك حساب؟';
+
+  @override
+  String get createNewAccount => 'إنشاء حساب جديد';
+
+  @override
+  String get cityHint => 'اختر الدولة أولاً';
+
+  @override
+  String get cityHintActive => 'أدخل المحافظة / المدينة';
+
+  @override
+  String get agreeToTerms => 'أوافق على الشروط والأحكام و';
+
+  @override
+  String get idPhoto => 'صورة الهوية أو البطاقة الشخصية';
+
+  @override
+  String get uploadIdHint => 'انقر لرفع صورة الهوية';
+
+  @override
+  String get companyName => 'اسم الشركة / المتجر';
+
+  @override
+  String get companyNameHint => 'أدخل اسم العمل التجاري';
+
+  @override
+  String get businessType => 'نوع النشاط التجاري';
+
+  @override
+  String get businessTypeHint => 'مثال: مستلزمات حمام، أدوية، أعلاف';
+
+  @override
+  String get commercialReg => 'رقم السجل التجاري (اختياري)';
+
+  @override
+  String get commercialRegHint => 'رقم السجل التجاري';
+
+  @override
+  String get taxCardPhoto => 'صورة البطاقة الضريبية أو السجل التجاري';
+
+  @override
+  String get uploadDocHint => 'انقر لرفع الصورة';
+
+  @override
+  String get invalidCredentials => 'البريد الإلكتروني أو كلمة المرور غير صحيحة';
+
+  @override
+  String get loginSuccess => 'تم تسجيل الدخول بنجاح';
+
+  @override
+  String get demoAccountsLabel => 'حسابات تجريبية';
+
+  @override
+  String get fieldRequiredError => 'هذا الحقل مطلوب';
+
+  @override
+  String get invalidEmailError => 'البريد الإلكتروني غير صحيح';
+
+  @override
+  String get passwordTooShortError =>
+      'كلمة المرور يجب أن تكون 8 أحرف على الأقل';
+
+  @override
+  String get passwordAllNumericError =>
+      'كلمة المرور لا يمكن أن تكون أرقاماً فقط';
+
+  @override
+  String get passwordsDoNotMatchError => 'كلمتا المرور غير متطابقتين';
+
+  @override
+  String get invalidPhoneError => 'رقم الهاتف غير صحيح';
+
+  @override
+  String get usernameTooShortError =>
+      'اسم المستخدم يجب أن يكون 3 أحرف على الأقل';
+
+  @override
+  String get usernameTooLongError => 'اسم المستخدم لا يتجاوز 150 حرفاً';
+
+  @override
+  String get usernameInvalidCharsError =>
+      'يُسمح فقط بالحروف والأرقام والرموز: . @ + - _';
+
+  @override
+  String get paymentMethodBankTransfer => 'تحويل بنكي';
+
+  @override
+  String get paymentMethodInstapay => 'إنستاباي';
+
+  @override
+  String get paymentMethodCashWallet => 'محفظة إلكترونية';
+
+  @override
+  String get failurePolicyReopen => 'إعادة فتح المزاد لمدة 6 ساعات';
+
+  @override
+  String get failurePolicySecondBidder => 'ترسية الطير على المزايد السابق';
+
+  @override
+  String get countryHint => 'اختر دولتك';
+
+  @override
+  String get pedigreeEnterRingNumberError => 'أدخل رقم الحلقة';
+
+  @override
+  String get pedigreeAddPhotoError => 'يرجى إضافة صورة الطائر';
+
+  @override
+  String get pedigreeSoldFieldsRequiredError =>
+      'عند اختيار \"مباع\" يجب إدخال ثمن البيع واسم المشترى ورقمه';
+
+  @override
+  String get pedigreeOlrPointNameRequiredError =>
+      'عند اختيار \"نشط في OLR\" أو \"مفقود في OLR\" يجب إدخال اسم النقطة';
+
+  @override
+  String get pedigreeOwnerNameRequiredError => 'أدخل اسم المالك';
+
+  @override
+  String get pedigreePhotoUploadFailedError => 'فشل رفع الصورة، حاول مرة أخرى';
+
+  @override
+  String get pedigreeSaveFailedError => 'تعذّر الحفظ';
+
+  @override
+  String get pedigreeEditBirdTitle => 'تعديل الطائر';
+
+  @override
+  String get pedigreeAddBirdTitle => 'إضافة طائر';
+
+  @override
+  String get pedigreeBirdPhotoLabel => 'صورة الطائر *';
+
+  @override
+  String get pedigreeNameLabel => 'الاسم';
+
+  @override
+  String get pedigreeNameHint => 'اسم الطائر';
+
+  @override
+  String get pedigreeRingNumberLabel => 'رقم الحلقة';
+
+  @override
+  String get pedigreeRingColourLabel => 'لون الحلقة';
+
+  @override
+  String get pedigreeStatusLabel => 'الحالة';
+
+  @override
+  String get pedigreeSalePriceLabel => 'ثمن البيع';
+
+  @override
+  String get pedigreeBuyerNameLabel => 'اسم المشترى';
+
+  @override
+  String get pedigreeBuyerPhoneLabel => 'رقم المشترى';
+
+  @override
+  String get pedigreeBuyerPhoneHint => 'رقم هاتف المشترى';
+
+  @override
+  String get pedigreePointNameLabel => 'اسم النقطة';
+
+  @override
+  String get pedigreeOwnerLabel => 'المالك *';
+
+  @override
+  String get pedigreeOwnerHint => 'اسم المالك';
+
+  @override
+  String get pedigreeBirthdayLabel => 'تاريخ الميلاد';
+
+  @override
+  String get pedigreeRecordDateLabel => 'تاريخ التحليق';
+
+  @override
+  String get pedigreeColourLabel => 'اللون';
+
+  @override
+  String get pedigreeFatherLabel => 'الأب';
+
+  @override
+  String get pedigreeMotherLabel => 'الأم';
+
+  @override
+  String get pedigreeParentInheritHint =>
+      'عند اختيار أب أو أم من طيورك، سيرث الطائر شجرة نسبه تلقائيًا.';
+
+  @override
+  String get pedigreeSaveChangesButton => 'حفظ التعديلات';
+
+  @override
+  String get pedigreeSaveBirdButton => 'حفظ الطائر';
+
+  @override
+  String get pedigreeChooseDateHint => 'اختر التاريخ';
+
+  @override
+  String get pedigreeDeleteBirdTitle => 'حذف الطائر';
+
+  @override
+  String get pedigreeDeleteBirdConfirm => 'هل أنت متأكد من حذف هذا الطائر؟';
+
+  @override
+  String get pedigreeViewTreeButton => 'شجرة النسب';
+
+  @override
+  String get pedigreeMedicationsTitle => 'ما تم تقديمه من علاج للطائر ';
+
+  @override
+  String get pedigreeAddButton => 'إضافة';
+
+  @override
+  String get pedigreeNoMedicationsMessage => 'لا توجد أدوية مسجلة بعد';
+
+  @override
+  String get pedigreeDeleteMedicationTitle => 'حذف السجل';
+
+  @override
+  String get pedigreeDeleteMedicationConfirm =>
+      'هل أنت متأكد من حذف سجل العلاج هذا؟';
+
+  @override
+  String get pedigreeAddMedicationTitle => 'إضافة دواء';
+
+  @override
+  String get pedigreeEditMedicationTitle => 'تعديل الدواء';
+
+  @override
+  String get pedigreeTreatmentDateLabel => 'تاريخ العلاج';
+
+  @override
+  String get pedigreeTreatmentTypeLabel => 'نوع العلاج';
+
+  @override
+  String get pedigreeTreatmentTypeHint => 'مثال: مضاد حيوي';
+
+  @override
+  String get pedigreeDosageLabel => 'الجرعة';
+
+  @override
+  String get pedigreeDosageHint => 'مثال: 5 مل مرتين يومياً';
+
+  @override
+  String get pedigreeMedicationNotesLabel => 'ملاحظات (اختياري)';
+
+  @override
+  String pedigreeMedicationSummary(String date, String dosage) {
+    return 'التاريخ: $date   •   الجرعة: $dosage';
+  }
+
+  @override
+  String get pedigreeCertRingNumberRequiredError => 'أدخل رقم حلقة الطائر';
+
+  @override
+  String get pedigreeCertGenericError => 'حدث خطأ، حاول مجدداً';
+
+  @override
+  String get pedigreeCertAddTitle => 'إضافة شهادة نسب';
+
+  @override
+  String get pedigreeCertInfoBanner =>
+      'أدخل بيانات نسب الطائر لإضافتها إلى سجله';
+
+  @override
+  String get pedigreeCertDataSectionTitle => 'بيانات النسب';
+
+  @override
+  String get pedigreeCertRingNumberLabel => 'رقم حلقة الطائر *';
+
+  @override
+  String get pedigreeCertRingNumberHint => 'أدخل رقم الدبلة';
+
+  @override
+  String get pedigreeCertDescriptionLabel => 'وصف النسب';
+
+  @override
+  String get pedigreeCertDescriptionHint => 'أدخل وصفاً للنسب (اختياري)';
+
+  @override
+  String get pedigreeCertSavingLabel => 'جارٍ الحفظ...';
+
+  @override
+  String get pedigreeCertSaveButton => 'حفظ شهادة النسب';
+
+  @override
+  String get almalwmatAlasasya => 'المعلومات الأساسية';
+
+  @override
+  String get mthalSbyd => 'مثال: سبيد';
+
+  @override
+  String get mtlwb => 'مطلوب';
+
+  @override
+  String get mthal => 'مثال: EG-2024-123456';
+
+  @override
+  String get mtlwb2 => 'مطلوب';
+
+  @override
+  String get mthalAbyd => 'مثال: أبيض';
+
+  @override
+  String get mtlwb3 => 'مطلوب';
+
+  @override
+  String get mthalHwmr => 'مثال: هومر';
+
+  @override
+  String get mtlwb4 => 'مطلوب';
+
+  @override
+  String get mwasfatIdafyaAnAltayr => 'مواصفات إضافية عن الطائر...';
+
+  @override
+  String get racingType5 => 'بيانات السباق';
+
+  @override
+  String get altsnyfAkhtyary => 'التصنيف (اختياري)';
+
+  @override
+  String get previous2 => 'سجل السباقات السابقة (اختياري)';
+
+  @override
+  String swrAltayrMtlwbSwrAla(Object _minImages) {
+    return 'صور الطائر (مطلوب $_minImages صور على الأقل)';
+  }
+
+  @override
+  String get lmYtmMnhIthnAlwswl => 'لم يتم منح إذن الوصول إلى الصور';
+
+  @override
+  String get fydywAlzajlMtlwb => 'فيديو الزاجل (مطلوب)';
+
+  @override
+  String get iaadaTswyrAlfydyw => 'إعادة تصوير الفيديو';
+
+  @override
+  String get tswyrFydywAlzajl => 'تصوير فيديو الزاجل';
+
+  @override
+  String get yrjaIdkhalAlwsf => 'يرجى إدخال الوصف';
+
+  @override
+  String get no30 => 'يرجى رفع صورة الغلاف';
+
+  @override
+  String get no31 => 'يرجى تحديد وقتي البدء والانتهاء';
+
+  @override
+  String get no32 => 'يجب أن يكون وقت الانتهاء بعد وقت البدء';
+
+  @override
+  String get minimumBid4 => 'يرجى إدخال الحد الأدنى للزيادة';
+
+  @override
+  String get add5 => 'يجب إضافة طائرين على الأقل';
+
+  @override
+  String multipleType2(Object _maxBirds) {
+    return 'الحد الأقصى لعدد الطيور في المزاد المتعدد هو $_maxBirds';
+  }
+
+  @override
+  String get no33 => 'لا يمكن إضافة نفس رقم الحلقة أكثر من مرة في نفس المزاد';
+
+  @override
+  String get yrjaIdkhalAsaarShyhaLjmya => 'يرجى إدخال أسعار صحيحة لجميع الطيور';
+
+  @override
+  String get almhlaYjbAnTkwnByn => 'المهلة يجب أن تكون بين 3 و 5 دقائق';
+
+  @override
+  String get yrjaAkhtyarMdaSdadAlarbwn => 'يرجى اختيار مدة سداد العربون';
+
+  @override
+  String get yrjaThdydAlijraAndAdm => 'يرجى تحديد الإجراء عند عدم دفع العربون';
+
+  @override
+  String get add6 => 'يرجى إضافة طريقة دفع واحدة على الأقل';
+
+  @override
+  String get yrjaIdkhalMblghArbwnDkhwl => 'يرجى إدخال مبلغ عربون دخول صحيح';
+
+  @override
+  String get add7 => 'يرجى إضافة طريقة دفع واحدة على الأقل لعربون الدخول';
+
+  @override
+  String fshlRfaSwrTayr(Object name) {
+    return 'فشل رفع صور طائر \"$name\"، يرجى المحاولة مجدداً';
+  }
+
+  @override
+  String get multipleType3 => 'مزاد متعدد';
+
+  @override
+  String get auction13 => 'معلومات المزاد';
+
+  @override
+  String get no34 => 'صورة الغلاف';
+
+  @override
+  String get no35 => 'صورة الغلاف';
+
+  @override
+  String get altwqyt => 'التوقيت';
+
+  @override
+  String get wqtAlbd => 'وقت البدء';
+
+  @override
+  String get akhtrWqtAlbd => 'اختر وقت البدء';
+
+  @override
+  String get no36 => 'وقت الانتهاء';
+
+  @override
+  String get no37 => 'اختر وقت الانتهاء';
+
+  @override
+  String get iadadatAlmzayda => 'إعدادات المزايدة';
+
+  @override
+  String get minimumBid5 => 'الحد الأدنى للزيادة';
+
+  @override
+  String get yrjaIdkhalQymaShyha => 'يرجى إدخال قيمة صحيحة';
+
+  @override
+  String get alwswmAkhtyary => 'الوسوم (اختياري)';
+
+  @override
+  String get mthalNadrMmyz => 'مثال: نادر، مميز';
+
+  @override
+  String tayr(Object value) {
+    return 'طائر $value';
+  }
+
+  @override
+  String get no38 => 'السعر الابتدائي';
+
+  @override
+  String get altmdydAltlqayy => 'التمديد التلقائي';
+
+  @override
+  String get no39 => 'تمديد المزاد تلقائياً عند وجود مزايدة قرب الانتهاء';
+
+  @override
+  String get mdaAltmdydBaldqayq => 'مدة التمديد (بالدقائق)';
+
+  @override
+  String get almhlaYjbAnTkwnByn2 => 'المهلة يجب أن تكون بين 3 و 5 دقائق';
+
+  @override
+  String get shrwtAldfa => 'شروط الدفع';
+
+  @override
+  String get auction14 => 'مزاد مشروط';
+
+  @override
+  String get auction15 => 'تفعيل شروط دفع خاصة للمزاد';
+
+  @override
+  String get arbwnAldkhwlShrtLlmzayda => 'عربون الدخول (شرط للمزايدة)';
+
+  @override
+  String get auction16 => 'يتطلب هذا المزاد عربون دخول للمزايدة';
+
+  @override
+  String get ok =>
+      'العميل يجب أن يدفع هذا العربون ويحصل على موافقتك قبل أن يتمكن من المزايدة على هذ…';
+
+  @override
+  String get mblghArbwnAldkhwl => 'مبلغ عربون الدخول';
+
+  @override
+  String get yrjaIdkhalMblghShyh => 'يرجى إدخال مبلغ صحيح';
+
+  @override
+  String get yrjaIdkhalAlwsf2 => 'يرجى إدخال الوصف';
+
+  @override
+  String get no40 => 'يرجى رفع صورة الغلاف';
+
+  @override
+  String get no41 => 'يجب أن يكون وقت الانتهاء بعد وقت البدء';
+
+  @override
+  String get minimumBid6 => 'يرجى إدخال الحد الأدنى للزيادة';
+
+  @override
+  String get no42 => 'يرجى إدخال السعر الابتدائي للزوج';
+
+  @override
+  String get almhlaYjbAnTkwnByn3 => 'المهلة يجب أن تكون بين 3 و 5 دقائق';
+
+  @override
+  String get yrjaAkhtyarMdaSdadAlarbwn2 => 'يرجى اختيار مدة سداد العربون';
+
+  @override
+  String get yrjaThdydAlijraAndAdm2 => 'يرجى تحديد الإجراء عند عدم دفع العربون';
+
+  @override
+  String get add8 => 'يرجى إضافة طريقة دفع واحدة على الأقل';
+
+  @override
+  String get yrjaIdkhalMblghArbwnDkhwl2 => 'يرجى إدخال مبلغ عربون دخول صحيح';
+
+  @override
+  String get add9 => 'يرجى إضافة طريقة دفع واحدة على الأقل لعربون الدخول';
+
+  @override
+  String get add10 => 'يرجى إضافة الطائر الأول';
+
+  @override
+  String get add11 => 'يرجى إضافة الطائر الثاني';
+
+  @override
+  String get no43 => 'لا يمكن اختيار نفس الطائر (نفس رقم الحلقة) مرتين';
+
+  @override
+  String get fshlRfaSwrAltayrAlawl =>
+      'فشل رفع صور الطائر الأول، يرجى المحاولة مجدداً';
+
+  @override
+  String get fshlRfaSwrAltayrAlthany =>
+      'فشل رفع صور الطائر الثاني، يرجى المحاولة مجدداً';
+
+  @override
+  String get altayrAlawl => 'الطائر الأول';
+
+  @override
+  String get altayrAlthany => 'الطائر الثاني';
+
+  @override
+  String get auction17 => 'معلومات المزاد';
+
+  @override
+  String get no44 => 'صورة الغلاف';
+
+  @override
+  String get no45 => 'صورة الغلاف';
+
+  @override
+  String get altwqyt2 => 'التوقيت';
+
+  @override
+  String get wqtAlbd2 => 'وقت البدء';
+
+  @override
+  String get akhtrWqtAlbd2 => 'اختر وقت البدء';
+
+  @override
+  String get no46 => 'وقت الانتهاء';
+
+  @override
+  String get no47 => 'اختر وقت الانتهاء';
+
+  @override
+  String get iadadatAlmzayda2 => 'إعدادات المزايدة';
+
+  @override
+  String get minimumBid7 => 'الحد الأدنى للزيادة';
+
+  @override
+  String get yrjaIdkhalQymaShyha2 => 'يرجى إدخال قيمة صحيحة';
+
+  @override
+  String get alwswmAkhtyary2 => 'الوسوم (اختياري)';
+
+  @override
+  String get mthalNadrMmyz2 => 'مثال: نادر، مميز';
+
+  @override
+  String get no48 => 'السعر الابتدائي للزوج';
+
+  @override
+  String get altmdydAltlqayy2 => 'التمديد التلقائي';
+
+  @override
+  String get no49 => 'تمديد المزاد تلقائياً عند وجود مزايدة قرب الانتهاء';
+
+  @override
+  String get mdaAltmdydBaldqayq2 => 'مدة التمديد (بالدقائق)';
+
+  @override
+  String get almhlaYjbAnTkwnByn4 => 'المهلة يجب أن تكون بين 3 و 5 دقائق';
+
+  @override
+  String get shrwtAldfa2 => 'شروط الدفع';
+
+  @override
+  String get auction18 => 'مزاد مشروط';
+
+  @override
+  String get auction19 => 'تفعيل شروط دفع خاصة للمزاد';
+
+  @override
+  String get arbwnAldkhwlShrtLlmzayda2 => 'عربون الدخول (شرط للمزايدة)';
+
+  @override
+  String get auction20 => 'يتطلب هذا المزاد عربون دخول للمزايدة';
+
+  @override
+  String get ok2 =>
+      'العميل يجب أن يدفع هذا العربون ويحصل على موافقتك قبل أن يتمكن من المزايدة على هذ…';
+
+  @override
+  String get mblghArbwnAldkhwl2 => 'مبلغ عربون الدخول';
+
+  @override
+  String get yrjaIdkhalMblghShyh2 => 'يرجى إدخال مبلغ صحيح';
+
+  @override
+  String get pairType5 => 'مزاد زوجي';
+
+  @override
+  String get altayrAlawl2 => 'الطائر الأول';
+
+  @override
+  String get altayrAlthany2 => 'الطائر الثاني';
+
+  @override
+  String get alasaar => 'الأسعار';
+
+  @override
+  String get yrjaIdkhalAlwsf3 => 'يرجى إدخال الوصف';
+
+  @override
+  String get no50 => 'يرجى رفع صورة الغلاف';
+
+  @override
+  String get no51 => 'يرجى تحديد وقتي البدء والانتهاء';
+
+  @override
+  String get no52 => 'يجب أن يكون وقت الانتهاء بعد وقت البدء';
+
+  @override
+  String get minimumBid8 => 'يرجى إدخال الحد الأدنى للزيادة';
+
+  @override
+  String get add12 => 'يجب إضافة طائرين على الأقل لمزاد السباق';
+
+  @override
+  String get no53 => 'لا يمكن إضافة نفس رقم الحلقة أكثر من مرة في نفس المزاد';
+
+  @override
+  String get yrjaIdkhalAsaarShyhaLjmya2 =>
+      'يرجى إدخال أسعار صحيحة لجميع الطيور';
+
+  @override
+  String get almhlaYjbAnTkwnByn5 => 'المهلة يجب أن تكون بين 3 و 5 دقائق';
+
+  @override
+  String get yrjaAkhtyarMdaSdadAlarbwn3 => 'يرجى اختيار مدة سداد العربون';
+
+  @override
+  String get yrjaThdydAlijraAndAdm3 => 'يرجى تحديد الإجراء عند عدم دفع العربون';
+
+  @override
+  String get add13 => 'يرجى إضافة طريقة دفع واحدة على الأقل';
+
+  @override
+  String get yrjaIdkhalMblghArbwnDkhwl3 => 'يرجى إدخال مبلغ عربون دخول صحيح';
+
+  @override
+  String get add14 => 'يرجى إضافة طريقة دفع واحدة على الأقل لعربون الدخول';
+
+  @override
+  String fshlRfaSwrTayr2(Object name) {
+    return 'فشل رفع صور طائر \"$name\"، يرجى المحاولة مجدداً';
+  }
+
+  @override
+  String get racingType6 => 'مزاد سباق (One Loft Race)';
+
+  @override
+  String get racingType7 => 'طيور السباق';
+
+  @override
+  String get auction21 => 'معلومات المزاد';
+
+  @override
+  String get no54 => 'صورة الغلاف';
+
+  @override
+  String get no55 => 'صورة الغلاف';
+
+  @override
+  String get altwqyt3 => 'التوقيت';
+
+  @override
+  String get wqtAlbd3 => 'وقت البدء';
+
+  @override
+  String get akhtrWqtAlbd3 => 'اختر وقت البدء';
+
+  @override
+  String get no56 => 'وقت الانتهاء';
+
+  @override
+  String get no57 => 'اختر وقت الانتهاء';
+
+  @override
+  String get iadadatAlmzayda3 => 'إعدادات المزايدة';
+
+  @override
+  String get minimumBid9 => 'الحد الأدنى للزيادة';
+
+  @override
+  String get yrjaIdkhalQymaShyha3 => 'يرجى إدخال قيمة صحيحة';
+
+  @override
+  String get alwswmAkhtyary3 => 'الوسوم (اختياري)';
+
+  @override
+  String get racingType8 => 'مثال: سباق، بطولة';
+
+  @override
+  String tayr2(Object value) {
+    return 'طائر $value';
+  }
+
+  @override
+  String get no58 => 'السعر الابتدائي';
+
+  @override
+  String get altmdydAltlqayy3 => 'التمديد التلقائي';
+
+  @override
+  String get no59 => 'تمديد المزاد تلقائياً عند وجود مزايدة قرب الانتهاء';
+
+  @override
+  String get mdaAltmdydBaldqayq3 => 'مدة التمديد (بالدقائق)';
+
+  @override
+  String get almhlaYjbAnTkwnByn6 => 'المهلة يجب أن تكون بين 3 و 5 دقائق';
+
+  @override
+  String get shrwtAldfa3 => 'شروط الدفع';
+
+  @override
+  String get auction22 => 'مزاد مشروط';
+
+  @override
+  String get auction23 => 'تفعيل شروط دفع خاصة للمزاد';
+
+  @override
+  String get arbwnAldkhwlShrtLlmzayda3 => 'عربون الدخول (شرط للمزايدة)';
+
+  @override
+  String get auction24 => 'يتطلب هذا المزاد عربون دخول للمزايدة';
+
+  @override
+  String get ok3 =>
+      'العميل يجب أن يدفع هذا العربون ويحصل على موافقتك قبل أن يتمكن من المزايدة على هذ…';
+
+  @override
+  String get mblghArbwnAldkhwl3 => 'مبلغ عربون الدخول';
+
+  @override
+  String get yrjaIdkhalMblghShyh3 => 'يرجى إدخال مبلغ صحيح';
+
+  @override
+  String get singleType2 => 'مزاد فردي';
+
+  @override
+  String get altayr => 'الطائر';
+
+  @override
+  String get altayr2 => 'الطائر';
+
+  @override
+  String get no60 => 'سعر الابتداء';
+
+  @override
+  String get no61 => 'سعر الابتداء *';
+
+  @override
+  String get yrjaIdkhalQymaShyha4 => 'يرجى إدخال قيمة صحيحة';
+
+  @override
+  String get altwqyt4 => 'التوقيت';
+
+  @override
+  String get wqtAlbdaya => 'وقت البداية';
+
+  @override
+  String get akhtrWqtAlbdaya => 'اختر وقت البداية';
+
+  @override
+  String get wqtAlnhaya => 'وقت النهاية';
+
+  @override
+  String get akhtrWqtAlnhaya => 'اختر وقت النهاية';
+
+  @override
+  String get iadadatAlmzayda4 => 'إعدادات المزايدة';
+
+  @override
+  String get yrjaIdkhalQymaShyha5 => 'يرجى إدخال قيمة صحيحة';
+
+  @override
+  String get alwswmAkhtyary4 => 'الوسوم (اختياري)';
+
+  @override
+  String get mthalNadrSrya => 'مثال: نادر، سريع';
+
+  @override
+  String get altmdydAltlqayy4 => 'التمديد التلقائي';
+
+  @override
+  String get auction25 => 'تمديد المزاد عند وجود مزايدة في اللحظات الأخيرة';
+
+  @override
+  String get mdaAltmdydBaldqayq4 => 'مدة التمديد بالدقائق';
+
+  @override
+  String get almhlaYjbAnTkwnByn7 => 'المهلة يجب أن تكون بين 3 و 5 دقائق';
+
+  @override
+  String get auction26 => 'شروط المزاد';
+
+  @override
+  String get auction27 => 'مزاد مشروط بعربون';
+
+  @override
+  String get no62 =>
+      'الفائز يدفع عربوناً خلال 60 دقيقة ثم يسدد الباقي خلال المدة المختارة';
+
+  @override
+  String get arbwnAldkhwlShrtLlmzayda4 => 'عربون الدخول (شرط للمزايدة)';
+
+  @override
+  String get auction28 => 'يتطلب هذا المزاد عربون دخول للمزايدة';
+
+  @override
+  String get ok4 =>
+      'العميل يجب أن يدفع هذا العربون ويحصل على موافقتك قبل أن يتمكن من المزايدة على هذ…';
+
+  @override
+  String get mblghArbwnAldkhwl4 => 'مبلغ عربون الدخول';
+
+  @override
+  String get yrjaIdkhalMblghShyh4 => 'يرجى إدخال مبلغ صحيح';
+
+  @override
+  String get ok5 =>
+      'يجب الحصول على موافقة البائع على عربون الدخول قبل المزايدة';
+
+  @override
+  String get now4 => 'فزت بالمزاد — ادفع العربون الآن';
+
+  @override
+  String get altyrMhjwzLkAkmlAlsdad => 'الطير محجوز لك — أكمل السداد';
+
+  @override
+  String get auction29 => 'فزت بالمزاد — أكمل الشراء';
+
+  @override
+  String auction30(int length) {
+    return 'سيتم إنهاء المزاد فوراً وترسية جميع الطيور ($length) على أعلى مز…';
+  }
+
+  @override
+  String get auction31 =>
+      'سيتم إنهاء المزاد فوراً وترسيته على أعلى مزايد. إذا لم توجد مزايدات سيُعتبر الطي…';
+
+  @override
+  String no63(Object percent, Object days) {
+    return 'ادفع عربون $percent% الآن، ثم الباقي خلال $days يوم عند الفوز';
+  }
+
+  @override
+  String get no64 =>
+      'ادفع عربوناً الآن، ثم الباقي خلال المدة التي حددها البائع عند الفوز';
+
+  @override
+  String get mzaydaAadya => 'مزايدة عادية';
+
+  @override
+  String get no65 => 'سداد كامل القيمة خلال 48 ساعة عند الفوز';
+
+  @override
+  String get mzaydaMshrwtaBarbwn => 'مزايدة مشروطة بعربون';
+
+  @override
+  String tlbatArbwnAldkhwlBantzarAlmrajaa(int pendingCount) {
+    return 'طلبات عربون الدخول ($pendingCount بانتظار المراجعة)';
+  }
+
+  @override
+  String get tlbatArbwnAldkhwl => 'طلبات عربون الدخول';
+
+  @override
+  String get no66 =>
+      'ساعة عند الفوز) أو مزايدة مشروطة بعربون (سداد عربون خلال 60 دقيقة';
+
+  @override
+  String get no67 => 'لحجز الطير، ثم الباقي خلال المدة الآتية).';
+
+  @override
+  String get singleType3 => 'مزاد فردي';
+
+  @override
+  String get tayrWahdAlsarYbdaMn =>
+      'طائر واحد — السعر يبدأ من تسعيرتك ويرتفع بالمزايدات';
+
+  @override
+  String get multipleType4 => 'مزاد متعدد';
+
+  @override
+  String get multipleType5 =>
+      'طيور متعددة في مزاد واحد — كل طائر له سعر ومزايدات مستقلة';
+
+  @override
+  String get pairType6 => 'مزاد زوجي';
+
+  @override
+  String get tayranBsarWahdMshtrkThkran =>
+      'طائران بسعر واحد مشترك — ذكران أو أنثيان أو مختلطان';
+
+  @override
+  String get racingType9 => 'مزاد سباق (One Loft Race)';
+
+  @override
+  String get view =>
+      'عدة طيور سباق — مزايدة مستقلة لكل طائر، مع عرض نتائج وتصنيف السباقات السابقة';
+
+  @override
+  String get auction32 => 'نتيجة المزاد';
+
+  @override
+  String get active4 => 'لم يعد هذا الفوز نشطاً';
+
+  @override
+  String get anthtMhlaSdadAlmblghAlmtbqy =>
+      'انتهت مهلة سداد المبلغ المتبقي وتم خصم العربون بالكامل لصالح البائع.';
+
+  @override
+  String get cancel3 =>
+      'تم إلغاء الفوز أو ترسية المزاد على مزايد آخر. راجع الإشعارات لمزيد من التفاصيل.';
+
+  @override
+  String get alarbwnQydAlmrajaa => 'العربون قيد المراجعة';
+
+  @override
+  String get tmRfdIthbatAlarbwn => 'تم رفض إثبات العربون';
+
+  @override
+  String submit2(Object rejectionReason) {
+    return 'السبب: $rejectionReason يمكنك إعادة الإرسال قبل انتهاء المهلة.';
+  }
+
+  @override
+  String get submit3 => 'يمكنك إعادة إرسال إثبات صحيح قبل انتهاء المهلة.';
+
+  @override
+  String get altyrMhjwzBasmk => 'الطير محجوز باسمك 🎉';
+
+  @override
+  String get tmQbwlAlarbwnWqflAltyr =>
+      'تم قبول العربون وقفل الطير من أي مزايدة أخرى. أكمل سداد المبلغ المتبقي قبل انتها…';
+
+  @override
+  String get view2 => 'عرض تفاصيل طلب الدفع';
+
+  @override
+  String get sdadAlmblghAlmtbqy => 'سداد المبلغ المتبقي';
+
+  @override
+  String get tmItmamAlshra => 'تم إتمام الشراء 🎉';
+
+  @override
+  String get tmAatmadAldfaWnqlMlkya =>
+      'تم اعتماد الدفع ونقل ملكية الطير إليك. مبروك!';
+
+  @override
+  String get view3 => 'عرض تفاصيل طلب الدفع';
+
+  @override
+  String get submit4 => 'دفع المبلغ كاملاً وإرسال الإثبات';
+
+  @override
+  String get notAvailable3 => 'حالة غير متاحة';
+
+  @override
+  String get no68 => 'لا يمكن عرض حالة هذا العنصر حالياً. حاول التحديث.';
+
+  @override
+  String get mzaydtkAlfayza => 'مزايدتك الفائزة:';
+
+  @override
+  String get auction33 =>
+      'مدة السداد ونسبة العربون ثابتتان — حددهما البائع عند إنشاء المزاد.';
+
+  @override
+  String get nsbaAlarbwnTatmdAlaAlmda =>
+      'نسبة العربون تعتمد على المدة التي تختارها — المدد يحددها البائع مسبقاً.';
+
+  @override
+  String get no69 => 'اضغط لاختيار صورة أو ملف الإثبات';
+
+  @override
+  String get mzaydtkAlfayza2 => 'مزايدتك الفائزة';
+
+  @override
+  String get almblghAlmtbqy => 'المبلغ المتبقي';
+
+  @override
+  String get almblghAlmtlwb => 'المبلغ المطلوب:';
+
+  @override
+  String get no70 => 'ملاحظة (اختياري)';
+
+  @override
+  String get tlbatArbwnAldkhwl2 => 'طلبات عربون الدخول';
+
+  @override
+  String get sbbAlrfdAkhtyary => 'سبب الرفض (اختياري)';
+
+  @override
+  String get bantzarAlmrajaa => 'بانتظار المراجعة';
+
+  @override
+  String get matmd => 'معتمد';
+
+  @override
+  String get mrfwd => 'مرفوض';
+
+  @override
+  String get amyl => 'عميل';
+
+  @override
+  String get auction34 => 'مزاداتي الفائزة';
+
+  @override
+  String get auction35 => 'مزاداتي الفائزة';
+
+  @override
+  String get bantzarAlarbwnDqyqa => 'بانتظار العربون — 60 دقيقة';
+
+  @override
+  String get mhjwzBantzarSdadAlmtbqy => 'محجوز — بانتظار سداد المتبقي';
+
+  @override
+  String get mktmlTmNqlAlmlkya => 'مكتمل — تم نقل الملكية';
+
+  @override
+  String get bantzarMrajaaAldfa => 'بانتظار مراجعة الدفع';
+
+  @override
+  String get bantzarAldfaAlkaml => 'بانتظار الدفع الكامل';
+
+  @override
+  String get shrwtAlbaya => 'شروط البائع';
+
+  @override
+  String get edit4 => 'تعديل الشرط';
+
+  @override
+  String get add15 => 'إضافة شرط جديد';
+
+  @override
+  String get alanwan => 'العنوان';
+
+  @override
+  String get mtlwb5 => 'مطلوب';
+
+  @override
+  String get mthalSyasaAlirjaa => 'مثال: سياسة الإرجاع';
+
+  @override
+  String get mtlwb6 => 'مطلوب';
+
+  @override
+  String get aktbTfasylAlshrtHna => 'اكتب تفاصيل الشرط هنا...';
+
+  @override
+  String get add16 => 'إضافة الشرط';
+
+  @override
+  String get rqmAlaybanAwAlhsab => 'رقم الآيبان أو الحساب';
+
+  @override
+  String get instaBay => 'إنستا باي';
+
+  @override
+  String get save6 => 'محفظة نقدية';
+
+  @override
+  String get save7 => 'رقم المحفظة';
+
+  @override
+  String get mwadSdadAlwdyaa => 'موعد سداد الوديعة';
+
+  @override
+  String get no71 => 'اختر موعد الاستحقاق';
+
+  @override
+  String get mdaSdadAlarbwn => 'مدة سداد العربون';
+
+  @override
+  String get no72 => 'في حال عدم دفع الفائز للعربون خلال 60 دقيقة';
+
+  @override
+  String get auction36 => 'إعادة فتح المزاد لمدة قصيرة (6 ساعات)';
+
+  @override
+  String get previous3 => 'ترسية الطير على المزايد السابق (بنفس سعره)';
+
+  @override
+  String get fwdafwn => 'فودافون';
+
+  @override
+  String get no73 => 'اتصالات';
+
+  @override
+  String get awrnj => 'أورنج';
+
+  @override
+  String get sbbAlrfdAkhtyary2 => 'سبب الرفض (اختياري)';
+
+  @override
+  String get bantzarMrajatk => 'بانتظار مراجعتك';
+
+  @override
+  String get matmdAltyrMhjwzLlfayz => 'معتمد — الطير محجوز للفائز';
+
+  @override
+  String get mrfwd2 => 'مرفوض';
+
+  @override
+  String get now5 => 'تم القبول — يمكنك المزايدة الآن';
+
+  @override
+  String get mrfwd3 => 'مرفوض';
+
+  @override
+  String get ok6 =>
+      'والحصول على موافقة البائع قبل التمكن من المزايدة على هذا المزاد.';
+
+  @override
+  String get tqdymTlbArbwnAldkhwl => 'تقديم طلب عربون الدخول';
+
+  @override
+  String get iaadaTqdymAltlb => 'إعادة تقديم الطلب';
+
+  @override
+  String km2(Object value, Object distanceKm) {
+    return '$value · $distanceKm كم';
+  }
+
+  @override
+  String get racingType10 => 'اسم السباق/المحطة';
+
+  @override
+  String get mtlwb7 => 'مطلوب';
+
+  @override
+  String get racingType11 => 'تاريخ السباق';
+
+  @override
+  String get almsafaKmAkhtyary => 'المسافة (كم) - اختياري';
+
+  @override
+  String get altrtybAlmrkz => 'الترتيب/المركز';
+
+  @override
+  String get enterValidNumber3 => 'أدخل رقمًا صحيحًا أكبر من صفر';
+
+  @override
+  String get tlbTwkyl => 'طلب توكيل';
+
+  @override
+  String get shrwtAltwkyl => 'شروط التوكيل';
+
+  @override
+  String get btqdymHthaAltlbAqrBan =>
+      'بتقديم هذا الطلب، أقر بأن جميع البيانات والمستندات المقدمة صحيحة';
+
+  @override
+  String get cancel4 =>
+      'وكاملة، وأتفهم أن أي معلومات مضللة قد تؤدي إلى رفض الطلب أو إلغاء';
+
+  @override
+  String get no74 =>
+      'التوكيل لاحقاً. أوافق على التقيد بسياسات وأنظمة منصة Pigeon Planet';
+
+  @override
+  String get no75 =>
+      'الخاصة بالوكلاء، وأتحمل المسؤولية الكاملة عن الأنشطة التي تجري';
+
+  @override
+  String get basmyFyAlmhafzaAlmkhssa => 'باسمي في المحافظة المخصصة.';
+
+  @override
+  String get akhtyarMlf => 'اختيار ملف';
+
+  @override
+  String get alswraAlshkhsya => 'الصورة الشخصية';
+
+  @override
+  String get asmAlwkyl => 'اسم الوكيل';
+
+  @override
+  String get rqmWatsab => 'رقم واتساب';
+
+  @override
+  String get asmAlnadyAltabaLh => 'اسم النادي التابع له';
+
+  @override
+  String get mthalJmayaAlabtalAlmhtrfynBasywt =>
+      'مثال: جمعية الأبطال المحترفين بأسيوط';
+
+  @override
+  String get nbthaTaryfya => 'نبذة تعريفية';
+
+  @override
+  String get aktbNbthaMkhtsraAnKhbrtk =>
+      'اكتب نبذة مختصرة عن خبرتك وسبب تقديمك لهذا الطلب...';
+
+  @override
+  String get aljnsyaAldwla => 'الجنسية / الدولة';
+
+  @override
+  String get almhafza => 'المحافظة';
+
+  @override
+  String get no76 => 'لا توجد محافظات متاحة';
+
+  @override
+  String get akhtrAlmhafza => 'اختر المحافظة';
+
+  @override
+  String get yrjaAkhtyarAlmhafza => 'يرجى اختيار المحافظة';
+
+  @override
+  String get hsabBnky => 'حساب بنكي';
+
+  @override
+  String get nfthAlmkhzwn => 'نفذ المخزون';
+
+  @override
+  String get now6 => 'اطلب الآن';
+
+  @override
+  String get nfthAlmkhzwn2 => 'نفذ المخزون';
+
+  @override
+  String get errorOccurred9 => 'حدث خطأ أثناء الطلب';
+
+  @override
+  String get qtaa2 => '/ قطعة';
+
+  @override
+  String get no77 => 'ملاحظة (اختياري)';
+
+  @override
+  String get no78 => 'ملاحظة للإدارة (اختياري)';
+
+  @override
+  String get alsaaat => 'الساعات';
+
+  @override
+  String get no79 => 'الوكلاء';
+
+  @override
+  String get klAlmarkat => 'كل الماركات';
+
+  @override
+  String get alsaaatAlilktrwnya => 'الساعات الإلكترونية';
+
+  @override
+  String get search5 => 'ابحث عن ساعة...';
+
+  @override
+  String view4(int shown, int total) {
+    return 'عرض $shown من $total ساعة';
+  }
+
+  @override
+  String get no80 => 'لا توجد ساعات متاحة حالياً';
+
+  @override
+  String get no81 => 'لا توجد ساعات مطابقة';
+
+  @override
+  String get klAldwl => 'كل الدول';
+
+  @override
+  String view5(int shown, int total) {
+    return 'عرض $shown من $total غرفة';
+  }
+
+  @override
+  String get pointsLabel2 => 'ربح نقاط';
+
+  @override
+  String get pointsLabel3 => 'صرف نقاط';
+
+  @override
+  String get no82 => 'انتهاء صلاحية';
+
+  @override
+  String get tsjylHsab => 'تسجيل حساب';
+
+  @override
+  String get auction37 => 'إتمام مزاد';
+
+  @override
+  String get mkafaaQymaAltlb => 'مكافأة قيمة الطلب';
+
+  @override
+  String get mkafaaItmamAltlb => 'مكافأة إتمام الطلب';
+
+  @override
+  String get auction38 => 'نشر مزاد';
+
+  @override
+  String get rating2 => 'تقييم مستلم';
+
+  @override
+  String get qbwlIhala => 'قبول إحالة';
+
+  @override
+  String get awlMzaydaMktmla => 'أول مزايدة مكتملة';
+
+  @override
+  String get fayzBalmwsm => 'فائز بالموسم';
+
+  @override
+  String get thwylKashbak => 'تحويل كاشباك';
+
+  @override
+  String get shraShara => 'شراء شارة';
+
+  @override
+  String get edit5 => 'تعديل إداري';
+
+  @override
+  String get notSpecified2 => 'مصدر غير محدد';
+
+  @override
+  String get nqta => 'نقطة';
+
+  @override
+  String get mkafaaTrhybyaBadTsjylAlhsab => 'مكافأة ترحيبية بعد تسجيل الحساب.';
+
+  @override
+  String get pointsLabel4 => 'نقاط فزت بها من عجلة الحظ.';
+
+  @override
+  String get auction39 => 'مكافأة مرتبطة بإتمام عملية مزاد.';
+
+  @override
+  String get mkafaaMhswbaBnaAlaQyma => 'مكافأة محسوبة بناء على قيمة الطلب.';
+
+  @override
+  String get mkafaaIdafyaBsbbItmamAltlb => 'مكافأة إضافية بسبب إتمام الطلب.';
+
+  @override
+  String get pointsLabel5 => 'نقاط تمت إضافتها بسبب نشر مزاد.';
+
+  @override
+  String get pointsLabel6 => 'نقاط بسبب تقييم مرتبط بحسابك.';
+
+  @override
+  String get mkafaaBsbbQbwlIhalaAw => 'مكافأة بسبب قبول إحالة أو دعوة.';
+
+  @override
+  String get mkafaaAwlMzaydaMktmla => 'مكافأة أول مزايدة مكتملة.';
+
+  @override
+  String get mkafaaMrtbtaBntyjaAwFwz => 'مكافأة مرتبطة بنتيجة أو فوز في موسم.';
+
+  @override
+  String get pointsLabel7 => 'تحويل من رصيد الكاشباك إلى نقاط.';
+
+  @override
+  String get pointsLabel8 => 'خصم نقاط لشراء شارة.';
+
+  @override
+  String get edit6 => 'تعديل تم إجراؤه من الإدارة.';
+
+  @override
+  String get save8 => 'تم تسجيل هذه الحركة في محفظة النقاط.';
+
+  @override
+  String add17(Object points, Object value) {
+    return 'تمت إضافة $points نقطة إلى رصيدك. السبب: $value. بعد هذه العملي…';
+  }
+
+  @override
+  String tmKhsmNqtaMnRsydk(Object points, Object value) {
+    return 'تم خصم $points نقطة من رصيدك. السبب: $value. بعد هذه العملية أص…';
+  }
+
+  @override
+  String tghyrRsydkBqymaNqtaAlsbb(Object points, Object value) {
+    return 'تغير رصيدك بقيمة $points نقطة. السبب: $value. الرصيد بعد العملي…';
+  }
+
+  @override
+  String get pointsLabel9 => 'تفاصيل حركة النقاط';
+
+  @override
+  String get mathaYanyHtha => 'ماذا يعني هذا؟';
+
+  @override
+  String get tfasylAlamlya => 'تفاصيل العملية';
+
+  @override
+  String get alsbb => 'السبب';
+
+  @override
+  String get nwaAlhrka => 'نوع الحركة';
+
+  @override
+  String get pointsLabel10 => 'عدد النقاط';
+
+  @override
+  String get alrsydBadAlamlya => 'الرصيد بعد العملية';
+
+  @override
+  String get almsdr => 'المصدر';
+
+  @override
+  String get shrhAlmsdr => 'شرح المصدر';
+
+  @override
+  String get kwdAlmsdr => 'كود المصدر';
+
+  @override
+  String get rqmAlmsdr => 'رقم المصدر';
+
+  @override
+  String get rqmAlamlya => 'رقم العملية';
+
+  @override
+  String get rqmAlmlf => 'رقم الملف';
+
+  @override
+  String get altarykhWalwqt => 'التاريخ والوقت';
+
+  @override
+  String view6(Object shown, int length) {
+    return 'عرض $shown من $length مزاد';
+  }
+
+  @override
+  String get no83 => 'لا توجد مزادات مطابقة';
+
+  @override
+  String view7(int length) {
+    return 'عرض جميع المزادات ($length)';
+  }
+
+  @override
+  String get no84 => 'ابحث بالاسم أو المنشأ...';
+
+  @override
+  String view8(Object shown, int length) {
+    return 'عرض $shown من $length مزاد';
+  }
+
+  @override
+  String get no85 => 'لا توجد مزادات مطابقة';
+
+  @override
+  String get klAldwl2 => 'كل الدول';
+
+  @override
+  String get no86 => 'ابحث بالاسم أو الدولة...';
+
+  @override
+  String view9(Object shown, int length) {
+    return 'عرض $shown من $length مربي';
+  }
+
+  @override
+  String get no87 => 'لا يوجد مربيون مطابقون';
+
+  @override
+  String get search6 => 'ابحث بالعنوان أو الوصف أو رقم الحلقة...';
+
+  @override
+  String view10(Object shown, int length) {
+    return 'عرض $shown من $length مزاد قادم';
+  }
+
+  @override
+  String get no88 => 'لا توجد مزادات قادمة مطابقة';
+
+  @override
+  String view11(int length) {
+    return 'عرض جميع المزادات ($length)';
+  }
+
+  @override
+  String get search7 => 'ابحث في المزادات...';
+
+  @override
+  String get no89 => 'لا توجد مزادات مطابقة';
+
+  @override
+  String get search8 => 'ابحث في منتجاتك...';
+
+  @override
+  String get no90 => 'لا توجد منتجات بعد';
+
+  @override
+  String get no91 => 'لا توجد منتجات مطابقة';
+
+  @override
+  String get search9 => 'ابحث باسم الطائر أو رقم الدبلة...';
+
+  @override
+  String view12(int shown, int total) {
+    return 'عرض $shown من $total طائر';
+  }
+
+  @override
+  String get no92 => 'لا توجد طيور في المتجر';
+
+  @override
+  String get no93 => 'لا توجد طيور مطابقة';
+
+  @override
+  String view13(int length) {
+    return 'عرض جميع الطيور ($length)';
+  }
+
+  @override
+  String get qymaAlfwzAlkamla => 'قيمة الفوز الكاملة';
+
+  @override
+  String alarbwnAlmdfwaYwm(Object depositTierDays) {
+    return 'العربون المدفوع ($depositTierDays يوم)';
+  }
+
+  @override
+  String get alarbwnAlmdfwa2 => 'العربون المدفوع';
+
+  @override
+  String get tarykhDfaAlarbwn => 'تاريخ دفع العربون';
+
+  @override
+  String get almtbqyHthaAltlb => 'المتبقي (هذا الطلب)';
+
+  @override
+  String get alajyal => 'الأجيال';
+
+  @override
+  String get no94 => 'الأسلاف';
+
+  @override
+  String get altayr3 => 'الطائر';
+
+  @override
+  String get tathrtAlqraa => 'تعذّرت القراءة';
+
+  @override
+  String get save9 => 'تعذّر حفظ الشجرة';
+
+  @override
+  String get edit7 => 'تعديل شجرة النسب';
+
+  @override
+  String get add18 => 'إضافة شجرة النسب';
+
+  @override
+  String get altayrAlaslyRqmAldblaMtlwb => 'الطائر الأصلي — رقم الدبلة مطلوب';
+
+  @override
+  String get save10 => 'حفظ الشجرة';
+
+  @override
+  String get altayrFqt => 'الطائر فقط';
+
+  @override
+  String hta(Object value) {
+    return 'حتى $value';
+  }
+
+  @override
+  String shhadaNsb2(Object exportKey) {
+    return 'شهادة نسب $exportKey';
+  }
+
+  @override
+  String get fshlTsdyrAlswra => 'فشل تصدير الصورة';
+
+  @override
+  String get fshlTsdyrMlf => 'فشل تصدير ملف PDF';
+
+  @override
+  String get pedigreeImageSaved => 'تم حفظ الصورة في معرض الصور';
+
+  @override
+  String get pedigreeImageSaveFailed =>
+      'تعذر حفظ الصورة في المعرض، تحقق من إذن الوصول للصور';
+
+  @override
+  String get pedigreePdfSaved => 'تم حفظ ملف PDF في الموقع الذي اخترته';
+
+  @override
+  String get akhtrMrbaaWahdaAlaAlaql =>
+      'اختر مربعاً واحداً على الأقل وحدد موضعه';
+
+  @override
+  String get yjbThdydAhdAlmrbaatBaatbarh =>
+      'يجب تحديد أحد المربعات باعتباره الطائر نفسه';
+
+  @override
+  String get no95 => 'لا يمكن اختيار نفس الموضع لأكثر من مربع';
+
+  @override
+  String get adkhlRqmAlhlqaLklMrba => 'أدخل رقم الحلقة لكل مربع محدد';
+
+  @override
+  String get mrajaaAlshjraAlkamla => 'مراجعة الشجرة الكاملة';
+
+  @override
+  String get almwdaFyAlshjra => 'الموضع في الشجرة';
+
+  @override
+  String get rqmAlhlqa => 'رقم الحلقة *';
+
+  @override
+  String get no96 => 'الاسم (اختياري)';
+
+  @override
+  String get lmYtmRfaShhadaNsb => 'لم يتم رفع شهادة نسب لهذا الطائر بعد';
+
+  @override
+  String get no97 => 'لا توجد شهادات نسب لهذا الطائر بعد';
+
+  @override
+  String get auction40 => 'من تفاصيل المزاد';
+
+  @override
+  String get view14 => 'افتح تفاصيل أي مزاد واضغط على زر \"عرض شهادة النسب\"';
+
+  @override
+  String get mnBtaqaAltayr => 'من بطاقة الطائر';
+
+  @override
+  String get afthBtaqaAltayrWadghtAla =>
+      'افتح بطاقة الطائر واضغط على زر \"شهادة النسب\"';
+
+  @override
+  String get altywrAlmwthqa => 'الطيور الموثّقة';
+
+  @override
+  String get shhadatAlnsbAlmwthqaTzhrBshara =>
+      'شهادات النسب الموثّقة تظهر بشارة خضراء على بطاقة الطائر';
+
+  @override
+  String get save11 => 'تعذر حفظ التعديلات';
+
+  @override
+  String get mthal2 => 'مثال: EG 3603-2022';
+
+  @override
+  String get asmAltayrAkhtyary => 'اسم الطائر (اختياري)';
+
+  @override
+  String get asmAlmalkAkhtyary => 'اسم المالك (اختياري)';
+
+  @override
+  String get no98 => 'نوع السلالة (اختياري)';
+
+  @override
+  String get racingType12 => 'نتائج السباق';
+
+  @override
+  String get mthal3 => 'مثال: 30th 200km 1602p';
+
+  @override
+  String get akhtrMnTywrk => 'اختر من طيورك';
+
+  @override
+  String get no99 => 'ابحث برقم الحلقة أو الاسم';
+
+  @override
+  String get no100 => 'الاتحاد';
+
+  @override
+  String get alsna => 'السنة';
+
+  @override
+  String get alrqm => 'الرقم';
+
+  @override
+  String get search10 => 'ابحث عن الدولة';
+
+  @override
+  String get submit5 => 'تم إرسال طلب شراء النقاط، بانتظار مراجعة الإدارة';
+
+  @override
+  String get adkhlMdyntk => 'أدخل مدينتك';
+
+  @override
+  String get alrqmAlqwmy => 'الرقم القومي';
+
+  @override
+  String get adkhlAlrqmAlqwmy => 'أدخل الرقم القومي';
+
+  @override
+  String get alanwan2 => 'العنوان';
+
+  @override
+  String get adkhlAnwank => 'أدخل عنوانك';
+
+  @override
+  String get tnzylKswra => 'تنزيل كصورة';
+
+  @override
+  String get nqlAlmlkya => 'نقل الملكية';
+
+  @override
+  String get nqlAlmlkya2 => 'نقل الملكية';
+
+  @override
+  String get search11 => 'ابحث باسم البائع أو رقم الهاتف';
+
+  @override
+  String get no101 => 'أضف ملاحظة للنقل...';
+
+  @override
+  String tfasylAlnql(Object id) {
+    return 'تفاصيل النقل #$id';
+  }
+
+  @override
+  String get malkAsly => 'مالك أصلي';
+
+  @override
+  String get rqmAlnql => 'رقم النقل';
+
+  @override
+  String get nwaAlnql => 'نوع النقل';
+
+  @override
+  String get rqmAlasl => 'رقم الأصل';
+
+  @override
+  String get auction41 => 'رقم الطير (مزاد)';
+
+  @override
+  String get hatfAlmrsl => 'هاتف المرسل';
+
+  @override
+  String get hatfAlmstlm => 'هاتف المستلم';
+
+  @override
+  String get tarykhAlnql => 'تاريخ النقل';
+
+  @override
+  String sjlMlkya(Object assetTitle) {
+    return 'سجل ملكية: $assetTitle';
+  }
+
+  @override
+  String get sjlNqlAlmlkya => 'سجل نقل الملكية';
+
+  @override
+  String get malkAsly2 => 'مالك أصلي';
+
+  @override
+  String egpigeonsPigeons(Object buyerRole) {
+    return '$buyerRole 1 — EG Pigeons';
+  }
+
+  @override
+  String gulfWings(Object buyerRole) {
+    return '$buyerRole 2 — Gulf Wings';
+  }
+
+  @override
+  String dohaPigeons(Object buyerRole) {
+    return '$buyerRole 5 — Doha Pigeons';
+  }
+
+  @override
+  String egpigeonsPigeons2(Object sellerRole) {
+    return '$sellerRole 1 — EG Pigeons';
+  }
+
+  @override
+  String gulfWings2(Object sellerRole) {
+    return '$sellerRole 2 — Gulf Wings';
+  }
+
+  @override
+  String dohaPigeons2(Object sellerRole) {
+    return '$sellerRole 5 — Doha Pigeons';
+  }
+
+  @override
+  String get exampleMailCom => 'example@mail.com';
+
+  @override
+  String depositReviewSummary(Object winner, Object days, Object amount) {
+    return 'الفائز: $winner • المدة: $days يوم • العربون: $amount';
+  }
+
+  @override
+  String get agentConsentText =>
+      'بتقديم هذا الطلب، أقر بأن جميع البيانات والمستندات المقدمة صحيحة وكاملة، وأتفهم أن أي معلومات مضللة قد تؤدي إلى رفض الطلب أو إلغاء التوكيل لاحقاً. أوافق على التقيد بسياسات وأنظمة منصة Pigeon Planet الخاصة بالوكلاء، وأتحمل المسؤولية الكاملة عن الأنشطة التي تجري باسمي في المحافظة المخصصة.';
+
+  @override
+  String get conditionalAuctionExplanation =>
+      'عند المزايدة يمكنك الاختيار بين مزايدة عادية (سداد كامل خلال 48 ساعة عند الفوز) أو مزايدة مشروطة بعربون (سداد عربون خلال 60 دقيقة لحجز الطير، ثم الباقي خلال المدة الآتية).';
+
+  @override
+  String entryDepositRequirement(Object amount) {
+    return 'يجب دفع عربون قدره $amount والحصول على موافقة البائع قبل التمكن من المزايدة على هذا المزاد.';
+  }
+
+  @override
+  String depositProofPendingApproval(Object amount, Object days) {
+    return 'تم إرسال إثبات دفع العربون ($amount — سداد خلال $days يوم). بانتظار موافقة البائع.';
+  }
+
+  @override
+  String get deadlineExpired => 'انتهت المهلة';
+
+  @override
+  String durationDaysHours(int days, int hours) {
+    return '$days يوم و $hours ساعة';
+  }
+
+  @override
+  String distanceInKm(Object distance) {
+    return '$distance كم';
+  }
+
+  @override
+  String get migratedText001 => 'يجب تصوير فيديو الزاجل';
+
+  @override
+  String get migratedText002 => 'اختر التصنيف';
+
+  @override
+  String get migratedText003 => 'إضافة سجل سباق سابق';
+
+  @override
+  String get migratedText004 => 'إضافة صور';
+
+  @override
+  String get migratedText005 => 'يرجى تفعيل الإذن من إعدادات التطبيق للمتابعة';
+
+  @override
+  String get migratedText006 => 'لم تتم إضافة أي طيور بعد';
+
+  @override
+  String get migratedText007 => 'أضف طائر';
+
+  @override
+  String get migratedText008 =>
+      'عند الفوز بالمزاد العادي، يجب على الفائز سداد قيمة الطير كاملة خلال 48 ساعة.';
+
+  @override
+  String get migratedText009 =>
+      'العميل يجب أن يدفع هذا العربون ويحصل على موافقتك قبل أن يتمكن من المزايدة على هذا المزاد';
+
+  @override
+  String get migratedText010 => 'أضف الطائر الأول للزوج';
+
+  @override
+  String get migratedText011 => 'أضف الطائر الأول';
+
+  @override
+  String get migratedText012 => 'أضف الطائر الثاني للزوج';
+
+  @override
+  String get migratedText013 => 'أضف الطائر الثاني';
+
+  @override
+  String get migratedText014 => 'لم تتم إضافة أي طيور سباق بعد';
+
+  @override
+  String get migratedText015 => 'مزاد السباق يتطلب طائرين على الأقل';
+
+  @override
+  String get migratedText016 => 'أضف طائر سباق';
+
+  @override
+  String get migratedText017 => 'لا يوجد سجل سباقات رسمي لهذا الطائر';
+
+  @override
+  String get migratedText018 => 'يرجى إضافة الطائر أولاً';
+
+  @override
+  String get migratedText019 => 'يرجى إدخال سعر ابتداء صحيح';
+
+  @override
+  String get migratedText020 => 'يرجى تحديد وقت البداية والنهاية';
+
+  @override
+  String get migratedText021 => 'وقت البداية يجب أن يكون في المستقبل';
+
+  @override
+  String get migratedText022 => 'وقت النهاية يجب أن يكون بعد وقت البداية';
+
+  @override
+  String get migratedText023 => 'فشل رفع الصور، يرجى المحاولة مجدداً';
+
+  @override
+  String get migratedText024 => 'تم إنهاء المزاد وترسية النتائج';
+
+  @override
+  String get migratedText025 => 'إنهاء المزاد الآن';
+
+  @override
+  String get migratedText026 =>
+      'سيتم إنهاء المزاد فوراً وترسيته على أعلى مزايد. إذا لم توجد مزايدات سيُعتبر الطير غير مباع. هل أنت متأكد؟';
+
+  @override
+  String get migratedText027 => 'إنهاء المزاد';
+
+  @override
+  String get migratedText028 => 'اختر نوع المزايدة';
+
+  @override
+  String get migratedText029 => 'سجل السباقات كما ذكره البائع';
+
+  @override
+  String get migratedText030 => 'اختر نوع المزاد';
+
+  @override
+  String get migratedText031 => 'حدد نوع المزاد الذي تريد إنشاءه';
+
+  @override
+  String get migratedText032 =>
+      'تم إرسال إثبات العربون — بانتظار مراجعة البائع';
+
+  @override
+  String get migratedText033 =>
+      'تم قبول العربون وقفل الطير من أي مزايدة أخرى. أكمل سداد المبلغ المتبقي قبل انتهاء المدة.';
+
+  @override
+  String get migratedText034 => 'المتبقي لدفع العربون';
+
+  @override
+  String get migratedText035 =>
+      'عدم دفع العربون خلال المهلة يؤدي إلى إلغاء الفوز والحظر من المزايدة';
+
+  @override
+  String get migratedText036 => 'المتبقي لإتمام الدفع';
+
+  @override
+  String get migratedText037 => '1. مدة سداد المبلغ المتبقي';
+
+  @override
+  String get migratedText038 => '2. ادفع عبر إحدى طرق الدفع';
+
+  @override
+  String get migratedText039 => '3. ارفع إثبات الدفع';
+
+  @override
+  String get migratedText040 => 'إرسال إثبات العربون';
+
+  @override
+  String get migratedText041 => 'تم نسخ رقم الحساب';
+
+  @override
+  String get migratedText042 => 'طرق الدفع المتاحة';
+
+  @override
+  String get migratedText043 => 'المتبقي للسداد:';
+
+  @override
+  String get migratedText044 =>
+      'عدم سداد المبلغ المتبقي خلال المدة = خسارة العربون بالكامل (100%) لصالح البائع.';
+
+  @override
+  String get migratedText045 => 'مزاد فوري — المطلوب دفع المبلغ كاملاً';
+
+  @override
+  String get migratedText046 => 'إرسال إثبات الدفع';
+
+  @override
+  String get migratedText047 => 'لا توجد طلبات عربون دخول حتى الآن';
+
+  @override
+  String get migratedText048 => 'رفض طلب عربون الدخول';
+
+  @override
+  String get migratedText049 => 'تم استرداد العربون لهذا العميل';
+
+  @override
+  String get migratedText050 => 'تعذر عرض صورة الإثبات';
+
+  @override
+  String get migratedText051 => 'تحديد كمسترد';
+
+  @override
+  String get migratedText052 => 'لم تفز بأي مزاد بعد';
+
+  @override
+  String get migratedText053 => 'لا توجد شروط بعد';
+
+  @override
+  String get migratedText054 => 'أضف شروطك كبائع وستظهر على جميع مزاداتك';
+
+  @override
+  String get migratedText055 => 'أضف شرطاً';
+
+  @override
+  String get migratedText056 => 'اختر صورة الغلاف';
+
+  @override
+  String get migratedText057 =>
+      'اختر مدة واحدة فقط — نسبة العربون ثابتة لكل مدة، ولا يمكن للمشتري تغييرها.';
+
+  @override
+  String get migratedText058 => 'تم إنشاء المزاد بنجاح!';
+
+  @override
+  String get migratedText059 => 'سيظهر مزادك للمشترين فور انتهاء مراجعته';
+
+  @override
+  String get migratedText060 => 'الذهاب للرئيسية';
+
+  @override
+  String get migratedText061 => 'PIGEON PLANET';
+
+  @override
+  String get migratedText062 => 'رفض إثبات العربون';
+
+  @override
+  String get migratedText063 => 'العربون (عربون المزاد المشروط)';
+
+  @override
+  String get migratedText064 => 'قبول وحجز الطير';
+
+  @override
+  String get migratedText065 => 'عربون الدخول مطلوب للمزايدة';
+
+  @override
+  String get migratedText066 => 'اختر طريقة الدفع';
+
+  @override
+  String get migratedText067 => 'يرجى اختيار تاريخ السباق';
+
+  @override
+  String get migratedText068 => 'سجل سباق سابق';
+
+  @override
+  String get migratedText069 => 'يجب متابعة البائع أولاً';
+
+  @override
+  String get migratedText070 => 'تابع هذا البائع لتتمكن من التواصل معه';
+
+  @override
+  String get migratedText071 => 'العودة';
+
+  @override
+  String get migratedText072 => 'ابدأ المحادثة بإرسال رسالة';
+
+  @override
+  String get migratedText073 => 'لا توجد محادثات بعد';
+
+  @override
+  String get migratedText074 => 'تواصل مع البائعين من صفحة ملفاتهم الشخصية';
+
+  @override
+  String get migratedText075 => 'لا توجد شكاوى حتى الآن';
+
+  @override
+  String get migratedText076 => 'ملاحظة الإدارة';
+
+  @override
+  String get migratedText077 => 'تم إرسال طلبك بنجاح، سيتم المراجعة قريباً';
+
+  @override
+  String get migratedText078 =>
+      'يرجى قراءة الشروط والمتطلبات التالية بعناية قبل تقديم طلب التوكيل';
+
+  @override
+  String get migratedText079 => 'أوافق على الشروط وأكمل الطلب';
+
+  @override
+  String get migratedText080 =>
+      'لم يتم تحديد شروط بعد. يمكنك المتابعة وتقديم الطلب.';
+
+  @override
+  String get migratedText081 => 'إقرار الموافقة';
+
+  @override
+  String get migratedText082 => 'فشل رفع الملف، حاول مرة أخرى';
+
+  @override
+  String get migratedText083 => 'يرجى رفع صورة شخصية أولاً';
+
+  @override
+  String get migratedText084 => 'يرجى رفع وثيقة الهوية أولاً';
+
+  @override
+  String get migratedText085 => 'اختر الدولة';
+
+  @override
+  String get migratedText086 => 'تم الرفع بنجاح';
+
+  @override
+  String get migratedText087 => 'اضغط لاختيار صورة';
+
+  @override
+  String get migratedText088 => 'وثيقة الهوية / المستند';
+
+  @override
+  String get migratedText089 => 'اضغط لرفع صورة الهوية أو المستند';
+
+  @override
+  String get migratedText090 => 'تم إرسال إثبات الدفع، سيتم المراجعة قريباً';
+
+  @override
+  String get migratedText091 => 'رجوع';
+
+  @override
+  String get migratedText092 => 'اضغط لتشغيل الفيديو';
+
+  @override
+  String get migratedText093 => 'أرسل المبلغ وارفق صورة إيصال الدفع';
+
+  @override
+  String get migratedText094 =>
+      'لا توجد وسائل دفع متاحة لهذه الساعة حالياً، تواصل مع الإدارة';
+
+  @override
+  String get migratedText095 => 'اختر وسيلة الدفع';
+
+  @override
+  String get migratedText096 => 'تم الرفع';
+
+  @override
+  String get migratedText097 => 'اضغط لإضافة صورة الإيصال';
+
+  @override
+  String get migratedText098 => 'كاميرا أو معرض الصور';
+
+  @override
+  String get migratedText099 => 'يرجى اختيار وسيلة الدفع أولاً';
+
+  @override
+  String get migratedText100 => 'الرجاء رفع صورة الإيصال أولاً';
+
+  @override
+  String get migratedText101 => 'تم نسخ البيانات';
+
+  @override
+  String get migratedText102 => 'اطلب أن تصبح وكيلاً';
+
+  @override
+  String get migratedText103 => 'المتاح فقط';
+
+  @override
+  String get migratedText104 => 'الساعة الإلكترونية';
+
+  @override
+  String get migratedText105 => 'لا يوجد وكلاء متاحون';
+
+  @override
+  String get migratedText106 => 'نفذ';
+
+  @override
+  String get migratedText107 => 'لا تتابع أحداً بعد';
+
+  @override
+  String get migratedText108 =>
+      'ابحث عن مربيين وتابعهم لترى مزاداتهم ومنتجاتهم أولاً';
+
+  @override
+  String get migratedText109 => 'لا توجد اقتراحات حالياً';
+
+  @override
+  String get migratedText110 => 'تابع بائعين لتحصل على اقتراحات مشابهة';
+
+  @override
+  String get migratedText111 => 'اكتشف الحسابات النشطة والمميزة';
+
+  @override
+  String get migratedText112 => 'تعذّر تحميل الغرف';
+
+  @override
+  String get migratedText113 => 'تحقق من الاتصال وحاول مرة أخرى';
+
+  @override
+  String get migratedText114 => 'تحكم الغرف';
+
+  @override
+  String get migratedText115 => 'اعرض جميع الاحصائيات';
+
+  @override
+  String get migratedText116 => 'لا توجد لفات بعد';
+
+  @override
+  String get migratedText117 => 'ستظهر هنا نتائج لفات عجلة الحظ الخاصة بك';
+
+  @override
+  String get migratedText118 => 'جارٍ التحميل…';
+
+  @override
+  String get migratedText119 => 'قراءة الكل';
+
+  @override
+  String get migratedText120 => 'تفاصيل العربون';
+
+  @override
+  String get migratedText121 => 'تعديل النسب';
+
+  @override
+  String get migratedText122 => 'لم يتم العثور على شجرة النسب';
+
+  @override
+  String get migratedText123 => 'عرض شجرة النسب كاملة';
+
+  @override
+  String get migratedText124 => 'كل الحالات';
+
+  @override
+  String get migratedText125 => 'كل الألوان';
+
+  @override
+  String get migratedText126 => 'لا توجد شهادات نسب';
+
+  @override
+  String get migratedText127 => 'البيانات المستخرجة (OCR)';
+
+  @override
+  String get migratedText128 => 'لم يتم اكتشاف أي مربعات في الصورة بعد';
+
+  @override
+  String get migratedText129 => 'المراجعة اليدوية';
+
+  @override
+  String get migratedText130 => 'أدخل رقم حلقة الطائر الأصلي';
+
+  @override
+  String get migratedText131 => 'اختياري — اضغط للإضافة';
+
+  @override
+  String get migratedText132 => 'السابق';
+
+  @override
+  String get migratedText133 => 'عدد الأجيال المطلوب تصديرها';
+
+  @override
+  String get migratedText134 => 'حفظ كصورة';
+
+  @override
+  String get migratedText135 => 'حفظ كملف PDF';
+
+  @override
+  String get migratedText136 => 'تعديل الشجرة';
+
+  @override
+  String get migratedText137 => 'شهادة نسب الحمام';
+
+  @override
+  String get migratedText138 => 'صورة الطائر غير متاحة';
+
+  @override
+  String get migratedText139 => 'بيانات مالك شهادة النسب';
+
+  @override
+  String get migratedText140 => 'لا توجد بيانات متاحة';
+
+  @override
+  String get migratedText141 => 'LOFT-Manager • Pigeon Planet';
+
+  @override
+  String get migratedText142 =>
+      'حدد لكل مربع مكانه في شجرة النسب (الطائر، الأب، الأم...) وصحّح رقم الحلقة إن لزم. مربع واحد فقط يجب أن يكون \"الطائر نفسه\".';
+
+  @override
+  String get migratedText143 => 'حفظ الشجرة الكاملة';
+
+  @override
+  String get migratedText144 => 'تعذّرت قراءة هذا المربع';
+
+  @override
+  String get migratedText145 => 'تجاهل هذا المربع';
+
+  @override
+  String get migratedText146 => 'عرض النسب';
+
+  @override
+  String get migratedText147 => 'اكتشف الطيور الموثّقة';
+
+  @override
+  String get migratedText148 =>
+      'يمكنك الاطلاع على شهادة نسب أي طائر من خلال صفحة تفاصيله';
+
+  @override
+  String get migratedText149 => 'كيفية الوصول';
+
+  @override
+  String get migratedText150 => 'إضافة سلف';
+
+  @override
+  String get migratedText151 => 'تعديل البيانات';
+
+  @override
+  String get migratedText152 => 'أدخل رقم الدبلة قبل الحفظ';
+
+  @override
+  String get migratedText153 => 'تعديل بيانات بطاقة النسب';
+
+  @override
+  String get migratedText154 => 'إضافة نتيجة سباق';
+
+  @override
+  String get migratedText155 => 'أضف صورة الطائر *';
+
+  @override
+  String get migratedText156 => 'لا توجد طيور';
+
+  @override
+  String get migratedText157 => 'أضف طيورك وأشجار نسبها لعرضها هنا';
+
+  @override
+  String get migratedText158 =>
+      'يحتاج التطبيق إذن الوصول إلى الكاميرا لمسح الرمز';
+
+  @override
+  String get migratedText159 => 'Pigeon Planet';
+
+  @override
+  String get migratedText160 => 'امسح للتحقق';
+
+  @override
+  String get migratedText161 => 'هوية رقمية موثّقة — كوكب الحمام';
+
+  @override
+  String get migratedText162 => 'العودة لطيوري';
+
+  @override
+  String get migratedText163 => 'وثائق النسب';
+
+  @override
+  String get migratedText164 => 'لا توجد وثائق نسب مرفوعة لهذا الطائر';
+
+  @override
+  String get migratedText165 => 'الصور';
+
+  @override
+  String get migratedText166 => 'EG-2024-001';
+
+  @override
+  String get migratedText167 =>
+      'يجب إضافة ٤ صور على الأقل (حد أقصى ٨ صور) من زوايا مختلفة: جانبي، أمامي، من فوق، الحلقة';
+
+  @override
+  String get migratedText168 => 'اكتمل الحد الأدنى';
+
+  @override
+  String get migratedText169 => 'رمز التحقق الرقمي';
+
+  @override
+  String get migratedText170 => 'اضغط زر التسجيل للبدء';
+
+  @override
+  String get migratedText171 => 'جاري دمج مقاطع الفيديو...';
+
+  @override
+  String get migratedText172 => 'هذا قد يستغرق بضع ثوانٍ';
+
+  @override
+  String get migratedText173 => 'تخطي الفيديو والمتابعة';
+
+  @override
+  String get migratedText174 => 'تم التصوير بنجاح!';
+
+  @override
+  String get migratedText175 => 'تم دمج الفيديو وإضافة العلامة المائية';
+
+  @override
+  String get migratedText176 => 'عرض المعاينة';
+
+  @override
+  String get migratedText177 => 'اشترِ النقاط';
+
+  @override
+  String get migratedText178 => 'اختر باقة نقاط لشرائها نقداً';
+
+  @override
+  String get migratedText179 => 'لا توجد باقات نقاط متاحة حالياً';
+
+  @override
+  String get migratedText180 => 'طلب شراء نقاط معلق';
+
+  @override
+  String get migratedText181 => 'اشترِ الآن';
+
+  @override
+  String get migratedText182 =>
+      'يمكنك إرفاق صورة أو ملف إثبات الدفع ليتمكن المشرف من مراجعته';
+
+  @override
+  String get migratedText183 =>
+      'تم إنشاء الغرفة بنجاح، يمكنك التبديل إليها الآن';
+
+  @override
+  String get migratedText184 => 'تعديل رقم الهاتف';
+
+  @override
+  String get migratedText185 => 'حذف الملف الشخصي';
+
+  @override
+  String get migratedText186 =>
+      'هل أنت متأكد من حذف هذا الملف الشخصي؟ لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String get migratedText187 => 'تم تحديث الملف الشخصي';
+
+  @override
+  String get migratedText188 => 'تم تحديث صورة الملف الشخصي';
+
+  @override
+  String get migratedText189 => 'تم تحديث رقم الهاتف';
+
+  @override
+  String get migratedText190 => 'حفظ التغييرات';
+
+  @override
+  String get migratedText191 => 'سيتم تعطيل هذا الحساب نهائياً';
+
+  @override
+  String get migratedText192 => 'تم تحديث الغرفة بنجاح';
+
+  @override
+  String get migratedText193 => 'تعديل الصورة';
+
+  @override
+  String get migratedText194 => 'الحالية';
+
+  @override
+  String get migratedText195 => 'حذف الغرفة';
+
+  @override
+  String get migratedText196 => 'لا توجد عروض متاحة الآن';
+
+  @override
+  String get migratedText197 => 'تابعنا للحصول على أحدث العروض والتخفيضات';
+
+  @override
+  String get migratedText198 => 'تم حفظ الصورة بنجاح';
+
+  @override
+  String get migratedText199 => 'تعذّر حفظ الصورة';
+
+  @override
+  String get migratedText200 => 'لا توجد نتائج لهذا السباق بعد';
+
+  @override
+  String get migratedText201 => 'المتسابق / الحلقة';
+
+  @override
+  String get migratedText202 => 'السرعة / المسافة';
+
+  @override
+  String get migratedText203 => 'لا توجد تقييمات أو تعليقات بعد';
+
+  @override
+  String get migratedText204 => 'أضف تقييمك';
+
+  @override
+  String get migratedText205 => 'أضف تعليقك';
+
+  @override
+  String get migratedText206 => 'تم استخدام كود الإحالة بنجاح! 🎉';
+
+  @override
+  String get migratedText207 => 'كود الإحالة الخاص بك';
+
+  @override
+  String get migratedText208 =>
+      'شارك هذا الكود مع أصدقائك وأرباح مكافآت عند تسجيلهم';
+
+  @override
+  String get migratedText209 => 'تم نسخ رابط المشاركة';
+
+  @override
+  String get migratedText210 => 'نسخ رابط المشاركة';
+
+  @override
+  String get migratedText211 => 'تم نسخ الكود';
+
+  @override
+  String get migratedText212 => 'استخدام كود إحالة';
+
+  @override
+  String get migratedText213 => 'أدخل كود إحالة صديق للحصول على مكافأة';
+
+  @override
+  String get migratedText214 => 'استخدام الكود';
+
+  @override
+  String get migratedText215 => 'إضافة منتج';
+
+  @override
+  String get migratedText216 => 'اضغط + لإضافة منتجك الأول';
+
+  @override
+  String get migratedText217 => 'جاري رفع الصور...';
+
+  @override
+  String get migratedText218 => 'سيظهر المنتج للمشترين في المتجر';
+
+  @override
+  String get migratedText219 => 'لا توجد باقة نشطة — ستُرفض عملية النشر';
+
+  @override
+  String get migratedText220 => 'حذف المنتج';
+
+  @override
+  String get migratedText221 => 'معروض';
+
+  @override
+  String get migratedText222 => 'اختر باقتك';
+
+  @override
+  String get migratedText223 => 'اشترك لتتمكن من إنشاء المزادات';
+
+  @override
+  String get migratedText224 => 'لا توجد باقات متاحة حالياً';
+
+  @override
+  String get migratedText225 => 'الباقات المتاحة';
+
+  @override
+  String get migratedText226 => 'طلب اشتراك معلق';
+
+  @override
+  String get migratedText227 => 'النقاط المتبقية';
+
+  @override
+  String get migratedText228 => 'نقاطك على وشك النفاد، جدد اشتراكك قريباً';
+
+  @override
+  String get migratedText229 => 'تم نقل الملكية بنجاح';
+
+  @override
+  String get migratedText230 => 'الطير المراد نقله';
+
+  @override
+  String get migratedText231 => 'طير';
+
+  @override
+  String get migratedText232 => 'المستلم';
+
+  @override
+  String get migratedText233 => 'تأكيد نقل الملكية';
+
+  @override
+  String get migratedText234 => 'لا يوجد سجل نقل ملكية بعد';
+
+  @override
+  String fileSizeKilobytes(Object name, Object size) {
+    return '$name ($size ك.ب)';
+  }
+
+  @override
+  String get sellerLoftNameLabel => 'اسم اللوفت';
+
+  @override
+  String get sellerLoftNameHint => 'أدخل اسم اللوفت';
+
+  @override
+  String get sellerLoftNameRequiredError => 'اسم اللوفت مطلوب';
+
+  @override
+  String get loftDrawerAllPigeons => 'حمامي';
+
+  @override
+  String get loftDrawerStock => 'ستوك';
+
+  @override
+  String get loftDrawerFlying => 'طيران';
+
+  @override
+  String get loftDrawerStatusSection => 'حالة الطيور';
+
+  @override
+  String get loftDrawerDead => 'مات';
+
+  @override
+  String get loftDrawerLost => 'مفقود';
+
+  @override
+  String get loftDrawerSold => 'مباع';
+
+  @override
+  String get loftDrawerLostOlr => 'مفقود في OLR';
+
+  @override
+  String get loftDrawerActiveRace => 'موجود في OLR';
+
+  @override
+  String get loftDrawerMedicationLog => 'جدول الادويه لحمامي';
+
+  @override
+  String get loftDrawerProfile => 'الملف الشخصي';
+
+  @override
+  String get loftDrawerPackages => 'خطه اشتراك الباقة';
+
+  @override
+  String get pedigreePackagesTitle => 'باقات النسب';
+
+  @override
+  String get pedigreePackagesSubtitle => 'اشترك لتتمكن من إضافة طيور للنسب';
+
+  @override
+  String get pedigreePackagesEmptyCatalog => 'لا توجد باقات نسب متاحة حالياً';
+
+  @override
+  String pedigreePackagesQuotaFeature(Object limit) {
+    return 'حتى $limit طائر';
+  }
+
+  @override
+  String get pedigreePackagesRemainingBirdsLabel => 'الطيور المتبقية';
+
+  @override
+  String get pedigreePackagesLowQuotaWarning =>
+      'حصة الطيور في باقتك على وشك النفاد، جدد قريباً';
+
+  @override
+  String get pedigreePackagesExhaustedWarning =>
+      'نفدت حصة الطيور في باقتك. جدد الباقة لإضافة المزيد من الطيور.';
+
+  @override
+  String get pedigreePackagesNoActiveMessage =>
+      'لا توجد باقة نسب نشطة. اشترك بالأسفل لتبدأ في إضافة الطيور.';
+
+  @override
+  String get pedigreePackagesRenewCta => 'تجديد';
+
+  @override
+  String get close => 'إغلاق';
 }

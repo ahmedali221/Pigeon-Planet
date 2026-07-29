@@ -11,6 +11,7 @@ import '../../../../core/services/cloudinary_service.dart';
 import '../../../../core/services/permission_service.dart';
 import '../../model/agent_request_model.dart';
 import '../../viewmodel/agent_request_bloc.dart';
+import 'package:pigeon_planet/l10n/app_localizations.dart';
 
 // ── Entry point ───────────────────────────────────────────────────────────────
 
@@ -70,13 +71,14 @@ class _AgentRequestViewState extends State<_AgentRequestView> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return BlocListener<AgentRequestBloc, AgentRequestState>(
       listenWhen: (p, c) => p.submitStatus != c.submitStatus,
       listener: (context, state) {
         if (state.submitStatus == AgentRequestSubmitStatus.success) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('تم إرسال طلبك بنجاح، سيتم المراجعة قريباً'),
+            SnackBar(
+              content: Text(l.migratedText077),
               behavior: SnackBarBehavior.floating,
             ),
           );
@@ -85,7 +87,7 @@ class _AgentRequestViewState extends State<_AgentRequestView> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content:
-                  Text(state.errorMessage ?? 'حدث خطأ، حاول مرة أخرى'),
+                  Text(state.errorMessage ?? l.tryAgainError),
               backgroundColor: Colors.red,
               behavior: SnackBarBehavior.floating,
             ),
@@ -104,7 +106,7 @@ class _AgentRequestViewState extends State<_AgentRequestView> {
             onPressed: _goBack,
           ),
           title: Text(
-            _step == 0 ? 'شروط التوكيل' : 'طلب توكيل',
+            _step == 0 ? AppLocalizations.of(context).shrwtAltwkyl : AppLocalizations.of(context).tlbTwkyl,
             style: const TextStyle(
               color: AppColors.textPrimary,
               fontWeight: FontWeight.bold,
@@ -126,13 +128,6 @@ class _AgentRequestViewState extends State<_AgentRequestView> {
 }
 
 // ── Step 1: Conditions ────────────────────────────────────────────────────────
-
-const _kDemoConsentText =
-    'بتقديم هذا الطلب، أقر بأن جميع البيانات والمستندات المقدمة صحيحة '
-    'وكاملة، وأتفهم أن أي معلومات مضللة قد تؤدي إلى رفض الطلب أو إلغاء '
-    'التوكيل لاحقاً. أوافق على التقيد بسياسات وأنظمة منصة Pigeon Planet '
-    'الخاصة بالوكلاء، وأتحمل المسؤولية الكاملة عن الأنشطة التي تجري '
-    'باسمي في المحافظة المخصصة.';
 
 class _ConditionsStep extends StatelessWidget {
   final VoidCallback onAgree;
@@ -169,9 +164,9 @@ class _ConditionsStep extends StatelessWidget {
                         const Icon(Icons.info_outline_rounded,
                             color: AppColors.primary, size: 22),
                         const SizedBox(width: 10),
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'يرجى قراءة الشروط والمتطلبات التالية بعناية قبل تقديم طلب التوكيل',
+                            AppLocalizations.of(context).migratedText078,
                             style: TextStyle(
                               fontSize: 13,
                               color: AppColors.primary,
@@ -196,7 +191,9 @@ class _ConditionsStep extends StatelessWidget {
                   const SizedBox(height: 20),
 
                   // Demo consent text
-                  _ConsentCard(text: _kDemoConsentText),
+                  _ConsentCard(
+                    text: AppLocalizations.of(context).agentConsentText,
+                  ),
                 ],
               ),
             ),
@@ -216,8 +213,8 @@ class _ConditionsStep extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    child: const Text(
-                      'أوافق على الشروط وأكمل الطلب',
+                    child: Text(
+                      AppLocalizations.of(context).migratedText079,
                       style: TextStyle(
                           fontSize: 15, fontWeight: FontWeight.bold),
                     ),
@@ -287,6 +284,7 @@ class _EmptyConditionsNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -294,8 +292,8 @@ class _EmptyConditionsNote extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: Colors.grey.shade200),
       ),
-      child: const Text(
-        'لم يتم تحديد شروط بعد. يمكنك المتابعة وتقديم الطلب.',
+      child: Text(
+        l.migratedText080,
         style: TextStyle(
             fontSize: 14, color: AppColors.textSecondary, height: 1.5),
         textAlign: TextAlign.center,
@@ -311,6 +309,7 @@ class _ConsentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -326,7 +325,7 @@ class _ConsentCard extends StatelessWidget {
               Icon(Icons.gavel_rounded, color: Colors.orange.shade700, size: 18),
               const SizedBox(width: 8),
               Text(
-                'إقرار الموافقة',
+                l.migratedText081,
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
@@ -462,13 +461,13 @@ class _FormStepState extends State<_FormStep> {
             if (!isDocument)
               ListTile(
                 leading: const Icon(Icons.camera_alt_rounded),
-                title: const Text('التقاط صورة'),
+                title: Text(AppLocalizations.of(context).takePhoto),
                 onTap: () =>
                     Navigator.of(context).pop(ImageSource.camera),
               ),
             ListTile(
               leading: const Icon(Icons.photo_library_rounded),
-              title: Text(isDocument ? 'اختيار ملف' : 'اختيار من المعرض'),
+              title: Text(isDocument ? AppLocalizations.of(context).akhtyarMlf : AppLocalizations.of(context).chooseFromGallery),
               onTap: () =>
                   Navigator.of(context).pop(ImageSource.gallery),
             ),
@@ -480,8 +479,8 @@ class _FormStepState extends State<_FormStep> {
 
   void _showUploadError() {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('فشل رفع الملف، حاول مرة أخرى'),
+      SnackBar(
+        content: Text(AppLocalizations.of(context).migratedText082),
         behavior: SnackBarBehavior.floating,
         backgroundColor: Colors.red,
       ),
@@ -492,16 +491,16 @@ class _FormStepState extends State<_FormStep> {
     if (!_formKey.currentState!.validate()) return;
     if (_imageUrl == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('يرجى رفع صورة شخصية أولاً'),
+        SnackBar(
+            content: Text(AppLocalizations.of(context).migratedText083),
             behavior: SnackBarBehavior.floating),
       );
       return;
     }
     if (_docUrl == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('يرجى رفع وثيقة الهوية أولاً'),
+        SnackBar(
+            content: Text(AppLocalizations.of(context).migratedText084),
             behavior: SnackBarBehavior.floating),
       );
       return;
@@ -525,6 +524,7 @@ class _FormStepState extends State<_FormStep> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return BlocBuilder<AgentRequestBloc, AgentRequestState>(
       buildWhen: (p, c) =>
           p.submitStatus != c.submitStatus ||
@@ -540,7 +540,7 @@ class _FormStepState extends State<_FormStep> {
             children: [
               // Profile image picker
               _ImagePickerTile(
-                label: 'الصورة الشخصية',
+                label: AppLocalizations.of(context).alswraAlshkhsya,
                 imagePath: _imagePath,
                 isUploading: _imageUploading,
                 isUploaded: _imageUrl != null,
@@ -551,8 +551,8 @@ class _FormStepState extends State<_FormStep> {
 
               _FormField(
                 controller: _nameCtrl,
-                label: 'الاسم الكامل',
-                hint: 'اسم الوكيل',
+                label: l.fullName,
+                hint: AppLocalizations.of(context).asmAlwkyl,
                 icon: Icons.person_outline_rounded,
                 validator: _required,
               ),
@@ -561,7 +561,7 @@ class _FormStepState extends State<_FormStep> {
 
               _FormField(
                 controller: _phoneCtrl,
-                label: 'رقم الهاتف',
+                label: l.phoneNumber,
                 hint: '01xxxxxxxxx',
                 icon: Icons.phone_outlined,
                 keyboardType: TextInputType.phone,
@@ -572,7 +572,7 @@ class _FormStepState extends State<_FormStep> {
 
               _FormField(
                 controller: _whatsappCtrl,
-                label: 'رقم واتساب',
+                label: AppLocalizations.of(context).rqmWatsab,
                 hint: '01xxxxxxxxx',
                 icon: Icons.chat_bubble_outline_rounded,
                 keyboardType: TextInputType.phone,
@@ -582,8 +582,8 @@ class _FormStepState extends State<_FormStep> {
 
               _FormField(
                 controller: _emailCtrl,
-                label: 'البريد الإلكتروني',
-                hint: 'example@mail.com',
+                label: l.email,
+                hint: AppLocalizations.of(context).exampleMailCom,
                 icon: Icons.email_outlined,
                 keyboardType: TextInputType.emailAddress,
               ),
@@ -599,8 +599,8 @@ class _FormStepState extends State<_FormStep> {
 
               _FormField(
                 controller: _clubNameCtrl,
-                label: 'اسم النادي التابع له',
-                hint: 'مثال: جمعية الأبطال المحترفين بأسيوط',
+                label: AppLocalizations.of(context).asmAlnadyAltabaLh,
+                hint: AppLocalizations.of(context).mthalJmayaAlabtalAlmhtrfynBasywt,
                 icon: Icons.groups_outlined,
               ),
 
@@ -617,8 +617,8 @@ class _FormStepState extends State<_FormStep> {
 
               _FormField(
                 controller: _descCtrl,
-                label: 'نبذة تعريفية',
-                hint: 'اكتب نبذة مختصرة عن خبرتك وسبب تقديمك لهذا الطلب...',
+                label: AppLocalizations.of(context).nbthaTaryfya,
+                hint: AppLocalizations.of(context).aktbNbthaMkhtsraAnKhbrtk,
                 icon: Icons.description_outlined,
                 maxLines: 4,
                 validator: _required,
@@ -654,8 +654,8 @@ class _FormStepState extends State<_FormStep> {
                           child: CircularProgressIndicator(
                               strokeWidth: 2, color: Colors.white),
                         )
-                      : const Text(
-                          'إرسال الطلب',
+                      : Text(
+                          l.submitRequestBtn,
                           style: TextStyle(
                               fontSize: 15, fontWeight: FontWeight.bold),
                         ),
@@ -669,7 +669,7 @@ class _FormStepState extends State<_FormStep> {
   }
 
   String? _required(String? v) =>
-      (v == null || v.trim().isEmpty) ? 'هذا الحقل مطلوب' : null;
+      (v == null || v.trim().isEmpty) ? AppLocalizations.of(context).fieldRequiredError : null;
 }
 
 // ── Form widgets ──────────────────────────────────────────────────────────────
@@ -738,7 +738,7 @@ class _CountryDropdown extends StatelessWidget {
       initialValue: value,
       isExpanded: true,
       decoration: InputDecoration(
-        labelText: 'الجنسية / الدولة',
+        labelText: AppLocalizations.of(context).aljnsyaAldwla,
         prefixIcon: const Icon(Icons.flag_outlined,
             color: AppColors.textSecondary, size: 20),
         filled: true,
@@ -759,8 +759,8 @@ class _CountryDropdown extends StatelessWidget {
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       ),
-      hint: const Text(
-        'اختر الدولة',
+      hint: Text(
+        AppLocalizations.of(context).migratedText085,
         style: TextStyle(color: AppColors.textHint, fontSize: 14),
       ),
       items: AppCountries.all
@@ -794,7 +794,7 @@ class _GovernorateDropdown extends StatelessWidget {
       initialValue: value,
       isExpanded: true,
       decoration: InputDecoration(
-        labelText: 'المحافظة',
+        labelText: AppLocalizations.of(context).almhafza,
         prefixIcon: const Icon(Icons.location_on_outlined,
             color: AppColors.textSecondary, size: 20),
         filled: true,
@@ -816,14 +816,14 @@ class _GovernorateDropdown extends StatelessWidget {
             const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       ),
       hint: Text(
-        governorates.isEmpty ? 'لا توجد محافظات متاحة' : 'اختر المحافظة',
+        governorates.isEmpty ? AppLocalizations.of(context).no76 : AppLocalizations.of(context).akhtrAlmhafza,
         style: const TextStyle(color: AppColors.textHint, fontSize: 14),
       ),
       items: governorates
           .map((g) => DropdownMenuItem(value: g.value, child: Text(g.label)))
           .toList(),
       onChanged: governorates.isEmpty ? null : onChanged,
-      validator: (v) => v == null ? 'يرجى اختيار المحافظة' : null,
+      validator: (v) => v == null ? AppLocalizations.of(context).yrjaAkhtyarAlmhafza : null,
     );
   }
 }
@@ -845,6 +845,7 @@ class _ImagePickerTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -894,7 +895,7 @@ class _ImagePickerTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   if (isUploading)
-                    const Text('جاري الرفع...',
+                    Text(l.jaryAlrfa,
                         style: TextStyle(
                             fontSize: 12,
                             color: AppColors.textSecondary))
@@ -904,14 +905,14 @@ class _ImagePickerTile extends StatelessWidget {
                         Icon(Icons.check_circle_rounded,
                             size: 14, color: Colors.green.shade600),
                         const SizedBox(width: 4),
-                        Text('تم الرفع بنجاح',
+                        Text(l.migratedText086,
                             style: TextStyle(
                                 fontSize: 12,
                                 color: Colors.green.shade600)),
                       ],
                     )
                   else
-                    const Text('اضغط لاختيار صورة',
+                    Text(l.migratedText087,
                         style: TextStyle(
                             fontSize: 12,
                             color: AppColors.textSecondary)),
@@ -950,6 +951,7 @@ class _DocumentPickerTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -987,8 +989,8 @@ class _DocumentPickerTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'وثيقة الهوية / المستند',
+                  Text(
+                    l.migratedText088,
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -997,7 +999,7 @@ class _DocumentPickerTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   if (isUploading)
-                    const Text('جاري الرفع...',
+                    Text(l.jaryAlrfa,
                         style: TextStyle(
                             fontSize: 12,
                             color: AppColors.textSecondary))
@@ -1007,14 +1009,14 @@ class _DocumentPickerTile extends StatelessWidget {
                         Icon(Icons.check_circle_rounded,
                             size: 14, color: Colors.green.shade600),
                         const SizedBox(width: 4),
-                        Text('تم الرفع بنجاح',
+                        Text(l.migratedText086,
                             style: TextStyle(
                                 fontSize: 12,
                                 color: Colors.green.shade600)),
                       ],
                     )
                   else
-                    const Text('اضغط لرفع صورة الهوية أو المستند',
+                    Text(l.migratedText089,
                         style: TextStyle(
                             fontSize: 12,
                             color: AppColors.textSecondary)),

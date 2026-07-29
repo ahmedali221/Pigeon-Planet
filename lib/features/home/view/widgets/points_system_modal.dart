@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
-import '../../../promotions/model/datasources/promotions_remote_datasource.dart';
-import '../../../promotions/viewmodel/buy_with_cashback_bloc.dart';
 import '../../model/datasources/points_remote_datasource.dart';
 import '../pages/points_history_page.dart';
 import '../pages/points_info_page.dart';
 import '../widgets/membership_level_card.dart';
 import '../../../loyalty/view/pages/seller_badges_page.dart';
+import '../../../loyalty/view/widgets/badge_icon.dart';
+import '../../../loyalty/viewmodel/badges_bloc.dart';
+import '../../../point_purchases/view/pages/point_packages_page.dart';
 import '../../../promotions/view/widgets/redeemable_offers_section.dart';
 import '../../../subscription/view/pages/packages_page.dart';
 
@@ -45,8 +46,11 @@ class PointsSystemModal extends StatelessWidget {
       initialChildSize: 0.88,
       minChildSize: 0.55,
       maxChildSize: 0.95,
-      builder: (_, controller) =>
-          _ModalBody(pointsBalance: pointsBalance, isSeller: isSeller),
+      builder: (_, controller) => _ModalBody(
+        pointsBalance: pointsBalance,
+        isSeller: isSeller,
+        scrollController: controller,
+      ),
     );
   }
 }
@@ -56,8 +60,13 @@ class PointsSystemModal extends StatelessWidget {
 class _ModalBody extends StatefulWidget {
   final int pointsBalance;
   final bool isSeller;
+  final ScrollController scrollController;
 
-  _ModalBody({required this.pointsBalance, required this.isSeller});
+  _ModalBody({
+    required this.pointsBalance,
+    required this.isSeller,
+    required this.scrollController,
+  });
 
   @override
   State<_ModalBody> createState() => _ModalBodyState();
@@ -83,6 +92,14 @@ class _ModalBodyState extends State<_ModalBody>
   void dispose() {
     _tab.dispose();
     super.dispose();
+  }
+
+  void _reloadSnapshot() {
+    setState(() {
+      _snapshotFuture = sl<PointsRemoteDataSource>().fetchSnapshot(
+        includePackageBalance: widget.isSeller,
+      );
+    });
   }
 
   @override
@@ -116,6 +133,13 @@ class _ModalBodyState extends State<_ModalBody>
                 packageBalance: data?.packageBalance,
               ),
 
+              _BuyPointsButton(
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const PointPackagesPage()),
+                ),
+              ),
+
               if (snapshot.hasError)
                 _InlineNotice(
                   icon: Icons.info_outline_rounded,
@@ -132,15 +156,19 @@ class _ModalBodyState extends State<_ModalBody>
                       transactions: data?.transactions ?? [],
                       isSeller: widget.isSeller,
                       pointsBalance: balance,
+                      scrollController: widget.scrollController,
                     ),
                     _RewardsTab(
                       isLoading: isLoading,
                       badges: data?.badges ?? [],
                       catalog: data?.catalog ?? [],
+                      badgeRequests: data?.badgeRequests ?? [],
                       isSeller: widget.isSeller,
                       pointsBalance: balance,
+                      scrollController: widget.scrollController,
                       onBalanceChanged: (next) =>
                           setState(() => _balanceOverride = next),
+                      onBadgePurchased: _reloadSnapshot,
                     ),
                   ],
                 ),
@@ -364,6 +392,53 @@ class _ModalHeader extends StatelessWidget {
   }
 }
 
+class _BuyPointsButton extends StatelessWidget {
+  final VoidCallback onTap;
+
+  _BuyPointsButton({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Container(
+      width: double.infinity,
+      margin: EdgeInsets.fromLTRB(16, 10, 16, 0),
+      child: Material(
+        color: AppColors.success,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                Icon(Icons.add_card_rounded, color: Colors.white, size: 20),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    l10n.buyPointsCardTitle,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  size: 14,
+                  color: Colors.white,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 // ── Tab 1: Points ─────────────────────────────────────────────────────────────
 
 class _BalanceBreakdown extends StatelessWidget {
@@ -478,18 +553,21 @@ class _PointsTab extends StatelessWidget {
   final List<PointTransactionModel> transactions;
   final bool isSeller;
   final int pointsBalance;
+  final ScrollController scrollController;
 
   _PointsTab({
     required this.isLoading,
     required this.transactions,
     required this.isSeller,
     required this.pointsBalance,
+    required this.scrollController,
   });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return ListView(
+      controller: scrollController,
       padding: EdgeInsets.all(16),
       children: [
         // ── Full-page nav banner ────────────────────────────────────────
@@ -537,8 +615,6 @@ class _PointsTab extends StatelessWidget {
               ),
             ),
           ),
-
-        if (!isSeller) ...[SizedBox(height: 8), _ConvertCashbackCard()],
 
         SizedBox(height: 20),
 
@@ -791,120 +867,164 @@ class _RewardsTab extends StatelessWidget {
   final bool isLoading;
   final List<BadgeAwardModel> badges;
   final List<BadgeCatalogItem> catalog;
+  final List<BadgePurchaseRequestModel> badgeRequests;
   final bool isSeller;
   final int pointsBalance;
   final ValueChanged<int>? onBalanceChanged;
+  final VoidCallback onBadgePurchased;
+  final ScrollController scrollController;
 
   _RewardsTab({
     required this.isLoading,
     required this.badges,
     required this.catalog,
+    required this.badgeRequests,
     required this.isSeller,
     required this.pointsBalance,
     this.onBalanceChanged,
+    required this.onBadgePurchased,
+    required this.scrollController,
   });
+
+  BadgePurchaseRequestModel? _pendingFor(String badgeType) {
+    for (final r in badgeRequests) {
+      if (r.badgeType == badgeType && r.isPending) return r;
+    }
+    return null;
+  }
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: EdgeInsets.all(16),
-      children: [
-        _SectionTitle(
-          icon: '•',
-          label: AppLocalizations.of(context).myBadgesSection,
-        ),
-        SizedBox(height: 10),
-        if (isLoading)
-          _LoadingCard()
-        else if (badges.isEmpty)
-          _InlineNotice(
-            icon: Icons.workspace_premium_rounded,
-            text: AppLocalizations.of(context).noEarnedBadges,
-          )
-        else
-          ...badges.take(5).map((badge) => _BadgeAwardTile(badge: badge)),
-
-        if (!isLoading) ...[
-          SizedBox(height: 8),
-          _ModalNavBanner(
-            icon: Icons.military_tech_rounded,
-            title: AppLocalizations.of(context).myBadges,
-            subtitle: AppLocalizations.of(context).viewAllBadges,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => SellerBadgesPage()),
+    final l10n = AppLocalizations.of(context);
+    return BlocProvider<BadgesBloc>(
+      create: (_) => sl<BadgesBloc>(),
+      child: BlocListener<BadgesBloc, BadgesState>(
+        listenWhen: (prev, curr) =>
+            curr.status == BadgesStatus.purchaseSuccess ||
+            curr.status == BadgesStatus.purchaseError,
+        listener: (context, state) {
+          if (state.status == BadgesStatus.purchaseSuccess) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(l10n.badgeRequestSubmitted),
+                backgroundColor: AppColors.primary,
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+            onBadgePurchased();
+          } else if (state.status == BadgesStatus.purchaseError) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(l10n.badgeRequestSubmitFailed),
+                backgroundColor: AppColors.error,
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+          }
+        },
+        child: ListView(
+          controller: scrollController,
+          padding: EdgeInsets.all(16),
+          children: [
+            _SectionTitle(
+              icon: '•',
+              label: l10n.myBadgesSection,
             ),
-          ),
-        ],
+            SizedBox(height: 10),
+            if (isLoading)
+              _LoadingCard()
+            else if (badges.isEmpty)
+              _InlineNotice(
+                icon: Icons.workspace_premium_rounded,
+                text: l10n.noEarnedBadges,
+              )
+            else
+              ...badges.take(5).map((badge) => _BadgeAwardTile(badge: badge)),
 
-        SizedBox(height: 20),
+            if (!isLoading) ...[
+              SizedBox(height: 8),
+              _ModalNavBanner(
+                icon: Icons.military_tech_rounded,
+                title: l10n.myBadges,
+                subtitle: l10n.viewAllBadges,
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => SellerBadgesPage()),
+                ),
+              ),
+            ],
 
-        // Badge catalog from backend
-        if (!isLoading && catalog.isNotEmpty) ...[
-          _SectionTitle(
-            icon: '🏅',
-            label: AppLocalizations.of(context).availableBadges,
-          ),
-          SizedBox(height: 10),
-          ...catalog.map(
-            (item) => _BadgeCatalogTile(
-              item: item,
-              earned: badges.any((b) => b.badgeType == item.badgeType),
+            SizedBox(height: 20),
+
+            // Badge catalog from backend
+            if (!isLoading && catalog.isNotEmpty) ...[
+              _SectionTitle(
+                icon: '🏅',
+                label: l10n.availableBadges,
+              ),
+              SizedBox(height: 10),
+              ...catalog.map(
+                (item) => _BadgeCatalogTile(
+                  item: item,
+                  earned: badges.any((b) => b.badgeType == item.badgeType),
+                  pendingRequest: _pendingFor(item.badgeType),
+                ),
+              ),
+              SizedBox(height: 20),
+            ],
+
+            // How to redeem
+            _SectionTitle(
+              icon: '🎁',
+              label: l10n.howGetReward,
             ),
-          ),
-          SizedBox(height: 20),
-        ],
+            SizedBox(height: 10),
+            _HowToRedeemCard(),
 
-        // How to redeem
-        _SectionTitle(
-          icon: '🎁',
-          label: AppLocalizations.of(context).howGetReward,
-        ),
-        SizedBox(height: 10),
-        _HowToRedeemCard(),
+            SizedBox(height: 20),
 
-        SizedBox(height: 20),
+            // Real points-for-voucher redemption (customer only — backend
+            // scopes manager_grant discount/cashback redemption to customer
+            // profiles)
+            if (!isSeller) ...[
+              _SectionTitle(
+                icon: '🏆',
+                label: l10n.redeemableOffersSection,
+              ),
+              SizedBox(height: 10),
+              RedeemableOffersSection(
+                pointsBalance: pointsBalance,
+                onBalanceChanged: onBalanceChanged,
+              ),
+              SizedBox(height: 20),
+            ],
 
-        // Real points-for-voucher redemption (customer only — backend scopes
-        // manager_grant discount/cashback redemption to customer profiles)
-        if (!isSeller) ...[
-          _SectionTitle(
-            icon: '🏆',
-            label: AppLocalizations.of(context).redeemableOffersSection,
-          ),
-          SizedBox(height: 10),
-          RedeemableOffersSection(
-            pointsBalance: pointsBalance,
-            onBalanceChanged: onBalanceChanged,
-          ),
-          SizedBox(height: 20),
-        ],
+            // Free package activation with points (seller only)
+            if (isSeller) ...[
+              _ModalNavBanner(
+                icon: Icons.inventory_2_rounded,
+                title: l10n.redeemPackageWithPointsBannerTitle,
+                subtitle: l10n.redeemPackageWithPointsBannerSubtitle,
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => PackagesPage()),
+                ),
+              ),
+              SizedBox(height: 20),
+            ],
 
-        // Free package activation with points (seller only)
-        if (isSeller) ...[
-          _ModalNavBanner(
-            icon: Icons.inventory_2_rounded,
-            title: AppLocalizations.of(context).redeemPackageWithPointsBannerTitle,
-            subtitle:
-                AppLocalizations.of(context).redeemPackageWithPointsBannerSubtitle,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => PackagesPage()),
+            // Real membership level, driven by completed-order count
+            _SectionTitle(
+              icon: '⭐',
+              label: l10n.membershipLevelSectionTitle,
             ),
-          ),
-          SizedBox(height: 20),
-        ],
+            SizedBox(height: 10),
+            MembershipLevelCard(isSeller: isSeller),
 
-        // Real membership level, driven by completed-order count
-        _SectionTitle(
-          icon: '⭐',
-          label: AppLocalizations.of(context).membershipLevelSectionTitle,
+            SizedBox(height: 16),
+          ],
         ),
-        SizedBox(height: 10),
-        MembershipLevelCard(isSeller: isSeller),
-
-        SizedBox(height: 16),
-      ],
+      ),
     );
   }
 }
@@ -1059,327 +1179,6 @@ class _InlineNotice extends StatelessWidget {
   }
 }
 
-// ── Convert Cashback Card (customer-only) ─────────────────────────────────────
-
-class _ConvertCashbackCard extends StatelessWidget {
-  _ConvertCashbackCard();
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => showModalBottomSheet(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
-        builder: (_) => _BuyWithCashbackSheet(),
-      ),
-      child: Container(
-        padding: EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: AppColors.orangeLight,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
-                Icons.currency_exchange_rounded,
-                color: AppColors.orange,
-                size: 22,
-              ),
-            ),
-            SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    AppLocalizations.of(context).convertCashbackToPoints,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  SizedBox(height: 2),
-                  Text(
-                    AppLocalizations.of(context).cashbackConversionRate,
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Icon(
-              Icons.arrow_back_ios_new_rounded,
-              size: 14,
-              color: AppColors.textHint,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ── Buy With Cashback Sheet ───────────────────────────────────────────────────
-
-class _BuyWithCashbackSheet extends StatefulWidget {
-  _BuyWithCashbackSheet();
-
-  @override
-  State<_BuyWithCashbackSheet> createState() => _BuyWithCashbackSheetState();
-}
-
-class _BuyWithCashbackSheetState extends State<_BuyWithCashbackSheet> {
-  final _ctrl = TextEditingController();
-  late final Future<double> _balanceFuture;
-
-  @override
-  void initState() {
-    super.initState();
-    _balanceFuture = sl<PromotionsRemoteDataSource>().fetchCashbackBalance();
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => sl<BuyWithCashbackBloc>(),
-      child: BlocConsumer<BuyWithCashbackBloc, BuyWithCashbackState>(
-        listener: (context, state) {
-          if (state.status == BuyWithCashbackStatus.success) {
-            Navigator.pop(context);
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  AppLocalizations.of(
-                    context,
-                  ).cashbackConversionSuccess(state.pointsAwarded ?? 0),
-                ),
-                backgroundColor: AppColors.primary,
-                behavior: SnackBarBehavior.floating,
-              ),
-            );
-          } else if (state.status == BuyWithCashbackStatus.error) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  state.errorMessage ??
-                      AppLocalizations.of(context).tryAgainError,
-                ),
-                backgroundColor: AppColors.error,
-                behavior: SnackBarBehavior.floating,
-              ),
-            );
-          }
-        },
-        builder: (context, state) {
-          final isLoading = state.status == BuyWithCashbackStatus.loading;
-          return Container(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.of(context).viewInsets.bottom,
-            ),
-            decoration: BoxDecoration(
-              color: AppColors.pageBackground,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-            ),
-            child: SafeArea(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(20, 20, 20, 24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: AppColors.border,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: 20),
-                    Text(
-                      AppLocalizations.of(context).convertCashbackToPoints,
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    SizedBox(height: 4),
-                    Text(
-                      AppLocalizations.of(context).cashbackConversionRate,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    SizedBox(height: 16),
-                    FutureBuilder<double>(
-                      future: _balanceFuture,
-                      builder: (_, snap) {
-                        final balance = snap.data;
-                        return Container(
-                          padding: EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppColors.border),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.account_balance_wallet_rounded,
-                                color: AppColors.orange,
-                                size: 20,
-                              ),
-                              SizedBox(width: 10),
-                              Text(
-                                AppLocalizations.of(
-                                  context,
-                                ).cashbackBalanceLabel,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                              Spacer(),
-                              if (snap.connectionState ==
-                                  ConnectionState.waiting)
-                                SizedBox(
-                                  width: 14,
-                                  height: 14,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              else
-                                Text(
-                                  balance != null
-                                      ? balance.toStringAsFixed(2)
-                                      : '—',
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.textPrimary,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-                    SizedBox(height: 16),
-                    TextField(
-                      controller: _ctrl,
-                      keyboardType: TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      decoration: InputDecoration(
-                        hintText: AppLocalizations.of(
-                          context,
-                        ).cashbackAmountHint,
-                        hintStyle: TextStyle(
-                          color: AppColors.textHint,
-                          fontSize: 13,
-                        ),
-                        filled: true,
-                        fillColor: Colors.white,
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 14,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: AppColors.border),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: AppColors.border),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: AppColors.primary),
-                        ),
-                        prefixIcon: Icon(
-                          Icons.monetization_on_rounded,
-                          color: AppColors.orange,
-                          size: 20,
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: 20),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 48,
-                      child: ElevatedButton(
-                        onPressed: isLoading
-                            ? null
-                            : () {
-                                final amount =
-                                    double.tryParse(_ctrl.text.trim()) ?? 0;
-                                if (amount <= 0) return;
-                                context.read<BuyWithCashbackBloc>().add(
-                                  BuyWithCashbackRequested(amount),
-                                );
-                              },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
-                          disabledBackgroundColor: AppColors.primary.withValues(
-                            alpha: 0.5,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                        child: isLoading
-                            ? SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.5,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : Text(
-                                AppLocalizations.of(context).convertNow,
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
 class _TransactionTile extends StatelessWidget {
   final PointTransactionModel transaction;
 
@@ -1463,19 +1262,24 @@ class _BadgeAwardTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final isRevoked = badge.revokedAt != null;
     final isExpired = !badge.isActive && !isRevoked;
-    final Color iconBg;
     final Color iconFg;
+    final Color chipBg;
+    final Color chipFg;
     if (isRevoked) {
-      iconBg = Color(0xFFFFEBEE);
       iconFg = AppColors.error;
+      chipBg = AppColors.redLight;
+      chipFg = AppColors.error;
     } else if (isExpired) {
-      iconBg = AppColors.inputBg;
       iconFg = AppColors.textHint;
+      chipBg = AppColors.inputBg;
+      chipFg = AppColors.textHint;
     } else {
-      iconBg = AppColors.purpleLight;
       iconFg = AppColors.purple;
+      chipBg = AppColors.purpleLight;
+      chipFg = AppColors.purple;
     }
 
     return Container(
@@ -1487,19 +1291,15 @@ class _BadgeAwardTile extends StatelessWidget {
         border: Border.all(color: AppColors.border),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: iconBg,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              Icons.workspace_premium_rounded,
-              color: iconFg,
-              size: 22,
-            ),
+          BadgeIcon(
+            badgeType: badge.badgeType,
+            iconUrl: badge.iconUrl,
+            eligibleProfileType: badge.eligibleProfileType,
+            size: 40,
+            color: iconFg,
+            desaturate: isExpired || isRevoked,
           ),
           SizedBox(width: 10),
           Expanded(
@@ -1529,6 +1329,11 @@ class _BadgeAwardTile extends StatelessWidget {
                     ),
                   ),
                 ],
+                SizedBox(height: 3),
+                Text(
+                  '${l10n.badgeAwardedOn}: ${_shortDate(badge.awardedAt)}',
+                  style: TextStyle(color: AppColors.textHint, fontSize: 10),
+                ),
               ],
             ),
           ),
@@ -1536,27 +1341,19 @@ class _BadgeAwardTile extends StatelessWidget {
           Container(
             padding: EdgeInsets.symmetric(horizontal: 7, vertical: 3),
             decoration: BoxDecoration(
-              color: isRevoked
-                  ? AppColors.error.withValues(alpha: 0.1)
-                  : isExpired
-                  ? AppColors.inputBg
-                  : AppColors.purpleLight,
+              color: chipBg,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
               isRevoked
-                  ? AppLocalizations.of(context).revoked
+                  ? l10n.revoked
                   : isExpired
-                  ? AppLocalizations.of(context).expired
-                  : AppLocalizations.of(context).statusActive,
+                  ? l10n.expired
+                  : l10n.statusActive,
               style: TextStyle(
                 fontSize: 9,
                 fontWeight: FontWeight.bold,
-                color: isRevoked
-                    ? AppColors.error
-                    : isExpired
-                    ? AppColors.textHint
-                    : AppColors.purple,
+                color: chipFg,
               ),
             ),
           ),
@@ -1566,14 +1363,48 @@ class _BadgeAwardTile extends StatelessWidget {
   }
 }
 
+String _shortDate(String iso) {
+  try {
+    final d = DateTime.parse(iso);
+    return '${d.day}/${d.month}/${d.year}';
+  } catch (_) {
+    return iso;
+  }
+}
+
 class _BadgeCatalogTile extends StatelessWidget {
   final BadgeCatalogItem item;
   final bool earned;
+  final BadgePurchaseRequestModel? pendingRequest;
 
-  _BadgeCatalogTile({required this.item, required this.earned});
+  _BadgeCatalogTile({
+    required this.item,
+    required this.earned,
+    this.pendingRequest,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final isPending = pendingRequest != null;
+    final canBuy = item.isPurchasable && !earned && !isPending;
+
+    final chipLabel = earned
+        ? l10n.earnedBadge
+        : isPending
+        ? l10n.badgeRequestPending
+        : l10n.available;
+    final chipColor = earned
+        ? AppColors.primary
+        : isPending
+        ? AppColors.pending
+        : AppColors.textSecondary;
+    final chipBg = earned
+        ? AppColors.primaryLight
+        : isPending
+        ? AppColors.pendingLight
+        : AppColors.inputBg;
+
     return Container(
       margin: EdgeInsets.only(bottom: 8),
       padding: EdgeInsets.all(12),
@@ -1588,19 +1419,15 @@ class _BadgeCatalogTile extends StatelessWidget {
         ),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: earned ? AppColors.primaryLight : AppColors.inputBg,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              Icons.workspace_premium_rounded,
-              color: earned ? AppColors.primary : AppColors.textHint,
-              size: 22,
-            ),
+          BadgeIcon(
+            badgeType: item.badgeType,
+            iconUrl: item.iconUrl,
+            eligibleProfileType: item.eligibleProfileType,
+            size: 40,
+            color: earned ? AppColors.primary : AppColors.textHint,
+            desaturate: !earned,
           ),
           SizedBox(width: 10),
           Expanded(
@@ -1627,12 +1454,10 @@ class _BadgeCatalogTile extends StatelessWidget {
                     ),
                   ),
                 ],
-                if (item.criteriaThreshold != null) ...[
+                if (!earned && item.criteriaThreshold != null) ...[
                   SizedBox(height: 3),
                   Text(
-                    AppLocalizations.of(
-                      context,
-                    ).thresholdLabel(item.criteriaThreshold ?? 0),
+                    l10n.thresholdLabel(item.criteriaThreshold ?? 0),
                     style: TextStyle(
                       color: AppColors.primary,
                       fontSize: 10,
@@ -1644,26 +1469,107 @@ class _BadgeCatalogTile extends StatelessWidget {
             ),
           ),
           SizedBox(width: 8),
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: earned ? AppColors.primaryLight : AppColors.inputBg,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              earned
-                  ? AppLocalizations.of(context).earnedBadge
-                  : AppLocalizations.of(context).available,
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-                color: earned ? AppColors.primary : AppColors.textSecondary,
+          if (canBuy)
+            _BuyBadgeButton(
+              badgeType: item.badgeType,
+              pointCost: item.pointCost!,
+            )
+          else
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: chipBg,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                chipLabel,
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                  color: chipColor,
+                ),
               ),
             ),
-          ),
         ],
       ),
     );
+  }
+}
+
+class _BuyBadgeButton extends StatelessWidget {
+  final String badgeType;
+  final int pointCost;
+
+  const _BuyBadgeButton({required this.badgeType, required this.pointCost});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return BlocBuilder<BadgesBloc, BadgesState>(
+      buildWhen: (p, c) => p.status != c.status,
+      builder: (context, state) {
+        final isPurchasing = state.status == BadgesStatus.purchasing;
+        return Material(
+          color: isPurchasing
+              ? AppColors.orange.withValues(alpha: 0.5)
+              : AppColors.orange,
+          borderRadius: BorderRadius.circular(20),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(20),
+            onTap: isPurchasing ? null : () => _confirm(context, l10n),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              child: isPurchasing
+                  ? SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : Text(
+                      l10n.buyBadgeFor(pointCost),
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _confirm(BuildContext context, AppLocalizations l10n) {
+    final bloc = context.read<BadgesBloc>();
+    showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.confirmPurchaseTitle),
+        content: Text(l10n.pointsWillBeDeducted(pointCost)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(
+              l10n.cancel,
+              style: TextStyle(color: AppColors.textSecondary),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
+            child: Text(l10n.confirm, style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    ).then((confirmed) {
+      if (confirmed == true) {
+        bloc.add(BadgePurchaseRequested(badgeType));
+      }
+    });
   }
 }
 

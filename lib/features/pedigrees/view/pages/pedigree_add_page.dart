@@ -6,6 +6,7 @@ import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../viewmodel/pedigrees_bloc.dart';
 import '../../viewmodel/pedigrees_event.dart';
 import '../../viewmodel/pedigrees_state.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class PedigreeAddPage extends StatefulWidget {
   final int? prefilledBirdId;
@@ -31,8 +32,10 @@ class _PedigreeAddPageState extends State<PedigreeAddPage> {
     final ring = _ringCtrl.text.trim();
     if (ring.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('أدخل رقم حلقة الطائر'),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).pedigreeCertRingNumberRequiredError,
+          ),
           backgroundColor: AppColors.error,
         ),
       );
@@ -49,6 +52,7 @@ class _PedigreeAddPageState extends State<PedigreeAddPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return BlocConsumer<PedigreesBloc, PedigreesState>(
       listenWhen: (prev, curr) => prev.status == PedigreesStatus.creating,
       listener: (context, state) {
@@ -57,7 +61,7 @@ class _PedigreeAddPageState extends State<PedigreeAddPage> {
         } else if (state.status == PedigreesStatus.error) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(state.errorMessage ?? 'حدث خطأ، حاول مجدداً'),
+              content: Text(state.errorMessage ?? l.pedigreeCertGenericError),
               backgroundColor: AppColors.error,
             ),
           );
@@ -67,7 +71,7 @@ class _PedigreeAddPageState extends State<PedigreeAddPage> {
         final isCreating = state.status == PedigreesStatus.creating;
         return Scaffold(
           backgroundColor: AppColors.pageBackground,
-          appBar: const PPWAppBar(title: 'إضافة شهادة نسب'),
+          appBar: PPWAppBar(title: l.pedigreeCertAddTitle),
           body: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -82,27 +86,30 @@ class _PedigreeAddPageState extends State<PedigreeAddPage> {
                       color: AppColors.blue.withValues(alpha: 0.3),
                     ),
                   ),
-                  child: const Row(
+                  child: Row(
                     children: [
-                      Icon(
+                      const Icon(
                         Icons.info_outline_rounded,
                         color: AppColors.blue,
                         size: 18,
                       ),
-                      SizedBox(width: 10),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'أدخل بيانات نسب الطائر لإضافتها إلى سجله',
-                          style: TextStyle(fontSize: 13, color: AppColors.blue),
+                          l.pedigreeCertInfoBanner,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: AppColors.blue,
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 24),
-                const Text(
-                  'بيانات النسب',
-                  style: TextStyle(
+                Text(
+                  l.pedigreeCertDataSectionTitle,
+                  style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
                     color: AppColors.textPrimary,
@@ -114,8 +121,8 @@ class _PedigreeAddPageState extends State<PedigreeAddPage> {
                   textAlign: TextAlign.start,
                   enabled: !isCreating,
                   decoration: InputDecoration(
-                    labelText: 'رقم حلقة الطائر *',
-                    hintText: 'أدخل رقم الدبلة',
+                    labelText: l.pedigreeCertRingNumberLabel,
+                    hintText: l.pedigreeCertRingNumberHint,
                     filled: true,
                     fillColor: AppColors.inputBg,
                     border: OutlineInputBorder(
@@ -135,8 +142,8 @@ class _PedigreeAddPageState extends State<PedigreeAddPage> {
                   maxLines: 3,
                   enabled: !isCreating,
                   decoration: InputDecoration(
-                    labelText: 'وصف النسب',
-                    hintText: 'أدخل وصفاً للنسب (اختياري)',
+                    labelText: l.pedigreeCertDescriptionLabel,
+                    hintText: l.pedigreeCertDescriptionHint,
                     filled: true,
                     fillColor: AppColors.inputBg,
                     border: OutlineInputBorder(
@@ -166,7 +173,9 @@ class _PedigreeAddPageState extends State<PedigreeAddPage> {
                           )
                         : const Icon(Icons.save_rounded, size: 18),
                     label: Text(
-                      isCreating ? 'جارٍ الحفظ...' : 'حفظ شهادة النسب',
+                      isCreating
+                          ? l.pedigreeCertSavingLabel
+                          : l.pedigreeCertSaveButton,
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.purple,

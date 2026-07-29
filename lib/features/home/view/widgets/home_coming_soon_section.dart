@@ -171,7 +171,7 @@ class _HomeComingSoonSectionState extends State<HomeComingSoonSection> {
           const SizedBox(height: 8),
           HomeSearchField(
             controller: _searchCtrl,
-            hintText: 'ابحث بالعنوان أو الوصف أو رقم الحلقة...',
+            hintText: AppLocalizations.of(context).search6,
             onChanged: (v) => setState(() => _query = v),
           ),
         ],
@@ -186,7 +186,7 @@ class _HomeComingSoonSectionState extends State<HomeComingSoonSection> {
                 : (filtered.length > _displayCount
                       ? _displayCount
                       : filtered.length);
-            return 'عرض $shown من ${widget.auctions.length} مزاد قادم';
+            return AppLocalizations.of(context).view10(shown, widget.auctions.length);
           }(),
         ),
 
@@ -194,9 +194,9 @@ class _HomeComingSoonSectionState extends State<HomeComingSoonSection> {
 
         // ── Content ────────────────────────────────────────────────────────
         if (filtered.isEmpty)
-          const HomeEmptyState(
+          HomeEmptyState(
             icon: Icons.hourglass_empty_rounded,
-            message: 'لا توجد مزادات قادمة مطابقة',
+            message: AppLocalizations.of(context).no88,
           )
         else if (_isHorizontal)
           HomeResponsiveCarousel(
@@ -219,7 +219,7 @@ class _HomeComingSoonSectionState extends State<HomeComingSoonSection> {
         const SizedBox(height: 14),
 
         HomeViewAllButton(
-          label: 'عرض جميع المزادات (${widget.auctions.length})',
+          label: AppLocalizations.of(context).view11(widget.auctions.length),
           icon: Icons.gavel_rounded,
           onTap: _openAllAuctions,
         ),

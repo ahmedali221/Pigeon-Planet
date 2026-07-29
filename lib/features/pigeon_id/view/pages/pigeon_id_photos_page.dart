@@ -13,6 +13,7 @@ import '../widgets/pigeon_id_shared_widgets.dart';
 import 'zajel_scanner_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 class PigeonIdPhotosPage extends StatelessWidget {
   PigeonIdPhotosPage({super.key});
 
@@ -134,7 +135,7 @@ class PigeonIdPhotosPage extends StatelessWidget {
                             SizedBox(width: 10),
                             Expanded(
                               child: Text(
-                                'يجب إضافة ٤ صور على الأقل (حد أقصى ٨ صور)\nمن زوايا مختلفة: جانبي، أمامي، من فوق، الحلقة',
+                                AppLocalizations.of(context).migratedText167,
                                 style: TextStyle(
                                     fontSize: 12,
                                     color: AppColors.primary,
@@ -151,7 +152,7 @@ class PigeonIdPhotosPage extends StatelessWidget {
                       Row(
                         children: [
                           Text(
-                            '${photos.length} / ٨ صور',
+                            localizedText(ar: '${photos.length} / ٨ صور', en: '${photos.length} / 8 photos'),
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
@@ -161,7 +162,7 @@ class PigeonIdPhotosPage extends StatelessWidget {
                           Spacer(),
                           if (remaining > 0)
                             Text(
-                              'متبقي $remaining صور إلزامية',
+                              localizedText(ar: 'متبقي $remaining صور إلزامية', en: 'Remaining $remaining Mandatory images'),
                               style: TextStyle(
                                   fontSize: 12, color: AppColors.error),
                             )
@@ -172,7 +173,7 @@ class PigeonIdPhotosPage extends StatelessWidget {
                                     color: AppColors.success, size: 16),
                                 SizedBox(width: 4),
                                 Text(
-                                  'اكتمل الحد الأدنى',
+                                  AppLocalizations.of(context).migratedText168,
                                   style: TextStyle(
                                       fontSize: 12,
                                       color: AppColors.success,

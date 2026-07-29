@@ -8,13 +8,14 @@ class PedigreesBloc extends Bloc<PedigreesEvent, PedigreesState> {
   final PedigreesRepository _repository;
 
   PedigreesBloc({required PedigreesRepository repository})
-      : _repository = repository,
-        super(const PedigreesState()) {
+    : _repository = repository,
+      super(const PedigreesState()) {
     on<PedigreesListRequested>(_onList);
     on<PedigreeUploadRequested>(_onUpload);
     on<PedigreeCreateSubmitted>(_onCreate);
     on<PedigreeDetailRequested>(_onDetail);
     on<PedigreeReviewSubmitted>(_onReview);
+    on<PedigreeTreeReviewSubmitted>(_onTreeReview);
   }
 
   Future<void> _onList(
@@ -24,14 +25,14 @@ class PedigreesBloc extends Bloc<PedigreesEvent, PedigreesState> {
     emit(state.copyWith(status: PedigreesStatus.loading, clearError: true));
     final result = await _repository.listDocuments(birdId: event.birdId);
     result.fold(
-      (failure) => emit(state.copyWith(
-        status: PedigreesStatus.error,
-        errorMessage: failure.message,
-      )),
-      (docs) => emit(state.copyWith(
-        status: PedigreesStatus.loaded,
-        documents: docs,
-      )),
+      (failure) => emit(
+        state.copyWith(
+          status: PedigreesStatus.error,
+          errorMessage: failure.message,
+        ),
+      ),
+      (docs) =>
+          emit(state.copyWith(status: PedigreesStatus.loaded, documents: docs)),
     );
   }
 
@@ -45,15 +46,19 @@ class PedigreesBloc extends Bloc<PedigreesEvent, PedigreesState> {
       birdId: event.birdId,
     );
     result.fold(
-      (failure) => emit(state.copyWith(
-        status: PedigreesStatus.error,
-        errorMessage: failure.message,
-      )),
-      (doc) => emit(state.copyWith(
-        status: PedigreesStatus.loaded,
-        documents: [doc, ...state.documents],
-        selectedDocument: doc,
-      )),
+      (failure) => emit(
+        state.copyWith(
+          status: PedigreesStatus.error,
+          errorMessage: failure.message,
+        ),
+      ),
+      (doc) => emit(
+        state.copyWith(
+          status: PedigreesStatus.loaded,
+          documents: [doc, ...state.documents],
+          selectedDocument: doc,
+        ),
+      ),
     );
   }
 
@@ -68,14 +73,18 @@ class PedigreesBloc extends Bloc<PedigreesEvent, PedigreesState> {
       birdId: event.birdId,
     );
     result.fold(
-      (failure) => emit(state.copyWith(
-        status: PedigreesStatus.error,
-        errorMessage: failure.message,
-      )),
-      (doc) => emit(state.copyWith(
-        status: PedigreesStatus.loaded,
-        documents: [doc, ...state.documents],
-      )),
+      (failure) => emit(
+        state.copyWith(
+          status: PedigreesStatus.error,
+          errorMessage: failure.message,
+        ),
+      ),
+      (doc) => emit(
+        state.copyWith(
+          status: PedigreesStatus.loaded,
+          documents: [doc, ...state.documents],
+        ),
+      ),
     );
   }
 
@@ -86,14 +95,15 @@ class PedigreesBloc extends Bloc<PedigreesEvent, PedigreesState> {
     emit(state.copyWith(status: PedigreesStatus.loading, clearError: true));
     final result = await _repository.getDocument(event.documentId);
     result.fold(
-      (failure) => emit(state.copyWith(
-        status: PedigreesStatus.error,
-        errorMessage: failure.message,
-      )),
-      (doc) => emit(state.copyWith(
-        status: PedigreesStatus.loaded,
-        selectedDocument: doc,
-      )),
+      (failure) => emit(
+        state.copyWith(
+          status: PedigreesStatus.error,
+          errorMessage: failure.message,
+        ),
+      ),
+      (doc) => emit(
+        state.copyWith(status: PedigreesStatus.loaded, selectedDocument: doc),
+      ),
     );
   }
 
@@ -108,19 +118,58 @@ class PedigreesBloc extends Bloc<PedigreesEvent, PedigreesState> {
       description: event.description,
     );
     result.fold(
-      (failure) => emit(state.copyWith(
-        status: PedigreesStatus.error,
-        errorMessage: failure.message,
-      )),
+      (failure) => emit(
+        state.copyWith(
+          status: PedigreesStatus.error,
+          errorMessage: failure.message,
+        ),
+      ),
       (updated) {
         final updatedDocs = state.documents
             .map((d) => d.id == updated.id ? updated : d)
             .toList();
-        emit(state.copyWith(
-          status: PedigreesStatus.loaded,
-          documents: updatedDocs,
-          selectedDocument: updated,
-        ));
+        emit(
+          state.copyWith(
+            status: PedigreesStatus.loaded,
+            documents: updatedDocs,
+            selectedDocument: updated,
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _onTreeReview(
+    PedigreeTreeReviewSubmitted event,
+    Emitter<PedigreesState> emit,
+  ) async {
+    emit(state.copyWith(status: PedigreesStatus.reviewing, clearError: true));
+    final result = await _repository.reviewPedigree(
+      event.documentId,
+      event.nodes,
+    );
+    result.fold(
+      (failure) => emit(
+        state.copyWith(
+          status: PedigreesStatus.error,
+          errorMessage: failure.message,
+        ),
+      ),
+      (reviewResult) {
+        final updatedDoc = reviewResult.document;
+        final updatedDocs = updatedDoc == null
+            ? state.documents
+            : state.documents
+                  .map((d) => d.id == updatedDoc.id ? updatedDoc : d)
+                  .toList();
+        emit(
+          state.copyWith(
+            status: PedigreesStatus.treeReviewed,
+            documents: updatedDocs,
+            selectedDocument: updatedDoc,
+            treeReviewResult: reviewResult,
+          ),
+        );
       },
     );
   }

@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../auctions/model/auction_model.dart';
 import '../../auctions/model/auctions_repository.dart';
 import '../../auctions/model/bird_summary_model.dart';
+import '../../notifications/viewmodel/app_notifications_cubit.dart';
 import '../model/announcement_model.dart';
 import '../model/customer_home_summary.dart';
 import '../model/datasources/points_remote_datasource.dart';
@@ -16,33 +17,47 @@ import '../model/seller_model.dart';
 part 'home_event.dart';
 part 'home_state.dart';
 
-class _UnreadCountTick extends HomeEvent {
-  const _UnreadCountTick();
+class _NotificationsUpdated extends HomeEvent {
+  final int unreadCount;
+  const _NotificationsUpdated(this.unreadCount);
 }
 
 class HomeBloc extends Bloc<HomeEvent, HomeState> {
   final AuctionsRepository _auctionsRepository;
   final SellerHomeRemoteDataSource _sellerHomeRemote;
   final PointsRemoteDataSource _pointsRemote;
-  Timer? _pollTimer;
+  final AppNotificationsCubit _notificationsCubit;
+  late final StreamSubscription<AppNotificationsState> _notificationsSub;
 
   HomeBloc({
     required AuctionsRepository auctionsRepository,
     required SellerHomeRemoteDataSource sellerHomeRemote,
     required PointsRemoteDataSource pointsRemote,
+    required AppNotificationsCubit notificationsCubit,
   }) : _auctionsRepository = auctionsRepository,
        _sellerHomeRemote = sellerHomeRemote,
        _pointsRemote = pointsRemote,
+       _notificationsCubit = notificationsCubit,
        super(const HomeState()) {
     on<HomeStarted>(_onStarted);
     on<HomeRefreshRequested>(_onStarted);
-    on<_UnreadCountTick>(_onUnreadCountTick);
+    on<_NotificationsUpdated>(_onNotificationsUpdated);
+    _notificationsSub = _notificationsCubit.stream.listen(
+      (s) => add(_NotificationsUpdated(s.unreadCount)),
+    );
   }
 
   @override
   Future<void> close() {
-    _pollTimer?.cancel();
+    _notificationsSub.cancel();
     return super.close();
+  }
+
+  void _onNotificationsUpdated(
+    _NotificationsUpdated event,
+    Emitter<HomeState> emit,
+  ) {
+    emit(state.copyWith(unreadNotificationCount: event.unreadCount));
   }
 
   Future<void> _onStarted(HomeEvent event, Emitter<HomeState> emit) async {
@@ -81,10 +96,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     }
 
     emit(state.copyWith(status: HomeStatus.loaded));
-
-    _pollTimer ??= Timer.periodic(const Duration(seconds: 30), (_) {
-      if (!isClosed) add(const _UnreadCountTick());
-    });
   }
 
   Future<void> _loadFeaturedBirds(Emitter<HomeState> emit) async {
@@ -156,7 +167,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   Future<void> _loadSummary(Emitter<HomeState> emit, bool isSeller) async {
     SellerHomeSummary? remoteSellerSummary;
     CustomerHomeSummary? remoteCustomerSummary;
-    int unreadCount = 0;
+    final unreadCount = _notificationsCubit.state.unreadCount;
     int? pointsBalance;
 
     await Future.wait([
@@ -170,11 +181,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         try {
           remoteCustomerSummary = await _sellerHomeRemote
               .fetchCustomerHomeSummary();
-        } catch (_) {}
-      }(),
-      () async {
-        try {
-          unreadCount = await _sellerHomeRemote.fetchUnreadNotificationCount();
         } catch (_) {}
       }(),
       () async {
@@ -252,16 +258,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         sellerPrivateLoading: false,
       ),
     );
-  }
-
-  Future<void> _onUnreadCountTick(
-    _UnreadCountTick event,
-    Emitter<HomeState> emit,
-  ) async {
-    try {
-      final count = await _sellerHomeRemote.fetchUnreadNotificationCount();
-      emit(state.copyWith(unreadNotificationCount: count));
-    } catch (_) {}
   }
 
   SellerHomeSummary _buildSellerSummary({

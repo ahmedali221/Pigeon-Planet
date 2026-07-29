@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class SellerHomeNotification extends Equatable {
   final String kind;
@@ -216,7 +217,7 @@ class SellerHomeSummary extends Equatable {
 
   String get packageLabel => subscriptionTier?.trim().isNotEmpty == true
       ? subscriptionTier!
-      : 'بدون باقة';
+      : localizedText(ar: 'بدون باقة', en: 'Without package');
 
   String get balanceDisplay {
     final b = balance.trim();

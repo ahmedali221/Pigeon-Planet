@@ -3,6 +3,7 @@ import 'package:file_picker/file_picker.dart';
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/services/cloudinary_service.dart';
+import '../../../../core/locale/localized_text.dart';
 import '../subscription_package_model.dart';
 
 abstract class SubscriptionPackagesRemoteDataSource {
@@ -30,8 +31,8 @@ class RealSubscriptionPackagesRemoteDataSource
     final List<dynamic> raw = data is Map && data['results'] is List
         ? data['results'] as List<dynamic>
         : data is List
-            ? data
-            : [];
+        ? data
+        : [];
     return raw
         .whereType<Map>()
         .map((e) => PackageModel.fromJson(Map<String, dynamic>.from(e)))
@@ -49,13 +50,14 @@ class RealSubscriptionPackagesRemoteDataSource
       final List<dynamic> raw = data is Map && data['results'] is List
           ? data['results'] as List<dynamic>
           : data is List
-              ? data
-              : [];
+          ? data
+          : [];
       return raw
           .whereType<Map>()
-          .map((e) => ActiveSellerPackageModel.fromJson(
-                Map<String, dynamic>.from(e),
-              ))
+          .map(
+            (e) =>
+                ActiveSellerPackageModel.fromJson(Map<String, dynamic>.from(e)),
+          )
           .toList();
     } catch (_) {
       return [];
@@ -69,22 +71,29 @@ class RealSubscriptionPackagesRemoteDataSource
     bool usePoints = false,
   }) async {
     if (usePoints) {
-      await _dio.post(ApiConstants.mySellerPackages, data: {
-        'package_id': packageId,
-        'use_points': true,
-      });
+      await _dio.post(
+        ApiConstants.mySellerPackages,
+        data: {'package_id': packageId, 'use_points': true},
+      );
       return;
     }
 
     String? proofUrl;
     if (proofFile != null && proofFile.path != null) {
       proofUrl = await CloudinaryService.uploadPaymentProof(proofFile.path!);
-      if (proofUrl == null) throw Exception('Failed to upload payment proof');
+      if (proofUrl == null) {
+        throw Exception(
+          localizedText(
+            ar: 'فشل رفع إثبات الدفع',
+            en: 'Failed to upload payment proof',
+          ),
+        );
+      }
     }
-    await _dio.post(ApiConstants.mySellerPackages, data: {
-      'package_id': packageId,
-      'payment_proof': proofUrl,
-    });
+    await _dio.post(
+      ApiConstants.mySellerPackages,
+      data: {'package_id': packageId, 'payment_proof': proofUrl},
+    );
   }
 
   @override
@@ -98,8 +107,8 @@ class RealSubscriptionPackagesRemoteDataSource
       final List<dynamic> raw = data is Map && data['results'] is List
           ? data['results'] as List<dynamic>
           : data is List
-              ? data
-              : [];
+          ? data
+          : [];
       if (raw.isEmpty) return null;
       return PendingSellerPackageModel.fromJson(
         Map<String, dynamic>.from(raw.first as Map),

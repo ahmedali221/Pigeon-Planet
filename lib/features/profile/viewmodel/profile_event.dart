@@ -56,3 +56,10 @@ class ProfilePhotoUpdateRequested extends ProfileEvent {
   @override
   List<Object?> get props => [profileId, profileType, filePath];
 }
+
+class ProfilePhoneUpdateRequested extends ProfileEvent {
+  final String phoneNumber;
+  const ProfilePhoneUpdateRequested(this.phoneNumber);
+  @override
+  List<Object?> get props => [phoneNumber];
+}

@@ -28,6 +28,7 @@ import '../../../profile/view/pages/profile_switcher_page.dart';
 import '../../../support/view/pages/support_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class HomeDrawer extends StatelessWidget {
   final UserModel? authUser;
@@ -354,13 +355,14 @@ class _TransferOwnershipTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return ListTile(
       leading: Icon(
         Icons.swap_horiz_rounded,
         color: AppColors.primary,
         size: 24,
       ),
-      title: Text('نقل الملكية'),
+      title: Text(l.nqlAlmlkya2),
       onTap: () {
         Navigator.pop(context);
         Navigator.push(
@@ -377,13 +379,14 @@ class _RoomsControlTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return ListTile(
       leading: Icon(
         Icons.meeting_room_rounded,
         color: AppColors.primary,
         size: 24,
       ),
-      title: Text('تحكم الغرف'),
+      title: Text(l.migratedText114),
       onTap: () {
         Navigator.pop(context);
         Navigator.push(context, MaterialPageRoute(builder: (_) => RoomsPage()));
@@ -397,13 +400,14 @@ class _SellerTermsTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return ListTile(
       leading: const Icon(
         Icons.article_outlined,
         color: AppColors.primary,
         size: 24,
       ),
-      title: const Text('شروط البائع'),
+      title: Text(l.shrwtAlbaya),
       onTap: () {
         Navigator.pop(context);
         Navigator.push(
@@ -501,9 +505,10 @@ class _CustomerOwnershipTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return ListTile(
       leading: Icon(Icons.shield_rounded, color: AppColors.primary, size: 24),
-      title: Text('سجل الملكية'),
+      title: Text(l.ownershipRecord),
       onTap: () {
         Navigator.pop(context);
         Navigator.push(
@@ -672,7 +677,7 @@ class _LanguageTile extends StatelessWidget {
               ),
             ),
             child: Text(
-              isAr ? 'EN' : 'ع',
+              isAr ? 'EN' : localizedText(ar: 'ع', en: 'A'),
               style: TextStyle(
                 color: AppColors.primary,
                 fontSize: 12,

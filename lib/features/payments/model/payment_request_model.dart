@@ -1,3 +1,5 @@
+import 'package:pigeon_planet/core/locale/localized_text.dart';
+
 class OrderItemBreakdownModel {
   final double grossTotal;
   final double discountAmount;
@@ -14,22 +16,22 @@ class OrderItemBreakdownModel {
   bool get hasDiscount => discountAmount > 0;
   bool get hasCashbackRedeemed => cashbackRedeemedAmount > 0;
   bool get hasCashbackEarned => cashbackEarnedAmount > 0;
-  bool get hasAnyContext => hasDiscount || hasCashbackRedeemed || hasCashbackEarned;
+  bool get hasAnyContext =>
+      hasDiscount || hasCashbackRedeemed || hasCashbackEarned;
 
-  factory OrderItemBreakdownModel.fromJson(Map<String, dynamic> json) =>
-      OrderItemBreakdownModel(
-        grossTotal: double.tryParse(json['gross_total']?.toString() ?? '') ?? 0.0,
-        discountAmount:
-            double.tryParse(json['discount_amount']?.toString() ?? '') ?? 0.0,
-        cashbackRedeemedAmount: double.tryParse(
-              json['cashback_redeemed_amount']?.toString() ?? '',
-            ) ??
-            0.0,
-        cashbackEarnedAmount: double.tryParse(
-              json['cashback_earned_amount']?.toString() ?? '',
-            ) ??
-            0.0,
-      );
+  factory OrderItemBreakdownModel.fromJson(
+    Map<String, dynamic> json,
+  ) => OrderItemBreakdownModel(
+    grossTotal: double.tryParse(json['gross_total']?.toString() ?? '') ?? 0.0,
+    discountAmount:
+        double.tryParse(json['discount_amount']?.toString() ?? '') ?? 0.0,
+    cashbackRedeemedAmount:
+        double.tryParse(json['cashback_redeemed_amount']?.toString() ?? '') ??
+        0.0,
+    cashbackEarnedAmount:
+        double.tryParse(json['cashback_earned_amount']?.toString() ?? '') ??
+        0.0,
+  );
 }
 
 class PaymentRequestModel {
@@ -206,27 +208,29 @@ class PaymentRequestModel {
   );
 
   String get statusLabel => switch (status) {
-    'pending' => 'في الانتظار',
-    'approved' => 'مقبول',
-    'rejected' => 'مرفوض',
-    'cancelled' => 'ملغى',
+    'pending' => localizedText(ar: 'في الانتظار', en: 'Pending'),
+    'approved' => localizedText(ar: 'مقبول', en: 'Approved'),
+    'rejected' => localizedText(ar: 'مرفوض', en: 'Rejected'),
+    'cancelled' => localizedText(ar: 'ملغى', en: 'Canceled'),
     _ => status,
   };
 
-  String get typeLabel => isAuction ? 'مزاد' : 'متجر';
+  String get typeLabel => isAuction
+      ? localizedText(ar: 'مزاد', en: 'Auction')
+      : localizedText(ar: 'متجر', en: 'Store');
 
   String get categoryLabel {
     switch (assetCategory) {
       case 'bird':
-        return 'حمام';
+        return localizedText(ar: 'حمام', en: 'Pigeon');
       case 'supply':
-        return 'مستلزم';
+        return localizedText(ar: 'مستلزم', en: 'Supply');
       case 'accessory':
-        return 'إكسسوار';
+        return localizedText(ar: 'إكسسوار', en: 'Accessory');
       case 'feed':
-        return 'علف';
+        return localizedText(ar: 'علف', en: 'Feed');
       case 'supplement':
-        return 'مكمل';
+        return localizedText(ar: 'مكمل', en: 'Supplement');
       default:
         return assetCategory;
     }

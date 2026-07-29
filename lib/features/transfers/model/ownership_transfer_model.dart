@@ -1,3 +1,4 @@
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 class TransferProfileModel {
   final int id;
   final String? nickname;
@@ -12,7 +13,7 @@ class TransferProfileModel {
   });
 
   String get displayName =>
-      nickname?.isNotEmpty == true ? nickname! : phone ?? 'غير معروف';
+      nickname?.isNotEmpty == true ? nickname! : phone ?? localizedText(ar: 'غير معروف', en: 'unknown');
 
   factory TransferProfileModel.fromJson(Map<String, dynamic> json) {
     return TransferProfileModel(
@@ -50,9 +51,9 @@ class OwnershipTransferModel {
   });
 
   String get typeLabel => switch (transferType) {
-    'direct' => 'تحويل مباشر',
-    'market' => 'شراء من المتجر',
-    'auction' => 'فوز في مزاد',
+    'direct' => localizedText(ar: 'تحويل مباشر', en: 'Direct conversion'),
+    'market' => localizedText(ar: 'شراء من المتجر', en: 'Buy from store'),
+    'auction' => localizedText(ar: 'فوز في مزاد', en: 'Win an auction'),
     _ => transferType,
   };
 

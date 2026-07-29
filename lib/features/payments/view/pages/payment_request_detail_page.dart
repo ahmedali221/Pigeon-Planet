@@ -323,7 +323,7 @@ class _DetailsCard extends StatelessWidget {
             Divider(height: 1, indent: 16, endIndent: 16),
             _Row(
               icon: Icons.phone_outlined,
-              label: 'رقم المشتري',
+              label: AppLocalizations.of(context).buyer2,
               value: request.buyerPhone!,
             ),
           ],
@@ -399,7 +399,7 @@ class _DepositBreakdownCard extends StatelessWidget {
                 ),
                 SizedBox(width: 8),
                 Text(
-                  'تفاصيل العربون',
+                  AppLocalizations.of(context).migratedText120,
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -413,7 +413,7 @@ class _DepositBreakdownCard extends StatelessWidget {
           if (request.winningBid != null)
             _Row(
               icon: Icons.gavel_rounded,
-              label: 'قيمة الفوز الكاملة',
+              label: AppLocalizations.of(context).qymaAlfwzAlkamla,
               value: context.priceString(request.winningBid!),
             ),
           if (request.winningBid != null)
@@ -421,20 +421,22 @@ class _DepositBreakdownCard extends StatelessWidget {
           _Row(
             icon: Icons.savings_outlined,
             label: request.depositTierDays != null
-                ? 'العربون المدفوع (${request.depositTierDays} يوم)'
-                : 'العربون المدفوع',
+                ? AppLocalizations.of(
+                    context,
+                  ).alarbwnAlmdfwaYwm(request.depositTierDays!)
+                : AppLocalizations.of(context).alarbwnAlmdfwa2,
             value: context.priceString(request.depositAmount!),
           ),
           Divider(height: 1, indent: 16, endIndent: 16),
           _Row(
             icon: Icons.event_available_outlined,
-            label: 'تاريخ دفع العربون',
+            label: AppLocalizations.of(context).tarykhDfaAlarbwn,
             value: fmt.format(request.depositPaidAt!),
           ),
           Divider(height: 1, indent: 16, endIndent: 16),
           _Row(
             icon: Icons.pending_actions_rounded,
-            label: 'المتبقي (هذا الطلب)',
+            label: AppLocalizations.of(context).almtbqyHthaAltlb,
             value: context.priceString(request.amount),
           ),
         ],
@@ -964,7 +966,10 @@ class _BuyerResubmitPanelState extends State<_BuyerResubmitPanel> {
           ] else ...[
             SizedBox(height: 6),
             Text(
-              '${_proofFile!.name} (${(_proofFile!.size / 1024).toStringAsFixed(1)} KB)',
+              l.fileSizeKilobytes(
+                _proofFile!.name,
+                (_proofFile!.size / 1024).toStringAsFixed(1),
+              ),
               style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
             ),
           ],

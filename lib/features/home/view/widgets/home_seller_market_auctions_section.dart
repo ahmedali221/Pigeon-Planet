@@ -4,6 +4,7 @@ import '../../../auctions/view/pages/auction_detail_page.dart';
 import '../pages/seller_my_auctions_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/price_text.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class HomeSellerMarketAuctionsSection extends StatefulWidget {
   final List<Map<String, dynamic>> auctions;
@@ -121,7 +122,10 @@ class _HomeSellerMarketAuctionsSectionState
             children: [
               Expanded(
                 child: Text(
-                  'عرض ${filtered.length} من ${widget.auctions.length} مزاد',
+                  localizedText(
+                    ar: 'عرض ${filtered.length} من ${widget.auctions.length} مزاد',
+                    en: 'View ${filtered.length} from ${widget.auctions.length} auction',
+                  ),
                   style: const TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,
@@ -163,7 +167,7 @@ class _HomeSellerMarketAuctionsSectionState
               textAlign: TextAlign.start,
               style: const TextStyle(fontSize: 13),
               decoration: InputDecoration(
-                hintText: 'ابحث في المزادات...',
+                hintText: AppLocalizations.of(context).search7,
                 hintStyle: const TextStyle(
                   color: AppColors.textHint,
                   fontSize: 13,
@@ -228,8 +232,8 @@ class _HomeSellerMarketAuctionsSectionState
                   const SizedBox(height: 8),
                   Text(
                     widget.auctions.isEmpty
-                        ? 'لا توجد مزادات نشطة'
-                        : 'لا توجد مزادات مطابقة',
+                        ? l.noActiveAuctions
+                        : AppLocalizations.of(context).no89,
                     style: const TextStyle(
                       fontSize: 13,
                       color: AppColors.textSecondary,
@@ -309,7 +313,10 @@ class _HomeSellerMarketAuctionsSectionState
                 onPressed: () => _navigateToAll(context),
                 icon: const Icon(Icons.gavel_rounded, size: 18),
                 label: Text(
-                  'عرض جميع المزادات (${widget.auctions.length})',
+                  localizedText(
+                    ar: 'عرض جميع المزادات (${widget.auctions.length})',
+                    en: 'View all auctions (${widget.auctions.length})',
+                  ),
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,

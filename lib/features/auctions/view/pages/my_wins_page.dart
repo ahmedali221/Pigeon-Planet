@@ -8,6 +8,7 @@ import '../../../../core/widgets/price_text.dart';
 import '../../model/auction_item_model.dart';
 import '../../viewmodel/auction_wins_bloc.dart';
 import 'auction_won_page.dart';
+import 'package:pigeon_planet/l10n/app_localizations.dart';
 
 /// «مزاداتي الفائزة» — كل العناصر التي فاز بها العميل مع حالة الدفع لكل منها.
 class MyWinsPage extends StatelessWidget {
@@ -27,9 +28,10 @@ class _MyWinsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColors.pageBackground,
-      appBar: const PPWAppBar(title: 'مزاداتي الفائزة'),
+      appBar: PPWAppBar(title: AppLocalizations.of(context).auction35),
       body: BlocBuilder<AuctionWinsBloc, AuctionWinsState>(
         builder: (context, state) {
           if (state.myWinsLoading && state.myWins.isEmpty) {
@@ -62,7 +64,7 @@ class _MyWinsView extends StatelessWidget {
                         backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white,
                       ),
-                      child: const Text('إعادة المحاولة'),
+                      child: Text(l.retry),
                     ),
                   ],
                 ),
@@ -70,7 +72,7 @@ class _MyWinsView extends StatelessWidget {
             );
           }
           if (state.myWins.isEmpty) {
-            return const Center(
+            return Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -78,7 +80,7 @@ class _MyWinsView extends StatelessWidget {
                       size: 64, color: AppColors.textHint),
                   SizedBox(height: 12),
                   Text(
-                    'لم تفز بأي مزاد بعد',
+                    l.migratedText052,
                     style: TextStyle(
                         color: AppColors.textSecondary, fontSize: 15),
                   ),
@@ -108,20 +110,20 @@ class _WinCard extends StatelessWidget {
   final AuctionItemModel item;
   const _WinCard({required this.item});
 
-  (String, Color) get _statusInfo => switch (item.status) {
-        'awaiting_deposit' => ('بانتظار العربون — 60 دقيقة', AppColors.error),
-        'reserved' => ('محجوز — بانتظار سداد المتبقي', AppColors.orange),
+  (String, Color) _statusInfo(AppLocalizations l) => switch (item.status) {
+        'awaiting_deposit' => (l.bantzarAlarbwnDqyqa, AppColors.error),
+        'reserved' => (l.mhjwzBantzarSdadAlmtbqy, AppColors.orange),
         'sold' => item.isConditional && item.depositPaidAt != null
-            ? ('مكتمل — تم نقل الملكية', AppColors.success)
+            ? (l.mktmlTmNqlAlmlkya, AppColors.success)
             : item.winnerPaymentRequestId != null
-                ? ('بانتظار مراجعة الدفع', AppColors.orange)
-                : ('بانتظار الدفع الكامل', AppColors.blue),
-        _ => ('منتهي', AppColors.textSecondary),
+                ? (l.bantzarMrajaaAldfa, AppColors.orange)
+                : (l.bantzarAldfaAlkaml, AppColors.blue),
+        _ => (l.expired2, AppColors.textSecondary),
       };
 
   @override
   Widget build(BuildContext context) {
-    final (label, color) = _statusInfo;
+    final (label, color) = _statusInfo(AppLocalizations.of(context));
     final imageUrl =
         item.bird.mediaUrls.isNotEmpty ? item.bird.mediaUrls.first : null;
 

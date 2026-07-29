@@ -45,6 +45,9 @@ dependencies:
   # Runtime permissions
   permission_handler: ^11.4.0
 
+  # Local push notifications
+  awesome_notifications: ^0.12.1
+
   # QR Code generation (Pigeon Digital ID)
   qr_flutter: ^4.1.0
 
@@ -70,6 +73,14 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: ^0.20.2
+  share_plus: ^12.0.2
+  pdf: ^3.12.0
+
+  # Save exported pedigree images to the device gallery
+  gal: ^2.3.0
+
+  # Save exported pedigree PDFs to device storage (Downloads / Files app)
+  file_saver: ^0.2.14
 
 dev_dependencies:
   flutter_test:
@@ -93,15 +104,22 @@ flutter_native_splash:
 flutter:
   uses-material-design: true
   generate: true
+  fonts:
+    - family: Mada
+      fonts:
+        - asset: assets/fonts/Mada-VariableFont_wght.ttf
   assets:
     - assets/brand/logo.svg
     - assets/brand/new_logo.jpeg
     - assets/icon/logo.png
+    - assets/data/pedigree_ring_countries.json
     - "assets/android logo.jpeg"
     - "assets/Loft M.svg"
     - "assets/PPS.svg"
-    - "assets/جميع الاوسمة/دول الاوسمه الخاصه بالمشتري/"
-    - "assets/جميع الاوسمة/دول الخاصين بالبائع/"
+    - "assets/Customer Badges/دول الاوسمه الخاصه بالمشتري/"
+    - "assets/Seller Badges/دول الخاصين بالبائع/"
+    - assets/colors/
+    - "assets/entrypage images/"
 
 flutter_launcher_icons:
   android: true

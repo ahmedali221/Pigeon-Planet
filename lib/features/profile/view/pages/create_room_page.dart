@@ -51,8 +51,8 @@ class _CreateRoomPageState extends State<CreateRoomPage> {
         listener: (context, state) {
           if (state.roomsStatus == RoomsStatus.created) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('تم إنشاء الغرفة بنجاح، يمكنك التبديل إليها الآن'),
+              SnackBar(
+                content: Text(AppLocalizations.of(context).migratedText183),
                 backgroundColor: AppColors.primary,
               ),
             );
@@ -76,8 +76,8 @@ class _CreateRoomPageState extends State<CreateRoomPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'اسم الغرفة',
+                  Text(
+                    AppLocalizations.of(context).rooms3,
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -121,8 +121,8 @@ class _CreateRoomPageState extends State<CreateRoomPage> {
                                 color: Colors.white,
                               ),
                             )
-                          : const Text(
-                              'إرسال الطلب',
+                          : Text(
+                              AppLocalizations.of(context).submitRequestBtn,
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,

@@ -9,6 +9,7 @@ import '../../model/seller_model.dart';
 import '../pages/breeder_profile_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class HomeBreedersSection extends StatefulWidget {
   final List<SellerModel> sellers;
@@ -20,10 +21,10 @@ class HomeBreedersSection extends StatefulWidget {
 }
 
 class _HomeBreedersSectionState extends State<HomeBreedersSection> {
-  static const _allCountries = 'كل الدول';
+  String get _allCountries => AppLocalizations.of(context).klAldwl2;
   static const _countOptions = [4, 6, 8, 10, 12];
 
-  String _selectedCountry = _allCountries;
+  String _selectedCountry = '';
   String _query = '';
   bool _searchOpen = false;
   bool _isHorizontal = true;
@@ -147,7 +148,7 @@ class _HomeBreedersSectionState extends State<HomeBreedersSection> {
           const SizedBox(height: 8),
           HomeSearchField(
             controller: _searchCtrl,
-            hintText: 'ابحث بالاسم أو الدولة...',
+            hintText: AppLocalizations.of(context).no86,
             onChanged: (v) => setState(() => _query = v),
           ),
         ],
@@ -162,7 +163,7 @@ class _HomeBreedersSectionState extends State<HomeBreedersSection> {
                 : (filtered.length > _displayCount
                       ? _displayCount
                       : filtered.length);
-            return 'عرض $shown من ${widget.sellers.length} مربي';
+            return AppLocalizations.of(context).view9(shown, widget.sellers.length);
           }(),
         ),
 
@@ -170,9 +171,9 @@ class _HomeBreedersSectionState extends State<HomeBreedersSection> {
 
         // ── Content ────────────────────────────────────────────────────────
         if (filtered.isEmpty)
-          const HomeEmptyState(
+          HomeEmptyState(
             icon: Icons.people_outline_rounded,
-            message: 'لا يوجد مربيون مطابقون',
+            message: AppLocalizations.of(context).no87,
           )
         else if (_isHorizontal)
           HomeResponsiveCarousel(
@@ -324,7 +325,7 @@ class _BreederCard extends StatelessWidget {
                                   ? Text(
                                       s.nickname.isNotEmpty
                                           ? s.nickname[0].toUpperCase()
-                                          : 'م',
+                                          : localizedText(ar: 'م', en: 'M'),
                                       style: TextStyle(
                                         color: AppColors.primary,
                                         fontSize: 18,

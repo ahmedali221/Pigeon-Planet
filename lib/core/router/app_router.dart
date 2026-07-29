@@ -21,7 +21,9 @@ import '../../features/pedigrees/view/pages/pedigrees_page.dart';
 import '../../features/splash/view/pages/splash_page.dart';
 
 class AppRouter {
-  static final _rootKey = GlobalKey<NavigatorState>();
+  /// Root navigator key — public so services created outside the widget
+  /// tree (e.g. the local-notification tap handler) can push routes.
+  static final rootNavigatorKey = GlobalKey<NavigatorState>();
   static final _homeKey = GlobalKey<NavigatorState>();
   static final _auctionsKey = GlobalKey<NavigatorState>();
   static final _marketKey = GlobalKey<NavigatorState>();
@@ -33,7 +35,7 @@ class AppRouter {
   static final _refresh = _GoRouterRefreshStream(sl<AuthBloc>().stream);
 
   static final router = GoRouter(
-    navigatorKey: _rootKey,
+    navigatorKey: rootNavigatorKey,
     initialLocation: AppRoutes.loading,
     refreshListenable: _refresh,
     redirect: (context, state) {

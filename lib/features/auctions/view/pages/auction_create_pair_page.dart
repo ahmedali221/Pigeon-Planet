@@ -9,6 +9,7 @@ import '../../model/auction_create_payload.dart';
 import '../../viewmodel/auctions_bloc.dart';
 import '../widgets/auction_create_widgets.dart';
 import 'auction_bird_form_page.dart';
+import 'package:pigeon_planet/l10n/app_localizations.dart';
 
 class AuctionCreatePairPage extends StatefulWidget {
   const AuctionCreatePairPage({super.key});
@@ -45,7 +46,7 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
   final TextEditingController _autoExtendCtrl = TextEditingController(
     text: '5',
   );
-  final TextEditingController _paymentDeadlineDaysCtrl =
+  final TextEditingController _entryDepositAmountCtrl =
       TextEditingController();
 
   bool _autoExtend = false;
@@ -54,6 +55,10 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
   Set<int> _depositTiers = {};
   String? _failurePolicy;
   int? _selectedPackageId;
+
+  bool _requiresEntryDeposit = false;
+  Map<String, String> _entryDepositPaymentMethods = {};
+  DateTime? _entryDepositDeadline;
 
   bool _isSubmitting = false;
 
@@ -72,7 +77,7 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
     _tagsCtrl.dispose();
     _startingPriceCtrl.dispose();
     _autoExtendCtrl.dispose();
-    _paymentDeadlineDaysCtrl.dispose();
+    _entryDepositAmountCtrl.dispose();
     super.dispose();
   }
 
@@ -84,32 +89,32 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
 
   bool _validateStep3() {
     if (_titleCtrl.text.trim().isEmpty) {
-      _showError('يرجى إدخال عنوان المزاد');
+      _showError(AppLocalizations.of(context).pleaseEnterAuctionTitle);
       return false;
     }
     if (_descCtrl.text.trim().isEmpty) {
-      _showError('يرجى إدخال الوصف');
+      _showError(AppLocalizations.of(context).yrjaIdkhalAlwsf2);
       return false;
     }
     if (_thumbnailUrl == null) {
-      _showError('يرجى رفع صورة الغلاف');
+      _showError(AppLocalizations.of(context).no40);
       return false;
     }
     if (_startTime == null) {
-      _showError('يرجى تحديد وقت البدء');
+      _showError(AppLocalizations.of(context).pleaseSelectStartTime);
       return false;
     }
     if (_endTime == null) {
-      _showError('يرجى تحديد وقت الانتهاء');
+      _showError(AppLocalizations.of(context).pleaseSelectEndTime);
       return false;
     }
     if (!_endTime!.isAfter(_startTime!)) {
-      _showError('يجب أن يكون وقت الانتهاء بعد وقت البدء');
+      _showError(AppLocalizations.of(context).no41);
       return false;
     }
     final minBid = double.tryParse(_minBidCtrl.text.trim()) ?? 0;
     if (minBid <= 0) {
-      _showError('يرجى إدخال الحد الأدنى للزيادة');
+      _showError(AppLocalizations.of(context).minimumBid6);
       return false;
     }
     return true;
@@ -118,34 +123,37 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
   bool _validateStep4() {
     final price = double.tryParse(_startingPriceCtrl.text.trim()) ?? 0;
     if (price <= 0) {
-      _showError('يرجى إدخال السعر الابتدائي للزوج');
+      _showError(AppLocalizations.of(context).no42);
       return false;
     }
     if (_autoExtend) {
       final minutes = int.tryParse(_autoExtendCtrl.text.trim()) ?? 0;
       if (minutes < 3 || minutes > 5) {
-        _showError('المهلة يجب أن تكون بين 3 و 5 دقائق');
-        return false;
-      }
-    }
-    if (!_isConditional && _paymentDeadlineDaysCtrl.text.trim().isNotEmpty) {
-      final days = int.tryParse(_paymentDeadlineDaysCtrl.text.trim()) ?? 0;
-      if (days <= 0) {
-        _showError('يرجى إدخال عدد أيام صحيح');
+        _showError(AppLocalizations.of(context).almhlaYjbAnTkwnByn3);
         return false;
       }
     }
     if (_isConditional) {
       if (_depositTiers.isEmpty) {
-        _showError('يرجى اختيار مدة سداد واحدة على الأقل للعربون');
+        _showError(AppLocalizations.of(context).yrjaAkhtyarMdaSdadAlarbwn2);
         return false;
       }
       if (_failurePolicy == null) {
-        _showError('يرجى تحديد الإجراء عند عدم دفع العربون');
+        _showError(AppLocalizations.of(context).yrjaThdydAlijraAndAdm2);
         return false;
       }
       if (_paymentMethods.isEmpty) {
-        _showError('يرجى إضافة طريقة دفع واحدة على الأقل');
+        _showError(AppLocalizations.of(context).add8);
+        return false;
+      }
+    }
+    if (_requiresEntryDeposit) {
+      if ((double.tryParse(_entryDepositAmountCtrl.text.trim()) ?? 0) <= 0) {
+        _showError(AppLocalizations.of(context).yrjaIdkhalMblghArbwnDkhwl2);
+        return false;
+      }
+      if (_entryDepositPaymentMethods.isEmpty) {
+        _showError(AppLocalizations.of(context).add9);
         return false;
       }
     }
@@ -155,16 +163,16 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
   void _onNext() {
     if (_step == 1) {
       if (_bird1 == null) {
-        _showError('يرجى إضافة الطائر الأول');
+        _showError(AppLocalizations.of(context).add10);
         return;
       }
     } else if (_step == 2) {
       if (_bird2 == null) {
-        _showError('يرجى إضافة الطائر الثاني');
+        _showError(AppLocalizations.of(context).add11);
         return;
       }
       if (_bird1!.ringNumber.trim() == _bird2!.ringNumber.trim()) {
-        _showError('لا يمكن اختيار نفس الطائر (نفس رقم الحلقة) مرتين');
+        _showError(AppLocalizations.of(context).no43);
         return;
       }
     } else if (_step == 3) {
@@ -196,7 +204,7 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
     if (!mounted) return;
     if (urls1.isEmpty) {
       setState(() => _isSubmitting = false);
-      _showError('فشل رفع صور الطائر الأول، يرجى المحاولة مجدداً');
+      _showError(AppLocalizations.of(context).fshlRfaSwrAltayrAlawl);
       return;
     }
     _bird1UploadedUrls = urls1;
@@ -218,7 +226,7 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
     if (!mounted) return;
     if (urls2.isEmpty) {
       setState(() => _isSubmitting = false);
-      _showError('فشل رفع صور الطائر الثاني، يرجى المحاولة مجدداً');
+      _showError(AppLocalizations.of(context).fshlRfaSwrAltayrAlthany);
       return;
     }
     _bird2UploadedUrls = urls2;
@@ -275,10 +283,6 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
       autoExtendMinutes: _autoExtend
           ? int.tryParse(_autoExtendCtrl.text.trim())
           : null,
-      paymentDeadlineDays:
-          !_isConditional && _paymentDeadlineDaysCtrl.text.trim().isNotEmpty
-          ? int.tryParse(_paymentDeadlineDaysCtrl.text.trim())
-          : null,
       minBidIncrement: _minBidCtrl.text.trim(),
       isConditional: _isConditional,
       paymentMethods: _isConditional ? _paymentMethods : {},
@@ -286,6 +290,15 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
           ? (_depositTiers.toList()..sort())
           : const [],
       failurePolicy: _isConditional ? _failurePolicy : null,
+      requiresEntryDeposit: _requiresEntryDeposit,
+      entryDepositAmount: _requiresEntryDeposit
+          ? _entryDepositAmountCtrl.text.trim()
+          : null,
+      entryDepositPaymentMethods:
+          _requiresEntryDeposit ? _entryDepositPaymentMethods : {},
+      entryDepositDeadline: _requiresEntryDeposit
+          ? _entryDepositDeadline?.toUtc().toIso8601String()
+          : null,
       tags: _tagsCtrl.text.trim().isNotEmpty ? _tagsCtrl.text.trim() : null,
       items: [
         AuctionItemInput(
@@ -329,15 +342,15 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
               color: AppColors.primary.withValues(alpha: 0.4),
             ),
             const SizedBox(height: 20),
-            const Text(
-              'أضف الطائر الأول للزوج',
+            Text(
+              AppLocalizations.of(context).migratedText010,
               style: TextStyle(fontSize: 16, color: Colors.grey),
             ),
             const SizedBox(height: 24),
             ElevatedButton.icon(
               onPressed: _pickBird1,
               icon: const Icon(Icons.add),
-              label: const Text('أضف الطائر الأول'),
+              label: Text(AppLocalizations.of(context).migratedText011),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
@@ -352,14 +365,14 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
             ),
           ] else ...[
             AcSectionCard(
-              title: 'الطائر الأول',
+              title: AppLocalizations.of(context).altayrAlawl,
               children: [
                 AcBirdChip(bird: _bird1!),
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
                   onPressed: _pickBird1,
                   icon: const Icon(Icons.swap_horiz),
-                  label: const Text('تغيير'),
+                  label: Text(AppLocalizations.of(context).change),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.primary,
                     side: BorderSide(color: AppColors.primary),
@@ -389,15 +402,15 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
               color: AppColors.primary.withValues(alpha: 0.4),
             ),
             const SizedBox(height: 20),
-            const Text(
-              'أضف الطائر الثاني للزوج',
+            Text(
+              AppLocalizations.of(context).migratedText012,
               style: TextStyle(fontSize: 16, color: Colors.grey),
             ),
             const SizedBox(height: 24),
             ElevatedButton.icon(
               onPressed: _pickBird2,
               icon: const Icon(Icons.add),
-              label: const Text('أضف الطائر الثاني'),
+              label: Text(AppLocalizations.of(context).migratedText013),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
@@ -412,14 +425,14 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
             ),
           ] else ...[
             AcSectionCard(
-              title: 'الطائر الثاني',
+              title: AppLocalizations.of(context).altayrAlthany,
               children: [
                 AcBirdChip(bird: _bird2!),
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
                   onPressed: _pickBird2,
                   icon: const Icon(Icons.swap_horiz),
-                  label: const Text('تغيير'),
+                  label: Text(AppLocalizations.of(context).change),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.primary,
                     side: BorderSide(color: AppColors.primary),
@@ -441,31 +454,31 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AcSectionCard(
-          title: 'معلومات المزاد',
+          title: AppLocalizations.of(context).auction17,
           children: [
-            AcFieldLabel('عنوان المزاد'),
+            AcFieldLabel(AppLocalizations.of(context).auctionTitleLabel),
             AcTextInput(
               controller: _titleCtrl,
-              hint: 'أدخل عنوان المزاد',
+              hint: AppLocalizations.of(context).auctionTitleHint,
               validator: (v) =>
-                  v == null || v.isEmpty ? 'هذا الحقل مطلوب' : null,
+                  v == null || v.isEmpty ? AppLocalizations.of(context).fieldRequiredError : null,
             ),
             const SizedBox(height: 12),
-            AcFieldLabel('الوصف'),
+            AcFieldLabel(AppLocalizations.of(context).description),
             AcTextInput(
               controller: _descCtrl,
-              hint: 'أدخل وصف المزاد',
+              hint: AppLocalizations.of(context).auctionDescHint,
               maxLines: 3,
               validator: (v) =>
-                  v == null || v.isEmpty ? 'هذا الحقل مطلوب' : null,
+                  v == null || v.isEmpty ? AppLocalizations.of(context).fieldRequiredError : null,
             ),
           ],
         ),
         const SizedBox(height: 16),
         AcSectionCard(
-          title: 'صورة الغلاف',
+          title: AppLocalizations.of(context).no44,
           children: [
-            AcFieldLabel('صورة الغلاف'),
+            AcFieldLabel(AppLocalizations.of(context).no45),
             AcThumbnailPicker(
               onUploaded: (url) => setState(() => _thumbnailUrl = url),
               uploadedUrl: _thumbnailUrl,
@@ -474,11 +487,11 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
         ),
         const SizedBox(height: 16),
         AcSectionCard(
-          title: 'التوقيت',
+          title: AppLocalizations.of(context).altwqyt2,
           children: [
-            AcFieldLabel('وقت البدء'),
+            AcFieldLabel(AppLocalizations.of(context).wqtAlbd2),
             AcDateButton(
-              hint: 'اختر وقت البدء',
+              hint: AppLocalizations.of(context).akhtrWqtAlbd2,
               onTap: () async {
                 final dt = await acPickDateTime(
                   context,
@@ -489,9 +502,9 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
               value: _startTime != null ? acFmtDt(_startTime!) : null,
             ),
             const SizedBox(height: 12),
-            AcFieldLabel('وقت الانتهاء'),
+            AcFieldLabel(AppLocalizations.of(context).no46),
             AcDateButton(
-              hint: 'اختر وقت الانتهاء',
+              hint: AppLocalizations.of(context).no47,
               onTap: () async {
                 final dt = await acPickDateTime(
                   context,
@@ -505,9 +518,9 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
         ),
         const SizedBox(height: 16),
         AcSectionCard(
-          title: 'إعدادات المزايدة',
+          title: AppLocalizations.of(context).iadadatAlmzayda2,
           children: [
-            AcFieldLabel('الحد الأدنى للزيادة'),
+            AcFieldLabel(AppLocalizations.of(context).minimumBid7),
             AcTextInput(
               controller: _minBidCtrl,
               hint: '1.00',
@@ -516,18 +529,18 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
               ),
               validator: (v) {
                 final val = double.tryParse(v ?? '');
-                if (val == null || val <= 0) return 'يرجى إدخال قيمة صحيحة';
+                if (val == null || val <= 0) return AppLocalizations.of(context).yrjaIdkhalQymaShyha2;
                 return null;
               },
             ),
             const SizedBox(height: 12),
-            AcFieldLabel('الوسوم (اختياري)'),
-            AcTextInput(controller: _tagsCtrl, hint: 'مثال: نادر، مميز'),
+            AcFieldLabel(AppLocalizations.of(context).alwswmAkhtyary2),
+            AcTextInput(controller: _tagsCtrl, hint: AppLocalizations.of(context).mthalNadrMmyz2),
           ],
         ),
         const SizedBox(height: 16),
         AcSectionCard(
-          title: 'الباقة',
+          title: AppLocalizations.of(context).package,
           children: [
             AcPackageSelector(
               selectedId: _selectedPackageId,
@@ -544,9 +557,9 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AcSectionCard(
-          title: 'السعر',
+          title: AppLocalizations.of(context).price,
           children: [
-            AcFieldLabel('السعر الابتدائي للزوج'),
+            AcFieldLabel(AppLocalizations.of(context).no48),
             AcTextInput(
               controller: _startingPriceCtrl,
               hint: '0.00',
@@ -555,7 +568,7 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
               ),
               validator: (v) {
                 final val = double.tryParse(v ?? '');
-                if (val == null || val <= 0) return 'يرجى إدخال سعر صحيح';
+                if (val == null || val <= 0) return AppLocalizations.of(context).enterValidPrice;
                 return null;
               },
             ),
@@ -563,17 +576,17 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
         ),
         const SizedBox(height: 16),
         AcSectionCard(
-          title: 'التمديد التلقائي',
+          title: AppLocalizations.of(context).altmdydAltlqayy2,
           children: [
             AcToggleRow(
-              label: 'تمديد تلقائي',
-              subtitle: 'تمديد المزاد تلقائياً عند وجود مزايدة قرب الانتهاء',
+              label: AppLocalizations.of(context).autoExtend,
+              subtitle: AppLocalizations.of(context).no49,
               value: _autoExtend,
               onChanged: (v) => setState(() => _autoExtend = v),
             ),
             if (_autoExtend) ...[
               const SizedBox(height: 12),
-              AcFieldLabel('مدة التمديد (بالدقائق)'),
+              AcFieldLabel(AppLocalizations.of(context).mdaAltmdydBaldqayq2),
               AcTextInput(
                 controller: _autoExtendCtrl,
                 hint: '5',
@@ -582,7 +595,7 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
                   if (!_autoExtend) return null;
                   final minutes = int.tryParse(v?.trim() ?? '') ?? 0;
                   if (minutes < 3 || minutes > 5) {
-                    return 'المهلة يجب أن تكون بين 3 و 5 دقائق';
+                    return AppLocalizations.of(context).almhlaYjbAnTkwnByn4;
                   }
                   return null;
                 },
@@ -592,11 +605,11 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
         ),
         const SizedBox(height: 16),
         AcSectionCard(
-          title: 'شروط الدفع',
+          title: AppLocalizations.of(context).shrwtAldfa2,
           children: [
             AcToggleRow(
-              label: 'مزاد مشروط',
-              subtitle: 'تفعيل شروط دفع خاصة للمزاد',
+              label: AppLocalizations.of(context).auction18,
+              subtitle: AppLocalizations.of(context).auction19,
               value: _isConditional,
               onChanged: (v) => setState(() => _isConditional = v),
             ),
@@ -618,19 +631,51 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
               ),
             ] else ...[
               const SizedBox(height: 12),
-              const AcFieldLabel('مهلة الدفع بعد الفوز بالأيام (اختياري)'),
+              Text(
+                AppLocalizations.of(context).migratedText008,
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: 16),
+        AcSectionCard(
+          title: AppLocalizations.of(context).arbwnAldkhwlShrtLlmzayda2,
+          children: [
+            AcToggleRow(
+              label: AppLocalizations.of(context).auction20,
+              subtitle:
+                  AppLocalizations.of(context).migratedText009,
+              value: _requiresEntryDeposit,
+              onChanged: (v) => setState(() => _requiresEntryDeposit = v),
+            ),
+            if (_requiresEntryDeposit) ...[
+              const SizedBox(height: 12),
+              AcFieldLabel(AppLocalizations.of(context).mblghArbwnAldkhwl2),
               AcTextInput(
-                controller: _paymentDeadlineDaysCtrl,
-                hint: 'مثال: 3',
+                controller: _entryDepositAmountCtrl,
+                hint: '0.00',
                 maxLines: 1,
-                keyboardType: TextInputType.number,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
                 validator: (v) {
-                  if (v == null || v.trim().isEmpty) return null;
-                  if ((int.tryParse(v.trim()) ?? 0) <= 0) {
-                    return 'يرجى إدخال عدد أيام صحيح';
+                  if (!_requiresEntryDeposit) return null;
+                  if (v == null || v.trim().isEmpty) {
+                    return AppLocalizations.of(context).fieldRequiredError;
+                  }
+                  if ((double.tryParse(v.trim()) ?? 0) <= 0) {
+                    return AppLocalizations.of(context).yrjaIdkhalMblghShyh2;
                   }
                   return null;
                 },
+              ),
+              const SizedBox(height: 12),
+              AcPaymentMethodsSection(
+                depositDeadline: _entryDepositDeadline,
+                onChanged: (methods) =>
+                    setState(() => _entryDepositPaymentMethods = methods),
+                onDeadlineChanged: (date) =>
+                    setState(() => _entryDepositDeadline = date),
               ),
             ],
           ],
@@ -656,6 +701,7 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return BlocProvider.value(
       value: _auctionsBloc,
       child: BlocConsumer<AuctionsBloc, AuctionsState>(
@@ -698,7 +744,7 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
           final isLoading = _isSubmitting || state.isCreating;
           return Scaffold(
             appBar: PPWAppBar(
-              title: 'مزاد زوجي',
+              title: AppLocalizations.of(context).pairType5,
               showCartAction: false,
               leading: IconButton(
                 icon: const Icon(Icons.arrow_back_ios),
@@ -715,11 +761,11 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
               children: [
                 AcStepIndicator(
                   current: _step,
-                  labels: const [
-                    'الطائر الأول',
-                    'الطائر الثاني',
-                    'التفاصيل',
-                    'الأسعار',
+                  labels: [
+                    AppLocalizations.of(context).altayrAlawl2,
+                    AppLocalizations.of(context).altayrAlthany2,
+                    l.details,
+                    AppLocalizations.of(context).alasaar,
                   ],
                 ),
                 Expanded(

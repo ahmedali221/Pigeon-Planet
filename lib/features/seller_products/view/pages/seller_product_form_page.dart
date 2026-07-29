@@ -16,6 +16,7 @@ import '../../model/seller_product_payload.dart';
 import '../../viewmodel/seller_products_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 class SellerProductFormPage extends StatefulWidget {
   final SellerProductModel? product;
 
@@ -361,7 +362,7 @@ class _SellerProductFormPageState extends State<SellerProductFormPage> {
                                       ),
                                       if (_isUploading) ...[
                                         SizedBox(width: 10),
-                                        Text('جاري رفع الصور...',
+                                        Text(AppLocalizations.of(context).migratedText217,
                                             style: TextStyle(
                                                 color: Colors.white,
                                                 fontSize: 14)),
@@ -640,6 +641,7 @@ class _ListingToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
@@ -654,7 +656,7 @@ class _ListingToggle extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'عرض في المتجر',
+                  l.listInMarket,
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -663,7 +665,7 @@ class _ListingToggle extends StatelessWidget {
                 ),
                 SizedBox(height: 2),
                 Text(
-                  'سيظهر المنتج للمشترين في المتجر',
+                  l.migratedText218,
                   style: TextStyle(
                       fontSize: 12, color: AppColors.textSecondary),
                 ),
@@ -698,6 +700,7 @@ class _ProductPackageSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return FutureBuilder<List<ActiveSellerPackageModel>>(
       future: future,
       builder: (context, snap) {
@@ -730,7 +733,7 @@ class _ProductPackageSelector extends StatelessWidget {
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'لا توجد باقة نشطة — ستُرفض عملية النشر',
+                    l.migratedText219,
                     style: TextStyle(
                         color: AppColors.orange,
                         fontSize: 13,
@@ -743,7 +746,7 @@ class _ProductPackageSelector extends StatelessWidget {
                     foregroundColor: AppColors.orange,
                     padding: EdgeInsets.symmetric(horizontal: 8),
                   ),
-                  child: Text('اشترك', style: TextStyle(fontSize: 12)),
+                  child: Text(l.subscribeBtn, style: TextStyle(fontSize: 12)),
                 ),
               ],
             ),
@@ -776,7 +779,7 @@ class _ProductPackageSelector extends StatelessWidget {
                             fontWeight: FontWeight.w600),
                       ),
                       Text(
-                        '${p.remainingPoints} نقطة متبقية · تكلفة المنتج: ${p.productCost} نقطة',
+                        localizedText(ar: '${p.remainingPoints} نقطة متبقية · تكلفة المنتج: ${p.productCost} نقطة', en: '${p.remainingPoints} point remaining · Product cost: ${p.productCost} point'),
                         style: TextStyle(
                             color: AppColors.primary.withValues(alpha: 0.8),
                             fontSize: 11),
@@ -832,7 +835,7 @@ class _ProductPackageSelector extends StatelessWidget {
                                   color: AppColors.textPrimary),
                             ),
                             Text(
-                              '${p.remainingPoints} نقطة متبقية · تكلفة المنتج: ${p.productCost} نقطة',
+                              localizedText(ar: '${p.remainingPoints} نقطة متبقية · تكلفة المنتج: ${p.productCost} نقطة', en: '${p.remainingPoints} point remaining · Product cost: ${p.productCost} point'),
                               style: TextStyle(
                                   fontSize: 11,
                                   color: AppColors.textSecondary),

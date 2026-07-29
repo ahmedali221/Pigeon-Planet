@@ -12,6 +12,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../pigeon_id/view/pages/zajel_scanner_page.dart';
 import '../../model/auction_bird_draft.dart';
 import '../widgets/race_record_widgets.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class AuctionBirdFormPage extends StatefulWidget {
   const AuctionBirdFormPage({super.key, this.showRacingFields = false});
@@ -75,8 +76,10 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
   // ── Images ───────────────────────────────────────────────────────────────────
 
   Future<void> _pickImages() async {
-    final picked =
-        await _picker.pickMultiImage(imageQuality: 80, maxWidth: 1280);
+    final picked = await _picker.pickMultiImage(
+      imageQuality: 80,
+      maxWidth: 1280,
+    );
     if (!mounted) return;
     if (picked.isEmpty) {
       final permanentlyDenied =
@@ -120,7 +123,11 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
     });
     final ctrl = VideoPlayerController.file(File(localPath));
     ctrl.initialize().then((_) {
-      if (mounted) setState(() { _videoCtrl = ctrl; _videoInitialized = true; });
+      if (mounted)
+        setState(() {
+          _videoCtrl = ctrl;
+          _videoInitialized = true;
+        });
     });
   }
 
@@ -139,28 +146,37 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
     if (!_formKey.currentState!.validate()) return;
     if (_localImageFiles.length < _minImages) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('يجب إضافة $_minImages صور على الأقل')),
+        SnackBar(
+          content: Text(
+            localizedText(
+              ar: 'يجب إضافة $_minImages صور على الأقل',
+              en: 'You must add at least $_minImages images',
+            ),
+          ),
+        ),
       );
       return;
     }
     if (_videoLocalPath == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('يجب تصوير فيديو الزاجل')),
+        SnackBar(content: Text(AppLocalizations.of(context).migratedText001)),
       );
       return;
     }
-    Navigator.of(context).pop(AuctionBirdDraft(
-      name: _nameCtrl.text.trim(),
-      ringNumber: _ringCtrl.text.trim(),
-      gender: _gender,
-      colour: _colourCtrl.text.trim(),
-      breed: _breedCtrl.text.trim(),
-      notes: _notesCtrl.text.trim(),
-      classification: _classification ?? '',
-      raceRecords: List.from(_raceRecords),
-      localImageFiles: List.from(_localImageFiles),
-      localVideoPath: _videoLocalPath,
-    ));
+    Navigator.of(context).pop(
+      AuctionBirdDraft(
+        name: _nameCtrl.text.trim(),
+        ringNumber: _ringCtrl.text.trim(),
+        gender: _gender,
+        colour: _colourCtrl.text.trim(),
+        breed: _breedCtrl.text.trim(),
+        notes: _notesCtrl.text.trim(),
+        classification: _classification ?? '',
+        raceRecords: List.from(_raceRecords),
+        localImageFiles: List.from(_localImageFiles),
+        localVideoPath: _videoLocalPath,
+      ),
+    );
   }
 
   // ── Build ────────────────────────────────────────────────────────────────────
@@ -179,50 +195,56 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
           padding: const EdgeInsets.all(16),
           children: [
             _SectionCard(
-              title: 'المعلومات الأساسية',
+              title: AppLocalizations.of(context).almalwmatAlasasya,
               children: [
-                _FieldLabel('اسم الطائر'),
+                _FieldLabel(AppLocalizations.of(context).pedigreeNameHint),
                 _Input(
                   controller: _nameCtrl,
-                  hint: 'مثال: سبيد',
-                  validator: (v) =>
-                      v == null || v.trim().isEmpty ? 'مطلوب' : null,
+                  hint: AppLocalizations.of(context).mthalSbyd,
+                  validator: (v) => v == null || v.trim().isEmpty
+                      ? AppLocalizations.of(context).mtlwb
+                      : null,
                 ),
                 const SizedBox(height: 12),
-                _FieldLabel('رقم الحلقة'),
+                _FieldLabel(
+                  AppLocalizations.of(context).pedigreeRingNumberLabel,
+                ),
                 _Input(
                   controller: _ringCtrl,
-                  hint: 'مثال: EG-2024-123456',
-                  validator: (v) =>
-                      v == null || v.trim().isEmpty ? 'مطلوب' : null,
+                  hint: AppLocalizations.of(context).mthal,
+                  validator: (v) => v == null || v.trim().isEmpty
+                      ? AppLocalizations.of(context).mtlwb2
+                      : null,
                 ),
                 const SizedBox(height: 12),
-                _FieldLabel('الجنس'),
+                _FieldLabel(AppLocalizations.of(context).gender),
                 _GenderRadio(
                   value: _gender,
                   onChanged: (v) => setState(() => _gender = v),
                 ),
                 const SizedBox(height: 12),
-                _FieldLabel('اللون'),
+                _FieldLabel(AppLocalizations.of(context).pedigreeColourLabel),
                 _Input(
                   controller: _colourCtrl,
-                  hint: 'مثال: أبيض',
-                  validator: (v) =>
-                      v == null || v.trim().isEmpty ? 'مطلوب' : null,
+                  hint: AppLocalizations.of(context).mthalAbyd,
+                  validator: (v) => v == null || v.trim().isEmpty
+                      ? AppLocalizations.of(context).mtlwb3
+                      : null,
                 ),
                 const SizedBox(height: 12),
-                _FieldLabel('السلالة'),
+                _FieldLabel(AppLocalizations.of(context).breed),
                 _Input(
                   controller: _breedCtrl,
-                  hint: 'مثال: هومر',
-                  validator: (v) =>
-                      v == null || v.trim().isEmpty ? 'مطلوب' : null,
+                  hint: AppLocalizations.of(context).mthalHwmr,
+                  validator: (v) => v == null || v.trim().isEmpty
+                      ? AppLocalizations.of(context).mtlwb4
+                      : null,
                 ),
                 const SizedBox(height: 12),
-                _FieldLabel('ملاحظات'),
+                _FieldLabel(AppLocalizations.of(context).no21),
                 _Input(
                   controller: _notesCtrl,
-                  hint: 'مواصفات إضافية عن الطائر...',
+                  hint: AppLocalizations.of(context).mwasfatIdafyaAnAltayr,
                   maxLines: 3,
                 ),
               ],
@@ -231,16 +253,18 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
             if (widget.showRacingFields) ...[
               const SizedBox(height: 16),
               _SectionCard(
-                title: 'بيانات السباق',
+                title: AppLocalizations.of(context).racingType5,
                 children: [
-                  _FieldLabel('التصنيف (اختياري)'),
+                  _FieldLabel(AppLocalizations.of(context).altsnyfAkhtyary),
                   DropdownButtonFormField<String>(
                     initialValue: _classification,
                     decoration: InputDecoration(
                       filled: true,
                       fillColor: AppColors.inputBg,
                       contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 12),
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                         borderSide: const BorderSide(color: AppColors.border),
@@ -252,30 +276,32 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                         borderSide: const BorderSide(
-                            color: AppColors.primary, width: 1.5),
+                          color: AppColors.primary,
+                          width: 1.5,
+                        ),
                       ),
                     ),
-                    hint: const Text('اختر التصنيف'),
+                    hint: Text(AppLocalizations.of(context).migratedText002),
                     items: _classificationOptions
                         .map((c) => DropdownMenuItem(value: c, child: Text(c)))
                         .toList(),
                     onChanged: (v) => setState(() => _classification = v),
                   ),
                   const SizedBox(height: 14),
-                  _FieldLabel('سجل السباقات السابقة (اختياري)'),
+                  _FieldLabel(AppLocalizations.of(context).previous2),
                   if (_raceRecords.isNotEmpty) ...[
                     ..._raceRecords.asMap().entries.map(
-                          (e) => RaceRecordTile(
-                            record: e.value,
-                            onRemove: () => _removeRaceRecord(e.key),
-                          ),
-                        ),
+                      (e) => RaceRecordTile(
+                        record: e.value,
+                        onRemove: () => _removeRaceRecord(e.key),
+                      ),
+                    ),
                     const SizedBox(height: 8),
                   ],
                   OutlinedButton.icon(
                     onPressed: _addRaceRecord,
                     icon: const Icon(Icons.emoji_events_outlined),
-                    label: const Text('إضافة سجل سباق سابق'),
+                    label: Text(AppLocalizations.of(context).migratedText003),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(double.infinity, 44),
                       side: const BorderSide(color: AppColors.border),
@@ -289,7 +315,9 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
             const SizedBox(height: 16),
 
             _SectionCard(
-              title: 'صور الطائر (مطلوب $_minImages صور على الأقل)',
+              title: AppLocalizations.of(
+                context,
+              ).swrAltayrMtlwbSwrAla(_minImages),
               children: [
                 if (_localImageFiles.isNotEmpty) ...[
                   SizedBox(
@@ -320,8 +348,11 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
                                   shape: BoxShape.circle,
                                 ),
                                 padding: const EdgeInsets.all(2),
-                                child: const Icon(Icons.close,
-                                    size: 14, color: Colors.white),
+                                child: const Icon(
+                                  Icons.close,
+                                  size: 14,
+                                  color: Colors.white,
+                                ),
                               ),
                             ),
                           ),
@@ -332,15 +363,15 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
                   const SizedBox(height: 12),
                 ],
                 if (_galleryPermissionDenied) ...[
-                  const _PermissionDeniedPlaceholder(
-                    message: 'لم يتم منح إذن الوصول إلى الصور',
+                  _PermissionDeniedPlaceholder(
+                    message: AppLocalizations.of(context).lmYtmMnhIthnAlwswl,
                   ),
                   const SizedBox(height: 12),
                 ],
                 OutlinedButton.icon(
                   onPressed: _pickImages,
                   icon: const Icon(Icons.add_photo_alternate_outlined),
-                  label: const Text('إضافة صور'),
+                  label: Text(AppLocalizations.of(context).migratedText004),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(double.infinity, 48),
                     side: const BorderSide(color: AppColors.border),
@@ -364,7 +395,7 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
             const SizedBox(height: 16),
 
             _SectionCard(
-              title: 'فيديو الزاجل (مطلوب)',
+              title: AppLocalizations.of(context).fydywAlzajlMtlwb,
               children: [
                 if (_videoLocalPath != null) ...[
                   if (_videoInitialized && _videoCtrl != null)
@@ -375,8 +406,9 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
                   else
                     const SizedBox(
                       height: 60,
-                      child:
-                          Center(child: CircularProgressIndicator.adaptive()),
+                      child: Center(
+                        child: CircularProgressIndicator.adaptive(),
+                      ),
                     ),
                   const SizedBox(height: 12),
                 ],
@@ -385,8 +417,8 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
                   icon: const Icon(Icons.videocam_outlined),
                   label: Text(
                     _videoLocalPath != null
-                        ? 'إعادة تصوير الفيديو'
-                        : 'تصوير فيديو الزاجل',
+                        ? AppLocalizations.of(context).iaadaTswyrAlfydyw
+                        : AppLocalizations.of(context).tswyrFydywAlzajl,
                   ),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(double.infinity, 48),
@@ -407,7 +439,7 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
 
             PpwSubmitButton(
               isLoading: false,
-              label: 'حفظ الطائر',
+              label: AppLocalizations.of(context).pedigreeSaveBirdButton,
               onPressed: _submit,
             ),
             const SizedBox(height: 32),
@@ -464,8 +496,7 @@ class _VideoPreviewState extends State<_VideoPreview> {
                       ? widget.controller.pause()
                       : widget.controller.play(),
                   child: AnimatedOpacity(
-                    opacity:
-                        widget.controller.value.isPlaying ? 0.0 : 1.0,
+                    opacity: widget.controller.value.isPlaying ? 0.0 : 1.0,
                     duration: const Duration(milliseconds: 200),
                     child: Container(
                       width: 48,
@@ -474,8 +505,11 @@ class _VideoPreviewState extends State<_VideoPreview> {
                         color: Colors.black54,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.play_arrow_rounded,
-                          color: Colors.white, size: 30),
+                      child: const Icon(
+                        Icons.play_arrow_rounded,
+                        color: Colors.white,
+                        size: 30,
+                      ),
                     ),
                   ),
                 ),
@@ -495,8 +529,7 @@ class _VideoPreviewState extends State<_VideoPreview> {
                   shape: BoxShape.circle,
                 ),
                 padding: const EdgeInsets.all(4),
-                child:
-                    const Icon(Icons.close, size: 14, color: Colors.white),
+                child: const Icon(Icons.close, size: 14, color: Colors.white),
               ),
             ),
           ),
@@ -514,6 +547,7 @@ class _PermissionDeniedPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
@@ -527,8 +561,11 @@ class _PermissionDeniedPlaceholder extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.no_photography_outlined,
-                  color: AppColors.error, size: 20),
+              const Icon(
+                Icons.no_photography_outlined,
+                color: AppColors.error,
+                size: 20,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -543,15 +580,15 @@ class _PermissionDeniedPlaceholder extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          const Text(
-            'يرجى تفعيل الإذن من إعدادات التطبيق للمتابعة',
+          Text(
+            l.migratedText005,
             style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
           const SizedBox(height: 10),
           OutlinedButton.icon(
             onPressed: PermissionService.openSettings,
             icon: const Icon(Icons.settings_outlined, size: 18),
-            label: const Text('فتح الإعدادات'),
+            label: Text(l.openSettingsBtn),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size(double.infinity, 40),
               side: const BorderSide(color: AppColors.error),
@@ -609,7 +646,7 @@ class _FieldLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsetsDirectional.only(bottom: 6),
+      padding: EdgeInsetsDirectional.only(bottom: 6),
       child: Text(
         text,
         style: const TextStyle(
@@ -645,8 +682,10 @@ class _Input extends StatelessWidget {
         hintText: hint,
         filled: true,
         fillColor: AppColors.inputBg,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
           borderSide: const BorderSide(color: AppColors.border),
@@ -657,8 +696,7 @@ class _Input extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide:
-              const BorderSide(color: AppColors.primary, width: 1.5),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
@@ -677,22 +715,23 @@ class _GenderRadio extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Row(
       children: [
         _RadioOption(
-          label: 'ذكر',
+          label: l.male,
           selected: value == 'male',
           onTap: () => onChanged('male'),
         ),
         const SizedBox(width: 12),
         _RadioOption(
-          label: 'أنثى',
+          label: l.female,
           selected: value == 'female',
           onTap: () => onChanged('female'),
         ),
         const SizedBox(width: 12),
         _RadioOption(
-          label: 'غير محدد',
+          label: l.notSpecified,
           selected: value == 'unspecified',
           onTap: () => onChanged('unspecified'),
         ),

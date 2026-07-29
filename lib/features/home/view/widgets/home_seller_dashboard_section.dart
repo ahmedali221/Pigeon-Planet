@@ -348,6 +348,7 @@ class _ViewAllStatsButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final w = MediaQuery.of(context).size.width;
     final fSz = (w * 0.033).clamp(11.0, 14.0);
     return GestureDetector(
@@ -370,7 +371,7 @@ class _ViewAllStatsButton extends StatelessWidget {
             ),
             const SizedBox(width: 6),
             Text(
-              'اعرض جميع الاحصائيات',
+              l.migratedText115,
               style: TextStyle(
                 color: AppColors.primary,
                 fontSize: fSz,

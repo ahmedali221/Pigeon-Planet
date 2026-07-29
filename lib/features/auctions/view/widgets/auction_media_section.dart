@@ -40,14 +40,17 @@ class _AuctionMediaSectionState extends State<AuctionMediaSection> {
 
     final items = <_MediaItem>[];
     for (int i = 0; i < widget.imageUrls.length && i < 4; i++) {
-      final label =
-          i < photoLabels.length ? photoLabels[i] : l.photoNumber(i + 1);
+      final label = i < photoLabels.length
+          ? photoLabels[i]
+          : l.photoNumber(i + 1);
       items.add(
-          _MediaItem(url: widget.imageUrls[i], isVideo: false, label: label));
+        _MediaItem(url: widget.imageUrls[i], isVideo: false, label: label),
+      );
     }
     if (widget.videoUrl != null) {
       items.add(
-          _MediaItem(url: widget.videoUrl!, isVideo: true, label: l.birdVideo));
+        _MediaItem(url: widget.videoUrl!, isVideo: true, label: l.birdVideo),
+      );
     }
     if (items.isEmpty) {
       items.add(_MediaItem(url: '', isVideo: false, label: l.birdPhoto));
@@ -112,9 +115,7 @@ class _AuctionMediaSectionState extends State<AuctionMediaSection> {
   void _togglePlayPause() {
     if (_controller == null) return;
     setState(() {
-      _controller!.value.isPlaying
-          ? _controller!.pause()
-          : _controller!.play();
+      _controller!.value.isPlaying ? _controller!.pause() : _controller!.play();
     });
   }
 
@@ -144,8 +145,10 @@ class _AuctionMediaSectionState extends State<AuctionMediaSection> {
                 top: 12,
                 right: 12,
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(8),
@@ -153,12 +156,19 @@ class _AuctionMediaSectionState extends State<AuctionMediaSection> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(l.zeroViews,
-                          style:
-                              const TextStyle(color: Colors.white, fontSize: 11)),
+                      Text(
+                        l.zeroViews,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                        ),
+                      ),
                       const SizedBox(width: 4),
-                      const Icon(Icons.visibility_outlined,
-                          color: Colors.white70, size: 13),
+                      const Icon(
+                        Icons.visibility_outlined,
+                        color: Colors.white70,
+                        size: 13,
+                      ),
                     ],
                   ),
                 ),
@@ -172,9 +182,7 @@ class _AuctionMediaSectionState extends State<AuctionMediaSection> {
                     AuctionCircleBtn(icon: Icons.share_rounded, onTap: () {}),
                     const SizedBox(width: 8),
                     AuctionCircleBtn(
-                      icon: isFavorite
-                          ? Icons.favorite
-                          : Icons.favorite_border,
+                      icon: isFavorite ? Icons.favorite : Icons.favorite_border,
                       iconColor: isFavorite ? AppColors.red : null,
                       onTap: widget.onFavorite,
                     ),
@@ -186,8 +194,10 @@ class _AuctionMediaSectionState extends State<AuctionMediaSection> {
                 bottom: 10,
                 left: 12,
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(6),
@@ -195,9 +205,10 @@ class _AuctionMediaSectionState extends State<AuctionMediaSection> {
                   child: Text(
                     '${items.length} / ${safeIndex + 1}',
                     style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold),
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ),
@@ -208,7 +219,7 @@ class _AuctionMediaSectionState extends State<AuctionMediaSection> {
                 right: 0,
                 child: Center(
                   child: Text(
-                    'PIGEON PLANET',
+                    l.migratedText061,
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.35),
                       fontSize: 11,
@@ -226,8 +237,7 @@ class _AuctionMediaSectionState extends State<AuctionMediaSection> {
             height: 70,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               itemCount: items.length,
               itemBuilder: (context, i) {
                 final isSelected = i == safeIndex;
@@ -257,21 +267,25 @@ class _AuctionMediaSectionState extends State<AuctionMediaSection> {
                           if (item.isVideo)
                             Container(
                               color: Colors.black.withValues(alpha: 0.4),
-                              child: const Icon(Icons.play_arrow_rounded,
-                                  color: Colors.white, size: 22),
+                              child: const Icon(
+                                Icons.play_arrow_rounded,
+                                color: Colors.white,
+                                size: 22,
+                              ),
                             ),
                           Positioned(
                             bottom: 0,
                             left: 0,
                             right: 0,
                             child: Container(
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 2),
+                              padding: const EdgeInsets.symmetric(vertical: 2),
                               color: Colors.black.withValues(alpha: 0.55),
                               child: Text(
                                 item.label,
                                 style: const TextStyle(
-                                    color: Colors.white, fontSize: 7),
+                                  color: Colors.white,
+                                  fontSize: 7,
+                                ),
                                 textAlign: TextAlign.center,
                               ),
                             ),
@@ -315,8 +329,11 @@ class _AuctionMediaSectionState extends State<AuctionMediaSection> {
                   : Container(
                       color: Colors.black38,
                       child: const Center(
-                        child: Icon(Icons.play_circle_fill_rounded,
-                            color: Colors.white, size: 64),
+                        child: Icon(
+                          Icons.play_circle_fill_rounded,
+                          color: Colors.white,
+                          size: 64,
+                        ),
                       ),
                     ),
             ),
@@ -360,11 +377,16 @@ class _AuctionMediaSectionState extends State<AuctionMediaSection> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.play_circle_outline_rounded,
-                  color: Colors.white70, size: 64),
+              const Icon(
+                Icons.play_circle_outline_rounded,
+                color: Colors.white70,
+                size: 64,
+              ),
               const SizedBox(height: 10),
-              Text(l.tapToWatchVideo,
-                  style: const TextStyle(color: Colors.white60, fontSize: 13)),
+              Text(
+                l.tapToWatchVideo,
+                style: const TextStyle(color: Colors.white60, fontSize: 13),
+              ),
             ],
           ),
         ),
@@ -379,8 +401,11 @@ class _MediaItem {
   final String url;
   final bool isVideo;
   final String label;
-  const _MediaItem(
-      {required this.url, required this.isVideo, required this.label});
+  const _MediaItem({
+    required this.url,
+    required this.isVideo,
+    required this.label,
+  });
 }
 
 class _BirdImage extends StatelessWidget {
@@ -393,8 +418,7 @@ class _BirdImage extends StatelessWidget {
       return Container(
         color: AppColors.primaryLight,
         child: const Center(
-          child:
-              Icon(Icons.flutter_dash, color: AppColors.primary, size: 60),
+          child: Icon(Icons.flutter_dash, color: AppColors.primary, size: 60),
         ),
       );
     }
@@ -404,8 +428,11 @@ class _BirdImage extends StatelessWidget {
       errorBuilder: (context, error, stackTrace) => Container(
         color: AppColors.primaryLight,
         child: const Center(
-          child: Icon(Icons.broken_image_rounded,
-              color: AppColors.primary, size: 40),
+          child: Icon(
+            Icons.broken_image_rounded,
+            color: AppColors.primary,
+            size: 40,
+          ),
         ),
       ),
       loadingBuilder: (_, child, progress) => progress == null
@@ -414,7 +441,9 @@ class _BirdImage extends StatelessWidget {
               color: AppColors.primaryLight,
               child: const Center(
                 child: CircularProgressIndicator(
-                    strokeWidth: 2, color: AppColors.primary),
+                  strokeWidth: 2,
+                  color: AppColors.primary,
+                ),
               ),
             ),
     );
@@ -428,8 +457,12 @@ class AuctionCircleBtn extends StatelessWidget {
   final VoidCallback onTap;
   final Color? iconColor;
 
-  const AuctionCircleBtn(
-      {super.key, required this.icon, required this.onTap, this.iconColor});
+  const AuctionCircleBtn({
+    super.key,
+    required this.icon,
+    required this.onTap,
+    this.iconColor,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -439,9 +472,14 @@ class AuctionCircleBtn extends StatelessWidget {
         width: 34,
         height: 34,
         decoration: const BoxDecoration(
-            color: Colors.white, shape: BoxShape.circle),
-        child: Icon(icon,
-            color: iconColor ?? AppColors.textSecondary, size: 18),
+          color: Colors.white,
+          shape: BoxShape.circle,
+        ),
+        child: Icon(
+          icon,
+          color: iconColor ?? AppColors.textSecondary,
+          size: 18,
+        ),
       ),
     );
   }

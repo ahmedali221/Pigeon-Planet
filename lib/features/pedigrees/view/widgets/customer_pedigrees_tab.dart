@@ -7,18 +7,20 @@ import '../../../home/view/widgets/welcome_tape_bar.dart';
 import '../../model/pedigree_tree_model.dart' show PedigreeNode;
 import '../../viewmodel/pedigree_tree_cubit.dart';
 import '../pages/loft_bird_detail_page.dart';
+import 'package:pigeon_planet/l10n/app_localizations.dart';
 
 class CustomerPedigreesTab extends StatelessWidget {
   const CustomerPedigreesTab({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return BlocBuilder<PedigreeTreeCubit, PedigreeTreeState>(
       builder: (context, state) {
         final cubit = context.read<PedigreeTreeCubit>();
         return Scaffold(
           backgroundColor: AppColors.pageBackground,
-          appBar: const PPWAppBar(title: 'شهادات النسب'),
+          appBar: PPWAppBar(title: l.shhadatAlnsb),
           body: Column(
             children: [
               const WelcomeTapeBar(),
@@ -61,6 +63,7 @@ class _BirdTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final genderColor = bird.gender == 'male'
         ? AppColors.blue
         : bird.gender == 'female'
@@ -164,8 +167,8 @@ class _BirdTile extends StatelessWidget {
                   color: AppColors.primaryLight,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Text(
-                  'عرض النسب',
+                child: Text(
+                  l.migratedText146,
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
@@ -207,8 +210,8 @@ class _EmptyState extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-          const Text(
-            'اكتشف الطيور الموثّقة',
+          Text(
+            AppLocalizations.of(context).migratedText147,
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
@@ -216,16 +219,16 @@ class _EmptyState extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'يمكنك الاطلاع على شهادة نسب أي طائر من خلال صفحة تفاصيله',
+          Text(
+            AppLocalizations.of(context).migratedText148,
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
           ),
           const SizedBox(height: 36),
-          const Align(
+          Align(
             alignment: Alignment.centerRight,
             child: Text(
-              'كيفية الوصول',
+              AppLocalizations.of(context).migratedText149,
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
@@ -234,26 +237,26 @@ class _EmptyState extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          const _HowToCard(
+          _HowToCard(
             icon: Icons.gavel_rounded,
             color: AppColors.orange,
-            title: 'من تفاصيل المزاد',
-            description: 'افتح تفاصيل أي مزاد واضغط على زر "عرض شهادة النسب"',
+            title: AppLocalizations.of(context).auction40,
+            description: AppLocalizations.of(context).view14,
           ),
           const SizedBox(height: 10),
-          const _HowToCard(
+          _HowToCard(
             icon: Icons.credit_card_rounded,
             color: AppColors.blue,
-            title: 'من بطاقة الطائر',
-            description: 'افتح بطاقة الطائر واضغط على زر "شهادة النسب"',
+            title: AppLocalizations.of(context).mnBtaqaAltayr,
+            description: AppLocalizations.of(context).afthBtaqaAltayrWadghtAla,
           ),
           const SizedBox(height: 10),
-          const _HowToCard(
+          _HowToCard(
             icon: Icons.verified_rounded,
             color: AppColors.success,
-            title: 'الطيور الموثّقة',
+            title: AppLocalizations.of(context).altywrAlmwthqa,
             description:
-                'شهادات النسب الموثّقة تظهر بشارة خضراء على بطاقة الطائر',
+                AppLocalizations.of(context).shhadatAlnsbAlmwthqaTzhrBshara,
           ),
         ],
       ),

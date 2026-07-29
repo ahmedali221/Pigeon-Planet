@@ -11,6 +11,7 @@ import 'create_room_page.dart';
 import 'edit_room_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 class ProfileSwitcherPage extends StatelessWidget {
   ProfileSwitcherPage({super.key});
 
@@ -44,7 +45,7 @@ class ProfileSwitcherPage extends StatelessWidget {
           if (state.roomsStatus == RoomsStatus.error) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('تعذّر تحميل الغرف'),
+                content: Text(AppLocalizations.of(context).migratedText112),
                 backgroundColor: AppColors.error,
               ),
             );
@@ -85,6 +86,7 @@ class _RoomTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final isActive = room.isActive;
     final isPending = !room.activated;
 
@@ -128,7 +130,7 @@ class _RoomTile extends StatelessWidget {
                   child: Text(
                     room.displayName.isNotEmpty
                         ? room.displayName[0]
-                        : '؟',
+                        : localizedText(ar: '؟', en: '?'),
                     style: TextStyle(
                       color: isActive ? Colors.white : AppColors.primary,
                       fontWeight: FontWeight.bold,
@@ -173,7 +175,7 @@ class _RoomTile extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      'الحالية',
+                      l.migratedText194,
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 10,
@@ -191,7 +193,7 @@ class _RoomTile extends StatelessWidget {
                       border: Border.all(color: Colors.orange.shade300),
                     ),
                     child: Text(
-                      'قيد المراجعة',
+                      l.badgeRequestPending,
                       style: TextStyle(
                         color: Colors.orange.shade700,
                         fontSize: 10,
@@ -226,18 +228,18 @@ class _RoomMenuButton extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('حذف الغرفة'),
+        title: Text(AppLocalizations.of(context).migratedText195),
         content: Text(
-          'هل أنت متأكد من حذف "${room.displayName}"؟ لا يمكن التراجع عن هذا الإجراء.',
+          localizedText(ar: 'هل أنت متأكد من حذف "${room.displayName}"؟ لا يمكن التراجع عن هذا الإجراء.', en: 'Are you sure you delete "${room.displayName}"? This action cannot be undone.'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text('إلغاء'),
+            child: Text(AppLocalizations.of(context).cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text('حذف', style: TextStyle(color: Colors.red.shade600)),
+            child: Text(AppLocalizations.of(context).delete, style: TextStyle(color: Colors.red.shade600)),
           ),
         ],
       ),
@@ -249,6 +251,7 @@ class _RoomMenuButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final bloc = context.read<ProfileBloc>();
     return PopupMenuButton<String>(
       icon: Icon(Icons.more_vert_rounded, color: AppColors.textHint, size: 20),
@@ -274,7 +277,7 @@ class _RoomMenuButton extends StatelessWidget {
             children: [
               Icon(Icons.edit_outlined, size: 18, color: AppColors.textPrimary),
               SizedBox(width: 8),
-              Text('تعديل'),
+              Text(l.edit),
             ],
           ),
         ),
@@ -284,7 +287,7 @@ class _RoomMenuButton extends StatelessWidget {
             children: [
               Icon(Icons.delete_outline_rounded, size: 18, color: Colors.red.shade500),
               SizedBox(width: 8),
-              Text('حذف', style: TextStyle(color: Colors.red.shade500)),
+              Text(l.delete, style: TextStyle(color: Colors.red.shade500)),
             ],
           ),
         ),
@@ -300,6 +303,7 @@ class _AddRoomButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return SafeArea(
       top: false,
       child: Padding(
@@ -330,7 +334,7 @@ class _AddRoomButton extends StatelessWidget {
               }
             },
             icon: Icon(Icons.add_rounded),
-            label: Text('إضافة غرفة جديدة'),
+            label: Text(l.add2),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.primary,
               side: BorderSide(color: AppColors.primary),

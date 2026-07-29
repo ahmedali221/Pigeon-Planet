@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/constants/app_colors.dart';
+import '../../../../../core/di/injection.dart';
+import '../../../auth/viewmodel/auth_bloc.dart';
 import '../../../pigeon_id/view/widgets/pigeon_id_shared_widgets.dart';
+import '../../../profile/model/profile_repository.dart';
 import '../../model/pedigree_tree_model.dart';
+import 'package:pigeon_planet/l10n/app_localizations.dart';
 
 class PedigreeNodeForm extends StatefulWidget {
   final String position;
@@ -27,6 +31,7 @@ class _PedigreeNodeFormState extends State<PedigreeNodeForm> {
   late final TextEditingController _nameCtrl;
   late final TextEditingController _ownerCtrl;
   late final TextEditingController _breedCtrl;
+  late final TextEditingController _notesCtrl;
   String? _gender;
   final List<TextEditingController> _raceCtrls = [];
 
@@ -38,6 +43,7 @@ class _PedigreeNodeFormState extends State<PedigreeNodeForm> {
     _nameCtrl = TextEditingController(text: v?.name ?? '');
     _ownerCtrl = TextEditingController(text: v?.owner ?? '');
     _breedCtrl = TextEditingController(text: v?.breed ?? '');
+    _notesCtrl = TextEditingController(text: v?.notes ?? '');
     _gender = v?.gender;
     for (final r in v?.raceResults ?? <String>[]) {
       final ctrl = TextEditingController(text: r);
@@ -48,6 +54,34 @@ class _PedigreeNodeFormState extends State<PedigreeNodeForm> {
     _nameCtrl.addListener(_notify);
     _ownerCtrl.addListener(_notify);
     _breedCtrl.addListener(_notify);
+    _notesCtrl.addListener(_notify);
+
+    // Subject bird only (position ''): default "owner name" to the seller's
+    // loft name, falling back to the username — same rule as the standalone
+    // pedigree bird form. Ancestor nodes aren't the current user's own bird,
+    // so they're left blank.
+    if (widget.position.isEmpty && v == null) {
+      _prefillOwnerName();
+    }
+  }
+
+  Future<void> _prefillOwnerName() async {
+    final authState = sl<AuthBloc>().state;
+    if (authState is! AuthSuccess) return;
+    final result = await sl<ProfileRepository>().getProfile(
+      authState.user.profileType,
+    );
+    if (!mounted) return;
+    result.fold((_) {}, (profile) {
+      final loftName = profile.loftName;
+      final fallback = (loftName?.isNotEmpty ?? false)
+          ? loftName!
+          : (profile.username ?? '');
+      if (_ownerCtrl.text.trim().isEmpty && fallback.isNotEmpty) {
+        _ownerCtrl.text = fallback;
+        _notify();
+      }
+    });
   }
 
   @override
@@ -56,6 +90,7 @@ class _PedigreeNodeFormState extends State<PedigreeNodeForm> {
     _nameCtrl.dispose();
     _ownerCtrl.dispose();
     _breedCtrl.dispose();
+    _notesCtrl.dispose();
     for (final c in _raceCtrls) {
       c.dispose();
     }
@@ -82,12 +117,16 @@ class _PedigreeNodeFormState extends State<PedigreeNodeForm> {
         ringNumber: ring,
         name: _nameCtrl.text.trim().isEmpty ? null : _nameCtrl.text.trim(),
         owner: _ownerCtrl.text.trim().isEmpty ? null : _ownerCtrl.text.trim(),
+        photo: widget.initialValue?.photo,
         gender: _effectiveGender(),
         breed: _breedCtrl.text.trim().isEmpty ? null : _breedCtrl.text.trim(),
+        notes: _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
         raceResults: _raceCtrls
             .map((c) => c.text.trim())
             .where((s) => s.isNotEmpty)
             .toList(),
+        // Preserve the backend id so edits update (not duplicate) the bird.
+        birdId: widget.initialValue?.birdId,
       ),
     );
   }
@@ -110,29 +149,47 @@ class _PedigreeNodeFormState extends State<PedigreeNodeForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         PigeonFieldLabel(
-          text: widget.ringRequired ? 'رقم الدبلة *' : 'رقم الدبلة',
+          text: widget.ringRequired ? l.ringNumberRequired : l.rqmAldbla,
         ),
         const SizedBox(height: 6),
-        PigeonAppInput(controller: _ringCtrl, hint: 'مثال: EG 3603-2022'),
+        PigeonAppInput(
+          controller: _ringCtrl,
+          hint: AppLocalizations.of(context).mthal2,
+        ),
         const SizedBox(height: 12),
-        const PigeonFieldLabel(text: 'الاسم'),
+        PigeonFieldLabel(text: l.pedigreeNameLabel),
         const SizedBox(height: 6),
-        PigeonAppInput(controller: _nameCtrl, hint: 'اسم الطائر (اختياري)'),
+        PigeonAppInput(
+          controller: _nameCtrl,
+          hint: AppLocalizations.of(context).asmAltayrAkhtyary,
+        ),
         const SizedBox(height: 12),
-        const PigeonFieldLabel(text: 'المالك'),
+        PigeonFieldLabel(text: l.pedigreeOwnerLabel),
         const SizedBox(height: 6),
-        PigeonAppInput(controller: _ownerCtrl, hint: 'اسم المالك (اختياري)'),
+        PigeonAppInput(
+          controller: _ownerCtrl,
+          hint: AppLocalizations.of(context).asmAlmalkAkhtyary,
+        ),
         const SizedBox(height: 12),
-        const PigeonFieldLabel(text: 'السلالة'),
+        PigeonFieldLabel(text: l.description),
         const SizedBox(height: 6),
-        PigeonAppInput(controller: _breedCtrl, hint: 'نوع السلالة (اختياري)'),
+        PigeonAppInput(
+          controller: _breedCtrl,
+          hint: l.pedigreeDescHint,
+          maxLines: 3,
+        ),
+        const SizedBox(height: 12),
+        PigeonFieldLabel(text: l.notes),
+        const SizedBox(height: 6),
+        PigeonAppInput(controller: _notesCtrl, hint: l.notes, maxLines: 3),
         if (_showGender) ...[
           const SizedBox(height: 12),
-          const PigeonFieldLabel(text: 'الجنس'),
+          PigeonFieldLabel(text: l.gender),
           const SizedBox(height: 6),
           _GenderSelector(
             value: _gender,
@@ -144,7 +201,7 @@ class _PedigreeNodeFormState extends State<PedigreeNodeForm> {
         ],
         if (_raceCtrls.isNotEmpty) ...[
           const SizedBox(height: 12),
-          const PigeonFieldLabel(text: 'نتائج السباق'),
+          PigeonFieldLabel(text: AppLocalizations.of(context).racingType12),
           const SizedBox(height: 6),
           for (int i = 0; i < _raceCtrls.length; i++) ...[
             Row(
@@ -152,7 +209,7 @@ class _PedigreeNodeFormState extends State<PedigreeNodeForm> {
                 Expanded(
                   child: PigeonAppInput(
                     controller: _raceCtrls[i],
-                    hint: 'مثال: 30th 200km 1602p',
+                    hint: AppLocalizations.of(context).mthal3,
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -173,7 +230,7 @@ class _PedigreeNodeFormState extends State<PedigreeNodeForm> {
         TextButton.icon(
           onPressed: _addRaceResult,
           icon: const Icon(Icons.add_circle_outline, size: 18),
-          label: const Text('إضافة نتيجة سباق'),
+          label: Text(l.migratedText154),
           style: TextButton.styleFrom(
             foregroundColor: AppColors.primary,
             padding: EdgeInsets.zero,
@@ -192,10 +249,11 @@ class _GenderSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Row(
       children: [
         _GenderButton(
-          label: 'ذكر',
+          label: l.male,
           icon: Icons.male_rounded,
           color: AppColors.blue,
           selected: value == 'male',
@@ -203,7 +261,7 @@ class _GenderSelector extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         _GenderButton(
-          label: 'أنثى',
+          label: l.female,
           icon: Icons.female_rounded,
           color: AppColors.purple,
           selected: value == 'female',
@@ -211,7 +269,7 @@ class _GenderSelector extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         _GenderButton(
-          label: 'غير محدد',
+          label: l.notSpecified,
           icon: Icons.help_outline_rounded,
           color: AppColors.textSecondary,
           selected: value == null,

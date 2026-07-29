@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/constants/app_colors.dart';
@@ -7,6 +7,7 @@ import '../../model/seller_package_follow_model.dart';
 import '../../viewmodel/feed_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 class FollowingPage extends StatelessWidget {
   FollowingPage({super.key});
 
@@ -48,7 +49,7 @@ class FollowingPage extends StatelessWidget {
                     ),
                     SizedBox(height: 16),
                     Text(
-                      'لا تتابع أحداً بعد',
+                      AppLocalizations.of(context).migratedText107,
                       style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -56,7 +57,7 @@ class FollowingPage extends StatelessWidget {
                     ),
                     SizedBox(height: 8),
                     Text(
-                      'ابحث عن مربيين وتابعهم لترى مزاداتهم ومنتجاتهم أولاً',
+                      AppLocalizations.of(context).migratedText108,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                           fontSize: 13, color: AppColors.textSecondary),
@@ -108,7 +109,7 @@ class FollowingPage extends StatelessWidget {
                                   ? Text(
                                       seller.nickname.isNotEmpty
                                           ? seller.nickname[0]
-                                          : '؟',
+                                          : localizedText(ar: '؟', en: '?'),
                                       style: TextStyle(
                                           color: AppColors.primary,
                                           fontWeight: FontWeight.bold),

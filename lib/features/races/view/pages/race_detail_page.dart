@@ -57,7 +57,7 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('تم حفظ الصورة بنجاح'),
+          content: Text(AppLocalizations.of(context).migratedText198),
           backgroundColor: Colors.green,
           behavior: SnackBarBehavior.floating,
         ),
@@ -65,7 +65,7 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تعذّر حفظ الصورة')),
+        SnackBar(content: Text(AppLocalizations.of(context).migratedText199)),
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -97,7 +97,7 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
                     ),
                   )
                 : Icon(Icons.download_rounded),
-            label: Text(_saving ? 'جاري الحفظ...' : 'تنزيل كصورة'),
+            label: Text(_saving ? AppLocalizations.of(context).save3 : AppLocalizations.of(context).tnzylKswra),
             backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,
           );
@@ -139,6 +139,7 @@ class _RaceDetailBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return SingleChildScrollView(
       padding: EdgeInsets.all(16),
       child: Column(
@@ -147,7 +148,7 @@ class _RaceDetailBody extends StatelessWidget {
           _RaceInfoCard(race: race),
           SizedBox(height: 20),
           Text(
-            'نتائج السباق',
+            l.racingType12,
             style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.bold,
@@ -250,7 +251,9 @@ class _RaceInfoCard extends StatelessWidget {
             _DetailRow(
               icon: Icons.straighten_rounded,
               label: AppLocalizations.of(context).almsafaAlmkhtta,
-              value: '${race.plannedDistanceKm!.toStringAsFixed(3)} كم',
+              value: AppLocalizations.of(
+                context,
+              ).distanceInKm(race.plannedDistanceKm!.toStringAsFixed(3)),
             ),
           if (race.weatherCondition.isNotEmpty)
             _DetailRow(
@@ -317,6 +320,7 @@ class _EmptyResults extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Container(
       padding: EdgeInsets.all(32),
       decoration: BoxDecoration(
@@ -329,7 +333,7 @@ class _EmptyResults extends StatelessWidget {
             Icon(Icons.list_alt_rounded, size: 48, color: Colors.grey.shade300),
             SizedBox(height: 12),
             Text(
-              'لا توجد نتائج لهذا السباق بعد',
+              l.migratedText200,
               style: TextStyle(color: Colors.grey.shade500),
             ),
           ],

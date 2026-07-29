@@ -1,3 +1,4 @@
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 class AuctionSummaryInsights {
   final int activeCount;
   final int closedCount;
@@ -171,13 +172,13 @@ class PackageSummaryInsights {
 
   String get displayName {
     if (activePackageName == null || activePackageName!.isEmpty) {
-      return 'بدون باقة';
+      return localizedText(ar: 'بدون باقة', en: 'Without package');
     }
     return switch (activePackageName!) {
-      'bronze' => 'برونزي',
-      'silver' => 'فضي',
-      'gold' => 'ذهبي',
-      'platinum' => 'بلاتيني',
+      'bronze' => localizedText(ar: 'برونزي', en: 'Bronze'),
+      'silver' => localizedText(ar: 'فضي', en: 'silver'),
+      'gold' => localizedText(ar: 'ذهبي', en: 'golden'),
+      'platinum' => localizedText(ar: 'بلاتيني', en: 'Platinum'),
       _ => activePackageName!,
     };
   }

@@ -8,12 +8,14 @@ import '../../model/pedigree_tree_model.dart';
 import '../../viewmodel/pedigree_tree_cubit.dart';
 import '../pages/loft_bird_detail_page.dart';
 import '../pages/pedigree_tree_add_page.dart';
+import 'package:pigeon_planet/l10n/app_localizations.dart';
 
 class SellerPedigreesTab extends StatelessWidget {
   const SellerPedigreesTab({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return BlocBuilder<PedigreeTreeCubit, PedigreeTreeState>(
       builder: (context, state) {
         final cubit = context.read<PedigreeTreeCubit>();
@@ -31,7 +33,7 @@ class SellerPedigreesTab extends StatelessWidget {
               ),
             ),
             icon: const Icon(Icons.add_rounded),
-            label: const Text('إضافة طائر'),
+            label: Text(l.pedigreeAddBirdTitle),
             backgroundColor: AppColors.purple,
             foregroundColor: Colors.white,
           ),
@@ -193,6 +195,7 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -213,8 +216,8 @@ class _EmptyState extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            const Text(
-              'لا توجد طيور',
+            Text(
+              l.migratedText156,
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -222,8 +225,8 @@ class _EmptyState extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'أضف طيورك وأشجار نسبها لعرضها هنا',
+            Text(
+              l.migratedText157,
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
             ),

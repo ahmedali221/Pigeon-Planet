@@ -4,6 +4,7 @@ import '../model/datasources/subscription_packages_remote_datasource.dart';
 import '../model/subscription_package_model.dart';
 import 'packages_event.dart';
 import 'packages_state.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class PackagesBloc extends Bloc<PackagesEvent, PackagesState> {
   final SubscriptionPackagesRemoteDataSource _datasource;
@@ -42,7 +43,7 @@ class PackagesBloc extends Bloc<PackagesEvent, PackagesState> {
     } catch (_) {
       emit(state.copyWith(
         status: PackagesStatus.error,
-        errorMessage: 'تعذر تحميل الباقات. تحقق من اتصالك وحاول مجدداً.',
+        errorMessage: localizedText(ar: 'تعذر تحميل الباقات. تحقق من اتصالك وحاول مجدداً.', en: 'Unable to download packages. Check your connection and try again.'),
       ));
     }
   }
@@ -61,7 +62,7 @@ class PackagesBloc extends Bloc<PackagesEvent, PackagesState> {
     } catch (_) {
       emit(state.copyWith(
         cancelling: false,
-        cancelError: 'تعذر إلغاء الطلب. حاول مرة أخرى.',
+        cancelError: localizedText(ar: 'تعذر إلغاء الطلب. حاول مرة أخرى.', en: 'The order could not be cancelled. Try again.'),
       ));
     }
   }
@@ -89,7 +90,7 @@ class PackagesBloc extends Bloc<PackagesEvent, PackagesState> {
         clearRequestError: true,
       ));
     } catch (e) {
-      final msg = e.toString().isNotEmpty ? e.toString() : 'فشل تقديم الطلب. حاول مرة أخرى.';
+      final msg = e.toString().isNotEmpty ? e.toString() : localizedText(ar: 'فشل تقديم الطلب. حاول مرة أخرى.', en: 'Request failed. Try again.');
       emit(state.copyWith(
         status: PackagesStatus.loaded,
         requestError: msg,

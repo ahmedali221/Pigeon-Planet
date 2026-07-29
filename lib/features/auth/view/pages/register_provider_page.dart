@@ -23,6 +23,7 @@ class RegisterProviderPage extends StatefulWidget {
 class _RegisterProviderPageState extends State<RegisterProviderPage> {
   final _formKey = GlobalKey<FormState>();
   final _usernameCtrl = TextEditingController();
+  final _loftNameCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
   final _confirmPasswordCtrl = TextEditingController();
@@ -34,6 +35,7 @@ class _RegisterProviderPageState extends State<RegisterProviderPage> {
   @override
   void dispose() {
     _usernameCtrl.dispose();
+    _loftNameCtrl.dispose();
     _phoneCtrl.dispose();
     _passwordCtrl.dispose();
     _confirmPasswordCtrl.dispose();
@@ -53,14 +55,15 @@ class _RegisterProviderPageState extends State<RegisterProviderPage> {
     }
 
     context.read<AuthBloc>().add(
-          AuthRegisterProviderRequested(
-            username: _usernameCtrl.text.trim(),
-            phoneNumber: _phoneCtrl.text.trim(),
-            password: _passwordCtrl.text,
-            country: _country,
-            avatarPath: _avatarPath,
-          ),
-        );
+      AuthRegisterProviderRequested(
+        username: _usernameCtrl.text.trim(),
+        loftName: _loftNameCtrl.text.trim(),
+        phoneNumber: _phoneCtrl.text.trim(),
+        password: _passwordCtrl.text,
+        country: _country,
+        avatarPath: _avatarPath,
+      ),
+    );
   }
 
   void _showError(BuildContext context, String msg) {
@@ -84,120 +87,134 @@ class _RegisterProviderPageState extends State<RegisterProviderPage> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),
           child: BlocConsumer<AuthBloc, AuthState>(
-          listener: (context, state) {
-            if (state is AuthSuccess) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(l.registerSuccess),
-                  backgroundColor: AppColors.success,
+            listener: (context, state) {
+              if (state is AuthSuccess) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(l.registerSuccess),
+                    backgroundColor: AppColors.success,
+                  ),
+                );
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(builder: (_) => HomePage()),
+                  (_) => false,
+                );
+              }
+              if (state is AuthFailure) {
+                _showError(context, state.message);
+              }
+            },
+            builder: (context, state) {
+              final isLoading = state is AuthLoading;
+              return SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 16,
                 ),
-              );
-              Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(builder: (_) => HomePage()),
-                (_) => false,
-              );
-            }
-            if (state is AuthFailure) {
-              _showError(context, state.message);
-            }
-          },
-          builder: (context, state) {
-            final isLoading = state is AuthLoading;
-            return SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  children: [
-                    RegisterHeader(
-                      icon: Icons.work_rounded,
-                      color: AppColors.orange,
-                      title: l.sellerMode,
-                      subtitle: l.serviceProviderSubtitle,
-                    ),
-
-                    const SizedBox(height: 20),
-
-                    AvatarPickerWidget(
-                      onChanged: (path) =>
-                          setState(() => _avatarPath = path),
-                    ),
-
-                    const SizedBox(height: 20),
-
-                    AppTextField(
-                      label: l.username,
-                      hint: l.usernameHint,
-                      controller: _usernameCtrl,
-                      keyboardType: TextInputType.text,
-                      validator: AppValidators.username,
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    AppTextField(
-                      label: l.phoneNumber,
-                      hint: l.phoneHint,
-                      helperText: l.phoneHelper,
-                      controller: _phoneCtrl,
-                      keyboardType: TextInputType.phone,
-                      validator: AppValidators.phone,
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    CountryCityPicker(
-                      onChanged: (country, _) =>
-                          setState(() => _country = country),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    AppPasswordField(
-                      label: l.password,
-                      hint: l.passwordHint,
-                      controller: _passwordCtrl,
-                      validator: AppValidators.password,
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    AppPasswordField(
-                      label: l.confirmPassword,
-                      hint: l.confirmPasswordHint,
-                      controller: _confirmPasswordCtrl,
-                      validator: (v) => AppValidators.confirmPassword(
-                        v,
-                        _passwordCtrl.text,
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    children: [
+                      RegisterHeader(
+                        icon: Icons.work_rounded,
+                        color: AppColors.orange,
+                        title: l.sellerMode,
+                        subtitle: l.serviceProviderSubtitle,
                       ),
-                    ),
 
-                    const SizedBox(height: 20),
+                      const SizedBox(height: 20),
 
-                    TermsCheckbox(
-                      value: _agreedToTerms,
-                      onChanged: (v) =>
-                          setState(() => _agreedToTerms = v ?? false),
-                    ),
+                      AvatarPickerWidget(
+                        onChanged: (path) => setState(() => _avatarPath = path),
+                      ),
 
-                    const SizedBox(height: 24),
+                      const SizedBox(height: 20),
 
-                    PpwSubmitButton(
-                      isLoading: isLoading,
-                      label: l.register,
-                      onPressed: () => _submit(context),
-                    ),
+                      AppTextField(
+                        label: l.username,
+                        hint: l.usernameHint,
+                        controller: _usernameCtrl,
+                        keyboardType: TextInputType.text,
+                        validator: AppValidators.username(context),
+                      ),
 
-                    const SizedBox(height: 32),
-                  ],
+                      const SizedBox(height: 16),
+
+                      AppTextField(
+                        label: l.sellerLoftNameLabel,
+                        hint: l.sellerLoftNameHint,
+                        controller: _loftNameCtrl,
+                        keyboardType: TextInputType.text,
+                        validator: (v) => (v == null || v.trim().isEmpty)
+                            ? l.sellerLoftNameRequiredError
+                            : null,
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      AppTextField(
+                        label: l.phoneNumber,
+                        hint: l.phoneHint,
+                        helperText: l.phoneHelper,
+                        controller: _phoneCtrl,
+                        keyboardType: TextInputType.phone,
+                        validator: AppValidators.phone(context),
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      CountryCityPicker(
+                        onChanged: (country, _) =>
+                            setState(() => _country = country),
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      AppPasswordField(
+                        label: l.password,
+                        hint: l.passwordHint,
+                        controller: _passwordCtrl,
+                        validator: AppValidators.password(context),
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      AppPasswordField(
+                        label: l.confirmPassword,
+                        hint: l.confirmPasswordHint,
+                        controller: _confirmPasswordCtrl,
+                        validator: AppValidators.confirmPassword(
+                          context,
+                          _passwordCtrl.text,
+                        ),
+                      ),
+
+                      const SizedBox(height: 20),
+
+                      TermsCheckbox(
+                        value: _agreedToTerms,
+                        onChanged: (v) =>
+                            setState(() => _agreedToTerms = v ?? false),
+                      ),
+
+                      const SizedBox(height: 24),
+
+                      PpwSubmitButton(
+                        isLoading: isLoading,
+                        label: l.register,
+                        onPressed: () => _submit(context),
+                      ),
+
+                      const SizedBox(height: 32),
+                    ],
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
           ),
         ),
       ),
-      );
+    );
   }
 }

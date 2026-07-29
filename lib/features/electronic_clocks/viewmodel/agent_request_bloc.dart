@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../model/agent_request_model.dart';
 import '../model/clocks_repository.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 // ── Events ────────────────────────────────────────────────────────────────────
 
@@ -125,7 +126,7 @@ class AgentRequestBloc extends Bloc<AgentRequestEvent, AgentRequestState> {
       loadingInit: false,
       conditions: condResult.fold((_) => state.conditions, (v) => v),
       governorates: govResult.fold((_) => state.governorates, (v) => v),
-      errorMessage: condResult.isLeft() ? 'تعذّر تحميل البيانات' : null,
+      errorMessage: condResult.isLeft() ? localizedText(ar: 'تعذّر تحميل البيانات', en: 'Unable to load data') : null,
     ));
   }
 

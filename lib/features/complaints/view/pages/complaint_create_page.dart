@@ -11,6 +11,7 @@ import '../../viewmodel/complaints_state.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/widgets/price_text.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class ComplaintCreatePage extends StatelessWidget {
   final PaymentRequestModel paymentRequest;
@@ -258,7 +259,7 @@ class _PaymentSummary extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'طلب دفع #${request.id}',
+                  localizedText(ar: 'طلب دفع #${request.id}', en: 'Payment request #${request.id}'),
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary,

@@ -16,7 +16,8 @@ class SponsorsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => sl<SponsorsBloc>()..add(SponsorsListLoaded(sellerId: sellerId)),
+      create: (_) =>
+          sl<SponsorsBloc>()..add(SponsorsListLoaded(sellerId: sellerId)),
       child: const _SponsorsSectionContent(),
     );
   }
@@ -47,8 +48,7 @@ class _SponsorsSectionContent extends StatelessWidget {
           );
         }
 
-        if (state.status == SponsorsStatus.error ||
-            state.sponsors.isEmpty) {
+        if (state.status == SponsorsStatus.error || state.sponsors.isEmpty) {
           return const SizedBox.shrink();
         }
 
@@ -108,10 +108,14 @@ class _SponsorsTape extends StatefulWidget {
 
 class _SponsorsTapeState extends State<_SponsorsTape>
     with SingleTickerProviderStateMixin {
+  // Constant scroll speed so the tape moves at the same visual pace on
+  // every auction page regardless of how many sponsors it has to render.
+  static const _pixelsPerSecond = 60.0;
+  static const _numCopies = 4;
+
   late final AnimationController _controller;
   final _copyKey = GlobalKey();
   double _copyWidth = 0;
-  static const _numCopies = 4;
 
   @override
   void initState() {
@@ -133,9 +137,17 @@ class _SponsorsTapeState extends State<_SponsorsTape>
 
   void _measureCopy(_) {
     final box = _copyKey.currentContext?.findRenderObject() as RenderBox?;
-    if (box != null && box.size.width > 0) {
-      setState(() => _copyWidth = box.size.width);
+    if (box == null || box.size.width <= 0 || box.size.width == _copyWidth) {
+      return;
     }
+    final copyWidth = box.size.width;
+    final duration = Duration(
+      milliseconds: (copyWidth / _pixelsPerSecond * 1000).round(),
+    );
+    setState(() => _copyWidth = copyWidth);
+    _controller
+      ..duration = duration
+      ..repeat();
   }
 
   @override
@@ -151,67 +163,69 @@ class _SponsorsTapeState extends State<_SponsorsTape>
     // LTR: row moves left (-1), new content enters from right.
     final sign = isRtl ? 1.0 : -1.0;
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(context.sp(21)),
-      child: Container(
-        height: context.sp(117),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          border: Border.all(
-            color: AppColors.primary.withValues(alpha: 0.28),
+    return RepaintBoundary(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(context.sp(21)),
+        child: Container(
+          height: context.sp(117),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(
+              color: AppColors.primary.withValues(alpha: 0.28),
+            ),
           ),
-        ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: AppColors.primaryLight.withValues(alpha: 0.55),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryLight.withValues(alpha: 0.55),
+                  ),
                 ),
               ),
-            ),
-            Positioned.fill(
-              child: ClipRect(
-                child: OverflowBox(
-                  maxWidth: double.infinity,
-                  alignment: Alignment.centerLeft,
-                  child: AnimatedBuilder(
-                    animation: _controller,
-                    builder: (context, child) {
-                      double offset = 0;
-                      if (_copyWidth > 0) {
-                        // For seamless loop: animate exactly one copy's
-                        // width per cycle. RTL starts shifted left by
-                        // (N-1) copies so content fills the viewport as
-                        // the row moves right.
-                        final startX = isRtl
-                            ? -(_numCopies - 1) * _copyWidth
-                            : 0.0;
-                        offset =
-                            startX + sign * _controller.value * _copyWidth;
-                      }
-                      return Transform.translate(
-                        offset: Offset(offset, 0),
-                        child: child,
-                      );
-                    },
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _SponsorsTapeRow(
-                          key: _copyKey,
-                          sponsors: widget.sponsors,
-                        ),
-                        for (var i = 1; i < _numCopies; i++)
-                          _SponsorsTapeRow(sponsors: widget.sponsors),
-                      ],
+              Positioned.fill(
+                child: ClipRect(
+                  child: OverflowBox(
+                    maxWidth: double.infinity,
+                    alignment: Alignment.centerLeft,
+                    child: AnimatedBuilder(
+                      animation: _controller,
+                      builder: (context, child) {
+                        double offset = 0;
+                        if (_copyWidth > 0) {
+                          // For seamless loop: animate exactly one copy's
+                          // width per cycle. RTL starts shifted left by
+                          // (N-1) copies so content fills the viewport as
+                          // the row moves right.
+                          final startX = isRtl
+                              ? -(_numCopies - 1) * _copyWidth
+                              : 0.0;
+                          offset =
+                              startX + sign * _controller.value * _copyWidth;
+                        }
+                        return Transform.translate(
+                          offset: Offset(offset, 0),
+                          child: child,
+                        );
+                      },
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _SponsorsTapeRow(
+                            key: _copyKey,
+                            sponsors: widget.sponsors,
+                          ),
+                          for (var i = 1; i < _numCopies; i++)
+                            _SponsorsTapeRow(sponsors: widget.sponsors),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -246,6 +260,8 @@ class _SponsorTapeItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final thumbPx = (context.sp(36) * MediaQuery.devicePixelRatioOf(context))
+        .round();
     return Column(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
@@ -259,6 +275,8 @@ class _SponsorTapeItem extends StatelessWidget {
                 ? Image.network(
                     sponsor.image,
                     fit: BoxFit.cover,
+                    cacheWidth: thumbPx,
+                    cacheHeight: thumbPx,
                     errorBuilder: (_, _, _) =>
                         _SponsorFallback(name: sponsor.name),
                   )

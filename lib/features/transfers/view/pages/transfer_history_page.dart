@@ -7,6 +7,7 @@ import '../../model/ownership_transfer_model.dart';
 import '../../viewmodel/transfers_bloc.dart';
 import '../widgets/transfer_widgets.dart';
 import 'transfer_detail_page.dart';
+import 'package:pigeon_planet/l10n/app_localizations.dart';
 
 class TransferHistoryPage extends StatelessWidget {
   final int? assetId;
@@ -34,8 +35,8 @@ class _TransferHistoryView extends StatelessWidget {
       backgroundColor: AppColors.pageBackground,
       appBar: PPWAppBar(
         title: assetTitle != null
-            ? 'سجل ملكية: $assetTitle'
-            : 'سجل نقل الملكية',
+            ? AppLocalizations.of(context).sjlMlkya(assetTitle!)
+            : AppLocalizations.of(context).sjlNqlAlmlkya,
       ),
       body: BlocBuilder<TransfersBloc, TransfersState>(
         builder: (context, state) {
@@ -133,7 +134,11 @@ class _TransferTile extends StatelessWidget {
                       Text(
                         transfer.assetTitle.isNotEmpty
                             ? transfer.assetTitle
-                            : 'طير #${transfer.assetId ?? transfer.auctionBirdId}',
+                            : AppLocalizations.of(context).birdNumber(
+                                transfer.assetId ??
+                                    transfer.auctionBirdId ??
+                                    '-',
+                              ),
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -164,7 +169,7 @@ class _TransferTile extends StatelessWidget {
             Row(
               children: [
                 TransferProfileChip(
-                  name: transfer.fromProfile?.displayName ?? 'مالك أصلي',
+                  name: transfer.fromProfile?.displayName ?? AppLocalizations.of(context).malkAsly2,
                   icon: Icons.person_outline_rounded,
                   color: AppColors.textSecondary,
                 ),
@@ -210,14 +215,15 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    final l = AppLocalizations.of(context);
+    return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.swap_horiz_rounded, size: 56, color: AppColors.textHint),
           SizedBox(height: 12),
           Text(
-            'لا يوجد سجل نقل ملكية بعد',
+            l.migratedText234,
             style: TextStyle(
               fontSize: 15,
               color: AppColors.textSecondary,
@@ -237,6 +243,7 @@ class _ErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -248,7 +255,7 @@ class _ErrorState extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            message ?? 'حدث خطأ',
+            message ?? l.errorOccurred7,
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 14,
@@ -259,7 +266,7 @@ class _ErrorState extends StatelessWidget {
           ElevatedButton.icon(
             onPressed: onRetry,
             icon: const Icon(Icons.refresh_rounded),
-            label: const Text('إعادة المحاولة'),
+            label: Text(l.retry),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,

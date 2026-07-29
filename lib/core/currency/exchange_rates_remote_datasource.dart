@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import '../locale/localized_text.dart';
 
 /// Fetches live EGP-based exchange rates from a free, key-less public API.
 /// This is intentionally a plain [Dio] instance (not [DioClient]) — the
@@ -10,11 +11,13 @@ abstract class ExchangeRatesRemoteDataSource {
   Future<Map<String, double>> fetchRates({required String baseCurrency});
 }
 
-class RealExchangeRatesRemoteDataSource implements ExchangeRatesRemoteDataSource {
+class RealExchangeRatesRemoteDataSource
+    implements ExchangeRatesRemoteDataSource {
   final Dio _dio;
 
   RealExchangeRatesRemoteDataSource({Dio? dio})
-    : _dio = dio ??
+    : _dio =
+          dio ??
           Dio(
             BaseOptions(
               connectTimeout: const Duration(seconds: 15),
@@ -29,9 +32,16 @@ class RealExchangeRatesRemoteDataSource implements ExchangeRatesRemoteDataSource
     );
     final data = response.data;
     if (data is! Map || data['result'] != 'success' || data['rates'] is! Map) {
-      throw const FormatException('Unexpected exchange rate response shape');
+      throw FormatException(
+        localizedText(
+          ar: 'شكل استجابة أسعار الصرف غير متوقع',
+          en: 'Unexpected exchange rate response shape',
+        ),
+      );
     }
     final rates = Map<String, dynamic>.from(data['rates'] as Map);
-    return rates.map((code, value) => MapEntry(code, (value as num).toDouble()));
+    return rates.map(
+      (code, value) => MapEntry(code, (value as num).toDouble()),
+    );
   }
 }

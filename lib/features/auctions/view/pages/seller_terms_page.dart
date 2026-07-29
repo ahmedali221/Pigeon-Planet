@@ -5,6 +5,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../model/seller_term_model.dart';
 import '../../viewmodel/auctions_bloc.dart';
+import 'package:pigeon_planet/l10n/app_localizations.dart';
 
 class SellerTermsPage extends StatelessWidget {
   const SellerTermsPage({super.key});
@@ -31,8 +32,8 @@ class SellerTermsPage extends StatelessWidget {
       builder: (context, state) {
         return Scaffold(
           backgroundColor: AppColors.pageBackground,
-          appBar: const PPWAppBar(
-            title: 'شروط البائع',
+          appBar: PPWAppBar(
+            title: AppLocalizations.of(context).shrwtAlbaya,
             showCartAction: false,
           ),
           floatingActionButton: FloatingActionButton(
@@ -43,25 +44,20 @@ class SellerTermsPage extends StatelessWidget {
           body: state.sellerTermsLoading
               ? const Center(child: CircularProgressIndicator.adaptive())
               : state.sellerTerms.isEmpty
-                  ? _EmptyTermsState(
-                      onAdd: () => _showTermSheet(context, null),
-                    )
-                  : ListView.separated(
-                      padding: const EdgeInsets.all(16),
-                      itemCount: state.sellerTerms.length,
-                      separatorBuilder: (_, _) =>
-                          const SizedBox(height: 12),
-                      itemBuilder: (context, i) => _TermCard(
-                        term: state.sellerTerms[i],
-                        isLoading: state.isManagingTerm,
-                        onEdit: () =>
-                            _showTermSheet(context, state.sellerTerms[i]),
-                        onDelete: () => context
-                            .read<AuctionsBloc>()
-                            .add(SellerTermDeleteRequested(
-                                state.sellerTerms[i].id)),
-                      ),
+              ? _EmptyTermsState(onAdd: () => _showTermSheet(context, null))
+              : ListView.separated(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: state.sellerTerms.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 12),
+                  itemBuilder: (context, i) => _TermCard(
+                    term: state.sellerTerms[i],
+                    isLoading: state.isManagingTerm,
+                    onEdit: () => _showTermSheet(context, state.sellerTerms[i]),
+                    onDelete: () => context.read<AuctionsBloc>().add(
+                      SellerTermDeleteRequested(state.sellerTerms[i].id),
                     ),
+                  ),
+                ),
         );
       },
     );
@@ -87,6 +83,7 @@ class _EmptyTermsState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -99,8 +96,8 @@ class _EmptyTermsState extends StatelessWidget {
               color: AppColors.textHint,
             ),
             const SizedBox(height: 16),
-            const Text(
-              'لا توجد شروط بعد',
+            Text(
+              l.migratedText053,
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
@@ -108,8 +105,8 @@ class _EmptyTermsState extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'أضف شروطك كبائع وستظهر على جميع مزاداتك',
+            Text(
+              l.migratedText054,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
@@ -121,14 +118,17 @@ class _EmptyTermsState extends StatelessWidget {
             ElevatedButton.icon(
               onPressed: onAdd,
               icon: const Icon(Icons.add),
-              label: const Text('أضف شرطاً'),
+              label: Text(l.migratedText055),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(
-                    horizontal: 24, vertical: 12),
+                  horizontal: 24,
+                  vertical: 12,
+                ),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
           ],
@@ -153,6 +153,7 @@ class _TermCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -163,8 +164,7 @@ class _TermCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
               children: [
                 Expanded(
@@ -179,15 +179,21 @@ class _TermCard extends StatelessWidget {
                 ),
                 IconButton(
                   onPressed: isLoading ? null : onEdit,
-                  icon: const Icon(Icons.edit_outlined,
-                      size: 20, color: AppColors.textSecondary),
-                  tooltip: 'تعديل',
+                  icon: const Icon(
+                    Icons.edit_outlined,
+                    size: 20,
+                    color: AppColors.textSecondary,
+                  ),
+                  tooltip: l.edit,
                 ),
                 IconButton(
                   onPressed: isLoading ? null : onDelete,
-                  icon: const Icon(Icons.delete_outline_rounded,
-                      size: 20, color: AppColors.error),
-                  tooltip: 'حذف',
+                  icon: const Icon(
+                    Icons.delete_outline_rounded,
+                    size: 20,
+                    color: AppColors.error,
+                  ),
+                  tooltip: l.delete,
                 ),
               ],
             ),
@@ -243,33 +249,35 @@ class _TermFormSheetState extends State<_TermFormSheet> {
     final title = _titleCtrl.text.trim();
     final body = _bodyCtrl.text.trim();
     if (widget.existing != null) {
-      context.read<AuctionsBloc>().add(SellerTermUpdateRequested(
-            id: widget.existing!.id,
-            title: title,
-            body: body,
-          ));
+      context.read<AuctionsBloc>().add(
+        SellerTermUpdateRequested(
+          id: widget.existing!.id,
+          title: title,
+          body: body,
+        ),
+      );
     } else {
-      context
-          .read<AuctionsBloc>()
-          .add(SellerTermCreateRequested(title: title, body: body));
+      context.read<AuctionsBloc>().add(
+        SellerTermCreateRequested(title: title, body: body),
+      );
     }
     Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final isEdit = widget.existing != null;
     return Padding(
       padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom),
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
       child: Container(
         decoration: const BoxDecoration(
           color: Colors.white,
-          borderRadius:
-              BorderRadius.vertical(top: Radius.circular(20)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
-        padding:
-            const EdgeInsets.fromLTRB(20, 16, 20, 32),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         child: Form(
           key: _formKey,
           child: Column(
@@ -288,7 +296,9 @@ class _TermFormSheetState extends State<_TermFormSheet> {
               ),
               const SizedBox(height: 20),
               Text(
-                isEdit ? 'تعديل الشرط' : 'إضافة شرط جديد',
+                isEdit
+                    ? AppLocalizations.of(context).edit4
+                    : AppLocalizations.of(context).add15,
                 style: const TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
@@ -296,22 +306,28 @@ class _TermFormSheetState extends State<_TermFormSheet> {
                 ),
               ),
               const SizedBox(height: 20),
-              const _Label('العنوان'),
+              _Label(AppLocalizations.of(context).alanwan),
               TextFormField(
                 controller: _titleCtrl,
                 textInputAction: TextInputAction.next,
-                validator: (v) =>
-                    v == null || v.trim().isEmpty ? 'مطلوب' : null,
-                decoration: _inputDec('مثال: سياسة الإرجاع'),
+                validator: (v) => v == null || v.trim().isEmpty
+                    ? AppLocalizations.of(context).mtlwb5
+                    : null,
+                decoration: _inputDec(
+                  AppLocalizations.of(context).mthalSyasaAlirjaa,
+                ),
               ),
               const SizedBox(height: 14),
-              const _Label('التفاصيل'),
+              _Label(l.details),
               TextFormField(
                 controller: _bodyCtrl,
                 maxLines: 4,
-                validator: (v) =>
-                    v == null || v.trim().isEmpty ? 'مطلوب' : null,
-                decoration: _inputDec('اكتب تفاصيل الشرط هنا...'),
+                validator: (v) => v == null || v.trim().isEmpty
+                    ? AppLocalizations.of(context).mtlwb6
+                    : null,
+                decoration: _inputDec(
+                  AppLocalizations.of(context).aktbTfasylAlshrtHna,
+                ),
               ),
               const SizedBox(height: 24),
               SizedBox(
@@ -323,13 +339,18 @@ class _TermFormSheetState extends State<_TermFormSheet> {
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     elevation: 0,
                   ),
                   child: Text(
-                    isEdit ? 'حفظ التعديلات' : 'إضافة الشرط',
+                    isEdit
+                        ? l.pedigreeSaveChangesButton
+                        : AppLocalizations.of(context).add16,
                     style: const TextStyle(
-                        fontSize: 15, fontWeight: FontWeight.bold),
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ),
@@ -341,26 +362,24 @@ class _TermFormSheetState extends State<_TermFormSheet> {
   }
 
   InputDecoration _inputDec(String hint) => InputDecoration(
-        hintText: hint,
-        hintStyle: const TextStyle(
-            color: AppColors.textHint, fontSize: 14),
-        filled: true,
-        fillColor: AppColors.pageBackground,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide.none,
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.error),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.error),
-        ),
-      );
+    hintText: hint,
+    hintStyle: const TextStyle(color: AppColors.textHint, fontSize: 14),
+    filled: true,
+    fillColor: AppColors.pageBackground,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: BorderSide.none,
+    ),
+    errorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: const BorderSide(color: AppColors.error),
+    ),
+    focusedErrorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: const BorderSide(color: AppColors.error),
+    ),
+  );
 }
 
 class _Label extends StatelessWidget {
@@ -371,11 +390,10 @@ class _Label extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsetsDirectional.only(bottom: 6),
+      padding: EdgeInsetsDirectional.only(bottom: 6),
       child: Text(
         text,
-        style: const TextStyle(
-            fontSize: 13, color: AppColors.textSecondary),
+        style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
       ),
     );
   }

@@ -35,7 +35,7 @@ class _MyBidsView extends StatelessWidget {
         title: l.myBids,
         actions: [
           IconButton(
-            tooltip: 'مزاداتي الفائزة',
+            tooltip: AppLocalizations.of(context).auction34,
             icon: const Icon(Icons.emoji_events_rounded, color: Colors.white),
             onPressed: () => Navigator.push(
               context,

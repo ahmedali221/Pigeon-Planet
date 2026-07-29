@@ -1,4 +1,4 @@
-﻿import 'dart:io';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -180,7 +180,7 @@ class PigeonIdCardPage extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  'Pigeon Planet',
+                                  AppLocalizations.of(context).migratedText159,
                                   style: TextStyle(
                                       color: Colors.white70, fontSize: 12),
                                 ),
@@ -266,7 +266,7 @@ class PigeonIdCardPage extends StatelessWidget {
                                 ),
                                 SizedBox(height: 6),
                                 Text(
-                                  'امسح للتحقق',
+                                  AppLocalizations.of(context).migratedText160,
                                   style: TextStyle(
                                       fontSize: 10,
                                       color: AppColors.textSecondary),
@@ -340,7 +340,7 @@ class PigeonIdCardPage extends StatelessWidget {
                                 size: 12, color: AppColors.textHint),
                             SizedBox(width: 4),
                             Text(
-                              'هوية رقمية موثّقة — كوكب الحمام',
+                              AppLocalizations.of(context).migratedText161,
                               style: TextStyle(
                                   fontSize: 10, color: AppColors.textHint),
                             ),
@@ -430,7 +430,7 @@ class PigeonIdCardPage extends StatelessWidget {
                     icon: Icon(Icons.chevron_right_rounded,
                         color: AppColors.primary),
                     label: Text(
-                      'العودة لطيوري',
+                      AppLocalizations.of(context).migratedText162,
                       style: TextStyle(
                         color: AppColors.primary,
                         fontSize: 15,
@@ -547,7 +547,7 @@ class _BirdPedigreesSection extends StatelessWidget {
                         size: 16, color: AppColors.primary),
                     SizedBox(width: 6),
                     Text(
-                      'وثائق النسب',
+                      AppLocalizations.of(context).migratedText163,
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
@@ -565,7 +565,7 @@ class _BirdPedigreesSection extends StatelessWidget {
                   )
                 else if (state.documents.isEmpty)
                   Text(
-                    'لا توجد وثائق نسب مرفوعة لهذا الطائر',
+                    AppLocalizations.of(context).migratedText164,
                     style: TextStyle(
                         fontSize: 12, color: AppColors.textSecondary),
                   )
@@ -670,6 +670,7 @@ class _PhotoStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 0, 20, 16),
       child: Column(
@@ -678,7 +679,7 @@ class _PhotoStrip extends StatelessWidget {
           Divider(),
           SizedBox(height: 8),
           Text(
-            'الصور',
+            l.migratedText165,
             style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.bold,

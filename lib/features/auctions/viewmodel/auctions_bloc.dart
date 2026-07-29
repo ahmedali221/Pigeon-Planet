@@ -299,16 +299,26 @@ class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
     Emitter<AuctionsState> emit,
   ) async {
     emit(state.copyWith(isBidding: true));
-    final result = await _repository.placeBid(event.itemId, event.amount);
+    final result = await _repository.placeBid(
+      event.itemId,
+      event.amount,
+      bidMode: event.bidMode,
+    );
     await result.fold(
       (f) async => emit(state.copyWith(isBidding: false, errorMessage: f.message)),
       (newBid) async {
         // Show the bid immediately, optimistically, using the row the
         // server just handed back — don't wait on a follow-up GET, which
         // can lag (or silently fail) and leave the list looking unchanged.
+        // clearError: true is essential here — otherwise a stale
+        // errorMessage from an earlier failed bid on this item lingers in
+        // state and the detail page's listener (which fires on any
+        // isBidding true→false transition) re-shows it as if THIS bid had
+        // failed, even though it just succeeded.
         emit(state.copyWith(
           isBidding: false,
           itemBids: [newBid, ...state.itemBids],
+          clearError: true,
         ));
         // Refresh auction detail (updates item prices in the overview list).
         if (state.selectedAuction != null) {
@@ -474,7 +484,8 @@ class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
     await result.fold(
       (f) async => emit(state.copyWith(isBuyingNow: false, buyNowError: f.message)),
       (_) async {
-        emit(state.copyWith(isBuyingNow: false));
+        // Same stale-errorMessage hazard as the bid-success path above.
+        emit(state.copyWith(isBuyingNow: false, clearError: true));
         if (state.selectedAuction != null) {
           await _onDetailRequested(
             AuctionDetailRequested(state.selectedAuction!.id),

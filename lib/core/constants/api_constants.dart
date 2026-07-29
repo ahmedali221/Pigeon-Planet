@@ -4,13 +4,15 @@ class ApiConstants {
   // static const String baseUrl = 'http://10.0.2.2:8000/api'; // Android emulator
   // static const String baseUrl = 'http://192.168.1.36:8000/api';   // real device (same Wi-Fi)
   // static const String baseUrl = 'http://127.0.0.1:8000/api';
-  static const String baseUrl = 'https://ppw-api.vercel.app/api';
+  // static const String baseUrl = 'https://ppw-api.vercel.app/api';
+  static const String baseUrl = 'http://138.197.179.59:8010/api';
 
   // ── Auth ──────────────────────────────────────────────────────────────────
   static const String login = '/auth/login/';
   static const String registerCustomer = '/auth/register/customer/';
   static const String tokenRefresh = '/auth/token/refresh/';
   static const String switchProfile = '/auth/switch-profile/';
+  static const String changePhone = '/auth/change-phone/';
 
   // ── User profiles ─────────────────────────────────────────────────────────
   static const String mySellers = '/users/mobile/sellers/';
@@ -80,6 +82,14 @@ class ApiConstants {
       '/auctions/deposit-proofs/$id/approve/';
   static String rejectDepositProof(int id) =>
       '/auctions/deposit-proofs/$id/reject/';
+  static const String entryDeposits = '/auctions/entry-deposits/';
+  static const String myEntryDeposits = '/auctions/entry-deposits/my_deposits/';
+  static String approveEntryDeposit(int id) =>
+      '/auctions/entry-deposits/$id/approve/';
+  static String rejectEntryDeposit(int id) =>
+      '/auctions/entry-deposits/$id/reject/';
+  static String markEntryDepositRefunded(int id) =>
+      '/auctions/entry-deposits/$id/mark_refunded/';
   static const String auctionEvents = '/auctions/events/';
   static const String auctionBirds = '/auctions/birds/';
   static String auctionBirdDetail(int id) => '/auctions/birds/$id/';
@@ -173,6 +183,11 @@ class ApiConstants {
   static const String loyaltyBuyWithCashback =
       '/loyalty/points/buy-with-cashback/';
 
+  // ── Point Purchases (buy points with cash) ───────────────────────────────
+  static const String pointPackages = '/loyalty/point-packages/';
+  static const String pointPurchaseRequests =
+      '/loyalty/point-purchase-requests/';
+
   // ── Referrals ─────────────────────────────────────────────────────────────
   static const String referralCodes = '/referrals/codes/';
   static const String referralRedeem = '/referrals/redeem/';
@@ -208,6 +223,16 @@ class ApiConstants {
   static String pedigreeDocumentDetail(int id) => '/pedigrees/documents/$id/';
   static String pedigreeDocumentReview(int id) =>
       '/pedigrees/documents/$id/review/';
+  // Private profile-owned pedigree bird graph (independent from assets.Bird).
+  static const String pedigreeBirds = '/pedigrees/birds/';
+  static String pedigreeBirdDetail(int id) => '/pedigrees/birds/$id/';
+  // Treatment/medication history for the owner's loft.
+  static const String pedigreeMedications = '/pedigrees/medications/';
+  static String pedigreeMedicationDetail(int id) =>
+      '/pedigrees/medications/$id/';
+  // External FastReport certificate provider (proxied by PPW).
+  static const String pedigreeTemplates = '/pedigrees/templates/';
+  static const String pedigreeGenerate = '/pedigrees/generate/';
 
   // ── Electronic Clocks ─────────────────────────────────────────────────────
   static const String clocks = '/clocks/';
@@ -220,8 +245,10 @@ class ApiConstants {
   static const String agentConditions = '/clocks/agent-conditions/';
   static const String availableGovernorates = '/clocks/available-governorates/';
   static const String agentRequests = '/clocks/agent-requests/';
-  static String agentRequestApprove(int id) => '/clocks/agent-requests/$id/approve/';
-  static String agentRequestReject(int id) => '/clocks/agent-requests/$id/reject/';
+  static String agentRequestApprove(int id) =>
+      '/clocks/agent-requests/$id/approve/';
+  static String agentRequestReject(int id) =>
+      '/clocks/agent-requests/$id/reject/';
 
   // ── Dead / unimplemented backend endpoints (DO NOT USE in new code) ───────
   // `/core/activity/` does not exist in the current backend — feature is a stub

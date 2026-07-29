@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_countries.dart';
-import '../../../../core/constants/app_strings.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class CountryCityPicker extends StatefulWidget {
   final void Function(String country, String city) onChanged;
@@ -19,7 +19,7 @@ class _CountryCityPickerState extends State<CountryCityPicker> {
 
   List<String> get _cities =>
       _selectedCountry != null
-          ? (AppCountries.citiesByCountry[_selectedCountry!.name] ?? [])
+          ? AppCountries.citiesFor(_selectedCountry!.name)
           : [];
 
   bool get _hasCityList => _cities.isNotEmpty;
@@ -39,23 +39,24 @@ class _CountryCityPickerState extends State<CountryCityPicker> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Column(
       children: [
         // Country dropdown
         _PickerLabel(
-          label: AppStrings.country,
+          label: l.country,
           icon: Icons.language_rounded,
           iconColor: AppColors.primary,
           child: DropdownButtonFormField<AppCountry>(
             value: _selectedCountry, // ignore: deprecated_member_use
             isExpanded: true,
-            hint: const Text(AppStrings.countryHint),
+            hint: Text(l.countryHint),
             decoration: const InputDecoration(),
             items: AppCountries.all
                 .map((c) => DropdownMenuItem(
                       value: c,
                       child: Text(
-                        '${c.flag}  ${c.name}',
+                        '${c.flag}  ${c.displayName}',
                         textDirection: TextDirection.rtl,
                       ),
                     ))
@@ -75,7 +76,7 @@ class _CountryCityPickerState extends State<CountryCityPicker> {
 
         // City — dropdown if list exists, free text otherwise
         _PickerLabel(
-          label: AppStrings.city,
+          label: l.city,
           icon: Icons.location_on_outlined,
           iconColor: AppColors.orange,
           child: _selectedCountry == null
@@ -83,15 +84,15 @@ class _CountryCityPickerState extends State<CountryCityPicker> {
               ? TextFormField(
                   enabled: false,
                   textAlign: TextAlign.right,
-                  decoration: const InputDecoration(
-                    hintText: AppStrings.cityHint,
+                  decoration: InputDecoration(
+                    hintText: l.cityHint,
                   ),
                 )
               : _hasCityList
                   ? DropdownButtonFormField<String>(
                       value: _selectedCity, // ignore: deprecated_member_use
                       isExpanded: true,
-                      hint: Text(AppStrings.cityHintActive),
+                      hint: Text(l.cityHintActive),
                       decoration: const InputDecoration(),
                       items: _cities
                           .map((c) => DropdownMenuItem(
@@ -109,7 +110,7 @@ class _CountryCityPickerState extends State<CountryCityPicker> {
                       controller: _cityController,
                       textAlign: TextAlign.right,
                       decoration: InputDecoration(
-                        hintText: AppStrings.cityHintActive,
+                        hintText: l.cityHintActive,
                       ),
                       onChanged: (_) => _notify(),
                     ),

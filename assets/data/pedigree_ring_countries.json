@@ -1,0 +1,2456 @@
+[
+  {
+    "code": "AF",
+    "name_ar": "أفغانستان",
+    "flag_emoji": "🇦🇫",
+    "flag": "https://flagcdn.com/af.svg",
+    "flag_png": "https://flagcdn.com/w80/af.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "AX",
+    "name_ar": "جزر أولاند",
+    "flag_emoji": "🇦🇽",
+    "flag": "https://flagcdn.com/ax.svg",
+    "flag_png": "https://flagcdn.com/w80/ax.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "AL",
+    "name_ar": "ألبانيا",
+    "flag_emoji": "🇦🇱",
+    "flag": "https://flagcdn.com/al.svg",
+    "flag_png": "https://flagcdn.com/w80/al.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "DZ",
+    "name_ar": "الجزائر",
+    "flag_emoji": "🇩🇿",
+    "flag": "https://flagcdn.com/dz.svg",
+    "flag_png": "https://flagcdn.com/w80/dz.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "AS",
+    "name_ar": "ساموا الأمريكية",
+    "flag_emoji": "🇦🇸",
+    "flag": "https://flagcdn.com/as.svg",
+    "flag_png": "https://flagcdn.com/w80/as.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "AD",
+    "name_ar": "أندورا",
+    "flag_emoji": "🇦🇩",
+    "flag": "https://flagcdn.com/ad.svg",
+    "flag_png": "https://flagcdn.com/w80/ad.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "AO",
+    "name_ar": "أنغولا",
+    "flag_emoji": "🇦🇴",
+    "flag": "https://flagcdn.com/ao.svg",
+    "flag_png": "https://flagcdn.com/w80/ao.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "AI",
+    "name_ar": "أنغويلا",
+    "flag_emoji": "🇦🇮",
+    "flag": "https://flagcdn.com/ai.svg",
+    "flag_png": "https://flagcdn.com/w80/ai.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "AQ",
+    "name_ar": "القارة القطبية الجنوبية",
+    "flag_emoji": "🇦🇶",
+    "flag": "https://flagcdn.com/aq.svg",
+    "flag_png": "https://flagcdn.com/w80/aq.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "AG",
+    "name_ar": "أنتيغوا وباربودا",
+    "flag_emoji": "🇦🇬",
+    "flag": "https://flagcdn.com/ag.svg",
+    "flag_png": "https://flagcdn.com/w80/ag.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "AR",
+    "name_ar": "الأرجنتين",
+    "flag_emoji": "🇦🇷",
+    "flag": "https://flagcdn.com/ar.svg",
+    "flag_png": "https://flagcdn.com/w80/ar.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "AM",
+    "name_ar": "أرمينيا",
+    "flag_emoji": "🇦🇲",
+    "flag": "https://flagcdn.com/am.svg",
+    "flag_png": "https://flagcdn.com/w80/am.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "AW",
+    "name_ar": "أروبا",
+    "flag_emoji": "🇦🇼",
+    "flag": "https://flagcdn.com/aw.svg",
+    "flag_png": "https://flagcdn.com/w80/aw.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "AU",
+    "name_ar": "أستراليا",
+    "flag_emoji": "🇦🇺",
+    "flag": "https://flagcdn.com/au.svg",
+    "flag_png": "https://flagcdn.com/w80/au.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "AT",
+    "name_ar": "النمسا",
+    "flag_emoji": "🇦🇹",
+    "flag": "https://flagcdn.com/at.svg",
+    "flag_png": "https://flagcdn.com/w80/at.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "AZ",
+    "name_ar": "أذربيجان",
+    "flag_emoji": "🇦🇿",
+    "flag": "https://flagcdn.com/az.svg",
+    "flag_png": "https://flagcdn.com/w80/az.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "BS",
+    "name_ar": "جزر البهاما",
+    "flag_emoji": "🇧🇸",
+    "flag": "https://flagcdn.com/bs.svg",
+    "flag_png": "https://flagcdn.com/w80/bs.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "BH",
+    "name_ar": "البحرين",
+    "flag_emoji": "🇧🇭",
+    "flag": "https://flagcdn.com/bh.svg",
+    "flag_png": "https://flagcdn.com/w80/bh.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "BD",
+    "name_ar": "بنغلاديش",
+    "flag_emoji": "🇧🇩",
+    "flag": "https://flagcdn.com/bd.svg",
+    "flag_png": "https://flagcdn.com/w80/bd.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "BB",
+    "name_ar": "باربادوس",
+    "flag_emoji": "🇧🇧",
+    "flag": "https://flagcdn.com/bb.svg",
+    "flag_png": "https://flagcdn.com/w80/bb.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "BY",
+    "name_ar": "بيلاروس",
+    "flag_emoji": "🇧🇾",
+    "flag": "https://flagcdn.com/by.svg",
+    "flag_png": "https://flagcdn.com/w80/by.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "BE",
+    "name_ar": "بلجيكا",
+    "flag_emoji": "🇧🇪",
+    "flag": "https://flagcdn.com/be.svg",
+    "flag_png": "https://flagcdn.com/w80/be.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "BZ",
+    "name_ar": "بليز",
+    "flag_emoji": "🇧🇿",
+    "flag": "https://flagcdn.com/bz.svg",
+    "flag_png": "https://flagcdn.com/w80/bz.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "BJ",
+    "name_ar": "بنين",
+    "flag_emoji": "🇧🇯",
+    "flag": "https://flagcdn.com/bj.svg",
+    "flag_png": "https://flagcdn.com/w80/bj.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "BM",
+    "name_ar": "برمودا",
+    "flag_emoji": "🇧🇲",
+    "flag": "https://flagcdn.com/bm.svg",
+    "flag_png": "https://flagcdn.com/w80/bm.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "BT",
+    "name_ar": "بوتان",
+    "flag_emoji": "🇧🇹",
+    "flag": "https://flagcdn.com/bt.svg",
+    "flag_png": "https://flagcdn.com/w80/bt.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "BO",
+    "name_ar": "بوليفيا",
+    "flag_emoji": "🇧🇴",
+    "flag": "https://flagcdn.com/bo.svg",
+    "flag_png": "https://flagcdn.com/w80/bo.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "BA",
+    "name_ar": "البوسنة والهرسك",
+    "flag_emoji": "🇧🇦",
+    "flag": "https://flagcdn.com/ba.svg",
+    "flag_png": "https://flagcdn.com/w80/ba.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "BW",
+    "name_ar": "بوتسوانا",
+    "flag_emoji": "🇧🇼",
+    "flag": "https://flagcdn.com/bw.svg",
+    "flag_png": "https://flagcdn.com/w80/bw.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "BR",
+    "name_ar": "البرازيل",
+    "flag_emoji": "🇧🇷",
+    "flag": "https://flagcdn.com/br.svg",
+    "flag_png": "https://flagcdn.com/w80/br.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "IO",
+    "name_ar": "إقليم المحيط الهندي البريطاني",
+    "flag_emoji": "🇮🇴",
+    "flag": "https://flagcdn.com/io.svg",
+    "flag_png": "https://flagcdn.com/w80/io.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "VG",
+    "name_ar": "جزر فيرجن البريطانية",
+    "flag_emoji": "🇻🇬",
+    "flag": "https://flagcdn.com/vg.svg",
+    "flag_png": "https://flagcdn.com/w80/vg.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "BN",
+    "name_ar": "بروناي",
+    "flag_emoji": "🇧🇳",
+    "flag": "https://flagcdn.com/bn.svg",
+    "flag_png": "https://flagcdn.com/w80/bn.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "BG",
+    "name_ar": "بلغاريا",
+    "flag_emoji": "🇧🇬",
+    "flag": "https://flagcdn.com/bg.svg",
+    "flag_png": "https://flagcdn.com/w80/bg.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "BF",
+    "name_ar": "بوركينا فاسو",
+    "flag_emoji": "🇧🇫",
+    "flag": "https://flagcdn.com/bf.svg",
+    "flag_png": "https://flagcdn.com/w80/bf.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "BI",
+    "name_ar": "بوروندي",
+    "flag_emoji": "🇧🇮",
+    "flag": "https://flagcdn.com/bi.svg",
+    "flag_png": "https://flagcdn.com/w80/bi.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "KH",
+    "name_ar": "كمبوديا",
+    "flag_emoji": "🇰🇭",
+    "flag": "https://flagcdn.com/kh.svg",
+    "flag_png": "https://flagcdn.com/w80/kh.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "CM",
+    "name_ar": "الكاميرون",
+    "flag_emoji": "🇨🇲",
+    "flag": "https://flagcdn.com/cm.svg",
+    "flag_png": "https://flagcdn.com/w80/cm.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "CA",
+    "name_ar": "كندا",
+    "flag_emoji": "🇨🇦",
+    "flag": "https://flagcdn.com/ca.svg",
+    "flag_png": "https://flagcdn.com/w80/ca.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "CV",
+    "name_ar": "الرأس الأخضر",
+    "flag_emoji": "🇨🇻",
+    "flag": "https://flagcdn.com/cv.svg",
+    "flag_png": "https://flagcdn.com/w80/cv.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "KY",
+    "name_ar": "جزر كايمان",
+    "flag_emoji": "🇰🇾",
+    "flag": "https://flagcdn.com/ky.svg",
+    "flag_png": "https://flagcdn.com/w80/ky.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "CF",
+    "name_ar": "جمهورية أفريقيا الوسطى",
+    "flag_emoji": "🇨🇫",
+    "flag": "https://flagcdn.com/cf.svg",
+    "flag_png": "https://flagcdn.com/w80/cf.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "TD",
+    "name_ar": "تشاد",
+    "flag_emoji": "🇹🇩",
+    "flag": "https://flagcdn.com/td.svg",
+    "flag_png": "https://flagcdn.com/w80/td.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "CL",
+    "name_ar": "تشيلي",
+    "flag_emoji": "🇨🇱",
+    "flag": "https://flagcdn.com/cl.svg",
+    "flag_png": "https://flagcdn.com/w80/cl.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "CN",
+    "name_ar": "الصين",
+    "flag_emoji": "🇨🇳",
+    "flag": "https://flagcdn.com/cn.svg",
+    "flag_png": "https://flagcdn.com/w80/cn.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "CX",
+    "name_ar": "جزيرة كريسماس",
+    "flag_emoji": "🇨🇽",
+    "flag": "https://flagcdn.com/cx.svg",
+    "flag_png": "https://flagcdn.com/w80/cx.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "CC",
+    "name_ar": "جزر كوكوس",
+    "flag_emoji": "🇨🇨",
+    "flag": "https://flagcdn.com/cc.svg",
+    "flag_png": "https://flagcdn.com/w80/cc.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "CO",
+    "name_ar": "كولومبيا",
+    "flag_emoji": "🇨🇴",
+    "flag": "https://flagcdn.com/co.svg",
+    "flag_png": "https://flagcdn.com/w80/co.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "KM",
+    "name_ar": "جزر القمر",
+    "flag_emoji": "🇰🇲",
+    "flag": "https://flagcdn.com/km.svg",
+    "flag_png": "https://flagcdn.com/w80/km.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "CG",
+    "name_ar": "جمهورية الكونغو",
+    "flag_emoji": "🇨🇬",
+    "flag": "https://flagcdn.com/cg.svg",
+    "flag_png": "https://flagcdn.com/w80/cg.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "CD",
+    "name_ar": "جمهورية الكونغو الديمقراطية",
+    "flag_emoji": "🇨🇩",
+    "flag": "https://flagcdn.com/cd.svg",
+    "flag_png": "https://flagcdn.com/w80/cd.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "CK",
+    "name_ar": "جزر كوك",
+    "flag_emoji": "🇨🇰",
+    "flag": "https://flagcdn.com/ck.svg",
+    "flag_png": "https://flagcdn.com/w80/ck.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "CR",
+    "name_ar": "كوستاريكا",
+    "flag_emoji": "🇨🇷",
+    "flag": "https://flagcdn.com/cr.svg",
+    "flag_png": "https://flagcdn.com/w80/cr.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "CI",
+    "name_ar": "ساحل العاج",
+    "flag_emoji": "🇨🇮",
+    "flag": "https://flagcdn.com/ci.svg",
+    "flag_png": "https://flagcdn.com/w80/ci.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "HR",
+    "name_ar": "كرواتيا",
+    "flag_emoji": "🇭🇷",
+    "flag": "https://flagcdn.com/hr.svg",
+    "flag_png": "https://flagcdn.com/w80/hr.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "CU",
+    "name_ar": "كوبا",
+    "flag_emoji": "🇨🇺",
+    "flag": "https://flagcdn.com/cu.svg",
+    "flag_png": "https://flagcdn.com/w80/cu.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "CY",
+    "name_ar": "قبرص",
+    "flag_emoji": "🇨🇾",
+    "flag": "https://flagcdn.com/cy.svg",
+    "flag_png": "https://flagcdn.com/w80/cy.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "CZ",
+    "name_ar": "التشيك",
+    "flag_emoji": "🇨🇿",
+    "flag": "https://flagcdn.com/cz.svg",
+    "flag_png": "https://flagcdn.com/w80/cz.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "DK",
+    "name_ar": "الدنمارك",
+    "flag_emoji": "🇩🇰",
+    "flag": "https://flagcdn.com/dk.svg",
+    "flag_png": "https://flagcdn.com/w80/dk.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "DJ",
+    "name_ar": "جيبوتي",
+    "flag_emoji": "🇩🇯",
+    "flag": "https://flagcdn.com/dj.svg",
+    "flag_png": "https://flagcdn.com/w80/dj.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "DM",
+    "name_ar": "دومينيكا",
+    "flag_emoji": "🇩🇲",
+    "flag": "https://flagcdn.com/dm.svg",
+    "flag_png": "https://flagcdn.com/w80/dm.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "DO",
+    "name_ar": "جمهورية الدومينيكان",
+    "flag_emoji": "🇩🇴",
+    "flag": "https://flagcdn.com/do.svg",
+    "flag_png": "https://flagcdn.com/w80/do.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "EC",
+    "name_ar": "الإكوادور",
+    "flag_emoji": "🇪🇨",
+    "flag": "https://flagcdn.com/ec.svg",
+    "flag_png": "https://flagcdn.com/w80/ec.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "EG",
+    "name_ar": "مصر",
+    "flag_emoji": "🇪🇬",
+    "flag": "https://flagcdn.com/eg.svg",
+    "flag_png": "https://flagcdn.com/w80/eg.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "SV",
+    "name_ar": "السلفادور",
+    "flag_emoji": "🇸🇻",
+    "flag": "https://flagcdn.com/sv.svg",
+    "flag_png": "https://flagcdn.com/w80/sv.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "GQ",
+    "name_ar": "غينيا الاستوائية",
+    "flag_emoji": "🇬🇶",
+    "flag": "https://flagcdn.com/gq.svg",
+    "flag_png": "https://flagcdn.com/w80/gq.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "ER",
+    "name_ar": "إريتريا",
+    "flag_emoji": "🇪🇷",
+    "flag": "https://flagcdn.com/er.svg",
+    "flag_png": "https://flagcdn.com/w80/er.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "EE",
+    "name_ar": "إستونيا",
+    "flag_emoji": "🇪🇪",
+    "flag": "https://flagcdn.com/ee.svg",
+    "flag_png": "https://flagcdn.com/w80/ee.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "SZ",
+    "name_ar": "إسواتيني",
+    "flag_emoji": "🇸🇿",
+    "flag": "https://flagcdn.com/sz.svg",
+    "flag_png": "https://flagcdn.com/w80/sz.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "ET",
+    "name_ar": "إثيوبيا",
+    "flag_emoji": "🇪🇹",
+    "flag": "https://flagcdn.com/et.svg",
+    "flag_png": "https://flagcdn.com/w80/et.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "FK",
+    "name_ar": "جزر فوكلاند",
+    "flag_emoji": "🇫🇰",
+    "flag": "https://flagcdn.com/fk.svg",
+    "flag_png": "https://flagcdn.com/w80/fk.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "FO",
+    "name_ar": "جزر فارو",
+    "flag_emoji": "🇫🇴",
+    "flag": "https://flagcdn.com/fo.svg",
+    "flag_png": "https://flagcdn.com/w80/fo.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "FJ",
+    "name_ar": "فيجي",
+    "flag_emoji": "🇫🇯",
+    "flag": "https://flagcdn.com/fj.svg",
+    "flag_png": "https://flagcdn.com/w80/fj.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "FI",
+    "name_ar": "فنلندا",
+    "flag_emoji": "🇫🇮",
+    "flag": "https://flagcdn.com/fi.svg",
+    "flag_png": "https://flagcdn.com/w80/fi.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "FR",
+    "name_ar": "فرنسا",
+    "flag_emoji": "🇫🇷",
+    "flag": "https://flagcdn.com/fr.svg",
+    "flag_png": "https://flagcdn.com/w80/fr.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "GF",
+    "name_ar": "غويانا الفرنسية",
+    "flag_emoji": "🇬🇫",
+    "flag": "https://flagcdn.com/gf.svg",
+    "flag_png": "https://flagcdn.com/w80/gf.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "PF",
+    "name_ar": "بولينيزيا الفرنسية",
+    "flag_emoji": "🇵🇫",
+    "flag": "https://flagcdn.com/pf.svg",
+    "flag_png": "https://flagcdn.com/w80/pf.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "GA",
+    "name_ar": "الغابون",
+    "flag_emoji": "🇬🇦",
+    "flag": "https://flagcdn.com/ga.svg",
+    "flag_png": "https://flagcdn.com/w80/ga.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "GM",
+    "name_ar": "غامبيا",
+    "flag_emoji": "🇬🇲",
+    "flag": "https://flagcdn.com/gm.svg",
+    "flag_png": "https://flagcdn.com/w80/gm.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "GE",
+    "name_ar": "جورجيا",
+    "flag_emoji": "🇬🇪",
+    "flag": "https://flagcdn.com/ge.svg",
+    "flag_png": "https://flagcdn.com/w80/ge.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "DE",
+    "name_ar": "ألمانيا",
+    "flag_emoji": "🇩🇪",
+    "flag": "https://flagcdn.com/de.svg",
+    "flag_png": "https://flagcdn.com/w80/de.png",
+    "ring_fields": [
+      "verband",
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "GH",
+    "name_ar": "غانا",
+    "flag_emoji": "🇬🇭",
+    "flag": "https://flagcdn.com/gh.svg",
+    "flag_png": "https://flagcdn.com/w80/gh.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "GI",
+    "name_ar": "جبل طارق",
+    "flag_emoji": "🇬🇮",
+    "flag": "https://flagcdn.com/gi.svg",
+    "flag_png": "https://flagcdn.com/w80/gi.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "GR",
+    "name_ar": "اليونان",
+    "flag_emoji": "🇬🇷",
+    "flag": "https://flagcdn.com/gr.svg",
+    "flag_png": "https://flagcdn.com/w80/gr.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "GL",
+    "name_ar": "غرينلاند",
+    "flag_emoji": "🇬🇱",
+    "flag": "https://flagcdn.com/gl.svg",
+    "flag_png": "https://flagcdn.com/w80/gl.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "GD",
+    "name_ar": "غرينادا",
+    "flag_emoji": "🇬🇩",
+    "flag": "https://flagcdn.com/gd.svg",
+    "flag_png": "https://flagcdn.com/w80/gd.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "GP",
+    "name_ar": "غوادلوب",
+    "flag_emoji": "🇬🇵",
+    "flag": "https://flagcdn.com/gp.svg",
+    "flag_png": "https://flagcdn.com/w80/gp.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "GU",
+    "name_ar": "غوام",
+    "flag_emoji": "🇬🇺",
+    "flag": "https://flagcdn.com/gu.svg",
+    "flag_png": "https://flagcdn.com/w80/gu.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "GT",
+    "name_ar": "غواتيمالا",
+    "flag_emoji": "🇬🇹",
+    "flag": "https://flagcdn.com/gt.svg",
+    "flag_png": "https://flagcdn.com/w80/gt.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "GG",
+    "name_ar": "غيرنزي",
+    "flag_emoji": "🇬🇬",
+    "flag": "https://flagcdn.com/gg.svg",
+    "flag_png": "https://flagcdn.com/w80/gg.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "GN",
+    "name_ar": "غينيا",
+    "flag_emoji": "🇬🇳",
+    "flag": "https://flagcdn.com/gn.svg",
+    "flag_png": "https://flagcdn.com/w80/gn.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "GW",
+    "name_ar": "غينيا بيساو",
+    "flag_emoji": "🇬🇼",
+    "flag": "https://flagcdn.com/gw.svg",
+    "flag_png": "https://flagcdn.com/w80/gw.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "GY",
+    "name_ar": "غيانا",
+    "flag_emoji": "🇬🇾",
+    "flag": "https://flagcdn.com/gy.svg",
+    "flag_png": "https://flagcdn.com/w80/gy.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "HT",
+    "name_ar": "هايتي",
+    "flag_emoji": "🇭🇹",
+    "flag": "https://flagcdn.com/ht.svg",
+    "flag_png": "https://flagcdn.com/w80/ht.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "HN",
+    "name_ar": "هندوراس",
+    "flag_emoji": "🇭🇳",
+    "flag": "https://flagcdn.com/hn.svg",
+    "flag_png": "https://flagcdn.com/w80/hn.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "HK",
+    "name_ar": "هونغ كونغ",
+    "flag_emoji": "🇭🇰",
+    "flag": "https://flagcdn.com/hk.svg",
+    "flag_png": "https://flagcdn.com/w80/hk.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "HU",
+    "name_ar": "المجر",
+    "flag_emoji": "🇭🇺",
+    "flag": "https://flagcdn.com/hu.svg",
+    "flag_png": "https://flagcdn.com/w80/hu.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "IS",
+    "name_ar": "آيسلندا",
+    "flag_emoji": "🇮🇸",
+    "flag": "https://flagcdn.com/is.svg",
+    "flag_png": "https://flagcdn.com/w80/is.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "IN",
+    "name_ar": "الهند",
+    "flag_emoji": "🇮🇳",
+    "flag": "https://flagcdn.com/in.svg",
+    "flag_png": "https://flagcdn.com/w80/in.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "ID",
+    "name_ar": "إندونيسيا",
+    "flag_emoji": "🇮🇩",
+    "flag": "https://flagcdn.com/id.svg",
+    "flag_png": "https://flagcdn.com/w80/id.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "IR",
+    "name_ar": "إيران",
+    "flag_emoji": "🇮🇷",
+    "flag": "https://flagcdn.com/ir.svg",
+    "flag_png": "https://flagcdn.com/w80/ir.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "IQ",
+    "name_ar": "العراق",
+    "flag_emoji": "🇮🇶",
+    "flag": "https://flagcdn.com/iq.svg",
+    "flag_png": "https://flagcdn.com/w80/iq.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "IE",
+    "name_ar": "أيرلندا",
+    "flag_emoji": "🇮🇪",
+    "flag": "https://flagcdn.com/ie.svg",
+    "flag_png": "https://flagcdn.com/w80/ie.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "IM",
+    "name_ar": "جزيرة مان",
+    "flag_emoji": "🇮🇲",
+    "flag": "https://flagcdn.com/im.svg",
+    "flag_png": "https://flagcdn.com/w80/im.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "IL",
+    "name_ar": "إسرائيل",
+    "flag_emoji": "🇮🇱",
+    "flag": "https://flagcdn.com/il.svg",
+    "flag_png": "https://flagcdn.com/w80/il.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "IT",
+    "name_ar": "إيطاليا",
+    "flag_emoji": "🇮🇹",
+    "flag": "https://flagcdn.com/it.svg",
+    "flag_png": "https://flagcdn.com/w80/it.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "JM",
+    "name_ar": "جامايكا",
+    "flag_emoji": "🇯🇲",
+    "flag": "https://flagcdn.com/jm.svg",
+    "flag_png": "https://flagcdn.com/w80/jm.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "JP",
+    "name_ar": "اليابان",
+    "flag_emoji": "🇯🇵",
+    "flag": "https://flagcdn.com/jp.svg",
+    "flag_png": "https://flagcdn.com/w80/jp.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "JE",
+    "name_ar": "جيرسي",
+    "flag_emoji": "🇯🇪",
+    "flag": "https://flagcdn.com/je.svg",
+    "flag_png": "https://flagcdn.com/w80/je.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "JO",
+    "name_ar": "الأردن",
+    "flag_emoji": "🇯🇴",
+    "flag": "https://flagcdn.com/jo.svg",
+    "flag_png": "https://flagcdn.com/w80/jo.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "KZ",
+    "name_ar": "كازاخستان",
+    "flag_emoji": "🇰🇿",
+    "flag": "https://flagcdn.com/kz.svg",
+    "flag_png": "https://flagcdn.com/w80/kz.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "KE",
+    "name_ar": "كينيا",
+    "flag_emoji": "🇰🇪",
+    "flag": "https://flagcdn.com/ke.svg",
+    "flag_png": "https://flagcdn.com/w80/ke.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "KI",
+    "name_ar": "كيريباتي",
+    "flag_emoji": "🇰🇮",
+    "flag": "https://flagcdn.com/ki.svg",
+    "flag_png": "https://flagcdn.com/w80/ki.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "KP",
+    "name_ar": "كوريا الشمالية",
+    "flag_emoji": "🇰🇵",
+    "flag": "https://flagcdn.com/kp.svg",
+    "flag_png": "https://flagcdn.com/w80/kp.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "KR",
+    "name_ar": "كوريا الجنوبية",
+    "flag_emoji": "🇰🇷",
+    "flag": "https://flagcdn.com/kr.svg",
+    "flag_png": "https://flagcdn.com/w80/kr.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "KW",
+    "name_ar": "الكويت",
+    "flag_emoji": "🇰🇼",
+    "flag": "https://flagcdn.com/kw.svg",
+    "flag_png": "https://flagcdn.com/w80/kw.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "KG",
+    "name_ar": "قيرغيزستان",
+    "flag_emoji": "🇰🇬",
+    "flag": "https://flagcdn.com/kg.svg",
+    "flag_png": "https://flagcdn.com/w80/kg.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "LA",
+    "name_ar": "لاوس",
+    "flag_emoji": "🇱🇦",
+    "flag": "https://flagcdn.com/la.svg",
+    "flag_png": "https://flagcdn.com/w80/la.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "LV",
+    "name_ar": "لاتفيا",
+    "flag_emoji": "🇱🇻",
+    "flag": "https://flagcdn.com/lv.svg",
+    "flag_png": "https://flagcdn.com/w80/lv.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "LB",
+    "name_ar": "لبنان",
+    "flag_emoji": "🇱🇧",
+    "flag": "https://flagcdn.com/lb.svg",
+    "flag_png": "https://flagcdn.com/w80/lb.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "LS",
+    "name_ar": "ليسوتو",
+    "flag_emoji": "🇱🇸",
+    "flag": "https://flagcdn.com/ls.svg",
+    "flag_png": "https://flagcdn.com/w80/ls.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "LR",
+    "name_ar": "ليبيريا",
+    "flag_emoji": "🇱🇷",
+    "flag": "https://flagcdn.com/lr.svg",
+    "flag_png": "https://flagcdn.com/w80/lr.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "LY",
+    "name_ar": "ليبيا",
+    "flag_emoji": "🇱🇾",
+    "flag": "https://flagcdn.com/ly.svg",
+    "flag_png": "https://flagcdn.com/w80/ly.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "LI",
+    "name_ar": "ليختنشتاين",
+    "flag_emoji": "🇱🇮",
+    "flag": "https://flagcdn.com/li.svg",
+    "flag_png": "https://flagcdn.com/w80/li.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "LT",
+    "name_ar": "ليتوانيا",
+    "flag_emoji": "🇱🇹",
+    "flag": "https://flagcdn.com/lt.svg",
+    "flag_png": "https://flagcdn.com/w80/lt.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "LU",
+    "name_ar": "لوكسمبورغ",
+    "flag_emoji": "🇱🇺",
+    "flag": "https://flagcdn.com/lu.svg",
+    "flag_png": "https://flagcdn.com/w80/lu.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "MO",
+    "name_ar": "ماكاو",
+    "flag_emoji": "🇲🇴",
+    "flag": "https://flagcdn.com/mo.svg",
+    "flag_png": "https://flagcdn.com/w80/mo.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "MG",
+    "name_ar": "مدغشقر",
+    "flag_emoji": "🇲🇬",
+    "flag": "https://flagcdn.com/mg.svg",
+    "flag_png": "https://flagcdn.com/w80/mg.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "MW",
+    "name_ar": "مالاوي",
+    "flag_emoji": "🇲🇼",
+    "flag": "https://flagcdn.com/mw.svg",
+    "flag_png": "https://flagcdn.com/w80/mw.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "MY",
+    "name_ar": "ماليزيا",
+    "flag_emoji": "🇲🇾",
+    "flag": "https://flagcdn.com/my.svg",
+    "flag_png": "https://flagcdn.com/w80/my.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "MV",
+    "name_ar": "المالديف",
+    "flag_emoji": "🇲🇻",
+    "flag": "https://flagcdn.com/mv.svg",
+    "flag_png": "https://flagcdn.com/w80/mv.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "ML",
+    "name_ar": "مالي",
+    "flag_emoji": "🇲🇱",
+    "flag": "https://flagcdn.com/ml.svg",
+    "flag_png": "https://flagcdn.com/w80/ml.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "MT",
+    "name_ar": "مالطا",
+    "flag_emoji": "🇲🇹",
+    "flag": "https://flagcdn.com/mt.svg",
+    "flag_png": "https://flagcdn.com/w80/mt.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "MH",
+    "name_ar": "جزر مارشال",
+    "flag_emoji": "🇲🇭",
+    "flag": "https://flagcdn.com/mh.svg",
+    "flag_png": "https://flagcdn.com/w80/mh.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "MQ",
+    "name_ar": "مارتينيك",
+    "flag_emoji": "🇲🇶",
+    "flag": "https://flagcdn.com/mq.svg",
+    "flag_png": "https://flagcdn.com/w80/mq.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "MR",
+    "name_ar": "موريتانيا",
+    "flag_emoji": "🇲🇷",
+    "flag": "https://flagcdn.com/mr.svg",
+    "flag_png": "https://flagcdn.com/w80/mr.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "MU",
+    "name_ar": "موريشيوس",
+    "flag_emoji": "🇲🇺",
+    "flag": "https://flagcdn.com/mu.svg",
+    "flag_png": "https://flagcdn.com/w80/mu.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "YT",
+    "name_ar": "مايوت",
+    "flag_emoji": "🇾🇹",
+    "flag": "https://flagcdn.com/yt.svg",
+    "flag_png": "https://flagcdn.com/w80/yt.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "MX",
+    "name_ar": "المكسيك",
+    "flag_emoji": "🇲🇽",
+    "flag": "https://flagcdn.com/mx.svg",
+    "flag_png": "https://flagcdn.com/w80/mx.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "FM",
+    "name_ar": "ميكرونيزيا",
+    "flag_emoji": "🇫🇲",
+    "flag": "https://flagcdn.com/fm.svg",
+    "flag_png": "https://flagcdn.com/w80/fm.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "MD",
+    "name_ar": "مولدوفا",
+    "flag_emoji": "🇲🇩",
+    "flag": "https://flagcdn.com/md.svg",
+    "flag_png": "https://flagcdn.com/w80/md.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "MC",
+    "name_ar": "موناكو",
+    "flag_emoji": "🇲🇨",
+    "flag": "https://flagcdn.com/mc.svg",
+    "flag_png": "https://flagcdn.com/w80/mc.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "MN",
+    "name_ar": "منغوليا",
+    "flag_emoji": "🇲🇳",
+    "flag": "https://flagcdn.com/mn.svg",
+    "flag_png": "https://flagcdn.com/w80/mn.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "ME",
+    "name_ar": "الجبل الأسود",
+    "flag_emoji": "🇲🇪",
+    "flag": "https://flagcdn.com/me.svg",
+    "flag_png": "https://flagcdn.com/w80/me.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "MS",
+    "name_ar": "مونتسرات",
+    "flag_emoji": "🇲🇸",
+    "flag": "https://flagcdn.com/ms.svg",
+    "flag_png": "https://flagcdn.com/w80/ms.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "MA",
+    "name_ar": "المغرب",
+    "flag_emoji": "🇲🇦",
+    "flag": "https://flagcdn.com/ma.svg",
+    "flag_png": "https://flagcdn.com/w80/ma.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "MZ",
+    "name_ar": "موزمبيق",
+    "flag_emoji": "🇲🇿",
+    "flag": "https://flagcdn.com/mz.svg",
+    "flag_png": "https://flagcdn.com/w80/mz.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "MM",
+    "name_ar": "ميانمار",
+    "flag_emoji": "🇲🇲",
+    "flag": "https://flagcdn.com/mm.svg",
+    "flag_png": "https://flagcdn.com/w80/mm.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "NA",
+    "name_ar": "ناميبيا",
+    "flag_emoji": "🇳🇦",
+    "flag": "https://flagcdn.com/na.svg",
+    "flag_png": "https://flagcdn.com/w80/na.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "NR",
+    "name_ar": "ناورو",
+    "flag_emoji": "🇳🇷",
+    "flag": "https://flagcdn.com/nr.svg",
+    "flag_png": "https://flagcdn.com/w80/nr.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "NP",
+    "name_ar": "نيبال",
+    "flag_emoji": "🇳🇵",
+    "flag": "https://flagcdn.com/np.svg",
+    "flag_png": "https://flagcdn.com/w80/np.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "NL",
+    "name_ar": "هولندا",
+    "flag_emoji": "🇳🇱",
+    "flag": "https://flagcdn.com/nl.svg",
+    "flag_png": "https://flagcdn.com/w80/nl.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "NC",
+    "name_ar": "كاليدونيا الجديدة",
+    "flag_emoji": "🇳🇨",
+    "flag": "https://flagcdn.com/nc.svg",
+    "flag_png": "https://flagcdn.com/w80/nc.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "NZ",
+    "name_ar": "نيوزيلندا",
+    "flag_emoji": "🇳🇿",
+    "flag": "https://flagcdn.com/nz.svg",
+    "flag_png": "https://flagcdn.com/w80/nz.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "NI",
+    "name_ar": "نيكاراغوا",
+    "flag_emoji": "🇳🇮",
+    "flag": "https://flagcdn.com/ni.svg",
+    "flag_png": "https://flagcdn.com/w80/ni.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "NE",
+    "name_ar": "النيجر",
+    "flag_emoji": "🇳🇪",
+    "flag": "https://flagcdn.com/ne.svg",
+    "flag_png": "https://flagcdn.com/w80/ne.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "NG",
+    "name_ar": "نيجيريا",
+    "flag_emoji": "🇳🇬",
+    "flag": "https://flagcdn.com/ng.svg",
+    "flag_png": "https://flagcdn.com/w80/ng.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "NU",
+    "name_ar": "نيوي",
+    "flag_emoji": "🇳🇺",
+    "flag": "https://flagcdn.com/nu.svg",
+    "flag_png": "https://flagcdn.com/w80/nu.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "MK",
+    "name_ar": "مقدونيا الشمالية",
+    "flag_emoji": "🇲🇰",
+    "flag": "https://flagcdn.com/mk.svg",
+    "flag_png": "https://flagcdn.com/w80/mk.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "NO",
+    "name_ar": "النرويج",
+    "flag_emoji": "🇳🇴",
+    "flag": "https://flagcdn.com/no.svg",
+    "flag_png": "https://flagcdn.com/w80/no.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "OM",
+    "name_ar": "سلطنة عمان",
+    "flag_emoji": "🇴🇲",
+    "flag": "https://flagcdn.com/om.svg",
+    "flag_png": "https://flagcdn.com/w80/om.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "PK",
+    "name_ar": "باكستان",
+    "flag_emoji": "🇵🇰",
+    "flag": "https://flagcdn.com/pk.svg",
+    "flag_png": "https://flagcdn.com/w80/pk.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "PW",
+    "name_ar": "بالاو",
+    "flag_emoji": "🇵🇼",
+    "flag": "https://flagcdn.com/pw.svg",
+    "flag_png": "https://flagcdn.com/w80/pw.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "PS",
+    "name_ar": "فلسطين",
+    "flag_emoji": "🇵🇸",
+    "flag": "https://flagcdn.com/ps.svg",
+    "flag_png": "https://flagcdn.com/w80/ps.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "PA",
+    "name_ar": "بنما",
+    "flag_emoji": "🇵🇦",
+    "flag": "https://flagcdn.com/pa.svg",
+    "flag_png": "https://flagcdn.com/w80/pa.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "PG",
+    "name_ar": "بابوا غينيا الجديدة",
+    "flag_emoji": "🇵🇬",
+    "flag": "https://flagcdn.com/pg.svg",
+    "flag_png": "https://flagcdn.com/w80/pg.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "PY",
+    "name_ar": "باراغواي",
+    "flag_emoji": "🇵🇾",
+    "flag": "https://flagcdn.com/py.svg",
+    "flag_png": "https://flagcdn.com/w80/py.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "PE",
+    "name_ar": "بيرو",
+    "flag_emoji": "🇵🇪",
+    "flag": "https://flagcdn.com/pe.svg",
+    "flag_png": "https://flagcdn.com/w80/pe.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "PH",
+    "name_ar": "الفلبين",
+    "flag_emoji": "🇵🇭",
+    "flag": "https://flagcdn.com/ph.svg",
+    "flag_png": "https://flagcdn.com/w80/ph.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "PL",
+    "name_ar": "بولندا",
+    "flag_emoji": "🇵🇱",
+    "flag": "https://flagcdn.com/pl.svg",
+    "flag_png": "https://flagcdn.com/w80/pl.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "PT",
+    "name_ar": "البرتغال",
+    "flag_emoji": "🇵🇹",
+    "flag": "https://flagcdn.com/pt.svg",
+    "flag_png": "https://flagcdn.com/w80/pt.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "PR",
+    "name_ar": "بورتوريكو",
+    "flag_emoji": "🇵🇷",
+    "flag": "https://flagcdn.com/pr.svg",
+    "flag_png": "https://flagcdn.com/w80/pr.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "QA",
+    "name_ar": "قطر",
+    "flag_emoji": "🇶🇦",
+    "flag": "https://flagcdn.com/qa.svg",
+    "flag_png": "https://flagcdn.com/w80/qa.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "RE",
+    "name_ar": "ريونيون",
+    "flag_emoji": "🇷🇪",
+    "flag": "https://flagcdn.com/re.svg",
+    "flag_png": "https://flagcdn.com/w80/re.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "RO",
+    "name_ar": "رومانيا",
+    "flag_emoji": "🇷🇴",
+    "flag": "https://flagcdn.com/ro.svg",
+    "flag_png": "https://flagcdn.com/w80/ro.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "RU",
+    "name_ar": "روسيا",
+    "flag_emoji": "🇷🇺",
+    "flag": "https://flagcdn.com/ru.svg",
+    "flag_png": "https://flagcdn.com/w80/ru.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "RW",
+    "name_ar": "رواندا",
+    "flag_emoji": "🇷🇼",
+    "flag": "https://flagcdn.com/rw.svg",
+    "flag_png": "https://flagcdn.com/w80/rw.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "SA",
+    "name_ar": "المملكة العربية السعودية",
+    "flag_emoji": "🇸🇦",
+    "flag": "https://flagcdn.com/sa.svg",
+    "flag_png": "https://flagcdn.com/w80/sa.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "SN",
+    "name_ar": "السنغال",
+    "flag_emoji": "🇸🇳",
+    "flag": "https://flagcdn.com/sn.svg",
+    "flag_png": "https://flagcdn.com/w80/sn.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "RS",
+    "name_ar": "صربيا",
+    "flag_emoji": "🇷🇸",
+    "flag": "https://flagcdn.com/rs.svg",
+    "flag_png": "https://flagcdn.com/w80/rs.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "SC",
+    "name_ar": "سيشل",
+    "flag_emoji": "🇸🇨",
+    "flag": "https://flagcdn.com/sc.svg",
+    "flag_png": "https://flagcdn.com/w80/sc.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "SL",
+    "name_ar": "سيراليون",
+    "flag_emoji": "🇸🇱",
+    "flag": "https://flagcdn.com/sl.svg",
+    "flag_png": "https://flagcdn.com/w80/sl.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "SG",
+    "name_ar": "سنغافورة",
+    "flag_emoji": "🇸🇬",
+    "flag": "https://flagcdn.com/sg.svg",
+    "flag_png": "https://flagcdn.com/w80/sg.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "SK",
+    "name_ar": "سلوفاكيا",
+    "flag_emoji": "🇸🇰",
+    "flag": "https://flagcdn.com/sk.svg",
+    "flag_png": "https://flagcdn.com/w80/sk.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "SI",
+    "name_ar": "سلوفينيا",
+    "flag_emoji": "🇸🇮",
+    "flag": "https://flagcdn.com/si.svg",
+    "flag_png": "https://flagcdn.com/w80/si.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "SB",
+    "name_ar": "جزر سليمان",
+    "flag_emoji": "🇸🇧",
+    "flag": "https://flagcdn.com/sb.svg",
+    "flag_png": "https://flagcdn.com/w80/sb.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "SO",
+    "name_ar": "الصومال",
+    "flag_emoji": "🇸🇴",
+    "flag": "https://flagcdn.com/so.svg",
+    "flag_png": "https://flagcdn.com/w80/so.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "ZA",
+    "name_ar": "جنوب أفريقيا",
+    "flag_emoji": "🇿🇦",
+    "flag": "https://flagcdn.com/za.svg",
+    "flag_png": "https://flagcdn.com/w80/za.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "ES",
+    "name_ar": "إسبانيا",
+    "flag_emoji": "🇪🇸",
+    "flag": "https://flagcdn.com/es.svg",
+    "flag_png": "https://flagcdn.com/w80/es.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "LK",
+    "name_ar": "سريلانكا",
+    "flag_emoji": "🇱🇰",
+    "flag": "https://flagcdn.com/lk.svg",
+    "flag_png": "https://flagcdn.com/w80/lk.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "SD",
+    "name_ar": "السودان",
+    "flag_emoji": "🇸🇩",
+    "flag": "https://flagcdn.com/sd.svg",
+    "flag_png": "https://flagcdn.com/w80/sd.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "SR",
+    "name_ar": "سورينام",
+    "flag_emoji": "🇸🇷",
+    "flag": "https://flagcdn.com/sr.svg",
+    "flag_png": "https://flagcdn.com/w80/sr.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "SE",
+    "name_ar": "السويد",
+    "flag_emoji": "🇸🇪",
+    "flag": "https://flagcdn.com/se.svg",
+    "flag_png": "https://flagcdn.com/w80/se.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "CH",
+    "name_ar": "سويسرا",
+    "flag_emoji": "🇨🇭",
+    "flag": "https://flagcdn.com/ch.svg",
+    "flag_png": "https://flagcdn.com/w80/ch.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "SY",
+    "name_ar": "سوريا",
+    "flag_emoji": "🇸🇾",
+    "flag": "https://flagcdn.com/sy.svg",
+    "flag_png": "https://flagcdn.com/w80/sy.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "TW",
+    "name_ar": "تايوان",
+    "flag_emoji": "🇹🇼",
+    "flag": "https://flagcdn.com/tw.svg",
+    "flag_png": "https://flagcdn.com/w80/tw.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "TJ",
+    "name_ar": "طاجيكستان",
+    "flag_emoji": "🇹🇯",
+    "flag": "https://flagcdn.com/tj.svg",
+    "flag_png": "https://flagcdn.com/w80/tj.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "TZ",
+    "name_ar": "تنزانيا",
+    "flag_emoji": "🇹🇿",
+    "flag": "https://flagcdn.com/tz.svg",
+    "flag_png": "https://flagcdn.com/w80/tz.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "TH",
+    "name_ar": "تايلاند",
+    "flag_emoji": "🇹🇭",
+    "flag": "https://flagcdn.com/th.svg",
+    "flag_png": "https://flagcdn.com/w80/th.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "TL",
+    "name_ar": "تيمور الشرقية",
+    "flag_emoji": "🇹🇱",
+    "flag": "https://flagcdn.com/tl.svg",
+    "flag_png": "https://flagcdn.com/w80/tl.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "TG",
+    "name_ar": "توغو",
+    "flag_emoji": "🇹🇬",
+    "flag": "https://flagcdn.com/tg.svg",
+    "flag_png": "https://flagcdn.com/w80/tg.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "TO",
+    "name_ar": "تونغا",
+    "flag_emoji": "🇹🇴",
+    "flag": "https://flagcdn.com/to.svg",
+    "flag_png": "https://flagcdn.com/w80/to.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "TT",
+    "name_ar": "ترينيداد وتوباغو",
+    "flag_emoji": "🇹🇹",
+    "flag": "https://flagcdn.com/tt.svg",
+    "flag_png": "https://flagcdn.com/w80/tt.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "TN",
+    "name_ar": "تونس",
+    "flag_emoji": "🇹🇳",
+    "flag": "https://flagcdn.com/tn.svg",
+    "flag_png": "https://flagcdn.com/w80/tn.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "TR",
+    "name_ar": "تركيا",
+    "flag_emoji": "🇹🇷",
+    "flag": "https://flagcdn.com/tr.svg",
+    "flag_png": "https://flagcdn.com/w80/tr.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "TM",
+    "name_ar": "تركمانستان",
+    "flag_emoji": "🇹🇲",
+    "flag": "https://flagcdn.com/tm.svg",
+    "flag_png": "https://flagcdn.com/w80/tm.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "TC",
+    "name_ar": "جزر تركس وكايكوس",
+    "flag_emoji": "🇹🇨",
+    "flag": "https://flagcdn.com/tc.svg",
+    "flag_png": "https://flagcdn.com/w80/tc.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "TV",
+    "name_ar": "توفالو",
+    "flag_emoji": "🇹🇻",
+    "flag": "https://flagcdn.com/tv.svg",
+    "flag_png": "https://flagcdn.com/w80/tv.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "UG",
+    "name_ar": "أوغندا",
+    "flag_emoji": "🇺🇬",
+    "flag": "https://flagcdn.com/ug.svg",
+    "flag_png": "https://flagcdn.com/w80/ug.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "UA",
+    "name_ar": "أوكرانيا",
+    "flag_emoji": "🇺🇦",
+    "flag": "https://flagcdn.com/ua.svg",
+    "flag_png": "https://flagcdn.com/w80/ua.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "AE",
+    "name_ar": "الإمارات العربية المتحدة",
+    "flag_emoji": "🇦🇪",
+    "flag": "https://flagcdn.com/ae.svg",
+    "flag_png": "https://flagcdn.com/w80/ae.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "GB",
+    "name_ar": "المملكة المتحدة",
+    "flag_emoji": "🇬🇧",
+    "flag": "https://flagcdn.com/gb.svg",
+    "flag_png": "https://flagcdn.com/w80/gb.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "US",
+    "name_ar": "الولايات المتحدة الأمريكية",
+    "flag_emoji": "🇺🇸",
+    "flag": "https://flagcdn.com/us.svg",
+    "flag_png": "https://flagcdn.com/w80/us.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "UY",
+    "name_ar": "أوروغواي",
+    "flag_emoji": "🇺🇾",
+    "flag": "https://flagcdn.com/uy.svg",
+    "flag_png": "https://flagcdn.com/w80/uy.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "UZ",
+    "name_ar": "أوزبكستان",
+    "flag_emoji": "🇺🇿",
+    "flag": "https://flagcdn.com/uz.svg",
+    "flag_png": "https://flagcdn.com/w80/uz.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "VU",
+    "name_ar": "فانواتو",
+    "flag_emoji": "🇻🇺",
+    "flag": "https://flagcdn.com/vu.svg",
+    "flag_png": "https://flagcdn.com/w80/vu.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "VA",
+    "name_ar": "الفاتيكان",
+    "flag_emoji": "🇻🇦",
+    "flag": "https://flagcdn.com/va.svg",
+    "flag_png": "https://flagcdn.com/w80/va.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "VE",
+    "name_ar": "فنزويلا",
+    "flag_emoji": "🇻🇪",
+    "flag": "https://flagcdn.com/ve.svg",
+    "flag_png": "https://flagcdn.com/w80/ve.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "VN",
+    "name_ar": "فيتنام",
+    "flag_emoji": "🇻🇳",
+    "flag": "https://flagcdn.com/vn.svg",
+    "flag_png": "https://flagcdn.com/w80/vn.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "VI",
+    "name_ar": "جزر فيرجن الأمريكية",
+    "flag_emoji": "🇻🇮",
+    "flag": "https://flagcdn.com/vi.svg",
+    "flag_png": "https://flagcdn.com/w80/vi.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "YE",
+    "name_ar": "اليمن",
+    "flag_emoji": "🇾🇪",
+    "flag": "https://flagcdn.com/ye.svg",
+    "flag_png": "https://flagcdn.com/w80/ye.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "ZM",
+    "name_ar": "زامبيا",
+    "flag_emoji": "🇿🇲",
+    "flag": "https://flagcdn.com/zm.svg",
+    "flag_png": "https://flagcdn.com/w80/zm.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  },
+  {
+    "code": "ZW",
+    "name_ar": "زيمبابوي",
+    "flag_emoji": "🇿🇼",
+    "flag": "https://flagcdn.com/zw.svg",
+    "flag_png": "https://flagcdn.com/w80/zw.png",
+    "ring_fields": [
+      "year",
+      "serial"
+    ]
+  }
+]

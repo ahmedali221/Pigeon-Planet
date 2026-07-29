@@ -12,6 +12,7 @@ import '../../../../features/feed/viewmodel/feed_bloc.dart';
 import '../../model/seller_model.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class BreederProfilePage extends StatelessWidget {
   final SellerModel seller;
@@ -169,7 +170,7 @@ class BreederProfilePage extends StatelessWidget {
                                 ? Text(
                                     seller.nickname.isNotEmpty
                                         ? seller.nickname[0].toUpperCase()
-                                        : 'م',
+                                        : localizedText(ar: 'م', en: 'M'),
                                     style: TextStyle(
                                       color: AppColors.primary,
                                       fontSize: 26,

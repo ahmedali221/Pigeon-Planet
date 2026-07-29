@@ -1,4 +1,5 @@
 import '../user_model.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 abstract class AuthRemoteDataSource {
   Future<UserModel> login({
@@ -19,6 +20,7 @@ abstract class AuthRemoteDataSource {
     required String password,
     required String country,
     required String username,
+    required String loftName,
     String? avatarPath,
   });
 
@@ -28,7 +30,7 @@ abstract class AuthRemoteDataSource {
 
   Future<UserModel> switchProfileById(int profileId);
 
-  Future<void> createSellerProfile();
+  Future<void> createSellerProfile({String? loftName});
 
   Future<List<int>> fetchMySellerProfileIds();
 
@@ -58,7 +60,12 @@ class DemoAuthRemoteDataSource implements AuthRemoteDataSource {
         refreshToken: 'demo_refresh_${DateTime.now().millisecondsSinceEpoch}',
       );
     }
-    throw DemoException('رقم الهاتف أو كلمة المرور غير صحيحة');
+    throw DemoException(
+      localizedText(
+        ar: 'رقم الهاتف أو كلمة المرور غير صحيحة',
+        en: 'Incorrect phone number or password',
+      ),
+    );
   }
 
   @override
@@ -85,6 +92,7 @@ class DemoAuthRemoteDataSource implements AuthRemoteDataSource {
     required String password,
     required String country,
     required String username,
+    required String loftName,
     String? avatarPath,
   }) async {
     await Future.delayed(_fakeDelay);
@@ -127,7 +135,7 @@ class DemoAuthRemoteDataSource implements AuthRemoteDataSource {
   }
 
   @override
-  Future<void> createSellerProfile() async {}
+  Future<void> createSellerProfile({String? loftName}) async {}
 
   @override
   Future<List<int>> fetchMySellerProfileIds() async => [];

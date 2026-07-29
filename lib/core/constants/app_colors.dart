@@ -30,6 +30,8 @@ class AppColors {
   // Status
   static const Color error = Color(0xFFE53935);
   static const Color success = Color(0xFF43A047);
+  static const Color pending = Color(0xFFEF6C00);
+  static const Color pendingLight = Color(0xFFFFF3E0);
 
   // Extra
   static const Color purple = Color(0xFF7C3AED);
@@ -39,4 +41,31 @@ class AppColors {
   static const Color red = Color(0xFFD32F2F);
   static const Color redLight = Color(0xFFFFEBEE);
   static const Color pageBackground = Color(0xFFF5F5F7);
+
+  // Pedigree tree — one color per generation, reused by the live tree,
+  // the node cards, and the printable certificate/PDF so they always match.
+  static Color pedigreeGenerationColor(int generation) => switch (generation) {
+    0 => primary,
+    1 => blue,
+    2 => purple,
+    3 => orange,
+    _ => textSecondary,
+  };
+
+  // Preset choices offered when the user customizes a generation's title
+  // color in the pedigree PDF preview.
+  static const List<Color> pedigreeTitleColorPresets = [
+    primary,
+    blue,
+    purple,
+    orange,
+    textSecondary,
+    red,
+    Color(0xFF00838F),
+    Color(0xFFC2185B),
+    Color(0xFF5D4037),
+    Color(0xFF455A64),
+    Color(0xFFAFB42B),
+    Color(0xFF283593),
+  ];
 }

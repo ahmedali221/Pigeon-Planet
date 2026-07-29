@@ -5,6 +5,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../viewmodel/referrals_bloc.dart';
 import '../../../../l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class ReferralsPage extends StatefulWidget {
   ReferralsPage({super.key});
@@ -46,7 +47,7 @@ class _ReferralsPageState extends State<ReferralsPage> {
         if (state.redeemSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('تم استخدام كود الإحالة بنجاح! 🎉'),
+              content: Text(AppLocalizations.of(context).migratedText206),
               backgroundColor: AppColors.success,
               behavior: SnackBarBehavior.floating,
             ),
@@ -112,7 +113,7 @@ class _MyCodeCard extends StatelessWidget {
               Icon(Icons.redeem_rounded, color: AppColors.primary),
               SizedBox(width: 8),
               Text(
-                'كود الإحالة الخاص بك',
+                AppLocalizations.of(context).migratedText207,
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -123,7 +124,7 @@ class _MyCodeCard extends StatelessWidget {
           ),
           SizedBox(height: 6),
           Text(
-            'شارك هذا الكود مع أصدقائك وأرباح مكافآت عند تسجيلهم',
+            AppLocalizations.of(context).migratedText208,
             style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
           ),
           SizedBox(height: 16),
@@ -141,14 +142,14 @@ class _MyCodeCard extends StatelessWidget {
                         ClipboardData(text: state.myCode!.shareUrl!));
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('تم نسخ رابط المشاركة'),
+                        content: Text(AppLocalizations.of(context).migratedText209),
                         behavior: SnackBarBehavior.floating,
                         duration: Duration(seconds: 1),
                       ),
                     );
                   },
                   icon: Icon(Icons.share_rounded, size: 16),
-                  label: Text('نسخ رابط المشاركة'),
+                  label: Text(AppLocalizations.of(context).migratedText210),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.primary,
                     side: BorderSide(color: AppColors.primary),
@@ -167,7 +168,7 @@ class _MyCodeCard extends StatelessWidget {
                       size: 14, color: AppColors.textSecondary),
                   SizedBox(width: 4),
                   Text(
-                    'ينتهي: ${_formatDate(state.myCode!.expiresAt!)}',
+                    localizedText(ar: 'ينتهي: ${_formatDate(state.myCode!.expiresAt!)}', en: 'Ends: ${_formatDate(state.myCode!.expiresAt!)}'),
                     style: TextStyle(
                         fontSize: 12, color: AppColors.textSecondary),
                   ),
@@ -192,6 +193,7 @@ class _CodeDisplay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
@@ -218,7 +220,7 @@ class _CodeDisplay extends StatelessWidget {
               Clipboard.setData(ClipboardData(text: code));
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('تم نسخ الكود'),
+                  content: Text(l.migratedText211),
                   behavior: SnackBarBehavior.floating,
                   duration: Duration(seconds: 1),
                 ),
@@ -259,7 +261,7 @@ class _RedeemCard extends StatelessWidget {
               Icon(Icons.redeem_rounded, color: AppColors.orange),
               SizedBox(width: 8),
               Text(
-                'استخدام كود إحالة',
+                AppLocalizations.of(context).migratedText212,
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -270,7 +272,7 @@ class _RedeemCard extends StatelessWidget {
           ),
           SizedBox(height: 6),
           Text(
-            'أدخل كود إحالة صديق للحصول على مكافأة',
+            AppLocalizations.of(context).migratedText213,
             style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
           ),
           SizedBox(height: 16),
@@ -320,7 +322,7 @@ class _RedeemCard extends StatelessWidget {
                         color: Colors.white,
                       ),
                     )
-                  : Text('استخدام الكود', style: TextStyle(fontSize: 15)),
+                  : Text(AppLocalizations.of(context).migratedText214, style: TextStyle(fontSize: 15)),
             ),
           ),
         ],

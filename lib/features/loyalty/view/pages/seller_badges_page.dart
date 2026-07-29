@@ -1,85 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../../home/model/datasources/points_remote_datasource.dart';
-import '../../model/badge_icon_assets.dart';
 import '../../viewmodel/badges_bloc.dart';
+import '../widgets/badge_icon.dart';
 
 import '../../../../l10n/app_localizations.dart';
-
-IconData _badgeIcon(String type) => switch (type) {
-      'FIRST_ORDER' => Icons.shopping_bag_rounded,
-      'POINTS_STARTER' => Icons.stars_rounded,
-      'SELLER_STARTER' => Icons.storefront_rounded,
-      'WELCOME_BUYER' => Icons.waving_hand_rounded,
-      'WELCOME_SELLER' => Icons.store_rounded,
-      'FIRST_BIDDER' => Icons.gavel_rounded,
-      'LAST_MINUTE_FIGHTER' => Icons.timer_rounded,
-      'AUCTION_PURCHASE_CONFIRMED' => Icons.emoji_events_rounded,
-      'MARKET_PURCHASE_CONFIRMED' => Icons.shopping_cart_checkout_rounded,
-      'REVIEWER_BUYER' => Icons.rate_review_rounded,
-      'LOYAL_FOLLOWER' => Icons.favorite_rounded,
-      'FIRST_AUCTION_PUBLISHED' => Icons.public_rounded,
-      'FIRST_MARKET_ITEM_LISTED' => Icons.add_business_rounded,
-      'FIRST_AUCTION_SALE_CONFIRMED' => Icons.sell_rounded,
-      'FIRST_MARKET_SALE_CONFIRMED' => Icons.point_of_sale_rounded,
-      'TRUSTED_BUYER' => Icons.verified_user_rounded,
-      'TRUSTED_SELLER' => Icons.verified_rounded,
-      'GOLDEN_WINGS' => Icons.auto_awesome_rounded,
-      'VIP_BUYER' => Icons.diamond_rounded,
-      'PREMIUM_SELLER' => Icons.workspace_premium_rounded,
-      _ => Icons.military_tech_rounded,
-    };
-
-// ── Badge icon (asset SVG → network icon_url → Material fallback) ─────────────
-
-class _BadgeIcon extends StatelessWidget {
-  final String badgeType;
-  final String iconUrl;
-  final double size;
-  final Color color;
-  final bool desaturate;
-
-  const _BadgeIcon({
-    required this.badgeType,
-    required this.iconUrl,
-    required this.size,
-    required this.color,
-    this.desaturate = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final assetPath = badgeSvgAssetFor(badgeType);
-    if (assetPath != null) {
-      return SvgPicture.asset(
-        assetPath,
-        width: size,
-        height: size,
-        colorFilter: desaturate
-            ? const ColorFilter.mode(Colors.grey, BlendMode.saturation)
-            : null,
-      );
-    }
-    if (iconUrl.isNotEmpty) {
-      return Image.network(
-        iconUrl,
-        width: size,
-        height: size,
-        fit: BoxFit.cover,
-        colorBlendMode: desaturate ? BlendMode.saturation : null,
-        color: desaturate ? Colors.grey : null,
-        errorBuilder: (_, _, _) =>
-            Icon(_badgeIcon(badgeType), size: size * 0.5, color: color),
-      );
-    }
-    return Icon(_badgeIcon(badgeType), size: size * 0.5, color: color);
-  }
-}
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 String _shortDate(String iso) {
   try {
@@ -358,19 +288,15 @@ class _BadgeCard extends StatelessWidget {
     final isExpired = !badge.isActive && !isRevoked;
 
     final Color borderColor;
-    final Color bgColor;
     final Color iconColor;
     if (isRevoked) {
       borderColor = AppColors.error.withValues(alpha: 0.3);
-      bgColor = const Color(0xFFFFEBEE);
       iconColor = AppColors.error;
     } else if (isExpired) {
       borderColor = AppColors.textHint.withValues(alpha: 0.4);
-      bgColor = AppColors.inputBg;
       iconColor = AppColors.textHint;
     } else {
       borderColor = AppColors.primary.withValues(alpha: 0.3);
-      bgColor = AppColors.primaryLight;
       iconColor = AppColors.primary;
     }
 
@@ -424,22 +350,12 @@ class _BadgeCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10),
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: bgColor,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: borderColor, width: 2),
-                ),
-                child: ClipOval(
-                  child: _BadgeIcon(
-                    badgeType: badge.badgeType,
-                    iconUrl: badge.iconUrl,
-                    size: 56,
-                    color: iconColor,
-                  ),
-                ),
+              BadgeIcon(
+                badgeType: badge.badgeType,
+                iconUrl: badge.iconUrl,
+                eligibleProfileType: badge.eligibleProfileType,
+                size: 56,
+                color: iconColor,
               ),
               const SizedBox(height: 10),
               Text(
@@ -475,7 +391,7 @@ class _BadgeCard extends StatelessWidget {
               if (badge.expiresAt != null && !isRevoked && !isExpired) ...[
                 const SizedBox(height: 4),
                 Text(
-                  'ينتهي ${_shortDate(badge.expiresAt!)}',
+                  localizedText(ar: 'ينتهي ${_shortDate(badge.expiresAt!)}', en: 'Ends ${_shortDate(badge.expiresAt!)}'),
                   style:
                       TextStyle(fontSize: 10, color: AppColors.textHint),
                   textAlign: TextAlign.center,
@@ -508,12 +424,12 @@ class _CatalogBadgeCard extends StatelessWidget {
     final isPending = pendingRequest != null;
 
     final chipBg = isPending
-        ? const Color(0xFFFFF3E0)
+        ? AppColors.pendingLight
         : isPurchasable
             ? AppColors.primaryLight
             : AppColors.inputBg;
     final chipText = isPending
-        ? const Color(0xFFEF6C00)
+        ? AppColors.pending
         : isPurchasable
             ? AppColors.primary
             : AppColors.textHint;
@@ -523,13 +439,12 @@ class _CatalogBadgeCard extends StatelessWidget {
             ? l10n.buyBadgeFor(item.pointCost!)
             : l10n.badgeNotYetEarned;
     final borderColor = isPending
-        ? const Color(0xFFEF6C00).withValues(alpha: 0.3)
+        ? AppColors.pending.withValues(alpha: 0.3)
         : isPurchasable
             ? AppColors.primary.withValues(alpha: 0.25)
             : AppColors.textHint.withValues(alpha: 0.25);
     final iconColor =
         isPurchasable ? AppColors.primary : AppColors.textHint;
-    final iconBg = isPurchasable ? AppColors.primaryLight : AppColors.inputBg;
 
     return GestureDetector(
       onTap: () => _showCatalogModal(
@@ -575,23 +490,13 @@ class _CatalogBadgeCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10),
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: iconBg,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: borderColor, width: 2),
-                ),
-                child: ClipOval(
-                  child: _BadgeIcon(
-                    badgeType: item.badgeType,
-                    iconUrl: item.iconUrl,
-                    size: 56,
-                    color: iconColor,
-                    desaturate: !isPurchasable,
-                  ),
-                ),
+              BadgeIcon(
+                badgeType: item.badgeType,
+                iconUrl: item.iconUrl,
+                eligibleProfileType: item.eligibleProfileType,
+                size: 56,
+                color: iconColor,
+                desaturate: !isPurchasable,
               ),
               const SizedBox(height: 10),
               Text(
@@ -671,30 +576,22 @@ class _EarnedBadgeSheet extends StatelessWidget {
     final isExpired = !badge.isActive && !isRevoked;
 
     final Color iconColor;
-    final Color bgColor;
-    final Color borderColor;
     final String chipLabel;
     final Color chipBg;
     final Color chipText;
 
     if (isRevoked) {
       iconColor = AppColors.error;
-      bgColor = const Color(0xFFFFEBEE);
-      borderColor = AppColors.error.withValues(alpha: 0.3);
       chipLabel = l10n.mlgha;
       chipBg = AppColors.error.withValues(alpha: 0.1);
       chipText = AppColors.error;
     } else if (isExpired) {
       iconColor = AppColors.textHint;
-      bgColor = AppColors.inputBg;
-      borderColor = AppColors.textHint.withValues(alpha: 0.4);
       chipLabel = l10n.expired;
       chipBg = AppColors.inputBg;
       chipText = AppColors.textHint;
     } else {
       iconColor = AppColors.primary;
-      bgColor = AppColors.primaryLight;
-      borderColor = AppColors.primary.withValues(alpha: 0.3);
       chipLabel = l10n.earnedBadge;
       chipBg = AppColors.primaryLight;
       chipText = AppColors.primary;
@@ -728,23 +625,12 @@ class _EarnedBadgeSheet extends StatelessWidget {
                 children: [
                   // Icon
                   Center(
-                    child: Container(
-                      width: 80,
-                      height: 80,
-                      decoration: BoxDecoration(
-                        color: bgColor,
-                        shape: BoxShape.circle,
-                        border:
-                            Border.all(color: borderColor, width: 2.5),
-                      ),
-                      child: ClipOval(
-                        child: _BadgeIcon(
-                          badgeType: badge.badgeType,
-                          iconUrl: badge.iconUrl,
-                          size: 80,
-                          color: iconColor,
-                        ),
-                      ),
+                    child: BadgeIcon(
+                      badgeType: badge.badgeType,
+                      iconUrl: badge.iconUrl,
+                      eligibleProfileType: badge.eligibleProfileType,
+                      size: 80,
+                      color: iconColor,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -914,32 +800,15 @@ class _CatalogBadgeSheetState extends State<_CatalogBadgeSheet> {
                     children: [
                       // Icon
                       Center(
-                        child: Container(
-                          width: 80,
-                          height: 80,
-                          decoration: BoxDecoration(
-                            color: item.isPurchasable
-                                ? AppColors.primaryLight
-                                : AppColors.inputBg,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: item.isPurchasable
-                                  ? AppColors.primary.withValues(alpha: 0.3)
-                                  : AppColors.textHint.withValues(alpha: 0.3),
-                              width: 2.5,
-                            ),
-                          ),
-                          child: ClipOval(
-                            child: _BadgeIcon(
-                              badgeType: item.badgeType,
-                              iconUrl: item.iconUrl,
-                              size: 80,
-                              color: item.isPurchasable
-                                  ? AppColors.primary
-                                  : AppColors.textHint,
-                              desaturate: !item.isPurchasable,
-                            ),
-                          ),
+                        child: BadgeIcon(
+                          badgeType: item.badgeType,
+                          iconUrl: item.iconUrl,
+                          eligibleProfileType: item.eligibleProfileType,
+                          size: 80,
+                          color: item.isPurchasable
+                              ? AppColors.primary
+                              : AppColors.textHint,
+                          desaturate: !item.isPurchasable,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -950,7 +819,7 @@ class _CatalogBadgeSheetState extends State<_CatalogBadgeSheet> {
                               horizontal: 14, vertical: 5),
                           decoration: BoxDecoration(
                             color: isPending
-                                ? const Color(0xFFFFF3E0)
+                                ? AppColors.pendingLight
                                 : item.isPurchasable
                                     ? AppColors.primaryLight
                                     : AppColors.inputBg,
@@ -966,7 +835,7 @@ class _CatalogBadgeSheetState extends State<_CatalogBadgeSheet> {
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
                               color: isPending
-                                  ? const Color(0xFFEF6C00)
+                                  ? AppColors.pending
                                   : item.isPurchasable
                                       ? AppColors.primary
                                       : AppColors.textHint,
@@ -1021,21 +890,21 @@ class _CatalogBadgeSheetState extends State<_CatalogBadgeSheet> {
                           Container(
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFFF3E0),
+                              color: AppColors.pendingLight,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 const Icon(Icons.hourglass_top_rounded,
-                                    size: 20, color: Color(0xFFEF6C00)),
+                                    size: 20, color: AppColors.pending),
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Text(
                                     l10n.badgeRequestPendingInfo,
                                     style: const TextStyle(
                                       fontSize: 13,
-                                      color: Color(0xFFEF6C00),
+                                      color: AppColors.pending,
                                       height: 1.4,
                                     ),
                                   ),
@@ -1049,7 +918,7 @@ class _CatalogBadgeSheetState extends State<_CatalogBadgeSheet> {
                             Container(
                               padding: const EdgeInsets.all(14),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFFFEBEE),
+                                color: AppColors.redLight,
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Column(

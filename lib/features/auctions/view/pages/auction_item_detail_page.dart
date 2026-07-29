@@ -11,12 +11,16 @@ import '../../../../../core/widgets/seller_follow_button.dart';
 import '../../../../../core/currency/currency_catalog.dart';
 import '../../../../../core/currency/currency_cubit.dart';
 import '../../model/auction_bird_model.dart';
+import '../../model/auction_entry_deposit_model.dart';
 import '../../model/auction_item_model.dart';
+import '../../model/bid_model.dart';
 import '../../model/auction_model.dart';
 import '../../viewmodel/auctions_bloc.dart';
 import '../../../auth/viewmodel/auth_bloc.dart';
 import '../../../feed/viewmodel/feed_bloc.dart';
 import '../widgets/deposit_review_card.dart';
+import '../widgets/entry_deposit_card.dart';
+import 'entry_deposit_requests_page.dart';
 import 'auction_won_page.dart';
 import '../widgets/auction_bids_section.dart';
 import '../widgets/auction_bird_info_section.dart';
@@ -30,6 +34,7 @@ import '../../../races/model/race_model.dart';
 // import '../../../races/view/widgets/race_results_table.dart'; // official race results placeholder — commented out
 import '../../../sponsors/view/widgets/sponsors_section.dart';
 import '../../../../l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class AuctionItemDetailPage extends StatefulWidget {
   final AuctionModel auction;
@@ -52,6 +57,10 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
   bool _isFavorite = false;
   Timer? _startCheckTimer;
   // Timer? _bidsPollTimer;
+
+  // Overrides widget.auction.myEntryDeposit immediately after a successful
+  // submit, so the bid gate/card update without re-fetching the auction.
+  AuctionEntryDepositModel? _myEntryDepositOverride;
 
   @override
   void initState() {
@@ -206,8 +215,8 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
           }
           if (state.closeSucceeded) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('تم إنهاء المزاد وترسية النتائج'),
+              SnackBar(
+                content: Text(AppLocalizations.of(context).migratedText024),
                 backgroundColor: Colors.green,
                 behavior: SnackBarBehavior.floating,
               ),
@@ -252,6 +261,8 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
           final now = DateTime.now();
           final auctionStarted = !now.isBefore(widget.auction.startTime);
           final auctionEnded = now.isAfter(widget.auction.endTime);
+          final myEntryDeposit =
+              _myEntryDepositOverride ?? widget.auction.myEntryDeposit;
           // status guard: once the item settles (seller ended the auction
           // early, sold, unsold…), bidding controls must disappear even if
           // the original end_time is still in the future.
@@ -260,7 +271,9 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
               !auctionEnded &&
               item.status == 'active' &&
               !widget.auction.isOwner &&
-              !sellerIsBlocked;
+              !sellerIsBlocked &&
+              (!widget.auction.requiresEntryDeposit ||
+                  (myEntryDeposit?.isApproved ?? false));
           final myProfileId = context.select<AuthBloc, int?>((bloc) {
             final s = bloc.state;
             if (s is AuthSuccess) return s.user.profileId;
@@ -348,6 +361,16 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
                     AuctionDescriptionSection(
                       text: contentData['description'] as String,
                     ),
+                    if (widget.auction.requiresEntryDeposit &&
+                        !widget.auction.isOwner) ...[
+                      const SizedBox(height: 12),
+                      EntryDepositCard(
+                        auction: widget.auction,
+                        myEntryDeposit: myEntryDeposit,
+                        onSubmitted: (deposit) => setState(
+                            () => _myEntryDepositOverride = deposit),
+                      ),
+                    ],
                     if (item.isConditional) ...[
                       const SizedBox(height: 12),
                       _ConditionalTermsCard(item: item),
@@ -369,8 +392,17 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
                       isBuyingNow: state.isBuyingNow,
                       blockedMessage: sellerIsBlocked
                           ? AppLocalizations.of(context).cannotBidSellerBlocked
-                          : null,
+                          : (widget.auction.requiresEntryDeposit &&
+                                  !(myEntryDeposit?.isApproved ?? false))
+                              ? AppLocalizations.of(context).ok5
+                              : null,
                     ),
+                    // البائع: عربون الدخول — عرض عدد الطلبات بانتظار المراجعة
+                    if (widget.auction.isOwner &&
+                        widget.auction.requiresEntryDeposit) ...[
+                      const SizedBox(height: 8),
+                      _EntryDepositReviewEntryButton(auction: widget.auction),
+                    ],
                     // البائع: إنهاء المزاد فوراً وترسية النتائج
                     if (widget.auction.isOwner &&
                         item.status == 'active' &&
@@ -405,10 +437,10 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
                             ),
                             label: Text(
                               item.isAwaitingDeposit
-                                  ? 'فزت بالمزاد — ادفع العربون الآن'
+                                  ? AppLocalizations.of(context).now4
                                   : item.isReserved
-                                  ? 'الطير محجوز لك — أكمل السداد'
-                                  : 'فزت بالمزاد — أكمل الشراء',
+                                  ? AppLocalizations.of(context).altyrMhjwzLkAkmlAlsdad
+                                  : AppLocalizations.of(context).auction29,
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 15,
@@ -723,22 +755,22 @@ class _EndAuctionButton extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('إنهاء المزاد الآن'),
+        title: Text(AppLocalizations.of(context).migratedText025),
         content: Text(
           auction.items.length > 1
-              ? 'سيتم إنهاء المزاد فوراً وترسية جميع الطيور (${auction.items.length}) على أعلى مزايد لكل منها. الطيور بدون مزايدات ستُعتبر غير مباعة. هل أنت متأكد؟'
-              : 'سيتم إنهاء المزاد فوراً وترسيته على أعلى مزايد. إذا لم توجد مزايدات سيُعتبر الطير غير مباع. هل أنت متأكد؟',
+              ? localizedText(ar: 'سيتم إنهاء المزاد فوراً وترسية جميع الطيور (${auction.items.length}) على أعلى مزايد لكل منها. الطيور بدون مزايدات ستُعتبر غير مباعة. هل أنت متأكد؟', en: 'The auction will end immediately and all birds (${auction.items.length}) will be awarded to the highest bidder for each. Birds without bids will be considered unsold. Are you sure?')
+              : AppLocalizations.of(context).migratedText026,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('تراجع'),
+            child: Text(AppLocalizations.of(context).back),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text(
-              'إنهاء المزاد',
+            child: Text(
+              AppLocalizations.of(context).migratedText027,
               style: TextStyle(color: Colors.white),
             ),
           ),
@@ -758,6 +790,7 @@ class _EndAuctionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: SizedBox(
@@ -779,8 +812,8 @@ class _EndAuctionButton extends StatelessWidget {
                   color: AppColors.error,
                   size: 20,
                 ),
-          label: const Text(
-            'إنهاء المزاد الآن',
+          label: Text(
+            l.migratedText025,
             style: TextStyle(
               color: AppColors.error,
               fontSize: 15,
@@ -994,6 +1027,15 @@ class _BidSheetState extends State<_BidSheet> {
   late final TextEditingController _ctrl;
   String? _validationError;
 
+  /// Per-bid payment-mode choice. Only relevant (and required) when the
+  /// auction is conditional — null forces the user to pick before they can
+  /// submit, matching "the user must select one of them to bid."
+  String? _bidMode;
+
+  bool get _needsModeChoice => widget.item.isConditional;
+  bool get _canSubmit =>
+      _validationError == null && (!_needsModeChoice || _bidMode != null);
+
   @override
   void initState() {
     super.initState();
@@ -1031,8 +1073,13 @@ class _BidSheetState extends State<_BidSheet> {
   void _submit(BuildContext ctx) {
     final amount = double.tryParse(_ctrl.text.trim()) ?? 0;
     if (amount < widget.minBid) return;
+    if (_needsModeChoice && _bidMode == null) return;
     ctx.read<AuctionsBloc>().add(
-      AuctionBidPlaced(itemId: widget.item.id, amount: amount),
+      AuctionBidPlaced(
+        itemId: widget.item.id,
+        amount: amount,
+        bidMode: _needsModeChoice ? _bidMode : null,
+      ),
     );
     Navigator.pop(ctx);
   }
@@ -1151,6 +1198,17 @@ class _BidSheetState extends State<_BidSheet> {
                 ),
               ),
             ),
+            if (_needsModeChoice) ...[
+              const SizedBox(height: 16),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: _BidModeSelector(
+                  item: widget.item,
+                  value: _bidMode,
+                  onChanged: (mode) => setState(() => _bidMode = mode),
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             SizedBox(
               height: 36,
@@ -1272,8 +1330,8 @@ class _BidSheetState extends State<_BidSheet> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: const Text(
-                          'إلغاء',
+                        child: Text(
+                          AppLocalizations.of(context).cancel,
                           style: TextStyle(
                             color: AppColors.textSecondary,
                             fontWeight: FontWeight.w600,
@@ -1285,7 +1343,7 @@ class _BidSheetState extends State<_BidSheet> {
                     Expanded(
                       flex: 5,
                       child: ElevatedButton(
-                        onPressed: (state.isBidding || _validationError != null)
+                        onPressed: (state.isBidding || !_canSubmit)
                             ? null
                             : () => _submit(blocCtx),
                         style: ElevatedButton.styleFrom(
@@ -1308,7 +1366,7 @@ class _BidSheetState extends State<_BidSheet> {
                                   color: Colors.white,
                                 ),
                               )
-                            : const Row(
+                            : Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Icon(
@@ -1318,7 +1376,7 @@ class _BidSheetState extends State<_BidSheet> {
                                   ),
                                   SizedBox(width: 8),
                                   Text(
-                                    'زايد الآن',
+                                    AppLocalizations.of(context).bidNowBtn,
                                     style: TextStyle(
                                       color: Colors.white,
                                       fontSize: 16,
@@ -1334,6 +1392,128 @@ class _BidSheetState extends State<_BidSheet> {
               ),
             ),
             const SizedBox(height: 24),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Shown only on conditional-enabled auctions. The bidder must pick, for
+/// THIS bid, whether it's a normal bid (48h full payment if it wins) or a
+/// conditional bid (deposit now, then balance within the seller's fixed
+/// tier if it wins). Every bid choice is independent — picking one mode
+/// here doesn't lock in future bids on the same item.
+class _BidModeSelector extends StatelessWidget {
+  final AuctionItemModel item;
+  final String? value;
+  final ValueChanged<String> onChanged;
+
+  const _BidModeSelector({
+    required this.item,
+    required this.value,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final tier =
+        item.auctionDepositTiers.isNotEmpty ? item.auctionDepositTiers.first : null;
+    final conditionalSubtitle = tier != null
+        ? AppLocalizations.of(context).no63(tier.percent, tier.days)
+        : AppLocalizations.of(context).no64;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          AppLocalizations.of(context).migratedText028,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 8),
+        _BidModeOption(
+          title: AppLocalizations.of(context).mzaydaAadya,
+          subtitle: AppLocalizations.of(context).no65,
+          selected: value == BidMode.instant,
+          onTap: () => onChanged(BidMode.instant),
+        ),
+        const SizedBox(height: 8),
+        _BidModeOption(
+          title: AppLocalizations.of(context).mzaydaMshrwtaBarbwn,
+          subtitle: conditionalSubtitle,
+          selected: value == BidMode.conditional,
+          onTap: () => onChanged(BidMode.conditional),
+        ),
+      ],
+    );
+  }
+}
+
+class _BidModeOption extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _BidModeOption({
+    required this.title,
+    required this.subtitle,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.primaryLight : Colors.white,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: selected ? AppColors.primary : AppColors.border,
+          ),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              selected
+                  ? Icons.radio_button_checked_rounded
+                  : Icons.radio_button_off_rounded,
+              size: 20,
+              color: selected ? AppColors.primary : AppColors.textSecondary,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -1776,8 +1956,8 @@ class _RaceHistoryCard extends StatelessWidget {
             const SizedBox(height: 16),
             const Divider(height: 1, color: AppColors.divider),
             const SizedBox(height: 12),
-            const Text(
-              'سجل السباقات كما ذكره البائع',
+            Text(
+              AppLocalizations.of(context).migratedText029,
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
@@ -1803,7 +1983,10 @@ class _RaceHistoryCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         r.distanceKm != null
-                            ? '${r.raceName} — ${r.raceDate.year}-${r.raceDate.month.toString().padLeft(2, '0')}-${r.raceDate.day.toString().padLeft(2, '0')} · ${r.distanceKm} كم'
+                            ? AppLocalizations.of(context).km2(
+                                '${r.raceName} — ${r.raceDate.year}-${r.raceDate.month.toString().padLeft(2, '0')}-${r.raceDate.day.toString().padLeft(2, '0')}',
+                                r.distanceKm!,
+                              )
                             : '${r.raceName} — ${r.raceDate.year}-${r.raceDate.month.toString().padLeft(2, '0')}-${r.raceDate.day.toString().padLeft(2, '0')}',
                         style: const TextStyle(
                           fontSize: 13,
@@ -1823,6 +2006,47 @@ class _RaceHistoryCard extends StatelessWidget {
 }
 
 // ── Conditional-auction terms (deposit tiers, failure policy) ──────────────────
+// ── Seller entry point: entry-deposit requests queue ────────────────────────
+class _EntryDepositReviewEntryButton extends StatelessWidget {
+  final AuctionModel auction;
+  const _EntryDepositReviewEntryButton({required this.auction});
+
+  @override
+  Widget build(BuildContext context) {
+    final pendingCount = auction.entryDepositPendingCount ?? 0;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: SizedBox(
+        width: double.infinity,
+        height: 46,
+        child: OutlinedButton.icon(
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => EntryDepositRequestsPage(auction: auction),
+            ),
+          ),
+          icon: const Icon(Icons.fact_check_outlined,
+              color: AppColors.purple, size: 18),
+          label: Text(
+            pendingCount > 0
+                ? AppLocalizations.of(context).tlbatArbwnAldkhwlBantzarAlmrajaa(pendingCount)
+                : AppLocalizations.of(context).tlbatArbwnAldkhwl,
+            style: const TextStyle(
+                color: AppColors.purple, fontWeight: FontWeight.bold),
+          ),
+          style: OutlinedButton.styleFrom(
+            side: const BorderSide(color: AppColors.purple),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ConditionalTermsCard extends StatelessWidget {
   final AuctionItemModel item;
   const _ConditionalTermsCard({required this.item});
@@ -1848,8 +2072,8 @@ class _ConditionalTermsCard extends StatelessWidget {
                 size: 18,
               ),
               const SizedBox(width: 8),
-              const Text(
-                'مزاد مشروط بعربون',
+              Text(
+                AppLocalizations.of(context).auction27,
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
@@ -1859,9 +2083,12 @@ class _ConditionalTermsCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-          const Text(
-            'في حال الفوز، يجب دفع العربون خلال 60 دقيقة لحجز الطير.',
-            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+          Text(
+            AppLocalizations.of(context).conditionalAuctionExplanation,
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
           ),
           if (item.auctionDepositTiers.isNotEmpty) ...[
             const SizedBox(height: 12),
@@ -1880,7 +2107,7 @@ class _ConditionalTermsCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
-                        '${tier.days} يوم — عربون ${tier.percent}%',
+                        localizedText(ar: '${tier.days} يوم — عربون ${tier.percent}%', en: '${tier.days} day — deposit ${tier.percent}%'),
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -1905,7 +2132,7 @@ class _ConditionalTermsCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    'عند عدم دفع العربون: ${failurePolicyLabel(item.failurePolicy)}',
+                    localizedText(ar: 'عند عدم دفع العربون: ${failurePolicyLabel(item.failurePolicy, AppLocalizations.of(context))}', en: 'When the deposit is not paid: ${failurePolicyLabel(item.failurePolicy, AppLocalizations.of(context))}'),
                     style: const TextStyle(
                       fontSize: 12,
                       color: AppColors.textSecondary,
@@ -1934,7 +2161,7 @@ class _ConditionalTermsCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          paymentMethodLabel(method),
+                          paymentMethodLabel(method, AppLocalizations.of(context)),
                           style: const TextStyle(
                             fontSize: 12,
                             color: AppColors.textSecondary,
@@ -1960,6 +2187,7 @@ class _SellerTermsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
@@ -1969,10 +2197,10 @@ class _SellerTermsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.fromLTRB(14, 14, 14, 8),
             child: Text(
-              'شروط البائع',
+              l.shrwtAlbaya,
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,

@@ -9,6 +9,7 @@ import '../../../home/model/seller_model.dart';
 import '../../../seller_products/model/seller_product_model.dart';
 import '../../../seller_products/viewmodel/seller_products_bloc.dart';
 import '../../viewmodel/transfers_bloc.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class CreateTransferPage extends StatelessWidget {
   final SellerProductModel product;
@@ -95,8 +96,8 @@ class _CreateTransferViewState extends State<_CreateTransferView> {
             } catch (_) {}
           }
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('تم نقل الملكية بنجاح'),
+            SnackBar(
+              content: Text(AppLocalizations.of(context).migratedText229),
               backgroundColor: AppColors.success,
             ),
           );
@@ -112,7 +113,7 @@ class _CreateTransferViewState extends State<_CreateTransferView> {
       },
       child: Scaffold(
         backgroundColor: AppColors.pageBackground,
-        appBar: PPWAppBar(title: 'نقل الملكية'),
+        appBar: PPWAppBar(title: AppLocalizations.of(context).nqlAlmlkya2),
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -148,6 +149,7 @@ class _BirdInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -185,7 +187,7 @@ class _BirdInfoCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'الطير المراد نقله',
+                  l.migratedText230,
                   style: const TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,
@@ -200,8 +202,8 @@ class _BirdInfoCard extends StatelessWidget {
               color: AppColors.primaryLight,
               borderRadius: BorderRadius.circular(20),
             ),
-            child: const Text(
-              'طير',
+            child: Text(
+              l.migratedText231,
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
@@ -252,8 +254,8 @@ class _SellerSearchSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'المستلم',
+          Text(
+            AppLocalizations.of(context).migratedText232,
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.bold,
@@ -269,7 +271,7 @@ class _SellerSearchSection extends StatelessWidget {
               controller: searchController,
               onChanged: onSearchChanged,
               decoration: InputDecoration(
-                hintText: 'ابحث باسم البائع أو رقم الهاتف',
+                hintText: AppLocalizations.of(context).search11,
                 hintStyle: const TextStyle(
                   fontSize: 13,
                   color: AppColors.textHint,
@@ -440,8 +442,8 @@ class _NoteField extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'ملاحظة (اختياري)',
+          Text(
+            AppLocalizations.of(context).no77,
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.bold,
@@ -453,7 +455,7 @@ class _NoteField extends StatelessWidget {
             controller: controller,
             maxLines: 3,
             decoration: InputDecoration(
-              hintText: 'أضف ملاحظة للنقل...',
+              hintText: AppLocalizations.of(context).no101,
               hintStyle: const TextStyle(
                 fontSize: 13,
                 color: AppColors.textHint,
@@ -482,6 +484,7 @@ class _ConfirmButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return BlocBuilder<TransfersBloc, TransfersState>(
       buildWhen: (p, c) => p.isCreating != c.isCreating,
       builder: (context, state) {
@@ -507,8 +510,8 @@ class _ConfirmButton extends StatelessWidget {
                       color: Colors.white,
                     ),
                   )
-                : const Text(
-                    'تأكيد نقل الملكية',
+                : Text(
+                    l.migratedText233,
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                   ),
           ),

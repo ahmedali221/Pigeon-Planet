@@ -368,12 +368,13 @@ class _QrSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final qrData = bird.qrPayloadUrl ?? bird.ringNumber;
     return Center(
       child: Column(
         children: [
           Text(
-            'رمز التحقق الرقمي',
+            l.migratedText169,
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.bold,
@@ -410,7 +411,7 @@ class _QrSection extends StatelessWidget {
           ),
           SizedBox(height: 6),
           Text(
-            'هوية رقمية موثّقة — كوكب الحمام',
+            l.migratedText161,
             style: TextStyle(fontSize: 10, color: AppColors.textHint),
           ),
         ],

@@ -7,7 +7,6 @@ import 'lucky_wheel_segment_model.dart';
 class LuckyWheelCurrentModel extends Equatable {
   final bool eligible;
   final int remainingAttempts;
-  final String? cooldownUntil;
   final List<LuckyWheelSegmentModel> segments;
   final List<LuckyWheelGrantModel> activeGrants;
   final List<UserPromotionGrantModel> userPromotionGrants;
@@ -15,7 +14,6 @@ class LuckyWheelCurrentModel extends Equatable {
   const LuckyWheelCurrentModel({
     required this.eligible,
     required this.remainingAttempts,
-    this.cooldownUntil,
     required this.segments,
     required this.activeGrants,
     required this.userPromotionGrants,
@@ -25,7 +23,6 @@ class LuckyWheelCurrentModel extends Equatable {
       LuckyWheelCurrentModel(
         eligible: remainingAttempts != null ? remainingAttempts > 0 : eligible,
         remainingAttempts: remainingAttempts ?? this.remainingAttempts,
-        cooldownUntil: cooldownUntil,
         segments: segments,
         activeGrants: activeGrants,
         userPromotionGrants: userPromotionGrants,
@@ -39,7 +36,6 @@ class LuckyWheelCurrentModel extends Equatable {
     return LuckyWheelCurrentModel(
       eligible: json['eligible'] as bool? ?? false,
       remainingAttempts: (json['remaining_attempts'] as num?)?.toInt() ?? 0,
-      cooldownUntil: json['cooldown_until'] as String?,
       segments: segList
           .map((e) =>
               LuckyWheelSegmentModel.fromJson(e as Map<String, dynamic>))
