@@ -44,11 +44,14 @@ class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
     on<AuctionCancelRequested>(_onCancelRequested);
     on<AuctionCloseRequested>(_onCloseRequested);
     on<AuctionUpdateRequested>(_onUpdateRequested);
+    on<AuctionDeleteRequested>(_onDeleteRequested);
     on<AuctionBuyNowRequested>(_onBuyNowRequested);
     on<AuctionMyBidsLoadRequested>(_onMyBidsLoad);
     on<AuctionMyBidsLoadMoreRequested>(_onMyBidsLoadMore);
     on<AuctionBirdsRequested>(_onAuctionBirdsRequested);
     on<AuctionBirdCreateRequested>(_onAuctionBirdCreateRequested);
+    on<AuctionBirdUpdateRequested>(_onAuctionBirdUpdateRequested);
+    on<AuctionBirdDeleteRequested>(_onAuctionBirdDeleteRequested);
     on<SellerTermsRequested>(_onSellerTermsRequested);
     on<SellerTermCreateRequested>(_onSellerTermCreateRequested);
     on<SellerTermUpdateRequested>(_onSellerTermUpdateRequested);
@@ -475,6 +478,21 @@ class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
     );
   }
 
+  Future<void> _onDeleteRequested(
+    AuctionDeleteRequested event,
+    Emitter<AuctionsState> emit,
+  ) async {
+    emit(state.copyWith(isDeleting: true, clearDeleteError: true));
+    final result = await _repository.deleteAuction(event.auctionId);
+    result.fold(
+      (f) => emit(state.copyWith(isDeleting: false, deleteError: f.message)),
+      (_) => emit(state.copyWith(
+        isDeleting: false,
+        auctions: state.auctions.where((a) => a.id != event.auctionId).toList(),
+      )),
+    );
+  }
+
   Future<void> _onBuyNowRequested(
     AuctionBuyNowRequested event,
     Emitter<AuctionsState> emit,
@@ -559,6 +577,36 @@ class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
         isCreatingBird: false,
         createdBird: bird,
         auctionBirds: [...state.auctionBirds, bird],
+      )),
+    );
+  }
+
+  Future<void> _onAuctionBirdUpdateRequested(
+    AuctionBirdUpdateRequested event,
+    Emitter<AuctionsState> emit,
+  ) async {
+    emit(state.copyWith(isManagingBird: true, clearBirdManageError: true));
+    final result = await _repository.updateAuctionBird(event.id, event.data);
+    result.fold(
+      (f) => emit(state.copyWith(isManagingBird: false, birdManageError: f.message)),
+      (bird) => emit(state.copyWith(
+        isManagingBird: false,
+        auctionBirds: state.auctionBirds.map((b) => b.id == bird.id ? bird : b).toList(),
+      )),
+    );
+  }
+
+  Future<void> _onAuctionBirdDeleteRequested(
+    AuctionBirdDeleteRequested event,
+    Emitter<AuctionsState> emit,
+  ) async {
+    emit(state.copyWith(isManagingBird: true, clearBirdManageError: true));
+    final result = await _repository.deleteAuctionBird(event.id);
+    result.fold(
+      (f) => emit(state.copyWith(isManagingBird: false, birdManageError: f.message)),
+      (_) => emit(state.copyWith(
+        isManagingBird: false,
+        auctionBirds: state.auctionBirds.where((b) => b.id != event.id).toList(),
       )),
     );
   }

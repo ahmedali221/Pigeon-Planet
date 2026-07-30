@@ -11,6 +11,7 @@ import '../../viewmodel/pedigree_birds_bloc.dart';
 import '../../viewmodel/pedigree_birds_event.dart';
 import '../../viewmodel/pedigree_birds_state.dart';
 import '../widgets/pedigree_bird_card.dart';
+import '../widgets/pedigree_gender_stats.dart';
 import 'pedigree_bird_detail_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
@@ -32,8 +33,9 @@ class LoftFilteredBirdsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => sl<PedigreeBirdsBloc>()
-        ..add(PedigreeBirdsRequested(status: statusFilter)),
+      create: (_) =>
+          sl<PedigreeBirdsBloc>()
+            ..add(PedigreeBirdsRequested(status: statusFilter)),
       child: _LoftFilteredBirdsView(title: title, initialStatus: statusFilter),
     );
   }
@@ -49,8 +51,7 @@ class _LoftFilteredBirdsView extends StatefulWidget {
   });
 
   @override
-  State<_LoftFilteredBirdsView> createState() =>
-      _LoftFilteredBirdsViewState();
+  State<_LoftFilteredBirdsView> createState() => _LoftFilteredBirdsViewState();
 }
 
 class _LoftFilteredBirdsViewState extends State<_LoftFilteredBirdsView> {
@@ -182,9 +183,8 @@ class _LoftFilteredBirdsViewState extends State<_LoftFilteredBirdsView> {
                                 ? FontWeight.bold
                                 : FontWeight.normal,
                           ),
-                          onSelected: (_) => setSheetState(
-                            () => pendingStatus = option.value,
-                          ),
+                          onSelected: (_) =>
+                              setSheetState(() => pendingStatus = option.value),
                         ),
                     ],
                   ),
@@ -335,6 +335,23 @@ class _LoftFilteredBirdsViewState extends State<_LoftFilteredBirdsView> {
                 ],
               ),
             ),
+          BlocBuilder<PedigreeBirdsBloc, PedigreeBirdsState>(
+            buildWhen: (prev, curr) => prev.birds != curr.birds,
+            builder: (context, state) {
+              if (state.birds.isEmpty) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: PedigreeGenderStatsCard(
+                  counts: PedigreeGenderCounts.fromBirds(state.birds),
+                  activeSex: _sex,
+                  onSexTap: (sex) {
+                    setState(() => _sex = sex);
+                    _applyFilters();
+                  },
+                ),
+              );
+            },
+          ),
           Expanded(
             child: BlocBuilder<PedigreeBirdsBloc, PedigreeBirdsState>(
               builder: (context, state) {

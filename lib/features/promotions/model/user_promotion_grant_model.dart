@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../core/locale/backend_content_localizer.dart';
+
 class UserPromotionGrantModel extends Equatable {
   final int id;
   final int userId;
@@ -60,12 +62,21 @@ class UserPromotionGrantModel extends Equatable {
 
   String get displayTitle {
     if (discountOfferTitle != null && discountOfferTitle!.isNotEmpty) {
-      return discountOfferTitle!;
+      return BackendContentLocalizer.promotionGrantTitle(
+        backendValue: discountOfferTitle!,
+        isCashback: false,
+      );
     }
     if (cashbackOfferTitle != null && cashbackOfferTitle!.isNotEmpty) {
-      return cashbackOfferTitle!;
+      return BackendContentLocalizer.promotionGrantTitle(
+        backendValue: cashbackOfferTitle!,
+        isCashback: true,
+      );
     }
-    return grantType;
+    return BackendContentLocalizer.promotionGrantTitle(
+      backendValue: '',
+      isCashback: grantType == 'cashback',
+    );
   }
 
   @override

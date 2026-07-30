@@ -2,11 +2,9 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:file_saver/file_saver.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:gal/gal.dart';
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -14,6 +12,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
+import '../../model/pedigree_export_file_name.dart';
 import '../../model/pedigree_tree_model.dart';
 import '../widgets/pedigree_certificate.dart';
 import '../widgets/pedigree_title_color_picker.dart';
@@ -76,21 +75,41 @@ class _PedigreeCertificatePreviewPageState
 
   Future<void> _export(_ExportKind kind) async {
     if (_exporting) return;
+
+    final exportKey = widget.tree.nodes['']?.ringNumber ?? widget.treeKey;
+    final safeKey = sanitizePedigreeExportFileName(exportKey, fallback: 'bird');
+    final defaultBaseName =
+        'pedigree_${safeKey}_${DateTime.now().millisecondsSinceEpoch}';
+    final baseName = await showDialog<String>(
+      context: context,
+      builder: (_) =>
+          _PedigreeExportDialog(kind: kind, initialBaseName: defaultBaseName),
+    );
+    if (baseName == null || !mounted) return;
+
     setState(() => _exporting = true);
 
     try {
       final imageBytes = await _captureImageBytes();
       if (imageBytes == null) throw Exception('capture failed');
 
-      final exportKey = widget.tree.nodes['']?.ringNumber ?? widget.treeKey;
-      final safeKey = exportKey.replaceAll(RegExp(r'[^A-Za-z0-9_-]+'), '_');
-      final baseName =
-          'pedigree_${safeKey}_${DateTime.now().millisecondsSinceEpoch}';
-
       if (kind == _ExportKind.image) {
-        await _exportImage(imageBytes, baseName, exportKey);
+        await _openSystemExportSheet(
+          bytes: imageBytes,
+          baseName: baseName,
+          extension: 'png',
+          mimeType: 'image/png',
+          exportKey: exportKey,
+        );
       } else {
-        await _exportPdf(imageBytes, baseName);
+        final pdfBytes = await _buildPdf(imageBytes);
+        await _openSystemExportSheet(
+          bytes: pdfBytes,
+          baseName: baseName,
+          extension: 'pdf',
+          mimeType: 'application/pdf',
+          exportKey: exportKey,
+        );
       }
     } catch (_) {
       if (mounted) {
@@ -133,62 +152,7 @@ class _PedigreeCertificatePreviewPageState
     return byteData?.buffer.asUint8List();
   }
 
-  Future<void> _exportImage(
-    Uint8List imageBytes,
-    String baseName,
-    String exportKey,
-  ) async {
-    final tempDir = await getTemporaryDirectory();
-    final file = File('${tempDir.path}/$baseName.png');
-    await file.writeAsBytes(imageBytes);
-    final shareFile = XFile(file.path, mimeType: 'image/png');
-
-    // Persist the export to the device's own gallery — the share sheet
-    // below only hands the file to another app, it doesn't keep a copy on
-    // the device itself.
-    var savedToGallery = false;
-    try {
-      final hasAccess =
-          await Gal.hasAccess(toAlbum: true) ||
-          await Gal.requestAccess(toAlbum: true);
-      if (hasAccess) {
-        await Gal.putImageBytes(
-          imageBytes,
-          name: baseName,
-          album: 'Pigeon Planet',
-        );
-        savedToGallery = true;
-      }
-    } catch (_) {
-      savedToGallery = false;
-    }
-
-    if (!mounted) return;
-    await SharePlus.instance.share(
-      ShareParams(
-        files: [shareFile],
-        text: AppLocalizations.of(context).shhadaNsb2(exportKey),
-      ),
-    );
-
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            savedToGallery
-                ? AppLocalizations.of(context).pedigreeImageSaved
-                : AppLocalizations.of(context).pedigreeImageSaveFailed,
-          ),
-          backgroundColor: savedToGallery
-              ? AppColors.success
-              : AppColors.error,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    }
-  }
-
-  Future<void> _exportPdf(Uint8List imageBytes, String baseName) async {
+  Future<Uint8List> _buildPdf(Uint8List imageBytes) async {
     final pdfDoc = pw.Document();
     final pdfImage = pw.MemoryImage(imageBytes);
     // Always a single standard A4 page — the certificate image is scaled
@@ -212,28 +176,41 @@ class _PedigreeCertificatePreviewPageState
         ),
       ),
     );
-    final pdfBytes = await pdfDoc.save();
+    return pdfDoc.save();
+  }
 
-    // Opens the OS "Save As" picker so the file lands wherever the user
-    // chooses (Downloads, Files, a cloud provider) — unlike a silent save,
-    // which on Android would land in an app-private folder the device's own
-    // file manager can't even browse, this is guaranteed to be visible.
-    final savedPath = await FileSaver.instance.saveAs(
-      name: baseName,
-      bytes: pdfBytes,
-      ext: 'pdf',
-      mimeType: MimeType.pdf,
+  /// Opens one native sheet containing file-saving destinations and all
+  /// installed apps that accept the generated file type.
+  Future<void> _openSystemExportSheet({
+    required Uint8List bytes,
+    required String baseName,
+    required String extension,
+    required String mimeType,
+    required String exportKey,
+  }) async {
+    final fileName = '$baseName.$extension';
+    final tempDir = await getTemporaryDirectory();
+    final file = File('${tempDir.path}/$fileName');
+    await file.writeAsBytes(bytes, flush: true);
+
+    if (!mounted) return;
+    final shareTitle = AppLocalizations.of(context).shhadaNsb2(exportKey);
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(file.path, mimeType: mimeType, name: fileName)],
+        fileNameOverrides: [fileName],
+        text: shareTitle,
+        title: shareTitle,
+        subject: shareTitle,
+        sharePositionOrigin: _sharePositionOrigin(),
+      ),
     );
+  }
 
-    if (mounted && savedPath != null && savedPath.isNotEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context).pedigreePdfSaved),
-          backgroundColor: AppColors.success,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    }
+  Rect? _sharePositionOrigin() {
+    final renderObject = context.findRenderObject();
+    if (renderObject is! RenderBox || !renderObject.hasSize) return null;
+    return renderObject.localToGlobal(Offset.zero) & renderObject.size;
   }
 
   @override
@@ -328,3 +305,111 @@ class _PedigreeCertificatePreviewPageState
   }
 }
 
+class _PedigreeExportDialog extends StatefulWidget {
+  const _PedigreeExportDialog({
+    required this.kind,
+    required this.initialBaseName,
+  });
+
+  final _ExportKind kind;
+  final String initialBaseName;
+
+  @override
+  State<_PedigreeExportDialog> createState() => _PedigreeExportDialogState();
+}
+
+class _PedigreeExportDialogState extends State<_PedigreeExportDialog> {
+  late final TextEditingController _fileNameController;
+  bool _showFileNameError = false;
+
+  String get _extension => widget.kind == _ExportKind.image ? '.png' : '.pdf';
+
+  @override
+  void initState() {
+    super.initState();
+    _fileNameController = TextEditingController(text: widget.initialBaseName);
+  }
+
+  @override
+  void dispose() {
+    _fileNameController.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (_fileNameController.text.trim().isEmpty) {
+      setState(() => _showFileNameError = true);
+      return;
+    }
+
+    Navigator.of(context).pop(
+      sanitizePedigreeExportFileName(
+        _fileNameController.text,
+        fallback: widget.initialBaseName,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(
+        widget.kind == _ExportKind.image
+            ? l.pedigreeExportImageTitle
+            : l.pedigreeExportPdfTitle,
+      ),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: _fileNameController,
+              autofocus: true,
+              maxLength: 100,
+              textInputAction: TextInputAction.done,
+              inputFormatters: [
+                FilteringTextInputFormatter.deny(
+                  RegExp(r'[<>:"/\\|?*\x00-\x1F]'),
+                ),
+              ],
+              decoration: InputDecoration(
+                labelText: l.pedigreeExportFileNameLabel,
+                suffixText: _extension,
+                errorText: _showFileNameError
+                    ? l.pedigreeExportFileNameRequiredError
+                    : null,
+              ),
+              onChanged: (_) {
+                if (_showFileNameError) {
+                  setState(() => _showFileNameError = false);
+                }
+              },
+              onSubmitted: (_) => _submit(),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              l.pedigreeExportShareHint,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l.cancel),
+        ),
+        FilledButton.icon(
+          onPressed: _submit,
+          icon: const Icon(Icons.save_alt_rounded),
+          label: Text(l.save),
+        ),
+      ],
+    );
+  }
+}

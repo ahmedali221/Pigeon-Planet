@@ -78,6 +78,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get female => 'Female';
 
   @override
+  String get unknownGender => 'Unspecified';
+
+  @override
   String get hatchDate => 'Hatch Date';
 
   @override
@@ -846,6 +849,47 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get auctionEditNote =>
       'Only title, description, and tags can be edited. Prices and birds cannot be changed after the auction is created.';
+
+  @override
+  String get auctionEditTeamOnlyNote =>
+      'You can only edit or delete this auction before it starts. Once it starts, changes can only be made by our support team.';
+
+  @override
+  String get auctionLockedAfterStartNote =>
+      'This auction has started — editing and deleting are only available through our support team.';
+
+  @override
+  String get sellerChangesLockedTitle => 'Contact support to make changes';
+
+  @override
+  String get marketBirdLockedAfterListingNote =>
+      'This bird is listed in the marketplace — editing and deleting are only available through our support team.';
+
+  @override
+  String get deleteAuctionTitle => 'Delete Auction';
+
+  @override
+  String get deleteAuctionConfirm =>
+      'Are you sure you want to delete this auction? This action cannot be undone.';
+
+  @override
+  String get auctionDeletedSuccess => 'Auction deleted';
+
+  @override
+  String get myAuctionBirds => 'My Auction Birds';
+
+  @override
+  String get editBirdLabel => 'Edit Bird';
+
+  @override
+  String get noAuctionBirdsYet => 'You haven\'t added any auction birds yet';
+
+  @override
+  String get birdUpdatedSuccess => 'Bird updated';
+
+  @override
+  String get birdLockedAfterAuctionStartNote =>
+      'This bird is listed in an auction that has already started — editing and deleting are only available through our support team.';
 
   @override
   String get myBids => 'My Bids';
@@ -4475,6 +4519,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pedigreeOwnerNameRequiredError => 'Enter the owner name';
 
   @override
+  String get pedigreeGenderRequiredError => 'Please select the bird\'s gender';
+
+  @override
+  String get pedigreeGenderLabel => 'Gender *';
+
+  @override
+  String get pedigreeSiblingsButton => 'Siblings';
+
+  @override
+  String get pedigreeOffspringButton => 'Offspring';
+
+  @override
   String get pedigreePhotoUploadFailedError =>
       'Failed to upload the photo, please try again';
 
@@ -4544,6 +4600,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pedigreeParentInheritHint =>
       'Choosing a father or mother from your birds automatically inherits its pedigree tree.';
+
+  @override
+  String get pedigreeAddNewBirdOption => 'Add a new bird';
+
+  @override
+  String get pedigreeQuickAddFatherTitle => 'Add New Father';
+
+  @override
+  String get pedigreeQuickAddMotherTitle => 'Add New Mother';
 
   @override
   String get pedigreeSaveChangesButton => 'Save changes';
@@ -6015,6 +6080,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pedigreePdfSaved => 'PDF saved to the location you chose';
+
+  @override
+  String get pedigreeExportImageTitle => 'Export pedigree image';
+
+  @override
+  String get pedigreeExportPdfTitle => 'Export pedigree PDF';
+
+  @override
+  String get pedigreeExportFileNameLabel => 'File name';
+
+  @override
+  String get pedigreeExportFileNameRequiredError => 'Enter a file name';
+
+  @override
+  String get pedigreeExportShareHint =>
+      'After saving the name, choose Save to Files, Instagram, Facebook, WhatsApp, or another compatible app.';
 
   @override
   String get akhtrMrbaaWahdaAlaAlaql =>

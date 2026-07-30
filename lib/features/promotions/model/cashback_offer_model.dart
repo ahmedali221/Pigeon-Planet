@@ -1,3 +1,4 @@
+import '../../../core/locale/backend_content_localizer.dart';
 import 'discount_offer_model.dart';
 
 class CashbackOfferModel extends DiscountOfferModel {
@@ -7,6 +8,10 @@ class CashbackOfferModel extends DiscountOfferModel {
     required super.id,
     required super.title,
     required super.description,
+    super.titleAr,
+    super.titleEn,
+    super.descriptionAr,
+    super.descriptionEn,
     required super.valueType,
     required super.value,
     required super.targetType,
@@ -21,11 +26,26 @@ class CashbackOfferModel extends DiscountOfferModel {
     required this.allowedRedemptionAmount,
   });
 
+  @override
+  bool get isCashbackOffer => true;
+
   factory CashbackOfferModel.fromJson(Map<String, dynamic> json) =>
       CashbackOfferModel(
         id: json['id'] as int? ?? 0,
         title: json['title'] as String? ?? '',
         description: json['description'] as String? ?? '',
+        titleAr: BackendContentLocalizer.valueForLanguage(json, 'title', 'ar'),
+        titleEn: BackendContentLocalizer.valueForLanguage(json, 'title', 'en'),
+        descriptionAr: BackendContentLocalizer.valueForLanguage(
+          json,
+          'description',
+          'ar',
+        ),
+        descriptionEn: BackendContentLocalizer.valueForLanguage(
+          json,
+          'description',
+          'en',
+        ),
         valueType: json['value_type'] as String? ?? '',
         value: json['value'] as String? ?? '0',
         targetType: json['target_type'] as String? ?? 'all',

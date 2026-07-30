@@ -1,4 +1,3 @@
-import 'package:pigeon_planet/core/locale/localized_text.dart';
 /// Resolves a backend loyalty badge (see PPW `apps.loyalty.constants.BadgeType`
 /// / `BadgeDefinition`) to its designer-provided SVG icon.
 ///
@@ -8,9 +7,9 @@ import 'package:pigeon_planet/core/locale/localized_text.dart';
 /// folders below. `eligible_profile_type` picks which folder to look in
 /// (`"any"` badges fall back to the customer folder). Badges with no
 /// `icon_url` fall back to a Material icon at the call site.
-String _customerBadgeDir =
-    localizedText(ar: 'assets/Customer Badges/دول الاوسمه الخاصه بالمشتري/', en: 'assets/Customer Badges/Countries of buyer badges/');
-String _sellerBadgeDir = localizedText(ar: 'assets/Seller Badges/دول الخاصين بالبائع/', en: 'assets/Seller Badges/Seller Badges/');
+const String _customerBadgeDir =
+    'assets/Customer Badges/دول الاوسمه الخاصه بالمشتري/';
+const String _sellerBadgeDir = 'assets/Seller Badges/دول الخاصين بالبائع/';
 
 String? badgeSvgAssetFor(String iconFileName, String eligibleProfileType) {
   if (iconFileName.isEmpty) return null;

@@ -12,12 +12,14 @@ class HomeStoreBirdsSection extends StatefulWidget {
   final List<BirdSummaryModel> birds;
   final bool isLoading;
   final bool isSellerView;
+  final VoidCallback? onViewAll;
 
   const HomeStoreBirdsSection({
     super.key,
     required this.birds,
     this.isLoading = false,
     this.isSellerView = false,
+    this.onViewAll,
   });
 
   @override
@@ -25,26 +27,14 @@ class HomeStoreBirdsSection extends StatefulWidget {
 }
 
 class _HomeStoreBirdsSectionState extends State<HomeStoreBirdsSection> {
-  String _selectedGender = '';
+  String? _selectedGender;
   String _query = '';
   bool _searchOpen = false;
   bool _isHorizontal = true;
-  bool _initialized = false;
   int _displayCount = 4;
   static const _countOptions = [4, 6, 8, 10, 12];
 
-  String _allLabel = '';
   final _searchCtrl = TextEditingController();
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (!_initialized) {
-      _allLabel = AppLocalizations.of(context).klAlanwaa;
-      _selectedGender = _allLabel;
-      _initialized = true;
-    }
-  }
 
   @override
   void dispose() {
@@ -54,20 +44,37 @@ class _HomeStoreBirdsSectionState extends State<HomeStoreBirdsSection> {
 
   List<String> get _genderOptions {
     final l = AppLocalizations.of(context);
-    return [_allLabel, l.male, l.female, l.genderUnspecified];
+    return [l.all, l.male, l.female, l.genderUnspecified];
+  }
+
+  String _selectedGenderLabel(AppLocalizations l) {
+    return switch (_selectedGender) {
+      'male' => l.male,
+      'female' => l.female,
+      'unspecified' => l.genderUnspecified,
+      _ => l.all,
+    };
+  }
+
+  void _selectGenderLabel(String label, AppLocalizations l) {
+    setState(() {
+      _selectedGender = label == l.male
+          ? 'male'
+          : label == l.female
+          ? 'female'
+          : label == l.genderUnspecified
+          ? 'unspecified'
+          : null;
+    });
   }
 
   List<BirdSummaryModel> get _filtered {
-    final l = AppLocalizations.of(context);
     final q = _query.trim().toLowerCase();
     return widget.birds.where((b) {
-      if (_selectedGender != _allLabel) {
-        final gLabel = b.gender == 'male'
-            ? l.male
-            : b.gender == 'female'
-            ? l.female
-            : l.genderUnspecified;
-        if (gLabel != _selectedGender) return false;
+      if (_selectedGender == 'unspecified') {
+        if (b.gender == 'male' || b.gender == 'female') return false;
+      } else if (_selectedGender != null && b.gender != _selectedGender) {
+        return false;
       }
       if (q.isNotEmpty) {
         final hay = '${b.name} ${b.ringNumber} ${b.colour} ${b.description}'
@@ -87,6 +94,7 @@ class _HomeStoreBirdsSectionState extends State<HomeStoreBirdsSection> {
           child: BirdDetailPage(
             bird: bird,
             sellerNickname: bird.sellerNickname,
+            isOwner: widget.isSellerView,
           ),
         ),
       ),
@@ -119,8 +127,8 @@ class _HomeStoreBirdsSectionState extends State<HomeStoreBirdsSection> {
               size: 18,
             ),
           ),
-          onViewAll: widget.isSellerView ? null : () {},
-          viewAllLabel: l.all,
+          onViewAll: widget.onViewAll ?? (widget.isSellerView ? null : () {}),
+          viewAllLabel: widget.isSellerView ? l.viewAll : l.all,
         ),
 
         const SizedBox(height: 10),
@@ -132,9 +140,9 @@ class _HomeStoreBirdsSectionState extends State<HomeStoreBirdsSection> {
             children: [
               Expanded(
                 child: HomeFilterDropdown(
-                  value: _selectedGender,
+                  value: _selectedGenderLabel(l),
                   options: _genderOptions,
-                  onChanged: (v) => setState(() => _selectedGender = v),
+                  onChanged: (v) => _selectGenderLabel(v, l),
                 ),
               ),
               const SizedBox(width: 8),
@@ -185,7 +193,9 @@ class _HomeStoreBirdsSectionState extends State<HomeStoreBirdsSection> {
 
         // ── Count label ────────────────────────────────────────────────────
         HomeResultsCountLabel(
-          text: AppLocalizations.of(context).view12(filtered.length, widget.birds.length),
+          text: AppLocalizations.of(
+            context,
+          ).view12(filtered.length, widget.birds.length),
         ),
 
         const SizedBox(height: 10),

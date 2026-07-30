@@ -140,6 +140,18 @@ class _AuctionEditPageState extends State<AuctionEditPage> {
                         const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                   ),
                 ),
+                const SizedBox(height: 4),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    l.auctionEditTeamOnlyNote,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),

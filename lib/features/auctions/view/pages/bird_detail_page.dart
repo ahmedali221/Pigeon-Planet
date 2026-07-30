@@ -12,6 +12,7 @@ import '../../../pigeon_id/model/pigeon_model.dart';
 import '../../../pigeon_id/model/pigeon_repository.dart';
 import '../../../pigeon_id/view/pages/pigeon_id_form_page.dart';
 import '../../../pigeon_id/viewmodel/pigeon_id_bloc.dart';
+import '../../../support/view/widgets/support_lock_dialog.dart';
 import '../../model/bird_summary_model.dart';
 import '../widgets/auction_bird_info_section.dart';
 import '../widgets/auction_description_section.dart';
@@ -109,12 +110,19 @@ class _BirdDetailPageState extends State<BirdDetailPage> {
       videoPath: b.videoUrl,
       price: b.price,
       description: b.description,
-      isMarketListed: true,
+      isMarketListed: b.isMarketListed,
     );
   }
 
   void _confirmDelete(BuildContext context) {
     final l = AppLocalizations.of(context);
+    if (widget.bird.isMarketListed) {
+      showSupportLockDialog(
+        context,
+        message: l.marketBirdLockedAfterListingNote,
+      );
+      return;
+    }
     showDialog<void>(
       context: context,
       builder: (dialogCtx) => AlertDialog(
@@ -163,6 +171,13 @@ class _BirdDetailPageState extends State<BirdDetailPage> {
   }
 
   void _openEdit(BuildContext context) {
+    if (widget.bird.isMarketListed) {
+      showSupportLockDialog(
+        context,
+        message: AppLocalizations.of(context).marketBirdLockedAfterListingNote,
+      );
+      return;
+    }
     Navigator.push(
       context,
       MaterialPageRoute(

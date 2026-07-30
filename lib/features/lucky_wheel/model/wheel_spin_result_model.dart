@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/locale/backend_content_localizer.dart';
 import '../../promotions/model/user_promotion_grant_model.dart';
 
 class WheelSpinResultModel extends Equatable {
@@ -36,8 +37,7 @@ class WheelSpinResultModel extends Equatable {
       awarded: json['awarded'] as bool? ?? false,
       balances: (json['balances'] as Map<String, dynamic>?) ?? const {},
       userPromotionGrant: promoJson != null
-          ? UserPromotionGrantModel.fromJson(
-              promoJson as Map<String, dynamic>)
+          ? UserPromotionGrantModel.fromJson(promoJson as Map<String, dynamic>)
           : null,
       winnerIndex: winnerIndex,
     );
@@ -47,28 +47,60 @@ class WheelSpinResultModel extends Equatable {
 
   int get prizeId => (prize['id'] as num?)?.toInt() ?? 0;
   String get prizeType => prize['prize_type'] as String? ?? 'no_prize';
-  String get prizeLabel => prize['label'] as String? ?? '';
-  String get prizeDescription => prize['description'] as String? ?? '';
+  int? get pointsAmount => (prize['points_amount'] as num?)?.toInt();
+  String? get badgeType => prize['badge_type'] as String?;
+  String get prizeLabel => BackendContentLocalizer.wheelPrizeLabel(
+    prizeType: prizeType,
+    backendValue: prize['label'] as String? ?? '',
+    pointsAmount: pointsAmount,
+    badgeType: badgeType,
+    explicitArabic: BackendContentLocalizer.valueForLanguage(
+      prize,
+      'label',
+      'ar',
+    ),
+    explicitEnglish: BackendContentLocalizer.valueForLanguage(
+      prize,
+      'label',
+      'en',
+    ),
+  );
+  String get prizeDescription => BackendContentLocalizer.wheelPrizeDescription(
+    prizeType: prizeType,
+    backendValue: prize['description'] as String? ?? '',
+    pointsAmount: pointsAmount,
+    badgeType: badgeType,
+    explicitArabic: BackendContentLocalizer.valueForLanguage(
+      prize,
+      'description',
+      'ar',
+    ),
+    explicitEnglish: BackendContentLocalizer.valueForLanguage(
+      prize,
+      'description',
+      'en',
+    ),
+  );
 
   bool get isNoPrize => prizeType == 'no_prize';
 
   Color get prizeColor => switch (prizeType) {
-        'pp_coins' => const Color(0xFFF59E0B),
-        'discount_offer' => const Color(0xFFEC4899),
-        'cashback_offer' => const Color(0xFF14B8A6),
-        'badge' => const Color(0xFF8B5CF6),
-        'no_prize' => const Color(0xFF22C55E),
-        _ => const Color(0xFF6366F1),
-      };
+    'pp_coins' => const Color(0xFFF59E0B),
+    'discount_offer' => const Color(0xFFEC4899),
+    'cashback_offer' => const Color(0xFF14B8A6),
+    'badge' => const Color(0xFF8B5CF6),
+    'no_prize' => const Color(0xFF22C55E),
+    _ => const Color(0xFF6366F1),
+  };
 
   String get prizeEmoji => switch (prizeType) {
-        'pp_coins' => '🌕',
-        'discount_offer' => '✂️',
-        'cashback_offer' => '💰',
-        'badge' => '🏅',
-        'no_prize' => '🍀',
-        _ => '🎁',
-      };
+    'pp_coins' => '🌕',
+    'discount_offer' => '✂️',
+    'cashback_offer' => '💰',
+    'badge' => '🏅',
+    'no_prize' => '🍀',
+    _ => '🎁',
+  };
 
   int? get newPointBalance {
     final v = balances['points'];

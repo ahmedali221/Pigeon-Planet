@@ -177,6 +177,11 @@ class RealAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
   }
 
   @override
+  Future<void> deleteAuction(int id) async {
+    await _dio.delete(ApiConstants.auctionDetail(id));
+  }
+
+  @override
   Future<void> buyNow(int itemId) async {
     await _dio.post(ApiConstants.buyNow(itemId), data: {});
   }
@@ -249,6 +254,23 @@ class RealAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
     return items
         .map((j) => AuctionBirdModel.fromJson(j as Map<String, dynamic>))
         .toList();
+  }
+
+  @override
+  Future<AuctionBirdModel> updateAuctionBird(
+    int id,
+    Map<String, dynamic> data,
+  ) async {
+    final response = await _dio.patch(
+      ApiConstants.auctionBirdDetail(id),
+      data: data,
+    );
+    return AuctionBirdModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<void> deleteAuctionBird(int id) async {
+    await _dio.delete(ApiConstants.auctionBirdDetail(id));
   }
 
   // ── Seller Terms ──────────────────────────────────────────────────────────

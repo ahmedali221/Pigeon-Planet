@@ -32,6 +32,7 @@ abstract class AuctionsRepository {
   Future<Either<Failure, void>> cancelAuction(int id);
   Future<Either<Failure, void>> closeAuction(int id);
   Future<Either<Failure, AuctionModel>> updateAuction(int id, {String? title, String? description, String? tags});
+  Future<Either<Failure, void>> deleteAuction(int id);
   Future<Either<Failure, void>> buyNow(int itemId);
   Future<Either<Failure, BidPageResult>> getMyBids({int page = 1});
   Future<Either<Failure, List<BirdSummaryModel>>> getSellerBirds({
@@ -44,6 +45,8 @@ abstract class AuctionsRepository {
   // ── Auction Birds ─────────────────────────────────────────────────────────
   Future<Either<Failure, AuctionBirdModel>> createAuctionBird(Map<String, dynamic> data);
   Future<Either<Failure, List<AuctionBirdModel>>> getAuctionBirds();
+  Future<Either<Failure, AuctionBirdModel>> updateAuctionBird(int id, Map<String, dynamic> data);
+  Future<Either<Failure, void>> deleteAuctionBird(int id);
 
   // ── Seller Terms ──────────────────────────────────────────────────────────
   Future<Either<Failure, List<SellerTermModel>>> getSellerTerms();

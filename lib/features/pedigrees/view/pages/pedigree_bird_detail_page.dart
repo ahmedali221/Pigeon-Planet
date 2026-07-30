@@ -11,6 +11,7 @@ import '../../viewmodel/pedigree_birds_event.dart';
 import '../../viewmodel/pedigree_birds_state.dart';
 import '../../viewmodel/pedigree_tree_cubit.dart';
 import 'pedigree_bird_form_page.dart';
+import 'pedigree_related_birds_page.dart';
 import 'pedigree_tree_page.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -38,16 +39,16 @@ class PedigreeBirdDetailPage extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: Text(l.pedigreeDeleteBirdTitle),
         content: Text(l.pedigreeDeleteBirdConfirm),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
+            onPressed: () => Navigator.pop(dialogContext, false),
             child: Text(l.cancel),
           ),
           TextButton(
-            onPressed: () => Navigator.pop(context, true),
+            onPressed: () => Navigator.pop(dialogContext, true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
             child: Text(l.delete),
           ),
@@ -65,8 +66,18 @@ class PedigreeBirdDetailPage extends StatelessWidget {
     return BlocConsumer<PedigreeBirdsBloc, PedigreeBirdsState>(
       listenWhen: (prev, curr) =>
           prev.status == PedigreeBirdsStatus.saving &&
-          curr.status == PedigreeBirdsStatus.loaded,
+          (curr.status == PedigreeBirdsStatus.loaded ||
+              curr.status == PedigreeBirdsStatus.error),
       listener: (context, state) {
+        if (state.status == PedigreeBirdsStatus.error) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.errorMessage ?? l.pedigreeSaveFailedError),
+              backgroundColor: AppColors.error,
+            ),
+          );
+          return;
+        }
         // If this bird no longer exists (deleted), leave the page.
         final stillThere = state.birds.any((b) => b.id == bird.id);
         if (!stillThere) Navigator.pop(context);
@@ -74,126 +85,162 @@ class PedigreeBirdDetailPage extends StatelessWidget {
       builder: (context, state) {
         final b = _resolve(state);
         return Scaffold(
-            backgroundColor: AppColors.pageBackground,
-            appBar: PPWAppBar(
-              title: b.ringNumber,
-              showCartAction: false,
-              actions: [
-                IconButton(
-                  icon: const Icon(Icons.edit_outlined),
-                  onPressed: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => BlocProvider.value(
-                        value: context.read<PedigreeBirdsBloc>(),
-                        child: PedigreeBirdFormPage(initial: b),
-                      ),
+          backgroundColor: AppColors.pageBackground,
+          appBar: PPWAppBar(
+            title: b.ringNumber,
+            showCartAction: false,
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.edit_outlined),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => BlocProvider.value(
+                      value: context.read<PedigreeBirdsBloc>(),
+                      child: PedigreeBirdFormPage(initial: b),
                     ),
                   ),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: () => _confirmDelete(context, b.id),
-                ),
-              ],
-            ),
-            body: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                _HeaderCard(bird: b),
-                const SizedBox(height: 12),
-                _InfoCard(
-                  children: [
+              ),
+              IconButton(
+                icon: const Icon(Icons.delete_outline),
+                onPressed: () => _confirmDelete(context, b.id),
+              ),
+            ],
+          ),
+          body: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              _HeaderCard(bird: b),
+              const SizedBox(height: 12),
+              _InfoCard(
+                children: [
+                  _InfoRow(l.pedigreeNameLabel, b.name.isEmpty ? '—' : b.name),
+                  _InfoRow(l.pedigreeRingNumberLabel, b.ringNumber),
+                  _InfoRow(
+                    l.pedigreeRingColourLabel,
+                    PedigreeRef.label(PedigreeRef.ringColours, b.ringColour),
+                  ),
+                  _InfoRow(
+                    l.pedigreeStatusLabel,
+                    PedigreeRef.label(PedigreeRef.statuses, b.status),
+                  ),
+                  _InfoRow(
+                    l.gender,
+                    PedigreeRef.label(PedigreeRef.sexes, b.sex),
+                  ),
+                  _InfoRow(
+                    l.pedigreeOwnerLabel,
+                    b.externalOwnerName.isEmpty ? '—' : b.externalOwnerName,
+                  ),
+                  _InfoRow(l.pedigreeBirthdayLabel, b.birthday ?? '—'),
+                  _InfoRow(l.pedigreeRecordDateLabel, b.recordDate ?? '—'),
+                  _InfoRow(
+                    l.pedigreeFatherLabel,
+                    _parentLabel(state, b.father),
+                  ),
+                  _InfoRow(
+                    l.pedigreeMotherLabel,
+                    _parentLabel(state, b.mother),
+                  ),
+                  if (b.status == 'sold') ...[
+                    _InfoRow(l.pedigreeSalePriceLabel, b.salePrice ?? '—'),
                     _InfoRow(
-                      l.pedigreeNameLabel,
-                      b.name.isEmpty ? '—' : b.name,
-                    ),
-                    _InfoRow(l.pedigreeRingNumberLabel, b.ringNumber),
-                    _InfoRow(
-                      l.pedigreeRingColourLabel,
-                      PedigreeRef.label(PedigreeRef.ringColours, b.ringColour),
+                      l.pedigreeBuyerNameLabel,
+                      b.buyerName.isEmpty ? '—' : b.buyerName,
                     ),
                     _InfoRow(
-                      l.pedigreeStatusLabel,
-                      PedigreeRef.label(PedigreeRef.statuses, b.status),
+                      l.pedigreeBuyerPhoneLabel,
+                      b.buyerPhone.isEmpty ? '—' : b.buyerPhone,
                     ),
-                    _InfoRow(
-                      l.gender,
-                      PedigreeRef.label(PedigreeRef.sexes, b.sex),
-                    ),
-                    _InfoRow(
-                      l.pedigreeOwnerLabel,
-                      b.externalOwnerName.isEmpty ? '—' : b.externalOwnerName,
-                    ),
-                    _InfoRow(l.pedigreeBirthdayLabel, b.birthday ?? '—'),
-                    _InfoRow(l.pedigreeRecordDateLabel, b.recordDate ?? '—'),
-                    _InfoRow(
-                      l.pedigreeFatherLabel,
-                      _parentLabel(state, b.father),
-                    ),
-                    _InfoRow(
-                      l.pedigreeMotherLabel,
-                      _parentLabel(state, b.mother),
-                    ),
-                    if (b.status == 'sold') ...[
-                      _InfoRow(l.pedigreeSalePriceLabel, b.salePrice ?? '—'),
-                      _InfoRow(
-                        l.pedigreeBuyerNameLabel,
-                        b.buyerName.isEmpty ? '—' : b.buyerName,
-                      ),
-                      _InfoRow(
-                        l.pedigreeBuyerPhoneLabel,
-                        b.buyerPhone.isEmpty ? '—' : b.buyerPhone,
-                      ),
-                    ],
-                    if (b.status == 'active_olr' || b.status == 'lost_olr')
-                      _InfoRow(
-                        l.pedigreePointNameLabel,
-                        b.pointName.isEmpty ? '—' : b.pointName,
-                      ),
-                    if (b.notes.isNotEmpty) _InfoRow(l.notes, b.notes),
                   ],
+                  if (b.status == 'active_olr' || b.status == 'lost_olr')
+                    _InfoRow(
+                      l.pedigreePointNameLabel,
+                      b.pointName.isEmpty ? '—' : b.pointName,
+                    ),
+                  if (b.notes.isNotEmpty) _InfoRow(l.notes, b.notes),
+                ],
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                height: 50,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    // Cross-source data: PedigreeTreeCubit is a separate
+                    // singleton from PedigreeBirdsBloc, so force a reload to
+                    // pick up any create/edit/delete made through this page.
+                    final treeCubit = sl<PedigreeTreeCubit>()..load();
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => BlocProvider.value(
+                          value: treeCubit,
+                          child: PedigreeTreePage(treeKey: b.ringNumber),
+                        ),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.account_tree_rounded),
+                  label: Text(
+                    l.pedigreeViewTreeButton,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
                 ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  height: 50,
-                  child: ElevatedButton.icon(
-                    onPressed: () {
-                      // Cross-source data: PedigreeTreeCubit is a separate
-                      // singleton from PedigreeBirdsBloc, so force a reload to
-                      // pick up any create/edit/delete made through this page.
-                      final treeCubit = sl<PedigreeTreeCubit>()..load();
-                      Navigator.push(
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => BlocProvider.value(
-                            value: treeCubit,
-                            child: PedigreeTreePage(treeKey: b.ringNumber),
+                          builder: (_) => PedigreeRelatedBirdsPage(
+                            subject: b,
+                            relation: PedigreeRelation.siblings,
                           ),
                         ),
-                      );
-                    },
-                    icon: const Icon(Icons.account_tree_rounded),
-                    label: Text(
-                      l.pedigreeViewTreeButton,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
                       ),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                      icon: const Icon(Icons.groups_outlined, size: 18),
+                      label: Text(l.pedigreeSiblingsButton),
                     ),
                   ),
-                ),
-                const SizedBox(height: 20),
-              ],
-            ),
-          );
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => PedigreeRelatedBirdsPage(
+                            subject: b,
+                            relation: PedigreeRelation.offspring,
+                          ),
+                        ),
+                      ),
+                      icon: const Icon(
+                        Icons.family_restroom_outlined,
+                        size: 18,
+                      ),
+                      label: Text(l.pedigreeOffspringButton),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+            ],
+          ),
+        );
       },
     );
   }
@@ -331,4 +378,3 @@ class _InfoRow extends StatelessWidget {
     );
   }
 }
-

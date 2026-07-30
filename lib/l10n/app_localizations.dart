@@ -236,6 +236,12 @@ abstract class AppLocalizations {
   /// **'أنثى'**
   String get female;
 
+  /// No description provided for @unknownGender.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير محدد'**
+  String get unknownGender;
+
   /// No description provided for @hatchDate.
   ///
   /// In ar, this message translates to:
@@ -1723,6 +1729,78 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يمكن تعديل العنوان والوصف والوسوم فقط، ولا يمكن تعديل الأسعار أو الطيور بعد إنشاء المزاد.'**
   String get auctionEditNote;
+
+  /// No description provided for @auctionEditTeamOnlyNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك تعديل هذا المزاد أو حذفه فقط قبل بدء موعده. بعد بدء المزاد، أي تعديل يتم من خلال فريق الدعم فقط.'**
+  String get auctionEditTeamOnlyNote;
+
+  /// No description provided for @auctionLockedAfterStartNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا المزاد بدأ بالفعل — التعديل والحذف متاحان فقط من خلال فريق الدعم.'**
+  String get auctionLockedAfterStartNote;
+
+  /// No description provided for @sellerChangesLockedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تواصل مع الدعم لإجراء التعديلات'**
+  String get sellerChangesLockedTitle;
+
+  /// No description provided for @marketBirdLockedAfterListingNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الطائر مدرج في السوق — التعديل والحذف متاحان فقط من خلال فريق الدعم.'**
+  String get marketBirdLockedAfterListingNote;
+
+  /// No description provided for @deleteAuctionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف المزاد'**
+  String get deleteAuctionTitle;
+
+  /// No description provided for @deleteAuctionConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل أنت متأكد من حذف هذا المزاد؟ لا يمكن التراجع عن هذا الإجراء.'**
+  String get deleteAuctionConfirm;
+
+  /// No description provided for @auctionDeletedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف المزاد'**
+  String get auctionDeletedSuccess;
+
+  /// No description provided for @myAuctionBirds.
+  ///
+  /// In ar, this message translates to:
+  /// **'طيور المزاد الخاصة بي'**
+  String get myAuctionBirds;
+
+  /// No description provided for @editBirdLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الطائر'**
+  String get editBirdLabel;
+
+  /// No description provided for @noAuctionBirdsYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تقم بإضافة أي طيور مزاد بعد'**
+  String get noAuctionBirdsYet;
+
+  /// No description provided for @birdUpdatedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث بيانات الطائر'**
+  String get birdUpdatedSuccess;
+
+  /// No description provided for @birdLockedAfterAuctionStartNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الطائر مدرج في مزاد بدأ بالفعل — التعديل والحذف متاحان فقط من خلال فريق الدعم.'**
+  String get birdLockedAfterAuctionStartNote;
 
   /// No description provided for @myBids.
   ///
@@ -8360,6 +8438,30 @@ abstract class AppLocalizations {
   /// **'أدخل اسم المالك'**
   String get pedigreeOwnerNameRequiredError;
 
+  /// No description provided for @pedigreeGenderRequiredError.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى اختيار جنس الطائر'**
+  String get pedigreeGenderRequiredError;
+
+  /// No description provided for @pedigreeGenderLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجنس *'**
+  String get pedigreeGenderLabel;
+
+  /// No description provided for @pedigreeSiblingsButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإخوة'**
+  String get pedigreeSiblingsButton;
+
+  /// No description provided for @pedigreeOffspringButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأبناء'**
+  String get pedigreeOffspringButton;
+
   /// No description provided for @pedigreePhotoUploadFailedError.
   ///
   /// In ar, this message translates to:
@@ -8497,6 +8599,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عند اختيار أب أو أم من طيورك، سيرث الطائر شجرة نسبه تلقائيًا.'**
   String get pedigreeParentInheritHint;
+
+  /// No description provided for @pedigreeAddNewBirdOption.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة طائر جديد'**
+  String get pedigreeAddNewBirdOption;
+
+  /// No description provided for @pedigreeQuickAddFatherTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة أب جديد'**
+  String get pedigreeQuickAddFatherTitle;
+
+  /// No description provided for @pedigreeQuickAddMotherTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة أم جديدة'**
+  String get pedigreeQuickAddMotherTitle;
 
   /// No description provided for @pedigreeSaveChangesButton.
   ///
@@ -11161,6 +11281,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم حفظ ملف PDF في الموقع الذي اخترته'**
   String get pedigreePdfSaved;
+
+  /// No description provided for @pedigreeExportImageTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصدير صورة شهادة النسب'**
+  String get pedigreeExportImageTitle;
+
+  /// No description provided for @pedigreeExportPdfTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصدير ملف PDF لشهادة النسب'**
+  String get pedigreeExportPdfTitle;
+
+  /// No description provided for @pedigreeExportFileNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الملف'**
+  String get pedigreeExportFileNameLabel;
+
+  /// No description provided for @pedigreeExportFileNameRequiredError.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل اسم الملف'**
+  String get pedigreeExportFileNameRequiredError;
+
+  /// No description provided for @pedigreeExportShareHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد حفظ الاسم، اختر الحفظ في الملفات أو إنستغرام أو فيسبوك أو واتساب أو أي تطبيق آخر متوافق.'**
+  String get pedigreeExportShareHint;
 
   /// No description provided for @akhtrMrbaaWahdaAlaAlaql.
   ///

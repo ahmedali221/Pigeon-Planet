@@ -15,14 +15,11 @@ import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../model/pedigree_tree_model.dart';
 import '../../viewmodel/pedigree_tree_cubit.dart';
 import '../widgets/pedigree_certificate.dart';
+import '../widgets/pedigree_node_actions.dart';
 import '../widgets/pedigree_node_card.dart';
-import '../widgets/pedigree_node_detail_sheet.dart';
-import '../widgets/pedigree_node_form.dart';
 import '../widgets/pedigree_tree_notes_board.dart';
 import 'pedigree_certificate_preview_page.dart';
-import 'pedigree_tree_add_page.dart';
 import 'package:pigeon_planet/l10n/app_localizations.dart';
-import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 // Holds computed layout dimensions passed through the canvas hierarchy.
 class _LP {
@@ -341,26 +338,6 @@ class _PedigreeTreePageState extends State<PedigreeTreePage> {
                       ),
             ],
           ),
-          floatingActionButton: widget.isReadOnly
-              ? null
-              : FloatingActionButton.extended(
-                  onPressed: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => BlocProvider.value(
-                        value: cubit,
-                        child: PedigreeTreeAddPage(
-                          existingTreeKey: treeKey,
-                          existingTree: tree,
-                        ),
-                      ),
-                    ),
-                  ),
-                  icon: const Icon(Icons.edit_rounded),
-                  label: Text(l.migratedText136),
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                ),
           body: tree == null
               ? const _EmptyTreeState()
               : _TreeBody(
@@ -409,7 +386,7 @@ class _EmptyTreeState extends StatelessWidget {
 
 // ── Tree body — responsive layout ────────────────────────────────────────────
 
-class _TreeBody extends StatelessWidget {
+class _TreeBody extends StatefulWidget {
   final PedigreeTree tree;
   final String treeKey;
   final bool isReadOnly;
@@ -425,9 +402,57 @@ class _TreeBody extends StatelessWidget {
   });
 
   @override
+  State<_TreeBody> createState() => _TreeBodyState();
+}
+
+class _TreeBodyState extends State<_TreeBody> {
+  static const double _minScale = 0.3;
+  static const double _maxScale = 2.5;
+  static const _outerPadding = 16.0;
+
+  final _transformController = TransformationController();
+  // Auto-fit once per tree, so switching birds re-fits, but user zooming on
+  // the same tree isn't fought on every rebuild.
+  String? _fittedTreeKey;
+
+  @override
+  void dispose() {
+    _transformController.dispose();
+    super.dispose();
+  }
+
+  void _zoomBy(double factor, Size viewport) {
+    final currentScale = _transformController.value.getMaxScaleOnAxis();
+    final targetScale = (currentScale * factor).clamp(_minScale, _maxScale);
+    final effective = targetScale / currentScale;
+    if (effective == 1.0) return;
+    final center = Offset(viewport.width / 2, viewport.height / 2);
+    final zoomMatrix = Matrix4.identity()
+      ..translateByDouble(center.dx, center.dy, 0, 1)
+      ..scaleByDouble(effective, effective, effective, 1)
+      ..translateByDouble(-center.dx, -center.dy, 0, 1);
+    _transformController.value = zoomMatrix * _transformController.value;
+  }
+
+  void _fitToScreen(double contentW, double contentH, Size viewport) {
+    final scale = math
+        .min(viewport.width / contentW, viewport.height / contentH)
+        .clamp(_minScale, 1.0);
+    final dx = ((viewport.width - contentW * scale) / 2).clamp(
+      0.0,
+      double.infinity,
+    );
+    _transformController.value = Matrix4.identity()
+      ..translateByDouble(dx, 12, 0, 1)
+      ..scaleByDouble(scale, scale, scale, 1);
+  }
+
+  @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
+        final tree = widget.tree;
+        final isReadOnly = widget.isReadOnly;
         final filledMaxGen = tree.maxGeneration;
         final layoutMaxGen = !isReadOnly && filledMaxGen < 6
             ? filledMaxGen + 1
@@ -443,32 +468,128 @@ class _TreeBody extends StatelessWidget {
         final nodeH = (nodeW * 0.87).clamp(120.0, 145.0);
 
         final lp = _LP(nodeW: nodeW, nodeH: nodeH, hGap: hGap);
+        final layout = _TreeLayout.compute(
+          tree,
+          showPlaceholders: !isReadOnly,
+          lp: lp,
+        );
 
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: RepaintBoundary(
-                key: repaintKey,
-                child: ColoredBox(
-                  color: AppColors.pageBackground,
-                  child: Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: _TreeCanvas(
-                      tree: tree,
-                      treeKey: treeKey,
-                      isReadOnly: isReadOnly,
-                      cubit: cubit,
-                      lp: lp,
+        // Mirrors the padding stack wrapping _TreeCanvas below: outer
+        // Padding(_outerPadding) + inner Padding(8) on each side.
+        const framePadding = (_outerPadding + 8) * 2;
+        final viewport = Size(constraints.maxWidth, constraints.maxHeight);
+        final contentW = layout.totalWidth + 48 + framePadding;
+        final contentH = layout.totalHeight + framePadding;
+
+        // Layout is derived purely from tree data (not from rendered sizes),
+        // so the fit scale is already known here — no need to wait a frame.
+        if (_fittedTreeKey != widget.treeKey) {
+          _fittedTreeKey = widget.treeKey;
+          _fitToScreen(contentW, contentH, viewport);
+        }
+
+        return Stack(
+          children: [
+            InteractiveViewer(
+              transformationController: _transformController,
+              constrained: false,
+              minScale: _minScale,
+              maxScale: _maxScale,
+              boundaryMargin: const EdgeInsets.all(400),
+              child: Padding(
+                padding: const EdgeInsets.all(_outerPadding),
+                child: RepaintBoundary(
+                  key: widget.repaintKey,
+                  child: ColoredBox(
+                    color: AppColors.pageBackground,
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: _TreeCanvas(
+                        tree: tree,
+                        treeKey: widget.treeKey,
+                        isReadOnly: isReadOnly,
+                        cubit: widget.cubit,
+                        lp: lp,
+                        layout: layout,
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
+            PositionedDirectional(
+              bottom: 12,
+              end: 12,
+              child: _ZoomControls(
+                onZoomIn: () => _zoomBy(1.25, viewport),
+                onZoomOut: () => _zoomBy(0.8, viewport),
+                onFit: () => _fitToScreen(contentW, contentH, viewport),
+              ),
+            ),
+          ],
         );
       },
+    );
+  }
+}
+
+// ── Zoom controls ─────────────────────────────────────────────────────────────
+
+class _ZoomControls extends StatelessWidget {
+  final VoidCallback onZoomIn;
+  final VoidCallback onZoomOut;
+  final VoidCallback onFit;
+
+  const _ZoomControls({
+    required this.onZoomIn,
+    required this.onZoomOut,
+    required this.onFit,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _ZoomButton(icon: Icons.add_rounded, onTap: onZoomIn),
+          const Divider(height: 1),
+          _ZoomButton(icon: Icons.center_focus_strong_rounded, onTap: onFit),
+          const Divider(height: 1),
+          _ZoomButton(icon: Icons.remove_rounded, onTap: onZoomOut),
+        ],
+      ),
+    );
+  }
+}
+
+class _ZoomButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _ZoomButton({required this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: SizedBox(
+        width: 40,
+        height: 40,
+        child: Icon(icon, size: 20, color: AppColors.primary),
+      ),
     );
   }
 }
@@ -560,6 +681,7 @@ class _TreeCanvas extends StatelessWidget {
   final bool isReadOnly;
   final PedigreeTreeCubit cubit;
   final _LP lp;
+  final _TreeLayout layout;
 
   const _TreeCanvas({
     required this.tree,
@@ -567,15 +689,11 @@ class _TreeCanvas extends StatelessWidget {
     required this.isReadOnly,
     required this.cubit,
     required this.lp,
+    required this.layout,
   });
 
   @override
   Widget build(BuildContext context) {
-    final layout = _TreeLayout.compute(
-      tree,
-      showPlaceholders: !isReadOnly,
-      lp: lp,
-    );
     final maxGen = layout.layouts
         .map((l) => l.position.length)
         .reduce(math.max);
@@ -612,15 +730,23 @@ class _TreeCanvas extends StatelessWidget {
                       height: lp.nodeH,
                       onTap: nl.node == null
                           ? null
-                          : () => showPedigreeNodeDetail(
+                          : () => openPedigreeTreeNode(
                               context: context,
-                              node: nl.node!,
-                              isReadOnly: isReadOnly,
-                              cubit: cubit,
                               treeKey: treeKey,
+                              position: nl.position,
+                              node: nl.node,
+                              cubit: cubit,
+                              isReadOnly: isReadOnly,
                             ),
                       onAddTap: nl.node == null && !isReadOnly
-                          ? () => _openAddNode(context, nl.position)
+                          ? () => openPedigreeTreeNode(
+                              context: context,
+                              treeKey: treeKey,
+                              position: nl.position,
+                              node: null,
+                              cubit: cubit,
+                              isReadOnly: isReadOnly,
+                            )
                           : null,
                     ),
                   ),
@@ -671,20 +797,6 @@ class _TreeCanvas extends StatelessWidget {
         ),
     ];
   }
-
-  void _openAddNode(BuildContext context, String position) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => _AddNodeSheet(
-        position: position,
-        onSave: (n) {
-          if (n != null) cubit.upsertNode(treeKey, n);
-        },
-      ),
-    );
-  }
 }
 
 // ── Lines painter ─────────────────────────────────────────────────────────────
@@ -732,90 +844,4 @@ class _LinesPainter extends CustomPainter {
   @override
   bool shouldRepaint(_LinesPainter old) =>
       old.layouts != layouts || old.filledPositions != filledPositions;
-}
-
-// ── Add node bottom sheet ─────────────────────────────────────────────────────
-
-class _AddNodeSheet extends StatefulWidget {
-  final String position;
-  final ValueChanged<PedigreeNode?> onSave;
-
-  const _AddNodeSheet({required this.position, required this.onSave});
-
-  @override
-  State<_AddNodeSheet> createState() => _AddNodeSheetState();
-}
-
-class _AddNodeSheetState extends State<_AddNodeSheet> {
-  PedigreeNode? _draft;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final label = PedigreeNode.positionLabel(widget.position);
-
-    return DraggableScrollableSheet(
-      initialChildSize: 0.85,
-      minChildSize: 0.5,
-      maxChildSize: 0.95,
-      builder: (_, scrollCtrl) => Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        ),
-        child: Column(
-          children: [
-            Center(
-              child: Container(
-                margin: const EdgeInsets.only(top: 12, bottom: 8),
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.border,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      localizedText(ar: 'إضافة: $label', en: 'Add: $label'),
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      widget.onSave(_draft);
-                      Navigator.pop(context);
-                    },
-                    child: Text(l.save),
-                  ),
-                ],
-              ),
-            ),
-            const Divider(height: 1),
-            Expanded(
-              child: ListView(
-                controller: scrollCtrl,
-                padding: const EdgeInsets.all(20),
-                children: [
-                  PedigreeNodeForm(
-                    position: widget.position,
-                    onChanged: (n) => setState(() => _draft = n),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

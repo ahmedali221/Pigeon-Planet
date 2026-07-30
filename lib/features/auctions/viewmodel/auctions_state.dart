@@ -37,6 +37,8 @@ class AuctionsState extends Equatable {
   final String? buyNowError;
   final bool isUpdating;
   final String? updateError;
+  final bool isDeleting;
+  final String? deleteError;
   final List<BidModel> myBids;
   final bool myBidsLoading;
   final bool myBidsLoadingMore;
@@ -48,6 +50,8 @@ class AuctionsState extends Equatable {
   final bool isCreatingBird;
   final AuctionBirdModel? createdBird;
   final String? birdCreateError;
+  final bool isManagingBird;
+  final String? birdManageError;
   // ── Seller Terms ──────────────────────────────────────────────────────────
   final List<SellerTermModel> sellerTerms;
   final bool sellerTermsLoading;
@@ -88,6 +92,8 @@ class AuctionsState extends Equatable {
     this.buyNowError,
     this.isUpdating = false,
     this.updateError,
+    this.isDeleting = false,
+    this.deleteError,
     this.myBids = const [],
     this.myBidsLoading = false,
     this.myBidsLoadingMore = false,
@@ -98,6 +104,8 @@ class AuctionsState extends Equatable {
     this.isCreatingBird = false,
     this.createdBird,
     this.birdCreateError,
+    this.isManagingBird = false,
+    this.birdManageError,
     this.sellerTerms = const [],
     this.sellerTermsLoading = false,
     this.isManagingTerm = false,
@@ -147,6 +155,9 @@ class AuctionsState extends Equatable {
     bool? isUpdating,
     String? updateError,
     bool clearUpdateError = false,
+    bool? isDeleting,
+    String? deleteError,
+    bool clearDeleteError = false,
     List<BidModel>? myBids,
     bool? myBidsLoading,
     bool? myBidsLoadingMore,
@@ -159,6 +170,9 @@ class AuctionsState extends Equatable {
     bool clearCreatedBird = false,
     String? birdCreateError,
     bool clearBirdCreateError = false,
+    bool? isManagingBird,
+    String? birdManageError,
+    bool clearBirdManageError = false,
     List<SellerTermModel>? sellerTerms,
     bool? sellerTermsLoading,
     bool? isManagingTerm,
@@ -202,6 +216,8 @@ class AuctionsState extends Equatable {
         buyNowError: clearBuyNowError ? null : (buyNowError ?? this.buyNowError),
         isUpdating: isUpdating ?? this.isUpdating,
         updateError: clearUpdateError ? null : (updateError ?? this.updateError),
+        isDeleting: isDeleting ?? this.isDeleting,
+        deleteError: clearDeleteError ? null : (deleteError ?? this.deleteError),
         myBids: myBids ?? this.myBids,
         myBidsLoading: myBidsLoading ?? this.myBidsLoading,
         myBidsLoadingMore: myBidsLoadingMore ?? this.myBidsLoadingMore,
@@ -212,6 +228,8 @@ class AuctionsState extends Equatable {
         isCreatingBird: isCreatingBird ?? this.isCreatingBird,
         createdBird: clearCreatedBird ? null : (createdBird ?? this.createdBird),
         birdCreateError: clearBirdCreateError ? null : (birdCreateError ?? this.birdCreateError),
+        isManagingBird: isManagingBird ?? this.isManagingBird,
+        birdManageError: clearBirdManageError ? null : (birdManageError ?? this.birdManageError),
         sellerTerms: sellerTerms ?? this.sellerTerms,
         sellerTermsLoading: sellerTermsLoading ?? this.sellerTermsLoading,
         isManagingTerm: isManagingTerm ?? this.isManagingTerm,
@@ -253,6 +271,8 @@ class AuctionsState extends Equatable {
         buyNowError,
         isUpdating,
         updateError,
+        isDeleting,
+        deleteError,
         myBids,
         myBidsLoading,
         myBidsLoadingMore,
@@ -263,6 +283,8 @@ class AuctionsState extends Equatable {
         isCreatingBird,
         createdBird?.id,
         birdCreateError,
+        isManagingBird,
+        birdManageError,
         sellerTerms,
         sellerTermsLoading,
         isManagingTerm,

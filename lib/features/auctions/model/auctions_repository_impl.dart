@@ -78,6 +78,10 @@ class AuctionsRepositoryImpl implements AuctionsRepository {
       _wrap(() => _dataSource.updateAuction(id, title: title, description: description, tags: tags));
 
   @override
+  Future<Either<Failure, void>> deleteAuction(int id) =>
+      _wrap(() => _dataSource.deleteAuction(id));
+
+  @override
   Future<Either<Failure, void>> buyNow(int itemId) =>
       _wrap(() => _dataSource.buyNow(itemId));
 
@@ -110,6 +114,14 @@ class AuctionsRepositoryImpl implements AuctionsRepository {
   @override
   Future<Either<Failure, List<AuctionBirdModel>>> getAuctionBirds() =>
       _wrap(() => _dataSource.getAuctionBirds());
+
+  @override
+  Future<Either<Failure, AuctionBirdModel>> updateAuctionBird(int id, Map<String, dynamic> data) =>
+      _wrap(() => _dataSource.updateAuctionBird(id, data));
+
+  @override
+  Future<Either<Failure, void>> deleteAuctionBird(int id) =>
+      _wrap(() => _dataSource.deleteAuctionBird(id));
 
   // ── Seller Terms ──────────────────────────────────────────────────────────
 

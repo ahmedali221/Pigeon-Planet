@@ -15,6 +15,7 @@ import '../../viewmodel/pedigree_birds_bloc.dart';
 import '../../viewmodel/pedigree_birds_event.dart';
 import '../../viewmodel/pedigree_birds_state.dart';
 import '../widgets/loft_drawer.dart';
+import '../widgets/pedigree_gender_stats.dart';
 import 'loft_filtered_birds_page.dart';
 import 'pedigree_bird_form_page.dart';
 import 'pedigrees_page.dart';
@@ -133,22 +134,24 @@ class _MyBirdsPageState extends State<MyBirdsPage> {
             ),
           ],
         ),
-        bottomNavigationBar: BlocBuilder<PedigreePackagesBloc, PedigreePackagesState>(
-          bloc: _quotaBloc,
-          builder: (context, quotaState) {
-            final activePackage = quotaState.activePackage;
-            final canAdd =
-                quotaState.status != PedigreePackagesStatus.loaded ||
-                (activePackage != null && !activePackage.isExhausted);
-            return _buildActionBar(
-              l,
-              canAdd: canAdd,
-              quotaMessage: quotaState.status == PedigreePackagesStatus.loaded
-                  ? _quotaMessage(activePackage)
-                  : null,
-            );
-          },
-        ),
+        bottomNavigationBar:
+            BlocBuilder<PedigreePackagesBloc, PedigreePackagesState>(
+              bloc: _quotaBloc,
+              builder: (context, quotaState) {
+                final activePackage = quotaState.activePackage;
+                final canAdd =
+                    quotaState.status != PedigreePackagesStatus.loaded ||
+                    (activePackage != null && !activePackage.isExhausted);
+                return _buildActionBar(
+                  l,
+                  canAdd: canAdd,
+                  quotaMessage:
+                      quotaState.status == PedigreePackagesStatus.loaded
+                      ? _quotaMessage(activePackage)
+                      : null,
+                );
+              },
+            ),
         body: BlocBuilder<PedigreeBirdsBloc, PedigreeBirdsState>(
           builder: (context, state) {
             if (state.status == PedigreeBirdsStatus.loading &&
@@ -157,10 +160,7 @@ class _MyBirdsPageState extends State<MyBirdsPage> {
             }
             if (state.status == PedigreeBirdsStatus.error &&
                 state.birds.isEmpty) {
-              return _ErrorView(
-                message: state.errorMessage,
-                onRetry: _reload,
-              );
+              return _ErrorView(message: state.errorMessage, onRetry: _reload);
             }
             if (state.birds.isEmpty) {
               return const _EmptyView();
@@ -201,10 +201,7 @@ class _MyBirdsPageState extends State<MyBirdsPage> {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (quotaMessage != null) ...[
-            _QuotaBanner(
-              message: quotaMessage,
-              onRenew: _openPedigreePackages,
-            ),
+            _QuotaBanner(message: quotaMessage, onRenew: _openPedigreePackages),
             const SizedBox(height: 10),
           ],
           Row(
@@ -265,6 +262,7 @@ class _CategoryAnalyticsGrid extends StatelessWidget {
           _CategoryTile(
             label: _kAllBirdsOption.label,
             count: birds.length,
+            genderCounts: PedigreeGenderCounts.fromBirds(birds),
             color: AppColors.primary,
             imageAsset: _kAllBirdsImage,
             onTap: () => onCategoryTap(_kAllBirdsOption),
@@ -274,6 +272,9 @@ class _CategoryAnalyticsGrid extends StatelessWidget {
             _CategoryTile(
               label: option.label,
               count: (byStatus[option.value] ?? const []).length,
+              genderCounts: PedigreeGenderCounts.fromBirds(
+                byStatus[option.value] ?? const [],
+              ),
               color: _categoryColor(option.value),
               imageAsset: _kCategoryImages[option.value],
               onTap: () => onCategoryTap(option),
@@ -301,6 +302,7 @@ class _CategoryAnalyticsGrid extends StatelessWidget {
 class _CategoryTile extends StatelessWidget {
   final String label;
   final int count;
+  final PedigreeGenderCounts genderCounts;
   final Color color;
   final String? imageAsset;
   final VoidCallback onTap;
@@ -308,6 +310,7 @@ class _CategoryTile extends StatelessWidget {
   const _CategoryTile({
     required this.label,
     required this.count,
+    required this.genderCounts,
     required this.color,
     this.imageAsset,
     required this.onTap,
@@ -327,6 +330,11 @@ class _CategoryTile extends StatelessWidget {
               imageAsset == null
                   ? ColoredBox(color: color)
                   : Image.asset(imageAsset!, fit: BoxFit.cover),
+              PositionedDirectional(
+                top: 12,
+                end: 12,
+                child: PedigreeGenderBadgeRow(counts: genderCounts),
+              ),
               PositionedDirectional(
                 start: 16,
                 bottom: 16,
@@ -398,7 +406,10 @@ class _QuotaBanner extends StatelessWidget {
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(fontSize: 12, color: AppColors.textPrimary),
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.textPrimary,
+              ),
             ),
           ),
           TextButton(
@@ -430,10 +441,7 @@ class _EmptyView extends StatelessWidget {
         children: [
           Icon(Icons.egg_outlined, size: 44, color: AppColors.textHint),
           SizedBox(height: 12),
-          Text(
-            l.noBirdsYet,
-            style: TextStyle(color: AppColors.textSecondary),
-          ),
+          Text(l.noBirdsYet, style: TextStyle(color: AppColors.textSecondary)),
         ],
       ),
     );

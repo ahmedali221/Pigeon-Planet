@@ -7,6 +7,7 @@ import '../../model/pedigree_document_model.dart';
 import '../../viewmodel/pedigrees_bloc.dart';
 import '../../viewmodel/pedigrees_event.dart';
 import '../../viewmodel/pedigrees_state.dart';
+import '../widgets/pedigree_certificate_viewer.dart';
 import 'pedigree_review_editor_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
@@ -111,8 +112,11 @@ class _PedigreeDetailPageState extends State<PedigreeDetailPage> {
               children: [
                 _StatusCard(doc: doc),
                 SizedBox(height: 16),
-                if (doc.fileUrl != null) ...[
-                  _FilePreviewCard(url: doc.fileUrl!),
+                if ((doc.previewUrl ?? doc.fileUrl) != null) ...[
+                  _FilePreviewCard(
+                    previewUrl: doc.previewUrl,
+                    fileUrl: doc.fileUrl,
+                  ),
                   SizedBox(height: 16),
                 ],
                 _ExtractedFieldsCard(doc: doc),
@@ -247,14 +251,21 @@ class _StatusCard extends StatelessWidget {
 // ── File preview ──────────────────────────────────────────────────────────────
 
 class _FilePreviewCard extends StatelessWidget {
-  final String url;
-  const _FilePreviewCard({required this.url});
+  final String? previewUrl;
+  final String? fileUrl;
+  const _FilePreviewCard({required this.previewUrl, required this.fileUrl});
+
+  bool get _isPdf => (fileUrl ?? '').toLowerCase().endsWith('.pdf');
 
   @override
   Widget build(BuildContext context) {
+    // A PDF only gets a renderable preview once the backend rasterizes it
+    // into previewUrl; without that there's nothing to display or zoom into.
+    final imageUrl = previewUrl ?? (_isPdf ? null : fileUrl);
+
     return Container(
       width: double.infinity,
-      height: 180,
+      height: 320,
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
@@ -267,7 +278,7 @@ class _FilePreviewCard extends StatelessWidget {
         ],
       ),
       clipBehavior: Clip.hardEdge,
-      child: url.toLowerCase().endsWith('.pdf')
+      child: imageUrl == null
           ? Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -285,17 +296,9 @@ class _FilePreviewCard extends StatelessWidget {
                 ],
               ),
             )
-          : Image.network(
-              url,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => Center(
-                child: Icon(
-                  Icons.broken_image_outlined,
-                  color: AppColors.textHint,
-                  size: 40,
-                ),
-              ),
-            ),
+          // Same zoomable viewer (pinch, double-tap, +/- controls) as the
+          // review editor's certificate panel, for a consistent zoom feel.
+          : PedigreeCertificateViewer(imageUrl: imageUrl, isPdf: _isPdf),
     );
   }
 }
@@ -341,8 +344,9 @@ class _ExtractedFieldsCard extends StatelessWidget {
             )
           else
             for (int i = 0; i < doc.extractedBoxes.length; i++) ...[
-              if (i > 0) Divider(height: 20),
-              _BoxSummaryRow(
+              if (i > 0) const SizedBox(height: 10),
+              _ExtractedBoxCard(
+                index: i,
                 box: doc.extractedBoxes[i] as Map<String, dynamic>,
               ),
             ],
@@ -352,37 +356,176 @@ class _ExtractedFieldsCard extends StatelessWidget {
   }
 }
 
-class _BoxSummaryRow extends StatelessWidget {
+class _ExtractedBoxCard extends StatelessWidget {
+  final int index;
   final Map<String, dynamic> box;
-  const _BoxSummaryRow({required this.box});
+  const _ExtractedBoxCard({required this.index, required this.box});
 
   @override
   Widget build(BuildContext context) {
     final lines = (box['lines'] as List<dynamic>? ?? const [])
         .map((e) => e.toString())
         .where((s) => s.trim().isNotEmpty)
-        .join(' / ');
+        .toList();
     final ocrError = box['ocr_error'] as String?;
+    final ringNumber = lines.isNotEmpty ? lines.first : '';
+    final name = lines.length > 1 ? lines[1] : '';
+    final description = lines.length > 2 ? lines.sublist(2).join('\n') : '';
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.inputBg,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.auto_awesome_rounded,
+                size: 18,
+                color: AppColors.purple,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  localizedText(
+                    ar: 'سجل مكتشف ${index + 1}',
+                    en: 'Detected entry ${index + 1}',
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.purpleLight,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  box['box_id'] as String? ?? '—',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.purple,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (lines.isEmpty && ocrError?.isNotEmpty == true)
+            const _OcrErrorMessage()
+          else ...[
+            _DetectedValueRow(
+              icon: Icons.tag_rounded,
+              label: AppLocalizations.of(context).rqmAlhlqa,
+              value: ringNumber,
+            ),
+            const SizedBox(height: 10),
+            _DetectedValueRow(
+              icon: Icons.flutter_dash_rounded,
+              label: AppLocalizations.of(context).no96,
+              value: name,
+            ),
+            const SizedBox(height: 10),
+            _DetectedValueRow(
+              icon: Icons.notes_rounded,
+              label: AppLocalizations.of(context).description,
+              value: description,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _DetectedValueRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+
+  const _DetectedValueRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final hasValue = value.trim().isNotEmpty;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
-          width: 60,
-          child: Text(
-            box['box_id'] as String? ?? '—',
-            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+        Icon(icon, size: 17, color: AppColors.textSecondary),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                hasValue
+                    ? value
+                    : localizedText(ar: 'لم يتم اكتشافه', en: 'Not detected'),
+                softWrap: true,
+                style: TextStyle(
+                  fontSize: 13,
+                  height: 1.35,
+                  color: hasValue ? AppColors.textPrimary : AppColors.textHint,
+                ),
+              ),
+            ],
           ),
         ),
+      ],
+    );
+  }
+}
+
+class _OcrErrorMessage extends StatelessWidget {
+  const _OcrErrorMessage();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(
+          Icons.warning_amber_rounded,
+          size: 18,
+          color: AppColors.error,
+        ),
+        const SizedBox(width: 8),
         Expanded(
           child: Text(
-            lines.isNotEmpty
-                ? lines
-                : (ocrError?.isNotEmpty == true ? AppLocalizations.of(context).tathrtAlqraa : '—'),
-            style: TextStyle(
-              fontSize: 13,
-              color: lines.isNotEmpty
-                  ? AppColors.textPrimary
-                  : AppColors.textHint,
+            localizedText(
+              ar: 'تعذرت قراءة هذا السجل. يمكنك تصحيحه في شاشة المراجعة.',
+              en: 'This entry could not be read. You can correct it in Review & Edit.',
+            ),
+            style: const TextStyle(
+              fontSize: 12,
+              height: 1.35,
+              color: AppColors.error,
             ),
           ),
         ),

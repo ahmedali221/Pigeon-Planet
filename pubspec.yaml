@@ -76,12 +76,6 @@ dependencies:
   share_plus: ^12.0.2
   pdf: ^3.12.0
 
-  # Save exported pedigree images to the device gallery
-  gal: ^2.3.0
-
-  # Save exported pedigree PDFs to device storage (Downloads / Files app)
-  file_saver: ^0.2.14
-
 dev_dependencies:
   flutter_test:
     sdk: flutter

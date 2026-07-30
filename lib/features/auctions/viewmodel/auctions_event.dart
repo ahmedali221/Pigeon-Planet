@@ -143,6 +143,14 @@ class AuctionUpdateRequested extends AuctionsEvent {
   List<Object?> get props => [auctionId, title, description, tags];
 }
 
+class AuctionDeleteRequested extends AuctionsEvent {
+  final int auctionId;
+  const AuctionDeleteRequested(this.auctionId);
+
+  @override
+  List<Object?> get props => [auctionId];
+}
+
 class AuctionBuyNowRequested extends AuctionsEvent {
   final int itemId;
   const AuctionBuyNowRequested(this.itemId);
@@ -169,6 +177,23 @@ class AuctionBirdCreateRequested extends AuctionsEvent {
 
 class AuctionBirdsRequested extends AuctionsEvent {
   const AuctionBirdsRequested();
+}
+
+class AuctionBirdUpdateRequested extends AuctionsEvent {
+  final int id;
+  final Map<String, dynamic> data;
+  const AuctionBirdUpdateRequested({required this.id, required this.data});
+
+  @override
+  List<Object?> get props => [id, data];
+}
+
+class AuctionBirdDeleteRequested extends AuctionsEvent {
+  final int id;
+  const AuctionBirdDeleteRequested(this.id);
+
+  @override
+  List<Object?> get props => [id];
 }
 
 class SellerTermsRequested extends AuctionsEvent {

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,6 +11,7 @@ import '../../../../core/services/cloudinary_service.dart';
 import '../../../../core/widgets/file_source_sheet.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../model/pedigree_document_model.dart';
+import '../../model/pedigree_reference_data.dart';
 import '../../model/pedigree_review_node.dart';
 import '../../model/pedigree_tree_model.dart';
 import '../../viewmodel/pedigree_box_mapper.dart';
@@ -17,14 +19,15 @@ import '../../viewmodel/pedigree_tree_cubit.dart';
 import '../../viewmodel/pedigrees_bloc.dart';
 import '../../viewmodel/pedigrees_event.dart';
 import '../../viewmodel/pedigrees_state.dart';
+import '../widgets/pedigree_certificate_viewer.dart';
 import 'pedigree_tree_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 /// Split-screen review editor: the original certificate (zoomable, with box
 /// overlays) beside an editable pedigree laid out in the same order. Tapping a
-/// box highlights its field and vice-versa. Ends with a gender bottom sheet,
-/// then saves the whole tree in one call.
+/// box highlights its field and vice-versa. Ends with a gender + bird-status
+/// bottom sheet, then saves the whole tree in one call.
 class PedigreeReviewEditorPage extends StatefulWidget {
   final PedigreeDocumentModel document;
 
@@ -36,10 +39,12 @@ class PedigreeReviewEditorPage extends StatefulWidget {
 }
 
 class _PedigreeReviewEditorPageState extends State<PedigreeReviewEditorPage> {
+  static const String _addGenerationPickerValue = '__add_generation__';
+
   late final List<PedigreeBox> _boxes;
-  late final Map<String, PedigreeBox> _pathToBox;
-  late final Map<int, String> _boxIndexToPath;
-  late final int _maxGen;
+  late Map<String, PedigreeBox> _pathToBox;
+  late Map<int, String> _boxIndexToPath;
+  late int _maxGen;
   late final Map<String, _CellState> _cells;
 
   String? _selectedPath;
@@ -52,24 +57,39 @@ class _PedigreeReviewEditorPageState extends State<PedigreeReviewEditorPage> {
     super.initState();
     _boxes = PedigreeBox.parseAll(widget.document.extractedBoxes);
     _pathToBox = PedigreeBoxMapper.mapToPositions(_boxes);
-    _boxIndexToPath = {
-      for (final entry in _pathToBox.entries) entry.value.index: entry.key,
-    };
+    _rebuildReverseMapping();
     _maxGen = _boxes.isEmpty
         ? 1
         : PedigreeBoxMapper.maxAssignedGeneration(_pathToBox);
 
     _cells = {};
     for (int gen = 0; gen <= _maxGen; gen++) {
-      for (final path in PedigreeNode.positionsForGeneration(gen)) {
-        final box = _pathToBox[path];
-        _cells[path] = _CellState(
-          path: path,
-          box: box,
-          onChanged: () => setState(() {}),
-        );
-      }
+      _createGenerationCells(gen);
     }
+  }
+
+  void _rebuildReverseMapping() {
+    _boxIndexToPath = {
+      for (final entry in _pathToBox.entries) entry.value.index: entry.key,
+    };
+  }
+
+  void _createGenerationCells(int generation) {
+    for (final path in PedigreeNode.positionsForGeneration(generation)) {
+      _cells[path] = _CellState(
+        path: path,
+        box: _pathToBox[path],
+        onChanged: () => setState(() {}),
+      );
+    }
+  }
+
+  void _addGeneration() {
+    if (_maxGen >= PedigreeBoxMapper.maxGeneration) return;
+    setState(() {
+      _maxGen += 1;
+      _createGenerationCells(_maxGen);
+    });
   }
 
   @override
@@ -82,6 +102,130 @@ class _PedigreeReviewEditorPageState extends State<PedigreeReviewEditorPage> {
 
   void _select(String? path) {
     setState(() => _selectedPath = path);
+  }
+
+  Future<void> _handleBoxTap(PedigreeBox box) async {
+    final mappedPath = _boxIndexToPath[box.index];
+    if (mappedPath != null) {
+      _select(mappedPath);
+      return;
+    }
+
+    final path = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) => _PathPickerSheet(
+        box: box,
+        paths: _cells.keys.toList(),
+        pathToBox: _pathToBox,
+        canAddGeneration: _maxGen < PedigreeBoxMapper.maxGeneration,
+      ),
+    );
+    if (!mounted || path == null) return;
+    if (path == _addGenerationPickerValue) {
+      _addGeneration();
+      await _handleBoxTap(box);
+      return;
+    }
+    await _assignBoxToPath(box, path);
+  }
+
+  Future<void> _showBoxPicker(_CellState cell) async {
+    final result = await showModalBottomSheet<int>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => _BoxPickerSheet(
+        boxes: _boxes,
+        path: cell.path,
+        pathToBox: _pathToBox,
+      ),
+    );
+    if (result == null || !mounted) return;
+    if (result == -1) {
+      _unlinkBox(cell.path);
+      return;
+    }
+    final box = _boxes.firstWhere((candidate) => candidate.index == result);
+    await _assignBoxToPath(box, cell.path);
+  }
+
+  Future<void> _assignBoxToPath(PedigreeBox box, String targetPath) async {
+    final sourcePath = _boxIndexToPath[box.index];
+    if (sourcePath == targetPath) {
+      _select(targetPath);
+      return;
+    }
+
+    final targetCell = _cells[targetPath]!;
+    final sourceCell = sourcePath == null ? null : _cells[sourcePath];
+    final dirtyCells = [
+      if (targetCell.dirty) targetCell,
+      if (sourceCell?.dirty == true) sourceCell!,
+    ];
+    if (dirtyCells.isNotEmpty && !await _confirmMappingReplacement()) return;
+    if (!mounted) return;
+
+    final displacedBox = targetCell.box;
+    final updatedMapping = PedigreeBoxMapper.reassignBox(
+      _pathToBox,
+      box: box,
+      targetPath: targetPath,
+    );
+    setState(() {
+      if (sourcePath != null && sourceCell != null) {
+        sourceCell.applyBox(displacedBox, notify: false);
+      }
+
+      targetCell.applyBox(box, notify: false);
+      _pathToBox = updatedMapping;
+      _rebuildReverseMapping();
+      _selectedPath = targetPath;
+    });
+  }
+
+  void _unlinkBox(String path) {
+    final cell = _cells[path];
+    if (cell?.box == null) return;
+    setState(() {
+      cell!.applyBox(null, replaceText: false, notify: false);
+      _pathToBox.remove(path);
+      _rebuildReverseMapping();
+      _selectedPath = path;
+    });
+  }
+
+  Future<bool> _confirmMappingReplacement() async {
+    return await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: Text(
+              localizedText(ar: 'تغيير ربط المربع؟', en: 'Change box mapping?'),
+            ),
+            content: Text(
+              localizedText(
+                ar: 'سيتم استبدال النص المعدّل في الخانات المتأثرة بنص OCR للمربعات الجديدة.',
+                en: 'Edited text in the affected cells will be replaced with the newly mapped boxes’ OCR text.',
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: Text(localizedText(ar: 'إلغاء', en: 'Cancel')),
+              ),
+              ElevatedButton(
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: Text(localizedText(ar: 'تغيير', en: 'Change')),
+              ),
+            ],
+          ),
+        ) ??
+        false;
   }
 
   String? _validate() {
@@ -121,18 +265,33 @@ class _PedigreeReviewEditorPageState extends State<PedigreeReviewEditorPage> {
       );
       return;
     }
-    final sex = await showModalBottomSheet<String>(
+    final result = await showModalBottomSheet<Map<String, String>>(
       context: context,
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (_) => const _GenderSheet(),
+      builder: (_) => const _FinalizeSheet(),
     );
-    if (sex == null || !mounted) return;
-    await _save(sex);
+    if (result == null || !mounted) return;
+    await _save(
+      subjectSex: result['sex']!,
+      subjectStatus: result['status']!,
+      salePrice: result['salePrice'],
+      buyerName: result['buyerName'],
+      buyerPhone: result['buyerPhone'],
+      pointName: result['pointName'],
+    );
   }
 
-  Future<void> _save(String subjectSex) async {
+  Future<void> _save({
+    required String subjectSex,
+    required String subjectStatus,
+    String? salePrice,
+    String? buyerName,
+    String? buyerPhone,
+    String? pointName,
+  }) async {
     setState(() => _uploading = true);
     final filled = _cells.values
         .where((c) => c.ringCtrl.text.trim().isNotEmpty)
@@ -176,8 +335,13 @@ class _PedigreeReviewEditorPageState extends State<PedigreeReviewEditorPage> {
               ? null
               : cell.descCtrl.text.trim(),
           photo: photoUrl,
-          // The subject's gender was chosen in the bottom sheet.
+          // The subject's gender and status were chosen in the bottom sheet.
           sex: cell.path.isEmpty ? subjectSex : null,
+          status: cell.path.isEmpty ? subjectStatus : null,
+          salePrice: cell.path.isEmpty ? salePrice : null,
+          buyerName: cell.path.isEmpty ? buyerName : null,
+          buyerPhone: cell.path.isEmpty ? buyerPhone : null,
+          pointName: cell.path.isEmpty ? pointName : null,
         ),
       );
     }
@@ -194,6 +358,22 @@ class _PedigreeReviewEditorPageState extends State<PedigreeReviewEditorPage> {
     final path = file?.path;
     if (path == null) return;
     setState(() => cell.localPhotoPath = path);
+  }
+
+  Future<void> _openEditSheet(_CellState cell) async {
+    _select(cell.path);
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => _EditCellSheet(
+        cell: cell,
+        onPickPhoto: () => _pickPhoto(cell),
+        onManageMapping: () => _showBoxPicker(cell),
+      ),
+    );
   }
 
   @override
@@ -217,6 +397,7 @@ class _PedigreeReviewEditorPageState extends State<PedigreeReviewEditorPage> {
         backgroundColor: AppColors.pageBackground,
         appBar: PPWAppBar(
           title: localizedText(ar: 'مراجعة وتعديل', en: 'Review & Edit'),
+          showCartAction: false,
         ),
         body: SafeArea(
           child: Column(
@@ -236,20 +417,23 @@ class _PedigreeReviewEditorPageState extends State<PedigreeReviewEditorPage> {
   Widget _buildSplit(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isWide = constraints.maxWidth >= 600;
-        final imagePanel = _ImagePanel(
+        final isWide = constraints.maxWidth >= 900;
+        final imagePanel = PedigreeCertificateViewer(
           imageUrl: widget.document.previewUrl ?? widget.document.fileUrl,
+          isPdf: _isPdfUrl(widget.document.fileUrl),
           boxes: _boxes,
           boxIndexToPath: _boxIndexToPath,
           selectedPath: _selectedPath,
-          onBoxTapped: _select,
+          onBoxTapped: _handleBoxTap,
         );
-        final gridPanel = _GridPanel(
+        final treePanel = _TreeEditorPanel(
           cells: _cells,
           maxGen: _maxGen,
           selectedPath: _selectedPath,
-          onCellTapped: _select,
-          onPickPhoto: _pickPhoto,
+          onNodeTapped: _openEditSheet,
+          onAddGeneration: _maxGen < PedigreeBoxMapper.maxGeneration
+              ? _addGeneration
+              : null,
         );
 
         if (isWide) {
@@ -266,7 +450,7 @@ class _PedigreeReviewEditorPageState extends State<PedigreeReviewEditorPage> {
                   );
                 }),
               ),
-              Expanded(child: gridPanel),
+              Expanded(child: treePanel),
             ],
           );
         }
@@ -283,11 +467,17 @@ class _PedigreeReviewEditorPageState extends State<PedigreeReviewEditorPage> {
                 );
               }),
             ),
-            Expanded(child: gridPanel),
+            Expanded(child: treePanel),
           ],
         );
       },
     );
+  }
+
+  bool _isPdfUrl(String? url) {
+    if (url == null) return false;
+    final path = Uri.tryParse(url)?.path ?? url;
+    return path.toLowerCase().endsWith('.pdf');
   }
 
   void _showSuccessThenExit() {
@@ -353,7 +543,7 @@ class _PedigreeReviewEditorPageState extends State<PedigreeReviewEditorPage> {
 
 class _CellState {
   final String path;
-  final PedigreeBox? box;
+  PedigreeBox? box;
   final TextEditingController ringCtrl;
   final TextEditingController nameCtrl;
   final TextEditingController descCtrl;
@@ -363,21 +553,25 @@ class _CellState {
   String? localPhotoPath;
   bool dirty = false;
 
-  final String _initialRing;
-  final String _initialName;
-  final String _initialDesc;
+  String _initialRing;
+  String _initialName;
+  String _initialDesc;
+  final VoidCallback _onChanged;
+  bool _syncingBox = false;
 
   _CellState({
     required this.path,
     required this.box,
     required VoidCallback onChanged,
-  }) : _initialRing = box?.ringGuess ?? '',
+  }) : _onChanged = onChanged,
+       _initialRing = box?.ringGuess ?? '',
        _initialName = box?.nameGuess ?? '',
        _initialDesc = box?.descriptionGuess ?? '',
        ringCtrl = TextEditingController(text: box?.ringGuess ?? ''),
        nameCtrl = TextEditingController(text: box?.nameGuess ?? ''),
        descCtrl = TextEditingController(text: box?.descriptionGuess ?? '') {
     void listen() {
+      if (_syncingBox) return;
       final nowDirty =
           ringCtrl.text != _initialRing ||
           nameCtrl.text != _initialName ||
@@ -393,6 +587,29 @@ class _CellState {
     descCtrl.addListener(listen);
   }
 
+  void applyBox(
+    PedigreeBox? value, {
+    bool replaceText = true,
+    bool notify = true,
+  }) {
+    box = value;
+    if (replaceText) {
+      _syncingBox = true;
+      final ring = value?.ringGuess ?? '';
+      final name = value?.nameGuess ?? '';
+      final description = value?.descriptionGuess ?? '';
+      ringCtrl.text = ring;
+      nameCtrl.text = name;
+      descCtrl.text = description;
+      _initialRing = ring;
+      _initialName = name;
+      _initialDesc = description;
+      dirty = false;
+      _syncingBox = false;
+    }
+    if (notify) _onChanged();
+  }
+
   void dispose() {
     ringCtrl.dispose();
     nameCtrl.dispose();
@@ -403,344 +620,700 @@ class _CellState {
   }
 }
 
-// ── Image panel (zoomable + box overlays) ─────────────────────────────────────
+// ── Tree editor panel (editable, laid out like the saved pedigree tree) ───────
 
-class _ImagePanel extends StatefulWidget {
-  final String? imageUrl;
-  final List<PedigreeBox> boxes;
-  final Map<int, String> boxIndexToPath;
-  final String? selectedPath;
-  final ValueChanged<String?> onBoxTapped;
+// Holds computed layout dimensions passed through the canvas hierarchy.
+class _TreeLP {
+  final double nodeW;
+  final double nodeH;
+  final double hGap;
+  final double vGap = 10.0;
+  final double headerH = 28.0;
 
-  const _ImagePanel({
-    required this.imageUrl,
-    required this.boxes,
-    required this.boxIndexToPath,
-    required this.selectedPath,
-    required this.onBoxTapped,
-  });
-
-  @override
-  State<_ImagePanel> createState() => _ImagePanelState();
+  const _TreeLP({required this.nodeW, required this.nodeH, required this.hGap});
 }
 
-class _ImagePanelState extends State<_ImagePanel> {
-  final TransformationController _controller = TransformationController();
-  Future<double>? _aspectFuture;
-  TapDownDetails? _lastTap;
+class _TreeNodeLayout {
+  final String path;
+  final double left;
+  final double top;
 
-  @override
-  void initState() {
-    super.initState();
-    if (widget.imageUrl != null) {
-      _aspectFuture = _resolveAspect(widget.imageUrl!);
-    }
-  }
+  const _TreeNodeLayout({required this.path, required this.left, required this.top});
 
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  Future<double> _resolveAspect(String url) async {
-    final image = NetworkImage(url);
-    final stream = image.resolve(const ImageConfiguration());
-    final completer = Completer<double>();
-    late final ImageStreamListener listener;
-    listener = ImageStreamListener(
-      (info, _) {
-        if (!completer.isCompleted) {
-          completer.complete(info.image.width / info.image.height);
-        }
-        stream.removeListener(listener);
-      },
-      onError: (error, _) {
-        if (!completer.isCompleted) completer.complete(1.0);
-        stream.removeListener(listener);
-      },
-    );
-    stream.addListener(listener);
-    return completer.future;
-  }
-
-  void _handleDoubleTap() {
-    if (_controller.value.isIdentity()) {
-      final position = _lastTap?.localPosition ?? Offset.zero;
-      final scaled = Matrix4.identity()
-        ..translateByDouble(-position.dx * 1.5, -position.dy * 1.5, 0, 1)
-        ..scaleByDouble(2.5, 2.5, 2.5, 1);
-      _controller.value = scaled;
-    } else {
-      _controller.value = Matrix4.identity();
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (widget.imageUrl == null) {
-      return Container(
-        color: Colors.black12,
-        child: const Center(child: Icon(Icons.image_not_supported_outlined)),
-      );
-    }
-    return Container(
-      color: Colors.black,
-      child: FutureBuilder<double>(
-        future: _aspectFuture,
-        builder: (context, snapshot) {
-          if (!snapshot.hasData) {
-            return const Center(
-              child: CircularProgressIndicator(color: Colors.white),
-            );
-          }
-          final aspect = snapshot.data!;
-          return GestureDetector(
-            onDoubleTapDown: (d) => _lastTap = d,
-            onDoubleTap: _handleDoubleTap,
-            child: InteractiveViewer(
-              transformationController: _controller,
-              minScale: 1,
-              maxScale: 5,
-              child: Center(
-                child: AspectRatio(
-                  aspectRatio: aspect,
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final w = constraints.maxWidth;
-                      final h = constraints.maxHeight;
-                      return Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          Image.network(widget.imageUrl!, fit: BoxFit.fill),
-                          for (final box in widget.boxes)
-                            _BoxOverlay(
-                              box: box,
-                              width: w,
-                              height: h,
-                              selected:
-                                  widget.boxIndexToPath[box.index] != null &&
-                                  widget.boxIndexToPath[box.index] ==
-                                      widget.selectedPath,
-                              hasPath:
-                                  widget.boxIndexToPath[box.index] != null,
-                              onTap: () => widget.onBoxTapped(
-                                widget.boxIndexToPath[box.index],
-                              ),
-                            ),
-                        ],
-                      );
-                    },
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
+  Offset centerLeft(_TreeLP lp) => Offset(left, top + lp.nodeH / 2 + lp.headerH);
+  Offset centerRight(_TreeLP lp) =>
+      Offset(left + lp.nodeW, top + lp.nodeH / 2 + lp.headerH);
 }
 
-class _BoxOverlay extends StatelessWidget {
-  final PedigreeBox box;
-  final double width;
-  final double height;
-  final bool selected;
-  final bool hasPath;
-  final VoidCallback onTap;
-
-  const _BoxOverlay({
-    required this.box,
-    required this.width,
-    required this.height,
-    required this.selected,
-    required this.hasPath,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final color = selected
-        ? AppColors.purple
-        : hasPath
-        ? AppColors.primary
-        : Colors.white54;
-    return Positioned(
-      left: box.x0 * width,
-      top: box.y0 * height,
-      width: (box.x1 - box.x0) * width,
-      height: (box.y1 - box.y0) * height,
-      child: GestureDetector(
-        onTap: hasPath ? onTap : null,
-        child: Container(
-          decoration: BoxDecoration(
-            color: selected
-                ? AppColors.purple.withValues(alpha: 0.25)
-                : Colors.transparent,
-            border: Border.all(color: color, width: selected ? 2.5 : 1.5),
-            borderRadius: BorderRadius.circular(4),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ── Grid panel (editable, certificate order) ──────────────────────────────────
-
-class _GridPanel extends StatelessWidget {
+class _TreeEditorPanel extends StatefulWidget {
   final Map<String, _CellState> cells;
   final int maxGen;
   final String? selectedPath;
-  final ValueChanged<String?> onCellTapped;
-  final ValueChanged<_CellState> onPickPhoto;
+  final ValueChanged<_CellState> onNodeTapped;
+  final VoidCallback? onAddGeneration;
 
-  const _GridPanel({
+  const _TreeEditorPanel({
     required this.cells,
     required this.maxGen,
     required this.selectedPath,
-    required this.onCellTapped,
-    required this.onPickPhoto,
+    required this.onNodeTapped,
+    required this.onAddGeneration,
+  });
+
+  @override
+  State<_TreeEditorPanel> createState() => _TreeEditorPanelState();
+}
+
+class _TreeEditorPanelState extends State<_TreeEditorPanel> {
+  static const double _minScale = 0.4;
+  static const double _maxScale = 2.5;
+
+  final _transformController = TransformationController();
+  // Auto-fit once per generation count, so adding a generation re-fits but
+  // typing/mapping edits at the same depth don't fight the user's zoom.
+  int? _fittedMaxGen;
+
+  @override
+  void dispose() {
+    _transformController.dispose();
+    super.dispose();
+  }
+
+  void _zoomBy(double factor, Size viewport) {
+    final currentScale = _transformController.value.getMaxScaleOnAxis();
+    final targetScale = (currentScale * factor).clamp(_minScale, _maxScale);
+    final effective = targetScale / currentScale;
+    if (effective == 1.0) return;
+    final center = Offset(viewport.width / 2, viewport.height / 2);
+    final zoomMatrix = Matrix4.identity()
+      ..translateByDouble(center.dx, center.dy, 0, 1)
+      ..scaleByDouble(effective, effective, effective, 1)
+      ..translateByDouble(-center.dx, -center.dy, 0, 1);
+    _transformController.value = zoomMatrix * _transformController.value;
+  }
+
+  void _fitToScreen(double contentW, double contentH, Size viewport) {
+    final scale = math
+        .min(viewport.width / contentW, viewport.height / contentH)
+        .clamp(_minScale, 1.0);
+    final dx = ((viewport.width - contentW * scale) / 2).clamp(
+      0.0,
+      double.infinity,
+    );
+    _transformController.value = Matrix4.identity()
+      ..translateByDouble(dx, 12, 0, 1)
+      ..scaleByDouble(scale, scale, scale, 1);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        _GenerationToolbar(
+          maxGeneration: widget.maxGen,
+          onAddGeneration: widget.onAddGeneration,
+        ),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              const hGap = 20.0;
+              const padding = 32.0;
+              final totalCols = widget.maxGen + 1;
+              final fittedW =
+                  (constraints.maxWidth - padding - hGap * (totalCols - 1)) /
+                  totalCols;
+              final nodeW = fittedW.clamp(120.0, 165.0);
+              final nodeH = (nodeW * 0.72).clamp(90.0, 120.0);
+              final lp = _TreeLP(nodeW: nodeW, nodeH: nodeH, hGap: hGap);
+
+              final totalSlots = math.max(1, 1 << widget.maxGen);
+              final nodeAreaH = totalSlots * (lp.nodeH + lp.vGap) - lp.vGap;
+
+              final layouts = <_TreeNodeLayout>[];
+              for (int gen = 0; gen <= widget.maxGen; gen++) {
+                final cellH = (nodeAreaH + lp.vGap) / math.max(1, 1 << gen);
+                for (final path in PedigreeNode.positionsForGeneration(gen)) {
+                  final slot = PedigreeNode.slotIndex(path);
+                  layouts.add(
+                    _TreeNodeLayout(
+                      path: path,
+                      left: gen * (lp.nodeW + lp.hGap),
+                      top: slot * cellH + (cellH - lp.nodeH) / 2,
+                    ),
+                  );
+                }
+              }
+
+              final contentW = totalCols * (lp.nodeW + lp.hGap) - lp.hGap;
+              final contentH = lp.headerH + nodeAreaH + 24;
+              final viewport = Size(constraints.maxWidth, constraints.maxHeight);
+
+              if (_fittedMaxGen != widget.maxGen) {
+                _fittedMaxGen = widget.maxGen;
+                _fitToScreen(contentW, contentH, viewport);
+              }
+
+              return Stack(
+                children: [
+                  InteractiveViewer(
+                    transformationController: _transformController,
+                    constrained: false,
+                    minScale: _minScale,
+                    maxScale: _maxScale,
+                    boundaryMargin: const EdgeInsets.all(300),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: SizedBox(
+                        width: contentW,
+                        height: contentH,
+                        child: Stack(
+                          children: [
+                            for (int gen = 0; gen <= widget.maxGen; gen++)
+                              Positioned(
+                                left: gen * (lp.nodeW + lp.hGap),
+                                top: 0,
+                                width: lp.nodeW,
+                                height: lp.headerH,
+                                child: Center(
+                                  child: Text(
+                                    PedigreeNode.generationName(gen),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.pedigreeGenerationColor(
+                                        gen,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            Positioned.fill(
+                              child: CustomPaint(
+                                painter: _TreeLinesPainter(
+                                  layouts: layouts,
+                                  cells: widget.cells,
+                                  lp: lp,
+                                ),
+                              ),
+                            ),
+                            for (final nl in layouts)
+                              Positioned(
+                                left: nl.left,
+                                top: lp.headerH + nl.top,
+                                child: ListenableBuilder(
+                                  listenable: Listenable.merge([
+                                    widget.cells[nl.path]!.ringCtrl,
+                                    widget.cells[nl.path]!.nameCtrl,
+                                  ]),
+                                  builder: (context, _) => _TreeNodeCard(
+                                    cell: widget.cells[nl.path]!,
+                                    selected: widget.selectedPath == nl.path,
+                                    width: lp.nodeW,
+                                    height: lp.nodeH,
+                                    onTap: () => widget.onNodeTapped(
+                                      widget.cells[nl.path]!,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  PositionedDirectional(
+                    bottom: 12,
+                    end: 12,
+                    child: _EditorZoomControls(
+                      onZoomIn: () => _zoomBy(1.25, viewport),
+                      onZoomOut: () => _zoomBy(0.8, viewport),
+                      onFit: () => _fitToScreen(contentW, contentH, viewport),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ── Tree connector lines ───────────────────────────────────────────────────────
+
+class _TreeLinesPainter extends CustomPainter {
+  final List<_TreeNodeLayout> layouts;
+  final Map<String, _CellState> cells;
+  final _TreeLP lp;
+
+  const _TreeLinesPainter({
+    required this.layouts,
+    required this.cells,
+    required this.lp,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final filledPaint = Paint()
+      ..color = AppColors.primary.withValues(alpha: 0.3)
+      ..strokeWidth = 1.5
+      ..style = PaintingStyle.stroke;
+    final emptyPaint = Paint()
+      ..color = AppColors.border
+      ..strokeWidth = 1.2
+      ..style = PaintingStyle.stroke;
+
+    final layoutMap = {for (final l in layouts) l.path: l};
+
+    for (final nl in layouts) {
+      if (nl.path.isEmpty) continue;
+      final parentPath = nl.path.substring(0, nl.path.length - 1);
+      final parentLayout = layoutMap[parentPath];
+      if (parentLayout == null) continue;
+
+      final childFilled =
+          cells[nl.path]?.ringCtrl.text.trim().isNotEmpty == true;
+      final start = parentLayout.centerRight(lp);
+      final end = nl.centerLeft(lp);
+      final midX = (start.dx + end.dx) / 2;
+
+      final path = Path()
+        ..moveTo(start.dx, start.dy)
+        ..cubicTo(midX, start.dy, midX, end.dy, end.dx, end.dy);
+
+      canvas.drawPath(path, childFilled ? filledPaint : emptyPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_TreeLinesPainter old) => true;
+}
+
+// ── Zoom controls ───────────────────────────────────────────────────────────────
+
+class _EditorZoomControls extends StatelessWidget {
+  final VoidCallback onZoomIn;
+  final VoidCallback onZoomOut;
+  final VoidCallback onFit;
+
+  const _EditorZoomControls({
+    required this.onZoomIn,
+    required this.onZoomOut,
+    required this.onFit,
   });
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.all(12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          for (int gen = 0; gen <= maxGen; gen++)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: 12),
-              child: SizedBox(
-                width: 230,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Text(
-                        PedigreeNode.generationName(gen),
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ),
-                    for (final path in PedigreeNode.positionsForGeneration(gen))
-                      _CellCard(
-                        cell: cells[path]!,
-                        selected: selectedPath == path,
-                        onTap: () => onCellTapped(path),
-                        onPickPhoto: () => onPickPhoto(cells[path]!),
-                      ),
-                  ],
-                ),
-              ),
-            ),
+          _EditorZoomButton(icon: Icons.add_rounded, onTap: onZoomIn),
+          const Divider(height: 1),
+          _EditorZoomButton(
+            icon: Icons.center_focus_strong_rounded,
+            onTap: onFit,
+          ),
+          const Divider(height: 1),
+          _EditorZoomButton(icon: Icons.remove_rounded, onTap: onZoomOut),
         ],
       ),
     );
   }
 }
 
-class _CellCard extends StatelessWidget {
+class _EditorZoomButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _EditorZoomButton({required this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: SizedBox(
+        width: 40,
+        height: 40,
+        child: Icon(icon, size: 20, color: AppColors.primary),
+      ),
+    );
+  }
+}
+
+class _GenerationToolbar extends StatelessWidget {
+  final int maxGeneration;
+  final VoidCallback? onAddGeneration;
+
+  const _GenerationToolbar({
+    required this.maxGeneration,
+    required this.onAddGeneration,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              localizedText(
+                ar: 'حتى الجيل $maxGeneration',
+                en: 'Through generation $maxGeneration',
+              ),
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+          TextButton.icon(
+            onPressed: onAddGeneration,
+            icon: const Icon(Icons.add_rounded, size: 18),
+            label: Text(
+              onAddGeneration == null
+                  ? localizedText(ar: 'الحد الأقصى', en: 'Maximum depth')
+                  : localizedText(ar: 'إضافة جيل', en: 'Add generation'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TreeNodeCard extends StatelessWidget {
   final _CellState cell;
   final bool selected;
+  final double width;
+  final double height;
   final VoidCallback onTap;
-  final VoidCallback onPickPhoto;
 
-  const _CellCard({
+  const _TreeNodeCard({
     required this.cell,
     required this.selected,
+    required this.width,
+    required this.height,
     required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final ring = cell.ringCtrl.text.trim();
+    final name = cell.nameCtrl.text.trim();
+    final genColor = AppColors.pedigreeGenerationColor(cell.path.length);
+
+    if (ring.isEmpty) {
+      return GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: width,
+          height: height,
+          decoration: BoxDecoration(
+            color: AppColors.primary.withValues(alpha: 0.03),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: selected
+                  ? AppColors.purple
+                  : AppColors.primary.withValues(alpha: 0.3),
+              width: selected ? 2.2 : 1.2,
+            ),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(
+                Icons.add_circle_outline,
+                color: AppColors.primary,
+                size: 20,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                PedigreeNode.positionLabel(cell.path),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 9, color: AppColors.primary),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final borderColor = selected
+        ? AppColors.purple
+        : cell.dirty
+        ? AppColors.success
+        : AppColors.border;
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: width,
+        height: height,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: borderColor, width: selected ? 2.2 : 1.2),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.07),
+              blurRadius: 5,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+              decoration: BoxDecoration(
+                color: genColor.withValues(alpha: 0.1),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(9),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      ring,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: genColor,
+                        fontFamily: 'monospace',
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (cell.box != null)
+                    Icon(Icons.link_rounded, size: 12, color: genColor),
+                  if (cell.localPhotoPath != null)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 4),
+                      child: Icon(
+                        Icons.photo_rounded,
+                        size: 12,
+                        color: genColor,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (name.isNotEmpty)
+                      Text(
+                        name,
+                        style: const TextStyle(
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textSecondary,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    Text(
+                      PedigreeNode.positionLabel(cell.path),
+                      style: const TextStyle(
+                        fontSize: 8.5,
+                        color: AppColors.textHint,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Edit sheet (opened by tapping a tree node) ─────────────────────────────────
+
+class _EditCellSheet extends StatelessWidget {
+  final _CellState cell;
+  final VoidCallback onPickPhoto;
+  final VoidCallback onManageMapping;
+
+  const _EditCellSheet({
+    required this.cell,
     required this.onPickPhoto,
+    required this.onManageMapping,
   });
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final hasPhoto = cell.localPhotoPath != null;
-    final borderColor = selected
-        ? AppColors.purple
-        : cell.dirty
-        ? AppColors.success
-        : AppColors.border;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: cell.dirty ? AppColors.success.withValues(alpha: 0.06) : Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: borderColor,
-            width: selected ? 2 : 1,
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    PedigreeNode.positionLabel(cell.path),
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      child: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Center(child: _SheetHandle()),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      PedigreeNode.positionLabel(cell.path),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                   ),
-                ),
-                InkWell(
-                  onTap: onPickPhoto,
-                  borderRadius: BorderRadius.circular(20),
-                  child: Container(
-                    width: 32,
-                    height: 32,
-                    clipBehavior: Clip.antiAlias,
-                    decoration: BoxDecoration(
-                      color: AppColors.purpleLight,
-                      borderRadius: BorderRadius.circular(8),
+                  InkWell(
+                    onTap: onPickPhoto,
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      width: 36,
+                      height: 36,
+                      clipBehavior: Clip.antiAlias,
+                      decoration: BoxDecoration(
+                        color: AppColors.purpleLight,
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      child: hasPhoto
+                          ? Image.file(
+                              File(cell.localPhotoPath!),
+                              fit: BoxFit.cover,
+                            )
+                          : const Icon(
+                              Icons.add_a_photo_outlined,
+                              size: 18,
+                              color: AppColors.purple,
+                            ),
                     ),
-                    child: hasPhoto
-                        ? Image.file(File(cell.localPhotoPath!), fit: BoxFit.cover)
-                        : const Icon(
-                            Icons.add_a_photo_outlined,
-                            size: 16,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              InkWell(
+                onTap: onManageMapping,
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.link_rounded,
+                        size: 15,
+                        color: AppColors.purple,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          cell.box == null
+                              ? localizedText(
+                                  ar: 'ربط بمربع ممسوح',
+                                  en: 'Map a scanned box',
+                                )
+                              : localizedText(
+                                  ar: 'المربع ${cell.box!.boxId} — تغيير',
+                                  en: 'Box ${cell.box!.boxId} — change',
+                                ),
+                          style: const TextStyle(
+                            fontSize: 12,
                             color: AppColors.purple,
+                            fontWeight: FontWeight.w600,
                           ),
+                        ),
+                      ),
+                      const Icon(
+                        Icons.swap_horiz_rounded,
+                        size: 16,
+                        color: AppColors.purple,
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            _CellField(
-              controller: cell.ringCtrl,
-              focusNode: cell.ringFocus,
-              nextFocus: cell.nameFocus,
-              hint: l.rqmAlhlqa,
-            ),
-            const SizedBox(height: 8),
-            _CellField(
-              controller: cell.nameCtrl,
-              focusNode: cell.nameFocus,
-              nextFocus: cell.descFocus,
-              hint: l.no96,
-            ),
-            const SizedBox(height: 8),
-            _CellField(
-              controller: cell.descCtrl,
-              focusNode: cell.descFocus,
-              hint: l.description,
-            ),
-          ],
+              ),
+              const SizedBox(height: 14),
+              _CellField(
+                controller: cell.ringCtrl,
+                focusNode: cell.ringFocus,
+                nextFocus: cell.nameFocus,
+                label: l.rqmAlhlqa,
+                hint: localizedText(
+                  ar: 'أدخل رقم الحلقة',
+                  en: 'Enter ring number',
+                ),
+                icon: Icons.tag_rounded,
+              ),
+              const SizedBox(height: 12),
+              _CellField(
+                controller: cell.nameCtrl,
+                focusNode: cell.nameFocus,
+                nextFocus: cell.descFocus,
+                label: l.no96,
+                hint: localizedText(ar: 'أدخل اسم الطائر', en: 'Enter bird name'),
+                icon: Icons.flutter_dash_rounded,
+              ),
+              const SizedBox(height: 12),
+              _CellField(
+                controller: cell.descCtrl,
+                focusNode: cell.descFocus,
+                label: l.description,
+                hint: localizedText(
+                  ar: 'أدخل الوصف أو النتائج',
+                  en: 'Enter description or results',
+                ),
+                icon: Icons.notes_rounded,
+                maxLines: 2,
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                height: 46,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.pop(context),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.purple,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: Text(localizedText(ar: 'تم', en: 'Done')),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -751,12 +1324,18 @@ class _CellField extends StatelessWidget {
   final TextEditingController controller;
   final FocusNode focusNode;
   final FocusNode? nextFocus;
+  final String label;
   final String hint;
+  final IconData icon;
+  final int maxLines;
 
   const _CellField({
     required this.controller,
     required this.focusNode,
+    required this.label,
     required this.hint,
+    required this.icon,
+    this.maxLines = 1,
     this.nextFocus,
   });
 
@@ -765,8 +1344,11 @@ class _CellField extends StatelessWidget {
     return TextField(
       controller: controller,
       focusNode: focusNode,
+      maxLines: maxLines,
       textAlign: TextAlign.start,
-      textInputAction: nextFocus != null
+      textInputAction: maxLines > 1
+          ? TextInputAction.newline
+          : nextFocus != null
           ? TextInputAction.next
           : TextInputAction.done,
       // Auto-advance to the next field so review flows without leaving the row.
@@ -778,14 +1360,268 @@ class _CellField extends StatelessWidget {
         }
       },
       decoration: InputDecoration(
+        labelText: label,
         hintText: hint,
+        prefixIcon: Icon(icon, size: 19, color: AppColors.purple),
         isDense: true,
         filled: true,
         fillColor: AppColors.inputBg,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 10,
+          vertical: 10,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
           borderSide: BorderSide.none,
+        ),
+      ),
+    );
+  }
+}
+
+class _BoxPickerSheet extends StatelessWidget {
+  final List<PedigreeBox> boxes;
+  final String path;
+  final Map<String, PedigreeBox> pathToBox;
+
+  const _BoxPickerSheet({
+    required this.boxes,
+    required this.path,
+    required this.pathToBox,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final selectedBox = pathToBox[path];
+    return FractionallySizedBox(
+      heightFactor: 0.85,
+      child: SafeArea(
+        child: Column(
+          children: [
+            const _SheetHandle(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  localizedText(
+                    ar: 'اختر مربعاً لـ ${PedigreeNode.positionLabel(path)}',
+                    en: 'Choose a box for ${PedigreeNode.positionLabel(path)}',
+                  ),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+            ),
+            if (selectedBox != null)
+              ListTile(
+                leading: const Icon(
+                  Icons.link_off_rounded,
+                  color: AppColors.error,
+                ),
+                title: Text(
+                  localizedText(
+                    ar: 'إلغاء الربط مع الاحتفاظ بالنص',
+                    en: 'Unlink box and keep entered text',
+                  ),
+                ),
+                onTap: () => Navigator.pop(context, -1),
+              ),
+            const Divider(height: 1),
+            Expanded(
+              child: ListView.builder(
+                itemCount: boxes.length,
+                itemBuilder: (context, index) {
+                  final box = boxes[index];
+                  final mappedPath = _mappedPath(box, pathToBox);
+                  final selected = selectedBox?.index == box.index;
+                  return ListTile(
+                    selected: selected,
+                    selectedTileColor: AppColors.purpleLight,
+                    leading: _BoxIdBadge(boxId: box.boxId),
+                    title: Text(
+                      box.lines.isEmpty
+                          ? localizedText(
+                              ar: 'لم يتم استخراج نص',
+                              en: 'No text extracted',
+                            )
+                          : box.lines.take(2).join(' / '),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    subtitle: mappedPath == null
+                        ? Text(localizedText(ar: 'غير مربوط', en: 'Unmapped'))
+                        : Text(
+                            localizedText(
+                              ar: 'مربوط بـ ${PedigreeNode.positionLabel(mappedPath)}',
+                              en: 'Mapped to ${PedigreeNode.positionLabel(mappedPath)}',
+                            ),
+                          ),
+                    trailing: selected
+                        ? const Icon(
+                            Icons.check_circle_rounded,
+                            color: AppColors.purple,
+                          )
+                        : null,
+                    onTap: () => Navigator.pop(context, box.index),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static String? _mappedPath(
+    PedigreeBox box,
+    Map<String, PedigreeBox> pathToBox,
+  ) {
+    for (final entry in pathToBox.entries) {
+      if (entry.value.index == box.index) return entry.key;
+    }
+    return null;
+  }
+}
+
+class _PathPickerSheet extends StatelessWidget {
+  final PedigreeBox box;
+  final List<String> paths;
+  final Map<String, PedigreeBox> pathToBox;
+  final bool canAddGeneration;
+
+  const _PathPickerSheet({
+    required this.box,
+    required this.paths,
+    required this.pathToBox,
+    required this.canAddGeneration,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return FractionallySizedBox(
+      heightFactor: 0.85,
+      child: SafeArea(
+        child: Column(
+          children: [
+            const _SheetHandle(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+              child: Row(
+                children: [
+                  _BoxIdBadge(boxId: box.boxId),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      localizedText(
+                        ar: 'اختر موضعاً لهذا المربع',
+                        en: 'Choose a position for this box',
+                      ),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView.builder(
+                itemCount: paths.length,
+                itemBuilder: (context, index) {
+                  final path = paths[index];
+                  final currentBox = pathToBox[path];
+                  return ListTile(
+                    title: Text(PedigreeNode.positionLabel(path)),
+                    subtitle: currentBox == null
+                        ? Text(localizedText(ar: 'فارغ', en: 'Empty'))
+                        : Text(
+                            localizedText(
+                              ar: 'المربع الحالي ${currentBox.boxId}',
+                              en: 'Currently ${currentBox.boxId}',
+                            ),
+                          ),
+                    trailing: currentBox == null
+                        ? null
+                        : const Icon(Icons.swap_horiz_rounded),
+                    onTap: () => Navigator.pop(context, path),
+                  );
+                },
+              ),
+            ),
+            if (canAddGeneration)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => Navigator.pop(
+                      context,
+                      _PedigreeReviewEditorPageState._addGenerationPickerValue,
+                    ),
+                    icon: const Icon(Icons.add_rounded),
+                    label: Text(
+                      localizedText(
+                        ar: 'إضافة جيل آخر',
+                        en: 'Add another generation',
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SheetHandle extends StatelessWidget {
+  const _SheetHandle();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Container(
+        width: 40,
+        height: 4,
+        decoration: BoxDecoration(
+          color: AppColors.border,
+          borderRadius: BorderRadius.circular(2),
+        ),
+      ),
+    );
+  }
+}
+
+class _BoxIdBadge extends StatelessWidget {
+  final String boxId;
+
+  const _BoxIdBadge({required this.boxId});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(minWidth: 42),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.purpleLight,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        boxId,
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          color: AppColors.purple,
+          fontWeight: FontWeight.bold,
+          fontSize: 12,
         ),
       ),
     );
@@ -875,12 +1711,8 @@ class _DragDivider extends StatelessWidget {
           ? SystemMouseCursors.resizeRow
           : SystemMouseCursors.resizeColumn,
       child: GestureDetector(
-        onVerticalDragUpdate: horizontal
-            ? (d) => onDrag(d.delta.dy)
-            : null,
-        onHorizontalDragUpdate: horizontal
-            ? null
-            : (d) => onDrag(d.delta.dx),
+        onVerticalDragUpdate: horizontal ? (d) => onDrag(d.delta.dy) : null,
+        onHorizontalDragUpdate: horizontal ? null : (d) => onDrag(d.delta.dx),
         child: SizedBox(
           width: horizontal ? double.infinity : 16,
           height: horizontal ? 16 : double.infinity,
@@ -891,91 +1723,322 @@ class _DragDivider extends StatelessWidget {
   }
 }
 
-// ── Gender bottom sheet ───────────────────────────────────────────────────────
+// ── Gender + bird-status bottom sheet ───────────────────────────────────────
 
-class _GenderSheet extends StatefulWidget {
-  const _GenderSheet();
+class _FinalizeSheet extends StatefulWidget {
+  const _FinalizeSheet();
 
   @override
-  State<_GenderSheet> createState() => _GenderSheetState();
+  State<_FinalizeSheet> createState() => _FinalizeSheetState();
 }
 
-class _GenderSheetState extends State<_GenderSheet> {
+class _FinalizeSheetState extends State<_FinalizeSheet> {
   String _sex = 'unknown';
+  String _status = 'stock';
+  final _salePriceCtrl = TextEditingController();
+  final _buyerNameCtrl = TextEditingController();
+  final _buyerPhoneCtrl = TextEditingController();
+  final _pointNameCtrl = TextEditingController();
+
+  bool get _isSold => _status == 'sold';
+  bool get _isOlr => _status == 'active_olr' || _status == 'lost_olr';
+
+  @override
+  void dispose() {
+    _salePriceCtrl.dispose();
+    _buyerNameCtrl.dispose();
+    _buyerPhoneCtrl.dispose();
+    _pointNameCtrl.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final l = AppLocalizations.of(context);
+    if (_isSold &&
+        (_salePriceCtrl.text.trim().isEmpty ||
+            _buyerNameCtrl.text.trim().isEmpty ||
+            _buyerPhoneCtrl.text.trim().isEmpty)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l.pedigreeSoldFieldsRequiredError),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
+    if (_isOlr && _pointNameCtrl.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l.pedigreeOlrPointNameRequiredError),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
+    Navigator.pop(context, {
+      'sex': _sex,
+      'status': _status,
+      if (_isSold) 'salePrice': _salePriceCtrl.text.trim(),
+      if (_isSold) 'buyerName': _buyerNameCtrl.text.trim(),
+      if (_isSold) 'buyerPhone': _buyerPhoneCtrl.text.trim(),
+      if (_isOlr) 'pointName': _pointNameCtrl.text.trim(),
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.border,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              localizedText(ar: 'اختر جنس الطائر', en: 'Select Bird Gender'),
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 8),
-            _GenderOption(
-              label: localizedText(ar: 'ذكر', en: 'Male'),
-              value: 'male',
-              groupValue: _sex,
-              onChanged: (v) => setState(() => _sex = v),
-            ),
-            _GenderOption(
-              label: localizedText(ar: 'أنثى', en: 'Female'),
-              value: 'female',
-              groupValue: _sex,
-              onChanged: (v) => setState(() => _sex = v),
-            ),
-            _GenderOption(
-              label: localizedText(ar: 'غير محدد', en: 'Unknown'),
-              value: 'unknown',
-              groupValue: _sex,
-              onChanged: (v) => setState(() => _sex = v),
-            ),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: ElevatedButton(
-                onPressed: () => Navigator.pop(context, _sex),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.purple,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: Text(
-                  localizedText(ar: 'حفظ شهادة النسب', en: 'Save Pedigree'),
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
+    final l = AppLocalizations.of(context);
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      child: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.border,
+                    borderRadius: BorderRadius.circular(2),
                   ),
                 ),
               ),
-            ),
-            // Referenced so the unused-import analyzer stays quiet if l is only
-            // needed conditionally in future; keeps localisation handy.
-            const SizedBox.shrink(),
-          ],
+              const SizedBox(height: 16),
+              Text(
+                localizedText(
+                  ar: 'آخر خطوة قبل الحفظ',
+                  en: 'Last step before saving',
+                ),
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                localizedText(ar: 'اختر جنس الطائر', en: 'Select Bird Gender'),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                localizedText(
+                  ar:
+                      'للطائر الذي تفحصه فقط — لا يمكن للمسح الذكي اكتشاف الجنس. أجناس الأجداد تُحدَّد تلقائياً من موضعهم في الشجرة (الأب دائماً ذكر، الأم دائماً أنثى).',
+                  en:
+                      "For this scanned bird only — OCR can't detect gender. "
+                      "Ancestors keep their gender inferred from their tree "
+                      "position (a father slot is always male, a mother slot "
+                      "always female).",
+                ),
+                style: const TextStyle(
+                  fontSize: 12,
+                  height: 1.4,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              _GenderOption(
+                label: localizedText(ar: 'ذكر', en: 'Male'),
+                icon: Icons.male_rounded,
+                iconColor: AppColors.blue,
+                value: 'male',
+                groupValue: _sex,
+                onChanged: (v) => setState(() => _sex = v),
+              ),
+              _GenderOption(
+                label: localizedText(ar: 'أنثى', en: 'Female'),
+                icon: Icons.female_rounded,
+                iconColor: AppColors.purple,
+                value: 'female',
+                groupValue: _sex,
+                onChanged: (v) => setState(() => _sex = v),
+              ),
+              _GenderOption(
+                label: localizedText(ar: 'غير محدد', en: 'Unknown'),
+                icon: Icons.help_outline_rounded,
+                iconColor: AppColors.textSecondary,
+                value: 'unknown',
+                groupValue: _sex,
+                onChanged: (v) => setState(() => _sex = v),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                l.pedigreeStatusLabel,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                localizedText(
+                  ar:
+                      'ما هي حالة هذا الطائر الآن؟ اختيار "مباع" أو حالات OLR يضيف حقولاً مطلوبة إضافية أدناه.',
+                  en:
+                      'What state is this bird in right now? Picking "Sold" '
+                      'or an OLR status adds required fields below.',
+                ),
+                style: const TextStyle(
+                  fontSize: 12,
+                  height: 1.4,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              _StatusDropdown(
+                value: _status,
+                onChanged: (v) => setState(() => _status = v),
+              ),
+              if (_isSold) ...[
+                const SizedBox(height: 14),
+                _InfoNote(
+                  icon: Icons.sell_rounded,
+                  text: localizedText(
+                    ar: 'حددت أن هذا الطائر مباع — بيانات البيع مطلوبة.',
+                    en: 'You marked this bird as sold — sale details are required.',
+                  ),
+                ),
+                const SizedBox(height: 10),
+                _SheetTextField(
+                  controller: _salePriceCtrl,
+                  label: l.pedigreeSalePriceLabel,
+                  keyboardType: TextInputType.number,
+                ),
+                const SizedBox(height: 12),
+                _SheetTextField(
+                  controller: _buyerNameCtrl,
+                  label: l.pedigreeBuyerNameLabel,
+                ),
+                const SizedBox(height: 12),
+                _SheetTextField(
+                  controller: _buyerPhoneCtrl,
+                  label: l.pedigreeBuyerPhoneLabel,
+                  hint: l.pedigreeBuyerPhoneHint,
+                  keyboardType: TextInputType.phone,
+                ),
+              ],
+              if (_isOlr) ...[
+                const SizedBox(height: 14),
+                _InfoNote(
+                  icon: Icons.flag_rounded,
+                  text: localizedText(
+                    ar: 'حددت حالة OLR — اسم النقطة/المحطة مطلوب.',
+                    en: 'You marked this bird as OLR — the point/station name is required.',
+                  ),
+                ),
+                const SizedBox(height: 10),
+                _SheetTextField(
+                  controller: _pointNameCtrl,
+                  label: l.pedigreePointNameLabel,
+                ),
+              ],
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton(
+                  onPressed: _submit,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.purple,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: Text(
+                    localizedText(ar: 'حفظ شهادة النسب', en: 'Save Pedigree'),
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StatusDropdown extends StatelessWidget {
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  const _StatusDropdown({required this.value, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    return DropdownButtonFormField<String>(
+      initialValue: value,
+      isExpanded: true,
+      decoration: InputDecoration(
+        isDense: true,
+        filled: true,
+        fillColor: AppColors.inputBg,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 12,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide.none,
+        ),
+      ),
+      items: [
+        for (final o in PedigreeRef.statuses)
+          DropdownMenuItem(value: o.value, child: Text(o.label)),
+      ],
+      onChanged: (v) {
+        if (v != null) onChanged(v);
+      },
+    );
+  }
+}
+
+class _SheetTextField extends StatelessWidget {
+  final TextEditingController controller;
+  final String label;
+  final String? hint;
+  final TextInputType? keyboardType;
+
+  const _SheetTextField({
+    required this.controller,
+    required this.label,
+    this.hint,
+    this.keyboardType,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: controller,
+      keyboardType: keyboardType,
+      textAlign: TextAlign.start,
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: hint ?? label,
+        isDense: true,
+        filled: true,
+        fillColor: AppColors.inputBg,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 12,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide.none,
         ),
       ),
     );
@@ -984,12 +2047,16 @@ class _GenderSheetState extends State<_GenderSheet> {
 
 class _GenderOption extends StatelessWidget {
   final String label;
+  final IconData icon;
+  final Color iconColor;
   final String value;
   final String groupValue;
   final ValueChanged<String> onChanged;
 
   const _GenderOption({
     required this.label,
+    required this.icon,
+    required this.iconColor,
     required this.value,
     required this.groupValue,
     required this.onChanged,
@@ -1013,6 +2080,8 @@ class _GenderOption extends StatelessWidget {
               size: 22,
             ),
             const SizedBox(width: 12),
+            Icon(icon, size: 18, color: iconColor),
+            const SizedBox(width: 8),
             Text(
               label,
               style: const TextStyle(
@@ -1022,6 +2091,42 @@ class _GenderOption extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _InfoNote extends StatelessWidget {
+  final IconData icon;
+  final String text;
+
+  const _InfoNote({required this.icon, required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppColors.purpleLight,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 16, color: AppColors.purple),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(
+                fontSize: 11.5,
+                height: 1.35,
+                color: AppColors.purple,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

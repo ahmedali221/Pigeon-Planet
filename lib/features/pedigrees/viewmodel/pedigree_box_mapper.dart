@@ -60,8 +60,11 @@ class PedigreeBox {
 }
 
 /// Places detected boxes into pedigree positions by geometry, so the extracted
-/// tree mirrors the original certificate: the subject column, then each
-/// generation fanning outward, father-branch on top within a column.
+/// tree mirrors the original certificate. Reading order is fixed left→right:
+/// the leftmost column is always the subject (generation 0), and each column
+/// moving right is the next ancestor generation. Within a column, boxes are
+/// ordered top→bottom, so the father branch is always above the mother
+/// branch — matching `PedigreeNode.positionsForGeneration`'s slot order.
 ///
 /// It is a best-effort default — the review editor lets the user reassign any
 /// box to any position afterward.
@@ -77,17 +80,9 @@ class PedigreeBoxMapper {
     final columns = _clusterColumns(boxes);
     if (columns.isEmpty) return {};
 
-    // Decide reading direction: the subject side is the column with a single
-    // box (generations roughly double outward: 1, 2, 4, 8…). Default LTR.
-    final leftCount = columns.first.length;
-    final rightCount = columns.last.length;
-    final orderedColumns = rightCount < leftCount
-        ? columns.reversed.toList() // subject on the right (RTL certificate)
-        : columns;
-
     final result = <String, PedigreeBox>{};
-    for (int gen = 0; gen < orderedColumns.length && gen <= maxGeneration; gen++) {
-      final column = [...orderedColumns[gen]]
+    for (int gen = 0; gen < columns.length && gen <= maxGeneration; gen++) {
+      final column = [...columns[gen]]
         ..sort((a, b) => a.centerY.compareTo(b.centerY));
       final slots = PedigreeNode.positionsForGeneration(gen);
       for (int i = 0; i < column.length && i < slots.length; i++) {
@@ -95,6 +90,35 @@ class PedigreeBoxMapper {
       }
     }
     return result;
+  }
+
+  /// Moves [box] to [targetPath] while keeping every detected box unique.
+  /// If both the source and target are occupied, their boxes are swapped.
+  static Map<String, PedigreeBox> reassignBox(
+    Map<String, PedigreeBox> current, {
+    required PedigreeBox box,
+    required String targetPath,
+  }) {
+    final updated = Map<String, PedigreeBox>.from(current);
+    String? sourcePath;
+    for (final entry in updated.entries) {
+      if (entry.value.index == box.index) {
+        sourcePath = entry.key;
+        break;
+      }
+    }
+    if (sourcePath == targetPath) return updated;
+
+    final displaced = updated[targetPath];
+    if (sourcePath != null) {
+      if (displaced == null) {
+        updated.remove(sourcePath);
+      } else {
+        updated[sourcePath] = displaced;
+      }
+    }
+    updated[targetPath] = box;
+    return updated;
   }
 
   // Greedy 1-D clustering of boxes by horizontal centre into columns.

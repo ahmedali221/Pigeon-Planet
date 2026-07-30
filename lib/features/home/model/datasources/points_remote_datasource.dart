@@ -1,4 +1,5 @@
 import '../../../../core/constants/api_constants.dart';
+import '../../../../core/locale/backend_content_localizer.dart';
 import '../../../../core/network/dio_client.dart';
 
 class PointTransactionModel {
@@ -6,13 +7,16 @@ class PointTransactionModel {
   final int? userId;
   final int? profileId;
   final String transactionType;
-  final String transactionTypeDisplay;
+  final String _transactionTypeDisplay;
   final int points;
   final int balanceAfter;
-  final String reason;
+  final String _reason;
   final String? sourceType;
-  final String? sourceTypeDisplay;
+  final String? _sourceTypeDisplay;
   final String? sourceId;
+  final Map<String, dynamic> metadata;
+  final String? reasonAr;
+  final String? reasonEn;
   final String created;
 
   const PointTransactionModel({
@@ -20,15 +24,41 @@ class PointTransactionModel {
     this.userId,
     this.profileId,
     required this.transactionType,
-    required this.transactionTypeDisplay,
+    required String transactionTypeDisplay,
     required this.points,
     required this.balanceAfter,
-    required this.reason,
+    required String reason,
     this.sourceType,
-    this.sourceTypeDisplay,
+    String? sourceTypeDisplay,
     this.sourceId,
+    this.metadata = const {},
+    this.reasonAr,
+    this.reasonEn,
     required this.created,
-  });
+  }) : _transactionTypeDisplay = transactionTypeDisplay,
+       _reason = reason,
+       _sourceTypeDisplay = sourceTypeDisplay;
+
+  String get transactionTypeDisplay => BackendContentLocalizer.transactionType(
+    transactionType,
+    backendValue: _transactionTypeDisplay,
+  );
+
+  String? get sourceTypeDisplay => sourceType == null
+      ? _sourceTypeDisplay
+      : BackendContentLocalizer.sourceType(
+          sourceType!,
+          backendValue: _sourceTypeDisplay ?? '',
+        );
+
+  String get reason => BackendContentLocalizer.transactionReason(
+    backendValue: _reason,
+    sourceType: sourceType ?? '',
+    transactionType: transactionType,
+    metadata: metadata,
+    explicitArabic: reasonAr,
+    explicitEnglish: reasonEn,
+  );
 
   factory PointTransactionModel.fromJson(Map<String, dynamic> json) {
     return PointTransactionModel(
@@ -43,6 +73,11 @@ class PointTransactionModel {
       sourceType: json['source_type'] as String?,
       sourceTypeDisplay: json['source_type_display'] as String?,
       sourceId: json['source_id'] as String?,
+      metadata: json['metadata'] is Map
+          ? Map<String, dynamic>.from(json['metadata'] as Map)
+          : const {},
+      reasonAr: BackendContentLocalizer.valueForLanguage(json, 'reason', 'ar'),
+      reasonEn: BackendContentLocalizer.valueForLanguage(json, 'reason', 'en'),
       created: json['created'] as String? ?? '',
     );
   }
@@ -51,8 +86,12 @@ class PointTransactionModel {
 class BadgeAwardModel {
   final int id;
   final String badgeType;
-  final String name;
-  final String description;
+  final String _name;
+  final String _description;
+  final String? nameAr;
+  final String? nameEn;
+  final String? descriptionAr;
+  final String? descriptionEn;
   final bool isActive;
   final String awardedAt;
   final String? expiresAt;
@@ -63,15 +102,34 @@ class BadgeAwardModel {
   const BadgeAwardModel({
     required this.id,
     required this.badgeType,
-    required this.name,
-    required this.description,
+    required String name,
+    required String description,
+    this.nameAr,
+    this.nameEn,
+    this.descriptionAr,
+    this.descriptionEn,
     required this.isActive,
     required this.awardedAt,
     this.expiresAt,
     this.revokedAt,
     required this.iconUrl,
     required this.eligibleProfileType,
-  });
+  }) : _name = name,
+       _description = description;
+
+  String get name => BackendContentLocalizer.badgeName(
+    badgeType: badgeType,
+    backendValue: _name,
+    explicitArabic: nameAr,
+    explicitEnglish: nameEn,
+  );
+
+  String get description => BackendContentLocalizer.badgeDescription(
+    badgeType: badgeType,
+    backendValue: _description,
+    explicitArabic: descriptionAr,
+    explicitEnglish: descriptionEn,
+  );
 
   factory BadgeAwardModel.fromJson(Map<String, dynamic> json) {
     return BadgeAwardModel(
@@ -79,6 +137,18 @@ class BadgeAwardModel {
       badgeType: json['badge_type'] as String? ?? '',
       name: json['name'] as String? ?? '',
       description: json['description'] as String? ?? '',
+      nameAr: BackendContentLocalizer.valueForLanguage(json, 'name', 'ar'),
+      nameEn: BackendContentLocalizer.valueForLanguage(json, 'name', 'en'),
+      descriptionAr: BackendContentLocalizer.valueForLanguage(
+        json,
+        'description',
+        'ar',
+      ),
+      descriptionEn: BackendContentLocalizer.valueForLanguage(
+        json,
+        'description',
+        'en',
+      ),
       isActive: (json['is_active'] as bool?) ?? true,
       awardedAt: json['awarded_at'] as String? ?? '',
       expiresAt: json['expires_at'] as String?,
@@ -91,10 +161,14 @@ class BadgeAwardModel {
 
 class BadgeCatalogItem {
   final String badgeType;
-  final String name;
-  final String description;
+  final String _name;
+  final String _description;
+  final String? nameAr;
+  final String? nameEn;
+  final String? descriptionAr;
+  final String? descriptionEn;
   final String criteriaType;
-  final String criteriaTypeDisplay;
+  final String _criteriaTypeDisplay;
   final int? criteriaThreshold;
   final int? pointCost;
   final String iconUrl;
@@ -102,15 +176,40 @@ class BadgeCatalogItem {
 
   const BadgeCatalogItem({
     required this.badgeType,
-    required this.name,
-    required this.description,
+    required String name,
+    required String description,
+    this.nameAr,
+    this.nameEn,
+    this.descriptionAr,
+    this.descriptionEn,
     required this.criteriaType,
-    required this.criteriaTypeDisplay,
+    required String criteriaTypeDisplay,
     required this.criteriaThreshold,
     required this.pointCost,
     required this.iconUrl,
     required this.eligibleProfileType,
-  });
+  }) : _name = name,
+       _description = description,
+       _criteriaTypeDisplay = criteriaTypeDisplay;
+
+  String get name => BackendContentLocalizer.badgeName(
+    badgeType: badgeType,
+    backendValue: _name,
+    explicitArabic: nameAr,
+    explicitEnglish: nameEn,
+  );
+
+  String get description => BackendContentLocalizer.badgeDescription(
+    badgeType: badgeType,
+    backendValue: _description,
+    explicitArabic: descriptionAr,
+    explicitEnglish: descriptionEn,
+  );
+
+  String get criteriaTypeDisplay => BackendContentLocalizer.criteriaType(
+    criteriaType,
+    backendValue: _criteriaTypeDisplay,
+  );
 
   // Any active badge with a manager-assigned point_cost can be bought with
   // points, regardless of its criteria_type — an achievement badge can be
@@ -122,6 +221,18 @@ class BadgeCatalogItem {
         badgeType: json['badge_type'] as String? ?? '',
         name: json['name'] as String? ?? '',
         description: json['description'] as String? ?? '',
+        nameAr: BackendContentLocalizer.valueForLanguage(json, 'name', 'ar'),
+        nameEn: BackendContentLocalizer.valueForLanguage(json, 'name', 'en'),
+        descriptionAr: BackendContentLocalizer.valueForLanguage(
+          json,
+          'description',
+          'ar',
+        ),
+        descriptionEn: BackendContentLocalizer.valueForLanguage(
+          json,
+          'description',
+          'en',
+        ),
         criteriaType: json['criteria_type'] as String? ?? '',
         criteriaTypeDisplay: json['criteria_type_display'] as String? ?? '',
         criteriaThreshold: _readCriteriaThreshold(json['criteria_value']),
@@ -152,12 +263,16 @@ class BadgeCatalogItem {
 class BadgePurchaseRequestModel {
   final int id;
   final String badgeType;
-  final String name;
-  final String description;
+  final String _name;
+  final String _description;
+  final String? nameAr;
+  final String? nameEn;
+  final String? descriptionAr;
+  final String? descriptionEn;
   final String iconUrl;
   final int pointCost;
   final String status;
-  final String statusDisplay;
+  final String _statusDisplay;
   final String? buyerNote;
   final String? rejectionReason;
   final String created;
@@ -165,16 +280,41 @@ class BadgePurchaseRequestModel {
   const BadgePurchaseRequestModel({
     required this.id,
     required this.badgeType,
-    required this.name,
-    required this.description,
+    required String name,
+    required String description,
+    this.nameAr,
+    this.nameEn,
+    this.descriptionAr,
+    this.descriptionEn,
     required this.iconUrl,
     required this.pointCost,
     required this.status,
-    required this.statusDisplay,
+    required String statusDisplay,
     this.buyerNote,
     this.rejectionReason,
     required this.created,
-  });
+  }) : _name = name,
+       _description = description,
+       _statusDisplay = statusDisplay;
+
+  String get name => BackendContentLocalizer.badgeName(
+    badgeType: badgeType,
+    backendValue: _name,
+    explicitArabic: nameAr,
+    explicitEnglish: nameEn,
+  );
+
+  String get description => BackendContentLocalizer.badgeDescription(
+    badgeType: badgeType,
+    backendValue: _description,
+    explicitArabic: descriptionAr,
+    explicitEnglish: descriptionEn,
+  );
+
+  String get statusDisplay => BackendContentLocalizer.requestStatus(
+    status,
+    backendValue: _statusDisplay,
+  );
 
   bool get isPending => status == 'pending';
   bool get isRejected => status == 'rejected';
@@ -185,6 +325,18 @@ class BadgePurchaseRequestModel {
       badgeType: json['badge_type'] as String? ?? '',
       name: json['name'] as String? ?? '',
       description: json['description'] as String? ?? '',
+      nameAr: BackendContentLocalizer.valueForLanguage(json, 'name', 'ar'),
+      nameEn: BackendContentLocalizer.valueForLanguage(json, 'name', 'en'),
+      descriptionAr: BackendContentLocalizer.valueForLanguage(
+        json,
+        'description',
+        'ar',
+      ),
+      descriptionEn: BackendContentLocalizer.valueForLanguage(
+        json,
+        'description',
+        'en',
+      ),
       iconUrl: json['icon_url'] as String? ?? '',
       pointCost: (json['point_cost'] as num?)?.toInt() ?? 0,
       status: json['status'] as String? ?? '',
@@ -360,9 +512,8 @@ class RealPointsRemoteDataSource implements PointsRemoteDataSource {
     final response = await _dio.get(ApiConstants.loyaltyBadgeRequests);
     return _readList(response.data)
         .map(
-          (item) => BadgePurchaseRequestModel.fromJson(
-            item as Map<String, dynamic>,
-          ),
+          (item) =>
+              BadgePurchaseRequestModel.fromJson(item as Map<String, dynamic>),
         )
         .toList();
   }

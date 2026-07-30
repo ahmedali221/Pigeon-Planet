@@ -19,6 +19,10 @@ class PedigreeReviewNode {
   final String? ownershipStatus;
   final String? activityStatus;
   final String? status;
+  final String? salePrice;
+  final String? buyerName;
+  final String? buyerPhone;
+  final String? pointName;
   final String? externalOwnerName;
 
   const PedigreeReviewNode({
@@ -38,6 +42,10 @@ class PedigreeReviewNode {
     this.ownershipStatus,
     this.activityStatus,
     this.status,
+    this.salePrice,
+    this.buyerName,
+    this.buyerPhone,
+    this.pointName,
     this.externalOwnerName,
   });
 
@@ -63,6 +71,10 @@ class PedigreeReviewNode {
     put('ownership_status', ownershipStatus);
     put('activity_status', activityStatus);
     put('status', status);
+    put('sale_price', salePrice);
+    put('buyer_name', buyerName);
+    put('buyer_phone', buyerPhone);
+    put('point_name', pointName);
     put('external_owner_name', externalOwnerName);
     return map;
   }

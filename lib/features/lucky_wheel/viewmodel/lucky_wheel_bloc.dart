@@ -58,16 +58,18 @@ class LuckyWheelState extends Equatable {
 
   List<WheelPrizeModel> get prizes {
     return visibleSegments
-        .map((s) => WheelPrizeModel(
-              type: s.prizeType,
-              label: s.label,
-              emoji: s.emoji,
-              color: s.color,
-              weight: 1,
-              isEnabled: true,
-              description: s.description,
-              showIcon: _shouldShowIcon(s),
-            ))
+        .map(
+          (s) => WheelPrizeModel(
+            type: s.prizeType,
+            label: s.label,
+            emoji: s.emoji,
+            color: s.color,
+            weight: s.weight,
+            isEnabled: true,
+            description: s.description,
+            showIcon: _shouldShowIcon(s),
+          ),
+        )
         .toList();
   }
 
@@ -95,27 +97,26 @@ class LuckyWheelState extends Equatable {
     String? errorMessage,
     bool clearError = false,
     bool clearSpin = false,
-  }) =>
-      LuckyWheelState(
-        status: status ?? this.status,
-        current: current ?? this.current,
-        spinResult: clearSpin ? null : (spinResult ?? this.spinResult),
-        winnerIndex: clearSpin ? null : (winnerIndex ?? this.winnerIndex),
-        hasSpun: hasSpun ?? this.hasSpun,
-        isSeller: isSeller ?? this.isSeller,
-        errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
-      );
+  }) => LuckyWheelState(
+    status: status ?? this.status,
+    current: current ?? this.current,
+    spinResult: clearSpin ? null : (spinResult ?? this.spinResult),
+    winnerIndex: clearSpin ? null : (winnerIndex ?? this.winnerIndex),
+    hasSpun: hasSpun ?? this.hasSpun,
+    isSeller: isSeller ?? this.isSeller,
+    errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+  );
 
   @override
   List<Object?> get props => [
-        status,
-        current,
-        spinResult,
-        winnerIndex,
-        hasSpun,
-        isSeller,
-        errorMessage,
-      ];
+    status,
+    current,
+    spinResult,
+    winnerIndex,
+    hasSpun,
+    isSeller,
+    errorMessage,
+  ];
 }
 
 // ── Bloc ──────────────────────────────────────────────────────────────────────
@@ -123,8 +124,8 @@ class LuckyWheelState extends Equatable {
 class LuckyWheelBloc extends Bloc<LuckyWheelEvent, LuckyWheelState> {
   final LuckyWheelDataSource _datasource;
   LuckyWheelBloc({required LuckyWheelDataSource datasource})
-      : _datasource = datasource,
-        super(const LuckyWheelState()) {
+    : _datasource = datasource,
+      super(const LuckyWheelState()) {
     on<LuckyWheelLoadRequested>(_onLoad);
     on<LuckyWheelSpinRequested>(_onSpin);
     on<LuckyWheelReadyForNextSpin>(_onReadyForNextSpin);
@@ -134,22 +135,23 @@ class LuckyWheelBloc extends Bloc<LuckyWheelEvent, LuckyWheelState> {
     LuckyWheelLoadRequested event,
     Emitter<LuckyWheelState> emit,
   ) async {
-    emit(state.copyWith(
-      status: LuckyWheelStatus.loading,
-      isSeller: event.isSeller,
-      clearError: true,
-    ));
+    emit(
+      state.copyWith(
+        status: LuckyWheelStatus.loading,
+        isSeller: event.isSeller,
+        clearError: true,
+      ),
+    );
     try {
       final current = await _datasource.fetchCurrent();
-      emit(state.copyWith(
-        status: LuckyWheelStatus.ready,
-        current: current,
-      ));
+      emit(state.copyWith(status: LuckyWheelStatus.ready, current: current));
     } catch (e) {
-      emit(state.copyWith(
-        status: LuckyWheelStatus.error,
-        errorMessage: e.toString(),
-      ));
+      emit(
+        state.copyWith(
+          status: LuckyWheelStatus.error,
+          errorMessage: e.toString(),
+        ),
+      );
     }
   }
 
@@ -177,18 +179,22 @@ class LuckyWheelBloc extends Bloc<LuckyWheelEvent, LuckyWheelState> {
       final updatedCurrent = state.current?.copyWith(
         remainingAttempts: result.remainingAttempts,
       );
-      emit(state.copyWith(
-        status: LuckyWheelStatus.spinning,
-        current: updatedCurrent,
-        spinResult: result,
-        winnerIndex: result.winnerIndex,
-        hasSpun: true,
-      ));
+      emit(
+        state.copyWith(
+          status: LuckyWheelStatus.spinning,
+          current: updatedCurrent,
+          spinResult: result,
+          winnerIndex: result.winnerIndex,
+          hasSpun: true,
+        ),
+      );
     } catch (e) {
-      emit(state.copyWith(
-        status: LuckyWheelStatus.error,
-        errorMessage: e.toString(),
-      ));
+      emit(
+        state.copyWith(
+          status: LuckyWheelStatus.error,
+          errorMessage: e.toString(),
+        ),
+      );
     }
   }
 
@@ -196,10 +202,12 @@ class LuckyWheelBloc extends Bloc<LuckyWheelEvent, LuckyWheelState> {
     LuckyWheelReadyForNextSpin event,
     Emitter<LuckyWheelState> emit,
   ) {
-    emit(state.copyWith(
-      status: LuckyWheelStatus.ready,
-      hasSpun: false,
-      clearSpin: true,
-    ));
+    emit(
+      state.copyWith(
+        status: LuckyWheelStatus.ready,
+        hasSpun: false,
+        clearSpin: true,
+      ),
+    );
   }
 }

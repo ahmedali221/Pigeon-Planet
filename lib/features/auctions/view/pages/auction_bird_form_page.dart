@@ -5,28 +5,39 @@ import 'package:image_picker/image_picker.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/services/cloudinary_service.dart';
 import '../../../../core/services/permission_service.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../core/widgets/ppw_button.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../pigeon_id/view/pages/zajel_scanner_page.dart';
+import '../../../pigeon_id/view/widgets/video_source_sheet.dart';
 import '../../model/auction_bird_draft.dart';
+import '../../model/auction_bird_model.dart';
 import '../widgets/race_record_widgets.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class AuctionBirdFormPage extends StatefulWidget {
-  const AuctionBirdFormPage({super.key, this.showRacingFields = false});
+  const AuctionBirdFormPage({super.key, this.showRacingFields = false, this.initial});
 
   /// Shows the classification + past-race-record fields — only meaningful
   /// for birds entered into a Racing/One Loft Race auction.
   final bool showRacingFields;
+
+  /// When set, the page edits this existing auction bird instead of
+  /// building a new draft: it prefills every field, uploads only newly
+  /// added media, and pops the PATCH payload (a `Map`) instead of an
+  /// [AuctionBirdDraft].
+  final AuctionBirdModel? initial;
+
+  bool get isEdit => initial != null;
 
   @override
   State<AuctionBirdFormPage> createState() => _AuctionBirdFormPageState();
 }
 
 class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
-  static const int _minImages = 4;
+  static const int _minImages = 1;
 
   final _formKey = GlobalKey<FormState>();
   final _nameCtrl = TextEditingController();
@@ -41,11 +52,40 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
 
   final _picker = ImagePicker();
   final List<File> _localImageFiles = [];
+  final List<String> _existingImageUrls = [];
   bool _galleryPermissionDenied = false;
 
   String? _videoLocalPath;
+  String? _existingVideoUrl;
   VideoPlayerController? _videoCtrl;
   bool _videoInitialized = false;
+  bool _isSubmitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.initial;
+    if (initial == null) return;
+    _nameCtrl.text = initial.name;
+    _ringCtrl.text = initial.ringNumber;
+    _colourCtrl.text = initial.colour;
+    _breedCtrl.text = initial.breed;
+    _notesCtrl.text = initial.notes;
+    _gender = initial.gender;
+    _classification = initial.classification.isEmpty ? null : initial.classification;
+    _raceRecords.addAll(
+      initial.raceRecords.map(
+        (r) => AuctionBirdRaceRecordDraft(
+          raceName: r.raceName,
+          raceDate: r.raceDate,
+          distanceKm: r.distanceKm,
+          rank: r.rank,
+        ),
+      ),
+    );
+    _existingImageUrls.addAll(initial.mediaUrls);
+    _existingVideoUrl = initial.videoUrl;
+  }
 
   @override
   void dispose() {
@@ -99,7 +139,20 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
   void _removeImage(int index) =>
       setState(() => _localImageFiles.removeAt(index));
 
+  void _removeExistingImage(int index) =>
+      setState(() => _existingImageUrls.removeAt(index));
+
   // ── Video ────────────────────────────────────────────────────────────────────
+
+  Future<void> _chooseVideoSource() async {
+    final choice = await showVideoSourceSheet(context);
+    if (choice == null || !mounted) return;
+    if (choice == VideoSourceChoice.record) {
+      await _launchZajelScanner();
+    } else {
+      await _pickVideoFromGallery();
+    }
+  }
 
   Future<void> _launchZajelScanner() async {
     final ringNumber = _ringCtrl.text.trim();
@@ -112,6 +165,14 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
         ),
       ),
     );
+  }
+
+  Future<void> _pickVideoFromGallery() async {
+    final granted = await PermissionService.ensureGalleryPermission(context);
+    if (!granted || !mounted) return;
+    final video = await _picker.pickVideo(source: ImageSource.gallery);
+    if (video == null || !mounted) return;
+    _handleVideoRecorded(video.path);
   }
 
   void _handleVideoRecorded(String localPath) {
@@ -135,6 +196,7 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
     _videoCtrl?.dispose();
     setState(() {
       _videoLocalPath = null;
+      _existingVideoUrl = null;
       _videoCtrl = null;
       _videoInitialized = false;
     });
@@ -142,9 +204,10 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
 
   // ── Submit ───────────────────────────────────────────────────────────────────
 
-  void _submit() {
+  Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    if (_localImageFiles.length < _minImages) {
+    final totalImages = _existingImageUrls.length + _localImageFiles.length;
+    if (totalImages < _minImages) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -157,26 +220,60 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
       );
       return;
     }
-    if (_videoLocalPath == null) {
+    if (_videoLocalPath == null && _existingVideoUrl == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context).migratedText001)),
       );
       return;
     }
-    Navigator.of(context).pop(
-      AuctionBirdDraft(
-        name: _nameCtrl.text.trim(),
-        ringNumber: _ringCtrl.text.trim(),
-        gender: _gender,
-        colour: _colourCtrl.text.trim(),
-        breed: _breedCtrl.text.trim(),
-        notes: _notesCtrl.text.trim(),
-        classification: _classification ?? '',
-        raceRecords: List.from(_raceRecords),
-        localImageFiles: List.from(_localImageFiles),
-        localVideoPath: _videoLocalPath,
-      ),
-    );
+
+    if (!widget.isEdit) {
+      Navigator.of(context).pop(
+        AuctionBirdDraft(
+          name: _nameCtrl.text.trim(),
+          ringNumber: _ringCtrl.text.trim(),
+          gender: _gender,
+          colour: _colourCtrl.text.trim(),
+          breed: _breedCtrl.text.trim(),
+          notes: _notesCtrl.text.trim(),
+          classification: _classification ?? '',
+          raceRecords: List.from(_raceRecords),
+          localImageFiles: List.from(_localImageFiles),
+          localVideoPath: _videoLocalPath,
+        ),
+      );
+      return;
+    }
+
+    setState(() => _isSubmitting = true);
+    final ring = _ringCtrl.text.trim().isEmpty ? 'bird' : _ringCtrl.text.trim();
+
+    final mediaUrls = List<String>.from(_existingImageUrls);
+    for (final file in _localImageFiles) {
+      final url = await CloudinaryService.uploadImage(file.path, ring);
+      if (url != null) mediaUrls.add(url);
+    }
+    if (!mounted) return;
+
+    var videoUrl = _existingVideoUrl;
+    if (_videoLocalPath != null) {
+      videoUrl = await CloudinaryService.uploadVideo(_videoLocalPath!, ring);
+      if (!mounted) return;
+    }
+
+    setState(() => _isSubmitting = false);
+    Navigator.of(context).pop(<String, dynamic>{
+      'name': _nameCtrl.text.trim(),
+      'ring_number': _ringCtrl.text.trim(),
+      'gender': _gender,
+      'colour': _colourCtrl.text.trim(),
+      'breed': _breedCtrl.text.trim(),
+      'notes': _notesCtrl.text.trim(),
+      'classification': _classification ?? '',
+      'race_records': _raceRecords.map((r) => r.toJson()).toList(),
+      'media_urls': mediaUrls,
+      if (videoUrl != null && videoUrl.isNotEmpty) 'video_url': videoUrl,
+    });
   }
 
   // ── Build ────────────────────────────────────────────────────────────────────
@@ -186,7 +283,9 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
     return Scaffold(
       backgroundColor: AppColors.pageBackground,
       appBar: PPWAppBar(
-        title: AppLocalizations.of(context).addBirdLabel,
+        title: widget.isEdit
+            ? AppLocalizations.of(context).editBirdLabel
+            : AppLocalizations.of(context).addBirdLabel,
         showCartAction: false,
       ),
       body: Form(
@@ -319,6 +418,49 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
                 context,
               ).swrAltayrMtlwbSwrAla(_minImages),
               children: [
+                if (_existingImageUrls.isNotEmpty) ...[
+                  SizedBox(
+                    height: 100,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: _existingImageUrls.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: 8),
+                      itemBuilder: (_, i) => Stack(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: Image.network(
+                              _existingImageUrls[i],
+                              width: 100,
+                              height: 100,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                          Positioned(
+                            top: 4,
+                            left: 4,
+                            child: GestureDetector(
+                              onTap: () => _removeExistingImage(i),
+                              child: Container(
+                                decoration: const BoxDecoration(
+                                  color: Colors.black54,
+                                  shape: BoxShape.circle,
+                                ),
+                                padding: const EdgeInsets.all(2),
+                                child: const Icon(
+                                  Icons.close,
+                                  size: 14,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 if (_localImageFiles.isNotEmpty) ...[
                   SizedBox(
                     height: 100,
@@ -380,13 +522,24 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '${_localImageFiles.length} / $_minImages',
+                  '${_existingImageUrls.length + _localImageFiles.length} / $_minImages',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: _localImageFiles.length >= _minImages
+                    color: _existingImageUrls.length + _localImageFiles.length >= _minImages
                         ? AppColors.primary
                         : AppColors.error,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  localizedText(
+                    ar: 'يفضّل إضافة صورة شهادة البديجري (النسب) وأي صور أخرى توضّح الطائر بشكل أفضل.',
+                    en: 'It’s best to also add a photo of the pedigree certificate and any other photos that show the bird more clearly.',
+                  ),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ],
@@ -411,36 +564,61 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
                       ),
                     ),
                   const SizedBox(height: 12),
-                ],
-                OutlinedButton.icon(
-                  onPressed: _launchZajelScanner,
-                  icon: const Icon(Icons.videocam_outlined),
-                  label: Text(
-                    _videoLocalPath != null
-                        ? AppLocalizations.of(context).iaadaTswyrAlfydyw
-                        : AppLocalizations.of(context).tswyrFydywAlzajl,
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(double.infinity, 48),
-                    side: BorderSide(
-                      color: _videoLocalPath != null
-                          ? AppColors.primary
-                          : AppColors.border,
+                ] else if (_existingVideoUrl != null) ...[
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryLight,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: AppColors.primary),
                     ),
-                    foregroundColor: _videoLocalPath != null
-                        ? AppColors.primary
-                        : AppColors.textSecondary,
+                    child: Row(
+                      children: [
+                        const Icon(Icons.videocam, size: 18, color: AppColors.primary),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            AppLocalizations.of(context).iaadaTswyrAlfydyw,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: _removeVideo,
+                          child: const Icon(Icons.close, size: 18, color: AppColors.error),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 12),
+                ],
+                if (_videoLocalPath == null && _existingVideoUrl == null)
+                  OutlinedButton.icon(
+                    onPressed: _chooseVideoSource,
+                    icon: const Icon(Icons.videocam_outlined),
+                    label: Text(
+                      localizedText(ar: 'إضافة فيديو', en: 'Add video'),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 48),
+                      side: const BorderSide(color: AppColors.border),
+                      foregroundColor: AppColors.textSecondary,
+                    ),
+                  ),
               ],
             ),
 
             const SizedBox(height: 24),
 
             PpwSubmitButton(
-              isLoading: false,
-              label: AppLocalizations.of(context).pedigreeSaveBirdButton,
-              onPressed: _submit,
+              isLoading: _isSubmitting,
+              label: widget.isEdit
+                  ? AppLocalizations.of(context).pedigreeSaveChangesButton
+                  : AppLocalizations.of(context).pedigreeSaveBirdButton,
+              onPressed: _isSubmitting ? null : _submit,
             ),
             const SizedBox(height: 32),
           ],

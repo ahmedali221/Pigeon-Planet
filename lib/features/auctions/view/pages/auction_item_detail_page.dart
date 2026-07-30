@@ -33,8 +33,10 @@ import '../widgets/auction_verification_row.dart';
 import '../../../races/model/race_model.dart';
 // import '../../../races/view/widgets/race_results_table.dart'; // official race results placeholder — commented out
 import '../../../sponsors/view/widgets/sponsors_section.dart';
+import '../../../support/view/widgets/support_lock_dialog.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
+import 'auction_bird_form_page.dart';
 
 class AuctionItemDetailPage extends StatefulWidget {
   final AuctionModel auction;
@@ -61,6 +63,7 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
   // Overrides widget.auction.myEntryDeposit immediately after a successful
   // submit, so the bid gate/card update without re-fetching the auction.
   AuctionEntryDepositModel? _myEntryDepositOverride;
+  String? _pendingBirdAction;
 
   @override
   void initState() {
@@ -180,11 +183,69 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
       backgroundColor: Colors.transparent,
       builder: (sheetCtx) => BlocProvider.value(
         value: bloc,
-        child: _BidSheet(
-          item: item,
-          auction: widget.auction,
-          minBid: minBid,
-        ),
+        child: _BidSheet(item: item, auction: widget.auction, minBid: minBid),
+      ),
+    );
+  }
+
+  bool get _hasAuctionStarted =>
+      !DateTime.now().isBefore(widget.auction.startTime);
+
+  Future<void> _editBird(AuctionBirdModel bird) async {
+    final l = AppLocalizations.of(context);
+    if (_hasAuctionStarted) {
+      await showSupportLockDialog(
+        context,
+        message: l.birdLockedAfterAuctionStartNote,
+      );
+      return;
+    }
+
+    final data = await Navigator.push<Map<String, dynamic>?>(
+      context,
+      MaterialPageRoute(builder: (_) => AuctionBirdFormPage(initial: bird)),
+    );
+    if (data == null || !mounted) return;
+    setState(() => _pendingBirdAction = 'edit');
+    context.read<AuctionsBloc>().add(
+      AuctionBirdUpdateRequested(id: bird.id, data: data),
+    );
+  }
+
+  void _requestBirdDelete(AuctionBirdModel bird) {
+    final l = AppLocalizations.of(context);
+    if (_hasAuctionStarted) {
+      showSupportLockDialog(
+        context,
+        message: l.birdLockedAfterAuctionStartNote,
+      );
+      return;
+    }
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l.deleteBirdTitle),
+        content: Text(l.deleteBirdConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(l.back),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              setState(() => _pendingBirdAction = 'delete');
+              context.read<AuctionsBloc>().add(
+                AuctionBirdDeleteRequested(bird.id),
+              );
+            },
+            child: Text(
+              l.delete,
+              style: const TextStyle(color: AppColors.error),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -195,13 +256,103 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
 
     return Scaffold(
       backgroundColor: AppColors.pageBackground,
-      appBar: PPWAppBar(title: d['name'] as String),
+      appBar: PPWAppBar(
+        title: d['name'] as String,
+        actions: widget.auction.isOwner
+            ? [
+                BlocBuilder<AuctionsBloc, AuctionsState>(
+                  buildWhen: (previous, current) =>
+                      previous.isManagingBird != current.isManagingBird ||
+                      previous.selectedItemDetail?.bird !=
+                          current.selectedItemDetail?.bird,
+                  builder: (context, state) {
+                    final bird =
+                        state.selectedItemDetail?.bird ?? widget.item.bird;
+                    if (state.isManagingBird) {
+                      return const Padding(
+                        padding: EdgeInsets.all(14),
+                        child: SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        ),
+                      );
+                    }
+                    return Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: const Icon(
+                            Icons.edit_outlined,
+                            color: Colors.white,
+                          ),
+                          tooltip: AppLocalizations.of(context).edit,
+                          onPressed: () => _editBird(bird),
+                        ),
+                        IconButton(
+                          icon: const Icon(
+                            Icons.delete_outline,
+                            color: Colors.white,
+                          ),
+                          tooltip: AppLocalizations.of(context).delete,
+                          onPressed: () => _requestBirdDelete(bird),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ]
+            : null,
+      ),
       body: BlocConsumer<AuctionsBloc, AuctionsState>(
         listenWhen: (p, c) =>
             (p.isBidding && !c.isBidding) ||
             (p.isBuyingNow && !c.isBuyingNow) ||
-            (p.isClosing && !c.isClosing),
+            (p.isClosing && !c.isClosing) ||
+            (p.isManagingBird && !c.isManagingBird),
         listener: (context, state) {
+          if (_pendingBirdAction != null && !state.isManagingBird) {
+            final action = _pendingBirdAction;
+            setState(() => _pendingBirdAction = null);
+            if (state.birdManageError != null) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(state.birdManageError!),
+                  backgroundColor: AppColors.error,
+                ),
+              );
+            } else if (action == 'delete') {
+              final messenger = ScaffoldMessenger.of(context);
+              Navigator.pop(context);
+              messenger.showSnackBar(
+                SnackBar(
+                  content: Text(
+                    AppLocalizations.of(context).birdDeletedSuccess,
+                  ),
+                  backgroundColor: AppColors.success,
+                ),
+              );
+            } else {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    AppLocalizations.of(context).birdUpdatedSuccess,
+                  ),
+                  backgroundColor: AppColors.success,
+                ),
+              );
+              context.read<AuctionsBloc>().add(
+                AuctionItemDetailRequested(
+                  itemId: widget.item.id,
+                  birdId: widget.item.bird.id,
+                ),
+              );
+            }
+            return;
+          }
           if (state.isBidding || state.isBuyingNow || state.isClosing) return;
           if (state.closeError != null) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -367,8 +518,8 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
                       EntryDepositCard(
                         auction: widget.auction,
                         myEntryDeposit: myEntryDeposit,
-                        onSubmitted: (deposit) => setState(
-                            () => _myEntryDepositOverride = deposit),
+                        onSubmitted: (deposit) =>
+                            setState(() => _myEntryDepositOverride = deposit),
                       ),
                     ],
                     if (item.isConditional) ...[
@@ -393,9 +544,9 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
                       blockedMessage: sellerIsBlocked
                           ? AppLocalizations.of(context).cannotBidSellerBlocked
                           : (widget.auction.requiresEntryDeposit &&
-                                  !(myEntryDeposit?.isApproved ?? false))
-                              ? AppLocalizations.of(context).ok5
-                              : null,
+                                !(myEntryDeposit?.isApproved ?? false))
+                          ? AppLocalizations.of(context).ok5
+                          : null,
                     ),
                     // البائع: عربون الدخول — عرض عدد الطلبات بانتظار المراجعة
                     if (widget.auction.isOwner &&
@@ -439,7 +590,9 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
                               item.isAwaitingDeposit
                                   ? AppLocalizations.of(context).now4
                                   : item.isReserved
-                                  ? AppLocalizations.of(context).altyrMhjwzLkAkmlAlsdad
+                                  ? AppLocalizations.of(
+                                      context,
+                                    ).altyrMhjwzLkAkmlAlsdad
                                   : AppLocalizations.of(context).auction29,
                               style: const TextStyle(
                                 color: Colors.white,
@@ -595,9 +748,9 @@ class _ItemBidCard extends StatelessWidget {
                       if (item.myBidAmount != null) ...[
                         const SizedBox(height: 2),
                         Text(
-                          AppLocalizations.of(
-                            context,
-                          ).myBidDisplay(context.priceString(item.myBidAmount!)),
+                          AppLocalizations.of(context).myBidDisplay(
+                            context.priceString(item.myBidAmount!),
+                          ),
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
@@ -758,7 +911,10 @@ class _EndAuctionButton extends StatelessWidget {
         title: Text(AppLocalizations.of(context).migratedText025),
         content: Text(
           auction.items.length > 1
-              ? localizedText(ar: 'سيتم إنهاء المزاد فوراً وترسية جميع الطيور (${auction.items.length}) على أعلى مزايد لكل منها. الطيور بدون مزايدات ستُعتبر غير مباعة. هل أنت متأكد؟', en: 'The auction will end immediately and all birds (${auction.items.length}) will be awarded to the highest bidder for each. Birds without bids will be considered unsold. Are you sure?')
+              ? localizedText(
+                  ar: 'سيتم إنهاء المزاد فوراً وترسية جميع الطيور (${auction.items.length}) على أعلى مزايد لكل منها. الطيور بدون مزايدات ستُعتبر غير مباعة. هل أنت متأكد؟',
+                  en: 'The auction will end immediately and all birds (${auction.items.length}) will be awarded to the highest bidder for each. Birds without bids will be considered unsold. Are you sure?',
+                )
               : AppLocalizations.of(context).migratedText026,
         ),
         actions: [
@@ -1417,8 +1573,9 @@ class _BidModeSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tier =
-        item.auctionDepositTiers.isNotEmpty ? item.auctionDepositTiers.first : null;
+    final tier = item.auctionDepositTiers.isNotEmpty
+        ? item.auctionDepositTiers.first
+        : null;
     final conditionalSubtitle = tier != null
         ? AppLocalizations.of(context).no63(tier.percent, tier.days)
         : AppLocalizations.of(context).no64;
@@ -1843,7 +2000,9 @@ class _AuctionSummaryStripState extends State<_AuctionSummaryStrip> {
                 ),
                 _StripChip(
                   icon: Icons.trending_up_rounded,
-                  label: l.minBidLabel(context.priceString(auction.minBidIncrement)),
+                  label: l.minBidLabel(
+                    context.priceString(auction.minBidIncrement),
+                  ),
                   color: AppColors.orange,
                 ),
               ],
@@ -2026,14 +2185,21 @@ class _EntryDepositReviewEntryButton extends StatelessWidget {
               builder: (_) => EntryDepositRequestsPage(auction: auction),
             ),
           ),
-          icon: const Icon(Icons.fact_check_outlined,
-              color: AppColors.purple, size: 18),
+          icon: const Icon(
+            Icons.fact_check_outlined,
+            color: AppColors.purple,
+            size: 18,
+          ),
           label: Text(
             pendingCount > 0
-                ? AppLocalizations.of(context).tlbatArbwnAldkhwlBantzarAlmrajaa(pendingCount)
+                ? AppLocalizations.of(
+                    context,
+                  ).tlbatArbwnAldkhwlBantzarAlmrajaa(pendingCount)
                 : AppLocalizations.of(context).tlbatArbwnAldkhwl,
             style: const TextStyle(
-                color: AppColors.purple, fontWeight: FontWeight.bold),
+              color: AppColors.purple,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           style: OutlinedButton.styleFrom(
             side: const BorderSide(color: AppColors.purple),
@@ -2107,7 +2273,10 @@ class _ConditionalTermsCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
-                        localizedText(ar: '${tier.days} يوم — عربون ${tier.percent}%', en: '${tier.days} day — deposit ${tier.percent}%'),
+                        localizedText(
+                          ar: '${tier.days} يوم — عربون ${tier.percent}%',
+                          en: '${tier.days} day — deposit ${tier.percent}%',
+                        ),
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -2132,7 +2301,10 @@ class _ConditionalTermsCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    localizedText(ar: 'عند عدم دفع العربون: ${failurePolicyLabel(item.failurePolicy, AppLocalizations.of(context))}', en: 'When the deposit is not paid: ${failurePolicyLabel(item.failurePolicy, AppLocalizations.of(context))}'),
+                    localizedText(
+                      ar: 'عند عدم دفع العربون: ${failurePolicyLabel(item.failurePolicy, AppLocalizations.of(context))}',
+                      en: 'When the deposit is not paid: ${failurePolicyLabel(item.failurePolicy, AppLocalizations.of(context))}',
+                    ),
                     style: const TextStyle(
                       fontSize: 12,
                       color: AppColors.textSecondary,
@@ -2161,7 +2333,10 @@ class _ConditionalTermsCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          paymentMethodLabel(method, AppLocalizations.of(context)),
+                          paymentMethodLabel(
+                            method,
+                            AppLocalizations.of(context),
+                          ),
                           style: const TextStyle(
                             fontSize: 12,
                             color: AppColors.textSecondary,

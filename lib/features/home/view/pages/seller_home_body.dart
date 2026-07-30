@@ -6,6 +6,7 @@ import '../widgets/home_seller_dashboard_section.dart';
 import '../widgets/home_seller_market_auctions_section.dart';
 import '../widgets/home_seller_market_products_section.dart';
 import '../widgets/home_store_birds_section.dart';
+import 'seller_my_birds_page.dart';
 import 'seller_stats_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
@@ -60,6 +61,10 @@ class SellerHomeBody extends StatelessWidget {
           birds: homeState.myBirds,
           isLoading: homeState.sellerPrivateLoading,
           isSellerView: true,
+          onViewAll: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => SellerMyBirdsPage()),
+          ),
         ),
         const SizedBox(height: 20),
 

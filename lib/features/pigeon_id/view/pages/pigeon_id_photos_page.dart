@@ -10,6 +10,8 @@ import '../../../../core/services/permission_service.dart';
 
 import '../../viewmodel/pigeon_id_bloc.dart';
 import '../widgets/pigeon_id_shared_widgets.dart';
+import '../widgets/video_source_sheet.dart';
+import 'pigeon_id_preview_page.dart';
 import 'zajel_scanner_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
@@ -87,13 +89,41 @@ class PigeonIdPhotosPage extends StatelessWidget {
     );
   }
 
-  void _next(BuildContext context) {
+  Future<void> _next(BuildContext context) async {
+    final bloc = context.read<PigeonIdBloc>();
+    final choice = await showVideoSourceSheet(context);
+    if (choice == null || !context.mounted) return;
+    if (choice == VideoSourceChoice.record) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => BlocProvider.value(
+            value: bloc,
+            child: ZajelScannerPage(),
+          ),
+        ),
+      );
+      return;
+    }
+    await _pickVideoFromGallery(context, bloc);
+  }
+
+  Future<void> _pickVideoFromGallery(
+    BuildContext context,
+    PigeonIdBloc bloc,
+  ) async {
+    final granted = await PermissionService.ensureGalleryPermission(context);
+    if (!granted || !context.mounted) return;
+    final picker = ImagePicker();
+    final video = await picker.pickVideo(source: ImageSource.gallery);
+    if (video == null || !context.mounted) return;
+    bloc.add(PigeonIdVideoRecorded(video.path));
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => BlocProvider.value(
-          value: context.read<PigeonIdBloc>(),
-          child: ZajelScannerPage(),
+          value: bloc,
+          child: PigeonIdPreviewPage(),
         ),
       ),
     );

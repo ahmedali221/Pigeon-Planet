@@ -5,7 +5,7 @@ import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../model/pedigree_tree_model.dart';
 import '../../viewmodel/pedigree_tree_cubit.dart';
-import '../widgets/pedigree_node_detail_sheet.dart';
+import '../widgets/pedigree_node_actions.dart';
 import 'pedigree_tree_add_page.dart';
 import 'pedigree_tree_page.dart';
 import 'package:pigeon_planet/l10n/app_localizations.dart';
@@ -366,7 +366,10 @@ class _ViewTreeBanner extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    localizedText(ar: '$nodeCount سلف • حتى الجيل $maxGen', en: '$nodeCount ancestor • up to generation $maxGen'),
+                    localizedText(
+                      ar: '$nodeCount سلف • حتى الجيل $maxGen',
+                      en: '$nodeCount ancestor • up to generation $maxGen',
+                    ),
                     style: TextStyle(
                       fontSize: 12,
                       color: Colors.white.withValues(alpha: 0.85),
@@ -453,12 +456,13 @@ class _AncestorTile extends StatelessWidget {
     };
 
     return GestureDetector(
-      onTap: () => showPedigreeNodeDetail(
+      onTap: () => openPedigreeTreeNode(
         context: context,
-        node: node,
-        isReadOnly: isReadOnly,
-        cubit: cubit,
         treeKey: treeKey,
+        position: node.position,
+        node: node,
+        cubit: cubit,
+        isReadOnly: isReadOnly,
       ),
       child: Container(
         padding: const EdgeInsets.all(14),
@@ -524,7 +528,12 @@ class _AncestorTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
-                node.generation == 0 ? AppLocalizations.of(context).altayr3 : localizedText(ar: 'ج${node.generation}', en: 'C${node.generation}'),
+                node.generation == 0
+                    ? AppLocalizations.of(context).altayr3
+                    : localizedText(
+                        ar: 'ج${node.generation}',
+                        en: 'C${node.generation}',
+                      ),
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.bold,

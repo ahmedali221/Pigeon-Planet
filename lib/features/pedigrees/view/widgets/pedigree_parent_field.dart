@@ -3,14 +3,25 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/di/injection.dart';
 import '../../model/pedigree_bird_model.dart';
+import '../../model/pedigree_birds_repository.dart';
+import '../pages/pedigree_bird_form_page.dart';
 import '../../../../l10n/app_localizations.dart';
 
-/// Picks an EXISTING bird as a parent (sire/dam). Selecting one sets the
-/// father/mother FK — the new bird then inherits that parent's whole ancestor
-/// tree automatically. Searches via [onSearch] (backed by the birds repo).
+/// Picks a parent (sire/dam) — either an EXISTING bird via search, or a
+/// brand-new one created on the spot via the full [PedigreeBirdFormPage]
+/// (same form, same fields, as adding any other bird — just returned to the
+/// caller instead of going through the shared bird-list bloc). Selecting or
+/// creating one sets the father/mother FK — the new bird then inherits that
+/// parent's whole ancestor tree automatically. Searches via [onSearch]
+/// (backed by the birds repo).
 class PedigreeParentField extends StatelessWidget {
   final String label;
+
+  /// 'male' for father, 'female' for mother — drives the quick-add sex.
+  final String sex;
+  final int? selectedId; // null when none chosen
   final String selectedLabel; // empty when none chosen
   final Future<List<PedigreeBirdModel>> Function(String query) onSearch;
   final ValueChanged<PedigreeBirdModel> onSelected;
@@ -19,6 +30,8 @@ class PedigreeParentField extends StatelessWidget {
   const PedigreeParentField({
     super.key,
     required this.label,
+    required this.sex,
+    required this.selectedId,
     required this.selectedLabel,
     required this.onSearch,
     required this.onSelected,
@@ -33,9 +46,38 @@ class PedigreeParentField extends StatelessWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (_) => _BirdSearchSheet(onSearch: onSearch),
+      builder: (_) => _BirdSearchSheet(onSearch: onSearch, sex: sex),
     );
     if (picked != null) onSelected(picked);
+  }
+
+  // Lets the user fix up a parent right here — most useful right after
+  // creating one manually, but works for an existing selected bird too —
+  // without clearing the field and searching/re-creating it from scratch.
+  Future<void> _editSelected(BuildContext context) async {
+    final id = selectedId;
+    if (id == null) return;
+    final repo = sl<PedigreeBirdsRepository>();
+    final result = await repo.getBird(id);
+    if (!context.mounted) return;
+    result.fold(
+      (failure) => ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(failure.message),
+          backgroundColor: AppColors.error,
+        ),
+      ),
+      (bird) async {
+        final updated = await Navigator.push<PedigreeBirdModel>(
+          context,
+          MaterialPageRoute(
+            builder: (_) =>
+                PedigreeBirdFormPage(initial: bird, onSaved: (_) async {}),
+          ),
+        );
+        if (updated != null) onSelected(updated);
+      },
+    );
   }
 
   @override
@@ -74,7 +116,9 @@ class PedigreeParentField extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    hasValue ? selectedLabel : AppLocalizations.of(context).akhtrMnTywrk,
+                    hasValue
+                        ? selectedLabel
+                        : AppLocalizations.of(context).akhtrMnTywrk,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 13,
@@ -84,6 +128,12 @@ class PedigreeParentField extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (hasValue && selectedId != null)
+                  IconButton(
+                    icon: const Icon(Icons.edit_outlined, size: 18),
+                    color: AppColors.primary,
+                    onPressed: () => _editSelected(context),
+                  ),
                 if (hasValue)
                   IconButton(
                     icon: const Icon(Icons.close, size: 18),
@@ -101,8 +151,9 @@ class PedigreeParentField extends StatelessWidget {
 
 class _BirdSearchSheet extends StatefulWidget {
   final Future<List<PedigreeBirdModel>> Function(String query) onSearch;
+  final String sex;
 
-  const _BirdSearchSheet({required this.onSearch});
+  const _BirdSearchSheet({required this.onSearch, required this.sex});
 
   @override
   State<_BirdSearchSheet> createState() => _BirdSearchSheetState();
@@ -140,8 +191,20 @@ class _BirdSearchSheetState extends State<_BirdSearchSheet> {
     super.dispose();
   }
 
+  Future<void> _openQuickAdd() async {
+    final created = await Navigator.push<PedigreeBirdModel>(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            PedigreeBirdFormPage(initialSex: widget.sex, onSaved: (_) async {}),
+      ),
+    );
+    if (created != null && mounted) Navigator.pop(context, created);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -176,6 +239,42 @@ class _BirdSearchSheetState extends State<_BirdSearchSheet> {
                 ),
               ),
             ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: InkWell(
+                onTap: _openQuickAdd,
+                borderRadius: BorderRadius.circular(10),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppColors.primary),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.add_circle_outline,
+                        size: 18,
+                        color: AppColors.primary,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        l.pedigreeAddNewBirdOption,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
             Expanded(
               child: _loading
                   ? const Center(child: CircularProgressIndicator())

@@ -7,6 +7,7 @@ import 'package:dio/dio.dart';
 import '../constants/api_constants.dart';
 import '../error/exceptions.dart';
 import '../locale/locale_service.dart';
+import 'backend_message_translations.dart';
 import 'token_storage.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 
@@ -34,10 +35,7 @@ class DioClient {
     );
 
     _dio.interceptors.add(
-      InterceptorsWrapper(
-        onRequest: _onRequest,
-        onError: _onError,
-      ),
+      InterceptorsWrapper(onRequest: _onRequest, onError: _onError),
     );
 
     _dio.interceptors.add(
@@ -58,7 +56,9 @@ class DioClient {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    final skipAuth = options.extra['skipAuth'] == true ||
+    options.headers['Accept-Language'] = LocaleService.isArabic ? 'ar' : 'en';
+    final skipAuth =
+        options.extra['skipAuth'] == true ||
         _isAuthEndpoint(options.path) ||
         options.path == ApiConstants.tokenRefresh;
     if (skipAuth) {
@@ -178,7 +178,10 @@ class DioClient {
     );
 
     String message = LocaleService.isArabic
-        ? localizedText(ar: 'حدث خطأ غير متوقع', en: 'An unexpected error occurred')
+        ? localizedText(
+            ar: 'حدث خطأ غير متوقع',
+            en: 'An unexpected error occurred',
+          )
         : 'An unexpected error occurred';
     if (data is Map) {
       // Try standard single-message keys first
@@ -200,6 +203,10 @@ class DioClient {
     } else if (data is String && data.isNotEmpty) {
       message = data;
     }
+
+    message = LocaleService.isArabic
+        ? translateBackendMessage(message)
+        : translateBackendMessageToEnglish(message);
 
     ApiException apiException;
 
@@ -253,24 +260,25 @@ class DioClient {
     String path, {
     Map<String, dynamic>? queryParameters,
     Options? options,
-  }) =>
-      _unwrap(() => _dio.get(path,
-          queryParameters: queryParameters, options: options));
+  }) => _unwrap(
+    () => _dio.get(path, queryParameters: queryParameters, options: options),
+  );
 
   Future<Response> post(
     String path, {
     dynamic data,
     Map<String, dynamic>? queryParameters,
     Options? options,
-  }) =>
-      _unwrap(() => _dio.post(path,
-          data: data, queryParameters: queryParameters, options: options));
+  }) => _unwrap(
+    () => _dio.post(
+      path,
+      data: data,
+      queryParameters: queryParameters,
+      options: options,
+    ),
+  );
 
-  Future<Response> patch(
-    String path, {
-    dynamic data,
-    Options? options,
-  }) =>
+  Future<Response> patch(String path, {dynamic data, Options? options}) =>
       _unwrap(() => _dio.patch(path, data: data, options: options));
 
   Future<Response> delete(String path, {Options? options}) =>

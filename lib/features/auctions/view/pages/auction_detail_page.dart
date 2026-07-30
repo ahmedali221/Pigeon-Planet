@@ -16,6 +16,7 @@ import '../../model/auction_item_model.dart';
 import '../../model/auction_model.dart';
 import '../../viewmodel/auctions_bloc.dart';
 import '../../../sponsors/view/widgets/sponsors_section.dart';
+import '../../../support/view/widgets/support_lock_dialog.dart';
 import 'auction_edit_page.dart';
 import 'auction_item_detail_page.dart';
 
@@ -78,17 +79,48 @@ class _AuctionOverviewView extends StatelessWidget {
         title: Text(l.cancelAuctionTitle),
         content: Text(l.cancelAuctionConfirm),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l.back),
-          ),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.back)),
           ElevatedButton(
             onPressed: () {
               Navigator.pop(ctx);
-              context.read<AuctionsBloc>().add(AuctionCancelRequested(auctionId));
+              context.read<AuctionsBloc>().add(
+                AuctionCancelRequested(auctionId),
+              );
             },
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
-            child: Text(l.cancelAuctionTitle, style: TextStyle(color: Colors.white)),
+            child: Text(
+              l.cancelAuctionTitle,
+              style: TextStyle(color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmDelete(BuildContext context, int auctionId) {
+    final l = AppLocalizations.of(context);
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l.deleteAuctionTitle),
+        content: Text(l.deleteAuctionConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(l.back),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              context.read<AuctionsBloc>().add(
+                AuctionDeleteRequested(auctionId),
+              );
+            },
+            child: Text(
+              l.delete,
+              style: const TextStyle(color: AppColors.error),
+            ),
           ),
         ],
       ),
@@ -98,177 +130,259 @@ class _AuctionOverviewView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Scaffold(
-      backgroundColor: AppColors.pageBackground,
-      appBar: PPWAppBar(
-        title: l.auctionDetails,
-        actions: [
-          BlocBuilder<AuctionsBloc, AuctionsState>(
-            buildWhen: (p, c) =>
-                p.selectedAuction?.isOwner != c.selectedAuction?.isOwner ||
-                p.selectedAuction?.status != c.selectedAuction?.status ||
-                p.isCancelling != c.isCancelling ||
-                p.isUpdating != c.isUpdating,
-            builder: (context, state) {
-              final auction = state.selectedAuction;
-              if (auction == null) return const SizedBox.shrink();
-              return Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (auction.isOwner && auction.isActive) ...[
-                    IconButton(
-                      icon: const Icon(Icons.edit_outlined, color: Colors.white),
-                      tooltip: l.edit,
-                      onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => BlocProvider.value(
-                            value: context.read<AuctionsBloc>(),
-                            child: AuctionEditPage(auction: auction),
-                          ),
+    return BlocListener<AuctionsBloc, AuctionsState>(
+      listenWhen: (previous, current) =>
+          previous.isDeleting && !current.isDeleting,
+      listener: (context, state) {
+        if (state.deleteError != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.deleteError!),
+              backgroundColor: AppColors.error,
+            ),
+          );
+          return;
+        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l.auctionDeletedSuccess),
+            backgroundColor: AppColors.success,
+          ),
+        );
+        Navigator.pop(context);
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.pageBackground,
+        appBar: PPWAppBar(
+          title: l.auctionDetails,
+          actions: [
+            BlocBuilder<AuctionsBloc, AuctionsState>(
+              buildWhen: (p, c) =>
+                  p.selectedAuction?.isOwner != c.selectedAuction?.isOwner ||
+                  p.selectedAuction?.status != c.selectedAuction?.status ||
+                  p.isCancelling != c.isCancelling ||
+                  p.isUpdating != c.isUpdating ||
+                  p.isDeleting != c.isDeleting,
+              builder: (context, state) {
+                final auction = state.selectedAuction;
+                if (auction == null) return const SizedBox.shrink();
+                final hasStarted = !DateTime.now().isBefore(auction.startTime);
+                return Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (auction.isOwner) ...[
+                      IconButton(
+                        icon: const Icon(
+                          Icons.edit_outlined,
+                          color: Colors.white,
                         ),
+                        tooltip: l.edit,
+                        onPressed: () {
+                          if (hasStarted) {
+                            showSupportLockDialog(
+                              context,
+                              message: l.auctionLockedAfterStartNote,
+                            );
+                            return;
+                          }
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => BlocProvider.value(
+                                value: context.read<AuctionsBloc>(),
+                                child: AuctionEditPage(auction: auction),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      IconButton(
+                        icon: state.isDeleting
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Icon(
+                                Icons.delete_outline,
+                                color: Colors.white,
+                              ),
+                        tooltip: l.delete,
+                        onPressed: state.isDeleting
+                            ? null
+                            : () {
+                                if (hasStarted) {
+                                  showSupportLockDialog(
+                                    context,
+                                    message: l.auctionLockedAfterStartNote,
+                                  );
+                                  return;
+                                }
+                                _confirmDelete(context, auction.id);
+                              },
+                      ),
+                    ],
+                    if (auction.isOwner && auction.isActive)
+                      IconButton(
+                        icon: state.isCancelling
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Icon(
+                                Icons.cancel_outlined,
+                                color: Colors.white,
+                              ),
+                        tooltip: l.cancelAuctionTitle,
+                        onPressed: state.isCancelling
+                            ? null
+                            : () => _confirmCancel(context, auction.id),
+                      ),
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
+        body: BlocConsumer<AuctionsBloc, AuctionsState>(
+          // Only react to cancel completion — NOT to auction-loaded.
+          // The single-bird redirect is handled in the builder to avoid
+          // the listener falling through into cancel-completion logic
+          // whenever a multi-bird auction loads.
+          listenWhen: (p, c) => p.isCancelling && !c.isCancelling,
+          listener: (context, state) {
+            if (state.cancelError != null) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(state.cancelError!),
+                  backgroundColor: AppColors.error,
+                ),
+              );
+            } else {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(l.auctionCancelledSuccess),
+                  backgroundColor: AppColors.success,
+                ),
+              );
+              Navigator.pop(context);
+            }
+          },
+          builder: (context, state) {
+            if (state.status == AuctionsStatus.loading ||
+                state.selectedAuction == null) {
+              return const Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
+              );
+            }
+            if (state.status == AuctionsStatus.error) {
+              return Center(
+                child: Text(
+                  state.errorMessage ?? l.errorOccurred,
+                  style: const TextStyle(color: AppColors.textSecondary),
+                  textAlign: TextAlign.center,
+                ),
+              );
+            }
+
+            final auction = state.selectedAuction!;
+
+            // Single-bird (single/pair/racing with 1 item): go directly to item detail.
+            // Use addPostFrameCallback so the widget is mounted before navigating.
+            if (auction.items.length == 1) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (!context.mounted) return;
+                Navigator.of(context).pushReplacement(
+                  MaterialPageRoute(
+                    builder: (_) => MultiBlocProvider(
+                      providers: [
+                        BlocProvider(create: (_) => sl<AuctionsBloc>()),
+                        BlocProvider(
+                          create: (_) =>
+                              sl<FeedBloc>()..add(const FeedStarted()),
+                        ),
+                      ],
+                      child: AuctionItemDetailPage(
+                        auction: auction,
+                        item: auction.items.first,
+                        showAuctionDetails: true,
                       ),
                     ),
-                    IconButton(
-                      icon: state.isCancelling
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                  strokeWidth: 2, color: Colors.white))
-                          : const Icon(Icons.cancel_outlined, color: Colors.white),
-                      tooltip: l.cancelAuctionTitle,
-                      onPressed: state.isCancelling
-                          ? null
-                          : () => _confirmCancel(context, auction.id),
-                    ),
-                  ],
-                ],
+                  ),
+                );
+              });
+              return const Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
               );
-            },
-          ),
-        ],
-      ),
-      body: BlocConsumer<AuctionsBloc, AuctionsState>(
-        // Only react to cancel completion — NOT to auction-loaded.
-        // The single-bird redirect is handled in the builder to avoid
-        // the listener falling through into cancel-completion logic
-        // whenever a multi-bird auction loads.
-        listenWhen: (p, c) => p.isCancelling && !c.isCancelling,
-        listener: (context, state) {
-          if (state.cancelError != null) {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text(state.cancelError!),
-              backgroundColor: AppColors.error,
-            ));
-          } else {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text(l.auctionCancelledSuccess),
-              backgroundColor: AppColors.success,
-            ));
-            Navigator.pop(context);
-          }
-        },
-        builder: (context, state) {
-          if (state.status == AuctionsStatus.loading ||
-              state.selectedAuction == null) {
-            return const Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
-            );
-          }
-          if (state.status == AuctionsStatus.error) {
-            return Center(
-              child: Text(
-                state.errorMessage ?? l.errorOccurred,
-                style: const TextStyle(color: AppColors.textSecondary),
-                textAlign: TextAlign.center,
-              ),
-            );
-          }
+            }
 
-          final auction = state.selectedAuction!;
-
-          // Single-bird (single/pair/racing with 1 item): go directly to item detail.
-          // Use addPostFrameCallback so the widget is mounted before navigating.
-          if (auction.items.length == 1) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (!context.mounted) return;
-              Navigator.of(context).pushReplacement(MaterialPageRoute(
-                builder: (_) => MultiBlocProvider(
-                  providers: [
-                    BlocProvider(create: (_) => sl<AuctionsBloc>()),
-                    BlocProvider(
-                        create: (_) =>
-                            sl<FeedBloc>()..add(const FeedStarted())),
+            return SingleChildScrollView(
+              padding: const EdgeInsets.only(bottom: 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _AuctionHeader(auction: auction),
+                  const SizedBox(height: 12),
+                  if (auction.description.isNotEmpty) ...[
+                    _DescriptionCard(text: auction.description),
+                    const SizedBox(height: 12),
                   ],
-                  child: AuctionItemDetailPage(
-                    auction: auction,
-                    item: auction.items.first,
-                    showAuctionDetails: true,
-                  ),
-                ),
-              ));
-            });
-            return const Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
-            );
-          }
-
-          return SingleChildScrollView(
-            padding: const EdgeInsets.only(bottom: 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _AuctionHeader(auction: auction),
-                const SizedBox(height: 12),
-                if (auction.description.isNotEmpty) ...[
-                  _DescriptionCard(text: auction.description),
-                  const SizedBox(height: 12),
-                ],
-                if (auction.sellerTerms.isNotEmpty) ...[
-                  _SellerTermsCard(terms: auction.sellerTerms),
-                  const SizedBox(height: 12),
-                ],
-                SponsorsSection(sellerId: auction.sellerId),
-                const SizedBox(height: 12),
-                _SectionLabel(
-                  label: l.birdsInThisAuction,
-                  count: auction.items.length,
-                ),
-                const SizedBox(height: 8),
-                ...(auction.auctionType == 'racing'
-                        ? _sortedByClassification(
-                            auction.items, state.raceHistoryByRingNumber)
-                        : auction.items)
-                    .map(
-                  (item) => _AuctionItemCard(
-                    auction: auction,
-                    item: item,
-                    bloc: context.read<AuctionsBloc>(),
-                    rank: auction.auctionType == 'racing'
-                        ? _bestRank(item, state.raceHistoryByRingNumber)
-                        : null,
-                  ),
-                ),
-                if (auction.events.isNotEmpty) ...[
+                  if (auction.sellerTerms.isNotEmpty) ...[
+                    _SellerTermsCard(terms: auction.sellerTerms),
+                    const SizedBox(height: 12),
+                  ],
+                  SponsorsSection(sellerId: auction.sellerId),
                   const SizedBox(height: 12),
                   _SectionLabel(
-                    label: l.auctionEventsLabel,
-                    count: auction.events.length,
+                    label: l.birdsInThisAuction,
+                    count: auction.items.length,
                   ),
                   const SizedBox(height: 8),
-                  ...auction.events.map((event) => _AuctionEventRow(
+                  ...(auction.auctionType == 'racing'
+                          ? _sortedByClassification(
+                              auction.items,
+                              state.raceHistoryByRingNumber,
+                            )
+                          : auction.items)
+                      .map(
+                        (item) => _AuctionItemCard(
+                          auction: auction,
+                          item: item,
+                          bloc: context.read<AuctionsBloc>(),
+                          rank: auction.auctionType == 'racing'
+                              ? _bestRank(item, state.raceHistoryByRingNumber)
+                              : null,
+                        ),
+                      ),
+                  if (auction.events.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    _SectionLabel(
+                      label: l.auctionEventsLabel,
+                      count: auction.events.length,
+                    ),
+                    const SizedBox(height: 8),
+                    ...auction.events.map(
+                      (event) => _AuctionEventRow(
                         title: event.eventTypeDisplay.isNotEmpty
                             ? event.eventTypeDisplay
                             : event.eventType,
                         notes: event.notes,
                         created: event.created,
-                      )),
+                      ),
+                    ),
+                  ],
                 ],
-              ],
-            ),
-          );
-        },
+              ),
+            );
+          },
+        ),
       ),
     );
   }

@@ -4,26 +4,21 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/price_text.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../model/discount_offer_model.dart';
 import '../../model/datasources/promotions_remote_datasource.dart';
 
 class _RedeemableOffer {
-  final int id;
-  final String title;
-  final String description;
-  final String valueType;
-  final String value;
-  final int pointCost;
+  final DiscountOfferModel source;
   final bool isCashback;
 
-  const _RedeemableOffer({
-    required this.id,
-    required this.title,
-    required this.description,
-    required this.valueType,
-    required this.value,
-    required this.pointCost,
-    required this.isCashback,
-  });
+  const _RedeemableOffer({required this.source, required this.isCashback});
+
+  int get id => source.id;
+  String get title => source.title;
+  String get description => source.description;
+  String get valueType => source.valueType;
+  String get value => source.value;
+  int get pointCost => source.pointCost ?? 0;
 
   String displayValue(BuildContext context) => valueType == 'percentage'
       ? '$value%'
@@ -63,26 +58,10 @@ class _RedeemableOffersSectionState extends State<RedeemableOffersSection> {
     final discountsFuture = datasource.fetchRedeemableDiscountOffers();
     final cashbacksFuture = datasource.fetchRedeemableCashbackOffers();
     final discounts = (await discountsFuture)
-        .map((o) => _RedeemableOffer(
-              id: o.id,
-              title: o.title,
-              description: o.description,
-              valueType: o.valueType,
-              value: o.value,
-              pointCost: o.pointCost ?? 0,
-              isCashback: false,
-            ))
+        .map((o) => _RedeemableOffer(source: o, isCashback: false))
         .toList();
     final cashbacks = (await cashbacksFuture)
-        .map((o) => _RedeemableOffer(
-              id: o.id,
-              title: o.title,
-              description: o.description,
-              valueType: o.valueType,
-              value: o.value,
-              pointCost: o.pointCost ?? 0,
-              isCashback: true,
-            ))
+        .map((o) => _RedeemableOffer(source: o, isCashback: true))
         .toList();
     return [...discounts, ...cashbacks];
   }
@@ -105,7 +84,10 @@ class _RedeemableOffersSectionState extends State<RedeemableOffersSection> {
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
-            child: Text(l10n.confirm, style: const TextStyle(color: Colors.white)),
+            child: Text(
+              l10n.confirm,
+              style: const TextStyle(color: Colors.white),
+            ),
           ),
         ],
       ),
@@ -176,12 +158,19 @@ class _RedeemableOffersSectionState extends State<RedeemableOffersSection> {
             ),
             child: Row(
               children: [
-                Icon(Icons.redeem_rounded, color: AppColors.textSecondary, size: 18),
+                Icon(
+                  Icons.redeem_rounded,
+                  color: AppColors.textSecondary,
+                  size: 18,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     l10n.noRedeemableOffers,
-                    style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 12,
+                    ),
                   ),
                 ),
               ],
@@ -290,7 +279,10 @@ class _OfferCard extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text(
                       offer.description,
-                      style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textSecondary,
+                      ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -298,7 +290,11 @@ class _OfferCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      Icon(Icons.monetization_on_rounded, color: AppColors.orange, size: 14),
+                      Icon(
+                        Icons.monetization_on_rounded,
+                        color: AppColors.orange,
+                        size: 14,
+                      ),
                       const SizedBox(width: 3),
                       Text(
                         l10n.pointsAmount(offer.pointCost),
@@ -312,11 +308,17 @@ class _OfferCard extends StatelessWidget {
                       GestureDetector(
                         onTap: (isRedeeming || !canAfford) ? null : onTap,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 6,
+                          ),
                           decoration: BoxDecoration(
                             gradient: canAfford
                                 ? LinearGradient(
-                                    colors: [AppColors.primaryDark, AppColors.primary],
+                                    colors: [
+                                      AppColors.primaryDark,
+                                      AppColors.primary,
+                                    ],
                                     begin: Alignment.centerRight,
                                     end: Alignment.centerLeft,
                                   )
@@ -336,7 +338,9 @@ class _OfferCard extends StatelessWidget {
                               : Text(
                                   l10n.redeem,
                                   style: TextStyle(
-                                    color: canAfford ? Colors.white : AppColors.textHint,
+                                    color: canAfford
+                                        ? Colors.white
+                                        : AppColors.textHint,
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
                                   ),

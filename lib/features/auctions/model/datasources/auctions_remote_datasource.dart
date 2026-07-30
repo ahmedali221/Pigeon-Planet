@@ -29,6 +29,7 @@ abstract class AuctionsRemoteDataSource {
   Future<void> cancelAuction(int id);
   Future<void> closeAuction(int id);
   Future<AuctionModel> updateAuction(int id, {String? title, String? description, String? tags});
+  Future<void> deleteAuction(int id);
   Future<void> buyNow(int itemId);
   Future<BidPageResult> getMyBids({int page = 1});
   Future<List<BirdSummaryModel>> getSellerBirds({
@@ -41,6 +42,8 @@ abstract class AuctionsRemoteDataSource {
   // ── Auction Birds ─────────────────────────────────────────────────────────
   Future<AuctionBirdModel> createAuctionBird(Map<String, dynamic> data);
   Future<List<AuctionBirdModel>> getAuctionBirds();
+  Future<AuctionBirdModel> updateAuctionBird(int id, Map<String, dynamic> data);
+  Future<void> deleteAuctionBird(int id);
 
   // ── Seller Terms ──────────────────────────────────────────────────────────
   Future<List<SellerTermModel>> getSellerTerms();

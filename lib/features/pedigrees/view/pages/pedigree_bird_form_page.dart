@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
+import '../../../../core/locale/localized_text.dart';
 import '../../../../core/services/cloudinary_service.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../../auth/viewmodel/auth_bloc.dart';
@@ -13,18 +14,40 @@ import '../../model/pedigree_reference_data.dart';
 import '../../viewmodel/pedigree_birds_bloc.dart';
 import '../../viewmodel/pedigree_birds_event.dart';
 import '../../viewmodel/pedigree_birds_state.dart';
+import '../widgets/pedigree_form_fields.dart';
 import '../widgets/pedigree_parent_field.dart';
 import '../widgets/pedigree_photo_field.dart';
 import '../widgets/pigeon_colour_picker.dart';
 import '../widgets/ring_number_field.dart';
 import '../../../../l10n/app_localizations.dart';
 
-/// Add / edit a pedigree bird. Uses the shared [PedigreeBirdsBloc] (provided by
-/// the list page) so a successful save reloads the list and pops.
+/// Add / edit a pedigree bird.
+///
+/// Normal usage (bird list flow) dispatches through the shared
+/// [PedigreeBirdsBloc] (provided by the list page) so a successful save
+/// reloads the list and pops.
+///
+/// Standalone usage — pass [onSaved] — bypasses the bloc entirely: the page
+/// calls the repository directly, awaits [onSaved] with the saved bird (for a
+/// caller-side side effect, e.g. wiring a pedigree-tree ancestor FK), then
+/// pops itself with the saved bird as the route result. This lets other
+/// features (the parent picker, the pedigree tree) reuse this exact full form
+/// — same fields, same photo upload — instead of a shortened one-off form.
 class PedigreeBirdFormPage extends StatefulWidget {
   final PedigreeBirdModel? initial;
 
-  const PedigreeBirdFormPage({super.key, this.initial});
+  /// Only applied when creating (ignored once [initial] is set). Also locks
+  /// the sex field, since callers that pass this rely on it being correct
+  /// (e.g. a pedigree-tree ancestor slot's position implies its sex).
+  final String? initialSex;
+  final Future<void> Function(PedigreeBirdModel bird)? onSaved;
+
+  const PedigreeBirdFormPage({
+    super.key,
+    this.initial,
+    this.initialSex,
+    this.onSaved,
+  });
 
   bool get isEdit => initial != null;
 
@@ -81,7 +104,9 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
       _ringColour = b.ringColour.isEmpty ? 'red' : b.ringColour;
       _colour = b.colour.isEmpty ? 'unknown' : b.colour;
       _sex = b.sex;
-      _status = b.status.isEmpty ? 'stock' : b.status;
+      _status = PedigreeRef.statuses.any((o) => o.value == b.status)
+          ? b.status
+          : 'stock';
       _birthday = b.birthday;
       _recordDate = b.recordDate;
       _fatherId = b.father;
@@ -89,9 +114,17 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
       _photoUrl = b.photo;
       _seedParentLabels(b);
     } else {
+      if (widget.initialSex != null) _sex = widget.initialSex!;
       _prefillOwnerName();
     }
   }
+
+  bool get _sexLocked => !widget.isEdit && widget.initialSex != null;
+
+  // Gender is required for a pedigree bird, so 'unknown' isn't offered here.
+  static final _knownSexes = PedigreeRef.sexes
+      .where((o) => o.value != 'unknown')
+      .toList();
 
   // New birds only: default "owner name" to the seller's loft name, falling
   // back to the username when no loft name is set — still a plain editable
@@ -174,6 +207,10 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
       _snack(l.pedigreeOwnerNameRequiredError);
       return;
     }
+    if (_sex == 'unknown') {
+      _snack(l.pedigreeGenderRequiredError);
+      return;
+    }
     if (_isSold &&
         (_salePriceCtrl.text.trim().isEmpty ||
             _buyerNameCtrl.text.trim().isEmpty ||
@@ -225,9 +262,43 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
       'mother': _motherId,
     };
     if (!mounted) return;
+
+    if (widget.onSaved != null) {
+      await _submitStandalone(payload);
+      return;
+    }
+
     context.read<PedigreeBirdsBloc>().add(
       PedigreeBirdSaveRequested(id: widget.initial?.id, payload: payload),
     );
+  }
+
+  // Standalone mode (parent picker / pedigree tree): no shared bloc/list
+  // context is available here, so save directly through the repository and
+  // hand the result to the caller instead of relying on a BlocListener pop.
+  Future<void> _submitStandalone(Map<String, dynamic> payload) async {
+    final result = widget.isEdit
+        ? await _repo.updateBird(widget.initial!.id, payload)
+        : await _repo.createBird(payload);
+    if (!mounted) return;
+
+    final bird = result.fold<PedigreeBirdModel?>((failure) {
+      setState(() => _submitting = false);
+      _snack(failure.message);
+      return null;
+    }, (b) => b);
+    if (bird == null) return;
+
+    try {
+      await widget.onSaved!(bird);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _submitting = false);
+      _snack(e.toString());
+      return;
+    }
+    if (!mounted) return;
+    Navigator.pop(context, bird);
   }
 
   void _snack(String message) {
@@ -261,6 +332,10 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final scaffold = _buildScaffold(l);
+    // Standalone mode has no PedigreeBirdsBloc provider above it (and no list
+    // to refresh) — _submitStandalone() already handles saving/popping.
+    if (widget.onSaved != null) return scaffold;
     return BlocListener<PedigreeBirdsBloc, PedigreeBirdsState>(
       listenWhen: (prev, curr) =>
           prev.status == PedigreeBirdsStatus.saving &&
@@ -273,241 +348,264 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
           _snack(state.errorMessage ?? l.pedigreeSaveFailedError);
         }
       },
-      child: Scaffold(
-        backgroundColor: AppColors.pageBackground,
-        appBar: PPWAppBar(
-          title: widget.isEdit
-              ? l.pedigreeEditBirdTitle
-              : l.pedigreeAddBirdTitle,
-          showCartAction: false,
-        ),
-        body: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            _Card(
-              children: [
-                _Label(l.pedigreeBirdPhotoLabel),
-                PedigreePhotoField(
-                  localPath: _localPhotoPath,
-                  existingUrl: _photoUrl,
-                  onPicked: (path) => setState(() => _localPhotoPath = path),
+      child: scaffold,
+    );
+  }
+
+  Widget _buildScaffold(AppLocalizations l) {
+    return Scaffold(
+      backgroundColor: AppColors.pageBackground,
+      appBar: PPWAppBar(
+        title: widget.isEdit ? l.pedigreeEditBirdTitle : l.pedigreeAddBirdTitle,
+        showCartAction: false,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          PedigreeFormCard(
+            children: [
+              PedigreeFieldLabel(l.pedigreeBirdPhotoLabel),
+              PedigreePhotoField(
+                localPath: _localPhotoPath,
+                existingUrl: _photoUrl,
+                onPicked: (path) => setState(() => _localPhotoPath = path),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                localizedText(
+                  ar: 'يفضّل إضافة صورة شهادة البديجري (النسب) وأي صور أخرى توضّح الطائر بشكل أفضل.',
+                  en: 'It’s best to also add a photo of the pedigree certificate and any other photos that show the bird more clearly.',
+                ),
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          PedigreeFormCard(
+            children: [
+              PedigreeFieldLabel(l.pedigreeNameLabel),
+              PedigreeAppTextField(
+                controller: _nameCtrl,
+                hint: l.pedigreeNameHint,
+              ),
+              const SizedBox(height: 14),
+              PedigreeFieldLabel(l.pedigreeRingNumberLabel),
+              RingNumberField(
+                initialCode: _ringCode,
+                initialRingNumber: _ringNumber,
+                onChanged: (code, number) {
+                  _ringCode = code;
+                  _ringNumber = number;
+                },
+              ),
+              const SizedBox(height: 14),
+              PedigreeFieldLabel(l.pedigreeRingColourLabel),
+              PedigreeRingColourDropdown(
+                value: _ringColour,
+                onChanged: (v) => setState(() => _ringColour = v),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          PedigreeFormCard(
+            children: [
+              PedigreeFieldLabel(l.pedigreeStatusLabel),
+              _OptionDropdown(
+                value: _status,
+                options: PedigreeRef.statuses,
+                onChanged: (v) => setState(() => _status = v),
+              ),
+              if (_isSold) ...[
+                const SizedBox(height: 14),
+                PedigreeFieldLabel(l.pedigreeSalePriceLabel),
+                PedigreeAppTextField(
+                  controller: _salePriceCtrl,
+                  hint: l.pedigreeSalePriceLabel,
+                  keyboardType: TextInputType.number,
+                ),
+                const SizedBox(height: 14),
+                PedigreeFieldLabel(l.pedigreeBuyerNameLabel),
+                PedigreeAppTextField(
+                  controller: _buyerNameCtrl,
+                  hint: l.pedigreeBuyerNameLabel,
+                ),
+                const SizedBox(height: 14),
+                PedigreeFieldLabel(l.pedigreeBuyerPhoneLabel),
+                PedigreeAppTextField(
+                  controller: _buyerPhoneCtrl,
+                  hint: l.pedigreeBuyerPhoneHint,
+                  keyboardType: TextInputType.phone,
                 ),
               ],
-            ),
-            const SizedBox(height: 12),
-            _Card(
-              children: [
-                _Label(l.pedigreeNameLabel),
-                _AppTextField(controller: _nameCtrl, hint: l.pedigreeNameHint),
+              if (_isOlr) ...[
                 const SizedBox(height: 14),
-                _Label(l.pedigreeRingNumberLabel),
-                RingNumberField(
-                  initialCode: _ringCode,
-                  initialRingNumber: _ringNumber,
-                  onChanged: (code, number) {
-                    _ringCode = code;
-                    _ringNumber = number;
-                  },
-                ),
-                const SizedBox(height: 14),
-                _Label(l.pedigreeRingColourLabel),
-                _RingColourDropdown(
-                  value: _ringColour,
-                  onChanged: (v) => setState(() => _ringColour = v),
+                PedigreeFieldLabel(l.pedigreePointNameLabel),
+                PedigreeAppTextField(
+                  controller: _pointNameCtrl,
+                  hint: l.pedigreePointNameLabel,
                 ),
               ],
-            ),
-            const SizedBox(height: 12),
-            _Card(
-              children: [
-                _Label(l.pedigreeStatusLabel),
-                _OptionDropdown(
-                  value: _status,
-                  options: PedigreeRef.statuses,
-                  onChanged: (v) => setState(() => _status = v),
-                ),
-                if (_isSold) ...[
-                  const SizedBox(height: 14),
-                  _Label(l.pedigreeSalePriceLabel),
-                  _AppTextField(
-                    controller: _salePriceCtrl,
-                    hint: l.pedigreeSalePriceLabel,
-                    keyboardType: TextInputType.number,
+              const SizedBox(height: 14),
+              PedigreeFieldLabel(l.pedigreeOwnerLabel),
+              PedigreeAppTextField(
+                controller: _ownerCtrl,
+                hint: l.pedigreeOwnerHint,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          PedigreeFormCard(
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        PedigreeFieldLabel(l.pedigreeBirthdayLabel),
+                        PedigreeFormDateField(
+                          value: _birthday,
+                          onTap: () => _pickDate(true),
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 14),
-                  _Label(l.pedigreeBuyerNameLabel),
-                  _AppTextField(
-                    controller: _buyerNameCtrl,
-                    hint: l.pedigreeBuyerNameLabel,
-                  ),
-                  const SizedBox(height: 14),
-                  _Label(l.pedigreeBuyerPhoneLabel),
-                  _AppTextField(
-                    controller: _buyerPhoneCtrl,
-                    hint: l.pedigreeBuyerPhoneHint,
-                    keyboardType: TextInputType.phone,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        PedigreeFieldLabel(l.pedigreeRecordDateLabel),
+                        PedigreeFormDateField(
+                          value: _recordDate,
+                          onTap: () => _pickDate(false),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
-                if (_isOlr) ...[
-                  const SizedBox(height: 14),
-                  _Label(l.pedigreePointNameLabel),
-                  _AppTextField(
-                    controller: _pointNameCtrl,
-                    hint: l.pedigreePointNameLabel,
-                  ),
-                ],
-                const SizedBox(height: 14),
-                _Label(l.pedigreeOwnerLabel),
-                _AppTextField(
-                  controller: _ownerCtrl,
-                  hint: l.pedigreeOwnerHint,
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            _Card(
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _Label(l.pedigreeBirthdayLabel),
-                          _DateField(
-                            value: _birthday,
-                            onTap: () => _pickDate(true),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _Label(l.pedigreeRecordDateLabel),
-                          _DateField(
-                            value: _recordDate,
-                            onTap: () => _pickDate(false),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                _Label(l.gender),
+              ),
+              const SizedBox(height: 14),
+              PedigreeFieldLabel(l.pedigreeGenderLabel),
+              if (_sexLocked)
+                _LockedSexField(sex: _sex)
+              else
                 _OptionDropdown(
                   value: _sex,
-                  options: PedigreeRef.sexes,
+                  options: _knownSexes,
                   onChanged: (v) => setState(() => _sex = v),
                 ),
-                const SizedBox(height: 14),
-                _Label(l.pedigreeColourLabel),
-                PigeonColourPicker(
-                  value: _colour,
-                  onChanged: (v) => setState(() => _colour = v),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            _Card(
-              children: [
-                PedigreeParentField(
-                  label: l.pedigreeFatherLabel,
-                  selectedLabel: _fatherLabel,
-                  onSearch: (query) => _searchBirds(query, sex: 'male'),
-                  onSelected: (b) => setState(() {
-                    _fatherId = b.id;
-                    _fatherLabel = b.ringNumber;
-                  }),
-                  onCleared: () => setState(() {
-                    _fatherId = null;
-                    _fatherLabel = '';
-                  }),
-                ),
-                const SizedBox(height: 14),
-                PedigreeParentField(
-                  label: l.pedigreeMotherLabel,
-                  selectedLabel: _motherLabel,
-                  onSearch: (query) => _searchBirds(query, sex: 'female'),
-                  onSelected: (b) => setState(() {
-                    _motherId = b.id;
-                    _motherLabel = b.ringNumber;
-                  }),
-                  onCleared: () => setState(() {
-                    _motherId = null;
-                    _motherLabel = '';
-                  }),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  l.pedigreeParentInheritHint,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            _Card(
-              children: [
-                _Label(l.description),
-                _AppTextField(
-                  controller: _descCtrl,
-                  hint: l.description,
-                  maxLines: 3,
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            _Card(
-              children: [
-                _Label(l.notes),
-                _AppTextField(
-                  controller: _notesCtrl,
-                  hint: l.notes,
-                  maxLines: 3,
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            SizedBox(
-              height: 50,
-              child: ElevatedButton(
-                onPressed: _submitting ? null : _submit,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: _submitting
-                    ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : Text(
-                        widget.isEdit
-                            ? l.pedigreeSaveChangesButton
-                            : l.pedigreeSaveBirdButton,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+              const SizedBox(height: 14),
+              PedigreeFieldLabel(l.pedigreeColourLabel),
+              PigeonColourPicker(
+                value: _colour,
+                onChanged: (v) => setState(() => _colour = v),
               ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          PedigreeFormCard(
+            children: [
+              PedigreeParentField(
+                label: l.pedigreeFatherLabel,
+                sex: 'male',
+                selectedId: _fatherId,
+                selectedLabel: _fatherLabel,
+                onSearch: (query) => _searchBirds(query, sex: 'male'),
+                onSelected: (b) => setState(() {
+                  _fatherId = b.id;
+                  _fatherLabel = b.ringNumber;
+                }),
+                onCleared: () => setState(() {
+                  _fatherId = null;
+                  _fatherLabel = '';
+                }),
+              ),
+              const SizedBox(height: 14),
+              PedigreeParentField(
+                label: l.pedigreeMotherLabel,
+                sex: 'female',
+                selectedId: _motherId,
+                selectedLabel: _motherLabel,
+                onSearch: (query) => _searchBirds(query, sex: 'female'),
+                onSelected: (b) => setState(() {
+                  _motherId = b.id;
+                  _motherLabel = b.ringNumber;
+                }),
+                onCleared: () => setState(() {
+                  _motherId = null;
+                  _motherLabel = '';
+                }),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                l.pedigreeParentInheritHint,
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          PedigreeFormCard(
+            children: [
+              PedigreeFieldLabel(l.description),
+              PedigreeAppTextField(
+                controller: _descCtrl,
+                hint: l.description,
+                maxLines: 3,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          PedigreeFormCard(
+            children: [
+              PedigreeFieldLabel(l.notes),
+              PedigreeAppTextField(
+                controller: _notesCtrl,
+                hint: l.notes,
+                maxLines: 3,
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          SizedBox(
+            height: 50,
+            child: ElevatedButton(
+              onPressed: _submitting ? null : _submit,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: _submitting
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : Text(
+                      widget.isEdit
+                          ? l.pedigreeSaveChangesButton
+                          : l.pedigreeSaveBirdButton,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
             ),
-            const SizedBox(height: 20),
-          ],
-        ),
+          ),
+          const SizedBox(height: 20),
+        ],
       ),
     );
   }
@@ -515,84 +613,43 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
 
 // ── Small building blocks ─────────────────────────────────────────────────────
 
-class _Card extends StatelessWidget {
-  final List<Widget> children;
-  const _Card({required this.children});
+// Read-only sex indicator for tree-ancestor slots: the position ('f'/'m'
+// suffix) already implies the sex, so it isn't left editable here.
+class _LockedSexField extends StatelessWidget {
+  final String sex;
+  const _LockedSexField({required this.sex});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      height: 48,
+      padding: const EdgeInsetsDirectional.only(start: 12, end: 12),
+      alignment: AlignmentDirectional.centerStart,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        color: AppColors.inputBg,
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(color: AppColors.border),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: children,
-      ),
-    );
-  }
-}
-
-class _Label extends StatelessWidget {
-  final String text;
-  const _Label(this.text);
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(bottom: 6),
-      child: Text(
-        text,
-        style: const TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-          color: AppColors.textPrimary,
-        ),
-      ),
-    );
-  }
-}
-
-class _AppTextField extends StatelessWidget {
-  final TextEditingController controller;
-  final String hint;
-  final int maxLines;
-  final TextInputType? keyboardType;
-
-  const _AppTextField({
-    required this.controller,
-    required this.hint,
-    this.maxLines = 1,
-    this.keyboardType,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return TextField(
-      controller: controller,
-      maxLines: maxLines,
-      keyboardType: keyboardType,
-      textAlign: TextAlign.start,
-      decoration: InputDecoration(
-        hintText: hint,
-        isDense: true,
-        filled: true,
-        fillColor: AppColors.inputBg,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 14,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
+      child: Row(
+        children: [
+          Icon(
+            sex == 'male' ? Icons.male_rounded : Icons.female_rounded,
+            size: 18,
+            color: sex == 'male' ? AppColors.blue : AppColors.purple,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              PedigreeRef.label(PedigreeRef.sexes, sex),
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+          const Icon(Icons.lock_outline, size: 16, color: AppColors.textHint),
+        ],
       ),
     );
   }
@@ -639,109 +696,6 @@ class _OptionDropdown extends StatelessWidget {
       onChanged: (v) {
         if (v != null) onChanged(v);
       },
-    );
-  }
-}
-
-class _RingColourDropdown extends StatelessWidget {
-  final String value;
-  final ValueChanged<String> onChanged;
-
-  const _RingColourDropdown({required this.value, required this.onChanged});
-
-  @override
-  Widget build(BuildContext context) {
-    return DropdownButtonFormField<String>(
-      initialValue: PedigreeRef.ringColours.any((o) => o.value == value)
-          ? value
-          : null,
-      isExpanded: true,
-      decoration: InputDecoration(
-        isDense: true,
-        filled: true,
-        fillColor: AppColors.inputBg,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 12,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
-      ),
-      items: [
-        for (final o in PedigreeRef.ringColours)
-          DropdownMenuItem(
-            value: o.value,
-            child: Row(
-              children: [
-                Container(
-                  width: 16,
-                  height: 16,
-                  decoration: BoxDecoration(
-                    color: PedigreeRef.ringColourValue(o.value),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.border),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(o.label),
-              ],
-            ),
-          ),
-      ],
-      onChanged: (v) {
-        if (v != null) onChanged(v);
-      },
-    );
-  }
-}
-
-class _DateField extends StatelessWidget {
-  final String? value;
-  final VoidCallback onTap;
-
-  const _DateField({required this.value, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final hasValue = (value ?? '').isNotEmpty;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
-      child: Container(
-        height: 48,
-        padding: const EdgeInsetsDirectional.only(start: 12, end: 8),
-        decoration: BoxDecoration(
-          color: AppColors.inputBg,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                hasValue
-                    ? value!
-                    : AppLocalizations.of(context).pedigreeChooseDateHint,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: hasValue ? AppColors.textPrimary : AppColors.textHint,
-                ),
-              ),
-            ),
-            const Icon(
-              Icons.calendar_today_outlined,
-              size: 16,
-              color: AppColors.textSecondary,
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

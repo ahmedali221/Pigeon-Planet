@@ -10,12 +10,14 @@ import '../../../auctions/view/pages/auction_type_select_page.dart';
 import '../../../auctions/view/pages/auction_detail_page.dart';
 import '../../../auctions/view/pages/auction_edit_page.dart';
 import '../../../auctions/view/pages/finished_auction_page.dart';
+import '../../../auctions/view/pages/my_auction_birds_page.dart';
 import '../../../auctions/viewmodel/auctions_bloc.dart';
+import '../../../support/view/widgets/support_lock_dialog.dart';
 
 import '../../../../l10n/app_localizations.dart';
 
 class SellerMyAuctionsPage extends StatelessWidget {
-  SellerMyAuctionsPage({super.key});
+  const SellerMyAuctionsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +30,7 @@ class SellerMyAuctionsPage extends StatelessWidget {
 }
 
 class _SellerMyAuctionsView extends StatefulWidget {
-  _SellerMyAuctionsView();
+  const _SellerMyAuctionsView();
 
   @override
   State<_SellerMyAuctionsView> createState() => _SellerMyAuctionsViewState();
@@ -70,30 +72,58 @@ class _SellerMyAuctionsViewState extends State<_SellerMyAuctionsView>
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<AuctionsBloc, AuctionsState>(
-      listenWhen: (p, c) =>
-          (p.isCancelling && !c.isCancelling) ||
-          (c.cancelError != null && c.cancelError != p.cancelError),
-      listener: (context, state) {
-        if (!state.isCancelling && state.cancelError == null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                AppLocalizations.of(context).auctionCancelledSuccess,
-              ),
-              backgroundColor: AppColors.primary,
-            ),
-          );
-          _refresh();
-        } else if (state.cancelError != null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.cancelError!),
-              backgroundColor: AppColors.error,
-            ),
-          );
-        }
-      },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<AuctionsBloc, AuctionsState>(
+          listenWhen: (p, c) =>
+              (p.isCancelling && !c.isCancelling) ||
+              (c.cancelError != null && c.cancelError != p.cancelError),
+          listener: (context, state) {
+            if (!state.isCancelling && state.cancelError == null) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    AppLocalizations.of(context).auctionCancelledSuccess,
+                  ),
+                  backgroundColor: AppColors.primary,
+                ),
+              );
+              _refresh();
+            } else if (state.cancelError != null) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(state.cancelError!),
+                  backgroundColor: AppColors.error,
+                ),
+              );
+            }
+          },
+        ),
+        BlocListener<AuctionsBloc, AuctionsState>(
+          listenWhen: (p, c) =>
+              (p.isDeleting && !c.isDeleting) ||
+              (c.deleteError != null && c.deleteError != p.deleteError),
+          listener: (context, state) {
+            if (!state.isDeleting && state.deleteError == null) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    AppLocalizations.of(context).auctionDeletedSuccess,
+                  ),
+                  backgroundColor: AppColors.primary,
+                ),
+              );
+            } else if (state.deleteError != null) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(state.deleteError!),
+                  backgroundColor: AppColors.error,
+                ),
+              );
+            }
+          },
+        ),
+      ],
       child: BlocBuilder<AuctionsBloc, AuctionsState>(
         builder: (context, state) {
           final all = state.auctions;
@@ -140,6 +170,16 @@ class _SellerMyAuctionsViewState extends State<_SellerMyAuctionsView>
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
                   actions: [
+                    IconButton(
+                      icon: const Icon(Icons.emoji_nature_outlined, size: 20),
+                      tooltip: AppLocalizations.of(context).myAuctionBirds,
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const MyAuctionBirdsPage(),
+                        ),
+                      ),
+                    ),
                     IconButton(
                       icon: const Icon(Icons.refresh_rounded, size: 20),
                       onPressed: _refresh,
@@ -205,7 +245,7 @@ class _AuctionList extends StatelessWidget {
   final VoidCallback onRefresh;
   final VoidCallback onAdd;
 
-  _AuctionList({
+  const _AuctionList({
     required this.auctions,
     required this.isEnded,
     required this.onRefresh,
@@ -235,7 +275,7 @@ class _EmptyState extends StatelessWidget {
   final bool isEnded;
   final VoidCallback onAdd;
 
-  _EmptyState({required this.isEnded, required this.onAdd});
+  const _EmptyState({required this.isEnded, required this.onAdd});
 
   @override
   Widget build(BuildContext context) {
@@ -289,7 +329,7 @@ class _EmptyState extends StatelessWidget {
 class _AuctionListTile extends StatelessWidget {
   final AuctionModel auction;
 
-  _AuctionListTile({required this.auction});
+  const _AuctionListTile({required this.auction});
 
   /// Ended auctions open the finished view (items + winners);
   /// live/upcoming ones open the regular auction detail.
@@ -332,6 +372,33 @@ class _AuctionListTile extends StatelessWidget {
     );
   }
 
+  void _confirmDelete(BuildContext context) {
+    final bloc = context.read<AuctionsBloc>();
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(AppLocalizations.of(context).deleteAuctionTitle),
+        content: Text(AppLocalizations.of(context).deleteAuctionConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(AppLocalizations.of(context).back),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              bloc.add(AuctionDeleteRequested(auction.id));
+            },
+            child: Text(
+              AppLocalizations.of(context).delete,
+              style: TextStyle(color: Colors.red.shade600),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final a = auction;
@@ -348,6 +415,9 @@ class _AuctionListTile extends StatelessWidget {
         : a.isEnded
         ? AppLocalizations.of(context).statusEnded
         : AppLocalizations.of(context).statusUpcoming;
+    // Sellers may only edit/delete an auction before it starts — once it's
+    // live, only the support team can change or remove it.
+    final hasStarted = !DateTime.now().isBefore(a.startTime);
 
     return Container(
       margin: EdgeInsets.only(bottom: 12),
@@ -491,6 +561,15 @@ class _AuctionListTile extends StatelessWidget {
             ),
             onSelected: (value) {
               if (value == 'edit') {
+                if (hasStarted) {
+                  showSupportLockDialog(
+                    context,
+                    message: AppLocalizations.of(
+                      context,
+                    ).auctionLockedAfterStartNote,
+                  );
+                  return;
+                }
                 Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -500,6 +579,17 @@ class _AuctionListTile extends StatelessWidget {
                     ),
                   ),
                 );
+              } else if (value == 'delete') {
+                if (hasStarted) {
+                  showSupportLockDialog(
+                    context,
+                    message: AppLocalizations.of(
+                      context,
+                    ).auctionLockedAfterStartNote,
+                  );
+                  return;
+                }
+                _confirmDelete(context);
               } else if (value == 'cancel') {
                 _confirmCancel(context);
               } else if (value == 'detail') {
@@ -507,21 +597,38 @@ class _AuctionListTile extends StatelessWidget {
               }
             },
             itemBuilder: (_) => [
-              if (a.isActive) ...[
-                PopupMenuItem(
-                  value: 'edit',
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.edit_outlined,
-                        size: 18,
-                        color: AppColors.primary,
-                      ),
-                      SizedBox(width: 8),
-                      Text(AppLocalizations.of(context).edit),
-                    ],
-                  ),
+              PopupMenuItem(
+                value: 'edit',
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.edit_outlined,
+                      size: 18,
+                      color: AppColors.primary,
+                    ),
+                    SizedBox(width: 8),
+                    Text(AppLocalizations.of(context).edit),
+                  ],
                 ),
+              ),
+              PopupMenuItem(
+                value: 'delete',
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.delete_outline,
+                      size: 18,
+                      color: Colors.red.shade400,
+                    ),
+                    SizedBox(width: 8),
+                    Text(
+                      AppLocalizations.of(context).delete,
+                      style: TextStyle(color: Colors.red.shade400),
+                    ),
+                  ],
+                ),
+              ),
+              if (a.isActive) ...[
                 PopupMenuItem(
                   value: 'cancel',
                   child: Row(

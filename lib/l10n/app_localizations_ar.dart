@@ -78,6 +78,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get female => 'أنثى';
 
   @override
+  String get unknownGender => 'غير محدد';
+
+  @override
   String get hatchDate => 'تاريخ الفقس';
 
   @override
@@ -840,6 +843,47 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get auctionEditNote =>
       'يمكن تعديل العنوان والوصف والوسوم فقط، ولا يمكن تعديل الأسعار أو الطيور بعد إنشاء المزاد.';
+
+  @override
+  String get auctionEditTeamOnlyNote =>
+      'يمكنك تعديل هذا المزاد أو حذفه فقط قبل بدء موعده. بعد بدء المزاد، أي تعديل يتم من خلال فريق الدعم فقط.';
+
+  @override
+  String get auctionLockedAfterStartNote =>
+      'هذا المزاد بدأ بالفعل — التعديل والحذف متاحان فقط من خلال فريق الدعم.';
+
+  @override
+  String get sellerChangesLockedTitle => 'تواصل مع الدعم لإجراء التعديلات';
+
+  @override
+  String get marketBirdLockedAfterListingNote =>
+      'هذا الطائر مدرج في السوق — التعديل والحذف متاحان فقط من خلال فريق الدعم.';
+
+  @override
+  String get deleteAuctionTitle => 'حذف المزاد';
+
+  @override
+  String get deleteAuctionConfirm =>
+      'هل أنت متأكد من حذف هذا المزاد؟ لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String get auctionDeletedSuccess => 'تم حذف المزاد';
+
+  @override
+  String get myAuctionBirds => 'طيور المزاد الخاصة بي';
+
+  @override
+  String get editBirdLabel => 'تعديل الطائر';
+
+  @override
+  String get noAuctionBirdsYet => 'لم تقم بإضافة أي طيور مزاد بعد';
+
+  @override
+  String get birdUpdatedSuccess => 'تم تحديث بيانات الطائر';
+
+  @override
+  String get birdLockedAfterAuctionStartNote =>
+      'هذا الطائر مدرج في مزاد بدأ بالفعل — التعديل والحذف متاحان فقط من خلال فريق الدعم.';
 
   @override
   String get myBids => 'مزايداتي';
@@ -4444,6 +4488,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pedigreeOwnerNameRequiredError => 'أدخل اسم المالك';
 
   @override
+  String get pedigreeGenderRequiredError => 'يرجى اختيار جنس الطائر';
+
+  @override
+  String get pedigreeGenderLabel => 'الجنس *';
+
+  @override
+  String get pedigreeSiblingsButton => 'الإخوة';
+
+  @override
+  String get pedigreeOffspringButton => 'الأبناء';
+
+  @override
   String get pedigreePhotoUploadFailedError => 'فشل رفع الصورة، حاول مرة أخرى';
 
   @override
@@ -4512,6 +4568,15 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get pedigreeParentInheritHint =>
       'عند اختيار أب أو أم من طيورك، سيرث الطائر شجرة نسبه تلقائيًا.';
+
+  @override
+  String get pedigreeAddNewBirdOption => 'إضافة طائر جديد';
+
+  @override
+  String get pedigreeQuickAddFatherTitle => 'إضافة أب جديد';
+
+  @override
+  String get pedigreeQuickAddMotherTitle => 'إضافة أم جديدة';
 
   @override
   String get pedigreeSaveChangesButton => 'حفظ التعديلات';
@@ -5932,6 +5997,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pedigreePdfSaved => 'تم حفظ ملف PDF في الموقع الذي اخترته';
+
+  @override
+  String get pedigreeExportImageTitle => 'تصدير صورة شهادة النسب';
+
+  @override
+  String get pedigreeExportPdfTitle => 'تصدير ملف PDF لشهادة النسب';
+
+  @override
+  String get pedigreeExportFileNameLabel => 'اسم الملف';
+
+  @override
+  String get pedigreeExportFileNameRequiredError => 'أدخل اسم الملف';
+
+  @override
+  String get pedigreeExportShareHint =>
+      'بعد حفظ الاسم، اختر الحفظ في الملفات أو إنستغرام أو فيسبوك أو واتساب أو أي تطبيق آخر متوافق.';
 
   @override
   String get akhtrMrbaaWahdaAlaAlaql =>

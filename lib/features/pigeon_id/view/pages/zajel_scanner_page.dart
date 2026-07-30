@@ -3,12 +3,12 @@ import 'dart:io';
 
 import 'package:camera/camera.dart';
 import 'package:ffmpeg_kit_flutter_new/ffmpeg_kit.dart';
+import 'package:ffmpeg_kit_flutter_new/ffprobe_kit.dart';
 import 'package:ffmpeg_kit_flutter_new/return_code.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
@@ -56,9 +56,6 @@ class _ZajelScannerPageState extends State<ZajelScannerPage> {
   int _recordingElapsedSeconds = 0;
   Timer? _recordingTimer;
   final Map<int, String> _clipPaths = {};
-  final ImagePicker _videoPicker = ImagePicker();
-  String? _additionalVideoPath;
-  bool _isPickingAdditionalVideo = false;
 
   // FFmpeg processing
   bool _isProcessing = false;
@@ -291,33 +288,14 @@ class _ZajelScannerPageState extends State<ZajelScannerPage> {
     });
   }
 
-  Future<void> _pickAdditionalVideo() async {
-    if (_isProcessing || _isPickingAdditionalVideo) return;
-    setState(() => _isPickingAdditionalVideo = true);
+  Future<double> _probeDurationSeconds(String path) async {
     try {
-      final video = await _videoPicker.pickVideo(source: ImageSource.gallery);
-      if (video == null || !mounted) return;
-      setState(() => _additionalVideoPath = video.path);
+      final session = await FFprobeKit.getMediaInformation(path);
+      final duration = session.getMediaInformation()?.getDuration();
+      return double.tryParse(duration ?? '') ?? 0;
     } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            localizedText(
-              ar: 'تعذّر اختيار الفيديو. حاول مرة أخرى.',
-              en: 'Could not select the video. Please try again.',
-            ),
-          ),
-        ),
-      );
-    } finally {
-      if (mounted) setState(() => _isPickingAdditionalVideo = false);
+      return 0;
     }
-  }
-
-  void _removeAdditionalVideo() {
-    if (_isProcessing) return;
-    setState(() => _additionalVideoPath = null);
   }
 
   Future<void> _mergeClipsWithFFmpeg() async {
@@ -358,10 +336,19 @@ class _ZajelScannerPageState extends State<ZajelScannerPage> {
         flush: true,
       );
 
-      final orderedClipPaths = <String?>[
+      final orderedClipPaths = <String>[
         for (var i = 0; i < _steps.length; i++) _clipPaths[i]!,
-        _additionalVideoPath,
-      ].whereType<String>().toList();
+      ];
+
+      // Total duration (via ffprobe, no decoding needed) lets the final fade
+      // -out land exactly at the end of the concatenated video.
+      const fadeSeconds = 0.5;
+      final clipDurations = await Future.wait(
+        orderedClipPaths.map(_probeDurationSeconds),
+      );
+      if (!mounted) return;
+      final totalDuration = clipDurations.fold<double>(0, (a, b) => a + b);
+      final fadeOutStart = totalDuration - fadeSeconds;
 
       // The optional gallery video can have a different size, codec, frame
       // rate, or orientation. Normalizing every clip before concat keeps the
@@ -386,32 +373,50 @@ class _ZajelScannerPageState extends State<ZajelScannerPage> {
       final escapedDate = _escapeDrawText(captureDate);
       final escapedRingNumber = _escapeDrawText(ringNumber);
       final escapedCodeLabel = _escapeDrawText(codeLabel);
+
+      // Small polish pass: watermark and captions ease in instead of
+      // appearing on frame 1, and the whole clip fades from/to black.
+      const captionAlpha = "min(1\\,t/0.8)";
+      final hasFadeOut = totalDuration > fadeSeconds * 2;
+      final fadeStage = hasFadeOut
+          ? '[textedv]fade=t=in:st=0:d=$fadeSeconds:color=black,'
+                'fade=t=out:st=${fadeOutStart.toStringAsFixed(2)}:'
+                'd=$fadeSeconds:color=black[outv]'
+          : '[textedv]fade=t=in:st=0:d=$fadeSeconds:color=black[outv]';
+
       final filterComplex = [
         ...normalizedFilters,
         '$normalizedInputs'
             'concat=n=${orderedClipPaths.length}:v=1:a=0[combined]',
         '[$logoInputIndex:v]scale=180:-1,format=rgba,'
+            'fade=t=in:st=0:d=0.8:alpha=1,'
             'colorchannelmixer=aa=0.82[logo]',
         '[combined][logo]overlay=16:H-h-16[watermarked]',
         "[watermarked]drawtext=fontfile=$font:text='$escapedAppName':"
-            'fontsize=16:fontcolor=white@0.75:x=16:y=h-th-100:'
+            "fontsize=16:fontcolor=white@0.75:x=16:y=h-th-100:alpha='$captionAlpha':"
             'shadowcolor=black:shadowx=1:shadowy=1,'
             "drawtext=fontfile=$font:text='$escapedDate':fontsize=16:"
-            'fontcolor=white@0.7:x=(w-tw)/2:y=h-th-10:'
+            "fontcolor=white@0.7:x=(w-tw)/2:y=h-th-10:alpha='$captionAlpha':"
             'shadowcolor=black:shadowx=1:shadowy=1,'
             "drawtext=fontfile=$font:text='$escapedRingNumber':fontsize=20:"
-            'fontcolor=white:x=w-tw-10:y=10:box=1:'
+            "fontcolor=white:x=w-tw-10:y=10:box=1:alpha='$captionAlpha':"
             'boxcolor=black@0.4:boxborderw=4,'
             "drawtext=fontfile=$font:text='$escapedCodeLabel\\: "
             "$antiFraudCode':fontsize=14:fontcolor=white@0.9:"
-            'x=w-tw-10:y=h-th-30:shadowcolor=black:'
-            'shadowx=1:shadowy=1[outv]',
+            "x=w-tw-10:y=h-th-30:alpha='$captionAlpha':shadowcolor=black:"
+            'shadowx=1:shadowy=1[textedv]',
+        fadeStage,
       ].join(';');
 
+      // "veryfast" trades a little compression efficiency for a large cut in
+      // encode time — libx264's own benchmarks put it at roughly 2x the
+      // throughput of "fast" for a source this short. The CRF bump offsets
+      // the extra bitrate that faster presets tend to spend to hit the same
+      // quality target.
       final cmd =
           '$inputArgs -i ${_quoteFFmpegArgument(logoPath)} '
           '-filter_complex "$filterComplex" -map "[outv]" -an '
-          '-c:v libx264 -preset fast -crf 23 -movflags +faststart '
+          '-c:v libx264 -preset veryfast -crf 25 -movflags +faststart '
           '-y ${_quoteFFmpegArgument(outputPath)}';
 
       final session = await FFmpegKit.execute(cmd);
@@ -569,13 +574,7 @@ class _ZajelScannerPageState extends State<ZajelScannerPage> {
                     ? _DoneView(onPreview: _proceedToPreview)
                     : _ReadyToGenerateView(
                         steps: _steps,
-                        additionalVideoName: _additionalVideoPath
-                            ?.split(Platform.pathSeparator)
-                            .last,
-                        isPickingVideo: _isPickingAdditionalVideo,
                         onRetakeStep: _retakeStep,
-                        onAddVideo: _pickAdditionalVideo,
-                        onRemoveVideo: _removeAdditionalVideo,
                         onGenerate: _mergeClipsWithFFmpeg,
                       ),
               ),
@@ -1172,20 +1171,12 @@ class _CenterLeveler extends StatelessWidget {
 
 class _ReadyToGenerateView extends StatelessWidget {
   final List<_ScanStep> steps;
-  final String? additionalVideoName;
-  final bool isPickingVideo;
   final ValueChanged<int> onRetakeStep;
-  final VoidCallback onAddVideo;
-  final VoidCallback onRemoveVideo;
   final VoidCallback onGenerate;
 
   const _ReadyToGenerateView({
     required this.steps,
-    required this.additionalVideoName,
-    required this.isPickingVideo,
     required this.onRetakeStep,
-    required this.onAddVideo,
-    required this.onRemoveVideo,
     required this.onGenerate,
   });
 
@@ -1270,72 +1261,6 @@ class _ReadyToGenerateView extends StatelessWidget {
                     ),
                   );
                 }),
-                const SizedBox(height: 8),
-                if (additionalVideoName == null)
-                  OutlinedButton.icon(
-                    onPressed: isPickingVideo ? null : onAddVideo,
-                    icon: isPickingVideo
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.video_library_outlined),
-                    label: Text(
-                      localizedText(
-                        ar: 'إضافة فيديو اختياري',
-                        en: 'Add optional video',
-                      ),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      side: const BorderSide(color: Colors.white38),
-                      padding: const EdgeInsets.symmetric(vertical: 13),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                  )
-                else
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: AppColors.primary.withValues(alpha: 0.55),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.video_file_rounded,
-                          color: AppColors.primary,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            additionalVideoName!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: onRemoveVideo,
-                          tooltip: localizedText(ar: 'إزالة', en: 'Remove'),
-                          icon: const Icon(
-                            Icons.close_rounded,
-                            color: Colors.white70,
-                            size: 20,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                 const SizedBox(height: 10),
                 Text(
                   localizedText(
