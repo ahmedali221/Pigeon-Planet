@@ -40,6 +40,15 @@ class ApiConstants {
       '/notifications/mark-all-read/';
   static String notificationMarkRead(int id) => '/notifications/$id/mark-read/';
 
+  // Served off the host root by a separate Daphne/Channels process, not
+  // nested under `/api/` — derived from [baseUrl] so scheme/host/port stay
+  // in sync with wherever the REST API points.
+  static String get notificationsWebSocketUrl {
+    final uri = Uri.parse(baseUrl);
+    final wsScheme = uri.scheme == 'https' ? 'wss' : 'ws';
+    return '$wsScheme://${uri.authority}/ws/notifications/';
+  }
+
   // Announcements
   static const String announcements = '/announcements/';
 

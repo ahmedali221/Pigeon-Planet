@@ -10,9 +10,9 @@ import '../model/notifications_repository.dart';
 part 'notifications_event.dart';
 part 'notifications_state.dart';
 
-class _UnreadCountSynced extends NotificationsEvent {
-  final int unreadCount;
-  const _UnreadCountSynced(this.unreadCount);
+class _AppNotificationsSynced extends NotificationsEvent {
+  final AppNotificationsState appState;
+  const _AppNotificationsSynced(this.appState);
 }
 
 class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
@@ -31,9 +31,9 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
     on<NotificationsLoadMoreRequested>(_onLoadMore);
     on<NotificationMarkReadRequested>(_onMarkRead);
     on<NotificationMarkAllReadRequested>(_onMarkAllRead);
-    on<_UnreadCountSynced>(_onUnreadCountSynced);
+    on<_AppNotificationsSynced>(_onAppNotificationsSynced);
     _notificationsSub = _notificationsCubit.stream.listen(
-      (s) => add(_UnreadCountSynced(s.unreadCount)),
+      (s) => add(_AppNotificationsSynced(s)),
     );
   }
 
@@ -43,11 +43,32 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
     return super.close();
   }
 
-  void _onUnreadCountSynced(
-    _UnreadCountSynced event,
+  /// [AppNotificationsCubit] is the single place real-time (socket) and
+  /// reconciliation-poll notification data lands — this bloc never opens
+  /// its own socket connection, it just mirrors that shared state into the
+  /// list page. Only merges live items in when viewing page 1: paginated
+  /// pages 2+ are a frozen snapshot, and prepending there would desync the
+  /// id ordering load-more relies on.
+  void _onAppNotificationsSynced(
+    _AppNotificationsSynced event,
     Emitter<NotificationsState> emit,
   ) {
-    emit(state.copyWith(unreadCount: event.unreadCount));
+    if (state.currentPage != 1) {
+      emit(state.copyWith(unreadCount: event.appState.unreadCount));
+      return;
+    }
+
+    final knownIds = state.notifications.map((n) => n.id).toSet();
+    final freshItems = event.appState.notifications
+        .where((n) => !knownIds.contains(n.id))
+        .toList();
+
+    emit(state.copyWith(
+      unreadCount: event.appState.unreadCount,
+      notifications: freshItems.isEmpty
+          ? state.notifications
+          : [...freshItems, ...state.notifications],
+    ));
   }
 
   Future<void> _onStarted(

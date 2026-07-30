@@ -103,44 +103,81 @@ class DioClient {
         return;
       }
 
-      _isRefreshing = true;
-      try {
-        final refreshToken = await _tokenStorage.getRefreshToken();
-        if (refreshToken == null) throw const UnauthorizedException();
-
-        final response = await _dio.post(
-          ApiConstants.tokenRefresh,
-          data: {'refresh': refreshToken},
-          options: Options(extra: {'skipAuth': true}),
-        );
-
-        final newAccess = response.data['access'] as String;
-        final newRefresh = response.data['refresh'] as String? ?? refreshToken;
-        await _tokenStorage.saveTokens(access: newAccess, refresh: newRefresh);
-
-        // Complete all queued requests
-        for (final c in _refreshQueue) {
-          c.complete();
-        }
-        _refreshQueue.clear();
-
+      final refreshed = await _refreshTokens(onFailure: error);
+      if (refreshed) {
         final retried = await _retry(error.requestOptions);
         handler.resolve(retried);
-      } catch (_) {
-        for (final c in _refreshQueue) {
-          c.completeError(error);
-        }
-        _refreshQueue.clear();
-        await _tokenStorage.clearTokens();
-        _unauthorizedController.add(null);
+      } else {
         handler.next(_mapError(error));
-      } finally {
-        _isRefreshing = false;
       }
       return;
     }
 
     handler.reject(_mapError(error));
+  }
+
+  /// Runs the token-refresh flow, sharing the same `_isRefreshing`/
+  /// `_refreshQueue` guard the 401 interceptor above uses, so a REST call
+  /// failing with 401 and e.g. the notification socket needing a fresh
+  /// token at the same moment never race each other. [onFailure], if
+  /// given, is the error queued callers are rejected with.
+  Future<bool> _refreshTokens({Object? onFailure}) async {
+    _isRefreshing = true;
+    try {
+      final refreshToken = await _tokenStorage.getRefreshToken();
+      if (refreshToken == null) throw const UnauthorizedException();
+
+      final response = await _dio.post(
+        ApiConstants.tokenRefresh,
+        data: {'refresh': refreshToken},
+        options: Options(extra: {'skipAuth': true}),
+      );
+
+      final newAccess = response.data['access'] as String;
+      final newRefresh = response.data['refresh'] as String? ?? refreshToken;
+      await _tokenStorage.saveTokens(access: newAccess, refresh: newRefresh);
+
+      for (final c in _refreshQueue) {
+        c.complete();
+      }
+      _refreshQueue.clear();
+      return true;
+    } catch (e) {
+      for (final c in _refreshQueue) {
+        c.completeError(onFailure ?? e);
+      }
+      _refreshQueue.clear();
+      await _tokenStorage.clearTokens();
+      _unauthorizedController.add(null);
+      return false;
+    } finally {
+      _isRefreshing = false;
+    }
+  }
+
+  /// Returns a valid access token, refreshing first if [forceRefresh] is
+  /// true or none is stored. Used by [NotificationSocketService] to get a
+  /// fresh token before (re)connecting, without duplicating the refresh
+  /// logic already in [_onError].
+  Future<String?> ensureFreshAccessToken({bool forceRefresh = false}) async {
+    if (!forceRefresh) {
+      final current = await _tokenStorage.getAccessToken();
+      if (current != null) return current;
+    }
+
+    if (_isRefreshing) {
+      final completer = Completer<void>();
+      _refreshQueue.add(completer);
+      try {
+        await completer.future;
+      } catch (_) {
+        return null;
+      }
+      return _tokenStorage.getAccessToken();
+    }
+
+    final refreshed = await _refreshTokens();
+    return refreshed ? _tokenStorage.getAccessToken() : null;
   }
 
   Future<Response> _retry(RequestOptions options) {

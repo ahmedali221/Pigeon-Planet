@@ -151,6 +151,7 @@ import '../../features/support/model/repositories/support_repository.dart';
 import '../../features/support/model/repositories/support_repository_impl.dart';
 import '../../features/support/viewmodel/support_cubit.dart';
 import '../network/dio_client.dart';
+import '../network/notification_socket_service.dart';
 import '../network/token_storage.dart';
 import '../currency/currency_cubit.dart';
 import '../currency/exchange_rates_remote_datasource.dart';
@@ -255,10 +256,17 @@ void setupDependencies() {
     () => NotificationsRepositoryImpl(sl()),
   );
   sl.registerLazySingleton<AppLifecycleService>(() => AppLifecycleService());
+  sl.registerLazySingleton<NotificationSocketService>(
+    () => NotificationSocketService(
+      tokenStorage: sl(),
+      dioClient: sl(),
+      lifecycleService: sl(),
+    ),
+  );
   sl.registerLazySingleton<AppNotificationsCubit>(
     () => AppNotificationsCubit(
       repository: sl(),
-      lifecycleService: sl(),
+      socketService: sl(),
       authBloc: sl(),
     ),
   );
