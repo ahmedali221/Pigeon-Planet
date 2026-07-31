@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -16,21 +15,10 @@ import '../../model/pedigree_tree_model.dart';
 import '../../viewmodel/pedigree_tree_cubit.dart';
 import '../widgets/pedigree_certificate.dart';
 import '../widgets/pedigree_node_actions.dart';
-import '../widgets/pedigree_node_card.dart';
+import '../widgets/pedigree_tree_canvas.dart';
 import '../widgets/pedigree_tree_notes_board.dart';
 import 'pedigree_certificate_preview_page.dart';
 import 'package:pigeon_planet/l10n/app_localizations.dart';
-
-// Holds computed layout dimensions passed through the canvas hierarchy.
-class _LP {
-  final double nodeW;
-  final double nodeH;
-  final double hGap;
-  final double vGap = 10.0;
-  final double headerH = 36.0;
-
-  const _LP({required this.nodeW, required this.nodeH, required this.hGap});
-}
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
@@ -386,7 +374,7 @@ class _EmptyTreeState extends StatelessWidget {
 
 // ── Tree body — responsive layout ────────────────────────────────────────────
 
-class _TreeBody extends StatefulWidget {
+class _TreeBody extends StatelessWidget {
   final PedigreeTree tree;
   final String treeKey;
   final bool isReadOnly;
@@ -401,447 +389,74 @@ class _TreeBody extends StatefulWidget {
     required this.repaintKey,
   });
 
-  @override
-  State<_TreeBody> createState() => _TreeBodyState();
-}
-
-class _TreeBodyState extends State<_TreeBody> {
-  static const double _minScale = 0.3;
-  static const double _maxScale = 2.5;
-  static const _outerPadding = 16.0;
-
-  final _transformController = TransformationController();
-  // Auto-fit once per tree, so switching birds re-fits, but user zooming on
-  // the same tree isn't fought on every rebuild.
-  String? _fittedTreeKey;
-
-  @override
-  void dispose() {
-    _transformController.dispose();
-    super.dispose();
-  }
-
-  void _zoomBy(double factor, Size viewport) {
-    final currentScale = _transformController.value.getMaxScaleOnAxis();
-    final targetScale = (currentScale * factor).clamp(_minScale, _maxScale);
-    final effective = targetScale / currentScale;
-    if (effective == 1.0) return;
-    final center = Offset(viewport.width / 2, viewport.height / 2);
-    final zoomMatrix = Matrix4.identity()
-      ..translateByDouble(center.dx, center.dy, 0, 1)
-      ..scaleByDouble(effective, effective, effective, 1)
-      ..translateByDouble(-center.dx, -center.dy, 0, 1);
-    _transformController.value = zoomMatrix * _transformController.value;
-  }
-
-  void _fitToScreen(double contentW, double contentH, Size viewport) {
-    final scale = math
-        .min(viewport.width / contentW, viewport.height / contentH)
-        .clamp(_minScale, 1.0);
-    final dx = ((viewport.width - contentW * scale) / 2).clamp(
-      0.0,
-      double.infinity,
-    );
-    _transformController.value = Matrix4.identity()
-      ..translateByDouble(dx, 12, 0, 1)
-      ..scaleByDouble(scale, scale, scale, 1);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final tree = widget.tree;
-        final isReadOnly = widget.isReadOnly;
-        final filledMaxGen = tree.maxGeneration;
-        final layoutMaxGen = !isReadOnly && filledMaxGen < 6
-            ? filledMaxGen + 1
-            : filledMaxGen;
-        final totalCols = layoutMaxGen + 1;
-
-        const hGap = 24.0;
-        const padding = 32.0;
-        final fittedW =
-            (constraints.maxWidth - padding - hGap * (totalCols - 1)) /
-            totalCols;
-        final nodeW = fittedW.clamp(145.0, 175.0);
-        final nodeH = (nodeW * 0.87).clamp(120.0, 145.0);
-
-        final lp = _LP(nodeW: nodeW, nodeH: nodeH, hGap: hGap);
-        final layout = _TreeLayout.compute(
-          tree,
-          showPlaceholders: !isReadOnly,
-          lp: lp,
-        );
-
-        // Mirrors the padding stack wrapping _TreeCanvas below: outer
-        // Padding(_outerPadding) + inner Padding(8) on each side.
-        const framePadding = (_outerPadding + 8) * 2;
-        final viewport = Size(constraints.maxWidth, constraints.maxHeight);
-        final contentW = layout.totalWidth + 48 + framePadding;
-        final contentH = layout.totalHeight + framePadding;
-
-        // Layout is derived purely from tree data (not from rendered sizes),
-        // so the fit scale is already known here — no need to wait a frame.
-        if (_fittedTreeKey != widget.treeKey) {
-          _fittedTreeKey = widget.treeKey;
-          _fitToScreen(contentW, contentH, viewport);
-        }
-
-        return Stack(
-          children: [
-            InteractiveViewer(
-              transformationController: _transformController,
-              constrained: false,
-              minScale: _minScale,
-              maxScale: _maxScale,
-              boundaryMargin: const EdgeInsets.all(400),
-              child: Padding(
-                padding: const EdgeInsets.all(_outerPadding),
-                child: RepaintBoundary(
-                  key: widget.repaintKey,
-                  child: ColoredBox(
-                    color: AppColors.pageBackground,
-                    child: Padding(
-                      padding: const EdgeInsets.all(8),
-                      child: _TreeCanvas(
-                        tree: tree,
-                        treeKey: widget.treeKey,
-                        isReadOnly: isReadOnly,
-                        cubit: widget.cubit,
-                        lp: lp,
-                        layout: layout,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            PositionedDirectional(
-              bottom: 12,
-              end: 12,
-              child: _ZoomControls(
-                onZoomIn: () => _zoomBy(1.25, viewport),
-                onZoomOut: () => _zoomBy(0.8, viewport),
-                onFit: () => _fitToScreen(contentW, contentH, viewport),
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-// ── Zoom controls ─────────────────────────────────────────────────────────────
-
-class _ZoomControls extends StatelessWidget {
-  final VoidCallback onZoomIn;
-  final VoidCallback onZoomOut;
-  final VoidCallback onFit;
-
-  const _ZoomControls({
-    required this.onZoomIn,
-    required this.onZoomOut,
-    required this.onFit,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _ZoomButton(icon: Icons.add_rounded, onTap: onZoomIn),
-          const Divider(height: 1),
-          _ZoomButton(icon: Icons.center_focus_strong_rounded, onTap: onFit),
-          const Divider(height: 1),
-          _ZoomButton(icon: Icons.remove_rounded, onTap: onZoomOut),
-        ],
-      ),
-    );
-  }
-}
-
-class _ZoomButton extends StatelessWidget {
-  final IconData icon;
-  final VoidCallback onTap;
-
-  const _ZoomButton({required this.icon, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: SizedBox(
-        width: 40,
-        height: 40,
-        child: Icon(icon, size: 20, color: AppColors.primary),
-      ),
-    );
-  }
-}
-
-// ── Layout computation ────────────────────────────────────────────────────────
-
-class _NodeLayout {
-  final String position;
-  final PedigreeNode? node;
-  final double left;
-  final double top;
-
-  const _NodeLayout({
-    required this.position,
-    required this.node,
-    required this.left,
-    required this.top,
-  });
-
-  Offset centerLeft(_LP lp) => Offset(left, top + lp.nodeH / 2 + lp.headerH);
-
-  Offset centerRight(_LP lp) =>
-      Offset(left + lp.nodeW, top + lp.nodeH / 2 + lp.headerH);
-}
-
-class _TreeLayout {
-  final List<_NodeLayout> layouts;
-  final double totalWidth;
-  final double totalHeight;
-
-  const _TreeLayout({
-    required this.layouts,
-    required this.totalWidth,
-    required this.totalHeight,
-  });
-
-  static _TreeLayout compute(
-    PedigreeTree tree, {
-    required bool showPlaceholders,
-    required _LP lp,
-  }) {
-    final filled = Set<String>.from(tree.nodes.keys);
-    final toShow = <String>{...filled};
-
-    if (showPlaceholders) {
-      for (final pos in filled) {
-        if (pos.length < 6) {
-          toShow.add('${pos}f');
-          toShow.add('${pos}m');
+  // Mirrors the previous placeholder rule: every filled position, plus (in
+  // edit mode) each filled position's own two direct children if depth
+  // allows — not a full combinatorial grid, so a gap doesn't sprout
+  // unrelated "add" cards deeper in the tree. Read-only mode shows exactly
+  // the filled positions and nothing else.
+  Set<String> _positionsToShow() {
+    final positions = <String>{...tree.nodes.keys};
+    if (!isReadOnly) {
+      for (final position in tree.nodes.keys) {
+        if (position.length < 6) {
+          positions.add('${position}f');
+          positions.add('${position}m');
         }
       }
     }
+    if (positions.isEmpty) positions.add('');
+    return positions;
+  }
 
-    if (toShow.isEmpty) toShow.add('');
-
-    final maxGen = toShow.map((p) => p.length).reduce((a, b) => a > b ? a : b);
-    final totalSlots = math.max(1, 1 << maxGen);
-
-    final nodeAreaH = totalSlots * (lp.nodeH + lp.vGap) - lp.vGap;
-    final canvasW = (maxGen + 1) * (lp.nodeW + lp.hGap) - lp.hGap;
-    final totalH = lp.headerH + nodeAreaH + 24;
-
-    final layouts = <_NodeLayout>[];
-    for (final pos in toShow) {
-      final gen = pos.length;
-      final slot = PedigreeNode.slotIndex(pos);
-      final cellH = (nodeAreaH + lp.vGap) / math.max(1, 1 << gen);
-      final top = slot * cellH + (cellH - lp.nodeH) / 2;
-      final left = gen * (lp.nodeW + lp.hGap);
-
-      layouts.add(
-        _NodeLayout(position: pos, node: tree.nodes[pos], left: left, top: top),
-      );
-    }
-
-    return _TreeLayout(
-      layouts: layouts,
-      totalWidth: math.max(canvasW, lp.nodeW + 48),
-      totalHeight: totalH,
+  static PedigreeTreeCanvasNode _toCanvasNode(PedigreeNode? node) {
+    if (node == null) return const PedigreeTreeCanvasNode(ringNumber: '');
+    return PedigreeTreeCanvasNode(
+      ringNumber: node.ringNumber,
+      name: node.name,
+      gender: node.gender,
+      description: node.breed,
+      hasPhoto: node.photo?.trim().isNotEmpty == true,
     );
   }
-}
-
-// ── Canvas ────────────────────────────────────────────────────────────────────
-
-class _TreeCanvas extends StatelessWidget {
-  final PedigreeTree tree;
-  final String treeKey;
-  final bool isReadOnly;
-  final PedigreeTreeCubit cubit;
-  final _LP lp;
-  final _TreeLayout layout;
-
-  const _TreeCanvas({
-    required this.tree,
-    required this.treeKey,
-    required this.isReadOnly,
-    required this.cubit,
-    required this.lp,
-    required this.layout,
-  });
 
   @override
   Widget build(BuildContext context) {
-    final maxGen = layout.layouts
-        .map((l) => l.position.length)
-        .reduce(math.max);
+    final positionsToShow = _positionsToShow();
+    final maxGen = positionsToShow
+        .map((position) => position.length)
+        .reduce((a, b) => a > b ? a : b);
+    final nodes = {
+      for (final position in positionsToShow)
+        position: _toCanvasNode(tree.nodes[position]),
+    };
 
-    return SizedBox(
-      width: layout.totalWidth + 48,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            height: layout.totalHeight,
-            child: Stack(
-              children: [
-                ..._buildHeaders(maxGen),
-                Positioned.fill(
-                  child: CustomPaint(
-                    painter: _LinesPainter(
-                      layouts: layout.layouts,
-                      filledPositions: Set.from(tree.nodes.keys),
-                      lp: lp,
-                    ),
-                  ),
-                ),
-                for (final nl in layout.layouts)
-                  Positioned(
-                    left: nl.left,
-                    top: lp.headerH + nl.top,
-                    child: PedigreeNodeCard(
-                      position: nl.position,
-                      node: nl.node,
-                      isReadOnly: isReadOnly,
-                      width: lp.nodeW,
-                      height: lp.nodeH,
-                      onTap: nl.node == null
-                          ? null
-                          : () => openPedigreeTreeNode(
-                              context: context,
-                              treeKey: treeKey,
-                              position: nl.position,
-                              node: nl.node,
-                              cubit: cubit,
-                              isReadOnly: isReadOnly,
-                            ),
-                      onAddTap: nl.node == null && !isReadOnly
-                          ? () => openPedigreeTreeNode(
-                              context: context,
-                              treeKey: treeKey,
-                              position: nl.position,
-                              node: null,
-                              cubit: cubit,
-                              isReadOnly: isReadOnly,
-                            )
-                          : null,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          if (tree.nodes.values.any(
-            (node) => node.notes?.trim().isNotEmpty == true,
-          )) ...[
-            const SizedBox(height: 12),
-            PedigreeTreeNotesBoard(tree: tree),
-          ],
-        ],
-      ),
-    );
-  }
-
-  List<Widget> _buildHeaders(int maxGen) {
-    return [
-      for (int g = 0; g <= maxGen; g++)
-        Positioned(
-          left: g * (lp.nodeW + lp.hGap),
-          top: 0,
-          width: lp.nodeW,
-          height: lp.headerH,
-          child: Center(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: AppColors.pedigreeGenerationColor(
-                  g,
-                ).withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                PedigreeNode.generationName(g),
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.pedigreeGenerationColor(g),
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
+    return Column(
+      children: [
+        Expanded(
+          child: RepaintBoundary(
+            key: repaintKey,
+            child: ColoredBox(
+              color: AppColors.pageBackground,
+              child: PedigreeTreeCanvas(
+                nodes: nodes,
+                maxGen: maxGen,
+                showEmptyPlaceholders: false,
+                onNodeTapped: isReadOnly
+                    ? null
+                    : (position) => openPedigreeTreeNode(
+                        context: context,
+                        treeKey: treeKey,
+                        position: position,
+                        node: tree.nodes[position],
+                        cubit: cubit,
+                        isReadOnly: isReadOnly,
+                      ),
               ),
             ),
           ),
         ),
-    ];
+        PedigreeTreeNotesBoard(tree: tree),
+      ],
+    );
   }
-}
-
-// ── Lines painter ─────────────────────────────────────────────────────────────
-
-class _LinesPainter extends CustomPainter {
-  final List<_NodeLayout> layouts;
-  final Set<String> filledPositions;
-  final _LP lp;
-
-  const _LinesPainter({
-    required this.layouts,
-    required this.filledPositions,
-    required this.lp,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = AppColors.primary.withValues(alpha: 0.25)
-      ..strokeWidth = 1.5
-      ..style = PaintingStyle.stroke;
-
-    final layoutMap = {for (final l in layouts) l.position: l};
-
-    for (final nl in layouts) {
-      if (nl.position.isEmpty) continue;
-      if (!filledPositions.contains(nl.position)) continue;
-
-      final parentPos = nl.position.substring(0, nl.position.length - 1);
-      final parentLayout = layoutMap[parentPos];
-      if (parentLayout == null) continue;
-
-      final start = parentLayout.centerRight(lp);
-      final end = nl.centerLeft(lp);
-      final midX = (start.dx + end.dx) / 2;
-
-      final path = Path()
-        ..moveTo(start.dx, start.dy)
-        ..cubicTo(midX, start.dy, midX, end.dy, end.dx, end.dy);
-
-      canvas.drawPath(path, paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_LinesPainter old) =>
-      old.layouts != layouts || old.filledPositions != filledPositions;
 }

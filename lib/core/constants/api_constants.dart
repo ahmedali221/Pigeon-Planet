@@ -243,6 +243,20 @@ class ApiConstants {
   static const String pedigreeTemplates = '/pedigrees/templates/';
   static const String pedigreeGenerate = '/pedigrees/generate/';
 
+  // ── Subscriptions (build-your-own pedigree subscription) ─────────────────
+  static const String subscriptionDurationPlans =
+      '/subscriptions/duration-plans/';
+  static const String subscriptionPedigreeTiers =
+      '/subscriptions/pedigree-tiers/';
+  static const String subscriptionAddOns = '/subscriptions/add-ons/';
+  static const String subscriptionQuote = '/subscriptions/quote/';
+  static const String mySubscriptions = '/subscriptions/my-subscriptions/';
+  static String cancelMySubscription(int id) =>
+      '/subscriptions/my-subscriptions/$id/cancel/';
+  static const String subscriptionBackups = '/subscriptions/backups/';
+  static const String subscriptionExportExcel =
+      '/subscriptions/export/excel/';
+
   // ── Electronic Clocks ─────────────────────────────────────────────────────
   static const String clocks = '/clocks/';
   static const String clockAgents = '/clocks/agents/';

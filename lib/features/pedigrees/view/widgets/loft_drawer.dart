@@ -7,7 +7,7 @@ import '../../../../core/di/injection.dart';
 import '../pages/loft_filtered_birds_page.dart';
 import '../pages/loft_medications_page.dart';
 import '../../../auth/viewmodel/auth_bloc.dart';
-import '../../../pedigree_packages/view/pages/pedigree_packages_page.dart';
+import '../../../subscriptions/view/pages/my_subscription_page.dart';
 import '../../../profile/view/pages/profile_page.dart';
 import '../../../profile/viewmodel/profile_bloc.dart';
 import '../../../support/view/pages/support_page.dart';
@@ -151,7 +151,7 @@ class LoftDrawer extends StatelessWidget {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => PedigreePackagesPage(),
+                          builder: (_) => const MySubscriptionPage(),
                         ),
                       );
                     },

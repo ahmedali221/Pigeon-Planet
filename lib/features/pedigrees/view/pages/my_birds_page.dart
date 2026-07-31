@@ -4,11 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
-import '../../../pedigree_packages/model/pedigree_package_model.dart';
-import '../../../pedigree_packages/view/pages/pedigree_packages_page.dart';
-import '../../../pedigree_packages/viewmodel/pedigree_packages_bloc.dart';
-import '../../../pedigree_packages/viewmodel/pedigree_packages_event.dart';
-import '../../../pedigree_packages/viewmodel/pedigree_packages_state.dart';
+import '../../../subscriptions/model/subscription_model.dart';
+import '../../../subscriptions/view/pages/my_subscription_page.dart';
+import '../../../subscriptions/viewmodel/my_subscription_bloc.dart';
+import '../../../subscriptions/viewmodel/my_subscription_event.dart';
+import '../../../subscriptions/viewmodel/my_subscription_state.dart';
 import '../../model/pedigree_bird_model.dart';
 import '../../model/pedigree_reference_data.dart';
 import '../../viewmodel/pedigree_birds_bloc.dart';
@@ -54,16 +54,17 @@ class MyBirdsPage extends StatefulWidget {
 
 class _MyBirdsPageState extends State<MyBirdsPage> {
   late final PedigreeBirdsBloc _bloc;
-  late final PedigreePackagesBloc _quotaBloc;
+  late final MySubscriptionBloc _quotaBloc;
 
   @override
   void initState() {
     super.initState();
     _bloc = sl<PedigreeBirdsBloc>()..add(const PedigreeBirdsRequested());
     // Both sellers and customers own pedigree birds and are quota-gated by
-    // a pedigree package — see apps.packages.PedigreeQuotaService.applies_to_profile.
-    _quotaBloc = sl<PedigreePackagesBloc>()
-      ..add(PedigreePackagesLoadRequested());
+    // the profile's active pedigree subscription — see
+    // apps.subscriptions.PedigreeQuotaService.applies_to_profile.
+    _quotaBloc = sl<MySubscriptionBloc>()
+      ..add(MySubscriptionLoadRequested());
   }
 
   @override
@@ -90,7 +91,7 @@ class _MyBirdsPageState extends State<MyBirdsPage> {
   void _openPedigreePackages() {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => PedigreePackagesPage()),
+      MaterialPageRoute(builder: (_) => const MySubscriptionPage()),
     );
   }
 
@@ -135,19 +136,19 @@ class _MyBirdsPageState extends State<MyBirdsPage> {
           ],
         ),
         bottomNavigationBar:
-            BlocBuilder<PedigreePackagesBloc, PedigreePackagesState>(
+            BlocBuilder<MySubscriptionBloc, MySubscriptionState>(
               bloc: _quotaBloc,
               builder: (context, quotaState) {
-                final activePackage = quotaState.activePackage;
+                final active = quotaState.active;
                 final canAdd =
-                    quotaState.status != PedigreePackagesStatus.loaded ||
-                    (activePackage != null && !activePackage.isExhausted);
+                    quotaState.status != MySubscriptionStatus.loaded ||
+                    (active != null && !active.isQuotaExhausted);
                 return _buildActionBar(
                   l,
                   canAdd: canAdd,
                   quotaMessage:
-                      quotaState.status == PedigreePackagesStatus.loaded
-                      ? _quotaMessage(activePackage)
+                      quotaState.status == MySubscriptionStatus.loaded
+                      ? _quotaMessage(active)
                       : null,
                 );
               },
@@ -175,18 +176,18 @@ class _MyBirdsPageState extends State<MyBirdsPage> {
     );
   }
 
-  String? _quotaMessage(ActivePedigreePackageModel? activePackage) {
-    if (activePackage == null) {
+  String? _quotaMessage(SubscriptionModel? active) {
+    if (active == null) {
       return AppLocalizations.of(context).pedigreePackagesNoActiveMessage;
     }
-    if (!activePackage.isExhausted) return null;
+    if (!active.isQuotaExhausted) return null;
     return localizedText(
       ar:
-          'لقد استنفدت حصة الطيور في باقة "${activePackage.package.name}". '
-          'جدد الباقة لإضافة المزيد من الطيور.',
+          'لقد استنفدت حصة الطيور في اشتراك "${active.pedigreeTier.name}". '
+          'جدد الاشتراك لإضافة المزيد من الطيور.',
       en:
-          'You have used up the bird quota in your "${activePackage.package.name}" '
-          'package. Renew it to add more birds.',
+          'You have used up the bird quota in your "${active.pedigreeTier.name}" '
+          'subscription. Renew it to add more birds.',
     );
   }
 

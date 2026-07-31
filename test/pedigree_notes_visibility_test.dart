@@ -3,7 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pigeon_planet/features/pedigrees/model/pedigree_tree_model.dart';
 import 'package:pigeon_planet/features/pedigrees/view/widgets/pedigree_certificate.dart';
-import 'package:pigeon_planet/features/pedigrees/view/widgets/pedigree_node_card.dart';
+import 'package:pigeon_planet/features/pedigrees/view/widgets/pedigree_tree_canvas.dart';
 import 'package:pigeon_planet/features/pedigrees/view/widgets/pedigree_tree_notes_board.dart';
 import 'package:pigeon_planet/l10n/app_localizations.dart';
 
@@ -40,9 +40,26 @@ void main() {
   });
 
   testWidgets('pedigree tree card excludes bird notes', (tester) async {
+    // PedigreeTreeCanvasNode has no notes field at all — mirrors how
+    // _TreeBody maps a PedigreeNode for rendering, notes deliberately
+    // dropped.
     await tester.pumpWidget(
-      _app(const PedigreeNodeCard(node: _node, position: '', isReadOnly: true)),
+      _app(
+        SizedBox(
+          height: 400,
+          child: PedigreeTreeCanvas(
+            nodes: const {
+              '': PedigreeTreeCanvasNode(
+                ringNumber: 'EG-2026-001',
+                name: 'Test bird',
+              ),
+            },
+            maxGen: 0,
+          ),
+        ),
+      ),
     );
+    await tester.pumpAndSettle();
 
     expect(find.textContaining(_notes), findsNothing);
   });

@@ -4,10 +4,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../model/pedigree_document_model.dart';
+import '../../viewmodel/pedigree_box_mapper.dart';
 import '../../viewmodel/pedigrees_bloc.dart';
 import '../../viewmodel/pedigrees_event.dart';
 import '../../viewmodel/pedigrees_state.dart';
 import '../widgets/pedigree_certificate_viewer.dart';
+import '../widgets/pedigree_tree_canvas.dart';
 import 'pedigree_review_editor_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
@@ -119,7 +121,7 @@ class _PedigreeDetailPageState extends State<PedigreeDetailPage> {
                   ),
                   SizedBox(height: 16),
                 ],
-                _ExtractedFieldsCard(doc: doc),
+                _ExtractedTreeCard(doc: doc),
                 SizedBox(height: 16),
                 if (!widget.isReadOnly && !doc.isReviewed) ...[
                   SizedBox(
@@ -303,17 +305,37 @@ class _FilePreviewCard extends StatelessWidget {
   }
 }
 
-// ── Extracted fields ──────────────────────────────────────────────────────────
+// ── Extracted tree preview ─────────────────────────────────────────────────────
 
-class _ExtractedFieldsCard extends StatelessWidget {
+/// Read-only tree preview of what OCR extracted, laid out exactly like the
+/// editable tree canvas on the Review & Edit page (and the final saved
+/// pedigree tree) — generation columns left→right, father-branch above
+/// mother-branch — instead of a flat list of detected entries.
+class _ExtractedTreeCard extends StatelessWidget {
   final PedigreeDocumentModel doc;
-  const _ExtractedFieldsCard({required this.doc});
+  const _ExtractedTreeCard({required this.doc});
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final boxes = PedigreeBox.parseAll(doc.extractedBoxes);
+    final mapping = PedigreeBoxMapper.mapToPositions(boxes);
+    final maxGen = boxes.isEmpty
+        ? 0
+        : PedigreeBoxMapper.maxAssignedGeneration(mapping);
+    final nodes = {
+      for (final entry in mapping.entries)
+        entry.key: PedigreeTreeCanvasNode(
+          ringNumber: entry.value.ringGuess,
+          name: entry.value.nameGuess.trim().isEmpty
+              ? null
+              : entry.value.nameGuess.trim(),
+          isLinked: true,
+          hasError: entry.value.ocrError != null,
+        ),
+    };
+
     return Container(
-      padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
@@ -325,211 +347,40 @@ class _ExtractedFieldsCard extends StatelessWidget {
           ),
         ],
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l.migratedText127,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 14,
-              color: AppColors.textPrimary,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Text(
+              l.migratedText127,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 14,
+                color: AppColors.textPrimary,
+              ),
             ),
           ),
-          SizedBox(height: 12),
-          if (doc.extractedBoxes.isEmpty)
-            Text(
-              l.migratedText128,
-              style: TextStyle(fontSize: 12, color: AppColors.textHint),
+          if (boxes.isEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Text(
+                l.migratedText128,
+                style: TextStyle(fontSize: 12, color: AppColors.textHint),
+              ),
             )
           else
-            for (int i = 0; i < doc.extractedBoxes.length; i++) ...[
-              if (i > 0) const SizedBox(height: 10),
-              _ExtractedBoxCard(
-                index: i,
-                box: doc.extractedBoxes[i] as Map<String, dynamic>,
+            SizedBox(
+              height: 340,
+              child: PedigreeTreeCanvas(
+                nodes: nodes,
+                maxGen: maxGen,
+                showEmptyPlaceholders: false,
               ),
-            ],
+            ),
         ],
       ),
-    );
-  }
-}
-
-class _ExtractedBoxCard extends StatelessWidget {
-  final int index;
-  final Map<String, dynamic> box;
-  const _ExtractedBoxCard({required this.index, required this.box});
-
-  @override
-  Widget build(BuildContext context) {
-    final lines = (box['lines'] as List<dynamic>? ?? const [])
-        .map((e) => e.toString())
-        .where((s) => s.trim().isNotEmpty)
-        .toList();
-    final ocrError = box['ocr_error'] as String?;
-    final ringNumber = lines.isNotEmpty ? lines.first : '';
-    final name = lines.length > 1 ? lines[1] : '';
-    final description = lines.length > 2 ? lines.sublist(2).join('\n') : '';
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.inputBg,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.auto_awesome_rounded,
-                size: 18,
-                color: AppColors.purple,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  localizedText(
-                    ar: 'سجل مكتشف ${index + 1}',
-                    en: 'Detected entry ${index + 1}',
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.purpleLight,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  box['box_id'] as String? ?? '—',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.purple,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          if (lines.isEmpty && ocrError?.isNotEmpty == true)
-            const _OcrErrorMessage()
-          else ...[
-            _DetectedValueRow(
-              icon: Icons.tag_rounded,
-              label: AppLocalizations.of(context).rqmAlhlqa,
-              value: ringNumber,
-            ),
-            const SizedBox(height: 10),
-            _DetectedValueRow(
-              icon: Icons.flutter_dash_rounded,
-              label: AppLocalizations.of(context).no96,
-              value: name,
-            ),
-            const SizedBox(height: 10),
-            _DetectedValueRow(
-              icon: Icons.notes_rounded,
-              label: AppLocalizations.of(context).description,
-              value: description,
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _DetectedValueRow extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String value;
-
-  const _DetectedValueRow({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final hasValue = value.trim().isNotEmpty;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, size: 17, color: AppColors.textSecondary),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                hasValue
-                    ? value
-                    : localizedText(ar: 'لم يتم اكتشافه', en: 'Not detected'),
-                softWrap: true,
-                style: TextStyle(
-                  fontSize: 13,
-                  height: 1.35,
-                  color: hasValue ? AppColors.textPrimary : AppColors.textHint,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _OcrErrorMessage extends StatelessWidget {
-  const _OcrErrorMessage();
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Icon(
-          Icons.warning_amber_rounded,
-          size: 18,
-          color: AppColors.error,
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            localizedText(
-              ar: 'تعذرت قراءة هذا السجل. يمكنك تصحيحه في شاشة المراجعة.',
-              en: 'This entry could not be read. You can correct it in Review & Edit.',
-            ),
-            style: const TextStyle(
-              fontSize: 12,
-              height: 1.35,
-              color: AppColors.error,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

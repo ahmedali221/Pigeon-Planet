@@ -18,6 +18,7 @@ class PlanCard extends StatelessWidget {
   final List<String> features;
   final VoidCallback? onSubscribe;
   final bool isLoading;
+  final bool showSubscribeButton;
 
   const PlanCard({
     super.key,
@@ -35,6 +36,7 @@ class PlanCard extends StatelessWidget {
     required this.features,
     this.onSubscribe,
     this.isLoading = false,
+    this.showSubscribeButton = true,
   });
 
   bool get _isSelected => selectedIndex == index;
@@ -221,42 +223,45 @@ class PlanCard extends StatelessWidget {
             ),
 
             // ── Subscribe Button ──────────────────────────────────────
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
-                  onPressed: (isLoading || onSubscribe == null) ? null : onSubscribe,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _isSelected ? color : Colors.white,
-                    foregroundColor: _isSelected ? Colors.white : color,
-                    disabledBackgroundColor: _isSelected ? color.withValues(alpha: 0.6) : Colors.white,
-                    side: BorderSide(color: color, width: 1.5),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+            if (showSubscribeButton)
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton(
+                    onPressed: (isLoading || onSubscribe == null) ? null : onSubscribe,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _isSelected ? color : Colors.white,
+                      foregroundColor: _isSelected ? Colors.white : color,
+                      disabledBackgroundColor: _isSelected ? color.withValues(alpha: 0.6) : Colors.white,
+                      side: BorderSide(color: color, width: 1.5),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      elevation: 0,
                     ),
-                    elevation: 0,
+                    child: isLoading && _isSelected
+                        ? SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: _isSelected ? Colors.white : color,
+                            ),
+                          )
+                        : Text(
+                            _isSelected ? AppLocalizations.of(context).subscribe : AppLocalizations.of(context).packageLabel3,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                   ),
-                  child: isLoading && _isSelected
-                      ? SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: _isSelected ? Colors.white : color,
-                          ),
-                        )
-                      : Text(
-                          _isSelected ? AppLocalizations.of(context).subscribe : AppLocalizations.of(context).packageLabel3,
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
                 ),
-              ),
-            ),
+              )
+            else
+              const SizedBox(height: 16),
           ],
         ),
       ),

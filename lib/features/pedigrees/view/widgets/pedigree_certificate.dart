@@ -793,14 +793,18 @@ class _CertificateNodeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final metrics = _CertificateCardMetrics.resolve(width, height);
-    // Name gets its own bold, larger line — everything else is a plain
-    // detail row.
+    // Name gets its own bold, larger line. The description (breed) gets an
+    // expanding row of its own further down so it isn't cut short by the
+    // same 1-2-line cap as the short facts — everything else is a plain,
+    // compact detail row.
     final name = node.name?.trim().isNotEmpty == true
         ? node.name!.trim()
         : null;
-    final details = <String>[
+    final description = node.breed?.trim().isNotEmpty == true
+        ? node.breed!.trim()
+        : null;
+    final facts = <String>[
       if (node.owner?.trim().isNotEmpty == true) node.owner!.trim(),
-      if (node.breed?.trim().isNotEmpty == true) node.breed!.trim(),
       // Notes are intentionally screen-only and must not appear in exports.
       if (node.gender == 'male') l.male,
       if (node.gender == 'female') l.female,
@@ -858,11 +862,11 @@ class _CertificateNodeCard extends StatelessWidget {
           // Body always renders, even with no details — every card keeps
           // the same header-plus-body shape whether or not it has data.
           // The card's total height is fixed by its generation rather than
-          // content, so long text must never grow it. Each row already
-          // ellipsizes at 2 lines; on top of that, only render as many
-          // detail rows as can fully fit the remaining space — dropping a
-          // row outright reads far cleaner than slicing it in half. The
-          // name (if any) always gets its reserved line.
+          // content, so long text must never grow it. Facts are short and
+          // stay compact (ellipsized at 1-2 lines); when there's a
+          // description it's capped to a single fact row above it so the
+          // description gets the rest of the card as an expanding row
+          // instead of being squeezed by the same fixed line cap.
           Expanded(
             child: !metrics.showBody
                 ? const SizedBox.shrink()
@@ -878,26 +882,50 @@ class _CertificateNodeCard extends StatelessWidget {
                         final canShowName =
                             name != null &&
                             constraints.maxHeight >= nameRowHeight;
-                        final detailRowHeight =
+                        final factRowHeight =
                             metrics.detailFontSize *
                                 metrics.lineHeight *
                                 metrics.detailMaxLines +
                             metrics.rowGap;
-                        final availableForDetails =
+                        final maxFactRows = description != null
+                            ? 1
+                            : facts.length;
+                        final availableForFacts =
                             constraints.maxHeight -
                             (canShowName ? nameRowHeight : 0);
-                        final maxVisibleRows =
-                            availableForDetails <= 0 || detailRowHeight <= 0
+                        final maxVisibleFacts =
+                            availableForFacts <= 0 || factRowHeight <= 0
                             ? 0
-                            : (availableForDetails / detailRowHeight)
-                                  .floor()
-                                  .clamp(0, details.length);
-                        final visibleDetails = details.take(maxVisibleRows);
+                            : math.max(
+                                0,
+                                math.min(
+                                  math.min(maxFactRows, facts.length),
+                                  (availableForFacts / factRowHeight).floor(),
+                                ),
+                              );
+                        final visibleFacts = facts.take(maxVisibleFacts);
+                        // Whatever's left after name + facts goes entirely
+                        // to the description, sized to exactly how many
+                        // lines fit — it uses all the space it can, but
+                        // ellipsizes cleanly at the card's edge instead of
+                        // overflowing it.
+                        final usedHeight =
+                            (canShowName ? nameRowHeight : 0) +
+                            visibleFacts.length * factRowHeight;
+                        final descLineHeight =
+                            metrics.detailFontSize * metrics.lineHeight;
+                        final descriptionMaxLines = descLineHeight <= 0
+                            ? 0
+                            : math.max(
+                                0,
+                                ((constraints.maxHeight - usedHeight) /
+                                        descLineHeight)
+                                    .floor(),
+                              );
 
                         return Directionality(
                           textDirection: TextDirection.rtl,
                           child: Column(
-                            mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               if (canShowName)
@@ -917,14 +945,29 @@ class _CertificateNodeCard extends StatelessWidget {
                                     ),
                                   ),
                                 ),
-                              for (final detail in visibleDetails)
+                              for (final fact in visibleFacts)
                                 Padding(
                                   padding: EdgeInsets.only(
                                     bottom: metrics.rowGap,
                                   ),
                                   child: Text(
-                                    detail,
+                                    fact,
                                     maxLines: metrics.detailMaxLines,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: metrics.detailFontSize,
+                                      height: metrics.lineHeight,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.textPrimary,
+                                    ),
+                                  ),
+                                ),
+                              if (description != null &&
+                                  descriptionMaxLines > 0)
+                                Expanded(
+                                  child: Text(
+                                    description,
+                                    maxLines: descriptionMaxLines,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       fontSize: metrics.detailFontSize,

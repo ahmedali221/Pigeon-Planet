@@ -43,6 +43,11 @@ import '../../features/subscription/model/datasources/subscription_packages_remo
 import '../../features/subscription/viewmodel/packages_bloc.dart';
 import '../../features/pedigree_packages/model/datasources/pedigree_packages_remote_datasource.dart';
 import '../../features/pedigree_packages/viewmodel/pedigree_packages_bloc.dart';
+import '../../features/subscriptions/model/datasources/subscriptions_remote_datasource.dart';
+import '../../features/subscriptions/model/datasources/real_subscriptions_remote_datasource.dart';
+import '../../features/subscriptions/viewmodel/subscription_builder_bloc.dart';
+import '../../features/subscriptions/viewmodel/my_subscription_bloc.dart';
+import '../../features/subscriptions/viewmodel/backups_bloc.dart';
 import '../../features/point_purchases/model/datasources/point_purchases_remote_datasource.dart';
 import '../../features/point_purchases/viewmodel/point_purchases_bloc.dart';
 import '../../features/seller_products/model/datasources/seller_products_datasource.dart';
@@ -281,6 +286,12 @@ void setupDependencies() {
     () => RealPedigreePackagesRemoteDataSource(sl()),
   );
   sl.registerFactory(() => PedigreePackagesBloc(datasource: sl()));
+  sl.registerLazySingleton<SubscriptionsRemoteDataSource>(
+    () => RealSubscriptionsRemoteDataSource(sl()),
+  );
+  sl.registerFactory(() => SubscriptionBuilderBloc(datasource: sl()));
+  sl.registerFactory(() => MySubscriptionBloc(datasource: sl()));
+  sl.registerFactory(() => BackupsBloc(datasource: sl()));
   sl.registerLazySingleton<PointPurchasesRemoteDataSource>(
     () => RealPointPurchasesRemoteDataSource(sl()),
   );

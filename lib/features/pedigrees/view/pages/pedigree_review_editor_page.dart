@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -20,6 +19,7 @@ import '../../viewmodel/pedigrees_bloc.dart';
 import '../../viewmodel/pedigrees_event.dart';
 import '../../viewmodel/pedigrees_state.dart';
 import '../widgets/pedigree_certificate_viewer.dart';
+import '../widgets/pedigree_tree_canvas.dart';
 import 'pedigree_tree_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
@@ -430,7 +430,8 @@ class _PedigreeReviewEditorPageState extends State<PedigreeReviewEditorPage> {
           cells: _cells,
           maxGen: _maxGen,
           selectedPath: _selectedPath,
-          onNodeTapped: _openEditSheet,
+          onSelect: _select,
+          onOpenFullEditor: _openEditSheet,
           onAddGeneration: _maxGen < PedigreeBoxMapper.maxGeneration
               ? _addGeneration
               : null,
@@ -623,218 +624,70 @@ class _CellState {
 // ── Tree editor panel (editable, laid out like the saved pedigree tree) ───────
 
 // Holds computed layout dimensions passed through the canvas hierarchy.
-class _TreeLP {
-  final double nodeW;
-  final double nodeH;
-  final double hGap;
-  final double vGap = 10.0;
-  final double headerH = 28.0;
-
-  const _TreeLP({required this.nodeW, required this.nodeH, required this.hGap});
-}
-
-class _TreeNodeLayout {
-  final String path;
-  final double left;
-  final double top;
-
-  const _TreeNodeLayout({required this.path, required this.left, required this.top});
-
-  Offset centerLeft(_TreeLP lp) => Offset(left, top + lp.nodeH / 2 + lp.headerH);
-  Offset centerRight(_TreeLP lp) =>
-      Offset(left + lp.nodeW, top + lp.nodeH / 2 + lp.headerH);
-}
-
-class _TreeEditorPanel extends StatefulWidget {
+class _TreeEditorPanel extends StatelessWidget {
   final Map<String, _CellState> cells;
   final int maxGen;
   final String? selectedPath;
-  final ValueChanged<_CellState> onNodeTapped;
+  final ValueChanged<String> onSelect;
+  final ValueChanged<_CellState> onOpenFullEditor;
   final VoidCallback? onAddGeneration;
 
   const _TreeEditorPanel({
     required this.cells,
     required this.maxGen,
     required this.selectedPath,
-    required this.onNodeTapped,
+    required this.onSelect,
+    required this.onOpenFullEditor,
     required this.onAddGeneration,
   });
-
-  @override
-  State<_TreeEditorPanel> createState() => _TreeEditorPanelState();
-}
-
-class _TreeEditorPanelState extends State<_TreeEditorPanel> {
-  static const double _minScale = 0.4;
-  static const double _maxScale = 2.5;
-
-  final _transformController = TransformationController();
-  // Auto-fit once per generation count, so adding a generation re-fits but
-  // typing/mapping edits at the same depth don't fight the user's zoom.
-  int? _fittedMaxGen;
-
-  @override
-  void dispose() {
-    _transformController.dispose();
-    super.dispose();
-  }
-
-  void _zoomBy(double factor, Size viewport) {
-    final currentScale = _transformController.value.getMaxScaleOnAxis();
-    final targetScale = (currentScale * factor).clamp(_minScale, _maxScale);
-    final effective = targetScale / currentScale;
-    if (effective == 1.0) return;
-    final center = Offset(viewport.width / 2, viewport.height / 2);
-    final zoomMatrix = Matrix4.identity()
-      ..translateByDouble(center.dx, center.dy, 0, 1)
-      ..scaleByDouble(effective, effective, effective, 1)
-      ..translateByDouble(-center.dx, -center.dy, 0, 1);
-    _transformController.value = zoomMatrix * _transformController.value;
-  }
-
-  void _fitToScreen(double contentW, double contentH, Size viewport) {
-    final scale = math
-        .min(viewport.width / contentW, viewport.height / contentH)
-        .clamp(_minScale, 1.0);
-    final dx = ((viewport.width - contentW * scale) / 2).clamp(
-      0.0,
-      double.infinity,
-    );
-    _transformController.value = Matrix4.identity()
-      ..translateByDouble(dx, 12, 0, 1)
-      ..scaleByDouble(scale, scale, scale, 1);
-  }
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
         _GenerationToolbar(
-          maxGeneration: widget.maxGen,
-          onAddGeneration: widget.onAddGeneration,
+          maxGeneration: maxGen,
+          onAddGeneration: onAddGeneration,
         ),
         Expanded(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              const hGap = 20.0;
-              const padding = 32.0;
-              final totalCols = widget.maxGen + 1;
-              final fittedW =
-                  (constraints.maxWidth - padding - hGap * (totalCols - 1)) /
-                  totalCols;
-              final nodeW = fittedW.clamp(120.0, 165.0);
-              final nodeH = (nodeW * 0.72).clamp(90.0, 120.0);
-              final lp = _TreeLP(nodeW: nodeW, nodeH: nodeH, hGap: hGap);
-
-              final totalSlots = math.max(1, 1 << widget.maxGen);
-              final nodeAreaH = totalSlots * (lp.nodeH + lp.vGap) - lp.vGap;
-
-              final layouts = <_TreeNodeLayout>[];
-              for (int gen = 0; gen <= widget.maxGen; gen++) {
-                final cellH = (nodeAreaH + lp.vGap) / math.max(1, 1 << gen);
-                for (final path in PedigreeNode.positionsForGeneration(gen)) {
-                  final slot = PedigreeNode.slotIndex(path);
-                  layouts.add(
-                    _TreeNodeLayout(
-                      path: path,
-                      left: gen * (lp.nodeW + lp.hGap),
-                      top: slot * cellH + (cellH - lp.nodeH) / 2,
-                    ),
-                  );
-                }
-              }
-
-              final contentW = totalCols * (lp.nodeW + lp.hGap) - lp.hGap;
-              final contentH = lp.headerH + nodeAreaH + 24;
-              final viewport = Size(constraints.maxWidth, constraints.maxHeight);
-
-              if (_fittedMaxGen != widget.maxGen) {
-                _fittedMaxGen = widget.maxGen;
-                _fitToScreen(contentW, contentH, viewport);
-              }
-
-              return Stack(
-                children: [
-                  InteractiveViewer(
-                    transformationController: _transformController,
-                    constrained: false,
-                    minScale: _minScale,
-                    maxScale: _maxScale,
-                    boundaryMargin: const EdgeInsets.all(300),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: SizedBox(
-                        width: contentW,
-                        height: contentH,
-                        child: Stack(
-                          children: [
-                            for (int gen = 0; gen <= widget.maxGen; gen++)
-                              Positioned(
-                                left: gen * (lp.nodeW + lp.hGap),
-                                top: 0,
-                                width: lp.nodeW,
-                                height: lp.headerH,
-                                child: Center(
-                                  child: Text(
-                                    PedigreeNode.generationName(gen),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.pedigreeGenerationColor(
-                                        gen,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            Positioned.fill(
-                              child: CustomPaint(
-                                painter: _TreeLinesPainter(
-                                  layouts: layouts,
-                                  cells: widget.cells,
-                                  lp: lp,
-                                ),
-                              ),
-                            ),
-                            for (final nl in layouts)
-                              Positioned(
-                                left: nl.left,
-                                top: lp.headerH + nl.top,
-                                child: ListenableBuilder(
-                                  listenable: Listenable.merge([
-                                    widget.cells[nl.path]!.ringCtrl,
-                                    widget.cells[nl.path]!.nameCtrl,
-                                  ]),
-                                  builder: (context, _) => _TreeNodeCard(
-                                    cell: widget.cells[nl.path]!,
-                                    selected: widget.selectedPath == nl.path,
-                                    width: lp.nodeW,
-                                    height: lp.nodeH,
-                                    onTap: () => widget.onNodeTapped(
-                                      widget.cells[nl.path]!,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
+          // cell.dirty/box/localPhotoPath changes already trigger a parent
+          // setState (full rebuild); this listenable only needs to catch
+          // live ring/name/description keystrokes so cards update without a
+          // dirty-flag transition.
+          child: ListenableBuilder(
+            listenable: Listenable.merge([
+              for (final cell in cells.values) cell.ringCtrl,
+              for (final cell in cells.values) cell.nameCtrl,
+              for (final cell in cells.values) cell.descCtrl,
+            ]),
+            builder: (context, _) => PedigreeTreeCanvas(
+              nodes: {
+                for (final entry in cells.entries)
+                  entry.key: PedigreeTreeCanvasNode(
+                    ringNumber: entry.value.ringCtrl.text,
+                    name: entry.value.nameCtrl.text.trim().isEmpty
+                        ? null
+                        : entry.value.nameCtrl.text.trim(),
+                    description: entry.value.descCtrl.text.trim().isEmpty
+                        ? null
+                        : entry.value.descCtrl.text.trim(),
+                    isLinked: entry.value.box != null,
+                    hasPhoto: entry.value.localPhotoPath != null,
+                    isDirty: entry.value.dirty,
                   ),
-                  PositionedDirectional(
-                    bottom: 12,
-                    end: 12,
-                    child: _EditorZoomControls(
-                      onZoomIn: () => _zoomBy(1.25, viewport),
-                      onZoomOut: () => _zoomBy(0.8, viewport),
-                      onFit: () => _fitToScreen(contentW, contentH, viewport),
-                    ),
+              },
+              maxGen: maxGen,
+              selectedPath: selectedPath,
+              cardBuilder: (context, position, node, selected, width, height) =>
+                  _InlineEditableNodeCard(
+                    cell: cells[position]!,
+                    selected: selected,
+                    width: width,
+                    height: height,
+                    onSelect: () => onSelect(position),
+                    onOpenFullEditor: () => onOpenFullEditor(cells[position]!),
                   ),
-                ],
-              );
-            },
+            ),
           ),
         ),
       ],
@@ -842,115 +695,365 @@ class _TreeEditorPanelState extends State<_TreeEditorPanel> {
   }
 }
 
-// ── Tree connector lines ───────────────────────────────────────────────────────
+// ── Inline-editable node card ───────────────────────────────────────────────
 
-class _TreeLinesPainter extends CustomPainter {
-  final List<_TreeNodeLayout> layouts;
-  final Map<String, _CellState> cells;
-  final _TreeLP lp;
+enum _InlineField { none, ring, name, description }
 
-  const _TreeLinesPainter({
-    required this.layouts,
-    required this.cells,
-    required this.lp,
+/// Tap the ring/name/description text directly to edit it in place — the
+/// full modal sheet (photo, box mapping, a roomier description field)
+/// stays one tap away via the small expand icon, so both editing styles
+/// coexist on the same card.
+class _InlineEditableNodeCard extends StatefulWidget {
+  final _CellState cell;
+  final bool selected;
+  final double width;
+  final double height;
+  final VoidCallback onSelect;
+  final VoidCallback onOpenFullEditor;
+
+  const _InlineEditableNodeCard({
+    required this.cell,
+    required this.selected,
+    required this.width,
+    required this.height,
+    required this.onSelect,
+    required this.onOpenFullEditor,
   });
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final filledPaint = Paint()
-      ..color = AppColors.primary.withValues(alpha: 0.3)
-      ..strokeWidth = 1.5
-      ..style = PaintingStyle.stroke;
-    final emptyPaint = Paint()
-      ..color = AppColors.border
-      ..strokeWidth = 1.2
-      ..style = PaintingStyle.stroke;
+  State<_InlineEditableNodeCard> createState() =>
+      _InlineEditableNodeCardState();
+}
 
-    final layoutMap = {for (final l in layouts) l.path: l};
+class _InlineEditableNodeCardState extends State<_InlineEditableNodeCard> {
+  _InlineField _editing = _InlineField.none;
+  // Separate from the cell's own ring/name/descFocus (which the full modal
+  // sheet's fields use) so inline editing and the modal never fight over
+  // the same FocusNode if both happen to be mounted at once.
+  final _ringFocus = FocusNode();
+  final _nameFocus = FocusNode();
+  final _descFocus = FocusNode();
 
-    for (final nl in layouts) {
-      if (nl.path.isEmpty) continue;
-      final parentPath = nl.path.substring(0, nl.path.length - 1);
-      final parentLayout = layoutMap[parentPath];
-      if (parentLayout == null) continue;
-
-      final childFilled =
-          cells[nl.path]?.ringCtrl.text.trim().isNotEmpty == true;
-      final start = parentLayout.centerRight(lp);
-      final end = nl.centerLeft(lp);
-      final midX = (start.dx + end.dx) / 2;
-
-      final path = Path()
-        ..moveTo(start.dx, start.dy)
-        ..cubicTo(midX, start.dy, midX, end.dy, end.dx, end.dy);
-
-      canvas.drawPath(path, childFilled ? filledPaint : emptyPaint);
-    }
+  @override
+  void initState() {
+    super.initState();
+    _ringFocus.addListener(() => _handleFocusChange(_InlineField.ring));
+    _nameFocus.addListener(() => _handleFocusChange(_InlineField.name));
+    _descFocus.addListener(
+      () => _handleFocusChange(_InlineField.description),
+    );
   }
 
   @override
-  bool shouldRepaint(_TreeLinesPainter old) => true;
-}
+  void dispose() {
+    _ringFocus.dispose();
+    _nameFocus.dispose();
+    _descFocus.dispose();
+    super.dispose();
+  }
 
-// ── Zoom controls ───────────────────────────────────────────────────────────────
+  FocusNode _focusFor(_InlineField field) => switch (field) {
+    _InlineField.ring => _ringFocus,
+    _InlineField.name => _nameFocus,
+    _InlineField.description => _descFocus,
+    _InlineField.none => _ringFocus,
+  };
 
-class _EditorZoomControls extends StatelessWidget {
-  final VoidCallback onZoomIn;
-  final VoidCallback onZoomOut;
-  final VoidCallback onFit;
+  // Safety net for focus lost outside the advance/close paths below (e.g.
+  // the on-screen keyboard dismissed via the back button).
+  void _handleFocusChange(_InlineField field) {
+    if (_focusFor(field).hasFocus || _editing != field) return;
+    Future.microtask(() {
+      if (mounted && _editing == field) {
+        setState(() => _editing = _InlineField.none);
+      }
+    });
+  }
 
-  const _EditorZoomControls({
-    required this.onZoomIn,
-    required this.onZoomOut,
-    required this.onFit,
-  });
+  void _startEditing(_InlineField field) {
+    widget.onSelect();
+    setState(() => _editing = field);
+    final focus = _focusFor(field);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) FocusScope.of(context).requestFocus(focus);
+    });
+  }
+
+  // Shared by the field's IME "next"/"done" action and tapping away from
+  // it — ring/name auto-advance to the next field (mirrors the modal's
+  // auto-advance), description just closes.
+  void _advance(_InlineField from) {
+    switch (from) {
+      case _InlineField.ring:
+        _startEditing(_InlineField.name);
+      case _InlineField.name:
+        _startEditing(_InlineField.description);
+      case _InlineField.description:
+      case _InlineField.none:
+        setState(() => _editing = _InlineField.none);
+        FocusScope.of(context).unfocus();
+    }
+  }
+
+  void _openFullEditor() {
+    setState(() => _editing = _InlineField.none);
+    widget.onOpenFullEditor();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final cell = widget.cell;
+    final ring = cell.ringCtrl.text.trim();
+    final name = cell.nameCtrl.text.trim();
+    final description = cell.descCtrl.text.trim();
+    final genColor = AppColors.pedigreeGenerationColor(cell.path.length);
+
+    if (ring.isEmpty && _editing != _InlineField.ring) {
+      return GestureDetector(
+        onTap: () => _startEditing(_InlineField.ring),
+        child: Container(
+          width: widget.width,
+          height: widget.height,
+          decoration: BoxDecoration(
+            color: AppColors.primary.withValues(alpha: 0.03),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: widget.selected
+                  ? AppColors.purple
+                  : AppColors.primary.withValues(alpha: 0.3),
+              width: widget.selected ? 2.2 : 1.2,
+            ),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(
+                Icons.add_circle_outline,
+                color: AppColors.primary,
+                size: 20,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                PedigreeNode.positionLabel(cell.path),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 9, color: AppColors.primary),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final borderColor = widget.selected
+        ? AppColors.purple
+        : cell.dirty
+        ? AppColors.success
+        : AppColors.border;
+
     return Container(
+      width: widget.width,
+      height: widget.height,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: borderColor,
+          width: widget.selected ? 2.2 : 1.2,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 8,
+            color: Colors.black.withValues(alpha: 0.07),
+            blurRadius: 5,
             offset: const Offset(0, 2),
           ),
         ],
       ),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _EditorZoomButton(icon: Icons.add_rounded, onTap: onZoomIn),
-          const Divider(height: 1),
-          _EditorZoomButton(
-            icon: Icons.center_focus_strong_rounded,
-            onTap: onFit,
+          Container(
+            padding: const EdgeInsets.fromLTRB(6, 4, 4, 4),
+            decoration: BoxDecoration(
+              color: genColor.withValues(alpha: 0.1),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(9),
+              ),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _editing == _InlineField.ring
+                      ? _InlineTextField(
+                          controller: cell.ringCtrl,
+                          focusNode: _ringFocus,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: genColor,
+                          fontFamily: 'monospace',
+                          hintText: localizedText(ar: 'الحلقة', en: 'Ring'),
+                          onDone: () => _advance(_InlineField.ring),
+                        )
+                      : GestureDetector(
+                          onTap: () => _startEditing(_InlineField.ring),
+                          child: Text(
+                            ring,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: genColor,
+                              fontFamily: 'monospace',
+                            ),
+                          ),
+                        ),
+                ),
+                if (cell.box != null)
+                  Icon(Icons.link_rounded, size: 12, color: genColor),
+                if (cell.localPhotoPath != null)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 4),
+                    child: Icon(
+                      Icons.photo_rounded,
+                      size: 12,
+                      color: genColor,
+                    ),
+                  ),
+                InkWell(
+                  onTap: _openFullEditor,
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 4),
+                    child: Icon(
+                      Icons.open_in_full_rounded,
+                      size: 11,
+                      color: genColor.withValues(alpha: 0.7),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-          const Divider(height: 1),
-          _EditorZoomButton(icon: Icons.remove_rounded, onTap: onZoomOut),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(6, 3, 6, 3),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _editing == _InlineField.name
+                      ? _InlineTextField(
+                          controller: cell.nameCtrl,
+                          focusNode: _nameFocus,
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textSecondary,
+                          hintText: localizedText(ar: 'الاسم', en: 'Name'),
+                          onDone: () => _advance(_InlineField.name),
+                        )
+                      : GestureDetector(
+                          onTap: () => _startEditing(_InlineField.name),
+                          child: Text(
+                            name.isEmpty
+                                ? localizedText(ar: '+ إضافة اسم', en: '+ Add name')
+                                : name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w600,
+                              color: name.isEmpty
+                                  ? AppColors.textHint
+                                  : AppColors.textSecondary,
+                            ),
+                          ),
+                        ),
+                  const SizedBox(height: 2),
+                  _editing == _InlineField.description
+                      ? _InlineTextField(
+                          controller: cell.descCtrl,
+                          focusNode: _descFocus,
+                          fontSize: 8.5,
+                          color: AppColors.textHint,
+                          hintText: localizedText(
+                            ar: 'الوصف',
+                            en: 'Description',
+                          ),
+                          onDone: () => _advance(_InlineField.description),
+                        )
+                      : GestureDetector(
+                          onTap: () => _startEditing(_InlineField.description),
+                          child: Text(
+                            description.isEmpty
+                                ? localizedText(
+                                    ar: '+ إضافة وصف',
+                                    en: '+ Add description',
+                                  )
+                                : description,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 8.5,
+                              color: AppColors.textHint,
+                            ),
+                          ),
+                        ),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-class _EditorZoomButton extends StatelessWidget {
-  final IconData icon;
-  final VoidCallback onTap;
+class _InlineTextField extends StatelessWidget {
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final double fontSize;
+  final FontWeight? fontWeight;
+  final Color color;
+  final String? fontFamily;
+  final String hintText;
+  final VoidCallback onDone;
 
-  const _EditorZoomButton({required this.icon, required this.onTap});
+  const _InlineTextField({
+    required this.controller,
+    required this.focusNode,
+    required this.fontSize,
+    required this.color,
+    required this.hintText,
+    required this.onDone,
+    this.fontWeight,
+    this.fontFamily,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: SizedBox(
-        width: 40,
-        height: 40,
-        child: Icon(icon, size: 20, color: AppColors.primary),
+    return TextField(
+      controller: controller,
+      focusNode: focusNode,
+      autofocus: true,
+      maxLines: 1,
+      textAlign: TextAlign.start,
+      textInputAction: TextInputAction.next,
+      onSubmitted: (_) => onDone(),
+      onTapOutside: (_) => onDone(),
+      style: TextStyle(
+        fontSize: fontSize,
+        fontWeight: fontWeight,
+        color: color,
+        fontFamily: fontFamily,
+        height: 1.1,
+      ),
+      decoration: InputDecoration(
+        isDense: true,
+        isCollapsed: true,
+        contentPadding: EdgeInsets.zero,
+        border: InputBorder.none,
+        hintText: hintText,
+        hintStyle: TextStyle(fontSize: fontSize, color: AppColors.textHint),
       ),
     );
   }
@@ -994,165 +1097,6 @@ class _GenerationToolbar extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _TreeNodeCard extends StatelessWidget {
-  final _CellState cell;
-  final bool selected;
-  final double width;
-  final double height;
-  final VoidCallback onTap;
-
-  const _TreeNodeCard({
-    required this.cell,
-    required this.selected,
-    required this.width,
-    required this.height,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final ring = cell.ringCtrl.text.trim();
-    final name = cell.nameCtrl.text.trim();
-    final genColor = AppColors.pedigreeGenerationColor(cell.path.length);
-
-    if (ring.isEmpty) {
-      return GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: width,
-          height: height,
-          decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.03),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: selected
-                  ? AppColors.purple
-                  : AppColors.primary.withValues(alpha: 0.3),
-              width: selected ? 2.2 : 1.2,
-            ),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(
-                Icons.add_circle_outline,
-                color: AppColors.primary,
-                size: 20,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                PedigreeNode.positionLabel(cell.path),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 9, color: AppColors.primary),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    final borderColor = selected
-        ? AppColors.purple
-        : cell.dirty
-        ? AppColors.success
-        : AppColors.border;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: width,
-        height: height,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: borderColor, width: selected ? 2.2 : 1.2),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.07),
-              blurRadius: 5,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(
-              padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
-              decoration: BoxDecoration(
-                color: genColor.withValues(alpha: 0.1),
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(9),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      ring,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: genColor,
-                        fontFamily: 'monospace',
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  if (cell.box != null)
-                    Icon(Icons.link_rounded, size: 12, color: genColor),
-                  if (cell.localPhotoPath != null)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(start: 4),
-                      child: Icon(
-                        Icons.photo_rounded,
-                        size: 12,
-                        color: genColor,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (name.isNotEmpty)
-                      Text(
-                        name,
-                        style: const TextStyle(
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textSecondary,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    Text(
-                      PedigreeNode.positionLabel(cell.path),
-                      style: const TextStyle(
-                        fontSize: 8.5,
-                        color: AppColors.textHint,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

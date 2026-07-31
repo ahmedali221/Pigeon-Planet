@@ -56,15 +56,22 @@ void main() {
     // scanned data reached the tree canvas.
     expect(find.text('EG-2026-001'), findsOneWidget);
 
-    // Tapping a tree node opens its edit sheet with the ring/name/description
-    // fields (fields live in a modal sheet now, not inline in the canvas).
+    // Tapping the ring text edits it inline, in place, instead of opening
+    // the sheet.
     await tester.tap(find.text('EG-2026-001'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsWidgets);
+    expect(tester.takeException(), isNull);
+
+    // The expand icon still opens the full sheet (photo/mapping/a roomier
+    // description field) — both editing styles coexist on the same card.
+    await tester.tap(find.byIcon(Icons.open_in_full_rounded));
     await tester.pumpAndSettle();
 
     final fields = tester.widgetList<TextField>(find.byType(TextField));
     expect(fields, isNotEmpty);
     expect(
-      fields.every(
+      fields.any(
         (field) => field.decoration?.labelText?.trim().isNotEmpty == true,
       ),
       isTrue,

@@ -1,0 +1,585 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/di/injection.dart';
+import '../../../../core/widgets/price_text.dart';
+import '../../../../core/widgets/ppw_app_bar.dart';
+import '../../../../l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
+import '../../../subscription/view/widgets/package_card.dart';
+import '../../model/add_on_model.dart';
+import '../../model/duration_plan_model.dart';
+import '../../model/pedigree_tier_model.dart';
+import '../../viewmodel/subscription_builder_bloc.dart';
+import '../../viewmodel/subscription_builder_event.dart';
+import '../../viewmodel/subscription_builder_state.dart';
+import '../widgets/add_on_toggle_tile.dart';
+import 'subscription_invoice_page.dart';
+
+/// Entry point of the "build-your-own" pedigree subscription flow: a 3-step
+/// wizard (duration → pedigree tier → add-ons) with a live running total,
+/// ending on [SubscriptionInvoicePage] which shares the same bloc instance.
+class SubscriptionBuilderPage extends StatelessWidget {
+  const SubscriptionBuilderPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) =>
+          SubscriptionBuilderBloc(datasource: sl())..add(BuilderLoadRequested()),
+      child: const _SubscriptionBuilderView(),
+    );
+  }
+}
+
+class _SubscriptionBuilderView extends StatefulWidget {
+  const _SubscriptionBuilderView();
+
+  @override
+  State<_SubscriptionBuilderView> createState() =>
+      _SubscriptionBuilderViewState();
+}
+
+class _SubscriptionBuilderViewState extends State<_SubscriptionBuilderView> {
+  final _pageController = PageController();
+  int _step = 0;
+
+  static const int _stepCount = 3;
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  ({IconData icon, Color color, Color light}) _style(int index) {
+    const styles = [
+      (
+        icon: Icons.calendar_month_rounded,
+        color: AppColors.blue,
+        light: AppColors.blueLight,
+      ),
+      (
+        icon: Icons.workspace_premium_rounded,
+        color: AppColors.primary,
+        light: AppColors.primaryLight,
+      ),
+      (
+        icon: Icons.emoji_events_rounded,
+        color: AppColors.orange,
+        light: AppColors.orangeLight,
+      ),
+    ];
+    return styles[index % styles.length];
+  }
+
+  String _periodStr(AppLocalizations l, int days) {
+    if (days == 30) return l.shhr2;
+    if (days == 60) return l.shhran;
+    if (days % 30 == 0) return l.ashhr(days ~/ 30);
+    return l.ywm3(days);
+  }
+
+  List<String> _durationFeatures(AppLocalizations l, DurationPlanModel plan) {
+    final lines = <String>[];
+    if (plan.isTrial) {
+      lines.add(
+        localizedText(ar: 'فترة تجريبية مجانية', en: 'Free trial period'),
+      );
+    }
+    lines.add(
+      localizedText(
+        ar: 'مدة الاشتراك: ${_periodStr(l, plan.durationDays)}',
+        en: 'Subscription length: ${_periodStr(l, plan.durationDays)}',
+      ),
+    );
+    return lines;
+  }
+
+  List<String> _tierFeatures(PedigreeTierModel tier) {
+    return [
+      tier.isUnlimited
+          ? localizedText(
+              ar: 'عدد غير محدود من الطيور',
+              en: 'Unlimited birds',
+            )
+          : localizedText(
+              ar: 'حصة ${tier.birdQuota ?? 0} من الطيور',
+              en: '${tier.birdQuota ?? 0} birds quota',
+            ),
+    ];
+  }
+
+  IconData _addonIcon(String code) => switch (code) {
+    AddOnCodes.aiScan => Icons.document_scanner_outlined,
+    AddOnCodes.cloudBackup => Icons.cloud_upload_outlined,
+    AddOnCodes.export => Icons.file_download_outlined,
+    AddOnCodes.medicationLog => Icons.medication_outlined,
+    AddOnCodes.reminders => Icons.notifications_active_outlined,
+    _ => Icons.extension_outlined,
+  };
+
+  bool _canProceed(SubscriptionBuilderState state) {
+    if (_step == 0) return state.canProceedFromDuration;
+    if (_step == 1) return state.canProceedFromTier;
+    return true;
+  }
+
+  void _goTo(int step) {
+    setState(() => _step = step);
+    _pageController.animateToPage(
+      step,
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeInOut,
+    );
+  }
+
+  void _onNext(BuildContext context, SubscriptionBuilderState state) {
+    if (!_canProceed(state)) return;
+    if (_step < _stepCount - 1) {
+      _goTo(_step + 1);
+      return;
+    }
+    final bloc = context.read<SubscriptionBuilderBloc>();
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => BlocProvider.value(
+          value: bloc,
+          child: const SubscriptionInvoicePage(),
+        ),
+      ),
+    );
+  }
+
+  void _onBack(BuildContext context) {
+    if (_step == 0) {
+      Navigator.of(context).maybePop();
+      return;
+    }
+    _goTo(_step - 1);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Scaffold(
+      backgroundColor: AppColors.pageBackground,
+      appBar: PPWAppBar(
+        showCartAction: false,
+        titleWidget: Text(
+          localizedText(ar: 'إنشاء اشتراك جديد', en: 'Build your subscription'),
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        onBackPressed: () => _onBack(context),
+      ),
+      body: BlocBuilder<SubscriptionBuilderBloc, SubscriptionBuilderState>(
+        builder: (context, state) {
+          if (state.status == BuilderStatus.loading ||
+              state.status == BuilderStatus.initial) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (state.status == BuilderStatus.error) {
+            return _ErrorView(
+              message: state.errorMessage ?? l.errorOccurred8,
+              onRetry: () => context.read<SubscriptionBuilderBloc>().add(
+                BuilderLoadRequested(),
+              ),
+            );
+          }
+          return Column(
+            children: [
+              _StepHeader(step: _step, stepCount: _stepCount, runningTotal: state.runningTotal),
+              Expanded(
+                child: PageView(
+                  controller: _pageController,
+                  physics: const NeverScrollableScrollPhysics(),
+                  children: [
+                    _durationStep(context, l, state),
+                    _tierStep(context, l, state),
+                    _addonsStep(context, l, state),
+                  ],
+                ),
+              ),
+              _BuilderFooter(
+                step: _step,
+                stepCount: _stepCount,
+                canProceed: _canProceed(state),
+                onBack: () => _onBack(context),
+                onNext: () => _onNext(context, state),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _durationStep(
+    BuildContext context,
+    AppLocalizations l,
+    SubscriptionBuilderState state,
+  ) {
+    if (state.durationPlans.isEmpty) {
+      return _EmptyStepView(
+        message: localizedText(
+          ar: 'لا توجد خطط اشتراك متاحة حالياً',
+          en: 'No subscription durations available right now',
+        ),
+      );
+    }
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+      children: [
+        Text(
+          localizedText(ar: 'اختر مدة الاشتراك', en: 'Choose the subscription duration'),
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 12),
+        ...state.durationPlans.asMap().entries.map((entry) {
+          final i = entry.key;
+          final plan = entry.value;
+          final s = _style(i);
+          final selected = state.selectedDurationPlanId == plan.id;
+          return Padding(
+            padding: EdgeInsets.only(
+              bottom: i < state.durationPlans.length - 1 ? 14 : 0,
+            ),
+            child: PlanCard(
+              index: i,
+              selectedIndex: selected ? i : -1,
+              onTap: () => context.read<SubscriptionBuilderBloc>().add(
+                BuilderDurationSelected(plan.id),
+              ),
+              name: plan.name,
+              priceEgp: plan.priceValue,
+              period: _periodStr(l, plan.durationDays),
+              color: s.color,
+              lightColor: s.light,
+              icon: s.icon,
+              badge: plan.isTrial
+                  ? localizedText(ar: 'تجربة مجانية', en: 'Free trial')
+                  : null,
+              features: _durationFeatures(l, plan),
+              showSubscribeButton: false,
+            ),
+          );
+        }),
+      ],
+    );
+  }
+
+  Widget _tierStep(
+    BuildContext context,
+    AppLocalizations l,
+    SubscriptionBuilderState state,
+  ) {
+    if (state.pedigreeTiers.isEmpty) {
+      return _EmptyStepView(
+        message: localizedText(
+          ar: 'لا توجد باقات نسب متاحة حالياً',
+          en: 'No pedigree tiers available right now',
+        ),
+      );
+    }
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+      children: [
+        Text(
+          localizedText(ar: 'اختر حصة الطيور', en: 'Choose the bird quota tier'),
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 12),
+        ...state.pedigreeTiers.asMap().entries.map((entry) {
+          final i = entry.key;
+          final tier = entry.value;
+          final s = _style(i);
+          final selected = state.selectedPedigreeTierId == tier.id;
+          return Padding(
+            padding: EdgeInsets.only(
+              bottom: i < state.pedigreeTiers.length - 1 ? 14 : 0,
+            ),
+            child: PlanCard(
+              index: i,
+              selectedIndex: selected ? i : -1,
+              onTap: () => context.read<SubscriptionBuilderBloc>().add(
+                BuilderTierSelected(tier.id),
+              ),
+              name: tier.name,
+              priceEgp: tier.priceValue,
+              period: _periodStr(l, state.selectedDurationPlan?.durationDays ?? 30),
+              color: s.color,
+              lightColor: s.light,
+              icon: s.icon,
+              badge: tier.isUnlimited
+                  ? localizedText(ar: 'غير محدود', en: 'Unlimited')
+                  : null,
+              features: _tierFeatures(tier),
+              showSubscribeButton: false,
+            ),
+          );
+        }),
+      ],
+    );
+  }
+
+  Widget _addonsStep(
+    BuildContext context,
+    AppLocalizations l,
+    SubscriptionBuilderState state,
+  ) {
+    if (state.addOns.isEmpty) {
+      return _EmptyStepView(
+        message: localizedText(
+          ar: 'لا توجد إضافات متاحة حالياً',
+          en: 'No add-ons available right now',
+        ),
+      );
+    }
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+      children: [
+        Text(
+          localizedText(ar: 'أضف إضافات اختيارية', en: 'Add optional add-ons'),
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          localizedText(
+            ar: 'يمكنك تخطي هذه الخطوة والمتابعة بدون إضافات',
+            en: 'You can skip this step and continue without any add-ons',
+          ),
+          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+        ),
+        const SizedBox(height: 12),
+        ...state.addOns.map((addon) {
+          final selected = state.selectedAddonIds.contains(addon.id);
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: AddOnToggleTile(
+              icon: _addonIcon(addon.code),
+              name: addon.name,
+              description: addon.description,
+              priceEgp: addon.priceValue,
+              selected: selected,
+              onChanged: (_) => context.read<SubscriptionBuilderBloc>().add(
+                BuilderAddonToggled(addon.id),
+              ),
+            ),
+          );
+        }),
+      ],
+    );
+  }
+}
+
+class _StepHeader extends StatelessWidget {
+  final int step;
+  final int stepCount;
+  final double runningTotal;
+
+  const _StepHeader({
+    required this.step,
+    required this.stepCount,
+    required this.runningTotal,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      child: Column(
+        children: [
+          Row(
+            children: List.generate(stepCount, (i) {
+              final active = i <= step;
+              return Expanded(
+                child: Container(
+                  margin: EdgeInsetsDirectional.only(
+                    end: i < stepCount - 1 ? 6 : 0,
+                  ),
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: active ? AppColors.primary : AppColors.border,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              );
+            }),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                localizedText(ar: 'الإجمالي', en: 'Total'),
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              PriceText(
+                runningTotal,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.primary,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BuilderFooter extends StatelessWidget {
+  final int step;
+  final int stepCount;
+  final bool canProceed;
+  final VoidCallback onBack;
+  final VoidCallback onNext;
+
+  const _BuilderFooter({
+    required this.step,
+    required this.stepCount,
+    required this.canProceed,
+    required this.onBack,
+    required this.onNext,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isLastStep = step == stepCount - 1;
+    return SafeArea(
+      minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: OutlinedButton(
+              onPressed: onBack,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.textSecondary,
+                side: const BorderSide(color: AppColors.border),
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: Text(
+                localizedText(ar: 'رجوع', en: 'Back'),
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 2,
+            child: ElevatedButton(
+              onPressed: canProceed ? onNext : null,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                elevation: 0,
+              ),
+              child: Text(
+                isLastStep
+                    ? localizedText(ar: 'مراجعة الفاتورة', en: 'Review invoice')
+                    : localizedText(ar: 'التالي', en: 'Next'),
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyStepView extends StatelessWidget {
+  final String message;
+
+  const _EmptyStepView({required this.message});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Text(
+          message,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
+        ),
+      ),
+    );
+  }
+}
+
+class _ErrorView extends StatelessWidget {
+  final String message;
+  final VoidCallback onRetry;
+
+  const _ErrorView({required this.message, required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.cloud_off_rounded,
+              size: 56,
+              color: AppColors.textHint,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+              label: Text(AppLocalizations.of(context).retry),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
