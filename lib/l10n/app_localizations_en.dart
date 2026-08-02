@@ -6098,6 +6098,48 @@ class AppLocalizationsEn extends AppLocalizations {
       'After saving the name, choose Save to Files, Instagram, Facebook, WhatsApp, or another compatible app.';
 
   @override
+  String get pedigreeChooseTemplateTitle => 'Choose a certificate template';
+
+  @override
+  String get pedigreeChooseTemplateHint =>
+      'Tap a template to preview your pedigree certificate in that style';
+
+  @override
+  String get pedigreeTemplateDetailed => 'Detailed';
+
+  @override
+  String get pedigreeTemplateDetailedDescription =>
+      'Photo, full owner contact details, and a colorable generation grid';
+
+  @override
+  String get pedigreeTemplateClassicFrame => 'Classic Frame';
+
+  @override
+  String get pedigreeTemplateClassicFrameDescription =>
+      'Gold frame with shadowed boxes linked by family lines';
+
+  @override
+  String get pedigreeTemplateModernBadge => 'Modern Badge';
+
+  @override
+  String get pedigreeTemplateModernBadgeDescription =>
+      'Rounded badge card with a circular photo and loft logo';
+
+  @override
+  String get pedigreeTemplateMaroonLedger => 'Maroon Ledger';
+
+  @override
+  String get pedigreeTemplateMaroonLedgerDescription =>
+      'Maroon-bordered ledger with Cock/Hen labels';
+
+  @override
+  String get pedigreeTemplateOriginLedger => 'Origin Ledger';
+
+  @override
+  String get pedigreeTemplateOriginLedgerDescription =>
+      'Minimal ledger with a loft origin subtitle';
+
+  @override
   String get akhtrMrbaaWahdaAlaAlaql =>
       'Choose at least one box and mark its position';
 

@@ -60,7 +60,11 @@ class _NodeLayout {
   final double left;
   final double top;
 
-  const _NodeLayout({required this.path, required this.left, required this.top});
+  const _NodeLayout({
+    required this.path,
+    required this.left,
+    required this.top,
+  });
 
   Offset centerLeft(PedigreeTreeCanvasLP lp) =>
       Offset(left, top + lp.nodeH / 2 + lp.headerH);
@@ -168,8 +172,8 @@ class _PedigreeTreeCanvasState extends State<PedigreeTreeCanvas> {
         final fittedW =
             (constraints.maxWidth - padding - hGap * (totalCols - 1)) /
             totalCols;
-        final nodeW = fittedW.clamp(120.0, 165.0);
-        final nodeH = (nodeW * 0.72).clamp(90.0, 120.0);
+        final nodeW = fittedW.clamp(170.0, 230.0);
+        final nodeH = (nodeW * 0.78).clamp(140.0, 180.0);
         final lp = PedigreeTreeCanvasLP(
           nodeW: nodeW,
           nodeH: nodeH,
@@ -418,6 +422,48 @@ class _TreeCanvasZoomButton extends StatelessWidget {
   }
 }
 
+// A bare TextStyle inherits from the ambient DefaultTextStyle when rendered
+// by a real Text widget (Text/RichText merge the two internally). Measuring
+// with the bare style alone under-counts height/wrapping whenever the
+// DefaultTextStyle supplies non-default height, letterSpacing, or font —
+// exactly what caused these cards to overflow despite the "measured" line
+// height, since the measurement wasn't seeing what Text would actually use.
+TextStyle _resolveCardTextStyle(BuildContext context, TextStyle style) {
+  return style.inherit
+      ? DefaultTextStyle.of(context).style.merge(style)
+      : style;
+}
+
+// How many lines [text] naturally wraps to at [maxWidth] with [style] — used
+// instead of a hardcoded line cap so a short name only claims one line and a
+// long one can claim more, with whatever's left going to the description.
+int pedigreeCardWrappedLineCount(
+  BuildContext context,
+  String text,
+  TextStyle style,
+  double maxWidth,
+) {
+  if (text.isEmpty || maxWidth <= 0) return 0;
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: _resolveCardTextStyle(context, style)),
+    textDirection: Directionality.of(context),
+  )..layout(maxWidth: maxWidth);
+  return painter.computeLineMetrics().length;
+}
+
+// The actual rendered height of a single line in [style] — measured rather
+// than assumed (fontSize * some constant), since font metrics (e.g. Cairo)
+// don't follow a fixed ratio and an assumed multiplier drifts out of sync
+// with real layout, causing bottom overflow.
+double pedigreeCardLineHeight(BuildContext context, TextStyle style) {
+  final painter = TextPainter(
+    text: TextSpan(text: 'Ag', style: _resolveCardTextStyle(context, style)),
+    textDirection: Directionality.of(context),
+  )..layout();
+  final metrics = painter.computeLineMetrics();
+  return metrics.isEmpty ? (style.fontSize ?? 14) * 1.2 : metrics.first.height;
+}
+
 // ── Node card ─────────────────────────────────────────────────────────────────
 
 class _TreeCanvasNodeCard extends StatelessWidget {
@@ -534,7 +580,11 @@ class _TreeCanvasNodeCard extends StatelessWidget {
                     ),
                   ),
                   if (node?.gender == 'male')
-                    const Icon(Icons.male_rounded, size: 12, color: AppColors.blue)
+                    const Icon(
+                      Icons.male_rounded,
+                      size: 12,
+                      color: AppColors.blue,
+                    )
                   else if (node?.gender == 'female')
                     const Icon(
                       Icons.female_rounded,
@@ -544,7 +594,11 @@ class _TreeCanvasNodeCard extends StatelessWidget {
                   if (node?.isLinked == true)
                     Padding(
                       padding: const EdgeInsetsDirectional.only(start: 4),
-                      child: Icon(Icons.link_rounded, size: 12, color: genColor),
+                      child: Icon(
+                        Icons.link_rounded,
+                        size: 12,
+                        color: genColor,
+                      ),
                     ),
                   if (node?.hasPhoto == true)
                     Padding(
@@ -571,13 +625,55 @@ class _TreeCanvasNodeCard extends StatelessWidget {
                     const descFontSize = 8.5;
                     const lineHeight = 1.15;
                     const rowGap = 2.0;
+                    const nameStyle = TextStyle(
+                      fontSize: nameFontSize,
+                      height: lineHeight,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textSecondary,
+                    );
+                    const descStyle = TextStyle(
+                      fontSize: descFontSize,
+                      height: lineHeight,
+                      color: AppColors.textHint,
+                    );
                     final description = node?.description?.trim();
                     final hasDescription =
                         description != null && description.isNotEmpty;
+                    final nameLineH = pedigreeCardLineHeight(
+                      context,
+                      nameStyle,
+                    );
+                    final descLineH = pedigreeCardLineHeight(
+                      context,
+                      descStyle,
+                    );
+
+                    // Only claim as many name lines as the name actually
+                    // needs (measured, not assumed) — leaving the rest of
+                    // the card to the description.
+                    final naturalNameLines = name.isEmpty
+                        ? 0
+                        : pedigreeCardWrappedLineCount(
+                            context,
+                            name,
+                            nameStyle,
+                            constraints.maxWidth,
+                          );
+                    final maxNameH = hasDescription
+                        ? constraints.maxHeight - rowGap - descLineH
+                        : constraints.maxHeight;
+                    final nameMaxLines = naturalNameLines == 0
+                        ? 0
+                        : math.max(
+                            1,
+                            math.min(
+                              naturalNameLines,
+                              (maxNameH / nameLineH).floor(),
+                            ),
+                          );
                     final nameRowH = name.isEmpty
                         ? 0.0
-                        : nameFontSize * lineHeight + rowGap;
-                    final descLineH = descFontSize * lineHeight;
+                        : nameMaxLines * nameLineH + rowGap;
                     final descMaxLines = !hasDescription || descLineH <= 0
                         ? 0
                         : math.max(
@@ -595,24 +691,15 @@ class _TreeCanvasNodeCard extends StatelessWidget {
                             padding: const EdgeInsets.only(bottom: rowGap),
                             child: Text(
                               name,
-                              style: const TextStyle(
-                                fontSize: nameFontSize,
-                                height: lineHeight,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.textSecondary,
-                              ),
-                              maxLines: 1,
+                              style: nameStyle,
+                              maxLines: nameMaxLines,
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         if (hasDescription && descMaxLines > 0)
                           Text(
                             description,
-                            style: const TextStyle(
-                              fontSize: descFontSize,
-                              height: lineHeight,
-                              color: AppColors.textHint,
-                            ),
+                            style: descStyle,
                             maxLines: descMaxLines,
                             overflow: TextOverflow.ellipsis,
                           )

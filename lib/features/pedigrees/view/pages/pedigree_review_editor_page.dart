@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -739,9 +740,7 @@ class _InlineEditableNodeCardState extends State<_InlineEditableNodeCard> {
     super.initState();
     _ringFocus.addListener(() => _handleFocusChange(_InlineField.ring));
     _nameFocus.addListener(() => _handleFocusChange(_InlineField.name));
-    _descFocus.addListener(
-      () => _handleFocusChange(_InlineField.description),
-    );
+    _descFocus.addListener(() => _handleFocusChange(_InlineField.description));
   }
 
   @override
@@ -914,11 +913,7 @@ class _InlineEditableNodeCardState extends State<_InlineEditableNodeCard> {
                 if (cell.localPhotoPath != null)
                   Padding(
                     padding: const EdgeInsetsDirectional.only(start: 4),
-                    child: Icon(
-                      Icons.photo_rounded,
-                      size: 12,
-                      color: genColor,
-                    ),
+                    child: Icon(Icons.photo_rounded, size: 12, color: genColor),
                   ),
                 InkWell(
                   onTap: _openFullEditor,
@@ -937,68 +932,114 @@ class _InlineEditableNodeCardState extends State<_InlineEditableNodeCard> {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(6, 3, 6, 3),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _editing == _InlineField.name
-                      ? _InlineTextField(
-                          controller: cell.nameCtrl,
-                          focusNode: _nameFocus,
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textSecondary,
-                          hintText: localizedText(ar: 'الاسم', en: 'Name'),
-                          onDone: () => _advance(_InlineField.name),
-                        )
-                      : GestureDetector(
-                          onTap: () => _startEditing(_InlineField.name),
-                          child: Text(
-                            name.isEmpty
-                                ? localizedText(ar: '+ إضافة اسم', en: '+ Add name')
-                                : name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
+              // Mirrors the read-only card's fit-to-height logic: the name
+              // only claims as many lines as it actually needs (measured,
+              // not assumed), and the description gets whatever's left,
+              // ellipsizing only once it truly runs out of room.
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  const nameFontSize = 9.5;
+                  const descFontSize = 8.5;
+                  const rowGap = 2.0;
+                  final nameStyle = TextStyle(
+                    fontSize: nameFontSize,
+                    fontWeight: FontWeight.w600,
+                    color: name.isEmpty
+                        ? AppColors.textHint
+                        : AppColors.textSecondary,
+                  );
+                  const descStyle = TextStyle(
+                    fontSize: descFontSize,
+                    color: AppColors.textHint,
+                  );
+                  // Measured (not assumed via fontSize * a constant), so the
+                  // math below matches how these styles actually render.
+                  final nameLineH = pedigreeCardLineHeight(context, nameStyle);
+                  final descLineH = pedigreeCardLineHeight(context, descStyle);
+
+                  final displayName = name.isEmpty
+                      ? localizedText(ar: '+ إضافة اسم', en: '+ Add name')
+                      : name;
+                  final naturalNameLines = pedigreeCardWrappedLineCount(
+                    context,
+                    displayName,
+                    nameStyle,
+                    constraints.maxWidth,
+                  );
+                  final maxNameH = constraints.maxHeight - rowGap - descLineH;
+                  final nameMaxLines = math.max(
+                    1,
+                    math.min(naturalNameLines, (maxNameH / nameLineH).floor()),
+                  );
+                  final nameRowH = nameMaxLines * nameLineH + rowGap;
+                  final descMaxLines = descLineH <= 0
+                      ? 0
+                      : math.max(
+                          0,
+                          ((constraints.maxHeight - nameRowH) / descLineH)
+                              .floor(),
+                        );
+                  final showDescription =
+                      _editing == _InlineField.description || descMaxLines > 0;
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _editing == _InlineField.name
+                          ? _InlineTextField(
+                              controller: cell.nameCtrl,
+                              focusNode: _nameFocus,
                               fontSize: 9.5,
                               fontWeight: FontWeight.w600,
-                              color: name.isEmpty
-                                  ? AppColors.textHint
-                                  : AppColors.textSecondary,
+                              color: AppColors.textSecondary,
+                              hintText: localizedText(ar: 'الاسم', en: 'Name'),
+                              onDone: () => _advance(_InlineField.name),
+                            )
+                          : GestureDetector(
+                              onTap: () => _startEditing(_InlineField.name),
+                              child: Text(
+                                displayName,
+                                maxLines: nameMaxLines,
+                                overflow: TextOverflow.ellipsis,
+                                style: nameStyle,
+                              ),
                             ),
-                          ),
-                        ),
-                  const SizedBox(height: 2),
-                  _editing == _InlineField.description
-                      ? _InlineTextField(
-                          controller: cell.descCtrl,
-                          focusNode: _descFocus,
-                          fontSize: 8.5,
-                          color: AppColors.textHint,
-                          hintText: localizedText(
-                            ar: 'الوصف',
-                            en: 'Description',
-                          ),
-                          onDone: () => _advance(_InlineField.description),
-                        )
-                      : GestureDetector(
-                          onTap: () => _startEditing(_InlineField.description),
-                          child: Text(
-                            description.isEmpty
-                                ? localizedText(
-                                    ar: '+ إضافة وصف',
-                                    en: '+ Add description',
-                                  )
-                                : description,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 8.5,
-                              color: AppColors.textHint,
-                            ),
-                          ),
-                        ),
-                ],
+                      if (showDescription) const SizedBox(height: 2),
+                      if (showDescription)
+                        _editing == _InlineField.description
+                            ? _InlineTextField(
+                                controller: cell.descCtrl,
+                                focusNode: _descFocus,
+                                fontSize: 8.5,
+                                color: AppColors.textHint,
+                                hintText: localizedText(
+                                  ar: 'الوصف',
+                                  en: 'Description',
+                                ),
+                                onDone: () =>
+                                    _advance(_InlineField.description),
+                              )
+                            : GestureDetector(
+                                onTap: () =>
+                                    _startEditing(_InlineField.description),
+                                child: Text(
+                                  description.isEmpty
+                                      ? localizedText(
+                                          ar: '+ إضافة وصف',
+                                          en: '+ Add description',
+                                        )
+                                      : description,
+                                  maxLines: descMaxLines <= 0
+                                      ? 1
+                                      : descMaxLines,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: descStyle,
+                                ),
+                              ),
+                    ],
+                  );
+                },
               ),
             ),
           ),
@@ -1120,7 +1161,9 @@ class _EditCellSheet extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final hasPhoto = cell.localPhotoPath != null;
     return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
       child: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
@@ -1225,20 +1268,16 @@ class _EditCellSheet extends StatelessWidget {
                 focusNode: cell.nameFocus,
                 nextFocus: cell.descFocus,
                 label: l.no96,
-                hint: localizedText(ar: 'أدخل اسم الطائر', en: 'Enter bird name'),
+                hint: localizedText(
+                  ar: 'أدخل اسم الطائر',
+                  en: 'Enter bird name',
+                ),
                 icon: Icons.flutter_dash_rounded,
               ),
               const SizedBox(height: 12),
-              _CellField(
+              _DescriptionLinesEditor(
                 controller: cell.descCtrl,
-                focusNode: cell.descFocus,
                 label: l.description,
-                hint: localizedText(
-                  ar: 'أدخل الوصف أو النتائج',
-                  en: 'Enter description or results',
-                ),
-                icon: Icons.notes_rounded,
-                maxLines: 2,
               ),
               const SizedBox(height: 20),
               SizedBox(
@@ -1271,7 +1310,6 @@ class _CellField extends StatelessWidget {
   final String label;
   final String hint;
   final IconData icon;
-  final int maxLines;
 
   const _CellField({
     required this.controller,
@@ -1279,7 +1317,6 @@ class _CellField extends StatelessWidget {
     required this.label,
     required this.hint,
     required this.icon,
-    this.maxLines = 1,
     this.nextFocus,
   });
 
@@ -1288,11 +1325,8 @@ class _CellField extends StatelessWidget {
     return TextField(
       controller: controller,
       focusNode: focusNode,
-      maxLines: maxLines,
       textAlign: TextAlign.start,
-      textInputAction: maxLines > 1
-          ? TextInputAction.newline
-          : nextFocus != null
+      textInputAction: nextFocus != null
           ? TextInputAction.next
           : TextInputAction.done,
       // Auto-advance to the next field so review flows without leaving the row.
@@ -1319,6 +1353,176 @@ class _CellField extends StatelessWidget {
           borderSide: BorderSide.none,
         ),
       ),
+    );
+  }
+}
+
+// Each OCR-detected line under a bird is its own pedigree entry (a race
+// result, a lineage note, etc.) — this edits them as separate rows instead
+// of one run-on text blob, while still round-tripping through [controller]
+// (joined by '\n') so the rest of the cell's save/dirty-tracking plumbing,
+// which only knows about a single description string, doesn't need to change.
+class _DescriptionLinesEditor extends StatefulWidget {
+  final TextEditingController controller;
+  final String label;
+
+  const _DescriptionLinesEditor({
+    required this.controller,
+    required this.label,
+  });
+
+  @override
+  State<_DescriptionLinesEditor> createState() =>
+      _DescriptionLinesEditorState();
+}
+
+class _DescriptionLinesEditorState extends State<_DescriptionLinesEditor> {
+  late List<TextEditingController> _lineCtrls;
+  bool _syncing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _lineCtrls = _split(widget.controller.text);
+    widget.controller.addListener(_onControllerChanged);
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_onControllerChanged);
+    for (final c in _lineCtrls) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  List<TextEditingController> _split(String text) {
+    final lines = text
+        .split('\n')
+        .map((l) => l.trim())
+        .where((l) => l.isNotEmpty)
+        .toList();
+    return (lines.isEmpty ? [''] : lines)
+        .map((l) => TextEditingController(text: l))
+        .toList();
+  }
+
+  // Picks up external rewrites of the underlying description (e.g. the user
+  // reassigns a different scanned box to this cell) that didn't originate
+  // from this editor's own rows.
+  void _onControllerChanged() {
+    if (_syncing) return;
+    final joined = _lineCtrls.map((c) => c.text.trim()).join('\n');
+    if (joined == widget.controller.text.trim()) return;
+    for (final c in _lineCtrls) {
+      c.dispose();
+    }
+    setState(() => _lineCtrls = _split(widget.controller.text));
+  }
+
+  void _syncBack() {
+    _syncing = true;
+    widget.controller.text = _lineCtrls
+        .map((c) => c.text.trim())
+        .where((t) => t.isNotEmpty)
+        .join('\n');
+    _syncing = false;
+  }
+
+  void _addLine() {
+    setState(() => _lineCtrls.add(TextEditingController()));
+  }
+
+  void _removeLine(int index) {
+    setState(() {
+      _lineCtrls.removeAt(index).dispose();
+      if (_lineCtrls.isEmpty) _lineCtrls.add(TextEditingController());
+    });
+    _syncBack();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 4, bottom: 6),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.notes_rounded,
+                size: 15,
+                color: AppColors.purple,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                widget.label,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+        for (int i = 0; i < _lineCtrls.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _lineCtrls[i],
+                    textAlign: TextAlign.start,
+                    onChanged: (_) => _syncBack(),
+                    decoration: InputDecoration(
+                      hintText: localizedText(
+                        ar: 'مثال: 38-1781 P 350 KM',
+                        en: 'e.g. 38-1781 P 350 KM',
+                      ),
+                      isDense: true,
+                      filled: true,
+                      fillColor: AppColors.inputBg,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 10,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => _removeLine(i),
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    size: 16,
+                    color: AppColors.textHint,
+                  ),
+                  visualDensity: VisualDensity.compact,
+                ),
+              ],
+            ),
+          ),
+        TextButton.icon(
+          onPressed: _addLine,
+          style: TextButton.styleFrom(
+            padding: EdgeInsets.zero,
+            foregroundColor: AppColors.purple,
+            visualDensity: VisualDensity.compact,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          icon: const Icon(Icons.add_rounded, size: 16),
+          label: Text(
+            localizedText(ar: 'إضافة سطر', en: 'Add line'),
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -1733,7 +1937,9 @@ class _FinalizeSheetState extends State<_FinalizeSheet> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
       child: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
@@ -1775,8 +1981,7 @@ class _FinalizeSheetState extends State<_FinalizeSheet> {
               const SizedBox(height: 4),
               Text(
                 localizedText(
-                  ar:
-                      'للطائر الذي تفحصه فقط — لا يمكن للمسح الذكي اكتشاف الجنس. أجناس الأجداد تُحدَّد تلقائياً من موضعهم في الشجرة (الأب دائماً ذكر، الأم دائماً أنثى).',
+                  ar: 'للطائر الذي تفحصه فقط — لا يمكن للمسح الذكي اكتشاف الجنس. أجناس الأجداد تُحدَّد تلقائياً من موضعهم في الشجرة (الأب دائماً ذكر، الأم دائماً أنثى).',
                   en:
                       "For this scanned bird only — OCR can't detect gender. "
                       "Ancestors keep their gender inferred from their tree "
@@ -1826,8 +2031,7 @@ class _FinalizeSheetState extends State<_FinalizeSheet> {
               const SizedBox(height: 4),
               Text(
                 localizedText(
-                  ar:
-                      'ما هي حالة هذا الطائر الآن؟ اختيار "مباع" أو حالات OLR يضيف حقولاً مطلوبة إضافية أدناه.',
+                  ar: 'ما هي حالة هذا الطائر الآن؟ اختيار "مباع" أو حالات OLR يضيف حقولاً مطلوبة إضافية أدناه.',
                   en:
                       'What state is this bird in right now? Picking "Sold" '
                       'or an OLR status adds required fields below.',

@@ -372,7 +372,7 @@ class _ExtractedTreeCard extends StatelessWidget {
             )
           else
             SizedBox(
-              height: 340,
+              height: 400,
               child: PedigreeTreeCanvas(
                 nodes: nodes,
                 maxGen: maxGen,

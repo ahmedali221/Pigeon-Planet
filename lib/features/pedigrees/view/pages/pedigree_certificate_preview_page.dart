@@ -12,6 +12,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
+import '../../model/pedigree_certificate_template.dart';
 import '../../model/pedigree_export_file_name.dart';
 import '../../model/pedigree_tree_model.dart';
 import '../widgets/pedigree_certificate.dart';
@@ -23,8 +24,11 @@ enum _ExportKind { image, pdf }
 
 /// Shows the printable certificate exactly as it will be exported, and lets
 /// the user recolor each card's title (independently, not per generation)
-/// before sharing it as an image or PDF.
+/// before sharing it as an image or PDF. Recoloring is only offered for
+/// templates whose [PedigreeCertificateTemplateX.supportsTitleColorCustomization]
+/// is true — the other templates have a fixed color identity by design.
 class PedigreeCertificatePreviewPage extends StatefulWidget {
+  final PedigreeCertificateTemplate template;
   final PedigreeTree tree;
   final String treeKey;
   final CertificateOwner? owner;
@@ -34,6 +38,7 @@ class PedigreeCertificatePreviewPage extends StatefulWidget {
 
   const PedigreeCertificatePreviewPage({
     super.key,
+    required this.template,
     required this.tree,
     required this.treeKey,
     required this.owner,
@@ -223,23 +228,28 @@ class _PedigreeCertificatePreviewPageState
       ),
       body: Column(
         children: [
-          Container(
-            width: double.infinity,
-            color: Colors.white,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            child: Text(
-              localizedText(
-                ar: 'اضغط على عنوان أي بطاقة (✏️) لتغيير لونها',
-                en: 'Tap a card\'s title (✏️) to change its color',
+          if (widget.template.supportsTitleColorCustomization) ...[
+            Container(
+              width: double.infinity,
+              color: Colors.white,
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 10,
               ),
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+              child: Text(
+                localizedText(
+                  ar: 'اضغط على عنوان أي بطاقة (✏️) لتغيير لونها',
+                  en: 'Tap a card\'s title (✏️) to change its color',
+                ),
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
               ),
             ),
-          ),
-          const Divider(height: 1),
+            const Divider(height: 1),
+          ],
           Expanded(
             child: InteractiveViewer(
               constrained: false,
@@ -252,14 +262,19 @@ class _PedigreeCertificatePreviewPageState
                 child: RepaintBoundary(
                   key: _repaintKey,
                   child: PedigreeCertificate(
+                    template: widget.template,
                     tree: widget.tree,
                     treeKey: widget.treeKey,
                     owner: widget.owner,
                     birdImage: widget.birdImage,
                     maxGeneration: widget.maxGeneration,
                     titleColors: _titleColors,
-                    onTitleTap: _pickColorForCard,
-                    showEditHint: !_capturing,
+                    onTitleTap: widget.template.supportsTitleColorCustomization
+                        ? _pickColorForCard
+                        : null,
+                    showEditHint:
+                        !_capturing &&
+                        widget.template.supportsTitleColorCustomization,
                   ),
                 ),
               ),

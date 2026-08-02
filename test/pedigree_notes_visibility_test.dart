@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pigeon_planet/features/pedigrees/model/pedigree_certificate_template.dart';
 import 'package:pigeon_planet/features/pedigrees/model/pedigree_tree_model.dart';
 import 'package:pigeon_planet/features/pedigrees/view/widgets/pedigree_certificate.dart';
 import 'package:pigeon_planet/features/pedigrees/view/widgets/pedigree_tree_canvas.dart';
@@ -73,6 +74,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         const PedigreeCertificate(
+          template: PedigreeCertificateTemplate.detailed,
           tree: PedigreeTree(nodes: {'': _node}),
           treeKey: 'EG-2026-001',
           owner: null,
@@ -121,6 +123,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         const PedigreeCertificate(
+          template: PedigreeCertificateTemplate.detailed,
           tree: PedigreeTree(
             nodes: {
               '': _node,

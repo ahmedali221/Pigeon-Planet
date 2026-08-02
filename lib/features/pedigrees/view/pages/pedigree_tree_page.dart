@@ -11,6 +11,7 @@ import 'package:pigeon_planet/features/profile/viewmodel/display_name_cubit.dart
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
+import '../../model/pedigree_certificate_template.dart';
 import '../../model/pedigree_tree_model.dart';
 import '../../viewmodel/pedigree_tree_cubit.dart';
 import '../widgets/pedigree_certificate.dart';
@@ -18,6 +19,7 @@ import '../widgets/pedigree_node_actions.dart';
 import '../widgets/pedigree_tree_canvas.dart';
 import '../widgets/pedigree_tree_notes_board.dart';
 import 'pedigree_certificate_preview_page.dart';
+import 'pedigree_template_picker_page.dart';
 import 'package:pigeon_planet/l10n/app_localizations.dart';
 
 // ── Page ──────────────────────────────────────────────────────────────────────
@@ -152,6 +154,7 @@ class _PedigreeTreePageState extends State<PedigreeTreePage> {
   Future<void> _openCertificatePreview(
     PedigreeTree tree,
     int maxGeneration,
+    PedigreeCertificateTemplate template,
   ) async {
     if (_preparingExport) return;
     setState(() => _preparingExport = true);
@@ -176,11 +179,26 @@ class _PedigreeTreePageState extends State<PedigreeTreePage> {
       context,
       MaterialPageRoute(
         builder: (_) => PedigreeCertificatePreviewPage(
+          template: template,
           tree: exportTree,
           treeKey: _currentTreeKey,
           owner: owner,
           birdImage: birdImage,
           maxGeneration: maxGeneration,
+        ),
+      ),
+    );
+  }
+
+  void _openTemplatePicker(PedigreeTree tree, int maxGeneration) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => PedigreeTemplatePickerPage(
+          onTemplateSelected: (template) {
+            Navigator.pop(context);
+            _openCertificatePreview(tree, maxGeneration, template);
+          },
         ),
       ),
     );
@@ -268,7 +286,7 @@ class _PedigreeTreePageState extends State<PedigreeTreePage> {
                   title: Text(AppLocalizations.of(context).migratedText135),
                   onTap: () {
                     Navigator.pop(sheetContext);
-                    _openCertificatePreview(tree, selected);
+                    _openTemplatePicker(tree, selected);
                   },
                 ),
                 const SizedBox(height: 8),

@@ -42,6 +42,15 @@ class AppColors {
   static const Color redLight = Color(0xFFFFEBEE);
   static const Color pageBackground = Color(0xFFF5F5F7);
 
+  // Pedigree template accents — used only by the printable certificate
+  // templates (pedigree_certificate_*.dart), not general app UI.
+  static const Color gold = Color(0xFFC9A227);
+  static const Color goldLight = Color(0xFFFBF3DD);
+  static const Color maroon = Color(0xFF7B1E23);
+  static const Color maroonLight = Color(0xFFF1E7E8);
+  static const Color lightBlue = Color(0xFFD9ECF7);
+  static const Color lightYellow = Color(0xFFF9E9A8);
+
   // Pedigree tree — one color per generation, reused by the live tree,
   // the node cards, and the printable certificate/PDF so they always match.
   static Color pedigreeGenerationColor(int generation) => switch (generation) {

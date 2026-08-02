@@ -28,8 +28,12 @@ class PedigreeBox {
 
   String get ringGuess => lines.isNotEmpty ? lines.first : '';
   String get nameGuess => lines.length > 1 ? lines[1] : '';
+  // Each OCR line is a distinct pedigree entry (a race result, a lineage
+  // note, etc.) — joined with '\n' rather than ' ' so that boundary survives
+  // into the editable description, instead of collapsing into one run-on
+  // sentence the reviewer can no longer tell apart.
   String get descriptionGuess =>
-      lines.length > 2 ? lines.sublist(2).join(' ') : '';
+      lines.length > 2 ? lines.sublist(2).join('\n') : '';
 
   static List<PedigreeBox> parseAll(List<dynamic> raw) {
     final boxes = <PedigreeBox>[];

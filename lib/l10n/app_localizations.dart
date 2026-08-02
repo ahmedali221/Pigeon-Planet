@@ -11312,6 +11312,78 @@ abstract class AppLocalizations {
   /// **'بعد حفظ الاسم، اختر الحفظ في الملفات أو إنستغرام أو فيسبوك أو واتساب أو أي تطبيق آخر متوافق.'**
   String get pedigreeExportShareHint;
 
+  /// No description provided for @pedigreeChooseTemplateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر قالب الشهادة'**
+  String get pedigreeChooseTemplateTitle;
+
+  /// No description provided for @pedigreeChooseTemplateHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على قالب لمعاينة شهادة النسب بهذا الشكل'**
+  String get pedigreeChooseTemplateHint;
+
+  /// No description provided for @pedigreeTemplateDetailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفصيلي'**
+  String get pedigreeTemplateDetailed;
+
+  /// No description provided for @pedigreeTemplateDetailedDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة الطائر وبيانات التواصل الكاملة للمالك مع شجرة أجيال قابلة لتغيير الألوان'**
+  String get pedigreeTemplateDetailedDescription;
+
+  /// No description provided for @pedigreeTemplateClassicFrame.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإطار الكلاسيكي'**
+  String get pedigreeTemplateClassicFrame;
+
+  /// No description provided for @pedigreeTemplateClassicFrameDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'إطار ذهبي مع بطاقات مظللة مرتبطة بخطوط النسب'**
+  String get pedigreeTemplateClassicFrameDescription;
+
+  /// No description provided for @pedigreeTemplateModernBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشارة الحديثة'**
+  String get pedigreeTemplateModernBadge;
+
+  /// No description provided for @pedigreeTemplateModernBadgeDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'بطاقة دائرية الحواف بصورة مستديرة وشعار الحظيرة'**
+  String get pedigreeTemplateModernBadgeDescription;
+
+  /// No description provided for @pedigreeTemplateMaroonLedger.
+  ///
+  /// In ar, this message translates to:
+  /// **'السجل الكستنائي'**
+  String get pedigreeTemplateMaroonLedger;
+
+  /// No description provided for @pedigreeTemplateMaroonLedgerDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل بحدود كستنائية مع تسميات ذكر/أنثى'**
+  String get pedigreeTemplateMaroonLedgerDescription;
+
+  /// No description provided for @pedigreeTemplateOriginLedger.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل المنشأ'**
+  String get pedigreeTemplateOriginLedger;
+
+  /// No description provided for @pedigreeTemplateOriginLedgerDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل بسيط مع عنوان فرعي لمنشأ الحظيرة'**
+  String get pedigreeTemplateOriginLedgerDescription;
+
   /// No description provided for @akhtrMrbaaWahdaAlaAlaql.
   ///
   /// In ar, this message translates to:

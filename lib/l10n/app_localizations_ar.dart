@@ -6015,6 +6015,48 @@ class AppLocalizationsAr extends AppLocalizations {
       'بعد حفظ الاسم، اختر الحفظ في الملفات أو إنستغرام أو فيسبوك أو واتساب أو أي تطبيق آخر متوافق.';
 
   @override
+  String get pedigreeChooseTemplateTitle => 'اختر قالب الشهادة';
+
+  @override
+  String get pedigreeChooseTemplateHint =>
+      'اضغط على قالب لمعاينة شهادة النسب بهذا الشكل';
+
+  @override
+  String get pedigreeTemplateDetailed => 'التفصيلي';
+
+  @override
+  String get pedigreeTemplateDetailedDescription =>
+      'صورة الطائر وبيانات التواصل الكاملة للمالك مع شجرة أجيال قابلة لتغيير الألوان';
+
+  @override
+  String get pedigreeTemplateClassicFrame => 'الإطار الكلاسيكي';
+
+  @override
+  String get pedigreeTemplateClassicFrameDescription =>
+      'إطار ذهبي مع بطاقات مظللة مرتبطة بخطوط النسب';
+
+  @override
+  String get pedigreeTemplateModernBadge => 'الشارة الحديثة';
+
+  @override
+  String get pedigreeTemplateModernBadgeDescription =>
+      'بطاقة دائرية الحواف بصورة مستديرة وشعار الحظيرة';
+
+  @override
+  String get pedigreeTemplateMaroonLedger => 'السجل الكستنائي';
+
+  @override
+  String get pedigreeTemplateMaroonLedgerDescription =>
+      'سجل بحدود كستنائية مع تسميات ذكر/أنثى';
+
+  @override
+  String get pedigreeTemplateOriginLedger => 'سجل المنشأ';
+
+  @override
+  String get pedigreeTemplateOriginLedgerDescription =>
+      'سجل بسيط مع عنوان فرعي لمنشأ الحظيرة';
+
+  @override
   String get akhtrMrbaaWahdaAlaAlaql =>
       'اختر مربعاً واحداً على الأقل وحدد موضعه';
 
