@@ -41,35 +41,37 @@ class PedigreeTreeCanvasNode {
 
 class PedigreeTreeCanvasLP {
   final double nodeW;
-  final double nodeH;
   final double hGap;
   final double vGap;
   final double headerH;
 
   const PedigreeTreeCanvasLP({
     required this.nodeW,
-    required this.nodeH,
     this.hGap = 12.0,
     this.vGap = 6.0,
     this.headerH = 28.0,
   });
 }
 
+// Every node now has its own height (grown to fit its name/description, see
+// [pedigreeCardContentHeight]) instead of one size shared by the whole tree.
 class _NodeLayout {
   final String path;
   final double left;
   final double top;
+  final double height;
 
   const _NodeLayout({
     required this.path,
     required this.left,
     required this.top,
+    required this.height,
   });
 
   Offset centerLeft(PedigreeTreeCanvasLP lp) =>
-      Offset(left, top + lp.nodeH / 2 + lp.headerH);
+      Offset(left, top + height / 2 + lp.headerH);
   Offset centerRight(PedigreeTreeCanvasLP lp) =>
-      Offset(left + lp.nodeW, top + lp.nodeH / 2 + lp.headerH);
+      Offset(left + lp.nodeW, top + height / 2 + lp.headerH);
 }
 
 /// Overrides how a single card renders — used by callers whose cards need
@@ -165,49 +167,103 @@ class _PedigreeTreeCanvasState extends State<PedigreeTreeCanvas> {
       builder: (context, constraints) {
         // Tight column/row gaps — cards read as one connected tree instead
         // of scattered islands.
-        const hGap = 12.0;
-        const vGap = 6.0;
-        const padding = 32.0;
+        const hGap = 4.0;
+        const vGap = 3.0;
+        const padding = 20.0;
         final totalCols = widget.maxGen + 1;
         final fittedW =
             (constraints.maxWidth - padding - hGap * (totalCols - 1)) /
             totalCols;
         final nodeW = fittedW.clamp(170.0, 230.0);
-        final nodeH = (nodeW * 0.78).clamp(140.0, 180.0);
-        final lp = PedigreeTreeCanvasLP(
-          nodeW: nodeW,
-          nodeH: nodeH,
-          hGap: hGap,
-          vGap: vGap,
-        );
+        final lp = PedigreeTreeCanvasLP(nodeW: nodeW, hGap: hGap, vGap: vGap);
 
-        final totalSlots = math.max(1, 1 << widget.maxGen);
-        final nodeAreaH = totalSlots * (lp.nodeH + lp.vGap) - lp.vGap;
+        final visiblePaths = <String>{
+          for (int gen = 0; gen <= widget.maxGen; gen++)
+            for (final path in PedigreeNode.positionsForGeneration(gen))
+              if (widget.showEmptyPlaceholders ||
+                  widget.nodes.containsKey(path))
+                path,
+        };
 
+        // Every card in a generation shares that generation's height — the
+        // tallest content any node in that column needs (see
+        // [pedigreeCardContentHeight]) — so typing a longer note into one
+        // card grows every card in its column together, not just itself.
+        final colHeights = <int, double>{};
+        for (final path in visiblePaths) {
+          final needed = pedigreeCardContentHeight(
+            context,
+            widget.nodes[path],
+            nodeW,
+          );
+          final gen = path.length;
+          colHeights[gen] = math.max(colHeights[gen] ?? 0.0, needed);
+        }
+        final ownHeights = <String, double>{
+          for (final path in visiblePaths) path: colHeights[path.length]!,
+        };
+
+        // Bottom-up: each node's vertical span is at least its own height,
+        // but grows to fit its two children (stacked with a gap) if those
+        // need more room — same shape a family-tree chart is drawn in.
+        final subtreeHeights = <String, double>{};
+        double computeSubtreeHeight(String path, int gen) {
+          if (!visiblePaths.contains(path)) return 0.0;
+          final own = ownHeights[path]!;
+          if (gen >= widget.maxGen) {
+            return subtreeHeights[path] = own;
+          }
+          final fatherPath = '${path}f';
+          final motherPath = '${path}m';
+          final fatherVisible = visiblePaths.contains(fatherPath);
+          final motherVisible = visiblePaths.contains(motherPath);
+          final fatherH = fatherVisible
+              ? computeSubtreeHeight(fatherPath, gen + 1)
+              : 0.0;
+          final motherH = motherVisible
+              ? computeSubtreeHeight(motherPath, gen + 1)
+              : 0.0;
+          final childrenH =
+              fatherH + motherH + (fatherVisible && motherVisible ? vGap : 0);
+          return subtreeHeights[path] = math.max(own, childrenH);
+        }
+
+        computeSubtreeHeight('', 0);
+
+        // Top-down: position each node centered within its span, then lay
+        // its children out stacked inside that same span.
         final layouts = <_NodeLayout>[];
-        for (int gen = 0; gen <= widget.maxGen; gen++) {
-          final cellH = (nodeAreaH + lp.vGap) / math.max(1, 1 << gen);
-          for (final path in PedigreeNode.positionsForGeneration(gen)) {
-            final slot = PedigreeNode.slotIndex(path);
-            layouts.add(
-              _NodeLayout(
-                path: path,
-                left: gen * (lp.nodeW + lp.hGap),
-                top: slot * cellH + (cellH - lp.nodeH) / 2,
-              ),
-            );
+        void assignTop(String path, int gen, double top) {
+          if (!visiblePaths.contains(path)) return;
+          final subtreeH = subtreeHeights[path]!;
+          final ownH = ownHeights[path]!;
+          layouts.add(
+            _NodeLayout(
+              path: path,
+              left: gen * (lp.nodeW + lp.hGap),
+              top: top + (subtreeH - ownH) / 2,
+              height: ownH,
+            ),
+          );
+          if (gen >= widget.maxGen) return;
+          final fatherPath = '${path}f';
+          final motherPath = '${path}m';
+          final fatherVisible = visiblePaths.contains(fatherPath);
+          final motherVisible = visiblePaths.contains(motherPath);
+          var cursor = top;
+          if (fatherVisible) {
+            assignTop(fatherPath, gen + 1, cursor);
+            cursor += subtreeHeights[fatherPath]! + (motherVisible ? vGap : 0);
+          }
+          if (motherVisible) {
+            assignTop(motherPath, gen + 1, cursor);
           }
         }
 
-        final visiblePaths = widget.showEmptyPlaceholders
-            ? {for (final nl in layouts) nl.path}
-            : {
-                for (final nl in layouts)
-                  if (widget.nodes.containsKey(nl.path)) nl.path,
-              };
+        assignTop('', 0, 0);
 
         final contentW = totalCols * (lp.nodeW + lp.hGap) - lp.hGap;
-        final contentH = lp.headerH + nodeAreaH + 24;
+        final contentH = lp.headerH + (subtreeHeights[''] ?? 0.0) + 24;
         final viewport = Size(constraints.maxWidth, constraints.maxHeight);
 
         if (_fittedMaxGen != widget.maxGen) {
@@ -271,14 +327,14 @@ class _PedigreeTreeCanvasState extends State<PedigreeTreeCanvas> {
                                     widget.nodes[nl.path],
                                     widget.selectedPath == nl.path,
                                     lp.nodeW,
-                                    lp.nodeH,
+                                    nl.height,
                                   )
                                 : _TreeCanvasNodeCard(
                                     node: widget.nodes[nl.path],
                                     position: nl.path,
                                     selected: widget.selectedPath == nl.path,
                                     width: lp.nodeW,
-                                    height: lp.nodeH,
+                                    height: nl.height,
                                     onTap: widget.onNodeTapped == null
                                         ? null
                                         : () => widget.onNodeTapped!(nl.path),
@@ -464,6 +520,79 @@ double pedigreeCardLineHeight(BuildContext context, TextStyle style) {
   return metrics.isEmpty ? (style.fontSize ?? 14) * 1.2 : metrics.first.height;
 }
 
+// Cards below this height look identical to the old fixed-size grid — a
+// node only grows past it once its name/description genuinely need the
+// room. Kept as the floor for empty/unfilled slots too, so those still
+// render at the familiar placeholder size.
+const double pedigreeCardMinHeight = 150.0;
+
+const TextStyle _cardRingStyle = TextStyle(
+  fontSize: 11,
+  fontWeight: FontWeight.bold,
+  fontFamily: 'monospace',
+);
+const TextStyle _cardNameStyle = TextStyle(
+  fontSize: 9.5,
+  height: 1.15,
+  fontWeight: FontWeight.w600,
+);
+const TextStyle _cardDescStyle = TextStyle(fontSize: 8.5, height: 1.15);
+
+// The exact card height needed to show [node]'s ring header plus its full
+// name/description with no ellipsis, at a card of width [nodeW] — the tree
+// layout uses this to size (and space out) every node's slot, and the
+// default/inline-editable cards mirror the same padding and styles so what
+// gets reserved always matches what actually gets drawn.
+double pedigreeCardContentHeight(
+  BuildContext context,
+  PedigreeTreeCanvasNode? node,
+  double nodeW,
+) {
+  if (node == null || !node.isFilled) return pedigreeCardMinHeight;
+
+  const headerVPad = 12.0; // 6 + 6, matches the header Container's padding
+  const bodyHPad = 16.0; // 8 + 8
+  const bodyVPad = 8.0; // 4 + 4
+  const rowGap = 2.0;
+
+  final ringLineH = pedigreeCardLineHeight(context, _cardRingStyle);
+  final nameLineH = pedigreeCardLineHeight(context, _cardNameStyle);
+  final descLineH = pedigreeCardLineHeight(context, _cardDescStyle);
+  final contentW = math.max(0.0, nodeW - bodyHPad);
+
+  // Ring rarely wraps, but it's editable/measured the same bulk, no-ellipsis
+  // way as name/description now, so a long one still gets the room it needs.
+  final ring = node.ringNumber.trim();
+  final ringLines = ring.isEmpty
+      ? 1
+      : pedigreeCardWrappedLineCount(context, ring, _cardRingStyle, contentW);
+  final headerH = ringLines * ringLineH + headerVPad;
+
+  final name = node.name?.trim() ?? '';
+  final description = node.description?.trim() ?? '';
+  final nameLines = name.isEmpty
+      ? 0
+      : pedigreeCardWrappedLineCount(context, name, _cardNameStyle, contentW);
+  // Empty description still reserves one line — it renders as a fallback
+  // (read-only card) or an "+ Add description" placeholder (editable card).
+  final descLines = description.isEmpty
+      ? 1
+      : pedigreeCardWrappedLineCount(
+          context,
+          description,
+          _cardDescStyle,
+          contentW,
+        );
+
+  final bodyH =
+      bodyVPad +
+      nameLines * nameLineH +
+      (nameLines > 0 ? rowGap : 0.0) +
+      descLines * descLineH;
+
+  return math.max(pedigreeCardMinHeight, headerH + bodyH);
+}
+
 // ── Node card ─────────────────────────────────────────────────────────────────
 
 class _TreeCanvasNodeCard extends StatelessWidget {
@@ -536,190 +665,119 @@ class _TreeCanvasNodeCard extends StatelessWidget {
         ? AppColors.success
         : AppColors.border;
 
+    final description = node?.description?.trim();
+    final hasDescription = description != null && description.isNotEmpty;
+
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        width: width,
-        height: height,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: borderColor, width: selected ? 2.2 : 1.2),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.07),
-              blurRadius: 5,
-              offset: const Offset(0, 2),
+      child: ConstrainedBox(
+        // A floor, not a fixed size — [height] already matches this node's
+        // measured content (see [pedigreeCardContentHeight]), but staying a
+        // minHeight rather than a hard height means a rare mismatch between
+        // the estimate and Flutter's actual text layout just grows the card
+        // a little further instead of clipping/overflowing it.
+        constraints: BoxConstraints(minHeight: height),
+        child: Container(
+          width: width,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: borderColor,
+              width: selected ? 2.2 : 1.2,
             ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(
-              padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
-              decoration: BoxDecoration(
-                color: genColor.withValues(alpha: 0.1),
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(9),
-                ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.07),
+                blurRadius: 5,
+                offset: const Offset(0, 2),
               ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      ring,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: genColor,
-                        fontFamily: 'monospace',
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+                decoration: BoxDecoration(
+                  color: genColor.withValues(alpha: 0.1),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(9),
                   ),
-                  if (node?.gender == 'male')
-                    const Icon(
-                      Icons.male_rounded,
-                      size: 12,
-                      color: AppColors.blue,
-                    )
-                  else if (node?.gender == 'female')
-                    const Icon(
-                      Icons.female_rounded,
-                      size: 12,
-                      color: AppColors.purple,
-                    ),
-                  if (node?.isLinked == true)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(start: 4),
-                      child: Icon(
-                        Icons.link_rounded,
-                        size: 12,
-                        color: genColor,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        ring,
+                        style: _cardRingStyle.copyWith(color: genColor),
                       ),
                     ),
-                  if (node?.hasPhoto == true)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(start: 4),
-                      child: Icon(
-                        Icons.photo_rounded,
+                    if (node?.gender == 'male')
+                      const Icon(
+                        Icons.male_rounded,
                         size: 12,
-                        color: genColor,
+                        color: AppColors.blue,
+                      )
+                    else if (node?.gender == 'female')
+                      const Icon(
+                        Icons.female_rounded,
+                        size: 12,
+                        color: AppColors.purple,
                       ),
-                    ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
-                // The description can be long — size it to exactly how many
-                // lines fit the remaining body height so it uses all the
-                // space it can, but ellipsizes cleanly at the container's
-                // edge instead of overflowing it.
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    const nameFontSize = 9.5;
-                    const descFontSize = 8.5;
-                    const lineHeight = 1.15;
-                    const rowGap = 2.0;
-                    const nameStyle = TextStyle(
-                      fontSize: nameFontSize,
-                      height: lineHeight,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textSecondary,
-                    );
-                    const descStyle = TextStyle(
-                      fontSize: descFontSize,
-                      height: lineHeight,
-                      color: AppColors.textHint,
-                    );
-                    final description = node?.description?.trim();
-                    final hasDescription =
-                        description != null && description.isNotEmpty;
-                    final nameLineH = pedigreeCardLineHeight(
-                      context,
-                      nameStyle,
-                    );
-                    final descLineH = pedigreeCardLineHeight(
-                      context,
-                      descStyle,
-                    );
-
-                    // Only claim as many name lines as the name actually
-                    // needs (measured, not assumed) — leaving the rest of
-                    // the card to the description.
-                    final naturalNameLines = name.isEmpty
-                        ? 0
-                        : pedigreeCardWrappedLineCount(
-                            context,
-                            name,
-                            nameStyle,
-                            constraints.maxWidth,
-                          );
-                    final maxNameH = hasDescription
-                        ? constraints.maxHeight - rowGap - descLineH
-                        : constraints.maxHeight;
-                    final nameMaxLines = naturalNameLines == 0
-                        ? 0
-                        : math.max(
-                            1,
-                            math.min(
-                              naturalNameLines,
-                              (maxNameH / nameLineH).floor(),
-                            ),
-                          );
-                    final nameRowH = name.isEmpty
-                        ? 0.0
-                        : nameMaxLines * nameLineH + rowGap;
-                    final descMaxLines = !hasDescription || descLineH <= 0
-                        ? 0
-                        : math.max(
-                            0,
-                            ((constraints.maxHeight - nameRowH) / descLineH)
-                                .floor(),
-                          );
-
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        if (name.isNotEmpty)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: rowGap),
-                            child: Text(
-                              name,
-                              style: nameStyle,
-                              maxLines: nameMaxLines,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        if (hasDescription && descMaxLines > 0)
-                          Text(
-                            description,
-                            style: descStyle,
-                            maxLines: descMaxLines,
-                            overflow: TextOverflow.ellipsis,
-                          )
-                        else if (!hasDescription)
-                          Text(
-                            PedigreeNode.positionLabel(position),
-                            style: const TextStyle(
-                              fontSize: 8.5,
-                              color: AppColors.textHint,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                      ],
-                    );
-                  },
+                    if (node?.isLinked == true)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(start: 4),
+                        child: Icon(
+                          Icons.link_rounded,
+                          size: 12,
+                          color: genColor,
+                        ),
+                      ),
+                    if (node?.hasPhoto == true)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(start: 4),
+                        child: Icon(
+                          Icons.photo_rounded,
+                          size: 12,
+                          color: genColor,
+                        ),
+                      ),
+                  ],
                 ),
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+                // No line caps or ellipsis — the card is already sized to
+                // fit this content exactly, so it just renders in full.
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (name.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 2),
+                        child: Text(
+                          name,
+                          style: _cardNameStyle.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    Text(
+                      hasDescription
+                          ? description
+                          : PedigreeNode.positionLabel(position),
+                      style: _cardDescStyle.copyWith(
+                        color: AppColors.textHint,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

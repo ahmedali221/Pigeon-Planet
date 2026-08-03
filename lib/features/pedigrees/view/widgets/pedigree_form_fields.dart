@@ -53,6 +53,7 @@ class PedigreeAppTextField extends StatelessWidget {
   final String hint;
   final int maxLines;
   final TextInputType? keyboardType;
+  final FocusNode? focusNode;
 
   const PedigreeAppTextField({
     super.key,
@@ -60,12 +61,14 @@ class PedigreeAppTextField extends StatelessWidget {
     required this.hint,
     this.maxLines = 1,
     this.keyboardType,
+    this.focusNode,
   });
 
   @override
   Widget build(BuildContext context) {
     return TextField(
       controller: controller,
+      focusNode: focusNode,
       maxLines: maxLines,
       keyboardType: keyboardType,
       textAlign: TextAlign.start,

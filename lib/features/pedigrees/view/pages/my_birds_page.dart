@@ -163,9 +163,9 @@ class _MyBirdsPageState extends State<MyBirdsPage> {
                 state.birds.isEmpty) {
               return _ErrorView(message: state.errorMessage, onRetry: _reload);
             }
-            if (state.birds.isEmpty) {
-              return const _EmptyView();
-            }
+            // Category tiles always render, even with zero birds — every
+            // count and gender badge just reads 0, rather than hiding the
+            // whole grid behind a separate empty state.
             return _CategoryAnalyticsGrid(
               birds: state.birds,
               onCategoryTap: _openCategory,
@@ -424,25 +424,6 @@ class _QuotaBanner extends StatelessWidget {
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _EmptyView extends StatelessWidget {
-  const _EmptyView();
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.egg_outlined, size: 44, color: AppColors.textHint),
-          SizedBox(height: 12),
-          Text(l.noBirdsYet, style: TextStyle(color: AppColors.textSecondary)),
         ],
       ),
     );

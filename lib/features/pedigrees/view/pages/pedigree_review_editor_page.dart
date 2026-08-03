@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -20,6 +19,7 @@ import '../../viewmodel/pedigrees_bloc.dart';
 import '../../viewmodel/pedigrees_event.dart';
 import '../../viewmodel/pedigrees_state.dart';
 import '../widgets/pedigree_certificate_viewer.dart';
+import '../widgets/pedigree_form_fields.dart';
 import '../widgets/pedigree_tree_canvas.dart';
 import 'pedigree_tree_page.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -700,10 +700,12 @@ class _TreeEditorPanel extends StatelessWidget {
 
 enum _InlineField { none, ring, name, description }
 
-/// Tap the ring/name/description text directly to edit it in place — the
-/// full modal sheet (photo, box mapping, a roomier description field)
-/// stays one tap away via the small expand icon, so both editing styles
-/// coexist on the same card.
+/// Tap the ring/name/description text directly to edit it in place — all
+/// three edit inline on the card itself so the image panel next to it stays
+/// fully interactive (pinch-zoom/pan never gets blocked by a modal barrier).
+/// Description is edited as one bulk multiline field (not line-by-line).
+/// The full modal sheet (photo, box mapping, everything) stays one tap away
+/// via the small expand icon.
 class _InlineEditableNodeCard extends StatefulWidget {
   final _CellState cell;
   final bool selected;
@@ -779,14 +781,13 @@ class _InlineEditableNodeCardState extends State<_InlineEditableNodeCard> {
   }
 
   // Shared by the field's IME "next"/"done" action and tapping away from
-  // it — ring/name auto-advance to the next field (mirrors the modal's
-  // auto-advance), description just closes.
+  // it — ring auto-advances to name; name and description (a single bulk
+  // edit, closed by tapping away rather than per-line) just close.
   void _advance(_InlineField from) {
     switch (from) {
       case _InlineField.ring:
         _startEditing(_InlineField.name);
       case _InlineField.name:
-        _startEditing(_InlineField.description);
       case _InlineField.description:
       case _InlineField.none:
         setState(() => _editing = _InlineField.none);
@@ -850,205 +851,168 @@ class _InlineEditableNodeCardState extends State<_InlineEditableNodeCard> {
         ? AppColors.success
         : AppColors.border;
 
-    return Container(
-      width: widget.width,
-      height: widget.height,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: borderColor,
-          width: widget.selected ? 2.2 : 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.07),
-            blurRadius: 5,
-            offset: const Offset(0, 2),
+    final nameStyle = TextStyle(
+      fontSize: 9.5,
+      height: 1.15,
+      fontWeight: FontWeight.w600,
+      color: name.isEmpty ? AppColors.textHint : AppColors.textSecondary,
+    );
+    const descStyle = TextStyle(
+      fontSize: 8.5,
+      height: 1.15,
+      color: AppColors.textHint,
+    );
+    final displayName = name.isEmpty
+        ? localizedText(ar: '+ إضافة اسم', en: '+ Add name')
+        : name;
+
+    return ConstrainedBox(
+      // A floor, not a fixed size — [widget.height] already matches this
+      // node's measured content (see pedigreeCardContentHeight), but a
+      // minHeight (rather than a hard height) lets the box grow further,
+      // live, as the user types more into the name/description fields.
+      constraints: BoxConstraints(minHeight: widget.height),
+      child: Container(
+        width: widget.width,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: borderColor,
+            width: widget.selected ? 2.2 : 1.2,
           ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(
-            padding: const EdgeInsets.fromLTRB(6, 4, 4, 4),
-            decoration: BoxDecoration(
-              color: genColor.withValues(alpha: 0.1),
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(9),
-              ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.07),
+              blurRadius: 5,
+              offset: const Offset(0, 2),
             ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _editing == _InlineField.ring
-                      ? _InlineTextField(
-                          controller: cell.ringCtrl,
-                          focusNode: _ringFocus,
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: genColor,
-                          fontFamily: 'monospace',
-                          hintText: localizedText(ar: 'الحلقة', en: 'Ring'),
-                          onDone: () => _advance(_InlineField.ring),
-                        )
-                      : GestureDetector(
-                          onTap: () => _startEditing(_InlineField.ring),
-                          child: Text(
-                            ring,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: genColor,
-                              fontFamily: 'monospace',
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.fromLTRB(6, 4, 4, 4),
+              decoration: BoxDecoration(
+                color: genColor.withValues(alpha: 0.1),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(9),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _editing == _InlineField.ring
+                        ? _InlineTextField(
+                            controller: cell.ringCtrl,
+                            focusNode: _ringFocus,
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: genColor,
+                            fontFamily: 'monospace',
+                            hintText: localizedText(ar: 'الحلقة', en: 'Ring'),
+                            onDone: () => _advance(_InlineField.ring),
+                          )
+                        : GestureDetector(
+                            onTap: () => _startEditing(_InlineField.ring),
+                            child: Text(
+                              ring,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                color: genColor,
+                                fontFamily: 'monospace',
+                              ),
                             ),
                           ),
-                        ),
-                ),
-                if (cell.box != null)
-                  Icon(Icons.link_rounded, size: 12, color: genColor),
-                if (cell.localPhotoPath != null)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(start: 4),
-                    child: Icon(Icons.photo_rounded, size: 12, color: genColor),
                   ),
-                InkWell(
-                  onTap: _openFullEditor,
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.only(start: 4),
-                    child: Icon(
-                      Icons.open_in_full_rounded,
-                      size: 11,
-                      color: genColor.withValues(alpha: 0.7),
+                  if (cell.box != null)
+                    Icon(Icons.link_rounded, size: 12, color: genColor),
+                  if (cell.localPhotoPath != null)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 4),
+                      child: Icon(Icons.photo_rounded, size: 12, color: genColor),
+                    ),
+                  InkWell(
+                    onTap: _openFullEditor,
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 4),
+                      child: Icon(
+                        Icons.open_in_full_rounded,
+                        size: 11,
+                        color: genColor.withValues(alpha: 0.7),
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(6, 3, 6, 3),
-              // Mirrors the read-only card's fit-to-height logic: the name
-              // only claims as many lines as it actually needs (measured,
-              // not assumed), and the description gets whatever's left,
-              // ellipsizing only once it truly runs out of room.
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  const nameFontSize = 9.5;
-                  const descFontSize = 8.5;
-                  const rowGap = 2.0;
-                  final nameStyle = TextStyle(
-                    fontSize: nameFontSize,
-                    fontWeight: FontWeight.w600,
-                    color: name.isEmpty
-                        ? AppColors.textHint
-                        : AppColors.textSecondary,
-                  );
-                  const descStyle = TextStyle(
-                    fontSize: descFontSize,
-                    color: AppColors.textHint,
-                  );
-                  // Measured (not assumed via fontSize * a constant), so the
-                  // math below matches how these styles actually render.
-                  final nameLineH = pedigreeCardLineHeight(context, nameStyle);
-                  final descLineH = pedigreeCardLineHeight(context, descStyle);
-
-                  final displayName = name.isEmpty
-                      ? localizedText(ar: '+ إضافة اسم', en: '+ Add name')
-                      : name;
-                  final naturalNameLines = pedigreeCardWrappedLineCount(
-                    context,
-                    displayName,
-                    nameStyle,
-                    constraints.maxWidth,
-                  );
-                  final maxNameH = constraints.maxHeight - rowGap - descLineH;
-                  final nameMaxLines = math.max(
-                    1,
-                    math.min(naturalNameLines, (maxNameH / nameLineH).floor()),
-                  );
-                  final nameRowH = nameMaxLines * nameLineH + rowGap;
-                  final descMaxLines = descLineH <= 0
-                      ? 0
-                      : math.max(
-                          0,
-                          ((constraints.maxHeight - nameRowH) / descLineH)
-                              .floor(),
-                        );
-                  final showDescription =
-                      _editing == _InlineField.description || descMaxLines > 0;
-
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      _editing == _InlineField.name
-                          ? _InlineTextField(
-                              controller: cell.nameCtrl,
-                              focusNode: _nameFocus,
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textSecondary,
-                              hintText: localizedText(ar: 'الاسم', en: 'Name'),
-                              onDone: () => _advance(_InlineField.name),
-                            )
-                          : GestureDetector(
-                              onTap: () => _startEditing(_InlineField.name),
-                              child: Text(
-                                displayName,
-                                maxLines: nameMaxLines,
-                                overflow: TextOverflow.ellipsis,
-                                style: nameStyle,
-                              ),
-                            ),
-                      if (showDescription) const SizedBox(height: 2),
-                      if (showDescription)
-                        _editing == _InlineField.description
-                            ? _InlineTextField(
-                                controller: cell.descCtrl,
-                                focusNode: _descFocus,
-                                fontSize: 8.5,
-                                color: AppColors.textHint,
-                                hintText: localizedText(
-                                  ar: 'الوصف',
-                                  en: 'Description',
-                                ),
-                                onDone: () =>
-                                    _advance(_InlineField.description),
-                              )
-                            : GestureDetector(
-                                onTap: () =>
-                                    _startEditing(_InlineField.description),
-                                child: Text(
-                                  description.isEmpty
-                                      ? localizedText(
-                                          ar: '+ إضافة وصف',
-                                          en: '+ Add description',
-                                        )
-                                      : description,
-                                  maxLines: descMaxLines <= 0
-                                      ? 1
-                                      : descMaxLines,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: descStyle,
-                                ),
-                              ),
-                    ],
-                  );
-                },
+                ],
               ),
             ),
-          ),
-        ],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(6, 3, 6, 3),
+              // No line caps or ellipsis — the card is already sized (by the
+              // canvas layout) to fit this content exactly, so it just
+              // renders in full instead of squeezing/truncating it.
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _editing == _InlineField.name
+                      ? _InlineTextField(
+                          controller: cell.nameCtrl,
+                          focusNode: _nameFocus,
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textSecondary,
+                          hintText: localizedText(ar: 'الاسم', en: 'Name'),
+                          onDone: () => _advance(_InlineField.name),
+                        )
+                      : GestureDetector(
+                          onTap: () => _startEditing(_InlineField.name),
+                          child: Text(displayName, style: nameStyle),
+                        ),
+                  const SizedBox(height: 2),
+                  // Editable in place, as one bulk multiline field — not a
+                  // modal (which would sit over the image panel and block
+                  // its zoom/pan gestures) and not line-by-line. The card
+                  // grows with it as the user types (see the ConstrainedBox
+                  // above and the canvas' per-node height calc).
+                  _editing == _InlineField.description
+                      ? _InlineDescriptionField(
+                          controller: cell.descCtrl,
+                          focusNode: _descFocus,
+                          style: descStyle,
+                          onDone: () => _advance(_InlineField.description),
+                        )
+                      : GestureDetector(
+                          onTap: () => _startEditing(_InlineField.description),
+                          child: Text(
+                            description.isEmpty
+                                ? localizedText(
+                                    ar: '+ إضافة وصف',
+                                    en: '+ Add description',
+                                  )
+                                : description,
+                            style: descStyle,
+                          ),
+                        ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
+/// Ring/name's inline editor — same "bulk, auto-growing, no ellipsis" flow
+/// as the description field: no line cap, so a long ring number or name
+/// wraps instead of scrolling off sideways or getting cut, and the card
+/// (via the canvas' per-column height calc) grows to match. `next` stays
+/// the keyboard action (not `newline`) so Enter still submits/advances
+/// rather than inserting a manual line break — wrapping is automatic.
 class _InlineTextField extends StatelessWidget {
   final TextEditingController controller;
   final FocusNode focusNode;
@@ -1076,7 +1040,8 @@ class _InlineTextField extends StatelessWidget {
       controller: controller,
       focusNode: focusNode,
       autofocus: true,
-      maxLines: 1,
+      maxLines: null,
+      minLines: 1,
       textAlign: TextAlign.start,
       textInputAction: TextInputAction.next,
       onSubmitted: (_) => onDone(),
@@ -1095,6 +1060,53 @@ class _InlineTextField extends StatelessWidget {
         border: InputBorder.none,
         hintText: hintText,
         hintStyle: TextStyle(fontSize: fontSize, color: AppColors.textHint),
+      ),
+    );
+  }
+}
+
+/// The description's inline editor — a single auto-growing multiline field,
+/// so the whole note is edited as one bulk block of text rather than
+/// field-per-line, and the card grows with it live as more is typed (the
+/// canvas re-measures this node's content on every keystroke). Enter inserts
+/// a newline instead of submitting; tapping outside the field (still inside
+/// the card/tree panel, never over the image) is what commits and closes it.
+class _InlineDescriptionField extends StatelessWidget {
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final TextStyle style;
+  final VoidCallback onDone;
+
+  const _InlineDescriptionField({
+    required this.controller,
+    required this.focusNode,
+    required this.style,
+    required this.onDone,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: controller,
+      focusNode: focusNode,
+      autofocus: true,
+      maxLines: null,
+      minLines: 1,
+      textAlign: TextAlign.start,
+      keyboardType: TextInputType.multiline,
+      textInputAction: TextInputAction.newline,
+      onTapOutside: (_) => onDone(),
+      style: style,
+      decoration: InputDecoration(
+        isDense: true,
+        isCollapsed: true,
+        contentPadding: EdgeInsets.zero,
+        border: InputBorder.none,
+        hintText: localizedText(ar: '+ إضافة وصف', en: '+ Add description'),
+        hintStyle: TextStyle(
+          fontSize: style.fontSize,
+          color: AppColors.textHint,
+        ),
       ),
     );
   }
@@ -1275,9 +1287,12 @@ class _EditCellSheet extends StatelessWidget {
                 icon: Icons.flutter_dash_rounded,
               ),
               const SizedBox(height: 12),
-              _DescriptionLinesEditor(
+              PedigreeFieldLabel(l.description),
+              PedigreeAppTextField(
                 controller: cell.descCtrl,
-                label: l.description,
+                focusNode: cell.descFocus,
+                hint: l.description,
+                maxLines: 8,
               ),
               const SizedBox(height: 20),
               SizedBox(
@@ -1353,176 +1368,6 @@ class _CellField extends StatelessWidget {
           borderSide: BorderSide.none,
         ),
       ),
-    );
-  }
-}
-
-// Each OCR-detected line under a bird is its own pedigree entry (a race
-// result, a lineage note, etc.) — this edits them as separate rows instead
-// of one run-on text blob, while still round-tripping through [controller]
-// (joined by '\n') so the rest of the cell's save/dirty-tracking plumbing,
-// which only knows about a single description string, doesn't need to change.
-class _DescriptionLinesEditor extends StatefulWidget {
-  final TextEditingController controller;
-  final String label;
-
-  const _DescriptionLinesEditor({
-    required this.controller,
-    required this.label,
-  });
-
-  @override
-  State<_DescriptionLinesEditor> createState() =>
-      _DescriptionLinesEditorState();
-}
-
-class _DescriptionLinesEditorState extends State<_DescriptionLinesEditor> {
-  late List<TextEditingController> _lineCtrls;
-  bool _syncing = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _lineCtrls = _split(widget.controller.text);
-    widget.controller.addListener(_onControllerChanged);
-  }
-
-  @override
-  void dispose() {
-    widget.controller.removeListener(_onControllerChanged);
-    for (final c in _lineCtrls) {
-      c.dispose();
-    }
-    super.dispose();
-  }
-
-  List<TextEditingController> _split(String text) {
-    final lines = text
-        .split('\n')
-        .map((l) => l.trim())
-        .where((l) => l.isNotEmpty)
-        .toList();
-    return (lines.isEmpty ? [''] : lines)
-        .map((l) => TextEditingController(text: l))
-        .toList();
-  }
-
-  // Picks up external rewrites of the underlying description (e.g. the user
-  // reassigns a different scanned box to this cell) that didn't originate
-  // from this editor's own rows.
-  void _onControllerChanged() {
-    if (_syncing) return;
-    final joined = _lineCtrls.map((c) => c.text.trim()).join('\n');
-    if (joined == widget.controller.text.trim()) return;
-    for (final c in _lineCtrls) {
-      c.dispose();
-    }
-    setState(() => _lineCtrls = _split(widget.controller.text));
-  }
-
-  void _syncBack() {
-    _syncing = true;
-    widget.controller.text = _lineCtrls
-        .map((c) => c.text.trim())
-        .where((t) => t.isNotEmpty)
-        .join('\n');
-    _syncing = false;
-  }
-
-  void _addLine() {
-    setState(() => _lineCtrls.add(TextEditingController()));
-  }
-
-  void _removeLine(int index) {
-    setState(() {
-      _lineCtrls.removeAt(index).dispose();
-      if (_lineCtrls.isEmpty) _lineCtrls.add(TextEditingController());
-    });
-    _syncBack();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsetsDirectional.only(start: 4, bottom: 6),
-          child: Row(
-            children: [
-              const Icon(
-                Icons.notes_rounded,
-                size: 15,
-                color: AppColors.purple,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                widget.label,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ],
-          ),
-        ),
-        for (int i = 0; i < _lineCtrls.length; i++)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _lineCtrls[i],
-                    textAlign: TextAlign.start,
-                    onChanged: (_) => _syncBack(),
-                    decoration: InputDecoration(
-                      hintText: localizedText(
-                        ar: 'مثال: 38-1781 P 350 KM',
-                        en: 'e.g. 38-1781 P 350 KM',
-                      ),
-                      isDense: true,
-                      filled: true,
-                      fillColor: AppColors.inputBg,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 10,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
-                  ),
-                ),
-                IconButton(
-                  onPressed: () => _removeLine(i),
-                  icon: const Icon(
-                    Icons.close_rounded,
-                    size: 16,
-                    color: AppColors.textHint,
-                  ),
-                  visualDensity: VisualDensity.compact,
-                ),
-              ],
-            ),
-          ),
-        TextButton.icon(
-          onPressed: _addLine,
-          style: TextButton.styleFrom(
-            padding: EdgeInsets.zero,
-            foregroundColor: AppColors.purple,
-            visualDensity: VisualDensity.compact,
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          ),
-          icon: const Icon(Icons.add_rounded, size: 16),
-          label: Text(
-            localizedText(ar: 'إضافة سطر', en: 'Add line'),
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-          ),
-        ),
-      ],
     );
   }
 }

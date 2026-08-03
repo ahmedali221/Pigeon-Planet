@@ -330,6 +330,9 @@ class _ExtractedTreeCard extends StatelessWidget {
           name: entry.value.nameGuess.trim().isEmpty
               ? null
               : entry.value.nameGuess.trim(),
+          description: entry.value.descriptionGuess.trim().isEmpty
+              ? null
+              : entry.value.descriptionGuess.trim(),
           isLinked: true,
           hasError: entry.value.ocrError != null,
         ),
