@@ -150,6 +150,7 @@ class _BuyNowPageState extends State<BuyNowPage> {
                 ),
                 _PlaceOrderFooter(
                   total: total,
+                  currency: widget.product.currency,
                   isCheckingOut: isBusy,
                   onPlaceOrder: canOrder ? _onPlaceOrder : null,
                 ),
@@ -241,8 +242,9 @@ class _ProductSummaryCard extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  PriceText(
+                  DualPriceText(
                     product.price,
+                    product.currency,
                     style: const TextStyle(
                       fontSize: 12,
                       color: AppColors.textHint,
@@ -271,8 +273,9 @@ class _ProductSummaryCard extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              PriceText(
+              DualPriceText(
                 total,
+                product.currency,
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -464,11 +467,13 @@ class _BuyNowProofSection extends StatelessWidget {
 
 class _PlaceOrderFooter extends StatelessWidget {
   final double total;
+  final String currency;
   final bool isCheckingOut;
   final VoidCallback? onPlaceOrder;
 
   const _PlaceOrderFooter({
     required this.total,
+    required this.currency,
     required this.isCheckingOut,
     required this.onPlaceOrder,
   });
@@ -501,8 +506,9 @@ class _PlaceOrderFooter extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              PriceText(
+              DualPriceText(
                 total,
+                currency,
                 style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,

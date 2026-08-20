@@ -17,7 +17,7 @@ import 'zajel_scanner_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 class PigeonIdPhotosPage extends StatelessWidget {
-  PigeonIdPhotosPage({super.key});
+  const PigeonIdPhotosPage({super.key});
 
   Future<void> _pickPhoto(BuildContext context) async {
     final granted = await PermissionService.ensureGalleryPermission(context);
@@ -271,7 +271,7 @@ class _PhotoSlot extends StatelessWidget {
   final bool isMandatory;
   final VoidCallback onRemove;
 
-  _PhotoSlot(
+  const _PhotoSlot(
       {required this.path,
       required this.isMandatory,
       required this.onRemove});
@@ -337,7 +337,7 @@ class _AddPhotoSlot extends StatelessWidget {
   final bool isMandatory;
   final VoidCallback onTap;
 
-  _AddPhotoSlot({required this.isMandatory, required this.onTap});
+  const _AddPhotoSlot({required this.isMandatory, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

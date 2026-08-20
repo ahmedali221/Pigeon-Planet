@@ -90,6 +90,12 @@ const Map<String, String> _arToEn = {
   'الجائزة المختارة لم تعد متاحة.':
       'The selected prize is no longer available.',
   'نوع الجائزة غير مدعوم.': 'This prize type is not supported.',
+
+  // apps/subscriptions/services.py — PedigreeEntitlementService
+  'يجب الاشتراك لتوليد شهادات النسب.':
+      'You need an active subscription to generate pedigree certificates.',
+  'هذا القالب غير متاح في اشتراكك الحالي.':
+      'This template is not available on your current subscription.',
 };
 
 /// Translates a (possibly multi-line — `dio_client.dart` joins DRF

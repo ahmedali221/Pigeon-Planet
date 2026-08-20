@@ -10,8 +10,11 @@ import '../../auctions/view/pages/auction_won_page.dart';
 import '../../auctions/view/pages/entry_deposit_requests_page.dart';
 import '../../auctions/viewmodel/auctions_bloc.dart';
 import '../../auth/viewmodel/auth_bloc.dart';
+import '../../chat/view/pages/chat_room_page.dart';
+import '../../chat/viewmodel/chat_bloc.dart';
 import '../../feed/viewmodel/feed_bloc.dart';
 import '../../payments/view/pages/payments_page.dart';
+import '../../subscriptions/view/pages/my_subscription_page.dart';
 import '../model/notification_model.dart';
 import 'package:pigeon_planet/l10n/app_localizations.dart';
 
@@ -19,7 +22,8 @@ import 'package:pigeon_planet/l10n/app_localizations.dart';
 ///
 /// - إشعارات الفوز/العربون للعميل → صفحة «نتيجة المزاد»
 /// - إشعارات البائع (عربون مستلم، انتهاء المزاد…) → تفاصيل المزاد/العنصر
-/// - إشعارات طلبات الدفع → قائمة طلبات الدفع
+/// - إشعار اعتماد طلب الدفع → دردشة مباشرة مع الطرف الآخر (بائع/مشترٍ)
+/// - باقي إشعارات طلبات الدفع → قائمة طلبات الدفع
 class NotificationRouter {
   const NotificationRouter._();
 
@@ -107,13 +111,48 @@ class NotificationRouter {
         _openItemDetail(context, itemId);
         return true;
 
-      // ── طلبات الدفع ────────────────────────────────────────────────────
-      case NotificationType.paymentRequestCreated:
+      // ── طلب دفع مُعتمد: فتح الدردشة مع الطرف الآخر مباشرة للتنسيق ───────
       case NotificationType.paymentRequestApproved:
+        final actor = notification.actorProfile;
+        if (actor == null) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => PaymentsPage()),
+          );
+          return true;
+        }
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => BlocProvider(
+              create: (_) => sl<ChatBloc>()
+                ..add(
+                  ChatStarted(profileType: isSeller ? 'Seller' : 'Customer'),
+                ),
+              child: ChatRoomPage(
+                receiverProfileId: actor.id,
+                partnerNickname: actor.nickname ?? '',
+              ),
+            ),
+          ),
+        );
+        return true;
+
+      // ── طلبات الدفع (منشأ/مرفوض) ─────────────────────────────────────────
+      case NotificationType.paymentRequestCreated:
       case NotificationType.paymentRequestRejected:
         Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => PaymentsPage()),
+        );
+        return true;
+
+      // ── نتيجة طلب اشتراك النسب (تفعيل/إلغاء) ─────────────────────────────
+      case NotificationType.subscriptionRequestApproved:
+      case NotificationType.subscriptionRequestRejected:
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const MySubscriptionPage()),
         );
         return true;
 

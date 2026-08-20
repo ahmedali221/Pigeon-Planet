@@ -16,7 +16,7 @@ import '../../../../l10n/app_localizations.dart';
 class PaymentRequestDetailPage extends StatelessWidget {
   final PaymentRequestModel initialRequest;
 
-  PaymentRequestDetailPage({super.key, required this.initialRequest});
+  const PaymentRequestDetailPage({super.key, required this.initialRequest});
 
   @override
   Widget build(BuildContext context) {
@@ -76,7 +76,10 @@ class PaymentRequestDetailPage extends StatelessWidget {
               ],
               if (request.orderItemBreakdown?.hasAnyContext ?? false) ...[
                 SizedBox(height: 14),
-                _MarketBreakdownCard(breakdown: request.orderItemBreakdown!),
+                _MarketBreakdownCard(
+                  breakdown: request.orderItemBreakdown!,
+                  currency: request.currency,
+                ),
               ],
               if (request.buyerNote != null || request.sellerNote != null) ...[
                 SizedBox(height: 14),
@@ -108,7 +111,7 @@ class PaymentRequestDetailPage extends StatelessWidget {
 class _ComplaintActionCard extends StatelessWidget {
   final PaymentRequestModel request;
 
-  _ComplaintActionCard({required this.request});
+  const _ComplaintActionCard({required this.request});
 
   @override
   Widget build(BuildContext context) {
@@ -197,7 +200,7 @@ class _AuctionRejectionBanner extends StatelessWidget {
 
 class _StatusCard extends StatelessWidget {
   final PaymentRequestModel request;
-  _StatusCard({required this.request});
+  const _StatusCard({required this.request});
 
   Color get _color => switch (request.status) {
     'pending' => AppColors.orange,
@@ -234,8 +237,9 @@ class _StatusCard extends StatelessWidget {
             ),
           ),
           SizedBox(height: 12),
-          PriceText(
+          DualPriceText(
             request.amount,
+            request.currency,
             style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.bold,
@@ -269,7 +273,7 @@ class _StatusCard extends StatelessWidget {
 
 class _DetailsCard extends StatelessWidget {
   final PaymentRequestModel request;
-  _DetailsCard({required this.request});
+  const _DetailsCard({required this.request});
 
   @override
   Widget build(BuildContext context) {
@@ -375,7 +379,7 @@ class _DetailsCard extends StatelessWidget {
 
 class _DepositBreakdownCard extends StatelessWidget {
   final PaymentRequestModel request;
-  _DepositBreakdownCard({required this.request});
+  const _DepositBreakdownCard({required this.request});
 
   @override
   Widget build(BuildContext context) {
@@ -414,7 +418,7 @@ class _DepositBreakdownCard extends StatelessWidget {
             _Row(
               icon: Icons.gavel_rounded,
               label: AppLocalizations.of(context).qymaAlfwzAlkamla,
-              value: context.priceString(request.winningBid!),
+              value: context.dualPriceString(request.winningBid!, request.currency),
             ),
           if (request.winningBid != null)
             Divider(height: 1, indent: 16, endIndent: 16),
@@ -425,7 +429,7 @@ class _DepositBreakdownCard extends StatelessWidget {
                     context,
                   ).alarbwnAlmdfwaYwm(request.depositTierDays!)
                 : AppLocalizations.of(context).alarbwnAlmdfwa2,
-            value: context.priceString(request.depositAmount!),
+            value: context.dualPriceString(request.depositAmount!, request.currency),
           ),
           Divider(height: 1, indent: 16, endIndent: 16),
           _Row(
@@ -437,7 +441,7 @@ class _DepositBreakdownCard extends StatelessWidget {
           _Row(
             icon: Icons.pending_actions_rounded,
             label: AppLocalizations.of(context).almtbqyHthaAltlb,
-            value: context.priceString(request.amount),
+            value: context.dualPriceString(request.amount, request.currency),
           ),
         ],
       ),
@@ -450,7 +454,7 @@ class _Row extends StatelessWidget {
   final String label;
   final String value;
 
-  _Row({required this.icon, required this.label, required this.value});
+  const _Row({required this.icon, required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
@@ -483,7 +487,8 @@ class _Row extends StatelessWidget {
 
 class _MarketBreakdownCard extends StatelessWidget {
   final OrderItemBreakdownModel breakdown;
-  _MarketBreakdownCard({required this.breakdown});
+  final String currency;
+  const _MarketBreakdownCard({required this.breakdown, required this.currency});
 
   @override
   Widget build(BuildContext context) {
@@ -521,14 +526,14 @@ class _MarketBreakdownCard extends StatelessWidget {
           _Row(
             icon: Icons.sell_outlined,
             label: l.grossTotalLabel,
-            value: context.priceString(breakdown.grossTotal),
+            value: context.dualPriceString(breakdown.grossTotal, currency),
           ),
           if (breakdown.hasDiscount) ...[
             Divider(height: 1, indent: 16, endIndent: 16),
             _Row(
               icon: Icons.local_offer_outlined,
               label: l.discountAppliedLabel,
-              value: '-${context.priceString(breakdown.discountAmount)}',
+              value: '-${context.dualPriceString(breakdown.discountAmount, currency)}',
             ),
           ],
           if (breakdown.hasCashbackRedeemed) ...[
@@ -542,7 +547,10 @@ class _MarketBreakdownCard extends StatelessWidget {
                   SizedBox(width: 10),
                   Text(
                     l.cashbackRedeemed(
-                      breakdown.cashbackRedeemedAmount.toStringAsFixed(2),
+                      context.dualPriceString(
+                        breakdown.cashbackRedeemedAmount,
+                        currency,
+                      ),
                     ),
                     style: TextStyle(fontSize: 13, color: AppColors.textPrimary),
                   ),
@@ -561,7 +569,10 @@ class _MarketBreakdownCard extends StatelessWidget {
                   SizedBox(width: 10),
                   Text(
                     l.cashbackEarned(
-                      breakdown.cashbackEarnedAmount.toStringAsFixed(2),
+                      context.dualPriceString(
+                        breakdown.cashbackEarnedAmount,
+                        currency,
+                      ),
                     ),
                     style: TextStyle(fontSize: 13, color: AppColors.textPrimary),
                   ),
@@ -579,7 +590,7 @@ class _MarketBreakdownCard extends StatelessWidget {
 
 class _NotesCard extends StatelessWidget {
   final PaymentRequestModel request;
-  _NotesCard({required this.request});
+  const _NotesCard({required this.request});
 
   @override
   Widget build(BuildContext context) {
@@ -627,7 +638,7 @@ class _NoteChip extends StatelessWidget {
   final String text;
   final bool isRed;
 
-  _NoteChip({required this.label, required this.text, this.isRed = false});
+  const _NoteChip({required this.label, required this.text, this.isRed = false});
 
   @override
   Widget build(BuildContext context) {
@@ -666,7 +677,7 @@ class _NoteChip extends StatelessWidget {
 
 class _ProofCard extends StatelessWidget {
   final String url;
-  _ProofCard({required this.url});
+  const _ProofCard({required this.url});
 
   bool get _isImage =>
       url.toLowerCase().endsWith('.jpg') ||
@@ -715,7 +726,7 @@ class _ProofCard extends StatelessWidget {
 
 class _ProofFallbackLink extends StatelessWidget {
   final String label;
-  _ProofFallbackLink({required this.label});
+  const _ProofFallbackLink({required this.label});
 
   @override
   Widget build(BuildContext context) {
@@ -749,7 +760,7 @@ class _SellerActions extends StatefulWidget {
   final PaymentRequestModel request;
   final bool isActing;
 
-  _SellerActions({required this.request, required this.isActing});
+  const _SellerActions({required this.request, required this.isActing});
 
   @override
   State<_SellerActions> createState() => _SellerActionsState();

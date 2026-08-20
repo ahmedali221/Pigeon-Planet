@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../core/currency/currency_amount.dart';
 import 'order_item_model.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 
@@ -8,6 +9,7 @@ class OrderModel extends Equatable {
   final String status;
   final double totalPrice;
   final String? totalAmount;
+  final List<CurrencyAmount> totalByCurrency;
   final String? customerName;
   final String? customerUsername;
   final String? customerPhone;
@@ -23,6 +25,7 @@ class OrderModel extends Equatable {
     required this.status,
     required this.totalPrice,
     this.totalAmount,
+    required this.totalByCurrency,
     this.customerName,
     this.customerUsername,
     this.customerPhone,
@@ -42,6 +45,7 @@ class OrderModel extends Equatable {
         totalPrice:
             double.tryParse(json['total_price']?.toString() ?? '') ?? 0.0,
         totalAmount: json['total_amount'] as String?,
+        totalByCurrency: CurrencyAmount.listFromJson(json['total_by_currency']),
         customerName: json['customer_name'] as String?,
         customerUsername: json['customer_username'] as String?,
         customerPhone: json['customer_phone'] as String?,
@@ -80,6 +84,7 @@ class OrderModel extends Equatable {
         status,
         totalPrice,
         totalAmount,
+        totalByCurrency,
         customerName,
         customerUsername,
         customerPhone,

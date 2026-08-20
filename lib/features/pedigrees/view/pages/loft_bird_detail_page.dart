@@ -455,8 +455,15 @@ class _AncestorTile extends StatelessWidget {
       _ => AppColors.textSecondary,
     };
 
+    // Ancestors extracted from an AI/OCR scan have no `birdId` (they aren't
+    // standalone birds — see `PedigreeTreeCubit._walkAncestorTree`), so
+    // there's no bird record to open; the tile is display-only for them.
+    final isOpenable = node.birdId != null;
+
     return GestureDetector(
-      onTap: () => openPedigreeTreeNode(
+      onTap: !isOpenable
+          ? null
+          : () => openPedigreeTreeNode(
         context: context,
         treeKey: treeKey,
         position: node.position,
@@ -541,12 +548,14 @@ class _AncestorTile extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 8),
-            const Icon(
-              Icons.arrow_back_ios_rounded,
-              color: AppColors.textSecondary,
-              size: 14,
-            ),
+            if (isOpenable) ...[
+              const SizedBox(width: 8),
+              const Icon(
+                Icons.arrow_back_ios_rounded,
+                color: AppColors.textSecondary,
+                size: 14,
+              ),
+            ],
           ],
         ),
       ),

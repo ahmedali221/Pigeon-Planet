@@ -13,6 +13,7 @@ import '../../../../features/cart/viewmodel/cart_bloc.dart';
 import '../../../../features/chat/view/pages/conversations_page.dart';
 import '../../../../features/chat/viewmodel/chat_badge_cubit.dart';
 import '../../../../features/chat/viewmodel/chat_bloc.dart';
+import '../../../../features/complaints/view/pages/complaints_page.dart';
 import '../../../../features/notifications/view/pages/notifications_page.dart';
 import '../../../../features/payments/view/pages/payments_page.dart';
 import '../../../../features/home/view/pages/points_history_page.dart';
@@ -36,12 +37,21 @@ class HomeDrawer extends StatelessWidget {
   final int unreadCount;
   final String? sellerNickname;
 
-  HomeDrawer({
+  /// True when the active profile is still pending admin approval. While
+  /// pending, only the `COMPLAINT` resource is allowed on the backend, so
+  /// every seller/customer business tile is hidden here — kept: viewing
+  /// notifications, contacting support, filing a complaint, switching
+  /// language, and logging out (defense in depth; the backend permission
+  /// layer is the real enforcement).
+  final bool isPending;
+
+  const HomeDrawer({
     super.key,
     required this.authUser,
     required this.isSeller,
     required this.unreadCount,
     this.sellerNickname,
+    this.isPending = false,
   });
 
   @override
@@ -62,22 +72,23 @@ class HomeDrawer extends StatelessWidget {
                   unreadCount: unreadCount,
                   isSeller: isSeller,
                 ),
-                _ConversationsTile(isSeller: isSeller),
-                if (isSeller) _ProfileSwitcherTile(),
-                if (isSeller) _PackageTile(),
-                if (isSeller) _MySponsorsTile(),
-                if (isSeller) _TransferOwnershipTile(),
-                if (isSeller) _RoomsControlTile(),
-                _BadgesTile(),
+                if (!isPending) _ConversationsTile(isSeller: isSeller),
+                if (isSeller && !isPending) _ProfileSwitcherTile(),
+                if (isSeller && !isPending) _PackageTile(),
+                if (isSeller && !isPending) _MySponsorsTile(),
+                if (isSeller && !isPending) _TransferOwnershipTile(),
+                if (isSeller && !isPending) _RoomsControlTile(),
+                if (!isPending) _BadgesTile(isSeller: isSeller),
                 const _SupportTile(),
-                if (isSeller) const _SellerTermsTile(),
-                if (isSeller) _SellerOrdersTile(),
-                if (isSeller) _SellerPaymentsTile(),
-                if (!isSeller) _CustomerOwnershipTile(),
-                if (!isSeller) const _CustomerPointsHistoryTile(),
-                if (!isSeller) _CartTile(),
-                if (!isSeller) _OrdersTile(),
-                if (!isSeller) _CustomerPaymentsTile(),
+                if (isPending) const _ComplaintsTile(),
+                if (isSeller && !isPending) const _SellerTermsTile(),
+                if (isSeller && !isPending) _SellerOrdersTile(),
+                if (isSeller && !isPending) _SellerPaymentsTile(),
+                if (!isSeller && !isPending) _CustomerOwnershipTile(),
+                if (!isSeller && !isPending) const _CustomerPointsHistoryTile(),
+                if (!isSeller && !isPending) _CartTile(),
+                if (!isSeller && !isPending) _OrdersTile(),
+                if (!isSeller && !isPending) _CustomerPaymentsTile(),
                 _LanguageTile(),
               ],
             ),
@@ -96,7 +107,7 @@ class _DrawerHeader extends StatelessWidget {
   final bool isSeller;
   final String? sellerNickname;
 
-  _DrawerHeader({
+  const _DrawerHeader({
     required this.authUser,
     required this.isSeller,
     this.sellerNickname,
@@ -161,7 +172,7 @@ class _NotificationsTile extends StatelessWidget {
   final int unreadCount;
   final bool isSeller;
 
-  _NotificationsTile({required this.unreadCount, required this.isSeller});
+  const _NotificationsTile({required this.unreadCount, required this.isSeller});
 
   @override
   Widget build(BuildContext context) {
@@ -219,7 +230,7 @@ class _NotificationsTile extends StatelessWidget {
 class _ConversationsTile extends StatelessWidget {
   final bool isSeller;
 
-  _ConversationsTile({required this.isSeller});
+  const _ConversationsTile({required this.isSeller});
 
   @override
   Widget build(BuildContext context) {
@@ -282,7 +293,7 @@ class _ConversationsTile extends StatelessWidget {
 }
 
 class _ProfileSwitcherTile extends StatelessWidget {
-  _ProfileSwitcherTile();
+  const _ProfileSwitcherTile();
 
   @override
   Widget build(BuildContext context) {
@@ -305,7 +316,7 @@ class _ProfileSwitcherTile extends StatelessWidget {
 }
 
 class _PackageTile extends StatelessWidget {
-  _PackageTile();
+  const _PackageTile();
 
   @override
   Widget build(BuildContext context) {
@@ -328,7 +339,7 @@ class _PackageTile extends StatelessWidget {
 }
 
 class _MySponsorsTile extends StatelessWidget {
-  _MySponsorsTile();
+  const _MySponsorsTile();
 
   @override
   Widget build(BuildContext context) {
@@ -351,7 +362,7 @@ class _MySponsorsTile extends StatelessWidget {
 }
 
 class _TransferOwnershipTile extends StatelessWidget {
-  _TransferOwnershipTile();
+  const _TransferOwnershipTile();
 
   @override
   Widget build(BuildContext context) {
@@ -375,7 +386,7 @@ class _TransferOwnershipTile extends StatelessWidget {
 }
 
 class _RoomsControlTile extends StatelessWidget {
-  _RoomsControlTile();
+  const _RoomsControlTile();
 
   @override
   Widget build(BuildContext context) {
@@ -427,7 +438,9 @@ class _SellerTermsTile extends StatelessWidget {
 }
 
 class _BadgesTile extends StatelessWidget {
-  _BadgesTile();
+  final bool isSeller;
+
+  const _BadgesTile({required this.isSeller});
 
   @override
   Widget build(BuildContext context) {
@@ -438,19 +451,26 @@ class _BadgesTile extends StatelessWidget {
         size: 24,
       ),
       title: Text(AppLocalizations.of(context).myBadges),
-      onTap: () {
+      onTap: () async {
         Navigator.pop(context);
-        Navigator.push(
+        await Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => SellerBadgesPage()),
         );
+        // Buying a badge here spends points — refresh so the home balance
+        // doesn't keep showing the stale pre-purchase total.
+        if (context.mounted) {
+          context.read<HomeBloc>().add(
+            HomeRefreshRequested(isSeller: isSeller),
+          );
+        }
       },
     );
   }
 }
 
 class _SellerOrdersTile extends StatelessWidget {
-  _SellerOrdersTile();
+  const _SellerOrdersTile();
 
   @override
   Widget build(BuildContext context) {
@@ -478,7 +498,7 @@ class _SellerOrdersTile extends StatelessWidget {
 }
 
 class _SellerPaymentsTile extends StatelessWidget {
-  _SellerPaymentsTile();
+  const _SellerPaymentsTile();
 
   @override
   Widget build(BuildContext context) {
@@ -501,7 +521,7 @@ class _SellerPaymentsTile extends StatelessWidget {
 }
 
 class _CustomerOwnershipTile extends StatelessWidget {
-  _CustomerOwnershipTile();
+  const _CustomerOwnershipTile();
 
   @override
   Widget build(BuildContext context) {
@@ -544,7 +564,7 @@ class _CustomerPointsHistoryTile extends StatelessWidget {
 }
 
 class _CartTile extends StatelessWidget {
-  _CartTile();
+  const _CartTile();
 
   @override
   Widget build(BuildContext context) {
@@ -578,7 +598,7 @@ class _CartTile extends StatelessWidget {
 }
 
 class _OrdersTile extends StatelessWidget {
-  _OrdersTile();
+  const _OrdersTile();
 
   @override
   Widget build(BuildContext context) {
@@ -606,7 +626,7 @@ class _OrdersTile extends StatelessWidget {
 }
 
 class _CustomerPaymentsTile extends StatelessWidget {
-  _CustomerPaymentsTile();
+  const _CustomerPaymentsTile();
 
   @override
   Widget build(BuildContext context) {
@@ -651,8 +671,31 @@ class _SupportTile extends StatelessWidget {
   }
 }
 
+class _ComplaintsTile extends StatelessWidget {
+  const _ComplaintsTile();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: const Icon(
+        Icons.report_problem_outlined,
+        color: AppColors.pending,
+        size: 24,
+      ),
+      title: Text(AppLocalizations.of(context).complaints),
+      onTap: () {
+        Navigator.pop(context);
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const ComplaintsPage()),
+        );
+      },
+    );
+  }
+}
+
 class _LanguageTile extends StatelessWidget {
-  _LanguageTile();
+  const _LanguageTile();
 
   @override
   Widget build(BuildContext context) {
@@ -693,7 +736,7 @@ class _LanguageTile extends StatelessWidget {
 }
 
 class _LogoutTile extends StatelessWidget {
-  _LogoutTile();
+  const _LogoutTile();
 
   @override
   Widget build(BuildContext context) {

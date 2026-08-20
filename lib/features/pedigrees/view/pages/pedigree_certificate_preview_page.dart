@@ -1,430 +1,344 @@
-import 'dart:io';
-import 'dart:math' as math;
-import 'dart:ui' as ui;
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:pdf/pdf.dart';
-import 'package:pdf/widgets.dart' as pw;
-import 'package:share_plus/share_plus.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:printing/printing.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
-import '../../model/pedigree_certificate_template.dart';
+import '../../../subscriptions/view/pages/my_subscription_page.dart';
 import '../../model/pedigree_export_file_name.dart';
-import '../../model/pedigree_tree_model.dart';
-import '../widgets/pedigree_certificate.dart';
-import '../widgets/pedigree_title_color_picker.dart';
+import '../../model/pedigree_report_payload.dart';
+import '../../model/pedigree_report_template.dart';
+import '../../viewmodel/pedigree_certificate_cubit.dart';
+import '../widgets/pedigree_certificate.dart' show CertificateOwner;
+import '../widgets/pedigree_download_sheet.dart';
+import 'pedigree_generated_certificates_page.dart';
 import 'package:pigeon_planet/l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 
-enum _ExportKind { image, pdf }
-
-/// Shows the printable certificate exactly as it will be exported, and lets
-/// the user recolor each card's title (independently, not per generation)
-/// before sharing it as an image or PDF. Recoloring is only offered for
-/// templates whose [PedigreeCertificateTemplateX.supportsTitleColorCustomization]
-/// is true — the other templates have a fixed color identity by design.
-class PedigreeCertificatePreviewPage extends StatefulWidget {
-  final PedigreeCertificateTemplate template;
-  final PedigreeTree tree;
-  final String treeKey;
+/// Requests the backend-rendered PDF for [template] (a real external
+/// FastReport `pdf_id`, subscription-gated server-side) and displays the
+/// returned bytes — no client-side rendering happens here anymore.
+class PedigreeCertificatePreviewPage extends StatelessWidget {
+  final PedigreeReportTemplate template;
+  final int subjectBirdId;
+  final int generationDepth;
   final CertificateOwner? owner;
-  final Uint8List? birdImage;
-  final int maxGeneration;
-  final Map<String, Color>? initialTitleColors;
+  final String? birdImageUrl;
+  final String exportKey;
+  final Map<String, String> styleValues;
 
   const PedigreeCertificatePreviewPage({
     super.key,
     required this.template,
-    required this.tree,
-    required this.treeKey,
+    required this.subjectBirdId,
+    required this.generationDepth,
     required this.owner,
-    required this.birdImage,
-    required this.maxGeneration,
-    this.initialTitleColors,
+    required this.birdImageUrl,
+    required this.exportKey,
+    this.styleValues = const {},
   });
 
-  @override
-  State<PedigreeCertificatePreviewPage> createState() =>
-      _PedigreeCertificatePreviewPageState();
-}
-
-class _PedigreeCertificatePreviewPageState
-    extends State<PedigreeCertificatePreviewPage> {
-  final _repaintKey = GlobalKey();
-  late Map<String, Color> _titleColors;
-  bool _exporting = false;
-  bool _capturing = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _titleColors = {
-      for (final entry in widget.tree.nodes.entries)
-        entry.key:
-            widget.initialTitleColors?[entry.key] ??
-            AppColors.pedigreeGenerationColor(entry.value.generation),
-    };
-  }
-
-  Future<void> _pickColorForCard(String position) async {
-    final generation = widget.tree.nodes[position]?.generation ?? 0;
-    final current =
-        _titleColors[position] ?? AppColors.pedigreeGenerationColor(generation);
-    final chosen = await pickPedigreeTitleColor(context, current);
-    if (chosen != null) setState(() => _titleColors[position] = chosen);
-  }
-
-  Future<void> _export(_ExportKind kind) async {
-    if (_exporting) return;
-
-    final exportKey = widget.tree.nodes['']?.ringNumber ?? widget.treeKey;
-    final safeKey = sanitizePedigreeExportFileName(exportKey, fallback: 'bird');
-    final defaultBaseName =
-        'pedigree_${safeKey}_${DateTime.now().millisecondsSinceEpoch}';
-    final baseName = await showDialog<String>(
-      context: context,
-      builder: (_) =>
-          _PedigreeExportDialog(kind: kind, initialBaseName: defaultBaseName),
+  void _runGenerate(PedigreeCertificateCubit cubit) {
+    cubit.generate(
+      pdfId: template.pdfId,
+      subjectBirdId: subjectBirdId,
+      generationDepth: generationDepth,
+      supportedGenerations: template.generations,
+      owner: pedigreeOwnerPayload(owner),
+      customization: pedigreeCustomizationPayload(birdImageUrl),
+      templateName: template.title.isNotEmpty
+          ? template.title
+          : template.reportName,
+      styleValues: styleValues,
     );
-    if (baseName == null || !mounted) return;
-
-    setState(() => _exporting = true);
-
-    try {
-      final imageBytes = await _captureImageBytes();
-      if (imageBytes == null) throw Exception('capture failed');
-
-      if (kind == _ExportKind.image) {
-        await _openSystemExportSheet(
-          bytes: imageBytes,
-          baseName: baseName,
-          extension: 'png',
-          mimeType: 'image/png',
-          exportKey: exportKey,
-        );
-      } else {
-        final pdfBytes = await _buildPdf(imageBytes);
-        await _openSystemExportSheet(
-          bytes: pdfBytes,
-          baseName: baseName,
-          extension: 'pdf',
-          mimeType: 'application/pdf',
-          exportKey: exportKey,
-        );
-      }
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              kind == _ExportKind.image
-                  ? AppLocalizations.of(context).fshlTsdyrAlswra
-                  : AppLocalizations.of(context).fshlTsdyrMlf,
-            ),
-            backgroundColor: AppColors.error,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
-    } finally {
-      if (mounted) {
-        setState(() {
-          _exporting = false;
-          _capturing = false;
-        });
-      }
-    }
-  }
-
-  // Hides the on-card edit hint icon for the snapshot — it's a preview
-  // affordance only and must never end up baked into the exported file.
-  Future<Uint8List?> _captureImageBytes() async {
-    setState(() => _capturing = true);
-    await WidgetsBinding.instance.endOfFrame;
-    final boundary =
-        _repaintKey.currentContext?.findRenderObject()
-            as RenderRepaintBoundary?;
-    if (boundary == null) return null;
-    final longestSide = math.max(boundary.size.width, boundary.size.height);
-    final pixelRatio = math.min(2.0, 8000 / longestSide).clamp(1.0, 2.0);
-    final image = await boundary.toImage(pixelRatio: pixelRatio);
-    final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
-    if (mounted) setState(() => _capturing = false);
-    return byteData?.buffer.asUint8List();
-  }
-
-  Future<Uint8List> _buildPdf(Uint8List imageBytes) async {
-    final pdfDoc = pw.Document();
-    final pdfImage = pw.MemoryImage(imageBytes);
-    // Always a single standard A4 page — the certificate image is scaled
-    // down to fit inside it (never cropped or spread across more pages),
-    // whatever the tree's actual aspect ratio.
-    final pageFormat = PdfPageFormat(
-      PdfPageFormat.a4.width,
-      PdfPageFormat.a4.height,
-      marginAll: 0,
-    );
-    pdfDoc.addPage(
-      pw.Page(
-        pageFormat: pageFormat,
-        build: (_) => pw.Center(
-          child: pw.Image(
-            pdfImage,
-            width: pageFormat.availableWidth,
-            height: pageFormat.availableHeight,
-            fit: pw.BoxFit.contain,
-          ),
-        ),
-      ),
-    );
-    return pdfDoc.save();
-  }
-
-  /// Opens one native sheet containing file-saving destinations and all
-  /// installed apps that accept the generated file type.
-  Future<void> _openSystemExportSheet({
-    required Uint8List bytes,
-    required String baseName,
-    required String extension,
-    required String mimeType,
-    required String exportKey,
-  }) async {
-    final fileName = '$baseName.$extension';
-    final tempDir = await getTemporaryDirectory();
-    final file = File('${tempDir.path}/$fileName');
-    await file.writeAsBytes(bytes, flush: true);
-
-    if (!mounted) return;
-    final shareTitle = AppLocalizations.of(context).shhadaNsb2(exportKey);
-    await SharePlus.instance.share(
-      ShareParams(
-        files: [XFile(file.path, mimeType: mimeType, name: fileName)],
-        fileNameOverrides: [fileName],
-        text: shareTitle,
-        title: shareTitle,
-        subject: shareTitle,
-        sharePositionOrigin: _sharePositionOrigin(),
-      ),
-    );
-  }
-
-  Rect? _sharePositionOrigin() {
-    final renderObject = context.findRenderObject();
-    if (renderObject is! RenderBox || !renderObject.hasSize) return null;
-    return renderObject.localToGlobal(Offset.zero) & renderObject.size;
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.pageBackground,
-      appBar: PPWAppBar(
-        title: localizedText(ar: 'معاينة الشهادة', en: 'Certificate Preview'),
-        showCartAction: false,
+    return BlocProvider(
+      create: (_) {
+        final cubit = sl<PedigreeCertificateCubit>();
+        _runGenerate(cubit);
+        return cubit;
+      },
+      child: _PreviewView(
+        template: template,
+        subjectBirdId: subjectBirdId,
+        exportKey: exportKey,
+        onRetry: _runGenerate,
       ),
-      body: Column(
-        children: [
-          if (widget.template.supportsTitleColorCustomization) ...[
-            Container(
-              width: double.infinity,
-              color: Colors.white,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 10,
-              ),
-              child: Text(
-                localizedText(
-                  ar: 'اضغط على عنوان أي بطاقة (✏️) لتغيير لونها',
-                  en: 'Tap a card\'s title (✏️) to change its color',
-                ),
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
+    );
+  }
+}
+
+class _PreviewView extends StatelessWidget {
+  final PedigreeReportTemplate template;
+  final int subjectBirdId;
+  final String exportKey;
+  final ValueChanged<PedigreeCertificateCubit> onRetry;
+
+  const _PreviewView({
+    required this.template,
+    required this.subjectBirdId,
+    required this.exportKey,
+    required this.onRetry,
+  });
+
+  void _openSubscription(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const MySubscriptionPage()),
+    );
+  }
+
+  Future<void> _save(
+    BuildContext context,
+    Uint8List bytes,
+    String fileName,
+  ) async {
+    final outcome = await PedigreeDownloadSheet.showSave(
+      context,
+      bytes: bytes,
+      fileName: 'pedigree_$fileName',
+    );
+    if (outcome == null || !context.mounted) return;
+    await _showSavedConfirmation(context);
+  }
+
+  Future<void> _share(
+    BuildContext context,
+    Uint8List bytes,
+    String fileName,
+  ) {
+    return PedigreeDownloadSheet.showShare(
+      context,
+      bytes: bytes,
+      fileName: 'pedigree_$fileName',
+    );
+  }
+
+  Future<void> _showSavedConfirmation(BuildContext context) {
+    return showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        icon: const Icon(
+          Icons.check_circle_rounded,
+          color: AppColors.success,
+          size: 40,
+        ),
+        title: Text(
+          localizedText(ar: 'تم الحفظ بنجاح', en: 'Saved successfully'),
+          textAlign: TextAlign.center,
+        ),
+        content: Text(
+          localizedText(
+            ar: 'تم حفظ شهادة النسب على جهازك.',
+            en: 'The pedigree certificate has been saved to your device.',
+          ),
+          textAlign: TextAlign.center,
+        ),
+        actionsAlignment: MainAxisAlignment.center,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(localizedText(ar: 'إغلاق', en: 'Close')),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
             ),
-            const Divider(height: 1),
-          ],
-          Expanded(
-            child: InteractiveViewer(
-              constrained: false,
-              alignment: Alignment.topLeft,
-              boundaryMargin: const EdgeInsets.all(double.infinity),
-              minScale: 0.3,
-              maxScale: 3,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: RepaintBoundary(
-                  key: _repaintKey,
-                  child: PedigreeCertificate(
-                    template: widget.template,
-                    tree: widget.tree,
-                    treeKey: widget.treeKey,
-                    owner: widget.owner,
-                    birdImage: widget.birdImage,
-                    maxGeneration: widget.maxGeneration,
-                    titleColors: _titleColors,
-                    onTitleTap: widget.template.supportsTitleColorCustomization
-                        ? _pickColorForCard
-                        : null,
-                    showEditHint:
-                        !_capturing &&
-                        widget.template.supportsTitleColorCustomization,
-                  ),
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              if (!context.mounted) return;
+              // Swap this preview page out for the certificate history list
+              // (rather than pushing on top of it) so a back tap from there
+              // lands on the bird's pedigree tree page, not back here.
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                      PedigreeGeneratedCertificatesPage(birdId: subjectBirdId),
                 ),
+              );
+            },
+            child: Text(
+              localizedText(
+                ar: 'عرض الشهادات التي تم إنشاؤها',
+                en: 'View generated certificates',
               ),
             ),
           ),
         ],
       ),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-        child: Row(
-          children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: _exporting ? null : () => _export(_ExportKind.image),
-                icon: const Icon(Icons.image_rounded),
-                label: Text(AppLocalizations.of(context).migratedText134),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: FilledButton.icon(
-                onPressed: _exporting ? null : () => _export(_ExportKind.pdf),
-                icon: _exporting
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Icon(Icons.picture_as_pdf_rounded),
-                label: Text(AppLocalizations.of(context).migratedText135),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PedigreeExportDialog extends StatefulWidget {
-  const _PedigreeExportDialog({
-    required this.kind,
-    required this.initialBaseName,
-  });
-
-  final _ExportKind kind;
-  final String initialBaseName;
-
-  @override
-  State<_PedigreeExportDialog> createState() => _PedigreeExportDialogState();
-}
-
-class _PedigreeExportDialogState extends State<_PedigreeExportDialog> {
-  late final TextEditingController _fileNameController;
-  bool _showFileNameError = false;
-
-  String get _extension => widget.kind == _ExportKind.image ? '.png' : '.pdf';
-
-  @override
-  void initState() {
-    super.initState();
-    _fileNameController = TextEditingController(text: widget.initialBaseName);
-  }
-
-  @override
-  void dispose() {
-    _fileNameController.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    if (_fileNameController.text.trim().isEmpty) {
-      setState(() => _showFileNameError = true);
-      return;
-    }
-
-    Navigator.of(context).pop(
-      sanitizePedigreeExportFileName(
-        _fileNameController.text,
-        fallback: widget.initialBaseName,
-      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(
-        widget.kind == _ExportKind.image
-            ? l.pedigreeExportImageTitle
-            : l.pedigreeExportPdfTitle,
-      ),
-      content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 420),
+    return BlocBuilder<PedigreeCertificateCubit, PedigreeCertificateState>(
+      builder: (context, state) {
+        final bytes = state.generatedBytes;
+        final fileName = sanitizePedigreeExportFileName(
+          exportKey,
+          fallback: 'bird',
+        );
+        return Scaffold(
+          backgroundColor: AppColors.pageBackground,
+          appBar: PPWAppBar(
+            title: template.title.isNotEmpty ? template.title : template.reportName,
+            showCartAction: false,
+          ),
+          body: _buildBody(context, state, bytes, fileName),
+          bottomNavigationBar: bytes == null
+              ? null
+              : _ActionBar(
+                  onSave: () => _save(context, bytes, fileName),
+                  onShare: () => _share(context, bytes, fileName),
+                ),
+        );
+      },
+    );
+  }
+
+  Widget _buildBody(
+    BuildContext context,
+    PedigreeCertificateState state,
+    Uint8List? bytes,
+    String fileName,
+  ) {
+    if (state.generating) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (state.generateError != null) {
+      return _ErrorView(
+        message: state.generateError!,
+        onRetry: () => onRetry(context.read<PedigreeCertificateCubit>()),
+        onSubscribe: () => _openSubscription(context),
+      );
+    }
+    if (bytes == null) return const SizedBox.shrink();
+    return PdfPreview(
+      build: (format) async => bytes,
+      pdfFileName: 'pedigree_$fileName.pdf',
+      canChangePageFormat: false,
+      canChangeOrientation: false,
+      canDebug: false,
+      allowPrinting: false,
+      allowSharing: false,
+      useActions: false,
+      initialPageFormat: null,
+    );
+  }
+}
+
+class _ErrorView extends StatelessWidget {
+  final String message;
+  final VoidCallback onRetry;
+  final VoidCallback onSubscribe;
+
+  const _ErrorView({
+    required this.message,
+    required this.onRetry,
+    required this.onSubscribe,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TextField(
-              controller: _fileNameController,
-              autofocus: true,
-              maxLength: 100,
-              textInputAction: TextInputAction.done,
-              inputFormatters: [
-                FilteringTextInputFormatter.deny(
-                  RegExp(r'[<>:"/\\|?*\x00-\x1F]'),
+            const Icon(
+              Icons.error_outline_rounded,
+              size: 56,
+              color: AppColors.error,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
+            ),
+            const SizedBox(height: 20),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: onRetry,
+                  icon: const Icon(Icons.refresh_rounded, size: 18),
+                  label: Text(AppLocalizations.of(context).retry),
+                ),
+                const SizedBox(width: 12),
+                ElevatedButton(
+                  onPressed: onSubscribe,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    minimumSize: Size.zero,
+                  ),
+                  child: Text(
+                    localizedText(ar: 'إدارة الاشتراك', en: 'Manage subscription'),
+                  ),
                 ),
               ],
-              decoration: InputDecoration(
-                labelText: l.pedigreeExportFileNameLabel,
-                suffixText: _extension,
-                errorText: _showFileNameError
-                    ? l.pedigreeExportFileNameRequiredError
-                    : null,
-              ),
-              onChanged: (_) {
-                if (_showFileNameError) {
-                  setState(() => _showFileNameError = false);
-                }
-              },
-              onSubmitted: (_) => _submit(),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              l.pedigreeExportShareHint,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
             ),
           ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l.cancel),
+    );
+  }
+}
+
+/// Save/share action row shown under the PDF preview. Each button opens its
+/// own PDF-or-image format picker via [PedigreeDownloadSheet] — save writes
+/// to disk/gallery, share hands the file to the native share sheet.
+class _ActionBar extends StatelessWidget {
+  final VoidCallback onSave;
+  final VoidCallback onShare;
+
+  const _ActionBar({required this.onSave, required this.onShare});
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: ElevatedButton.icon(
+                onPressed: onSave,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+                icon: const Icon(Icons.download_rounded, size: 20),
+                label: Text(localizedText(ar: 'حفظ', en: 'Save')),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: onShare,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.primary,
+                  side: const BorderSide(color: AppColors.primary),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+                icon: const Icon(Icons.share_rounded, size: 20),
+                label: Text(localizedText(ar: 'مشاركة', en: 'Share')),
+              ),
+            ),
+          ],
         ),
-        FilledButton.icon(
-          onPressed: _submit,
-          icon: const Icon(Icons.save_alt_rounded),
-          label: Text(l.save),
-        ),
-      ],
+      ),
     );
   }
 }

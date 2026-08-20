@@ -63,25 +63,23 @@ class RealAuthRemoteDataSource implements AuthRemoteDataSource {
     required String password,
     required String country,
     required String username,
+    String? loftName,
     String? avatarPath,
   }) async {
-    final countryCode = _toCountryCode(country);
-    final currency = _toCurrency(country);
+    final currency = _defaultCurrencyForCountry(country);
     await _dio.post(
       ApiConstants.registerCustomer,
       data: await _buildRegisterBody(
         username: username,
         phoneNumber: phoneNumber,
         password: password,
-        countryCode: countryCode,
+        countryCode: country,
         currency: currency,
+        loftName: loftName,
         avatarPath: avatarPath,
       ),
     );
-    await _tokenStorage.saveCustomerMeta(
-      country: countryCode,
-      currency: currency,
-    );
+    await _tokenStorage.saveCustomerMeta(country: country, currency: currency);
     return login(phoneNumber: phoneNumber, password: password);
   }
 
@@ -92,27 +90,23 @@ class RealAuthRemoteDataSource implements AuthRemoteDataSource {
     required String country,
     required String username,
     required String loftName,
+    required String currency,
     String? avatarPath,
   }) async {
-    final countryCode = _toCountryCode(country);
-    final currency = _toCurrency(country);
     await _dio.post(
       ApiConstants.registerCustomer,
       data: await _buildRegisterBody(
         username: username,
         phoneNumber: phoneNumber,
         password: password,
-        countryCode: countryCode,
+        countryCode: country,
         currency: currency,
         avatarPath: avatarPath,
       ),
     );
-    await _tokenStorage.saveCustomerMeta(
-      country: countryCode,
-      currency: currency,
-    );
+    await _tokenStorage.saveCustomerMeta(country: country, currency: currency);
     await login(phoneNumber: phoneNumber, password: password);
-    await createSellerProfile(loftName: loftName);
+    await createSellerProfile(loftName: loftName, currency: currency);
     return switchProfile('Seller');
   }
 
@@ -122,6 +116,7 @@ class RealAuthRemoteDataSource implements AuthRemoteDataSource {
     required String password,
     required String countryCode,
     required String currency,
+    String? loftName,
     String? avatarPath,
   }) async {
     String? avatarUrl;
@@ -135,6 +130,7 @@ class RealAuthRemoteDataSource implements AuthRemoteDataSource {
       'customer_profile': {
         'country': countryCode,
         'currency': currency,
+        if ((loftName ?? '').isNotEmpty) 'loft_name': loftName,
         ...?avatarUrl != null ? {'avatar_url': avatarUrl} : null,
       },
     };
@@ -274,7 +270,7 @@ class RealAuthRemoteDataSource implements AuthRemoteDataSource {
   }
 
   @override
-  Future<void> createSellerProfile({String? loftName}) async {
+  Future<void> createSellerProfile({String? loftName, String? currency}) async {
     var meta = await _tokenStorage.getCustomerMeta();
 
     if (meta == null) {
@@ -293,26 +289,28 @@ class RealAuthRemoteDataSource implements AuthRemoteDataSource {
         profile = Map<String, dynamic>.from(data);
       }
       final country = profile['country'] as String? ?? 'EG';
-      final currency = profile['currency'] as String? ?? 'EGP';
-      meta = (country: country, currency: currency);
+      final metaCurrency = profile['currency'] as String? ?? 'EGP';
+      meta = (country: country, currency: metaCurrency);
       await _tokenStorage.saveCustomerMeta(
         country: country,
-        currency: currency,
+        currency: metaCurrency,
       );
     }
+
+    final resolvedCurrency = currency ?? meta.currency;
 
     try {
       await _dio.post(
         ApiConstants.mySellers,
         data: {
           'country': meta.country,
-          'currency': meta.currency,
+          'currency': resolvedCurrency,
           if ((loftName ?? '').isNotEmpty) 'loft_name': loftName,
         },
       );
-    } on DioException catch (e) {
+    } on ApiException catch (e) {
       // 400 = "Profile already exists" — not an error, proceed to switch
-      if (e.response?.statusCode == 400) return;
+      if (e.statusCode == 400) return;
       rethrow;
     }
   }
@@ -323,73 +321,42 @@ class RealAuthRemoteDataSource implements AuthRemoteDataSource {
     await _tokenStorage.clearCustomerMeta();
   }
 
-  // Maps country name/code → ISO 2-letter code the backend expects
-  String _toCountryCode(String country) {
-    final map = {
-      localizedText(ar: 'مصر', en: 'Egypt'): 'EG',
-      localizedText(ar: 'السعودية', en: 'Saudi Arabia'): 'SA',
-      localizedText(ar: 'الإمارات', en: 'The UAE'): 'AE',
-      localizedText(ar: 'الكويت', en: 'Kuwait'): 'KW',
-      localizedText(ar: 'قطر', en: 'Qatar'): 'QA',
-      localizedText(ar: 'البحرين', en: 'Bahrain'): 'BH',
-      localizedText(ar: 'عمان', en: 'Oman'): 'OM',
-      localizedText(ar: 'الأردن', en: 'Jordan'): 'JO',
-      localizedText(ar: 'العراق', en: 'Iraq'): 'IQ',
-      localizedText(ar: 'لبنان', en: 'Lebanon'): 'LB',
-      localizedText(ar: 'سوريا', en: 'Syria'): 'SY',
-      localizedText(ar: 'ليبيا', en: 'Libya'): 'LY',
-      localizedText(ar: 'تونس', en: 'Tunisia'): 'TN',
-      localizedText(ar: 'المغرب', en: 'Morocco'): 'MA',
-      localizedText(ar: 'الجزائر', en: 'Algeria'): 'DZ',
-      localizedText(ar: 'السودان', en: 'Sudan'): 'SD',
-      localizedText(ar: 'اليمن', en: 'Yemen'): 'YE',
-      localizedText(ar: 'فلسطين', en: 'Palestine'): 'PS',
-      'egypt': 'EG',
-      'saudi': 'SA',
-      'uae': 'AE',
-      'kuwait': 'KW',
-      'qatar': 'QA',
-      'bahrain': 'BH',
-      'oman': 'OM',
-      'jordan': 'JO',
-      'iraq': 'IQ',
-      'lebanon': 'LB',
-      'syria': 'SY',
-      'libya': 'LY',
-      'tunisia': 'TN',
-      'morocco': 'MA',
-      'algeria': 'DZ',
-      'sudan': 'SD',
-      'yemen': 'YE',
-      'palestine': 'PS',
-    };
-    final key = country.toLowerCase().trim();
-    return map[country] ?? map[key] ?? 'EG';
-  }
+  // Best-guess currency for a country whose signup form doesn't ask the
+  // user to pick one explicitly (customer signup — sellers pick their own
+  // currency in the form, see RegisterProviderPage). Only ever resolves to
+  // one of the 20 currencies the backend's CurrencyOptions actually
+  // accepts; anything not in this list falls back to USD rather than a
+  // currency the backend would reject.
+  static const Map<String, String> _countryCurrency = {
+    'EG': 'EGP',
+    'AE': 'AED',
+    'SA': 'SAR',
+    'KW': 'KWD',
+    'QA': 'QAR',
+    'BH': 'BHD',
+    'OM': 'OMR',
+    'JO': 'JOD',
+    'LB': 'LBP',
+    'MA': 'MAD',
+    'TN': 'TND',
+    'DZ': 'DZD',
+    'LY': 'LYD',
+    'SD': 'SDG',
+    'YE': 'YER',
+    'CN': 'CNY',
+    'JP': 'JPY',
+    'GB': 'GBP',
+    'US': 'USD',
+    // Eurozone
+    'AT': 'EUR', 'BE': 'EUR', 'CY': 'EUR', 'EE': 'EUR', 'FI': 'EUR',
+    'FR': 'EUR', 'DE': 'EUR', 'GR': 'EUR', 'IE': 'EUR', 'IT': 'EUR',
+    'LV': 'EUR', 'LT': 'EUR', 'LU': 'EUR', 'MT': 'EUR', 'NL': 'EUR',
+    'PT': 'EUR', 'SK': 'EUR', 'SI': 'EUR', 'ES': 'EUR', 'AD': 'EUR',
+    'MC': 'EUR', 'VA': 'EUR',
+  };
 
-  String _toCurrency(String country) {
-    const map = {
-      'EG': 'EGP',
-      'SA': 'SAR',
-      'AE': 'AED',
-      'KW': 'KWD',
-      'QA': 'QAR',
-      'BH': 'BHD',
-      'OM': 'OMR',
-      'JO': 'JOD',
-      'IQ': 'IQD',
-      'LB': 'LBP',
-      'SY': 'SYP',
-      'LY': 'LYD',
-      'TN': 'TND',
-      'MA': 'MAD',
-      'DZ': 'DZD',
-      'SD': 'SDG',
-      'YE': 'YER',
-      'PS': 'ILS',
-    };
-    return map[_toCountryCode(country)] ?? 'EGP';
-  }
+  String _defaultCurrencyForCountry(String countryCode) =>
+      _countryCurrency[countryCode.trim().toUpperCase()] ?? 'USD';
 
   String? _avatarUrlFrom(Map<String, dynamic> payload) {
     final value = payload['avatar_url'] as String?;

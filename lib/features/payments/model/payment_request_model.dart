@@ -39,6 +39,7 @@ class PaymentRequestModel {
   final String status; // pending, approved, rejected, cancelled
   final String type; // auction, market  (mapped from request_type)
   final double amount;
+  final String currency;
   final String? buyerNote;
   final String? sellerNote;
   final int? auctionItemId;
@@ -67,6 +68,7 @@ class PaymentRequestModel {
     required this.status,
     required this.type,
     required this.amount,
+    this.currency = 'EGP',
     this.buyerNote,
     this.sellerNote,
     this.auctionItemId,
@@ -136,6 +138,7 @@ class PaymentRequestModel {
           json['type'] as String? ??
           'market',
       amount: double.tryParse(json['amount']?.toString() ?? '0') ?? 0.0,
+      currency: json['currency'] as String? ?? 'EGP',
       buyerNote: (json['buyer_note'] as String?)?.isEmpty == true
           ? null
           : json['buyer_note'] as String?,
@@ -185,6 +188,7 @@ class PaymentRequestModel {
     status: status ?? this.status,
     type: type,
     amount: amount,
+    currency: currency,
     buyerNote: buyerNote ?? this.buyerNote,
     sellerNote: sellerNote ?? this.sellerNote,
     auctionItemId: auctionItemId,

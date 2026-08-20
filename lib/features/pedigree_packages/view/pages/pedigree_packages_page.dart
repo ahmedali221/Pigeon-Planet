@@ -16,7 +16,7 @@ import '../../../../l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class PedigreePackagesPage extends StatelessWidget {
-  PedigreePackagesPage({super.key});
+  const PedigreePackagesPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +30,7 @@ class PedigreePackagesPage extends StatelessWidget {
 }
 
 class _PedigreePackagesView extends StatefulWidget {
-  _PedigreePackagesView();
+  const _PedigreePackagesView();
 
   @override
   State<_PedigreePackagesView> createState() => _PedigreePackagesViewState();
@@ -309,7 +309,7 @@ class _PedigreePackagesViewState extends State<_PedigreePackagesView> {
 }
 
 class _NoActivePackageBanner extends StatelessWidget {
-  _NoActivePackageBanner();
+  const _NoActivePackageBanner();
 
   @override
   Widget build(BuildContext context) {
@@ -339,7 +339,7 @@ class _NoActivePackageBanner extends StatelessWidget {
 class _PendingPedigreePackageBanner extends StatelessWidget {
   final PendingPedigreePackageModel pending;
 
-  _PendingPedigreePackageBanner({required this.pending});
+  const _PendingPedigreePackageBanner({required this.pending});
 
   @override
   Widget build(BuildContext context) {
@@ -461,7 +461,7 @@ class _PendingPedigreePackageBanner extends StatelessWidget {
 class _ActivePedigreePackageBanner extends StatelessWidget {
   final ActivePedigreePackageModel active;
 
-  _ActivePedigreePackageBanner({required this.active});
+  const _ActivePedigreePackageBanner({required this.active});
 
   String _formatDate(DateTime dt, AppLocalizations l10n) {
     final months = [
@@ -590,7 +590,7 @@ class _ActivePedigreePackageBanner extends StatelessWidget {
 class _WarningChip extends StatelessWidget {
   final String text;
 
-  _WarningChip({required this.text});
+  const _WarningChip({required this.text});
 
   @override
   Widget build(BuildContext context) {
@@ -625,7 +625,7 @@ class _WarningChip extends StatelessWidget {
 class _ProofPickerSheet extends StatefulWidget {
   final void Function(PlatformFile? file) onConfirm;
 
-  _ProofPickerSheet({required this.onConfirm});
+  const _ProofPickerSheet({required this.onConfirm});
 
   @override
   State<_ProofPickerSheet> createState() => _ProofPickerSheetState();
@@ -733,7 +733,7 @@ class _ErrorView extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
 
-  _ErrorView({required this.message, required this.onRetry});
+  const _ErrorView({required this.message, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {

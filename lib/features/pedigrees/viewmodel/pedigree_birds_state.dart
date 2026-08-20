@@ -16,6 +16,10 @@ class PedigreeBirdsState extends Equatable {
   final String? errorMessage;
   // Bumped after a successful save/delete so listeners can react (e.g. pop).
   final int saveTick;
+  // The bird returned by the most recent successful create/update — lets a
+  // listener (e.g. the post-save "what next?" chooser) act on it without a
+  // separate fetch.
+  final PedigreeBirdModel? lastSavedBird;
 
   const PedigreeBirdsState({
     this.status = PedigreeBirdsStatus.initial,
@@ -28,6 +32,7 @@ class PedigreeBirdsState extends Equatable {
     this.sexFilter = '',
     this.errorMessage,
     this.saveTick = 0,
+    this.lastSavedBird,
   });
 
   bool get isBusy =>
@@ -54,6 +59,7 @@ class PedigreeBirdsState extends Equatable {
     String? errorMessage,
     bool clearError = false,
     int? saveTick,
+    PedigreeBirdModel? lastSavedBird,
   }) {
     return PedigreeBirdsState(
       status: status ?? this.status,
@@ -66,6 +72,7 @@ class PedigreeBirdsState extends Equatable {
       sexFilter: sexFilter ?? this.sexFilter,
       errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
       saveTick: saveTick ?? this.saveTick,
+      lastSavedBird: lastSavedBird ?? this.lastSavedBird,
     );
   }
 
@@ -81,5 +88,6 @@ class PedigreeBirdsState extends Equatable {
     sexFilter,
     errorMessage,
     saveTick,
+    lastSavedBird,
   ];
 }

@@ -7,7 +7,7 @@ import '../../../../l10n/app_localizations.dart';
 class SellerStatsPage extends StatelessWidget {
   final SellerHomeSummary? summary;
 
-  SellerStatsPage({super.key, this.summary});
+  const SellerStatsPage({super.key, this.summary});
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +50,7 @@ class SellerStatsPage extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 class _StatsAppBar extends StatelessWidget {
   final SellerHomeSummary? summary;
-  _StatsAppBar({this.summary});
+  const _StatsAppBar({this.summary});
 
   @override
   Widget build(BuildContext context) {
@@ -262,7 +262,7 @@ class _StatsAppBar extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 class _KpiGrid extends StatelessWidget {
   final SellerHomeSummary? summary;
-  _KpiGrid({this.summary});
+  const _KpiGrid({this.summary});
 
   @override
   Widget build(BuildContext context) {
@@ -335,7 +335,7 @@ class _KpiCard extends StatelessWidget {
   final String trend;
   final bool trendUp;
 
-  _KpiCard({
+  const _KpiCard({
     required this.value,
     required this.label,
     required this.icon,
@@ -418,7 +418,7 @@ class _KpiCard extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 class _BalancePointsRow extends StatelessWidget {
   final SellerHomeSummary? summary;
-  _BalancePointsRow({this.summary});
+  const _BalancePointsRow({this.summary});
 
   @override
   Widget build(BuildContext context) {
@@ -466,7 +466,7 @@ class _FinanceCard extends StatelessWidget {
   final Color color;
   final Color bg;
 
-  _FinanceCard({
+  const _FinanceCard({
     required this.value,
     required this.label,
     required this.icon,
@@ -526,7 +526,7 @@ class _FinanceCard extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 class _WeeklyPerformance extends StatelessWidget {
   final int totalSoldCount;
-  _WeeklyPerformance({required this.totalSoldCount});
+  const _WeeklyPerformance({required this.totalSoldCount});
 
   List<String> _dayLabels(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -645,7 +645,7 @@ class _WeeklyPerformance extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 class _AccountHealth extends StatelessWidget {
   final SellerHomeSummary? summary;
-  _AccountHealth({this.summary});
+  const _AccountHealth({this.summary});
 
   @override
   Widget build(BuildContext context) {
@@ -758,7 +758,7 @@ class _HealthItem {
 
 class _HealthRow extends StatelessWidget {
   final _HealthItem item;
-  _HealthRow({required this.item});
+  const _HealthRow({required this.item});
 
   @override
   Widget build(BuildContext context) {
@@ -822,7 +822,7 @@ class _HealthRow extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 class _RecentActivity extends StatelessWidget {
   final List<SellerHomeNotification> notifications;
-  _RecentActivity({required this.notifications});
+  const _RecentActivity({required this.notifications});
 
   static Color _dot(String kind) {
     switch (kind) {
@@ -942,7 +942,7 @@ class _RecentActivity extends StatelessWidget {
 class _DecorCircle extends StatelessWidget {
   final double size;
   final double opacity;
-  _DecorCircle({required this.size, required this.opacity});
+  const _DecorCircle({required this.size, required this.opacity});
 
   @override
   Widget build(BuildContext context) {
@@ -961,7 +961,7 @@ class _MiniKpi extends StatelessWidget {
   final IconData icon;
   final String value;
   final String label;
-  _MiniKpi({required this.icon, required this.value, required this.label});
+  const _MiniKpi({required this.icon, required this.value, required this.label});
 
   @override
   Widget build(BuildContext context) {
@@ -991,7 +991,7 @@ class _MiniKpi extends StatelessWidget {
 }
 
 class _VertDivider extends StatelessWidget {
-  _VertDivider();
+  const _VertDivider();
 
   @override
   Widget build(BuildContext context) {
@@ -1011,7 +1011,7 @@ class _SectionTitle extends StatelessWidget {
   final IconData icon;
   final bool inline;
 
-  _SectionTitle({required this.label, required this.icon, this.inline = false});
+  const _SectionTitle({required this.label, required this.icon, this.inline = false});
 
   @override
   Widget build(BuildContext context) {

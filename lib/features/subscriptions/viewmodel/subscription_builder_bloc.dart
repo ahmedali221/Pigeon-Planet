@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:pigeon_planet/core/locale/localized_text.dart';
+import '../../pedigrees/model/pedigree_report_template.dart';
+import '../../pedigrees/model/pedigrees_repository.dart';
 import '../model/add_on_model.dart';
 import '../model/datasources/subscriptions_remote_datasource.dart';
 import '../model/duration_plan_model.dart';
@@ -11,13 +13,18 @@ import 'subscription_builder_state.dart';
 class SubscriptionBuilderBloc
     extends Bloc<SubscriptionBuilderEvent, SubscriptionBuilderState> {
   final SubscriptionsRemoteDataSource _datasource;
+  final PedigreesRepository _pedigreesRepository;
 
-  SubscriptionBuilderBloc({required SubscriptionsRemoteDataSource datasource})
-    : _datasource = datasource,
-      super(const SubscriptionBuilderState()) {
+  SubscriptionBuilderBloc({
+    required SubscriptionsRemoteDataSource datasource,
+    required PedigreesRepository pedigreesRepository,
+  }) : _datasource = datasource,
+       _pedigreesRepository = pedigreesRepository,
+       super(const SubscriptionBuilderState()) {
     on<BuilderLoadRequested>(_onLoad);
     on<BuilderDurationSelected>(_onDurationSelected);
     on<BuilderTierSelected>(_onTierSelected);
+    on<BuilderTemplateToggled>(_onTemplateToggled);
     on<BuilderAddonToggled>(_onAddonToggled);
     on<BuilderQuoteRequested>(_onQuoteRequested);
     on<BuilderSubmitRequested>(_onSubmitRequested);
@@ -33,11 +40,18 @@ class SubscriptionBuilderBloc
       List<DurationPlanModel>? durationPlans;
       List<PedigreeTierModel>? pedigreeTiers;
       List<AddOnModel>? addOns;
+      List<PedigreeReportTemplate> templates = const [];
 
       await Future.wait([
         _datasource.fetchDurationPlans().then((v) => durationPlans = v),
         _datasource.fetchPedigreeTiers().then((v) => pedigreeTiers = v),
         _datasource.fetchAddOns().then((v) => addOns = v),
+        // Best-effort: the external template provider being unreachable
+        // shouldn't block the whole builder — templates just show empty and
+        // the step surfaces its own retry affordance.
+        _pedigreesRepository.fetchReportTemplates().then(
+          (either) => templates = either.fold((_) => const [], (v) => v),
+        ),
       ]);
 
       final sortedDurations = [...?durationPlans]
@@ -53,6 +67,7 @@ class SubscriptionBuilderBloc
           durationPlans: sortedDurations,
           pedigreeTiers: sortedTiers,
           addOns: sortedAddons,
+          templates: templates,
         ),
       );
     } catch (_) {
@@ -80,7 +95,40 @@ class SubscriptionBuilderBloc
     BuilderTierSelected event,
     Emitter<SubscriptionBuilderState> emit,
   ) {
-    emit(state.copyWith(selectedPedigreeTierId: event.pedigreeTierId));
+    var selectedTemplateIds = state.selectedTemplateIds;
+    final tier = state.pedigreeTiers.where((t) => t.id == event.pedigreeTierId);
+    if (tier.isNotEmpty && !tier.first.isUnlimited) {
+      final limit = tier.first.templateLimit ?? 0;
+      if (selectedTemplateIds.length > limit) {
+        selectedTemplateIds = selectedTemplateIds.take(limit).toSet();
+      }
+    }
+    emit(
+      state.copyWith(
+        selectedPedigreeTierId: event.pedigreeTierId,
+        selectedTemplateIds: selectedTemplateIds,
+      ),
+    );
+  }
+
+  void _onTemplateToggled(
+    BuilderTemplateToggled event,
+    Emitter<SubscriptionBuilderState> emit,
+  ) {
+    final updated = Set<int>.from(state.selectedTemplateIds);
+    if (!updated.remove(event.pdfId)) {
+      final tier = state.selectedPedigreeTier;
+      final isTrial = state.selectedDurationPlan?.isTrial ?? false;
+      final limit = isTrial ? 1 : tier?.templateLimit;
+      final unlimited = !isTrial && (tier?.isUnlimited ?? false);
+      if (unlimited || limit == null || updated.length < limit) {
+        if (isTrial) updated.clear();
+        updated.add(event.pdfId);
+      } else {
+        return;
+      }
+    }
+    emit(state.copyWith(selectedTemplateIds: updated));
   }
 
   void _onAddonToggled(
@@ -105,6 +153,7 @@ class SubscriptionBuilderBloc
         durationPlanId: durationId,
         pedigreeTierId: tierId,
         addonIds: state.selectedAddonIds.toList(),
+        templateIds: state.selectedTemplateIds.toList(),
       );
       emit(
         state.copyWith(
@@ -147,6 +196,7 @@ class SubscriptionBuilderBloc
         durationPlanId: durationId,
         pedigreeTierId: tierId,
         addonIds: state.selectedAddonIds.toList(),
+        templateIds: state.selectedTemplateIds.toList(),
         proofFile: event.proofFile,
       );
       emit(state.copyWith(submitting: false, createdSubscription: created));

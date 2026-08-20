@@ -12,7 +12,7 @@ import '../../../../l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class NotificationsPage extends StatelessWidget {
-  NotificationsPage({super.key});
+  const NotificationsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +24,7 @@ class NotificationsPage extends StatelessWidget {
 }
 
 class _NotificationsView extends StatelessWidget {
-  _NotificationsView();
+  const _NotificationsView();
 
   @override
   Widget build(BuildContext context) {
@@ -150,7 +150,7 @@ class _NotificationsHeader extends StatelessWidget {
   final VoidCallback onRefresh;
   final VoidCallback? onMarkAll;
 
-  _NotificationsHeader({
+  const _NotificationsHeader({
     required this.unreadCount,
     required this.isLoading,
     required this.onBack,
@@ -236,7 +236,7 @@ class _NotificationsHeader extends StatelessWidget {
 // ── Empty & error states ──────────────────────────────────────────────────────
 
 class _EmptyView extends StatelessWidget {
-  _EmptyView();
+  const _EmptyView();
 
   @override
   Widget build(BuildContext context) {
@@ -264,7 +264,7 @@ class _ErrorView extends StatelessWidget {
   final String? message;
   final VoidCallback onRetry;
 
-  _ErrorView({this.message, required this.onRetry});
+  const _ErrorView({this.message, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -306,7 +306,7 @@ class _NotificationTile extends StatelessWidget {
   final NotificationModel item;
   final VoidCallback? onTap;
 
-  _NotificationTile({required this.item, this.onTap});
+  const _NotificationTile({required this.item, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -457,11 +457,6 @@ class _NotificationIcon extends StatelessWidget {
         AppColors.primaryLight,
         AppColors.primary,
       ),
-      NotificationType.auctionBuyNowSuccess => (
-        Icons.flash_on_rounded,
-        Color(0xFFFFF3E0),
-        Color(0xFFEF6C00),
-      ),
       NotificationType.orderItemPendingSeller => (
         Icons.hourglass_top_rounded,
         AppColors.blueLight,
@@ -537,6 +532,56 @@ class _NotificationIcon extends StatelessWidget {
         const Color(0xFFFFEBEE),
         const Color(0xFFE53935),
       ),
+      NotificationType.sellerPackageRequestApproved => (
+        Icons.verified_rounded,
+        const Color(0xFFE8F5E9),
+        const Color(0xFF2E7D32),
+      ),
+      NotificationType.sellerPackageRequestRejected => (
+        Icons.block_rounded,
+        const Color(0xFFFFEBEE),
+        const Color(0xFFE53935),
+      ),
+      NotificationType.subscriptionRequestApproved => (
+        Icons.verified_rounded,
+        const Color(0xFFE8F5E9),
+        const Color(0xFF2E7D32),
+      ),
+      NotificationType.subscriptionRequestRejected => (
+        Icons.block_rounded,
+        const Color(0xFFFFEBEE),
+        const Color(0xFFE53935),
+      ),
+      NotificationType.clockPaymentRequestApproved => (
+        Icons.verified_rounded,
+        const Color(0xFFE8F5E9),
+        const Color(0xFF2E7D32),
+      ),
+      NotificationType.clockPaymentRequestRejected => (
+        Icons.money_off_rounded,
+        const Color(0xFFFFEBEE),
+        const Color(0xFFE53935),
+      ),
+      NotificationType.accountApproved => (
+        Icons.verified_user_rounded,
+        const Color(0xFFE8F5E9),
+        const Color(0xFF2E7D32),
+      ),
+      NotificationType.accountSuspended => (
+        Icons.block_rounded,
+        const Color(0xFFFFEBEE),
+        const Color(0xFFE53935),
+      ),
+      NotificationType.accountRestored => (
+        Icons.verified_user_rounded,
+        const Color(0xFFE8F5E9),
+        const Color(0xFF2E7D32),
+      ),
+      NotificationType.balanceAdjusted => (
+        Icons.account_balance_wallet_rounded,
+        AppColors.blueLight,
+        AppColors.blue,
+      ),
       NotificationType.unknown => (
         Icons.notifications_rounded,
         AppColors.pageBackground,
@@ -559,7 +604,7 @@ class _LoadMoreButton extends StatelessWidget {
   final bool loading;
   final VoidCallback onTap;
 
-  _LoadMoreButton({required this.loading, required this.onTap});
+  const _LoadMoreButton({required this.loading, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

@@ -3,7 +3,7 @@ import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class PedigreeNode extends Equatable {
   // Position encoding: '' = subject, 'f' = father, 'm' = mother,
-  // 'ff' = father's father, 'fm' = father's mother, etc. Up to 6 chars (Gen 6).
+  // 'ff' = father's father, 'fm' = father's mother, etc. Up to 9 chars (Gen 9).
   final String position;
   final String ringNumber;
   final String? name;
@@ -61,7 +61,11 @@ class PedigreeNode extends Equatable {
       3 => localizedText(ar: 'الجيل الثالث', en: 'Third generation'),
       4 => localizedText(ar: 'الجيل الرابع', en: 'Fourth generation'),
       5 => localizedText(ar: 'الجيل الخامس', en: 'Fifth generation'),
-      _ => localizedText(ar: 'الجيل السادس', en: 'Sixth generation'),
+      6 => localizedText(ar: 'الجيل السادس', en: 'Sixth generation'),
+      7 => localizedText(ar: 'الجيل السابع', en: 'Seventh generation'),
+      8 => localizedText(ar: 'الجيل الثامن', en: 'Eighth generation'),
+      9 => localizedText(ar: 'الجيل التاسع', en: 'Ninth generation'),
+      _ => localizedText(ar: 'الجيل $gen', en: 'Generation $gen'),
     };
   }
 
@@ -130,8 +134,18 @@ class PedigreeNode extends Equatable {
 
 class PedigreeTree extends Equatable {
   final Map<String, PedigreeNode> nodes;
+  // The root bird's raw backend `ancestor_tree` JSON (nested father/mother,
+  // see `PedigreeReviewedBirdService` backend) — non-null (possibly `{}`)
+  // once the root bird has been through AI/OCR scan review, `null` for a
+  // bird whose ancestors are real, FK-linked `PedigreeBird`s (the manual
+  // tree editor). Kept around — not just the flattened [nodes] — so
+  // re-saving a scanned tree can merge edits into it (`PedigreeTreeCubit`)
+  // without dropping OCR-only fields the tree canvas doesn't expose (ring
+  // code, colour, life status, dates, ...) and without creating real
+  // `PedigreeBird` rows for ancestors.
+  final Map<String, dynamic>? rawAncestorTree;
 
-  const PedigreeTree({required this.nodes});
+  const PedigreeTree({required this.nodes, this.rawAncestorTree});
 
   List<PedigreeNode> nodesForGeneration(int gen) =>
       nodes.values.where((n) => n.generation == gen).toList();
@@ -155,5 +169,5 @@ class PedigreeTree extends Equatable {
   }
 
   @override
-  List<Object?> get props => [nodes];
+  List<Object?> get props => [nodes, rawAncestorTree];
 }

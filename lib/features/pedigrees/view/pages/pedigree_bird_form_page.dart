@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/locale/localized_text.dart';
+import '../../../../core/router/routes.dart';
 import '../../../../core/services/cloudinary_service.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../../auth/viewmodel/auth_bloc.dart';
@@ -14,11 +16,13 @@ import '../../model/pedigree_reference_data.dart';
 import '../../viewmodel/pedigree_birds_bloc.dart';
 import '../../viewmodel/pedigree_birds_event.dart';
 import '../../viewmodel/pedigree_birds_state.dart';
+import '../../viewmodel/pedigree_tree_cubit.dart';
 import '../widgets/pedigree_form_fields.dart';
 import '../widgets/pedigree_parent_field.dart';
 import '../widgets/pedigree_photo_field.dart';
 import '../widgets/pigeon_colour_picker.dart';
 import '../widgets/ring_number_field.dart';
+import 'pedigree_tree_page.dart';
 import '../../../../l10n/app_localizations.dart';
 
 /// Add / edit a pedigree bird.
@@ -77,8 +81,10 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
   String? _recordDate;
   int? _fatherId;
   String _fatherLabel = '';
+  String? _fatherBirthday;
   int? _motherId;
   String _motherLabel = '';
+  String? _motherBirthday;
   String? _localPhotoPath;
   String _photoUrl = '';
   bool _submitting = false;
@@ -121,11 +127,6 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
 
   bool get _sexLocked => !widget.isEdit && widget.initialSex != null;
 
-  // Gender is required for a pedigree bird, so 'unknown' isn't offered here.
-  static final _knownSexes = PedigreeRef.sexes
-      .where((o) => o.value != 'unknown')
-      .toList();
-
   // New birds only: default "owner name" to the seller's loft name, falling
   // back to the username when no loft name is set — still a plain editable
   // field, this just saves retyping your own name.
@@ -148,18 +149,20 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
   }
 
   Future<void> _seedParentLabels(PedigreeBirdModel b) async {
-    Future<String> label(int? id) async {
-      if (id == null) return '';
+    Future<PedigreeBirdModel?> fetch(int? id) async {
+      if (id == null) return null;
       final res = await _repo.getBird(id);
-      return res.fold((_) => '#$id', (bird) => bird.ringNumber);
+      return res.fold((_) => null, (bird) => bird);
     }
 
-    final f = await label(b.father);
-    final m = await label(b.mother);
+    final f = await fetch(b.father);
+    final m = await fetch(b.mother);
     if (!mounted) return;
     setState(() {
-      _fatherLabel = f;
-      _motherLabel = m;
+      _fatherLabel = f?.ringNumber ?? (b.father != null ? '#${b.father}' : '');
+      _fatherBirthday = f?.birthday;
+      _motherLabel = m?.ringNumber ?? (b.mother != null ? '#${b.mother}' : '');
+      _motherBirthday = m?.birthday;
     });
   }
 
@@ -199,18 +202,6 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
       _snack(l.pedigreeEnterRingNumberError);
       return;
     }
-    if (_localPhotoPath == null && _photoUrl.isEmpty) {
-      _snack(l.pedigreeAddPhotoError);
-      return;
-    }
-    if (_ownerCtrl.text.trim().isEmpty) {
-      _snack(l.pedigreeOwnerNameRequiredError);
-      return;
-    }
-    if (_sex == 'unknown') {
-      _snack(l.pedigreeGenderRequiredError);
-      return;
-    }
     if (_isSold &&
         (_salePriceCtrl.text.trim().isEmpty ||
             _buyerNameCtrl.text.trim().isEmpty ||
@@ -220,6 +211,14 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
     }
     if (_isOlr && _pointNameCtrl.text.trim().isEmpty) {
       _snack(l.pedigreeOlrPointNameRequiredError);
+      return;
+    }
+    if (_birthday != null &&
+        [_fatherBirthday, _motherBirthday].any(
+          (parentBirthday) =>
+              parentBirthday != null && parentBirthday.compareTo(_birthday!) >= 0,
+        )) {
+      _snack(l.pedigreeParentBirthdayInvalidError);
       return;
     }
 
@@ -301,6 +300,44 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
     Navigator.pop(context, bird);
   }
 
+  // Only reached right after a genuine "add" (not edit) via the shared
+  // PedigreeBirdsBloc — see the BlocListener above. Lets the user pick what
+  // to do next instead of always landing back on the bird list.
+  Future<void> _showPostSaveChoices(PedigreeBirdModel bird) async {
+    final bloc = context.read<PedigreeBirdsBloc>();
+    final action = await showModalBottomSheet<_PostSaveAction>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (_) => const _PostSaveChoiceSheet(),
+    );
+    if (!mounted) return;
+    switch (action) {
+      case _PostSaveAction.addAnother:
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) =>
+                BlocProvider.value(value: bloc, child: const PedigreeBirdFormPage()),
+          ),
+        );
+      case _PostSaveAction.viewPedigree:
+        final treeCubit = sl<PedigreeTreeCubit>()..load();
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => BlocProvider.value(
+              value: treeCubit,
+              child: PedigreeTreePage(treeKey: bird.ringNumber),
+            ),
+          ),
+        );
+      case _PostSaveAction.goHome:
+        context.go(AppRoutes.home);
+      case null:
+        Navigator.pop(context);
+    }
+  }
+
   void _snack(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message), backgroundColor: AppColors.error),
@@ -342,7 +379,14 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
           curr.status != PedigreeBirdsStatus.saving,
       listener: (context, state) {
         if (state.status == PedigreeBirdsStatus.loaded) {
-          Navigator.pop(context);
+          // Only the true "add" entry point (My Birds list) reaches here in
+          // create mode — editing an existing bird just pops as before.
+          final saved = state.lastSavedBird;
+          if (!widget.isEdit && saved != null) {
+            _showPostSaveChoices(saved);
+          } else {
+            Navigator.pop(context);
+          }
         } else if (state.status == PedigreeBirdsStatus.error) {
           setState(() => _submitting = false);
           _snack(state.errorMessage ?? l.pedigreeSaveFailedError);
@@ -495,7 +539,7 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
               else
                 _OptionDropdown(
                   value: _sex,
-                  options: _knownSexes,
+                  options: PedigreeRef.sexes,
                   onChanged: (v) => setState(() => _sex = v),
                 ),
               const SizedBox(height: 14),
@@ -518,10 +562,12 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
                 onSelected: (b) => setState(() {
                   _fatherId = b.id;
                   _fatherLabel = b.ringNumber;
+                  _fatherBirthday = b.birthday;
                 }),
                 onCleared: () => setState(() {
                   _fatherId = null;
                   _fatherLabel = '';
+                  _fatherBirthday = null;
                 }),
               ),
               const SizedBox(height: 14),
@@ -534,10 +580,12 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
                 onSelected: (b) => setState(() {
                   _motherId = b.id;
                   _motherLabel = b.ringNumber;
+                  _motherBirthday = b.birthday;
                 }),
                 onCleared: () => setState(() {
                   _motherId = null;
                   _motherLabel = '';
+                  _motherBirthday = null;
                 }),
               ),
               const SizedBox(height: 6),
@@ -606,6 +654,145 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
           ),
           const SizedBox(height: 20),
         ],
+      ),
+    );
+  }
+}
+
+// ── Post-save "what next?" chooser ────────────────────────────────────────────
+
+enum _PostSaveAction { addAnother, viewPedigree, goHome }
+
+class _PostSaveChoiceSheet extends StatelessWidget {
+  const _PostSaveChoiceSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 40,
+            height: 4,
+            decoration: BoxDecoration(
+              color: AppColors.border,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+          const SizedBox(height: 20),
+          Text(
+            localizedText(ar: 'تم إضافة الطائر بنجاح', en: 'Bird added successfully'),
+            style: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 20),
+          _PostSaveOptionTile(
+            icon: Icons.add_circle_outline_rounded,
+            iconColor: AppColors.primary,
+            title: localizedText(ar: 'إضافة طائر آخر', en: 'Add another bird'),
+            subtitle: localizedText(
+              ar: 'فتح نموذج جديد لإضافة طائر آخر',
+              en: 'Open a fresh form to add one more',
+            ),
+            onTap: () => Navigator.pop(context, _PostSaveAction.addAnother),
+          ),
+          const SizedBox(height: 12),
+          _PostSaveOptionTile(
+            icon: Icons.account_tree_outlined,
+            iconColor: AppColors.blue,
+            title: localizedText(ar: 'عرض شجرة النسب', en: 'View its pedigree'),
+            subtitle: localizedText(
+              ar: 'عرض شجرة النسب الخاصة بهذا الطائر',
+              en: "See this bird's pedigree tree",
+            ),
+            onTap: () => Navigator.pop(context, _PostSaveAction.viewPedigree),
+          ),
+          const SizedBox(height: 12),
+          _PostSaveOptionTile(
+            icon: Icons.home_outlined,
+            iconColor: AppColors.purple,
+            title: localizedText(ar: 'الذهاب للصفحة الرئيسية', en: 'Go to main page'),
+            subtitle: localizedText(
+              ar: 'الرجوع إلى الصفحة الرئيسية للتطبيق',
+              en: "Return to the app's home screen",
+            ),
+            onTap: () => Navigator.pop(context, _PostSaveAction.goHome),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PostSaveOptionTile extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const _PostSaveOptionTile({
+    required this.icon,
+    required this.iconColor,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.pageBackground,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: iconColor.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, color: iconColor, size: 22),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_left_rounded, color: AppColors.textHint),
+          ],
+        ),
       ),
     );
   }

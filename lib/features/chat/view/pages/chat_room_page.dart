@@ -15,7 +15,7 @@ class ChatRoomPage extends StatefulWidget {
   final int? receiverProfileId;
   final String partnerNickname;
 
-  ChatRoomPage({
+  const ChatRoomPage({
     super.key,
     this.conversationId,
     this.receiverProfileId,
@@ -304,7 +304,7 @@ class _MessageBubble extends StatelessWidget {
   final ChatMessageModel message;
   final bool isMine;
 
-  _MessageBubble({required this.message, required this.isMine});
+  const _MessageBubble({required this.message, required this.isMine});
 
   @override
   Widget build(BuildContext context) {

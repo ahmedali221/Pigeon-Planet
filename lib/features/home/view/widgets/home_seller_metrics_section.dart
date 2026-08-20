@@ -9,7 +9,7 @@ import '../../../../l10n/app_localizations.dart';
 class HomeSellerMetricsSection extends StatelessWidget {
   final SellerHomeSummary? summary;
 
-  HomeSellerMetricsSection({super.key, this.summary});
+  const HomeSellerMetricsSection({super.key, this.summary});
 
   @override
   Widget build(BuildContext context) {
@@ -101,7 +101,7 @@ class HomeSellerMetricsSection extends StatelessWidget {
 class _EngagementRow extends StatelessWidget {
   final SellerHomeSummary summary;
 
-  _EngagementRow({required this.summary});
+  const _EngagementRow({required this.summary});
 
   @override
   Widget build(BuildContext context) {
@@ -152,7 +152,7 @@ class _StatCell extends StatelessWidget {
   final String value;
   final String label;
 
-  _StatCell({
+  const _StatCell({
     required this.icon,
     required this.color,
     required this.value,
@@ -184,7 +184,7 @@ class _StatCell extends StatelessWidget {
 }
 
 class _VertDivider extends StatelessWidget {
-  _VertDivider();
+  const _VertDivider();
 
   @override
   Widget build(BuildContext context) {

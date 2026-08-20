@@ -1,6 +1,3 @@
-import 'dart:io';
-
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pigeon_planet/core/di/injection.dart';
@@ -11,16 +8,23 @@ import 'package:pigeon_planet/features/profile/viewmodel/display_name_cubit.dart
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
-import '../../model/pedigree_certificate_template.dart';
+import '../../model/pedigree_card_style_fields.dart';
+import '../../model/pedigree_report_template.dart';
+import '../../model/pedigree_style_parameter.dart';
 import '../../model/pedigree_tree_model.dart';
+import '../../viewmodel/pedigree_certificate_cubit.dart';
 import '../../viewmodel/pedigree_tree_cubit.dart';
+import '../widgets/pedigree_card_style_sheet.dart';
 import '../widgets/pedigree_certificate.dart';
-import '../widgets/pedigree_node_actions.dart';
+import '../widgets/pedigree_style_color_picker.dart';
 import '../widgets/pedigree_tree_canvas.dart';
+import '../widgets/pedigree_tree_inline_card.dart';
 import '../widgets/pedigree_tree_notes_board.dart';
 import 'pedigree_certificate_preview_page.dart';
+import 'pedigree_generated_certificates_page.dart';
 import 'pedigree_template_picker_page.dart';
 import 'package:pigeon_planet/l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
@@ -44,6 +48,16 @@ class _PedigreeTreePageState extends State<PedigreeTreePage> {
   int? _rootBirdId;
   bool _preparingExport = false;
 
+  // While non-null, the user is reviewing/editing bird data (via the normal
+  // tap-to-edit tree canvas) before generating a certificate with this
+  // template/generation depth — see `_CertificateReviewBar`. Style choices
+  // for that same review live in `_certificateCubit` (per-card palette icon
+  // on each tree card, see `pedigree_card_style_sheet.dart`) rather than
+  // local state, since the cards need a `BlocProvider` above them anyway.
+  PedigreeReportTemplate? _pendingTemplate;
+  int? _pendingGeneration;
+  final PedigreeCertificateCubit _certificateCubit = sl<PedigreeCertificateCubit>();
+
   @override
   void initState() {
     super.initState();
@@ -59,12 +73,10 @@ class _PedigreeTreePageState extends State<PedigreeTreePage> {
     }
   }
 
-  PedigreeTree _trimTree(PedigreeTree tree, int maxGeneration) {
-    final nodes = {
-      for (final entry in tree.nodes.entries)
-        if (entry.key.length <= maxGeneration) entry.key: entry.value,
-    };
-    return PedigreeTree(nodes: nodes);
+  @override
+  void dispose() {
+    _certificateCubit.close();
+    super.dispose();
   }
 
   List<int> _filledGenerations(PedigreeTree tree) {
@@ -130,138 +142,183 @@ class _PedigreeTreePageState extends State<PedigreeTreePage> {
     );
   }
 
-  Future<Uint8List?> _loadBirdImage(String? url) async {
-    final uri = Uri.tryParse(url?.trim() ?? '');
-    if (uri == null || !uri.hasScheme) return null;
-
-    final client = HttpClient()
-      ..connectionTimeout = const Duration(seconds: 12);
-    try {
-      final request = await client.getUrl(uri);
-      final response = await request.close();
-      if (response.statusCode < 200 || response.statusCode >= 300) return null;
-      // Await the response body before the finally block closes the client.
-      // Returning the pending Future here lets `close(force: true)` terminate
-      // the stream while it is still being consumed.
-      return await consolidateHttpClientResponseBytes(response);
-    } catch (_) {
-      return null;
-    } finally {
-      client.close(force: true);
-    }
+  void _cancelCertificateReview() {
+    setState(() {
+      _pendingTemplate = null;
+      _pendingGeneration = null;
+    });
   }
 
-  Future<void> _openCertificatePreview(
-    PedigreeTree tree,
-    int maxGeneration,
-    PedigreeCertificateTemplate template,
-  ) async {
-    if (_preparingExport) return;
+  Future<void> _continueToPreview(PedigreeTree tree) async {
+    final template = _pendingTemplate;
+    final maxGeneration = _pendingGeneration;
+    if (template == null || maxGeneration == null || _preparingExport) return;
+    final subjectBirdId = tree.nodes['']?.birdId;
+    if (subjectBirdId == null) return;
     setState(() => _preparingExport = true);
 
-    final exportTree = _trimTree(tree, maxGeneration);
-    final ownerFuture = _loadOwnerDetails();
-    final imageFuture = _loadBirdImage(exportTree.nodes['']?.photo);
-    final owner = await ownerFuture;
-    var birdImage = await imageFuture;
+    final owner = await _loadOwnerDetails();
     if (!mounted) return;
-    if (birdImage != null) {
-      try {
-        await precacheImage(MemoryImage(birdImage), context);
-      } catch (_) {
-        birdImage = null;
-      }
-    }
-    if (!mounted) return;
-    setState(() => _preparingExport = false);
+    final exportKey = tree.nodes['']?.ringNumber ?? _currentTreeKey;
+    final birdImageUrl = tree.nodes['']?.photo;
+    final styleValues = _certificateCubit.state.styleValues;
+    setState(() {
+      _preparingExport = false;
+      _pendingTemplate = null;
+      _pendingGeneration = null;
+    });
 
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => PedigreeCertificatePreviewPage(
           template: template,
-          tree: exportTree,
-          treeKey: _currentTreeKey,
+          subjectBirdId: subjectBirdId,
+          generationDepth: maxGeneration,
           owner: owner,
-          birdImage: birdImage,
-          maxGeneration: maxGeneration,
+          birdImageUrl: birdImageUrl,
+          exportKey: exportKey,
+          styleValues: styleValues,
         ),
       ),
     );
   }
 
-  void _openTemplatePicker(PedigreeTree tree, int maxGeneration) {
-    Navigator.push(
+  /// Returns whether a template was actually picked (`true`) vs. the picker
+  /// being dismissed via its own back arrow with no selection (`false`) —
+  /// callers use this to tell "user chose a template" apart from "user
+  /// backed out", since both close this same pushed route.
+  Future<bool> _openTemplatePicker(PedigreeTree tree, int maxGeneration) async {
+    final subjectBirdId = tree.nodes['']?.birdId;
+    if (subjectBirdId == null || _preparingExport) return false;
+    setState(() => _preparingExport = true);
+
+    final owner = await _loadOwnerDetails();
+    if (!mounted) return false;
+    final birdImageUrl = tree.nodes['']?.photo;
+    setState(() => _preparingExport = false);
+
+    final selected = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
         builder: (_) => PedigreeTemplatePickerPage(
+          subjectBirdId: subjectBirdId,
+          generationDepth: maxGeneration,
+          owner: owner,
+          birdImageUrl: birdImageUrl,
           onTemplateSelected: (template) {
-            Navigator.pop(context);
-            _openCertificatePreview(tree, maxGeneration, template);
+            setState(() {
+              _pendingTemplate = template;
+              _pendingGeneration = maxGeneration;
+            });
+            // Loads once here (not per-card, not per-rebuild) — every
+            // card's palette icon reads the same catalog off this cubit.
+            // The provider's style-parameters endpoint is off-by-one from
+            // this screen's own generation depth: `generation: N` only
+            // covers ancestor positions up to length (N-1) — e.g. `2`
+            // covers just the subject + direct parents, grandparent
+            // (length-2) fields only appear from `3` onward — and it 400s
+            // below `2`. So the deepest position this export can actually
+            // show needs `maxGeneration + 1`, clamped to the provider's own
+            // hard cap of 6 (`PEDIGREE_MAX_GENERATION_DEPTH` server-side;
+            // deeper than that simply isn't offered by any template).
+            _certificateCubit.loadStyleParameters(
+              shape: template.pdfId,
+              generation: (maxGeneration + 1).clamp(2, 6),
+            );
+            Navigator.pop(context, true);
           },
         ),
       ),
     );
+    return selected ?? false;
   }
 
-  // All 7 generations (subject + 6 ancestor generations) are always offered
-  // — even ones the user hasn't filled in yet — so the exported certificate
-  // can show a full, deeper grid on request; empty slots just render as
-  // blank placeholder cards. Default selection still lands on the deepest
-  // generation actually filled in, so the common case needs no scrolling.
-  static const _allGenerations = [0, 1, 2, 3, 4, 5, 6];
+  // Every generation the provider actually supports is offered — even ones
+  // the user hasn't filled in yet — so the exported certificate can show a
+  // full, deeper grid on request; empty slots just render as blank
+  // placeholder cards. `0` and `1` ("subject only" / "subject + parents")
+  // are deliberately excluded: the live provider rejects `generation_depth`
+  // below 2 for every single template (`GET /pedigrees/templates/` always
+  // reports `generations` starting at 2 — verified live, not a client-side
+  // guess), so offering them would just be a guaranteed 400 on generate.
+  static const _allGenerations = [2, 3, 4, 5, 6];
 
   void _showExportSheet(PedigreeTree tree) {
-    var selected = _filledGenerations(tree).last;
+    // Default selection lands on the deepest generation actually filled in,
+    // so the common case needs no scrolling — but floored to the provider's
+    // real minimum (2) so a shallow tree (e.g. only direct parents added)
+    // doesn't default to an unsupported choice.
+    var selected = _filledGenerations(tree).last.clamp(2, 6);
 
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (sheetContext) => StatefulBuilder(
-        builder: (sheetContext, setSheetState) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 16),
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: AppColors.border,
-                      borderRadius: BorderRadius.circular(2),
+        builder: (sheetContext, setSheetState) => ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(sheetContext).size.height * 0.85,
+          ),
+          child: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      margin: const EdgeInsets.only(bottom: 16),
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppColors.border,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
                     ),
                   ),
-                ),
-                Text(
-                  AppLocalizations.of(context).migratedText133,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                  Text(
+                    AppLocalizations.of(context).migratedText133,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final generation in _allGenerations)
-                      ChoiceChip(
+                  const SizedBox(height: 12),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      // Chips size to the sheet's own width rather than a
+                      // fixed guess, so they read as one balanced grid on
+                      // both narrow phones and wide tablets instead of
+                      // wrapping unevenly or leaving a lopsided last row.
+                      // A minimum column width keeps labels legible even
+                      // when the system font-scale setting is increased.
+                      const spacing = 8.0;
+                      const minChipWidth = 96.0;
+                      final columns = (constraints.maxWidth /
+                              (minChipWidth + spacing))
+                          .floor()
+                          .clamp(2, 4);
+                      final chipWidth =
+                          (constraints.maxWidth - spacing * (columns - 1)) /
+                          columns;
+
+                      Widget chipFor(int generation) => ChoiceChip(
                         label: Text(
-                          generation == 0
-                              ? AppLocalizations.of(context).altayrFqt
-                              : AppLocalizations.of(
-                                  context,
-                                ).hta(PedigreeNode.generationName(generation)),
+                          AppLocalizations.of(
+                            context,
+                          ).hta(PedigreeNode.generationName(generation)),
+                          textAlign: TextAlign.center,
+                          overflow: TextOverflow.ellipsis,
                         ),
+                        showCheckmark: false,
                         selected: selected == generation,
                         selectedColor: AppColors.primaryLight,
+                        labelPadding: EdgeInsets.zero,
                         labelStyle: TextStyle(
                           color: selected == generation
                               ? AppColors.primary
@@ -272,25 +329,60 @@ class _PedigreeTreePageState extends State<PedigreeTreePage> {
                         ),
                         onSelected: (_) =>
                             setSheetState(() => selected = generation),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                const Divider(height: 1),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(
-                    Icons.remove_red_eye_rounded,
-                    color: AppColors.primary,
+                      );
+
+                      // A grid column only reads well once it's wide enough
+                      // for the longest label ("حتى الجيل السادس"); below
+                      // that it starts ellipsizing mid-word. On narrow
+                      // phones, skip the grid and let each chip size to its
+                      // own text in one horizontally scrollable row instead,
+                      // so every generation label always shows in full.
+                      const minReadableChipWidth = 140.0;
+                      if (chipWidth < minReadableChipWidth) {
+                        return SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              for (final generation in _allGenerations) ...[
+                                chipFor(generation),
+                                if (generation != _allGenerations.last)
+                                  const SizedBox(width: spacing),
+                              ],
+                            ],
+                          ),
+                        );
+                      }
+
+                      return Wrap(
+                        spacing: spacing,
+                        runSpacing: spacing,
+                        children: [
+                          for (final generation in _allGenerations)
+                            SizedBox(
+                              width: chipWidth,
+                              child: chipFor(generation),
+                            ),
+                        ],
+                      );
+                    },
                   ),
-                  title: Text(AppLocalizations.of(context).migratedText135),
-                  onTap: () {
-                    Navigator.pop(sheetContext);
-                    _openTemplatePicker(tree, selected);
-                  },
-                ),
-                const SizedBox(height: 8),
-              ],
+                  const SizedBox(height: 16),
+                  const Divider(height: 1),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(
+                      Icons.remove_red_eye_rounded,
+                      color: AppColors.primary,
+                    ),
+                    title: Text(AppLocalizations.of(context).migratedText135),
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      _openTemplatePicker(tree, selected);
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                ],
+              ),
             ),
           ),
         ),
@@ -319,12 +411,53 @@ class _PedigreeTreePageState extends State<PedigreeTreePage> {
           _rootBirdId = tree.nodes['']?.birdId ?? _rootBirdId;
         }
         final cubit = context.read<PedigreeTreeCubit>();
-        return Scaffold(
+        final reviewTree = tree;
+        return PopScope(
+          // While reviewing (a template was picked from the picker, which
+          // already popped itself off the stack), back should reopen the
+          // picker instead of leaving straight to whatever is under this
+          // page — matches "Cancel" staying in place, but for the hardware
+          // back button / app-bar back arrow. If the user then backs out of
+          // *that* reopened picker without picking a (possibly different)
+          // template, this must cancel the review — otherwise _pendingTemplate
+          // stays set forever with no picker open to satisfy it, and every
+          // future back press just reopens another picker in an endless loop
+          // with no way to ever actually leave this page.
+          canPop: _pendingTemplate == null,
+          onPopInvokedWithResult: (didPop, result) async {
+            if (didPop) return;
+            if (reviewTree != null && _pendingGeneration != null) {
+              final pickedAgain = await _openTemplatePicker(
+                reviewTree,
+                _pendingGeneration!,
+              );
+              if (!pickedAgain && mounted) _cancelCertificateReview();
+            }
+          },
+          child: BlocProvider.value(
+            value: _certificateCubit,
+            child: Scaffold(
           backgroundColor: AppColors.pageBackground,
           appBar: PPWAppBar(
             title: l.pedigreeViewTreeButton,
             actions: [
-              if (tree != null)
+              if (tree != null && tree.nodes['']?.birdId != null)
+                IconButton(
+                  icon: const Icon(Icons.history_rounded),
+                  tooltip: localizedText(
+                    ar: 'الشهادات التي تم إنشاؤها',
+                    en: 'Generated certificates',
+                  ),
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => PedigreeGeneratedCertificatesPage(
+                        birdId: tree!.nodes['']!.birdId!,
+                      ),
+                    ),
+                  ),
+                ),
+              if (tree != null && _pendingTemplate == null)
                 _preparingExport
                     ? const Padding(
                         padding: EdgeInsets.all(14),
@@ -352,9 +485,134 @@ class _PedigreeTreePageState extends State<PedigreeTreePage> {
                   isReadOnly: widget.isReadOnly,
                   cubit: cubit,
                   repaintKey: _repaintKey,
+                  reviewingTemplate: _pendingTemplate,
+                  reviewingGeneration: _pendingGeneration,
+                  certificateCubit: _certificateCubit,
                 ),
+          bottomNavigationBar: (tree != null && _pendingTemplate != null)
+              ? _CertificateReviewBar(
+                  templateTitle: _pendingTemplate!.title.isNotEmpty
+                      ? _pendingTemplate!.title
+                      : _pendingTemplate!.reportName,
+                  loading: _preparingExport,
+                  onCancel: _cancelCertificateReview,
+                  onContinue: () => _continueToPreview(tree!),
+                )
+              : null,
+            ),
+          ),
         );
       },
+    );
+  }
+}
+
+class _CertificateReviewBar extends StatelessWidget {
+  final String templateTitle;
+  final bool loading;
+  final VoidCallback onCancel;
+  final VoidCallback onContinue;
+
+  const _CertificateReviewBar({
+    required this.templateTitle,
+    required this.loading,
+    required this.onCancel,
+    required this.onContinue,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      minimum: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.08),
+              blurRadius: 12,
+              offset: const Offset(0, -2),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.edit_note_rounded,
+                  color: AppColors.primary,
+                  size: 20,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    localizedText(
+                      ar: 'مراجعة القالب "$templateTitle" — اضغط على أي طائر '
+                          'لتعديل بياناته، أو أيقونة الألوان 🎨 لتخصيصه، '
+                          'قبل المتابعة',
+                      en:
+                          'Reviewing "$templateTitle" — tap any bird to edit '
+                          'its data, or its palette icon to customize its '
+                          'colors, before continuing',
+                    ),
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: loading ? null : onCancel,
+                    child: Text(
+                      localizedText(ar: 'إلغاء', en: 'Cancel'),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  flex: 2,
+                  child: ElevatedButton(
+                    onPressed: loading ? null : onContinue,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                    ),
+                    child: loading
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Text(
+                            localizedText(
+                              ar: 'متابعة لمعاينة الشهادة',
+                              en: 'Continue to certificate preview',
+                            ),
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -398,6 +656,12 @@ class _TreeBody extends StatelessWidget {
   final bool isReadOnly;
   final PedigreeTreeCubit cubit;
   final GlobalKey repaintKey;
+  // Non-null while reviewing a certificate template (see
+  // `_PedigreeTreePageState`) — enables each card's palette icon and live
+  // color preview, scoped to that one card's fields via `certificateCubit`.
+  final PedigreeReportTemplate? reviewingTemplate;
+  final int? reviewingGeneration;
+  final PedigreeCertificateCubit certificateCubit;
 
   const _TreeBody({
     required this.tree,
@@ -405,6 +669,9 @@ class _TreeBody extends StatelessWidget {
     required this.isReadOnly,
     required this.cubit,
     required this.repaintKey,
+    required this.reviewingTemplate,
+    required this.reviewingGeneration,
+    required this.certificateCubit,
   });
 
   // Mirrors the previous placeholder rule: every filled position, plus (in
@@ -412,17 +679,32 @@ class _TreeBody extends StatelessWidget {
   // allows — not a full combinatorial grid, so a gap doesn't sprout
   // unrelated "add" cards deeper in the tree. Read-only mode shows exactly
   // the filled positions and nothing else.
+  //
+  // While reviewing a certificate (`reviewingGeneration` set), this also
+  // drops any position deeper than the chosen export depth (position length
+  // uses the same 0=subject/1=parents/2=grandparents convention as
+  // `reviewingGeneration`) — otherwise the customization canvas shows
+  // ancestors that were never selected for export, which is confusing
+  // (coloring them visibly does nothing) and doesn't match what the
+  // generated certificate will actually contain.
   Set<String> _positionsToShow() {
     final positions = <String>{...tree.nodes.keys};
     if (!isReadOnly) {
       for (final position in tree.nodes.keys) {
-        if (position.length < 6) {
-          positions.add('${position}f');
-          positions.add('${position}m');
-        }
+        if (position.length >= 6) continue;
+        // Ancestors extracted from an AI/OCR scan aren't standalone birds
+        // (no `birdId`), so a new bird added below them has no real parent
+        // to link its father/mother FK to — don't offer that dead-end slot.
+        if (tree.nodes[position]?.birdId == null) continue;
+        positions.add('${position}f');
+        positions.add('${position}m');
       }
     }
     if (positions.isEmpty) positions.add('');
+    final cap = reviewingGeneration;
+    if (cap != null) {
+      positions.removeWhere((position) => position.length > cap);
+    }
     return positions;
   }
 
@@ -447,6 +729,7 @@ class _TreeBody extends StatelessWidget {
       for (final position in positionsToShow)
         position: _toCanvasNode(tree.nodes[position]),
     };
+    final reviewing = reviewingTemplate != null && reviewingGeneration != null;
 
     return Column(
       children: [
@@ -455,26 +738,154 @@ class _TreeBody extends StatelessWidget {
             key: repaintKey,
             child: ColoredBox(
               color: AppColors.pageBackground,
-              child: PedigreeTreeCanvas(
-                nodes: nodes,
-                maxGen: maxGen,
-                showEmptyPlaceholders: false,
-                onNodeTapped: isReadOnly
-                    ? null
-                    : (position) => openPedigreeTreeNode(
-                        context: context,
-                        treeKey: treeKey,
-                        position: position,
-                        node: tree.nodes[position],
-                        cubit: cubit,
-                        isReadOnly: isReadOnly,
+              child: reviewing
+                  ? BlocBuilder<PedigreeCertificateCubit, PedigreeCertificateState>(
+                      bloc: certificateCubit,
+                      builder: (context, styleState) => PedigreeTreeCanvas(
+                        nodes: nodes,
+                        maxGen: maxGen,
+                        showEmptyPlaceholders: false,
+                        cardBuilder:
+                            (context, position, _, selected, width, height) =>
+                                _buildReviewCard(
+                                  context,
+                                  position,
+                                  selected,
+                                  width,
+                                  height,
+                                  styleState,
+                                ),
                       ),
-              ),
+                    )
+                  : PedigreeTreeCanvas(
+                      nodes: nodes,
+                      maxGen: maxGen,
+                      showEmptyPlaceholders: false,
+                      // Every editable tree — on every page it's rendered on
+                      // — edits its ring/name/description inline on the
+                      // card itself; read-only trees fall back to the plain
+                      // canvas card (no cardBuilder, no onNodeTapped).
+                      cardBuilder: isReadOnly
+                          ? null
+                          : (context, position, _, selected, width, height) =>
+                                PedigreeInlineEditableTreeCard(
+                                  key: ValueKey(position),
+                                  treeKey: treeKey,
+                                  position: position,
+                                  node: tree.nodes[position],
+                                  selected: selected,
+                                  width: width,
+                                  height: height,
+                                  cubit: cubit,
+                                ),
+                    ),
             ),
           ),
         ),
         PedigreeTreeNotesBoard(tree: tree),
       ],
     );
+  }
+
+  Widget _buildReviewCard(
+    BuildContext context,
+    String position,
+    bool selected,
+    double width,
+    double height,
+    PedigreeCertificateState styleState,
+  ) {
+    final parts = resolveCardStyleParts(
+      position: position,
+      catalog: styleState.styleCatalog,
+      ringLabel: 'ring',
+      nameLabel: 'name',
+      descriptionLabel: 'description',
+    );
+    Color? colorFor(String? key) =>
+        key == null ? null : colorFromHex(styleState.styleValues[key]);
+
+    PedigreeCardStylePart? partFor(String label) {
+      for (final part in parts) {
+        if (part.label == label) return part;
+      }
+      return null;
+    }
+
+    final ringPart = partFor('ring');
+    final namePart = partFor('name');
+    final descriptionPart = partFor('description');
+    // Header (ring strip) and body (name + description) are styled fully
+    // independently — each pulls only from its own field(s), no cross-region
+    // fallback, so picking a body color never bleeds into the header or vice
+    // versa.
+    final headerBackgroundColor =
+        colorFor(ringPart?.field.keyFor(PedigreeStyleRole.backColor)) ??
+            colorFor(ringPart?.field.keyFor(PedigreeStyleRole.boxBackColor));
+    final headerBorderColor = colorFor(ringPart?.field.keyFor(PedigreeStyleRole.borderColor));
+    final bodyBackgroundColor =
+        colorFor(namePart?.field.keyFor(PedigreeStyleRole.boxBackColor)) ??
+            colorFor(namePart?.field.keyFor(PedigreeStyleRole.backColor)) ??
+            colorFor(descriptionPart?.field.keyFor(PedigreeStyleRole.boxBackColor)) ??
+            colorFor(descriptionPart?.field.keyFor(PedigreeStyleRole.backColor));
+    final bodyBorderColor =
+        colorFor(namePart?.field.keyFor(PedigreeStyleRole.borderColor)) ??
+            colorFor(descriptionPart?.field.keyFor(PedigreeStyleRole.borderColor));
+    final ringTextColor = colorFor(ringPart?.field.keyFor(PedigreeStyleRole.textColor));
+    final nameTextColor = colorFor(namePart?.field.keyFor(PedigreeStyleRole.textColor));
+    final descriptionTextColor =
+        colorFor(descriptionPart?.field.keyFor(PedigreeStyleRole.textColor));
+    final hasCustomStyle = [
+      ringPart,
+      namePart,
+      descriptionPart,
+    ].any((part) => part != null && _partHasValue(part, styleState.styleValues));
+
+    final node = tree.nodes[position];
+    final cardTitle = node?.ringNumber.trim().isNotEmpty == true
+        ? node!.ringNumber.trim()
+        : PedigreeNode.positionLabel(position);
+
+    return PedigreeInlineEditableTreeCard(
+      key: ValueKey(position),
+      treeKey: treeKey,
+      position: position,
+      node: node,
+      selected: selected,
+      width: width,
+      height: height,
+      cubit: cubit,
+      styleHeaderBackgroundColor: headerBackgroundColor,
+      styleHeaderBorderColor: headerBorderColor,
+      styleBodyBackgroundColor: bodyBackgroundColor,
+      styleBodyBorderColor: bodyBorderColor,
+      styleRingTextColor: ringTextColor,
+      styleNameTextColor: nameTextColor,
+      styleDescriptionTextColor: descriptionTextColor,
+      hasCustomStyle: hasCustomStyle,
+      // Gated on ring content (any card actually rendering a header),
+      // not on `birdId` — manually-typed ancestors (no linked loft bird)
+      // are just as colorable as ancestors picked from the loft, since
+      // style values key off the tree *position*, not the bird record.
+      onEditStyle: (node?.ringNumber.trim().isNotEmpty ?? false)
+          ? () => showPedigreeCardStyleSheet(
+                context,
+                cubit: certificateCubit,
+                position: position,
+                cardTitle: cardTitle,
+              )
+          : null,
+    );
+  }
+
+  bool _partHasValue(
+    PedigreeCardStylePart part,
+    Map<String, String> styleValues,
+  ) {
+    for (final role in PedigreeStyleRole.values) {
+      final key = part.field.keyFor(role);
+      if (key != null && styleValues.containsKey(key)) return true;
+    }
+    return false;
   }
 }

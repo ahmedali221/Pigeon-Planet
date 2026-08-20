@@ -168,7 +168,14 @@ class _BadgesViewState extends State<_BadgesView>
       child: TabBarView(
         controller: _tabs,
         children: [
-          _EarnedTab(badges: state.badges),
+          _EarnedTab(
+            badges: state.badges,
+            pendingRequests:
+                state.myRequests.where((r) => r.isPending).toList(),
+            rejectedRequests:
+                state.myRequests.where((r) => r.isRejected).toList(),
+            catalog: state.catalog,
+          ),
           _CatalogTab(items: state.unearnedCatalog, state: state),
         ],
       ),
@@ -180,21 +187,144 @@ class _BadgesViewState extends State<_BadgesView>
 
 class _EarnedTab extends StatelessWidget {
   final List<BadgeAwardModel> badges;
-  const _EarnedTab({required this.badges});
+  final List<BadgePurchaseRequestModel> pendingRequests;
+  final List<BadgePurchaseRequestModel> rejectedRequests;
+  final List<BadgeCatalogItem> catalog;
+  const _EarnedTab({
+    required this.badges,
+    required this.pendingRequests,
+    required this.rejectedRequests,
+    required this.catalog,
+  });
+
+  String _profileTypeFor(String badgeType) {
+    for (final c in catalog) {
+      if (c.badgeType == badgeType) return c.eligibleProfileType;
+    }
+    return '';
+  }
 
   @override
   Widget build(BuildContext context) {
-    if (badges.isEmpty) return const _EmptyBadges();
-    return GridView.builder(
+    if (badges.isEmpty && pendingRequests.isEmpty && rejectedRequests.isEmpty) {
+      return const _EmptyBadges();
+    }
+
+    final l10n = AppLocalizations.of(context);
+    final sectionCount = (pendingRequests.isNotEmpty ? 1 : 0) +
+        (rejectedRequests.isNotEmpty ? 1 : 0) +
+        (badges.isNotEmpty ? 1 : 0);
+
+    return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 80),
+      children: [
+        if (pendingRequests.isNotEmpty) ...[
+          _BadgeSectionHeader(
+            title: l10n.pendingBadgeRequestsSection,
+            icon: Icons.hourglass_top_rounded,
+            color: AppColors.pending,
+          ),
+          const SizedBox(height: 12),
+          _RequestBadgeGrid(
+            requests: pendingRequests,
+            profileTypeOf: _profileTypeFor,
+          ),
+          const SizedBox(height: 24),
+        ],
+        if (rejectedRequests.isNotEmpty) ...[
+          _BadgeSectionHeader(
+            title: l10n.rejectedBadgeRequestsSection,
+            icon: Icons.cancel_outlined,
+            color: AppColors.error,
+          ),
+          const SizedBox(height: 12),
+          _RequestBadgeGrid(
+            requests: rejectedRequests,
+            profileTypeOf: _profileTypeFor,
+          ),
+          const SizedBox(height: 24),
+        ],
+        if (badges.isNotEmpty) ...[
+          if (sectionCount > 1) ...[
+            _BadgeSectionHeader(
+              title: l10n.myEarnedBadgesSection,
+              icon: Icons.military_tech_rounded,
+              color: AppColors.primary,
+            ),
+            const SizedBox(height: 12),
+          ],
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              childAspectRatio: 0.85,
+            ),
+            itemCount: badges.length,
+            itemBuilder: (ctx, i) => _BadgeCard(badge: badges[i]),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+// ── Section header (pending / rejected / earned) ──────────────────────────────
+
+class _BadgeSectionHeader extends StatelessWidget {
+  final String title;
+  final IconData icon;
+  final Color color;
+  const _BadgeSectionHeader({
+    required this.title,
+    required this.icon,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 18, color: color),
+        const SizedBox(width: 8),
+        Text(
+          title,
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textPrimary,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ── Pending / rejected request grid ───────────────────────────────────────────
+
+class _RequestBadgeGrid extends StatelessWidget {
+  final List<BadgePurchaseRequestModel> requests;
+  final String Function(String badgeType) profileTypeOf;
+  const _RequestBadgeGrid({required this.requests, required this.profileTypeOf});
+
+  @override
+  Widget build(BuildContext context) {
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         crossAxisSpacing: 12,
         mainAxisSpacing: 12,
         childAspectRatio: 0.85,
       ),
-      itemCount: badges.length,
-      itemBuilder: (ctx, i) => _BadgeCard(badge: badges[i]),
+      itemCount: requests.length,
+      itemBuilder: (ctx, i) => _RequestBadgeCard(
+        request: requests[i],
+        eligibleProfileType: profileTypeOf(requests[i].badgeType),
+      ),
     );
   }
 }
@@ -399,6 +529,299 @@ class _BadgeCard extends StatelessWidget {
               ],
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── Pending / rejected purchase-request card ──────────────────────────────────
+
+class _RequestBadgeCard extends StatelessWidget {
+  final BadgePurchaseRequestModel request;
+  final String eligibleProfileType;
+  const _RequestBadgeCard({
+    required this.request,
+    required this.eligibleProfileType,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final isRejected = request.isRejected;
+
+    final Color chipBg = isRejected ? AppColors.redLight : AppColors.pendingLight;
+    final Color chipColor = isRejected ? AppColors.error : AppColors.pending;
+    final Color borderColor =
+        (isRejected ? AppColors.error : AppColors.pending).withValues(alpha: 0.3);
+    final String chipLabel =
+        isRejected ? l10n.badgeRequestRejected : l10n.badgeRequestPending;
+
+    return GestureDetector(
+      onTap: () => showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        builder: (_) => _RequestBadgeSheet(
+          request: request,
+          eligibleProfileType: eligibleProfileType,
+        ),
+      ),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: borderColor, width: 1),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.03),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: chipBg,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  chipLabel,
+                  style: TextStyle(
+                    fontSize: 9,
+                    fontWeight: FontWeight.bold,
+                    color: chipColor,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              BadgeIcon(
+                badgeType: request.badgeType,
+                iconUrl: request.iconUrl,
+                eligibleProfileType: eligibleProfileType,
+                size: 56,
+                color: chipColor,
+                desaturate: isRejected,
+              ),
+              const SizedBox(height: 10),
+              Text(
+                request.name.isNotEmpty ? request.name : request.badgeType,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              if (isRejected) ...[
+                const SizedBox(height: 4),
+                Text(
+                  (request.rejectionReason ?? '').isNotEmpty
+                      ? request.rejectionReason!
+                      : l10n.badgeRequestNoReasonGiven,
+                  style: TextStyle(fontSize: 10, color: AppColors.textHint),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── Pending / rejected request modal sheet ────────────────────────────────────
+
+class _RequestBadgeSheet extends StatelessWidget {
+  final BadgePurchaseRequestModel request;
+  final String eligibleProfileType;
+  const _RequestBadgeSheet({
+    required this.request,
+    required this.eligibleProfileType,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final isRejected = request.isRejected;
+    final Color iconColor = isRejected ? AppColors.error : AppColors.pending;
+    final Color chipBg = isRejected ? AppColors.redLight : AppColors.pendingLight;
+    final String chipLabel =
+        isRejected ? l10n.badgeRequestRejected : l10n.badgeRequestPending;
+
+    return DraggableScrollableSheet(
+      initialChildSize: 0.5,
+      minChildSize: 0.35,
+      maxChildSize: 0.85,
+      builder: (_, controller) => Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: Column(
+          children: [
+            const SizedBox(height: 12),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.inputBg,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                controller: controller,
+                padding: const EdgeInsets.fromLTRB(24, 20, 24, 40),
+                children: [
+                  Center(
+                    child: BadgeIcon(
+                      badgeType: request.badgeType,
+                      iconUrl: request.iconUrl,
+                      eligibleProfileType: eligibleProfileType,
+                      size: 80,
+                      color: iconColor,
+                      desaturate: isRejected,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Center(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: chipBg,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        chipLabel,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: iconColor,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    request.name.isNotEmpty ? request.name : request.badgeType,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  if (request.description.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      request.description,
+                      style: TextStyle(
+                          fontSize: 14,
+                          color: AppColors.textSecondary,
+                          height: 1.5),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                  const SizedBox(height: 20),
+                  Divider(color: AppColors.inputBg, thickness: 1.5),
+                  const SizedBox(height: 16),
+                  _SheetInfoRow(
+                    icon: Icons.toll_rounded,
+                    iconColor: AppColors.primary,
+                    label: l10n.buyBadgeFor(request.pointCost),
+                    value: '',
+                  ),
+                  const SizedBox(height: 12),
+                  _SheetInfoRow(
+                    icon: Icons.event_outlined,
+                    iconColor: AppColors.textSecondary,
+                    label: l10n.badgeRequestedOn,
+                    value: _shortDate(request.created),
+                  ),
+                  if ((request.buyerNote ?? '').isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    _SheetInfoRow(
+                      icon: Icons.sticky_note_2_outlined,
+                      iconColor: AppColors.textSecondary,
+                      label: l10n.badgeRequestNoteLabel,
+                      value: request.buyerNote!,
+                    ),
+                  ],
+                  if (isRejected) ...[
+                    const SizedBox(height: 20),
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppColors.redLight,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(Icons.cancel_outlined,
+                              size: 20, color: AppColors.error),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              (request.rejectionReason ?? '').isNotEmpty
+                                  ? request.rejectionReason!
+                                  : l10n.badgeRequestNoReasonGiven,
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: AppColors.error,
+                                height: 1.4,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ] else ...[
+                    const SizedBox(height: 20),
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppColors.pendingLight,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(Icons.hourglass_top_rounded,
+                              size: 20, color: AppColors.pending),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              l10n.badgeRequestPendingInfo,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: AppColors.pending,
+                                height: 1.4,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -6,9 +6,10 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/file_source_sheet.dart';
 import 'package:pigeon_planet/l10n/app_localizations.dart';
 
-/// Required bird photo picker used on the add/edit bird form. Shows the
+/// Optional bird photo picker used on the add/edit bird form. Shows the
 /// locally picked file, falling back to the existing network photo when
-/// editing, or an empty placeholder prompting the user to add one.
+/// editing, or an empty placeholder inviting (not requiring) the user to
+/// add one.
 class PedigreePhotoField extends StatelessWidget {
   final String? localPath;
   final String existingUrl;
@@ -45,9 +46,7 @@ class PedigreePhotoField extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.inputBg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: hasImage ? AppColors.border : AppColors.error,
-              ),
+              border: Border.all(color: AppColors.border),
             ),
             child: hasLocal
                 ? Image.file(File(localPath!), fit: BoxFit.cover)

@@ -12,11 +12,19 @@ class HomeBottomNavBar extends StatelessWidget {
   final ValueChanged<int> onTap;
   final bool isSeller;
 
+  /// True when the active profile is still pending admin approval. While
+  /// pending, every branch besides Home would 403 on the backend as soon
+  /// as the user tries to act — so only the Home tab is shown, to keep the
+  /// nav bar from routing into screens that just fail (defense in depth;
+  /// the backend permission layer is the real enforcement).
+  final bool isPending;
+
   const HomeBottomNavBar({
     super.key,
     required this.currentIndex,
     required this.onTap,
     required this.isSeller,
+    this.isPending = false,
   });
 
   @override
@@ -71,7 +79,10 @@ class HomeBottomNavBar extends StatelessWidget {
       ),
     ];
 
-    final items = isSeller ? sellerItems : customerItems;
+    final fullItems = isSeller ? sellerItems : customerItems;
+    // Pending accounts only keep Home visible — every other tab leads to
+    // an action that the backend will 403 on anyway.
+    final items = isPending ? [fullItems.first] : fullItems;
 
     return Container(
       decoration: BoxDecoration(

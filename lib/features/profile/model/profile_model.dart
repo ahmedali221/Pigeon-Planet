@@ -5,7 +5,7 @@ class ProfileModel extends Equatable {
   final int id;
   final String type; // 'Seller' | 'Customer'
   final String? nickname; // seller only
-  final String? loftName; // seller only
+  final String? loftName; // seller and customer
   final String? username;
   final String? phoneNumber;
   final String? email;
@@ -109,10 +109,10 @@ class ProfileModel extends Equatable {
     'BH': 'BHD',
     'OM': 'OMR',
     'JO': 'JOD',
-    'IQ': 'IQD',
+    'IQ': 'USD',
     'LB': 'LBP',
-    'SY': 'SYP',
-    'PS': 'ILS',
+    'SY': 'USD',
+    'PS': 'USD',
     'YE': 'YER',
     'MA': 'MAD',
     'TN': 'TND',

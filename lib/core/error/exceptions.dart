@@ -18,9 +18,8 @@ class ApiException implements Exception {
 }
 
 class UnauthorizedException extends ApiException {
-  const UnauthorizedException([String message = 'غير مصرح لك بهذا الإجراء'])
+  const UnauthorizedException([super.message = 'غير مصرح لك بهذا الإجراء'])
       : super(
-          message,
           messageEn: 'You are not authorized to perform this action',
           statusCode: 401,
         );
@@ -28,42 +27,39 @@ class UnauthorizedException extends ApiException {
 
 class ForbiddenException extends ApiException {
   const ForbiddenException([
-    String message = 'لا تملك صلاحية الوصول',
+    super.message = 'لا تملك صلاحية الوصول',
     String? messageEn,
   ]) : super(
-          message,
           messageEn: messageEn ?? 'You do not have permission to do this',
           statusCode: 403,
         );
 }
 
 class NotFoundException extends ApiException {
-  const NotFoundException([String message = 'المورد غير موجود'])
-      : super(message, messageEn: 'Resource not found', statusCode: 404);
+  const NotFoundException([super.message = 'المورد غير موجود'])
+      : super(messageEn: 'Resource not found', statusCode: 404);
 }
 
 class ValidationException extends ApiException {
   final Map<String, dynamic> errors;
 
-  const ValidationException(String message, {required this.errors, String? messageEn})
-      : super(message, messageEn: messageEn, statusCode: 400);
+  const ValidationException(super.message, {required this.errors, super.messageEn})
+      : super(statusCode: 400);
 }
 
 class ServerException extends ApiException {
   const ServerException([
-    String message = 'حدث خطأ في الخادم',
+    super.message = 'حدث خطأ في الخادم',
     String? messageEn,
   ]) : super(
-          message,
           messageEn: messageEn ?? 'A server error occurred',
           statusCode: 500,
         );
 }
 
 class NetworkException extends ApiException {
-  const NetworkException([String message = 'تحقق من اتصالك بالإنترنت'])
+  const NetworkException([super.message = 'تحقق من اتصالك بالإنترنت'])
       : super(
-          message,
           messageEn: 'Check your internet connection',
           statusCode: null,
         );

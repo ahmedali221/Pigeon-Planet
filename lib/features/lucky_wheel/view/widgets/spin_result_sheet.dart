@@ -22,6 +22,8 @@ class SpinResultSheet extends StatelessWidget {
         'discount_offer' => l.prizeUsageDiscountOffer,
         'cashback_offer' => l.prizeUsageCashbackOffer,
         'badge' => l.prizeUsageBadge,
+        'free_pedigree_upload' => l.prizeUsageFreePedigreeUpload,
+        'free_pedigree_scan' => l.prizeUsageFreePedigreeScan,
         _ => null,
       };
 
@@ -37,18 +39,16 @@ class SpinResultSheet extends StatelessWidget {
     final sh = MediaQuery.sizeOf(context).height;
     final s = (sh / 812).clamp(0.75, 1.0);
 
-    final iconSize = 100.0 * s;
-    final spaceAfterHandle = 28.0 * s;
-    final spaceAfterIcon = 20.0 * s;
-    final spaceAfterTitle = 8.0 * s;
-    final spaceAfterLabel = 10.0 * s;
-    final spaceBeforeHint = 16.0 * s;
+    final iconSize = 64.0 * s;
+    final spaceAfterHandle = 20.0 * s;
+    final spaceAfterHeader = 14.0 * s;
+    final spaceBeforeHint = 14.0 * s;
     final spaceBeforeAttempts = 12.0 * s;
-    final spaceBeforeButton = 28.0 * s;
+    final spaceBeforeButton = 22.0 * s;
 
     return SafeArea(
       child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(24, 20 * s, 24, 32 * s),
+        padding: EdgeInsets.fromLTRB(24, 16 * s, 24, 24 * s),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -63,50 +63,56 @@ class SpinResultSheet extends StatelessWidget {
             ),
             SizedBox(height: spaceAfterHandle),
 
-            // Prize icon
-            Container(
-              width: iconSize,
-              height: iconSize,
-              decoration: BoxDecoration(
-                color: result.prizeColor.withValues(alpha: 0.12),
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: result.prizeColor.withValues(alpha: 0.4),
-                  width: 2.5,
+            // Icon beside title + prize name
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Container(
+                  width: iconSize,
+                  height: iconSize,
+                  decoration: BoxDecoration(
+                    color: result.prizeColor.withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: result.prizeColor.withValues(alpha: 0.4),
+                      width: 2.5,
+                    ),
+                  ),
+                  child: Center(
+                    child: Text(
+                      result.prizeEmoji,
+                      style: TextStyle(fontSize: 30 * s),
+                    ),
+                  ),
                 ),
-              ),
-              child: Center(
-                child: Text(
-                  result.prizeEmoji,
-                  style: TextStyle(fontSize: 46 * s),
+                SizedBox(width: 14 * s),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isLuckyNext ? l.jrbHzkMraAkhra : l.thanyna,
+                        style: TextStyle(
+                          fontSize: 18 * s,
+                          fontWeight: FontWeight.w900,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      SizedBox(height: 4 * s),
+                      Text(
+                        result.prizeLabel,
+                        style: TextStyle(
+                          fontSize: 15 * s,
+                          fontWeight: FontWeight.bold,
+                          color: result.prizeColor,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+              ],
             ),
-            SizedBox(height: spaceAfterIcon),
-
-            // Title
-            Text(
-              isLuckyNext ? l.jrbHzkMraAkhra : l.thanyna,
-              style: TextStyle(
-                fontSize: 22 * s,
-                fontWeight: FontWeight.w900,
-                color: AppColors.textPrimary,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            SizedBox(height: spaceAfterTitle),
-
-            // Prize name
-            Text(
-              result.prizeLabel,
-              style: TextStyle(
-                fontSize: 18 * s,
-                fontWeight: FontWeight.bold,
-                color: result.prizeColor,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            SizedBox(height: spaceAfterLabel),
+            SizedBox(height: spaceAfterHeader),
 
             // Description
             if (result.prizeDescription.isNotEmpty)

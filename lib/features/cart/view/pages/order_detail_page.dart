@@ -244,8 +244,8 @@ class _OrderSummaryCard extends StatelessWidget {
               Text(l.total,
                   style: const TextStyle(
                       fontSize: 13, color: AppColors.textSecondary)),
-              PriceText(
-                order.totalPrice,
+              CurrencyGroupedTotal(
+                order.totalByCurrency,
                 style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -345,15 +345,17 @@ class _OrderItemTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   if (item.hasDiscount) ...[
-                    PriceText(
+                    DualPriceText(
                       item.grossTotal,
+                      item.currency,
                       style: const TextStyle(
                           fontSize: 11,
                           color: AppColors.textHint,
                           decoration: TextDecoration.lineThrough),
                     ),
-                    PriceText(
+                    DualPriceText(
                       item.discountAmount,
+                      item.currency,
                       prefix: '-',
                       style: const TextStyle(
                           fontSize: 11,
@@ -361,8 +363,9 @@ class _OrderItemTile extends StatelessWidget {
                           fontWeight: FontWeight.w600),
                     ),
                   ],
-                  PriceText(
+                  DualPriceText(
                     item.total,
+                    item.currency,
                     style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
@@ -380,7 +383,12 @@ class _OrderItemTile extends StatelessWidget {
                     color: AppColors.success, size: 13),
                 const SizedBox(width: 4),
                 Text(
-                  l.cashbackEarned(item.cashbackEarnedAmount.toStringAsFixed(2)),
+                  l.cashbackEarned(
+                    context.dualPriceString(
+                      item.cashbackEarnedAmount,
+                      item.currency,
+                    ),
+                  ),
                   style: const TextStyle(
                       fontSize: 11, color: AppColors.success),
                 ),
@@ -395,7 +403,12 @@ class _OrderItemTile extends StatelessWidget {
                     color: AppColors.blue, size: 13),
                 const SizedBox(width: 4),
                 Text(
-                  l.cashbackRedeemed(item.cashbackRedeemedAmount.toStringAsFixed(2)),
+                  l.cashbackRedeemed(
+                    context.dualPriceString(
+                      item.cashbackRedeemedAmount,
+                      item.currency,
+                    ),
+                  ),
                   style: const TextStyle(
                       fontSize: 11, color: AppColors.blue),
                 ),

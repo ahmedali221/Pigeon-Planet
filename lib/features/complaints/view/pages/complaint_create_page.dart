@@ -16,7 +16,7 @@ import 'package:pigeon_planet/core/locale/localized_text.dart';
 class ComplaintCreatePage extends StatelessWidget {
   final PaymentRequestModel paymentRequest;
 
-  ComplaintCreatePage({super.key, required this.paymentRequest});
+  const ComplaintCreatePage({super.key, required this.paymentRequest});
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +30,7 @@ class ComplaintCreatePage extends StatelessWidget {
 class _ComplaintCreateView extends StatefulWidget {
   final PaymentRequestModel paymentRequest;
 
-  _ComplaintCreateView({required this.paymentRequest});
+  const _ComplaintCreateView({required this.paymentRequest});
 
   @override
   State<_ComplaintCreateView> createState() => _ComplaintCreateViewState();
@@ -230,7 +230,7 @@ class _ComplaintCreateViewState extends State<_ComplaintCreateView> {
 class _PaymentSummary extends StatelessWidget {
   final PaymentRequestModel request;
 
-  _PaymentSummary({required this.request});
+  const _PaymentSummary({required this.request});
 
   @override
   Widget build(BuildContext context) {
@@ -267,7 +267,7 @@ class _PaymentSummary extends StatelessWidget {
                 ),
                 SizedBox(height: 4),
                 Text(
-                  '${request.statusLabel} · ${request.typeLabel} · ${context.priceString(request.amount)}',
+                  '${request.statusLabel} · ${request.typeLabel} · ${context.dualPriceString(request.amount, request.currency)}',
                   style: TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,

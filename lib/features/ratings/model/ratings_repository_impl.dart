@@ -2,9 +2,7 @@ import 'package:dartz/dartz.dart';
 
 import '../../../core/error/exceptions.dart';
 import '../../../core/error/failures.dart';
-import 'comment_model.dart';
 import 'datasources/ratings_remote_datasource.dart';
-import 'rating_model.dart';
 import 'ratings_repository.dart';
 
 class RatingsRepositoryImpl implements RatingsRepository {

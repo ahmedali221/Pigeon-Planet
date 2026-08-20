@@ -46,13 +46,41 @@ class CurrencyState extends Equatable {
   /// existing ad-hoc formatters) — only the symbol and its placement follow
   /// the active language.
   String format(num amountInBaseCurrency, {required bool isArabic}) {
-    final converted = convert(amountInBaseCurrency);
+    return formatIn(
+      convert(amountInBaseCurrency),
+      currencyCode,
+      isArabic: isArabic,
+    );
+  }
+
+  /// Converts [amount] from [from] to [to] using the EGP-based rates table
+  /// (every rate is "units of X per 1 EGP"). Falls back to the raw amount if
+  /// a rate isn't known yet (e.g. rates still loading).
+  double convertBetween(num amount, String from, String to) {
+    if (from == to) return amount.toDouble();
+    final fromRate = from == CurrencyCatalog.baseCurrency ? 1.0 : rates[from];
+    final toRate = to == CurrencyCatalog.baseCurrency ? 1.0 : rates[to];
+    if (fromRate == null || toRate == null) return amount.toDouble();
+    return (amount / fromRate) * toRate;
+  }
+
+  /// Formats [amount] as-is in [currencyCode] — no conversion. Used to show
+  /// a price in the currency it actually originated in (e.g. a seller's own
+  /// listing currency), as opposed to [format] which always converts from
+  /// the EGP base into the active profile currency.
+  ///
+  /// Whole-number amounts drop their decimal places (e.g. `"2,500"` instead
+  /// of `"2,500.00"`); amounts with real fractional value still show them,
+  /// up to [CurrencyInfo.decimalDigits].
+  String formatIn(num amount, String currencyCode, {required bool isArabic}) {
     final info = CurrencyCatalog.of(currencyCode);
     final symbol = isArabic ? info.symbolAr : info.symbolEn;
+    final rounded = double.parse(amount.toStringAsFixed(info.decimalDigits));
+    final isWhole = rounded == rounded.roundToDouble();
     final number = NumberFormat.decimalPatternDigits(
       locale: 'en',
-      decimalDigits: info.decimalDigits,
-    ).format(converted);
+      decimalDigits: isWhole ? 0 : info.decimalDigits,
+    ).format(rounded);
     return isArabic ? '$number $symbol' : '$symbol$number';
   }
 

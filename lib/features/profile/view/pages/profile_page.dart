@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
+import '../../../../../core/widgets/price_text.dart';
 import '../../../../../core/di/injection.dart';
 import '../../../../../core/services/permission_service.dart';
 import '../../../complaints/view/pages/complaints_page.dart';
@@ -28,7 +29,7 @@ import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class ProfilePage extends StatelessWidget {
   final int unreadNotificationCount;
-  ProfilePage({super.key, this.unreadNotificationCount = 0});
+  const ProfilePage({super.key, this.unreadNotificationCount = 0});
 
   @override
   Widget build(BuildContext context) {
@@ -199,7 +200,7 @@ class ProfilePage extends StatelessWidget {
 }
 
 class _ProfileHeader extends StatelessWidget {
-  _ProfileHeader();
+  const _ProfileHeader();
 
   @override
   Widget build(BuildContext context) {
@@ -219,7 +220,7 @@ class _GreenAvatarHeader extends StatefulWidget {
   final ProfileModel profile;
   final VoidCallback? onEditPhoto;
   final bool isUploading;
-  _GreenAvatarHeader({
+  const _GreenAvatarHeader({
     required this.profile,
     this.onEditPhoto,
     this.isUploading = false,
@@ -425,7 +426,7 @@ class _GreenAvatarHeaderState extends State<_GreenAvatarHeader> {
 
 class _ProfileNameSection extends StatelessWidget {
   final ProfileModel profile;
-  _ProfileNameSection({required this.profile});
+  const _ProfileNameSection({required this.profile});
 
   @override
   Widget build(BuildContext context) {
@@ -538,7 +539,7 @@ class _StatusChip extends StatelessWidget {
   final String label;
   final IconData icon;
   final Color color;
-  _StatusChip({required this.label, required this.icon, required this.color});
+  const _StatusChip({required this.label, required this.icon, required this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -570,7 +571,7 @@ class _StatusChip extends StatelessWidget {
 
 class _InfoCard extends StatelessWidget {
   final ProfileModel profile;
-  _InfoCard({required this.profile});
+  const _InfoCard({required this.profile});
 
   @override
   Widget build(BuildContext context) {
@@ -604,7 +605,7 @@ class _InfoCard extends StatelessWidget {
             ),
             Divider(height: 1, indent: 16, endIndent: 16),
           ],
-          if (profile.isSeller && (profile.loftName ?? '').isNotEmpty) ...[
+          if ((profile.loftName ?? '').isNotEmpty) ...[
             _InfoRow(
               icon: Icons.home_work_outlined,
               label: AppLocalizations.of(context).sellerLoftNameLabel,
@@ -616,8 +617,10 @@ class _InfoCard extends StatelessWidget {
             _InfoRow(
               icon: Icons.account_balance_wallet_outlined,
               label: AppLocalizations.of(context).rsydAlkashbak,
-              value:
-                  '${(profile.cashbackBalance ?? 0.0).toStringAsFixed(2)} ${profile.currency}',
+              value: context.dualPriceString(
+                profile.cashbackBalance ?? 0.0,
+                profile.currency,
+              ),
             ),
             Divider(height: 1, indent: 16, endIndent: 16),
           ],
@@ -652,7 +655,7 @@ class _InfoRow extends StatelessWidget {
   final String label;
   final String value;
 
-  _InfoRow({required this.icon, required this.label, required this.value});
+  const _InfoRow({required this.icon, required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
@@ -683,7 +686,7 @@ class _InfoRow extends StatelessWidget {
 
 class _RatingStatsCard extends StatelessWidget {
   final ProfileModel profile;
-  _RatingStatsCard({required this.profile});
+  const _RatingStatsCard({required this.profile});
 
   @override
   Widget build(BuildContext context) {
@@ -770,7 +773,7 @@ class _RatingStatsCard extends StatelessWidget {
 
 class _BenefitsCard extends StatelessWidget {
   final ProfileModel profile;
-  _BenefitsCard({required this.profile});
+  const _BenefitsCard({required this.profile});
 
   @override
   Widget build(BuildContext context) {
@@ -821,7 +824,7 @@ class _BenefitChip extends StatelessWidget {
   final String value;
   final Color color;
   final IconData icon;
-  _BenefitChip({
+  const _BenefitChip({
     required this.label,
     required this.value,
     required this.color,
@@ -863,7 +866,7 @@ class _BenefitChip extends StatelessWidget {
 
 class _NotificationsNavTile extends StatelessWidget {
   final int unreadCount;
-  _NotificationsNavTile({this.unreadCount = 0});
+  const _NotificationsNavTile({this.unreadCount = 0});
 
   @override
   Widget build(BuildContext context) {
@@ -953,7 +956,7 @@ class _NotificationsNavTile extends StatelessWidget {
 }
 
 class _PaymentsNavTile extends StatelessWidget {
-  _PaymentsNavTile();
+  const _PaymentsNavTile();
 
   @override
   Widget build(BuildContext context) {
@@ -1014,7 +1017,7 @@ class _PaymentsNavTile extends StatelessWidget {
 }
 
 class _ComplaintsNavTile extends StatelessWidget {
-  _ComplaintsNavTile();
+  const _ComplaintsNavTile();
 
   @override
   Widget build(BuildContext context) {
@@ -1076,7 +1079,7 @@ class _ComplaintsNavTile extends StatelessWidget {
 }
 
 class _BadgesPreviewCard extends StatefulWidget {
-  _BadgesPreviewCard();
+  const _BadgesPreviewCard();
 
   @override
   State<_BadgesPreviewCard> createState() => _BadgesPreviewCardState();
@@ -1241,7 +1244,7 @@ class _BadgesPreviewCardState extends State<_BadgesPreviewCard> {
 }
 
 class _PedigreesNavTile extends StatelessWidget {
-  _PedigreesNavTile();
+  const _PedigreesNavTile();
 
   @override
   Widget build(BuildContext context) {
@@ -1303,7 +1306,7 @@ class _PedigreesNavTile extends StatelessWidget {
 }
 
 class _FollowingNavTile extends StatelessWidget {
-  _FollowingNavTile();
+  const _FollowingNavTile();
 
   @override
   Widget build(BuildContext context) {
@@ -1370,7 +1373,7 @@ class _FollowingNavTile extends StatelessWidget {
 }
 
 class _PromotionsOffersNavTile extends StatelessWidget {
-  _PromotionsOffersNavTile();
+  const _PromotionsOffersNavTile();
 
   @override
   Widget build(BuildContext context) {
@@ -1432,7 +1435,7 @@ class _PromotionsOffersNavTile extends StatelessWidget {
 }
 
 class _CashbackHistoryNavTile extends StatelessWidget {
-  _CashbackHistoryNavTile();
+  const _CashbackHistoryNavTile();
 
   @override
   Widget build(BuildContext context) {
@@ -1495,7 +1498,7 @@ class _CashbackHistoryNavTile extends StatelessWidget {
 
 class _EditButton extends StatelessWidget {
   final ProfileModel profile;
-  _EditButton({required this.profile});
+  const _EditButton({required this.profile});
 
   @override
   Widget build(BuildContext context) {

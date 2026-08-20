@@ -15,7 +15,7 @@ import '../widgets/package_card.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 class PackagesPage extends StatelessWidget {
-  PackagesPage({super.key});
+  const PackagesPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +28,7 @@ class PackagesPage extends StatelessWidget {
 }
 
 class _PackagesView extends StatefulWidget {
-  _PackagesView();
+  const _PackagesView();
 
   @override
   State<_PackagesView> createState() => _PackagesViewState();
@@ -347,7 +347,7 @@ class _PendingPackageBanner extends StatelessWidget {
   final bool cancelling;
   final VoidCallback onCancel;
 
-  _PendingPackageBanner({
+  const _PendingPackageBanner({
     required this.pending,
     required this.cancelling,
     required this.onCancel,
@@ -503,7 +503,7 @@ class _ActivePackageBanner extends StatelessWidget {
   final ActiveSellerPackageModel active;
   final String Function(int) periodStr;
 
-  _ActivePackageBanner({
+  const _ActivePackageBanner({
     required this.active,
     required this.periodStr,
   });
@@ -663,7 +663,7 @@ class _Chip extends StatelessWidget {
   final IconData icon;
   final String label;
 
-  _Chip({required this.icon, required this.label});
+  const _Chip({required this.icon, required this.label});
 
   @override
   Widget build(BuildContext context) {
@@ -692,7 +692,7 @@ class _ProofPickerSheet extends StatefulWidget {
   final int packageId;
   final void Function(PlatformFile? file) onConfirm;
 
-  _ProofPickerSheet({required this.packageId, required this.onConfirm});
+  const _ProofPickerSheet({required this.packageId, required this.onConfirm});
 
   @override
   State<_ProofPickerSheet> createState() => _ProofPickerSheetState();
@@ -802,7 +802,7 @@ class _ErrorView extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
 
-  _ErrorView({required this.message, required this.onRetry});
+  const _ErrorView({required this.message, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {

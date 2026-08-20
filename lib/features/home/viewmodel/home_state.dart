@@ -18,6 +18,14 @@ class HomeState extends Equatable {
   final int? pointsBalance;
   final String? errorMessage;
 
+  /// True when the active profile is still pending admin approval
+  /// (backend `Profile.activated == false`) — sourced from
+  /// [AccountActivationCubit] via [HomeBloc]. While true, only the
+  /// backend's `COMPLAINT` resource actions are allowed; the UI trims
+  /// obvious dead-click entry points accordingly (see `HomePage`,
+  /// `HomeDrawer`, `HomeBottomNavBar`).
+  final bool isProfilePending;
+
   // Per-section loading flags — each section shows a skeleton until its flag is false.
   final bool activeAuctionsLoading;
   final bool endingSoonLoading;
@@ -43,6 +51,7 @@ class HomeState extends Equatable {
     this.unreadNotificationCount = 0,
     this.pointsBalance,
     this.errorMessage,
+    this.isProfilePending = false,
     this.activeAuctionsLoading = false,
     this.endingSoonLoading = false,
     this.comingSoonLoading = false,
@@ -77,6 +86,7 @@ class HomeState extends Equatable {
     int? unreadNotificationCount,
     int? pointsBalance,
     String? errorMessage,
+    bool? isProfilePending,
     bool clearError = false,
     bool clearSellerSummary = false,
     bool clearCustomerSummary = false,
@@ -108,6 +118,7 @@ class HomeState extends Equatable {
         unreadNotificationCount ?? this.unreadNotificationCount,
     pointsBalance: pointsBalance ?? this.pointsBalance,
     errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+    isProfilePending: isProfilePending ?? this.isProfilePending,
     activeAuctionsLoading: activeAuctionsLoading ?? this.activeAuctionsLoading,
     endingSoonLoading: endingSoonLoading ?? this.endingSoonLoading,
     comingSoonLoading: comingSoonLoading ?? this.comingSoonLoading,
@@ -134,6 +145,7 @@ class HomeState extends Equatable {
     unreadNotificationCount,
     pointsBalance,
     errorMessage,
+    isProfilePending,
     activeAuctionsLoading,
     endingSoonLoading,
     comingSoonLoading,

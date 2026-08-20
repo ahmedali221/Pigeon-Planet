@@ -19,8 +19,8 @@ class LocalNotificationService {
       NotificationChannel(
         channelKey: channelKey,
         channelName: localizedText(
-          ar: 'إشعارات بيجن بلانت',
-          en: 'Pigeon Planet Notifications',
+          ar: 'إشعارات PP',
+          en: 'PP Notifications',
         ),
         channelDescription: localizedText(
           ar: 'إشعارات المزادات والرسائل والتحديثات',

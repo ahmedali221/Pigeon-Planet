@@ -33,7 +33,7 @@ class ComplaintsRepositoryImpl implements ComplaintsRepository {
 
   @override
   Future<Either<Failure, ComplaintModel>> createComplaint({
-    required int paymentRequestId,
+    int? paymentRequestId,
     required String title,
     required String description,
     required String complaintType,

@@ -303,10 +303,8 @@ class _ActiveSubscriptionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final total = active.birdQuotaTotal ?? 0;
-    final remaining = active.remainingBirdQuota ?? 0;
-    final progress = total > 0 ? (remaining / total).clamp(0.0, 1.0) : 0.0;
-    final isLow = !active.isUnlimitedTier && progress < 0.25;
+    final selectedCount = active.selectedTemplateIds.length;
+    final limit = active.pedigreeTier.templateLimit;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -345,25 +343,10 @@ class _ActiveSubscriptionCard extends StatelessWidget {
                   ),
                 ),
               ),
-              if (active.isLegacySource)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    localizedText(ar: 'باقة قديمة', en: 'Legacy'),
-                    style: const TextStyle(color: Colors.white, fontSize: 10),
-                  ),
-                ),
             ],
           ),
           const SizedBox(height: 14),
-          if (active.isUnlimitedTier)
+          if (active.pedigreeUnlimited)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
@@ -376,7 +359,10 @@ class _ActiveSubscriptionCard extends StatelessWidget {
                   const Icon(Icons.all_inclusive_rounded, color: Colors.white, size: 15),
                   const SizedBox(width: 6),
                   Text(
-                    localizedText(ar: 'عدد غير محدود من الطيور', en: 'Unlimited birds'),
+                    localizedText(
+                      ar: 'عدد غير محدود من القوالب',
+                      en: 'Unlimited templates',
+                    ),
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 12,
@@ -386,19 +372,22 @@ class _ActiveSubscriptionCard extends StatelessWidget {
                 ],
               ),
             )
-          else ...[
+          else
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  localizedText(ar: 'حصة الطيور المتبقية', en: 'Remaining bird quota'),
+                  localizedText(
+                    ar: 'القوالب المختارة',
+                    en: 'Selected templates',
+                  ),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.85),
                     fontSize: 13,
                   ),
                 ),
                 Text(
-                  '$remaining / $total',
+                  limit != null ? '$selectedCount / $limit' : '$selectedCount',
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 13,
@@ -407,19 +396,6 @@ class _ActiveSubscriptionCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 6),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(
-                value: progress,
-                minHeight: 7,
-                backgroundColor: Colors.white.withValues(alpha: 0.25),
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  isLow ? AppColors.orange : Colors.white,
-                ),
-              ),
-            ),
-          ],
           if (active.expiresAt != null) ...[
             const SizedBox(height: 10),
             Text(
@@ -458,58 +434,6 @@ class _ActiveSubscriptionCard extends StatelessWidget {
                   .toList(),
             ),
           ],
-          if (active.isQuotaExhausted) ...[
-            const SizedBox(height: 10),
-            _WarningChip(
-              text: localizedText(
-                ar: 'لقد استنفدت حصة الطيور. جدد اشتراكك لإضافة المزيد.',
-                en: 'You have used up your bird quota. Renew to add more.',
-              ),
-            ),
-          ] else if (isLow) ...[
-            const SizedBox(height: 10),
-            _WarningChip(
-              text: localizedText(
-                ar: 'حصة الطيور المتبقية منخفضة',
-                en: 'Your remaining bird quota is low',
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _WarningChip extends StatelessWidget {
-  final String text;
-
-  const _WarningChip({required this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: AppColors.orange.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.orange.withValues(alpha: 0.5)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.warning_amber_rounded, color: AppColors.orange, size: 15),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Text(
-              text,
-              style: const TextStyle(
-                color: AppColors.orange,
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
         ],
       ),
     );

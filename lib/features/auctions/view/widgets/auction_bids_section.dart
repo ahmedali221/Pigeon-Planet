@@ -106,6 +106,7 @@ class AuctionBidsSection extends StatelessWidget {
                       rank: i + 1,
                       fmtDate: (dt) => _fmtDate(dt, l),
                       l: l,
+                      isOwner: isOwner,
                     );
                 },
               ),
@@ -123,6 +124,7 @@ class _OwnerBidRow extends StatelessWidget {
   final int rank;
   final String Function(DateTime) fmtDate;
   final AppLocalizations l;
+  final bool isOwner;
 
   const _OwnerBidRow({
     required this.bid,
@@ -130,13 +132,15 @@ class _OwnerBidRow extends StatelessWidget {
     required this.rank,
     required this.fmtDate,
     required this.l,
+    required this.isOwner,
   });
 
   @override
   Widget build(BuildContext context) {
-    final username = bid.bidderUsername?.isNotEmpty == true
+    final rawUsername = bid.bidderUsername?.isNotEmpty == true
         ? bid.bidderUsername!
         : l.unknown;
+    final username = l.bidderChampionName(rawUsername);
     final avatarLetter =
         bid.bidderUsername?.isNotEmpty == true ? bid.bidderUsername![0].toUpperCase() : '?';
 
@@ -209,8 +213,10 @@ class _OwnerBidRow extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              PriceText(
+              OwnerAwarePriceText(
                 bid.amount,
+                bid.currency,
+                isOwner: isOwner,
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,

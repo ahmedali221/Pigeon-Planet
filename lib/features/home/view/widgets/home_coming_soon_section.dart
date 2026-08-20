@@ -211,8 +211,6 @@ class _HomeComingSoonSectionState extends State<HomeComingSoonSection> {
                 ? _displayCount
                 : filtered.length,
             columnsFor: (w) => w < 680 ? 1 : 2,
-            aspectRatioFor: (cols) => 0.68,
-            singleColumnAsList: true,
             itemBuilder: (context, i) => _ComingSoonCard(auction: filtered[i]),
           ),
 
@@ -232,7 +230,7 @@ class _HomeComingSoonSectionState extends State<HomeComingSoonSection> {
 class _ComingSoonCard extends StatelessWidget {
   final AuctionModel auction;
 
-  _ComingSoonCard({required this.auction});
+  const _ComingSoonCard({required this.auction});
 
   ({int days, int hours, int minutes, int seconds}) _breakdown(AuctionModel a) {
     final remaining =
@@ -475,8 +473,9 @@ class _ComingSoonCard extends StatelessWidget {
                               color: AppColors.textSecondary,
                             ),
                           ),
-                          PriceText(
+                          DualPriceText(
                             price,
+                            auction.currency,
                             style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
@@ -547,7 +546,7 @@ class _CountdownUnit extends StatelessWidget {
   final String value;
   final String label;
 
-  _CountdownUnit({required this.value, required this.label});
+  const _CountdownUnit({required this.value, required this.label});
 
   @override
   Widget build(BuildContext context) {

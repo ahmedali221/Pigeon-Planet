@@ -11,7 +11,7 @@ import '../../../../l10n/app_localizations.dart';
 class PublicBirdPage extends StatefulWidget {
   final String publicId;
 
-  PublicBirdPage({super.key, required this.publicId});
+  const PublicBirdPage({super.key, required this.publicId});
 
   static Future<void> push(BuildContext context, String publicId) =>
       Navigator.push(
@@ -76,7 +76,7 @@ class _ErrorView extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
 
-  _ErrorView({required this.message, required this.onRetry});
+  const _ErrorView({required this.message, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -118,7 +118,7 @@ class _ErrorView extends StatelessWidget {
 class _BirdView extends StatelessWidget {
   final PigeonModel bird;
 
-  _BirdView({required this.bird});
+  const _BirdView({required this.bird});
 
   @override
   Widget build(BuildContext context) {
@@ -157,7 +157,7 @@ class _BirdView extends StatelessWidget {
 class _HeroImage extends StatelessWidget {
   final PigeonModel bird;
 
-  _HeroImage({required this.bird});
+  const _HeroImage({required this.bird});
 
   @override
   Widget build(BuildContext context) {
@@ -178,7 +178,7 @@ class _HeroImage extends StatelessWidget {
 }
 
 class _PlaceholderBird extends StatelessWidget {
-  _PlaceholderBird();
+  const _PlaceholderBird();
 
   @override
   Widget build(BuildContext context) => Center(
@@ -189,7 +189,7 @@ class _PlaceholderBird extends StatelessWidget {
 class _IdentityCard extends StatelessWidget {
   final PigeonModel bird;
 
-  _IdentityCard({required this.bird});
+  const _IdentityCard({required this.bird});
 
   @override
   Widget build(BuildContext context) {
@@ -278,7 +278,7 @@ class _Row extends StatelessWidget {
   final String label;
   final String value;
 
-  _Row(
+  const _Row(
       {required this.icon, required this.label, required this.value});
 
   @override
@@ -311,7 +311,7 @@ class _DetailCard extends StatelessWidget {
   final String title;
   final String content;
 
-  _DetailCard(
+  const _DetailCard(
       {required this.icon, required this.title, required this.content});
 
   @override
@@ -364,7 +364,7 @@ class _DetailCard extends StatelessWidget {
 class _QrSection extends StatelessWidget {
   final PigeonModel bird;
 
-  _QrSection({required this.bird});
+  const _QrSection({required this.bird});
 
   @override
   Widget build(BuildContext context) {

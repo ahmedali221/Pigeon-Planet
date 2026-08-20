@@ -9,7 +9,7 @@ import '../../viewmodel/feed_bloc.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 class FollowingPage extends StatelessWidget {
-  FollowingPage({super.key});
+  const FollowingPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -215,7 +215,7 @@ class _SectionHeader extends StatelessWidget {
   final String label;
   final Color color;
 
-  _SectionHeader({
+  const _SectionHeader({
     required this.icon,
     required this.label,
     this.color = AppColors.primary,
@@ -243,7 +243,7 @@ class _SectionHeader extends StatelessWidget {
 class _PackageFollowTile extends StatelessWidget {
   final SellerPackageFollowModel pkg;
 
-  _PackageFollowTile({required this.pkg});
+  const _PackageFollowTile({required this.pkg});
 
   @override
   Widget build(BuildContext context) {

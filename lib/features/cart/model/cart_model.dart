@@ -1,12 +1,13 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../core/currency/currency_amount.dart';
 import 'cart_item_model.dart';
 
 class CartModel extends Equatable {
   final int id;
   final String status;
   final List<CartItemModel> items;
-  final double subtotal;
+  final List<CurrencyAmount> subtotalByCurrency;
   final int itemsCount;
   final DateTime? created;
   final DateTime? modified;
@@ -15,7 +16,7 @@ class CartModel extends Equatable {
     required this.id,
     required this.status,
     required this.items,
-    required this.subtotal,
+    required this.subtotalByCurrency,
     required this.itemsCount,
     this.created,
     this.modified,
@@ -27,8 +28,8 @@ class CartModel extends Equatable {
         items: (json['items'] as List<dynamic>? ?? [])
             .map((e) => CartItemModel.fromJson(e as Map<String, dynamic>))
             .toList(),
-        subtotal:
-            double.tryParse(json['subtotal']?.toString() ?? '') ?? 0.0,
+        subtotalByCurrency:
+            CurrencyAmount.listFromJson(json['subtotal_by_currency']),
         itemsCount: json['items_count'] as int? ?? 0,
         created: DateTime.tryParse(json['created'] as String? ?? ''),
         modified: DateTime.tryParse(json['modified'] as String? ?? ''),
@@ -36,5 +37,5 @@ class CartModel extends Equatable {
 
   @override
   List<Object?> get props =>
-      [id, status, items, subtotal, itemsCount, created, modified];
+      [id, status, items, subtotalByCurrency, itemsCount, created, modified];
 }

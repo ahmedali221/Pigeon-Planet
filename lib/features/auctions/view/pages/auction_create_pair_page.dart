@@ -496,6 +496,7 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
                 final dt = await acPickDateTime(
                   context,
                   _startTime ?? DateTime.now(),
+                  isStartTime: true,
                 );
                 if (dt != null) setState(() => _startTime = dt);
               },

@@ -492,6 +492,7 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
                 final dt = await acPickDateTime(
                   context,
                   _startTime ?? DateTime.now(),
+                  isStartTime: true,
                 );
                 if (dt != null) setState(() => _startTime = dt);
               },

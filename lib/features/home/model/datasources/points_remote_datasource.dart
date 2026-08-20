@@ -348,6 +348,41 @@ class BadgePurchaseRequestModel {
   }
 }
 
+class PointsEarnRuleModel {
+  final int id;
+  final String title;
+  final String description;
+  final int points;
+  final String audience;
+  final String iconKey;
+  final String colorKey;
+  final int displayOrder;
+
+  const PointsEarnRuleModel({
+    required this.id,
+    required this.title,
+    required this.description,
+    required this.points,
+    required this.audience,
+    required this.iconKey,
+    required this.colorKey,
+    required this.displayOrder,
+  });
+
+  factory PointsEarnRuleModel.fromJson(Map<String, dynamic> json) {
+    return PointsEarnRuleModel(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      title: json['title'] as String? ?? '',
+      description: json['description'] as String? ?? '',
+      points: (json['points'] as num?)?.toInt() ?? 0,
+      audience: json['audience'] as String? ?? 'both',
+      iconKey: json['icon_key'] as String? ?? 'star',
+      colorKey: json['color_key'] as String? ?? 'primary',
+      displayOrder: (json['display_order'] as num?)?.toInt() ?? 0,
+    );
+  }
+}
+
 class LoyaltySnapshot {
   final int? balance;
   final int? loyaltyBalance;
@@ -356,6 +391,7 @@ class LoyaltySnapshot {
   final List<BadgeAwardModel> badges;
   final List<BadgeCatalogItem> catalog;
   final List<BadgePurchaseRequestModel> badgeRequests;
+  final List<PointsEarnRuleModel> earnRules;
 
   const LoyaltySnapshot({
     required this.balance,
@@ -365,6 +401,7 @@ class LoyaltySnapshot {
     required this.badges,
     required this.catalog,
     this.badgeRequests = const [],
+    this.earnRules = const [],
   });
 }
 
@@ -401,6 +438,10 @@ abstract class PointsRemoteDataSource {
   Future<List<BadgeCatalogItem>> fetchBadgeCatalog();
   Future<List<BadgePurchaseRequestModel>> fetchMyBadgePurchaseRequests();
   Future<LoyaltySnapshot> fetchSnapshot({bool includePackageBalance = true});
+
+  /// Manager-editable "how to earn points" catalog, pre-filtered by the
+  /// backend to the caller's own audience (customer/seller + "both").
+  Future<List<PointsEarnRuleModel>> fetchEarnRules();
 
   /// Converts [cashbackAmount] into PP Coins (20 PP per 1 cashback unit).
   /// [idempotencyKey] prevents duplicate conversions.
@@ -540,6 +581,10 @@ class RealPointsRemoteDataSource implements PointsRemoteDataSource {
         fetchMyBadgePurchaseRequests,
         const <BadgePurchaseRequestModel>[],
       ),
+      _safe<List<PointsEarnRuleModel>>(
+        fetchEarnRules,
+        const <PointsEarnRuleModel>[],
+      ),
     ]);
     final loyaltyBalance = results[0] as int?;
     final packageBalance = results[1] as int?;
@@ -553,6 +598,7 @@ class RealPointsRemoteDataSource implements PointsRemoteDataSource {
       badges: results[3] as List<BadgeAwardModel>,
       catalog: results[4] as List<BadgeCatalogItem>,
       badgeRequests: results[5] as List<BadgePurchaseRequestModel>,
+      earnRules: results[6] as List<PointsEarnRuleModel>,
     );
   }
 
@@ -588,6 +634,16 @@ class RealPointsRemoteDataSource implements PointsRemoteDataSource {
     return BadgePurchaseRequestModel.fromJson(
       response.data as Map<String, dynamic>,
     );
+  }
+
+  @override
+  Future<List<PointsEarnRuleModel>> fetchEarnRules() async {
+    final response = await _dio.get(ApiConstants.loyaltyPointsEarnRules);
+    return _readList(response.data)
+        .map(
+          (item) => PointsEarnRuleModel.fromJson(item as Map<String, dynamic>),
+        )
+        .toList();
   }
 
   Future<T> _safe<T>(Future<T> Function() request, T fallback) async {

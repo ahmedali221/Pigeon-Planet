@@ -19,7 +19,7 @@ class PaymentsPage extends StatelessWidget {
   final String? pendingBuyerNote;
   final PlatformFile? pendingProofFile;
 
-  PaymentsPage({
+  const PaymentsPage({
     super.key,
     this.pendingAuctionItemId,
     this.pendingOrderItemId,
@@ -59,7 +59,7 @@ class PaymentsPage extends StatelessWidget {
 }
 
 class _PaymentsView extends StatelessWidget {
-  _PaymentsView();
+  const _PaymentsView();
 
   @override
   Widget build(BuildContext context) {
@@ -217,7 +217,7 @@ class _PaymentRequestCard extends StatelessWidget {
   final PaymentRequestModel request;
   final VoidCallback onTap;
 
-  _PaymentRequestCard({required this.request, required this.onTap});
+  const _PaymentRequestCard({required this.request, required this.onTap});
 
   Color get _statusColor => switch (request.status) {
     'pending' => AppColors.orange,
@@ -306,8 +306,9 @@ class _PaymentRequestCard extends StatelessWidget {
                     ),
                   ],
                   SizedBox(height: 4),
-                  PriceText(
+                  DualPriceText(
                     request.amount,
+                    request.currency,
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,

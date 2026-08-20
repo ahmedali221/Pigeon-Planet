@@ -432,8 +432,9 @@ class _ProductPreviewCard extends StatelessWidget {
                       ),
                     ),
                     const Spacer(),
-                    PriceText(
+                    DualPriceText(
                       product.price,
+                      product.currency,
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,

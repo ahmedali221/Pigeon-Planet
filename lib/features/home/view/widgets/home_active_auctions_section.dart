@@ -195,8 +195,6 @@ class _HomeActiveAuctionsSectionState extends State<HomeActiveAuctionsSection> {
                 : (filtered.length > _displayCount
                       ? _displayCount
                       : filtered.length),
-            aspectRatioFor: (cols) => cols == 2 ? 0.6 : 0.68,
-            singleColumnAsList: true,
             itemBuilder: (context, i) =>
                 _ActiveAuctionCard(auction: filtered[i]),
           ),
@@ -252,16 +250,19 @@ class _ActiveAuctionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── Image ───────────────────────────────────────────────────────
-            Stack(
-              children: [
-                ClipRRect(
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(14),
-                    topRight: Radius.circular(14),
-                  ),
-                  child: AspectRatio(
-                    aspectRatio: 4 / 3,
+            // ── Image (fixed height, not AspectRatio — an AspectRatio here
+            // computes non-normalized constraints once this card sits inside
+            // an IntrinsicHeight, which HomeResponsiveGrid/Carousel do) ─────
+            SizedBox(
+              height: 100,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  ClipRRect(
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(14),
+                      topRight: Radius.circular(14),
+                    ),
                     child: (thumbnailUrl != null && thumbnailUrl.isNotEmpty)
                         ? Image.network(
                             thumbnailUrl,
@@ -271,39 +272,39 @@ class _ActiveAuctionCard extends StatelessWidget {
                           )
                         : _placeholder(a['color'] as int),
                   ),
-                ),
-                Positioned(
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 5,
-                      horizontal: 8,
-                    ),
-                    color: AppColors.primary.withValues(alpha: 0.92),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(
-                          Icons.access_time_rounded,
-                          color: Colors.white,
-                          size: 12,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          a['timeLabel'] as String,
-                          style: const TextStyle(
+                  Positioned(
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 5,
+                        horizontal: 8,
+                      ),
+                      color: AppColors.primary.withValues(alpha: 0.92),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.access_time_rounded,
                             color: Colors.white,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
+                            size: 12,
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 4),
+                          Text(
+                            a['timeLabel'] as String,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
 
             // ── Info ────────────────────────────────────────────────────────
@@ -344,8 +345,9 @@ class _ActiveAuctionCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 6),
-                  PriceText(
+                  DualPriceText(
                     (a['price'] as num?) ?? 0,
+                    a['currency'] as String? ?? 'EGP',
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
@@ -103,13 +104,7 @@ class _RedeemableOffersSectionState extends State<RedeemableOffersSection> {
           : await datasource.redeemDiscountOffer(offer.id, idempotencyKey: key);
       if (!mounted) return;
       widget.onBalanceChanged?.call(result.pointBalance);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.redeemOfferSuccess(result.pointsSpent)),
-          backgroundColor: AppColors.primary,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      await _showSuccessDialog(result);
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -122,6 +117,53 @@ class _RedeemableOffersSectionState extends State<RedeemableOffersSection> {
     } finally {
       if (mounted) setState(() => _redeemingId = null);
     }
+  }
+
+  Future<void> _showSuccessDialog(PromotionRedeemResult result) {
+    final l10n = AppLocalizations.of(context);
+    final expiresAt = DateTime.tryParse(result.grant.expiresAt ?? '');
+    return showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Row(
+          children: [
+            const Icon(Icons.check_circle_rounded, color: AppColors.success),
+            const SizedBox(width: 8),
+            Expanded(child: Text(l10n.redeemSuccessDialogTitle)),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.redeemSuccessDialogVoucherAdded(result.grant.displayTitle),
+            ),
+            if (expiresAt != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                l10n.redeemSuccessDialogExpiresOn(
+                  DateFormat('yyyy/MM/dd').format(expiresAt),
+                ),
+                style: const TextStyle(color: AppColors.textSecondary),
+              ),
+            ],
+            const SizedBox(height: 8),
+            Text(
+              l10n.redeemSuccessDialogNewBalance(result.pointBalance),
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
+            child: Text(l10n.close, style: const TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
   }
 
   @override

@@ -8,7 +8,7 @@ import '../../viewmodel/feed_bloc.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 class PeopleYouMayKnowPage extends StatefulWidget {
-  PeopleYouMayKnowPage({super.key});
+  const PeopleYouMayKnowPage({super.key});
 
   @override
   State<PeopleYouMayKnowPage> createState() => _PeopleYouMayKnowPageState();
@@ -123,7 +123,7 @@ class _SuggestionCard extends StatelessWidget {
   final dynamic seller;
   final bool isFollowing;
 
-  _SuggestionCard({
+  const _SuggestionCard({
     required this.seller,
     required this.isFollowing,
   });

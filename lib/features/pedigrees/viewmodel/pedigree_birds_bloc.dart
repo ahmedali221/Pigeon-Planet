@@ -91,7 +91,7 @@ class PedigreeBirdsBloc extends Bloc<PedigreeBirdsEvent, PedigreeBirdsState> {
           errorMessage: failure.message,
         ),
       ),
-      (_) async {
+      (savedBird) async {
         // Reload with the current filters and signal success.
         final reload = await _repository.listAllBirds(
           filters: _filters(
@@ -115,6 +115,7 @@ class PedigreeBirdsBloc extends Bloc<PedigreeBirdsEvent, PedigreeBirdsState> {
               status: PedigreeBirdsStatus.loaded,
               birds: birds,
               saveTick: state.saveTick + 1,
+              lastSavedBird: savedBird,
             ),
           ),
         );

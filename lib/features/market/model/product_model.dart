@@ -5,6 +5,7 @@ class ProductModel {
   final String name;
   final String description;
   final double price;
+  final String currency;
   final int count;
   final String? thumbnailUrl;
   final double rating;
@@ -41,6 +42,7 @@ class ProductModel {
     required this.name,
     required this.description,
     required this.price,
+    this.currency = 'EGP',
     this.count = 0,
     this.thumbnailUrl,
     this.rating = 0.0,
@@ -83,6 +85,7 @@ class ProductModel {
       name: json['title'] as String? ?? json['name'] as String? ?? '',
       description: json['description'] as String? ?? '',
       price: price,
+      currency: json['currency'] as String? ?? 'EGP',
       count: json['count'] as int? ?? 0,
       thumbnailUrl: thumbUrl,
       rating: (json['rating'] as num?)?.toDouble() ?? 0.0,
@@ -111,6 +114,7 @@ class ProductModel {
         name: name,
         description: description,
         price: price ?? this.price,
+        currency: currency,
         count: count,
         thumbnailUrl: thumbnailUrl,
         rating: rating,

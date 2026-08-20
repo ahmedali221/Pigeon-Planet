@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../pedigrees/model/pedigree_report_template.dart';
 import '../model/add_on_model.dart';
 import '../model/duration_plan_model.dart';
 import '../model/pedigree_tier_model.dart';
@@ -16,6 +17,8 @@ class SubscriptionBuilderState extends Equatable {
   final int? selectedDurationPlanId;
   final int? selectedPedigreeTierId;
   final Set<int> selectedAddonIds;
+  final List<PedigreeReportTemplate> templates;
+  final Set<int> selectedTemplateIds;
   final String? errorMessage;
 
   final bool quoteLoading;
@@ -34,6 +37,8 @@ class SubscriptionBuilderState extends Equatable {
     this.selectedDurationPlanId,
     this.selectedPedigreeTierId,
     this.selectedAddonIds = const {},
+    this.templates = const [],
+    this.selectedTemplateIds = const {},
     this.errorMessage,
     this.quoteLoading = false,
     this.quote,
@@ -81,6 +86,20 @@ class SubscriptionBuilderState extends Equatable {
   bool get canProceedFromDuration => selectedDurationPlanId != null;
   bool get canProceedFromTier => selectedPedigreeTierId != null;
 
+  /// Mirrors the backend's `_validate_template_selection`: a trial always
+  /// needs exactly one template; an unlimited tier needs none; a capped tier
+  /// needs 1..limit inclusive.
+  bool get canProceedFromTemplates {
+    final duration = selectedDurationPlan;
+    final tier = selectedPedigreeTier;
+    if (duration == null || tier == null) return false;
+    if (duration.isTrial) return selectedTemplateIds.length == 1;
+    if (tier.isUnlimited) return true;
+    final limit = tier.templateLimit ?? 0;
+    return selectedTemplateIds.isNotEmpty &&
+        selectedTemplateIds.length <= limit;
+  }
+
   SubscriptionBuilderState copyWith({
     BuilderStatus? status,
     List<DurationPlanModel>? durationPlans,
@@ -89,6 +108,8 @@ class SubscriptionBuilderState extends Equatable {
     int? selectedDurationPlanId,
     int? selectedPedigreeTierId,
     Set<int>? selectedAddonIds,
+    List<PedigreeReportTemplate>? templates,
+    Set<int>? selectedTemplateIds,
     String? errorMessage,
     bool? quoteLoading,
     QuoteModel? quote,
@@ -111,6 +132,8 @@ class SubscriptionBuilderState extends Equatable {
       selectedPedigreeTierId:
           selectedPedigreeTierId ?? this.selectedPedigreeTierId,
       selectedAddonIds: selectedAddonIds ?? this.selectedAddonIds,
+      templates: templates ?? this.templates,
+      selectedTemplateIds: selectedTemplateIds ?? this.selectedTemplateIds,
       errorMessage: errorMessage ?? this.errorMessage,
       quoteLoading: quoteLoading ?? this.quoteLoading,
       quote: clearQuote ? null : (quote ?? this.quote),
@@ -132,6 +155,8 @@ class SubscriptionBuilderState extends Equatable {
     selectedDurationPlanId,
     selectedPedigreeTierId,
     selectedAddonIds,
+    templates,
+    selectedTemplateIds,
     errorMessage,
     quoteLoading,
     quote,

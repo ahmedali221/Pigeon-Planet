@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/currency/currency_amount.dart';
 import '../../../../core/widgets/file_source_sheet.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../core/widgets/price_text.dart';
@@ -152,7 +153,7 @@ class _CartPageState extends State<CartPage> {
                       ),
                     ),
                     _CartFooter(
-                      subtotal: state.cart!.subtotal,
+                      subtotalByCurrency: state.cart!.subtotalByCurrency,
                       isBusy: isBusy,
                       isCheckingOut: state.status == CartStatus.checkingOut,
                       proofFile: _proofFile,
@@ -316,8 +317,9 @@ class _CartItemCard extends StatelessWidget {
               ),
               const Spacer(),
               // Total price — leftmost in RTL
-              PriceText(
+              DualPriceText(
                 item.total,
+                item.currency,
                 style: const TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
@@ -408,7 +410,7 @@ class _StepButton extends StatelessWidget {
 // ── Footer ───────────────────────────────────────────────────────────────────
 
 class _CartFooter extends StatelessWidget {
-  final double subtotal;
+  final List<CurrencyAmount> subtotalByCurrency;
   final bool isBusy;
   final bool isCheckingOut;
   final PlatformFile? proofFile;
@@ -417,7 +419,7 @@ class _CartFooter extends StatelessWidget {
   final VoidCallback onCheckout;
 
   const _CartFooter({
-    required this.subtotal,
+    required this.subtotalByCurrency,
     required this.isBusy,
     required this.isCheckingOut,
     required this.proofFile,
@@ -486,8 +488,8 @@ class _CartFooter extends StatelessWidget {
               ),
               const Spacer(),
               // Amount — leftmost in RTL
-              PriceText(
-                subtotal,
+              CurrencyGroupedTotal(
+                subtotalByCurrency,
                 style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,

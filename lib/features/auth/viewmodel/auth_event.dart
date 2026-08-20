@@ -26,6 +26,7 @@ class AuthRegisterPersonalRequested extends AuthEvent {
   final String password;
   final String country;
   final String username;
+  final String? loftName;
   final String? avatarPath;
 
   const AuthRegisterPersonalRequested({
@@ -33,33 +34,7 @@ class AuthRegisterPersonalRequested extends AuthEvent {
     required this.password,
     required this.country,
     required this.username,
-    this.avatarPath,
-  });
-
-  @override
-  List<Object?> get props => [
-    phoneNumber,
-    password,
-    country,
-    username,
-    avatarPath,
-  ];
-}
-
-class AuthRegisterProviderRequested extends AuthEvent {
-  final String phoneNumber;
-  final String password;
-  final String country;
-  final String username;
-  final String loftName;
-  final String? avatarPath;
-
-  const AuthRegisterProviderRequested({
-    required this.phoneNumber,
-    required this.password,
-    required this.country,
-    required this.username,
-    required this.loftName,
+    this.loftName,
     this.avatarPath,
   });
 
@@ -70,6 +45,37 @@ class AuthRegisterProviderRequested extends AuthEvent {
     country,
     username,
     loftName,
+    avatarPath,
+  ];
+}
+
+class AuthRegisterProviderRequested extends AuthEvent {
+  final String phoneNumber;
+  final String password;
+  final String country;
+  final String username;
+  final String loftName;
+  final String currency;
+  final String? avatarPath;
+
+  const AuthRegisterProviderRequested({
+    required this.phoneNumber,
+    required this.password,
+    required this.country,
+    required this.username,
+    required this.loftName,
+    required this.currency,
+    this.avatarPath,
+  });
+
+  @override
+  List<Object?> get props => [
+    phoneNumber,
+    password,
+    country,
+    username,
+    loftName,
+    currency,
     avatarPath,
   ];
 }

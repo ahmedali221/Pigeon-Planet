@@ -3,6 +3,7 @@ class FeedAuctionItemModel {
   final String title;
   final String source; // 'following' | 'discovery'
   final double currentPrice;
+  final String currency;
   final String sellerNickname;
   final int? sellerId;
   final String? thumbnailUrl;
@@ -14,6 +15,7 @@ class FeedAuctionItemModel {
     required this.title,
     required this.source,
     required this.currentPrice,
+    this.currency = 'EGP',
     required this.sellerNickname,
     this.sellerId,
     this.thumbnailUrl,
@@ -30,6 +32,7 @@ class FeedAuctionItemModel {
       title: item['title'] as String? ?? '',
       source: json['source'] as String? ?? 'discovery',
       currentPrice: double.tryParse(item['current_price']?.toString() ?? '') ?? 0.0,
+      currency: item['currency'] as String? ?? 'EGP',
       sellerNickname: item['seller_nickname'] as String? ?? '',
       sellerId: _readId(item['seller_id']) ??
           _readId(item['seller']) ??

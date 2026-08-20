@@ -138,8 +138,6 @@ class _HomeAuctionsSectionState extends State<HomeAuctionsSection> {
                 ? _displayCount
                 : filtered.length,
             columnsFor: (w) => w < 680 ? 1 : 2,
-            aspectRatioFor: (cols) => 0.7,
-            singleColumnAsList: true,
             padding: const EdgeInsets.symmetric(horizontal: 16),
             itemBuilder: (context, i) => _AuctionCard(auction: filtered[i]),
           ),
@@ -379,8 +377,9 @@ class _AuctionCard extends StatelessWidget {
                               color: AppColors.textSecondary,
                             ),
                           ),
-                          PriceText(
+                          DualPriceText(
                             (auction['price'] as num?) ?? 0,
+                            auction['currency'] as String? ?? 'EGP',
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,

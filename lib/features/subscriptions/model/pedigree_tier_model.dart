@@ -1,10 +1,10 @@
-/// A selectable pedigree bird quota tier (capped or unlimited) offered in
-/// the "build-your-own" pedigree subscription builder.
+/// A selectable pedigree PDF-template access tier (capped or unlimited)
+/// offered in the "build-your-own" pedigree subscription builder.
 class PedigreeTierModel {
   final int id;
   final String code;
   final String name;
-  final int? birdQuota;
+  final int? templateLimit;
   final bool isUnlimited;
   final String price;
   final int order;
@@ -16,7 +16,7 @@ class PedigreeTierModel {
     required this.id,
     required this.code,
     required this.name,
-    required this.birdQuota,
+    required this.templateLimit,
     required this.isUnlimited,
     required this.price,
     required this.order,
@@ -32,7 +32,7 @@ class PedigreeTierModel {
         id: (j['id'] as num?)?.toInt() ?? 0,
         code: j['code'] as String? ?? '',
         name: j['name'] as String? ?? '',
-        birdQuota: (j['bird_quota'] as num?)?.toInt(),
+        templateLimit: (j['template_limit'] as num?)?.toInt(),
         isUnlimited: j['is_unlimited'] as bool? ?? false,
         price: j['price']?.toString() ?? '0',
         order: (j['order'] as num?)?.toInt() ?? 0,

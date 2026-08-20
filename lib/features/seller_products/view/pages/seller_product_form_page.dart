@@ -20,7 +20,7 @@ import 'package:pigeon_planet/core/locale/localized_text.dart';
 class SellerProductFormPage extends StatefulWidget {
   final SellerProductModel? product;
 
-  SellerProductFormPage({super.key, this.product});
+  const SellerProductFormPage({super.key, this.product});
 
   bool get isEdit => product != null;
 
@@ -446,7 +446,7 @@ class _SellerProductFormPageState extends State<SellerProductFormPage> {
 
 class _FormHeader extends StatelessWidget {
   final bool isEdit;
-  _FormHeader({required this.isEdit});
+  const _FormHeader({required this.isEdit});
 
   @override
   Widget build(BuildContext context) {
@@ -488,7 +488,7 @@ class _FormHeader extends StatelessWidget {
 
 class _SectionLabel extends StatelessWidget {
   final String text;
-  _SectionLabel(this.text);
+  const _SectionLabel(this.text);
 
   @override
   Widget build(BuildContext context) {
@@ -510,7 +510,7 @@ class _Field extends StatelessWidget {
   final TextInputType? keyboardType;
   final String? Function(String?)? validator;
 
-  _Field({
+  const _Field({
     required this.controller,
     required this.hint,
     this.maxLines = 1,
@@ -561,7 +561,7 @@ class _CategoryDropdown extends StatelessWidget {
   final String value;
   final ValueChanged<String?> onChanged;
 
-  _CategoryDropdown({required this.value, required this.onChanged});
+  const _CategoryDropdown({required this.value, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -599,7 +599,7 @@ class _StatusDropdown extends StatelessWidget {
   final String value;
   final ValueChanged<String?> onChanged;
 
-  _StatusDropdown({required this.value, required this.onChanged});
+  const _StatusDropdown({required this.value, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -637,7 +637,7 @@ class _ListingToggle extends StatelessWidget {
   final bool value;
   final ValueChanged<bool> onChanged;
 
-  _ListingToggle({required this.value, required this.onChanged});
+  const _ListingToggle({required this.value, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -691,7 +691,7 @@ class _ProductPackageSelector extends StatelessWidget {
   final ValueChanged<int?> onSelected;
   final VoidCallback onGoToPackages;
 
-  _ProductPackageSelector({
+  const _ProductPackageSelector({
     required this.future,
     required this.selectedId,
     required this.onSelected,

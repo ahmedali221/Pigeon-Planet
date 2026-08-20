@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
+import '../../../../../core/widgets/local_datetime_text.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../../core/widgets/price_text.dart';
 import '../../../../../l10n/app_localizations.dart';
@@ -121,9 +122,6 @@ class _BidCard extends StatelessWidget {
   final BidModel bid;
   const _BidCard({required this.bid});
 
-  String _formatDate(DateTime dt) =>
-      '${dt.day}/${dt.month}/${dt.year}  ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
-
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -181,8 +179,9 @@ class _BidCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Row(
                   children: [
-                    PriceText(
+                    DualPriceText(
                       bid.amount,
+                      bid.currency,
                       style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -211,8 +210,8 @@ class _BidCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  _formatDate(bid.created),
+                LocalDateTimeText(
+                  bid.created,
                   style: const TextStyle(
                       fontSize: 11, color: AppColors.textSecondary),
                 ),

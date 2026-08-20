@@ -13,7 +13,7 @@ import 'pigeon_id_card_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
 class PigeonIdPreviewPage extends StatefulWidget {
-  PigeonIdPreviewPage({super.key});
+  const PigeonIdPreviewPage({super.key});
 
   @override
   State<PigeonIdPreviewPage> createState() => _PigeonIdPreviewPageState();
@@ -317,7 +317,7 @@ class _SectionCard extends StatelessWidget {
   final Widget child;
   final Widget? trailing;
 
-  _SectionCard({
+  const _SectionCard({
     required this.title,
     required this.icon,
     required this.child,
@@ -371,7 +371,7 @@ class _PreviewRow extends StatelessWidget {
   final String value;
   final Color? valueColor;
 
-  _PreviewRow(
+  const _PreviewRow(
       {required this.label, required this.value, this.valueColor});
 
   @override
@@ -397,7 +397,7 @@ class _PreviewRow extends StatelessWidget {
 
 class _CheckBadge extends StatelessWidget {
   final bool ok;
-  _CheckBadge({required this.ok});
+  const _CheckBadge({required this.ok});
 
   @override
   Widget build(BuildContext context) {

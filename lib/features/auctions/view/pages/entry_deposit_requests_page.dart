@@ -119,6 +119,7 @@ class _EntryDepositRequestsView extends StatelessWidget {
                 itemBuilder: (context, i) => _EntryDepositRequestCard(
                   deposit: state.deposits[i],
                   auctionId: auction.id,
+                  currency: auction.currency,
                   isReviewing: state.isReviewing,
                 ),
               ),
@@ -133,11 +134,13 @@ class _EntryDepositRequestsView extends StatelessWidget {
 class _EntryDepositRequestCard extends StatelessWidget {
   final AuctionEntryDepositModel deposit;
   final int auctionId;
+  final String currency;
   final bool isReviewing;
 
   const _EntryDepositRequestCard({
     required this.deposit,
     required this.auctionId,
+    required this.currency,
     required this.isReviewing,
   });
 
@@ -235,7 +238,7 @@ class _EntryDepositRequestCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            localizedText(ar: 'المبلغ: ${context.priceString(deposit.amount)}  •  ${paymentMethodLabel(deposit.paymentMethod, AppLocalizations.of(context))}', en: 'Amount: ${context.priceString(deposit.amount)} • ${paymentMethodLabel(deposit.paymentMethod, AppLocalizations.of(context))}'),
+            localizedText(ar: 'المبلغ: ${context.dualPriceString(deposit.amount, currency)}  •  ${paymentMethodLabel(deposit.paymentMethod, AppLocalizations.of(context))}', en: 'Amount: ${context.dualPriceString(deposit.amount, currency)} • ${paymentMethodLabel(deposit.paymentMethod, AppLocalizations.of(context))}'),
             style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
           if (deposit.isRejected && deposit.rejectionReason.isNotEmpty) ...[

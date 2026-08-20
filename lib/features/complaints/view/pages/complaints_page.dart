@@ -9,12 +9,13 @@ import '../../model/complaint_model.dart';
 import '../../viewmodel/complaints_bloc.dart';
 import '../../viewmodel/complaints_event.dart';
 import '../../viewmodel/complaints_state.dart';
+import 'account_approval_complaint_page.dart';
 import 'complaint_detail_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 class ComplaintsPage extends StatelessWidget {
-  ComplaintsPage({super.key});
+  const ComplaintsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +27,7 @@ class ComplaintsPage extends StatelessWidget {
 }
 
 class _ComplaintsView extends StatelessWidget {
-  _ComplaintsView();
+  const _ComplaintsView();
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +35,23 @@ class _ComplaintsView extends StatelessWidget {
       backgroundColor: AppColors.pageBackground,
       appBar: PPWAppBar(
         title: AppLocalizations.of(context).complaints,
+      ),
+      // General "other issue" entry point — not tied to a payment request
+      // (that flow starts from a payment request's own detail page via
+      // ComplaintCreatePage instead).
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const AccountApprovalComplaintPage(),
+          ),
+        ),
+        backgroundColor: AppColors.primary,
+        icon: const Icon(Icons.add_rounded, color: Colors.white),
+        label: Text(
+          localizedText(ar: 'مشكلة أخرى', en: 'Other issue'),
+          style: const TextStyle(color: Colors.white),
+        ),
       ),
       body: BlocConsumer<ComplaintsBloc, ComplaintsState>(
         listenWhen: (p, c) =>
@@ -105,7 +123,7 @@ class _ComplaintCard extends StatelessWidget {
   final ComplaintModel complaint;
   final VoidCallback onTap;
 
-  _ComplaintCard({required this.complaint, required this.onTap});
+  const _ComplaintCard({required this.complaint, required this.onTap});
 
   Color get _statusColor => switch (complaint.status) {
         'open' => AppColors.orange,
@@ -161,7 +179,9 @@ class _ComplaintCard extends StatelessWidget {
                   ),
                   SizedBox(height: 4),
                   Text(
-                    localizedText(ar: '${complaint.typeLabel} · طلب دفع #${complaint.paymentRequestId}', en: '${complaint.typeLabel} · Payment request #${complaint.paymentRequestId}'),
+                    complaint.hasPaymentRequest
+                        ? localizedText(ar: '${complaint.typeLabel} · طلب دفع #${complaint.paymentRequestId}', en: '${complaint.typeLabel} · Payment request #${complaint.paymentRequestId}')
+                        : complaint.typeLabel,
                     style: TextStyle(
                       fontSize: 12,
                       color: AppColors.textSecondary,
@@ -203,7 +223,7 @@ class _ComplaintCard extends StatelessWidget {
 }
 
 class _EmptyState extends StatelessWidget {
-  _EmptyState();
+  const _EmptyState();
 
   @override
   Widget build(BuildContext context) {
@@ -232,7 +252,7 @@ class _ErrorState extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
 
-  _ErrorState({required this.message, required this.onRetry});
+  const _ErrorState({required this.message, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
 import '../../model/datasources/points_remote_datasource.dart';
+import '../../model/points_earn_rule_ui.dart';
 import '../pages/points_history_page.dart';
 import '../pages/points_info_page.dart';
 import '../widgets/membership_level_card.dart';
@@ -20,18 +21,18 @@ class PointsSystemModal extends StatelessWidget {
   final int pointsBalance;
   final bool isSeller;
 
-  PointsSystemModal({
+  const PointsSystemModal({
     super.key,
     required this.pointsBalance,
     required this.isSeller,
   });
 
-  static void show(
+  static Future<void> show(
     BuildContext context, {
     int pointsBalance = 0,
     bool isSeller = false,
   }) {
-    showModalBottomSheet(
+    return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -62,7 +63,7 @@ class _ModalBody extends StatefulWidget {
   final bool isSeller;
   final ScrollController scrollController;
 
-  _ModalBody({
+  const _ModalBody({
     required this.pointsBalance,
     required this.isSeller,
     required this.scrollController,
@@ -154,6 +155,7 @@ class _ModalBodyState extends State<_ModalBody>
                     _PointsTab(
                       isLoading: isLoading,
                       transactions: data?.transactions ?? [],
+                      earnRules: data?.earnRules ?? [],
                       isSeller: widget.isSeller,
                       pointsBalance: balance,
                       scrollController: widget.scrollController,
@@ -188,7 +190,7 @@ class _ModalHeader extends StatelessWidget {
   final int pointsBalance;
   final bool isSeller;
 
-  _ModalHeader({
+  const _ModalHeader({
     required this.tabController,
     required this.pointsBalance,
     required this.isSeller,
@@ -395,7 +397,7 @@ class _ModalHeader extends StatelessWidget {
 class _BuyPointsButton extends StatelessWidget {
   final VoidCallback onTap;
 
-  _BuyPointsButton({required this.onTap});
+  const _BuyPointsButton({required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -446,7 +448,7 @@ class _BalanceBreakdown extends StatelessWidget {
   final int? loyaltyBalance;
   final int? packageBalance;
 
-  _BalanceBreakdown({
+  const _BalanceBreakdown({
     required this.totalBalance,
     required this.loyaltyBalance,
     required this.packageBalance,
@@ -503,7 +505,7 @@ class _BalanceRow extends StatelessWidget {
   final Color color;
   final bool isStrong;
 
-  _BalanceRow({
+  const _BalanceRow({
     required this.icon,
     required this.label,
     required this.value,
@@ -551,13 +553,15 @@ class _BalanceRow extends StatelessWidget {
 class _PointsTab extends StatelessWidget {
   final bool isLoading;
   final List<PointTransactionModel> transactions;
+  final List<PointsEarnRuleModel> earnRules;
   final bool isSeller;
   final int pointsBalance;
   final ScrollController scrollController;
 
-  _PointsTab({
+  const _PointsTab({
     required this.isLoading,
     required this.transactions,
+    required this.earnRules,
     required this.isSeller,
     required this.pointsBalance,
     required this.scrollController,
@@ -624,10 +628,12 @@ class _PointsTab extends StatelessWidget {
           label: AppLocalizations.of(context).howEarnPoints,
         ),
         SizedBox(height: 10),
-        ...(isSeller
-                ? _sellerEarnItems(AppLocalizations.of(context))
-                : _customerEarnItems(AppLocalizations.of(context)))
-            .map((e) => _EarnTile(item: e)),
+        if (isLoading)
+          _LoadingCard()
+        else
+          ...pointsEarnEntriesFromRules(
+            earnRules,
+          ).map((e) => _EarnTile(item: e)),
 
         SizedBox(height: 20),
 
@@ -658,129 +664,10 @@ class _PointsTab extends StatelessWidget {
   }
 }
 
-// earn items data — split by user type
-List<_EarnItem> _customerEarnItems(AppLocalizations l) => [
-  _EarnItem(
-    icon: Icons.shopping_bag_rounded,
-    color: AppColors.primary,
-    colorBg: AppColors.primaryLight,
-    title: l.earnCompletePurchase,
-    subtitle: l.earnCompletePurchaseSub,
-    points: 100,
-  ),
-  _EarnItem(
-    icon: Icons.bolt_rounded,
-    color: AppColors.orange,
-    colorBg: AppColors.orangeLight,
-    title: l.earnPayOnTime,
-    subtitle: l.earnPayOnTimeSub,
-    points: 50,
-  ),
-  _EarnItem(
-    icon: Icons.star_rounded,
-    color: AppColors.orange,
-    colorBg: AppColors.orangeLight,
-    title: l.earnFiveStarRating,
-    subtitle: l.earnFiveStarRatingSub,
-    points: 30,
-  ),
-  _EarnItem(
-    icon: Icons.person_add_rounded,
-    color: AppColors.purple,
-    colorBg: AppColors.purpleLight,
-    title: l.earnInviteFriend,
-    subtitle: l.earnInviteFriendSub,
-    points: 30,
-  ),
-  _EarnItem(
-    icon: Icons.share_rounded,
-    color: AppColors.primary,
-    colorBg: AppColors.primaryLight,
-    title: l.earnShareAuction,
-    subtitle: l.earnShareAuctionSub,
-    points: 10,
-  ),
-  _EarnItem(
-    icon: Icons.login_rounded,
-    color: AppColors.textSecondary,
-    colorBg: AppColors.inputBg,
-    title: l.earnDailyLogin,
-    subtitle: l.earnDailyLoginSub,
-    points: 5,
-  ),
-];
-
-List<_EarnItem> _sellerEarnItems(AppLocalizations l) => [
-  _EarnItem(
-    icon: Icons.gavel_rounded,
-    color: AppColors.primary,
-    colorBg: AppColors.primaryLight,
-    title: l.earnCompleteSale,
-    subtitle: l.earnCompleteSaleSub,
-    points: 100,
-  ),
-  _EarnItem(
-    icon: Icons.star_rounded,
-    color: AppColors.orange,
-    colorBg: AppColors.orangeLight,
-    title: l.earnFiveStarRating,
-    subtitle: l.earnFiveStarRatingSub,
-    points: 30,
-  ),
-  _EarnItem(
-    icon: Icons.person_add_rounded,
-    color: AppColors.purple,
-    colorBg: AppColors.purpleLight,
-    title: l.earnInviteFriend,
-    subtitle: l.earnInviteFriendSub,
-    points: 30,
-  ),
-  _EarnItem(
-    icon: Icons.badge_rounded,
-    color: AppColors.blue,
-    colorBg: AppColors.blueLight,
-    title: l.earnAddDigitalId,
-    subtitle: l.earnAddDigitalIdSub,
-    points: 20,
-  ),
-  _EarnItem(
-    icon: Icons.share_rounded,
-    color: AppColors.primary,
-    colorBg: AppColors.primaryLight,
-    title: l.earnShareAuction,
-    subtitle: l.earnShareAuctionSub,
-    points: 10,
-  ),
-  _EarnItem(
-    icon: Icons.login_rounded,
-    color: AppColors.textSecondary,
-    colorBg: AppColors.inputBg,
-    title: l.earnDailyLogin,
-    subtitle: l.earnDailyLoginSub,
-    points: 5,
-  ),
-];
-
-class _EarnItem {
-  final IconData icon;
-  final Color color;
-  final Color colorBg;
-  final String title;
-  final String subtitle;
-  final int points;
-  _EarnItem({
-    required this.icon,
-    required this.color,
-    required this.colorBg,
-    required this.title,
-    required this.subtitle,
-    required this.points,
-  });
-}
 
 class _EarnTile extends StatelessWidget {
-  final _EarnItem item;
-  _EarnTile({required this.item});
+  final PointsEarnEntry item;
+  const _EarnTile({required this.item});
 
   @override
   Widget build(BuildContext context) {
@@ -874,7 +761,7 @@ class _RewardsTab extends StatelessWidget {
   final VoidCallback onBadgePurchased;
   final ScrollController scrollController;
 
-  _RewardsTab({
+  const _RewardsTab({
     required this.isLoading,
     required this.badges,
     required this.catalog,
@@ -1030,7 +917,7 @@ class _RewardsTab extends StatelessWidget {
 }
 
 class _HowToRedeemCard extends StatelessWidget {
-  _HowToRedeemCard();
+  const _HowToRedeemCard();
 
   static List<({IconData icon, Color color, String text})> _steps(
     AppLocalizations l,
@@ -1125,7 +1012,7 @@ class _HowToRedeemCard extends StatelessWidget {
 // ── Shared ────────────────────────────────────────────────────────────────────
 
 class _LoadingCard extends StatelessWidget {
-  _LoadingCard();
+  const _LoadingCard();
 
   @override
   Widget build(BuildContext context) {
@@ -1151,7 +1038,7 @@ class _InlineNotice extends StatelessWidget {
   final IconData icon;
   final String text;
 
-  _InlineNotice({required this.icon, required this.text});
+  const _InlineNotice({required this.icon, required this.text});
 
   @override
   Widget build(BuildContext context) {
@@ -1182,7 +1069,7 @@ class _InlineNotice extends StatelessWidget {
 class _TransactionTile extends StatelessWidget {
   final PointTransactionModel transaction;
 
-  _TransactionTile({required this.transaction});
+  const _TransactionTile({required this.transaction});
 
   bool get _isEarn => transaction.transactionType == 'earn';
 
@@ -1258,7 +1145,7 @@ class _TransactionTile extends StatelessWidget {
 class _BadgeAwardTile extends StatelessWidget {
   final BadgeAwardModel badge;
 
-  _BadgeAwardTile({required this.badge});
+  const _BadgeAwardTile({required this.badge});
 
   @override
   Widget build(BuildContext context) {
@@ -1377,7 +1264,7 @@ class _BadgeCatalogTile extends StatelessWidget {
   final bool earned;
   final BadgePurchaseRequestModel? pendingRequest;
 
-  _BadgeCatalogTile({
+  const _BadgeCatalogTile({
     required this.item,
     required this.earned,
     this.pendingRequest,
@@ -1654,7 +1541,7 @@ class _ModalNavBanner extends StatelessWidget {
 class _SectionTitle extends StatelessWidget {
   final String icon;
   final String label;
-  _SectionTitle({required this.icon, required this.label});
+  const _SectionTitle({required this.icon, required this.label});
 
   @override
   Widget build(BuildContext context) {

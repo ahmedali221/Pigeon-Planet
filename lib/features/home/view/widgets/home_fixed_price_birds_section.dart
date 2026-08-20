@@ -9,7 +9,7 @@ class HomeFixedPriceBirdsSection extends StatelessWidget {
   final List<BirdSummaryModel> birds;
   final void Function(BirdSummaryModel)? onBirdTap;
 
-  HomeFixedPriceBirdsSection({super.key, required this.birds, this.onBirdTap});
+  const HomeFixedPriceBirdsSection({super.key, required this.birds, this.onBirdTap});
 
   @override
   Widget build(BuildContext context) {
@@ -168,8 +168,9 @@ class HomeFixedPriceBirdsSection extends StatelessWidget {
                         ),
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: 10),
-                        child: PriceText(
+                        child: DualPriceText(
                           bird.price,
+                          bird.currency,
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
@@ -228,7 +229,7 @@ class HomeFixedPriceBirdsSection extends StatelessWidget {
 
 class _OverlayChip extends StatelessWidget {
   final Widget child;
-  _OverlayChip({required this.child});
+  const _OverlayChip({required this.child});
 
   @override
   Widget build(BuildContext context) {

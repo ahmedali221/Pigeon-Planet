@@ -35,8 +35,6 @@ class HomeSectionHeader extends StatelessWidget {
                 fontWeight: FontWeight.bold,
                 color: AppColors.textPrimary,
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
           ),
           if (badgeText != null) ...[
@@ -352,30 +350,22 @@ class HomeViewAllButton extends StatelessWidget {
 
 /// Responsive grid: column count adapts to the available width instead of a
 /// fixed device breakpoint, so the same section looks right on a small phone,
-/// a large phone, and a tablet/web canvas.
+/// a large phone, and a tablet/web canvas. Row height is intrinsic to each
+/// card's own content (via [IntrinsicHeight]) rather than a guessed fixed
+/// aspect ratio, so cards never clip or overflow when their content (longer
+/// text, extra badges, etc.) needs more vertical space.
 class HomeResponsiveGrid extends StatelessWidget {
   final int itemCount;
   final Widget Function(BuildContext, int) itemBuilder;
-  final double Function(int columns) aspectRatioFor;
   final int Function(double width) columnsFor;
   final EdgeInsetsGeometry padding;
-
-  /// When true, a single-column layout renders as a plain vertical list
-  /// (each card keeps its natural height) instead of being forced into
-  /// [aspectRatioFor]'s ratio. Use this for content-rich cards (countdown
-  /// timers, multi-line descriptions) where a fixed ratio either clips the
-  /// content or leaves a stretch of empty space beneath it. Multi-column
-  /// layouts still use the fixed-ratio grid so rows line up.
-  final bool singleColumnAsList;
 
   const HomeResponsiveGrid({
     super.key,
     required this.itemCount,
     required this.itemBuilder,
-    required this.aspectRatioFor,
     this.columnsFor = HomeResponsiveGrid.defaultColumns,
     this.padding = const EdgeInsets.symmetric(horizontal: 12),
-    this.singleColumnAsList = false,
   });
 
   static int defaultColumns(double width) =>
@@ -388,27 +378,31 @@ class HomeResponsiveGrid extends StatelessWidget {
       child: LayoutBuilder(
         builder: (ctx, constraints) {
           final cols = columnsFor(constraints.maxWidth);
-          if (singleColumnAsList && cols == 1) {
-            return Column(
-              children: [
-                for (int i = 0; i < itemCount; i++) ...[
-                  if (i > 0) const SizedBox(height: 10),
-                  itemBuilder(ctx, i),
-                ],
+          final rows = (itemCount / cols).ceil();
+          return Column(
+            children: [
+              for (int r = 0; r < rows; r++) ...[
+                if (r > 0) const SizedBox(height: 10),
+                if (cols == 1)
+                  itemBuilder(ctx, r)
+                else
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (int c = 0; c < cols; c++) ...[
+                          if (c > 0) const SizedBox(width: 10),
+                          Expanded(
+                            child: (r * cols + c) < itemCount
+                                ? itemBuilder(ctx, r * cols + c)
+                                : const SizedBox.shrink(),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
               ],
-            );
-          }
-          return GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: cols,
-              crossAxisSpacing: 10,
-              mainAxisSpacing: 10,
-              childAspectRatio: aspectRatioFor(cols),
-            ),
-            itemCount: itemCount,
-            itemBuilder: itemBuilder,
+            ],
           );
         },
       ),

@@ -21,13 +21,15 @@ class ComplaintDetailRequested extends ComplaintsEvent {
 }
 
 class ComplaintCreateRequested extends ComplaintsEvent {
-  final int paymentRequestId;
+  /// Null for payment-request-free complaint types (e.g.
+  /// `account_approval`) — omitted from the POST body entirely in that case.
+  final int? paymentRequestId;
   final String title;
   final String description;
   final String complaintType;
 
   const ComplaintCreateRequested({
-    required this.paymentRequestId,
+    this.paymentRequestId,
     required this.title,
     required this.description,
     required this.complaintType,

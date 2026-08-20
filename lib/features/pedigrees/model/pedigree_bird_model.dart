@@ -29,6 +29,12 @@ class PedigreeBirdModel {
   final String externalOwnerName;
   final int? father;
   final int? mother;
+  // Ancestors extracted from an AI/OCR pedigree scan, nested father/mother
+  // recursively (`{ring_number, name, ..., father: {...}|null, mother:
+  // {...}|null}`). Null for birds with no scanned ancestor data (e.g. birds
+  // built via the manual tree editor, which link real ancestor birds via
+  // [father]/[mother] instead). See `PedigreeReviewedBirdService` (backend).
+  final Map<String, dynamic>? ancestorTree;
   final DateTime? created;
   final DateTime? modified;
 
@@ -59,6 +65,7 @@ class PedigreeBirdModel {
     this.externalOwnerName = '',
     this.father,
     this.mother,
+    this.ancestorTree,
     this.created,
     this.modified,
   });
@@ -91,6 +98,7 @@ class PedigreeBirdModel {
       externalOwnerName: json['external_owner_name'] as String? ?? '',
       father: json['father'] as int?,
       mother: json['mother'] as int?,
+      ancestorTree: json['ancestor_tree'] as Map<String, dynamic>?,
       created: json['created'] != null
           ? DateTime.tryParse(json['created'] as String)
           : null,
@@ -182,6 +190,7 @@ class PedigreeBirdModel {
       externalOwnerName: externalOwnerName ?? this.externalOwnerName,
       father: clearFather ? null : father ?? this.father,
       mother: clearMother ? null : mother ?? this.mother,
+      ancestorTree: ancestorTree,
       created: created,
       modified: modified,
     );

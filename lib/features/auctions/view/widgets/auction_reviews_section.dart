@@ -7,7 +7,7 @@ import 'package:pigeon_planet/core/locale/localized_text.dart';
 class AuctionReviewsSection extends StatelessWidget {
   final List<AssetRatingModel> reviews;
 
-  AuctionReviewsSection({
+  const AuctionReviewsSection({
     super.key,
     required this.reviews,
   });
@@ -113,7 +113,7 @@ class _ReviewCard extends StatelessWidget {
   final AssetRatingModel review;
   final int index;
 
-  _ReviewCard({required this.review, required this.index});
+  const _ReviewCard({required this.review, required this.index});
 
   static final _avatarColors = [
     AppColors.primary,

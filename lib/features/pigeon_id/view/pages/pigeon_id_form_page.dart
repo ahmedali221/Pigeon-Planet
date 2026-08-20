@@ -12,7 +12,7 @@ import '../../../../l10n/app_localizations.dart';
 
 class PigeonIdFormPage extends StatefulWidget {
   final PigeonModel? initialPigeon;
-  PigeonIdFormPage({super.key, this.initialPigeon});
+  const PigeonIdFormPage({super.key, this.initialPigeon});
 
   @override
   State<PigeonIdFormPage> createState() => _PigeonIdFormPageState();

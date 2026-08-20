@@ -11,7 +11,7 @@ import '../../../../l10n/app_localizations.dart';
 class SellerToolsPage extends StatelessWidget {
   final SellerHomeSummary? summary;
 
-  SellerToolsPage({super.key, this.summary});
+  const SellerToolsPage({super.key, this.summary});
 
   @override
   Widget build(BuildContext context) {
@@ -191,7 +191,7 @@ class SellerToolsPage extends StatelessWidget {
 class _ToolsDecorCircle extends StatelessWidget {
   final double size;
   final double opacity;
-  _ToolsDecorCircle({required this.size, required this.opacity});
+  const _ToolsDecorCircle({required this.size, required this.opacity});
 
   @override
   Widget build(BuildContext context) {
@@ -211,7 +211,7 @@ class _ToolsChip extends StatelessWidget {
   final String label;
   final int count;
 
-  _ToolsChip({required this.icon, required this.label, this.count = 0});
+  const _ToolsChip({required this.icon, required this.label, this.count = 0});
 
   @override
   Widget build(BuildContext context) {
@@ -255,7 +255,7 @@ class _ToolsChip extends StatelessWidget {
 // ── My Products entry card ────────────────────────────────────────────────────
 
 class _MyProductsCard extends StatelessWidget {
-  _MyProductsCard();
+  const _MyProductsCard();
 
   @override
   Widget build(BuildContext context) {

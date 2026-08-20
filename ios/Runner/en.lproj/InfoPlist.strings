@@ -1,5 +1,5 @@
-"CFBundleDisplayName" = "Pigeon Planet";
-"CFBundleName" = "Pigeon Planet";
+"CFBundleDisplayName" = "PP";
+"CFBundleName" = "PP";
 "NSCameraUsageDescription" = "Camera access is needed to capture pigeon identification photos.";
 "NSPhotoLibraryUsageDescription" = "Photo library access is needed to select pigeon photos.";
 "NSPhotoLibraryAddUsageDescription" = "Photo library access is needed to save pigeon photos.";

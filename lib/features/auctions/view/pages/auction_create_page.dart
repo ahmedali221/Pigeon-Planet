@@ -22,7 +22,7 @@ import '../../../pigeon_id/view/pages/pigeon_id_form_page.dart';
 import '../../../pigeon_id/viewmodel/pigeon_id_bloc.dart';
 
 class AuctionCreatePage extends StatefulWidget {
-  AuctionCreatePage({super.key});
+  const AuctionCreatePage({super.key});
 
   @override
   State<AuctionCreatePage> createState() => _AuctionCreatePageState();
@@ -62,8 +62,6 @@ class _AuctionCreatePageState extends State<AuctionCreatePage> {
   // ── Step 2 controllers ────────────────────────────────────────────────────
   bool _autoExtend = false;
   final _autoExtendMinCtrl = TextEditingController(text: '5');
-  bool _buyNow = false;
-  final _buyNowPriceCtrl = TextEditingController();
   bool _depositRequired = false;
   final _deadlineDaysCtrl = TextEditingController(text: '3');
 
@@ -147,7 +145,6 @@ class _AuctionCreatePageState extends State<AuctionCreatePage> {
     _minBidCtrl.dispose();
     _tagsCtrl.dispose();
     _autoExtendMinCtrl.dispose();
-    _buyNowPriceCtrl.dispose();
     _deadlineDaysCtrl.dispose();
     super.dispose();
   }
@@ -178,6 +175,15 @@ class _AuctionCreatePageState extends State<AuctionCreatePage> {
     final time = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(initial ?? DateTime.now()),
+      // Open straight into keyboard entry rather than the dial, and force
+      // 12-hour + AM/PM regardless of device settings so the AM/PM choice
+      // is always an explicit, visible field instead of an ambiguous
+      // 24-hour number the user has to get right on their own.
+      initialEntryMode: TimePickerEntryMode.input,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false),
+        child: child!,
+      ),
     );
     if (time == null) return null;
     return DateTime(date.year, date.month, date.day, time.hour, time.minute);
@@ -593,23 +599,6 @@ class _AuctionCreatePageState extends State<AuctionCreatePage> {
               ),
             ],
             Divider(height: 28),
-            // Buy now
-            _ToggleRow(
-              label: l.buyNowDialogTitle,
-              subtitle: l.buyNowDesc,
-              value: _buyNow,
-              onChanged: (v) => setState(() => _buyNow = v),
-            ),
-            if (_buyNow) ...[
-              SizedBox(height: 10),
-              _FieldLabel(l.buyNowPriceField),
-              _Input(
-                controller: _buyNowPriceCtrl,
-                hint: '0.00',
-                keyboardType: TextInputType.numberWithOptions(decimal: true),
-              ),
-            ],
-            Divider(height: 28),
             // Deposit
             _ToggleRow(
               label: l.depositRequired,
@@ -968,7 +957,7 @@ class _ItemRow {
 class _StepIndicator extends StatelessWidget {
   final int current;
   final int total;
-  _StepIndicator({required this.current, required this.total});
+  const _StepIndicator({required this.current, required this.total});
 
     @override
   Widget build(BuildContext context) {
@@ -1037,7 +1026,7 @@ class _SectionCard extends StatelessWidget {
   final String title;
   final List<Widget> children;
   final Widget? trailing;
-  _SectionCard({required this.title, required this.children, this.trailing});
+  const _SectionCard({required this.title, required this.children, this.trailing});
 
   @override
   Widget build(BuildContext context) {
@@ -1069,7 +1058,7 @@ class _SectionCard extends StatelessWidget {
 
 class _FieldLabel extends StatelessWidget {
   final String text;
-  _FieldLabel(this.text);
+  const _FieldLabel(this.text);
 
   @override
   Widget build(BuildContext context) {
@@ -1086,7 +1075,7 @@ class _Input extends StatelessWidget {
   final String hint;
   final int maxLines;
   final TextInputType keyboardType;
-  _Input({
+  const _Input({
     required this.controller,
     required this.hint,
     this.maxLines = 1,
@@ -1119,7 +1108,7 @@ class _DateButton extends StatelessWidget {
   final String? value;
   final String hint;
   final VoidCallback onTap;
-  _DateButton({required this.hint, required this.onTap, this.value});
+  const _DateButton({required this.hint, required this.onTap, this.value});
 
   @override
   Widget build(BuildContext context) {
@@ -1154,7 +1143,7 @@ class _ThumbnailPicker extends StatelessWidget {
   final String? path;
   final VoidCallback onPick;
   final VoidCallback onRemove;
-  _ThumbnailPicker({
+  const _ThumbnailPicker({
     required this.path,
     required this.onPick,
     required this.onRemove,
@@ -1251,7 +1240,7 @@ class _ToggleRow extends StatelessWidget {
   final String subtitle;
   final bool value;
   final ValueChanged<bool> onChanged;
-  _ToggleRow({
+  const _ToggleRow({
     required this.label,
     required this.subtitle,
     required this.value,
@@ -1289,7 +1278,7 @@ class _ToggleRow extends StatelessWidget {
 class _AuctionTypeSelector extends StatelessWidget {
   final String selected;
   final ValueChanged<String> onChanged;
-  _AuctionTypeSelector({required this.selected, required this.onChanged});
+  const _AuctionTypeSelector({required this.selected, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -1346,7 +1335,7 @@ class _AuctionTypeSelector extends StatelessWidget {
 
 class _BirdChip extends StatelessWidget {
   final BirdSummaryModel bird;
-  _BirdChip({required this.bird});
+  const _BirdChip({required this.bird});
 
   @override
   Widget build(BuildContext context) {
@@ -1408,7 +1397,7 @@ class _AddBirdChoiceSheet extends StatelessWidget {
   final VoidCallback onNewBird;
   final VoidCallback onExistingBird;
 
-  _AddBirdChoiceSheet({required this.onNewBird, required this.onExistingBird});
+  const _AddBirdChoiceSheet({required this.onNewBird, required this.onExistingBird});
 
   @override
   Widget build(BuildContext context) {
@@ -1468,7 +1457,7 @@ class _ChoiceOptionTile extends StatelessWidget {
   final String subtitle;
   final VoidCallback onTap;
 
-  _ChoiceOptionTile({
+  const _ChoiceOptionTile({
     required this.icon,
     required this.iconColor,
     required this.title,
@@ -1532,7 +1521,7 @@ class _ExistingBirdsPicker extends StatelessWidget {
   final Set<int> alreadyAddedIds;
   final void Function(BirdSummaryModel) onSelected;
 
-  _ExistingBirdsPicker({
+  const _ExistingBirdsPicker({
     required this.alreadyAddedIds,
     required this.onSelected,
   });
@@ -1648,7 +1637,7 @@ class _ExistingBirdTile extends StatelessWidget {
   final BirdSummaryModel bird;
   final VoidCallback onTap;
 
-  _ExistingBirdTile({required this.bird, required this.onTap});
+  const _ExistingBirdTile({required this.bird, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -1742,7 +1731,7 @@ class _PackageSelector extends StatelessWidget {
   final ValueChanged<int?> onSelected;
   final VoidCallback onGoToPackages;
 
-  _PackageSelector({
+  const _PackageSelector({
     required this.future,
     required this.selectedId,
     required this.onSelected,

@@ -12,8 +12,8 @@ void main() {
     final ar = await AppLocalizations.delegate.load(const Locale('ar'));
     final en = await AppLocalizations.delegate.load(const Locale('en'));
 
-    expect(ar.appName, 'كوكب الحمام');
-    expect(en.appName, 'Pigeon Planet');
+    expect(ar.appName, 'PP');
+    expect(en.appName, 'PP');
     expect(ar.distanceInKm(25), '25 كم');
     expect(en.distanceInKm(25), '25 km');
   });

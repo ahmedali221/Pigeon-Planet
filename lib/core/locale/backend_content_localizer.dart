@@ -369,6 +369,8 @@ class BackendContentLocalizer {
       'discount_offer' => arabic ? 'عرض خصم' : 'Discount offer',
       'cashback_offer' => arabic ? 'عرض كاش باك' : 'Cashback offer',
       'badge' => badgeName(badgeType: badgeType ?? '', backendValue: ''),
+      'free_pedigree_upload' => arabic ? 'رفع نسب مجاني' : 'Free pedigree upload',
+      'free_pedigree_scan' => arabic ? 'مسح نسب مجاني' : 'Free pedigree scan',
       'no_prize' =>
         arabic ? 'حظاً أوفر في المرة القادمة' : 'Better luck next time',
       'lucky_next' => arabic ? 'حاول مرة أخرى' : 'Try again',
@@ -401,6 +403,14 @@ class BackendContentLocalizer {
         arabic
             ? 'اربح شارة جديدة تظهر في ملفك الشخصي.'
             : 'Win the ${badgeName(badgeType: badgeType ?? '', backendValue: '')} badge for your profile.',
+      'free_pedigree_upload' =>
+        arabic
+            ? 'اربح رفع نسب مجاني بدون خصم من رصيد باقتك.'
+            : 'Win a free pedigree upload without using your package quota.',
+      'free_pedigree_scan' =>
+        arabic
+            ? 'اربح مسح نسب مجاني بدون خصم من رصيد باقتك.'
+            : 'Win a free pedigree scan without using your package quota.',
       'no_prize' =>
         arabic
             ? 'لا توجد جائزة هذه المرة. حاول مرة أخرى!'

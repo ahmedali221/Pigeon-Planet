@@ -633,6 +633,13 @@ class _AcPaymentMethodsSectionState extends State<AcPaymentMethodsSection> {
       initialTime: TimeOfDay.fromDateTime(
         widget.depositDeadline ?? DateTime.now(),
       ),
+      // Open into keyboard entry by default, forced 12-hour + AM/PM. See
+      // acPickDateTime for why.
+      initialEntryMode: TimePickerEntryMode.input,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false),
+        child: child!,
+      ),
     );
     if (time == null || !mounted) return;
     widget.onDeadlineChanged?.call(
@@ -1306,21 +1313,67 @@ String acFmtDt(DateTime dt) =>
 
 Future<DateTime?> acPickDateTime(
   BuildContext context,
-  DateTime? initial,
-) async {
+  DateTime? initial, {
+  bool isStartTime = false,
+}) async {
+  final now = DateTime.now();
+  // Start times must land at or after the top of the NEXT hour — this
+  // blocks both past times and the remainder of the current hour (e.g.
+  // at 14:23, the earliest pickable start is 15:00), since an auction
+  // starting "in 4 minutes" isn't a usable lead time. End times only
+  // need to be strictly after now.
+  final minAllowed = isStartTime
+      ? DateTime(now.year, now.month, now.day, now.hour + 1)
+      : now;
+
   final date = await showDatePicker(
     context: context,
-    initialDate: initial ?? DateTime.now().add(const Duration(hours: 1)),
-    firstDate: DateTime.now(),
+    initialDate: (initial != null && initial.isAfter(minAllowed))
+        ? initial
+        : minAllowed,
+    firstDate: DateTime(minAllowed.year, minAllowed.month, minAllowed.day),
     lastDate: DateTime.now().add(const Duration(days: 365)),
   );
   if (date == null || !context.mounted) return null;
   final time = await showTimePicker(
     context: context,
-    initialTime: TimeOfDay.fromDateTime(initial ?? DateTime.now()),
+    initialTime: TimeOfDay.fromDateTime(initial ?? minAllowed),
+    // Force 12-hour + AM/PM entry regardless of device locale/settings,
+    // so the AM/PM choice is always an explicit, visible field rather
+    // than a 24-hour number the user has to get right unassisted.
+    //
+    // Open straight into keyboard entry mode instead of the dial — the
+    // toggle icon still lets the user switch to the dial if they'd
+    // rather tap out the time than type it.
+    initialEntryMode: TimePickerEntryMode.input,
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false),
+      child: child!,
+    ),
   );
-  if (time == null) return null;
-  return DateTime(date.year, date.month, date.day, time.hour, time.minute);
+  if (time == null || !context.mounted) return null;
+  final combined =
+      DateTime(date.year, date.month, date.day, time.hour, time.minute);
+  // showDatePicker only blocks past DATES — picking today plus an
+  // earlier (or, for start times, current-hour) time-of-day still
+  // yields a disallowed instant, which the picker itself never flags.
+  // Reject it here instead of letting it surface later as a confusing
+  // submit-time validation error.
+  final rejected =
+      isStartTime ? combined.isBefore(minAllowed) : !combined.isAfter(now);
+  if (rejected) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          isStartTime
+              ? AppLocalizations.of(context).auctionStartHourInPastError
+              : AppLocalizations.of(context).migratedText021,
+        ),
+      ),
+    );
+    return null;
+  }
+  return combined;
 }
 
 // ── Auction created success modal ──────────────────────────────────────────────

@@ -7,8 +7,11 @@ import '../../../core/error/exceptions.dart';
 import '../../../core/error/failures.dart';
 import 'datasources/pedigrees_remote_datasource.dart';
 import 'pedigree_document_model.dart';
+import 'pedigree_generated_certificate_model.dart';
+import 'pedigree_report_template.dart';
 import 'pedigree_review_node.dart';
 import 'pedigree_review_result.dart';
+import 'pedigree_style_parameter.dart';
 import 'pedigrees_repository.dart';
 
 class PedigreesRepositoryImpl implements PedigreesRepository {
@@ -120,7 +123,8 @@ class PedigreesRepositoryImpl implements PedigreesRepository {
   }
 
   @override
-  Future<Either<Failure, dynamic>> fetchReportTemplates() async {
+  Future<Either<Failure, List<PedigreeReportTemplate>>>
+  fetchReportTemplates() async {
     try {
       return Right(await _dataSource.fetchReportTemplates());
     } on ApiException catch (e) {
@@ -136,6 +140,58 @@ class PedigreesRepositoryImpl implements PedigreesRepository {
   ) async {
     try {
       return Right(await _dataSource.generateReport(payload));
+    } on ApiException catch (e) {
+      return Left(_map(e));
+    } catch (_) {
+      return const Left(ServerFailure());
+    }
+  }
+
+  @override
+  Future<Either<Failure, Uint8List>> previewReportTemplate({
+    required int pdfId,
+    int generationDepth = 2,
+  }) async {
+    try {
+      return Right(
+        await _dataSource.previewReportTemplate(
+          pdfId: pdfId,
+          generationDepth: generationDepth,
+        ),
+      );
+    } on ApiException catch (e) {
+      return Left(_map(e));
+    } catch (_) {
+      return const Left(ServerFailure());
+    }
+  }
+
+  @override
+  Future<Either<Failure, PedigreeStyleCatalog>> fetchStyleParameters({
+    required int shape,
+    required int generation,
+  }) async {
+    try {
+      return Right(
+        await _dataSource.fetchStyleParameters(
+          shape: shape,
+          generation: generation,
+        ),
+      );
+    } on ApiException catch (e) {
+      return Left(_map(e));
+    } catch (_) {
+      return const Left(ServerFailure());
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<PedigreeGeneratedCertificateModel>>>
+  fetchGeneratedCertificates({int? birdId}) async {
+    try {
+      return Right(
+        await _dataSource.fetchGeneratedCertificates(birdId: birdId),
+      );
     } on ApiException catch (e) {
       return Left(_map(e));
     } catch (_) {

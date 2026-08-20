@@ -11,7 +11,7 @@ import 'chat_room_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 class ConversationsPage extends StatelessWidget {
-  ConversationsPage({super.key});
+  const ConversationsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -163,7 +163,7 @@ class _ConversationTile extends StatelessWidget {
   final String partnerNickname;
   final VoidCallback onTap;
 
-  _ConversationTile({
+  const _ConversationTile({
     required this.conversation,
     required this.partnerNickname,
     required this.onTap,

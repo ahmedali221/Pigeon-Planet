@@ -14,7 +14,7 @@ import '../widgets/country_city_picker.dart';
 import '../widgets/register_header.dart';
 
 class RegisterPersonalPage extends StatefulWidget {
-  RegisterPersonalPage({super.key});
+  const RegisterPersonalPage({super.key});
 
   @override
   State<RegisterPersonalPage> createState() => _RegisterPersonalPageState();
@@ -23,6 +23,7 @@ class RegisterPersonalPage extends StatefulWidget {
 class _RegisterPersonalPageState extends State<RegisterPersonalPage> {
   final _formKey = GlobalKey<FormState>();
   final _usernameCtrl = TextEditingController();
+  final _loftNameCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
   final _confirmPasswordCtrl = TextEditingController();
@@ -34,6 +35,7 @@ class _RegisterPersonalPageState extends State<RegisterPersonalPage> {
   @override
   void dispose() {
     _usernameCtrl.dispose();
+    _loftNameCtrl.dispose();
     _phoneCtrl.dispose();
     _passwordCtrl.dispose();
     _confirmPasswordCtrl.dispose();
@@ -58,6 +60,7 @@ class _RegisterPersonalPageState extends State<RegisterPersonalPage> {
             phoneNumber: _phoneCtrl.text.trim(),
             password: _passwordCtrl.text,
             country: _country,
+            loftName: _loftNameCtrl.text.trim(),
             avatarPath: _avatarPath,
           ),
         );
@@ -129,9 +132,20 @@ class _RegisterPersonalPageState extends State<RegisterPersonalPage> {
                     AppTextField(
                       label: l.username,
                       hint: l.usernameHint,
+                      helperText: l.usernameHelper,
                       controller: _usernameCtrl,
                       keyboardType: TextInputType.text,
                       validator: AppValidators.username(context),
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    AppTextField(
+                      label: l.sellerLoftNameLabel,
+                      hint: l.sellerLoftNameHint,
+                      helperText: l.sellerLoftNameHelper,
+                      controller: _loftNameCtrl,
+                      keyboardType: TextInputType.text,
                     ),
 
                     const SizedBox(height: 16),
@@ -157,6 +171,7 @@ class _RegisterPersonalPageState extends State<RegisterPersonalPage> {
                     AppPasswordField(
                       label: l.password,
                       hint: l.passwordHint,
+                      helperText: l.passwordHelper,
                       controller: _passwordCtrl,
                       validator: AppValidators.password(context),
                     ),
@@ -166,6 +181,7 @@ class _RegisterPersonalPageState extends State<RegisterPersonalPage> {
                     AppPasswordField(
                       label: l.confirmPassword,
                       hint: l.confirmPasswordHint,
+                      helperText: l.confirmPasswordHelper,
                       controller: _confirmPasswordCtrl,
                       validator: AppValidators.confirmPassword(
                         context,

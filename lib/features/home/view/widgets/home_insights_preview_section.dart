@@ -11,7 +11,7 @@ import '../pages/seller_my_auctions_page.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class HomeInsightsPreviewSection extends StatelessWidget {
-  HomeInsightsPreviewSection({super.key});
+  const HomeInsightsPreviewSection({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +23,7 @@ class HomeInsightsPreviewSection extends StatelessWidget {
 }
 
 class _InsightsPreview extends StatelessWidget {
-  _InsightsPreview();
+  const _InsightsPreview();
 
   @override
   Widget build(BuildContext context) {
@@ -190,7 +190,7 @@ class _PreviewCard extends StatelessWidget {
   final String title;
   final List<_PreviewStat> stats;
 
-  _PreviewCard({
+  const _PreviewCard({
     required this.icon,
     required this.iconBg,
     required this.iconColor,
@@ -276,7 +276,7 @@ class _PreviewStat {
 // ── Loading placeholder ───────────────────────────────────────────────────────
 
 class _LoadingCards extends StatelessWidget {
-  _LoadingCards();
+  const _LoadingCards();
 
   @override
   Widget build(BuildContext context) {
@@ -291,7 +291,7 @@ class _LoadingCards extends StatelessWidget {
 }
 
 class _ShimmerCard extends StatelessWidget {
-  _ShimmerCard();
+  const _ShimmerCard();
 
   @override
   Widget build(BuildContext context) {

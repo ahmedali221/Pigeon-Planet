@@ -25,6 +25,9 @@ class PedigreeBox {
 
   double get centerX => (x0 + x1) / 2;
   double get centerY => (y0 + y1) / 2;
+  double get width => x1 - x0;
+  double get height => y1 - y0;
+  double get area => width * height;
 
   String get ringGuess => lines.isNotEmpty ? lines.first : '';
   String get nameGuess => lines.length > 1 ? lines[1] : '';
@@ -73,25 +76,105 @@ class PedigreeBox {
 /// It is a best-effort default — the review editor lets the user reassign any
 /// box to any position afterward.
 class PedigreeBoxMapper {
-  // Max ancestor path length the backend accepts (generation depth 6).
-  static const int maxGeneration = 5;
+  // Max ancestor path length the backend accepts (generation depth 10).
+  static const int maxGeneration = 9;
 
   /// Returns `path (lowercase f/m) → box`. Positions with no detected box are
   /// simply absent.
+  ///
+  /// The subject is always singled out as the leftmost box first, rather
+  /// than run through the same column clustering as everything else: real
+  /// certificates routinely draw it closer to the generation-1 column than
+  /// generation-1 is to generation-2 (a real sample measured 0.065 vs.
+  /// 0.221, normalized), so folding it into the same fixed-tolerance pass
+  /// merges the subject into generation 1 and drops it from the tree.
   static Map<String, PedigreeBox> mapToPositions(List<PedigreeBox> boxes) {
     if (boxes.isEmpty) return {};
 
-    final columns = _clusterColumns(boxes);
-    if (columns.isEmpty) return {};
+    final sorted = [...boxes]..sort((a, b) => a.centerX.compareTo(b.centerX));
+    final subject = _selectSubject(sorted);
+    final ancestors = sorted
+        .where((candidate) => candidate.index != subject.index)
+        .toList();
 
-    final result = <String, PedigreeBox>{};
-    for (int gen = 0; gen < columns.length && gen <= maxGeneration; gen++) {
-      final column = [...columns[gen]]
-        ..sort((a, b) => a.centerY.compareTo(b.centerY));
+    final result = <String, PedigreeBox>{'': subject};
+    if (ancestors.isEmpty) return result;
+
+    var columns = _clusterColumns(ancestors);
+    // A single mis-detected/truncated box can land at an x-position between
+    // two real columns and get counted as its own generation, which then
+    // pushes every deeper generation past `maxGeneration` and silently drops
+    // it from the tree. Folding the columns back down to the number of
+    // ancestor generations the tree actually supports removes that box from
+    // the count without losing a whole real generation to it.
+    columns = _capColumnCount(columns, maxGeneration);
+
+    for (int i = 0; i < columns.length; i++) {
+      final gen = i + 1;
+      if (gen > maxGeneration) break;
       final slots = PedigreeNode.positionsForGeneration(gen);
-      for (int i = 0; i < column.length && i < slots.length; i++) {
-        result[slots[i]] = column[i];
+      var column = columns[i];
+      if (column.length > slots.length) {
+        // More candidates than real slots means some are stray artifacts
+        // (a thin decorative rule, a sliver off a photo caption) rather
+        // than real cells, not an extra ancestor — a real pedigree cell is
+        // always substantially taller than these, so drop the shortest
+        // ones instead of whichever happens to sort first by position
+        // (which could just as easily cut a real entry).
+        column = [...column]
+          ..sort((a, b) => (b.y1 - b.y0).compareTo(a.y1 - a.y0));
+        column = column.sublist(0, slots.length);
       }
+      column = [...column]..sort((a, b) => a.centerY.compareTo(b.centerY));
+      for (int j = 0; j < column.length && j < slots.length; j++) {
+        result[slots[j]] = column[j];
+      }
+    }
+    return result;
+  }
+
+  /// Ignores small logo/text fragments that happen to sit left of the real
+  /// subject. The subject is still selected from the leftmost band, but must
+  /// have dimensions comparable with the substantial boxes in that band.
+  static PedigreeBox _selectSubject(List<PedigreeBox> sorted) {
+    final leftEdge = sorted.first.centerX;
+    final leftBand = sorted
+        .where((box) => box.centerX <= leftEdge + 0.20)
+        .toList();
+    final maxHeight = leftBand
+        .map((box) => box.height)
+        .reduce((a, b) => a > b ? a : b);
+    final maxArea = leftBand
+        .map((box) => box.area)
+        .reduce((a, b) => a > b ? a : b);
+    final plausible = leftBand
+        .where(
+          (box) => box.height >= maxHeight * 0.55 && box.area >= maxArea * 0.45,
+        )
+        .toList()
+      ..sort((a, b) => a.centerX.compareTo(b.centerX));
+    return plausible.isEmpty ? sorted.first : plausible.first;
+  }
+
+  // Repeatedly merges whichever adjacent pair of columns has the smallest
+  // gap between them until at most [maxColumns] remain.
+  static List<List<PedigreeBox>> _capColumnCount(
+    List<List<PedigreeBox>> columns,
+    int maxColumns,
+  ) {
+    final result = [for (final column in columns) [...column]];
+    while (result.length > maxColumns) {
+      var mergeAt = 0;
+      var smallestGap = double.infinity;
+      for (int i = 0; i < result.length - 1; i++) {
+        final gap = result[i + 1].first.centerX - result[i].last.centerX;
+        if (gap < smallestGap) {
+          smallestGap = gap;
+          mergeAt = i;
+        }
+      }
+      result[mergeAt].addAll(result[mergeAt + 1]);
+      result.removeAt(mergeAt + 1);
     }
     return result;
   }

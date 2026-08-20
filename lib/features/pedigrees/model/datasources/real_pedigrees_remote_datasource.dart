@@ -6,8 +6,11 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/network/dio_client.dart';
 import '../pedigree_document_model.dart';
+import '../pedigree_generated_certificate_model.dart';
+import '../pedigree_report_template.dart';
 import '../pedigree_review_node.dart';
 import '../pedigree_review_result.dart';
+import '../pedigree_style_parameter.dart';
 import 'pedigrees_remote_datasource.dart';
 
 class RealPedigreesRemoteDataSource implements PedigreesRemoteDataSource {
@@ -17,12 +20,22 @@ class RealPedigreesRemoteDataSource implements PedigreesRemoteDataSource {
 
   @override
   Future<List<PedigreeDocumentModel>> listDocuments({int? birdId}) async {
-    // The new backend exposes no document-list endpoint (only create +
-    // retrieve-by-id). Documents surface through the upload response and the
-    // detail lookup instead, so listing degrades to empty rather than hitting
-    // a 404. The persistent pedigree data now lives in the birds graph
-    // (`/pedigrees/birds/`).
-    return const [];
+    final response = await _dio.get(ApiConstants.pedigreeDocuments);
+    final raw = response.data;
+    final items = raw is Map ? raw['results'] : raw;
+    if (items is! List) return const [];
+    final documents = items
+        .whereType<Map>()
+        .map(
+          (e) => PedigreeDocumentModel.fromJson(Map<String, dynamic>.from(e)),
+        )
+        .toList();
+    // The backend queryset only filters by `?status=`, not by bird — filter
+    // here so birdId-scoped callers (a bird's own pedigree tab) still only
+    // see that bird's documents, not every document this profile has ever
+    // scanned.
+    if (birdId == null) return documents;
+    return documents.where((doc) => doc.birdId == birdId).toList();
   }
 
   @override
@@ -112,9 +125,9 @@ class RealPedigreesRemoteDataSource implements PedigreesRemoteDataSource {
   }
 
   @override
-  Future<dynamic> fetchReportTemplates() async {
+  Future<List<PedigreeReportTemplate>> fetchReportTemplates() async {
     final response = await _dio.get(ApiConstants.pedigreeTemplates);
-    return response.data;
+    return PedigreeReportTemplate.listFromJson(response.data);
   }
 
   @override
@@ -128,5 +141,44 @@ class RealPedigreesRemoteDataSource implements PedigreesRemoteDataSource {
     if (data is Uint8List) return data;
     if (data is List<int>) return Uint8List.fromList(data);
     return Uint8List(0);
+  }
+
+  @override
+  Future<Uint8List> previewReportTemplate({
+    required int pdfId,
+    int generationDepth = 2,
+  }) async {
+    final response = await _dio.post(
+      ApiConstants.pedigreeTemplatePreview,
+      data: {'pdf_id': pdfId, 'generation_depth': generationDepth},
+      options: Options(responseType: ResponseType.bytes),
+    );
+    final data = response.data;
+    if (data is Uint8List) return data;
+    if (data is List<int>) return Uint8List.fromList(data);
+    return Uint8List(0);
+  }
+
+  @override
+  Future<PedigreeStyleCatalog> fetchStyleParameters({
+    required int shape,
+    required int generation,
+  }) async {
+    final response = await _dio.get(
+      ApiConstants.pedigreeTemplateStyleParameters(shape),
+      queryParameters: {'generation': generation},
+    );
+    return PedigreeStyleCatalog.fromJson(response.data);
+  }
+
+  @override
+  Future<List<PedigreeGeneratedCertificateModel>> fetchGeneratedCertificates({
+    int? birdId,
+  }) async {
+    final response = await _dio.get(
+      ApiConstants.pedigreeGeneratedCertificates,
+      queryParameters: {'bird_id': ?birdId},
+    );
+    return PedigreeGeneratedCertificateModel.listFromJson(response.data);
   }
 }

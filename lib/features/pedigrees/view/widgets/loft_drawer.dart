@@ -4,6 +4,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
+import '../../viewmodel/pedigree_birds_bloc.dart';
+import '../../viewmodel/pedigree_birds_event.dart';
 import '../pages/loft_filtered_birds_page.dart';
 import '../pages/loft_medications_page.dart';
 import '../../../auth/viewmodel/auth_bloc.dart';
@@ -186,23 +188,29 @@ class LoftDrawer extends StatelessWidget {
     return false;
   }
 
+  // MyBirdsPage's category tile counts come from its own PedigreeBirdsBloc
+  // (read here since this drawer lives inside that page's BlocProvider).
+  // LoftFilteredBirdsPage below uses a separate bloc instance for its
+  // server-side status filtering, so edits made in there never reach this
+  // one — reload it on return so the counts stay accurate.
   static void _openCategory(
     BuildContext context, {
     required String title,
     required String status,
   }) {
+    final bloc = context.read<PedigreeBirdsBloc>();
     Navigator.pop(context);
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => LoftFilteredBirdsPage(title: title, statusFilter: status),
       ),
-    );
+    ).then((_) => bloc.add(const PedigreeBirdsRequested()));
   }
 }
 
 class _LogoutTile extends StatelessWidget {
-  _LogoutTile();
+  const _LogoutTile();
 
   @override
   Widget build(BuildContext context) {

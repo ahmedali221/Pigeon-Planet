@@ -74,16 +74,38 @@ class AuctionsRepositoryImpl implements AuctionsRepository {
       _wrap(() => _dataSource.closeAuction(id));
 
   @override
-  Future<Either<Failure, AuctionModel>> updateAuction(int id, {String? title, String? description, String? tags}) =>
-      _wrap(() => _dataSource.updateAuction(id, title: title, description: description, tags: tags));
+  Future<Either<Failure, AuctionModel>> updateAuction(
+    int id, {
+    String? title,
+    String? description,
+    String? tags,
+    DateTime? startTime,
+    DateTime? endTime,
+  }) =>
+      _wrap(() => _dataSource.updateAuction(
+            id,
+            title: title,
+            description: description,
+            tags: tags,
+            startTime: startTime,
+            endTime: endTime,
+          ));
+
+  @override
+  Future<Either<Failure, AuctionModel>> reactivateAuction(
+    int id, {
+    required DateTime startTime,
+    required DateTime endTime,
+  }) =>
+      _wrap(() => _dataSource.reactivateAuction(
+            id,
+            startTime: startTime,
+            endTime: endTime,
+          ));
 
   @override
   Future<Either<Failure, void>> deleteAuction(int id) =>
       _wrap(() => _dataSource.deleteAuction(id));
-
-  @override
-  Future<Either<Failure, void>> buyNow(int itemId) =>
-      _wrap(() => _dataSource.buyNow(itemId));
 
   @override
   Future<Either<Failure, BidPageResult>> getMyBids({int page = 1}) =>
@@ -150,6 +172,10 @@ class AuctionsRepositoryImpl implements AuctionsRepository {
   @override
   Future<Either<Failure, AuctionCommentModel>> postItemComment(int itemId, String body) =>
       _wrap(() => _dataSource.postItemComment(itemId, body));
+
+  @override
+  Future<Either<Failure, void>> deleteItemComment(int commentId) =>
+      _wrap(() => _dataSource.deleteItemComment(commentId));
 
   // ── Post-win: wins & deposits (عربون) ─────────────────────────────────────
 

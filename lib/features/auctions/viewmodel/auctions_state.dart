@@ -33,12 +33,12 @@ class AuctionsState extends Equatable {
   /// Set once after a successful seller "end auction now" — the page
   /// listener uses this single transition to show the success snackbar.
   final bool closeSucceeded;
-  final bool isBuyingNow;
-  final String? buyNowError;
   final bool isUpdating;
   final String? updateError;
   final bool isDeleting;
   final String? deleteError;
+  final bool isReactivating;
+  final String? reactivateError;
   final List<BidModel> myBids;
   final bool myBidsLoading;
   final bool myBidsLoadingMore;
@@ -88,12 +88,12 @@ class AuctionsState extends Equatable {
     this.isClosing = false,
     this.closeError,
     this.closeSucceeded = false,
-    this.isBuyingNow = false,
-    this.buyNowError,
     this.isUpdating = false,
     this.updateError,
     this.isDeleting = false,
     this.deleteError,
+    this.isReactivating = false,
+    this.reactivateError,
     this.myBids = const [],
     this.myBidsLoading = false,
     this.myBidsLoadingMore = false,
@@ -149,15 +149,15 @@ class AuctionsState extends Equatable {
     String? closeError,
     bool clearCloseError = false,
     bool? closeSucceeded,
-    bool? isBuyingNow,
-    String? buyNowError,
-    bool clearBuyNowError = false,
     bool? isUpdating,
     String? updateError,
     bool clearUpdateError = false,
     bool? isDeleting,
     String? deleteError,
     bool clearDeleteError = false,
+    bool? isReactivating,
+    String? reactivateError,
+    bool clearReactivateError = false,
     List<BidModel>? myBids,
     bool? myBidsLoading,
     bool? myBidsLoadingMore,
@@ -212,12 +212,13 @@ class AuctionsState extends Equatable {
         isClosing: isClosing ?? this.isClosing,
         closeError: clearCloseError ? null : (closeError ?? this.closeError),
         closeSucceeded: closeSucceeded ?? this.closeSucceeded,
-        isBuyingNow: isBuyingNow ?? this.isBuyingNow,
-        buyNowError: clearBuyNowError ? null : (buyNowError ?? this.buyNowError),
         isUpdating: isUpdating ?? this.isUpdating,
         updateError: clearUpdateError ? null : (updateError ?? this.updateError),
         isDeleting: isDeleting ?? this.isDeleting,
         deleteError: clearDeleteError ? null : (deleteError ?? this.deleteError),
+        isReactivating: isReactivating ?? this.isReactivating,
+        reactivateError:
+            clearReactivateError ? null : (reactivateError ?? this.reactivateError),
         myBids: myBids ?? this.myBids,
         myBidsLoading: myBidsLoading ?? this.myBidsLoading,
         myBidsLoadingMore: myBidsLoadingMore ?? this.myBidsLoadingMore,
@@ -267,12 +268,12 @@ class AuctionsState extends Equatable {
         isClosing,
         closeError,
         closeSucceeded,
-        isBuyingNow,
-        buyNowError,
         isUpdating,
         updateError,
         isDeleting,
         deleteError,
+        isReactivating,
+        reactivateError,
         myBids,
         myBidsLoading,
         myBidsLoadingMore,

@@ -5,8 +5,11 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../core/error/failures.dart';
 import 'pedigree_document_model.dart';
+import 'pedigree_generated_certificate_model.dart';
+import 'pedigree_report_template.dart';
 import 'pedigree_review_node.dart';
 import 'pedigree_review_result.dart';
+import 'pedigree_style_parameter.dart';
 
 abstract class PedigreesRepository {
   Future<Either<Failure, List<PedigreeDocumentModel>>> listDocuments({
@@ -37,9 +40,22 @@ abstract class PedigreesRepository {
     List<PedigreeReviewNode> nodes,
   );
 
-  Future<Either<Failure, dynamic>> fetchReportTemplates();
+  Future<Either<Failure, List<PedigreeReportTemplate>>> fetchReportTemplates();
 
   Future<Either<Failure, Uint8List>> generateReport(
     Map<String, dynamic> payload,
   );
+
+  Future<Either<Failure, Uint8List>> previewReportTemplate({
+    required int pdfId,
+    int generationDepth,
+  });
+
+  Future<Either<Failure, PedigreeStyleCatalog>> fetchStyleParameters({
+    required int shape,
+    required int generation,
+  });
+
+  Future<Either<Failure, List<PedigreeGeneratedCertificateModel>>>
+  fetchGeneratedCertificates({int? birdId});
 }

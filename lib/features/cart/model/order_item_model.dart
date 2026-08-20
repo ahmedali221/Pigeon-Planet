@@ -16,6 +16,7 @@ class OrderItemModel extends Equatable {
   final String sellerNickname;
   final int quantity;
   final double unitPrice;
+  final String currency;
   final double grossTotal;
   final int? discountOfferId;
   final double discountAmount;
@@ -42,6 +43,7 @@ class OrderItemModel extends Equatable {
     required this.sellerNickname,
     required this.quantity,
     required this.unitPrice,
+    this.currency = 'EGP',
     required this.grossTotal,
     this.discountOfferId,
     required this.discountAmount,
@@ -86,6 +88,7 @@ class OrderItemModel extends Equatable {
             (json['unit_price'] ?? json['unit_price_snapshot'])?.toString() ?? '',
           ) ??
           0.0,
+      currency: json['currency'] as String? ?? 'EGP',
       grossTotal: double.tryParse(json['gross_total']?.toString() ?? '') ?? 0.0,
       discountOfferId: json['discount_offer'] as int?,
       discountAmount:
@@ -144,6 +147,7 @@ class OrderItemModel extends Equatable {
         sellerNickname,
         quantity,
         unitPrice,
+        currency,
         grossTotal,
         discountOfferId,
         discountAmount,

@@ -5,7 +5,9 @@ class ComplaintModel extends Equatable {
   final int id;
   final int paymentRequestId;
   final String title;
-  final String complaintType; // 'post_sale' | 'payment_rejected' | 'other'
+  // 'post_sale' | 'payment_rejected' | 'other' | 'account_approval'
+  // ('account_approval' has no payment_request_id — see [hasPaymentRequest]).
+  final String complaintType;
   final String status; // 'open' | 'in_review' | 'resolved' | 'rejected' | 'cancelled'
   final String? description;
   final String? adminNote;
@@ -76,6 +78,12 @@ class ComplaintModel extends Equatable {
 
   bool get isOpen => status == 'open';
 
+  /// `account_approval` (and any future payment-request-free type) is
+  /// submitted with no `payment_request_id` at all — the backend then
+  /// omits/defaults it, which `fromJson` reads as `0`. Use this instead of
+  /// checking `paymentRequestId` directly before displaying it.
+  bool get hasPaymentRequest => paymentRequestId > 0;
+
   String get statusLabel => switch (status) {
         'open' => localizedText(ar: 'مفتوحة', en: 'open'),
         'in_review' => localizedText(ar: 'قيد المراجعة', en: 'Under review'),
@@ -89,6 +97,8 @@ class ComplaintModel extends Equatable {
         'post_sale' => localizedText(ar: 'ما بعد البيع', en: 'After sales'),
         'payment_rejected' => localizedText(ar: 'دفع مرفوض', en: 'Payment rejected'),
         'other' => localizedText(ar: 'أخرى', en: 'Other'),
+        'account_approval' =>
+          localizedText(ar: 'تفعيل الحساب', en: 'Account approval'),
         _ => complaintType,
       };
 

@@ -321,7 +321,7 @@ class _ZajelScannerPageState extends State<ZajelScannerPage> {
       final captureDate =
           '${now.year}/${now.month.toString().padLeft(2, '0')}/${now.day.toString().padLeft(2, '0')}';
       final antiFraudCode = _generateAntiFraudCode(ringNumber);
-      final appName = localizedText(ar: 'كوكب الحمام', en: 'Pigeon Planet');
+      final appName = localizedText(ar: 'PP', en: 'PP');
       final codeLabel = localizedText(ar: 'الرمز', en: 'CODE');
 
       // AssetBundle files are not normal filesystem paths, so FFmpeg needs a

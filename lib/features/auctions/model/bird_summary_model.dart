@@ -6,6 +6,7 @@ class BirdSummaryModel {
   final String colour;
   final String description;
   final double price;
+  final String currency;
   final List<String> imageUrls;
   final String? videoUrl;
   final int? sellerId;
@@ -20,6 +21,7 @@ class BirdSummaryModel {
     required this.colour,
     this.description = '',
     this.price = 0.0,
+    this.currency = 'EGP',
     this.imageUrls = const [],
     this.videoUrl,
     this.sellerId,
@@ -40,6 +42,7 @@ class BirdSummaryModel {
         price: json['price'] != null
             ? double.tryParse(json['price'].toString()) ?? 0.0
             : 0.0,
+        currency: json['currency'] as String? ?? 'EGP',
         imageUrls: (json['media'] as List<dynamic>? ?? [])
             .whereType<Map<String, dynamic>>()
             .where((m) => (m['media_type'] as String? ?? 'image') == 'image')

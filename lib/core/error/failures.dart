@@ -18,31 +18,30 @@ abstract class Failure extends Equatable {
 }
 
 class ServerFailure extends Failure {
-  const ServerFailure([String message = 'حدث خطأ في الخادم'])
-      : super(message, messageEn: 'A server error occurred');
+  const ServerFailure([super.message = 'حدث خطأ في الخادم'])
+      : super(messageEn: 'A server error occurred');
 }
 
 class NetworkFailure extends Failure {
-  const NetworkFailure([String message = 'تحقق من اتصالك بالإنترنت'])
-      : super(message, messageEn: 'Check your internet connection');
+  const NetworkFailure([super.message = 'تحقق من اتصالك بالإنترنت'])
+      : super(messageEn: 'Check your internet connection');
 }
 
 class ValidationFailure extends Failure {
-  const ValidationFailure(String message, {String? messageEn})
-      : super(message, messageEn: messageEn);
+  const ValidationFailure(super.message, {super.messageEn});
 }
 
 class UnauthorizedFailure extends Failure {
-  const UnauthorizedFailure([String message = 'رقم الهاتف أو كلمة المرور غير صحيحة'])
-      : super(message, messageEn: 'Incorrect phone number or password');
+  const UnauthorizedFailure([super.message = 'رقم الهاتف أو كلمة المرور غير صحيحة'])
+      : super(messageEn: 'Incorrect phone number or password');
 }
 
 class NotFoundFailure extends Failure {
-  const NotFoundFailure([String message = 'المورد غير موجود'])
-      : super(message, messageEn: 'Resource not found');
+  const NotFoundFailure([super.message = 'المورد غير موجود'])
+      : super(messageEn: 'Resource not found');
 }
 
 class ForbiddenFailure extends Failure {
-  const ForbiddenFailure([String message = 'لا تملك صلاحية الوصول'])
-      : super(message, messageEn: 'You do not have permission to do this');
+  const ForbiddenFailure([super.message = 'لا تملك صلاحية الوصول'])
+      : super(messageEn: 'You do not have permission to do this');
 }

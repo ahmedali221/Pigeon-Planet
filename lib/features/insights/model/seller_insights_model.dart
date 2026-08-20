@@ -190,6 +190,8 @@ class SellerInsightsModel {
   final EngagementSummaryInsights engagementSummary;
   final TrustSummaryInsights trustSummary;
   final PackageSummaryInsights packageSummary;
+  final int activeSubscribedCustomersCount;
+  final int subscribedCustomersBirdsCount;
 
   const SellerInsightsModel({
     required this.auctionSummary,
@@ -197,6 +199,8 @@ class SellerInsightsModel {
     required this.engagementSummary,
     required this.trustSummary,
     required this.packageSummary,
+    required this.activeSubscribedCustomersCount,
+    required this.subscribedCustomersBirdsCount,
   });
 
   factory SellerInsightsModel.fromJson(Map<String, dynamic> json) =>
@@ -211,5 +215,10 @@ class SellerInsightsModel {
             json['trust_summary'] as Map<String, dynamic>? ?? {}),
         packageSummary: PackageSummaryInsights.fromJson(
             json['package_summary'] as Map<String, dynamic>? ?? {}),
+        activeSubscribedCustomersCount:
+            (json['active_subscribed_customers_count'] as num?)?.toInt() ??
+                0,
+        subscribedCustomersBirdsCount:
+            (json['subscribed_customers_birds_count'] as num?)?.toInt() ?? 0,
       );
 }

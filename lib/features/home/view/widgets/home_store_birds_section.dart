@@ -235,8 +235,6 @@ class _HomeStoreBirdsSectionState extends State<HomeStoreBirdsSection> {
             itemCount: filtered.length > _displayCount
                 ? _displayCount
                 : filtered.length,
-            aspectRatioFor: (cols) => cols == 2 ? 0.58 : 0.7,
-            singleColumnAsList: true,
             itemBuilder: (context, i) => _BirdCard(
               bird: filtered[i],
               onTap: () => _navigateToBird(filtered[i]),
@@ -432,8 +430,9 @@ class _BirdCard extends StatelessWidget {
                     ),
                   ],
                   const SizedBox(height: 6),
-                  PriceText(
+                  DualPriceText(
                     bird.price,
+                    bird.currency,
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,

@@ -81,6 +81,7 @@ class RealProfileRemoteDataSource implements ProfileRemoteDataSource {
             'city': profile.city ?? '',
           }
         : {
+            'loft_name': profile.loftName ?? '',
             'country': profile.country,
             'currency': profile.currency,
             'national_id': profile.nationalId ?? '',

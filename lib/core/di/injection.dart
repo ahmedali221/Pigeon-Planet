@@ -33,6 +33,7 @@ import '../../features/profile/model/profile_repository.dart';
 import '../../features/profile/model/profile_repository_impl.dart';
 import '../../features/profile/viewmodel/profile_bloc.dart';
 import '../../features/profile/viewmodel/display_name_cubit.dart';
+import '../../features/profile/viewmodel/account_activation_cubit.dart';
 import '../../features/activity/model/datasources/activity_remote_datasource.dart';
 import '../../features/home/model/datasources/points_remote_datasource.dart';
 import '../../features/home/model/datasources/real_seller_home_remote_datasource.dart';
@@ -99,6 +100,7 @@ import '../../features/pedigrees/model/pedigree_medications_repository_impl.dart
 import '../../features/pedigrees/viewmodel/pedigrees_bloc.dart';
 import '../../features/pedigrees/viewmodel/pedigree_tree_cubit.dart';
 import '../../features/pedigrees/viewmodel/pedigree_medications_cubit.dart';
+import '../../features/pedigrees/viewmodel/pedigree_certificate_cubit.dart';
 import '../../features/pedigrees/viewmodel/pedigree_birds_bloc.dart';
 import '../../features/chat/model/datasources/chat_remote_datasource.dart';
 import '../../features/chat/model/datasources/real_chat_remote_datasource.dart';
@@ -117,8 +119,6 @@ import '../../features/promotions/model/promotions_repository.dart';
 import '../../features/promotions/model/promotions_repository_impl.dart';
 import '../../features/promotions/viewmodel/promotions_bloc.dart';
 import '../../features/promotions/viewmodel/buy_with_cashback_bloc.dart';
-import '../../features/loyalty/model/datasources/loyalty_remote_datasource.dart';
-import '../../features/loyalty/model/datasources/real_loyalty_remote_datasource.dart';
 import '../../features/loyalty/viewmodel/badges_bloc.dart';
 import '../../features/lucky_wheel/model/datasources/lucky_wheel_datasource.dart';
 import '../../features/lucky_wheel/model/datasources/real_lucky_wheel_datasource.dart';
@@ -159,6 +159,7 @@ import '../network/dio_client.dart';
 import '../network/notification_socket_service.dart';
 import '../network/token_storage.dart';
 import '../currency/currency_cubit.dart';
+import '../timezone/timezone_cubit.dart';
 import '../currency/exchange_rates_remote_datasource.dart';
 import '../currency/exchange_rates_repository.dart';
 
@@ -235,6 +236,9 @@ void setupDependencies() {
   sl.registerLazySingleton(
     () => DisplayNameCubit(repository: sl(), authBloc: sl()),
   );
+  sl.registerLazySingleton(
+    () => AccountActivationCubit(repository: sl(), authBloc: sl()),
+  );
 
   // ── Currency ──────────────────────────────────────────────────────────────
   sl.registerLazySingleton<ExchangeRatesRemoteDataSource>(
@@ -249,6 +253,11 @@ void setupDependencies() {
       ratesRepository: sl(),
       authBloc: sl(),
     ),
+  );
+
+  // ── Timezone ──────────────────────────────────────────────────────────────
+  sl.registerLazySingleton(
+    () => TimezoneCubit(profileRepository: sl(), authBloc: sl()),
   );
 
   sl.registerLazySingleton<PointsRemoteDataSource>(
@@ -289,7 +298,9 @@ void setupDependencies() {
   sl.registerLazySingleton<SubscriptionsRemoteDataSource>(
     () => RealSubscriptionsRemoteDataSource(sl()),
   );
-  sl.registerFactory(() => SubscriptionBuilderBloc(datasource: sl()));
+  sl.registerFactory(
+    () => SubscriptionBuilderBloc(datasource: sl(), pedigreesRepository: sl()),
+  );
   sl.registerFactory(() => MySubscriptionBloc(datasource: sl()));
   sl.registerFactory(() => BackupsBloc(datasource: sl()));
   sl.registerLazySingleton<PointPurchasesRemoteDataSource>(
@@ -369,14 +380,22 @@ void setupDependencies() {
     () => PedigreeMedicationsRepositoryImpl(sl()),
   );
   sl.registerFactory(() => PedigreeMedicationsCubit(repository: sl()));
+  sl.registerFactory(
+    () => PedigreeCertificateCubit(
+      pedigreesRepository: sl(),
+      subscriptionsDataSource: sl(),
+    ),
+  );
 
   // ── Chat ──────────────────────────────────────────────────────────────────
   sl.registerLazySingleton<ChatRemoteDataSource>(
     () => RealChatRemoteDataSource(sl()),
   );
   sl.registerLazySingleton<ChatRepository>(() => ChatRepositoryImpl(sl()));
-  sl.registerFactory(() => ChatBloc(repository: sl()));
-  sl.registerLazySingleton(() => ChatBadgeCubit(repository: sl()));
+  sl.registerFactory(() => ChatBloc(repository: sl(), socketService: sl()));
+  sl.registerLazySingleton(
+    () => ChatBadgeCubit(repository: sl(), socketService: sl()),
+  );
 
   // ── Feed ──────────────────────────────────────────────────────────────────
   sl.registerLazySingleton<FeedRemoteDataSource>(
@@ -398,9 +417,6 @@ void setupDependencies() {
   );
 
   // ── Loyalty / Badges ─────────────────────────────────────────────────────
-  sl.registerLazySingleton<LoyaltyRemoteDataSource>(
-    () => RealLoyaltyRemoteDataSource(sl()),
-  );
   sl.registerFactory(
     () => BadgesBloc(datasource: sl<PointsRemoteDataSource>()),
   );
@@ -412,6 +428,7 @@ void setupDependencies() {
       sellerHomeRemote: sl(),
       pointsRemote: sl(),
       notificationsCubit: sl(),
+      activationCubit: sl(),
     ),
   );
 

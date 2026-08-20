@@ -8,6 +8,8 @@ import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 import '../../../subscription/view/widgets/package_card.dart';
+import '../../../pedigrees/model/pedigree_report_template.dart';
+import '../../../pedigrees/view/pages/pedigree_template_preview_page.dart';
 import '../../model/add_on_model.dart';
 import '../../model/duration_plan_model.dart';
 import '../../model/pedigree_tier_model.dart';
@@ -17,17 +19,20 @@ import '../../viewmodel/subscription_builder_state.dart';
 import '../widgets/add_on_toggle_tile.dart';
 import 'subscription_invoice_page.dart';
 
-/// Entry point of the "build-your-own" pedigree subscription flow: a 3-step
-/// wizard (duration → pedigree tier → add-ons) with a live running total,
-/// ending on [SubscriptionInvoicePage] which shares the same bloc instance.
+/// Entry point of the "build-your-own" pedigree subscription flow: a 4-step
+/// wizard (duration → pedigree tier → templates → add-ons) with a live
+/// running total, ending on [SubscriptionInvoicePage] which shares the same
+/// bloc instance.
 class SubscriptionBuilderPage extends StatelessWidget {
   const SubscriptionBuilderPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) =>
-          SubscriptionBuilderBloc(datasource: sl())..add(BuilderLoadRequested()),
+      create: (_) => SubscriptionBuilderBloc(
+        datasource: sl(),
+        pedigreesRepository: sl(),
+      )..add(BuilderLoadRequested()),
       child: const _SubscriptionBuilderView(),
     );
   }
@@ -45,7 +50,7 @@ class _SubscriptionBuilderViewState extends State<_SubscriptionBuilderView> {
   final _pageController = PageController();
   int _step = 0;
 
-  static const int _stepCount = 3;
+  static const int _stepCount = 4;
 
   @override
   void dispose() {
@@ -69,6 +74,11 @@ class _SubscriptionBuilderViewState extends State<_SubscriptionBuilderView> {
         icon: Icons.emoji_events_rounded,
         color: AppColors.orange,
         light: AppColors.orangeLight,
+      ),
+      (
+        icon: Icons.picture_as_pdf_rounded,
+        color: AppColors.blue,
+        light: AppColors.blueLight,
       ),
     ];
     return styles[index % styles.length];
@@ -101,12 +111,12 @@ class _SubscriptionBuilderViewState extends State<_SubscriptionBuilderView> {
     return [
       tier.isUnlimited
           ? localizedText(
-              ar: 'عدد غير محدود من الطيور',
-              en: 'Unlimited birds',
+              ar: 'عدد غير محدود من القوالب',
+              en: 'Unlimited templates',
             )
           : localizedText(
-              ar: 'حصة ${tier.birdQuota ?? 0} من الطيور',
-              en: '${tier.birdQuota ?? 0} birds quota',
+              ar: 'حتى ${tier.templateLimit ?? 0} قوالب',
+              en: 'Up to ${tier.templateLimit ?? 0} templates',
             ),
     ];
   }
@@ -123,6 +133,7 @@ class _SubscriptionBuilderViewState extends State<_SubscriptionBuilderView> {
   bool _canProceed(SubscriptionBuilderState state) {
     if (_step == 0) return state.canProceedFromDuration;
     if (_step == 1) return state.canProceedFromTier;
+    if (_step == 2) return state.canProceedFromTemplates;
     return true;
   }
 
@@ -159,6 +170,15 @@ class _SubscriptionBuilderViewState extends State<_SubscriptionBuilderView> {
       return;
     }
     _goTo(_step - 1);
+  }
+
+  void _openTemplatePreview(BuildContext context, PedigreeReportTemplate template) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => PedigreeTemplatePreviewPage(template: template),
+      ),
+    );
   }
 
   @override
@@ -202,6 +222,7 @@ class _SubscriptionBuilderViewState extends State<_SubscriptionBuilderView> {
                   children: [
                     _durationStep(context, l, state),
                     _tierStep(context, l, state),
+                    _templatesStep(context, l, state),
                     _addonsStep(context, l, state),
                   ],
                 ),
@@ -295,7 +316,10 @@ class _SubscriptionBuilderViewState extends State<_SubscriptionBuilderView> {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
       children: [
         Text(
-          localizedText(ar: 'اختر حصة الطيور', en: 'Choose the bird quota tier'),
+          localizedText(
+            ar: 'اختر باقة عدد القوالب',
+            en: 'Choose the template tier',
+          ),
           style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
@@ -329,6 +353,74 @@ class _SubscriptionBuilderViewState extends State<_SubscriptionBuilderView> {
                   : null,
               features: _tierFeatures(tier),
               showSubscribeButton: false,
+            ),
+          );
+        }),
+      ],
+    );
+  }
+
+  Widget _templatesStep(
+    BuildContext context,
+    AppLocalizations l,
+    SubscriptionBuilderState state,
+  ) {
+    if (state.templates.isEmpty) {
+      return _EmptyStepView(
+        message: localizedText(
+          ar: 'تعذر تحميل قائمة القوالب من مزود الخدمة حالياً.',
+          en: 'Unable to load the template catalog from the provider right now.',
+        ),
+      );
+    }
+    final tier = state.selectedPedigreeTier;
+    final isTrial = state.selectedDurationPlan?.isTrial ?? false;
+    final unlimited = !isTrial && (tier?.isUnlimited ?? false);
+    final limit = isTrial ? 1 : tier?.templateLimit;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+      children: [
+        Text(
+          localizedText(
+            ar: 'اختر القوالب المتاحة لك',
+            en: 'Choose your templates',
+          ),
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          unlimited
+              ? localizedText(
+                  ar: 'باقتك تتيح جميع القوالب — يمكنك المتابعة مباشرة.',
+                  en: 'Your tier unlocks every template — you can just continue.',
+                )
+              : localizedText(
+                  ar: 'اخترت ${state.selectedTemplateIds.length} من $limit',
+                  en:
+                      '${state.selectedTemplateIds.length} of $limit selected',
+                ),
+          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+        ),
+        const SizedBox(height: 12),
+        ...state.templates.map((template) {
+          final selected =
+              unlimited || state.selectedTemplateIds.contains(template.pdfId);
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _TemplateOptionTile(
+              template: template,
+              selected: selected,
+              disabled: unlimited,
+              onTap: unlimited
+                  ? null
+                  : () => context.read<SubscriptionBuilderBloc>().add(
+                      BuilderTemplateToggled(template.pdfId),
+                    ),
+              onPreview: () => _openTemplatePreview(context, template),
             ),
           );
         }),
@@ -576,6 +668,98 @@ class _ErrorView extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One row = one declared state at a glance: checkbox (selected/unselected),
+/// title, supported generations — plus an independent "Preview" action that
+/// works regardless of selection.
+class _TemplateOptionTile extends StatelessWidget {
+  final PedigreeReportTemplate template;
+  final bool selected;
+  final bool disabled;
+  final VoidCallback? onTap;
+  final VoidCallback onPreview;
+
+  const _TemplateOptionTile({
+    required this.template,
+    required this.selected,
+    required this.disabled,
+    required this.onTap,
+    required this.onPreview,
+  });
+
+  String _generationsLabel() {
+    if (template.generations.isEmpty) return '';
+    final min = template.generations.reduce((a, b) => a < b ? a : b);
+    final max = template.generations.reduce((a, b) => a > b ? a : b);
+    return localizedText(
+      ar: 'يدعم من $min إلى $max أجيال',
+      en: 'Supports $min–$max generations',
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final title = template.title.isNotEmpty ? template.title : template.reportName;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.primaryLight : Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: selected ? AppColors.primary : AppColors.border,
+            width: selected ? 1.5 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              selected
+                  ? Icons.check_circle_rounded
+                  : Icons.radio_button_unchecked_rounded,
+              color: selected ? AppColors.primary : AppColors.textHint,
+              size: 20,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: disabled
+                          ? AppColors.textSecondary
+                          : AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    _generationsLabel(),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              onPressed: onPreview,
+              icon: const Icon(Icons.visibility_outlined),
+              color: AppColors.textSecondary,
+              tooltip: localizedText(ar: 'معاينة', en: 'Preview'),
             ),
           ],
         ),

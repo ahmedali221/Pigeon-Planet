@@ -53,6 +53,7 @@ class RealSubscriptionsRemoteDataSource
     required int durationPlanId,
     required int pedigreeTierId,
     required List<int> addonIds,
+    required List<int> templateIds,
   }) async {
     final response = await _dio.post(
       ApiConstants.subscriptionQuote,
@@ -60,6 +61,7 @@ class RealSubscriptionsRemoteDataSource
         'duration_plan_id': durationPlanId,
         'pedigree_tier_id': pedigreeTierId,
         'addon_ids': addonIds,
+        'template_ids': templateIds,
       },
     );
     return QuoteModel.fromJson(
@@ -93,6 +95,7 @@ class RealSubscriptionsRemoteDataSource
     required int durationPlanId,
     required int pedigreeTierId,
     required List<int> addonIds,
+    required List<int> templateIds,
     PlatformFile? proofFile,
   }) async {
     String? proofUrl;
@@ -113,6 +116,7 @@ class RealSubscriptionsRemoteDataSource
         'duration_plan_id': durationPlanId,
         'pedigree_tier_id': pedigreeTierId,
         'addon_ids': addonIds,
+        'template_ids': templateIds,
         'payment_proof': ?proofUrl,
       },
     );

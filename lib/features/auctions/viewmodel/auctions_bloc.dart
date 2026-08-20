@@ -44,8 +44,8 @@ class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
     on<AuctionCancelRequested>(_onCancelRequested);
     on<AuctionCloseRequested>(_onCloseRequested);
     on<AuctionUpdateRequested>(_onUpdateRequested);
+    on<AuctionReactivateRequested>(_onReactivateRequested);
     on<AuctionDeleteRequested>(_onDeleteRequested);
-    on<AuctionBuyNowRequested>(_onBuyNowRequested);
     on<AuctionMyBidsLoadRequested>(_onMyBidsLoad);
     on<AuctionMyBidsLoadMoreRequested>(_onMyBidsLoadMore);
     on<AuctionBirdsRequested>(_onAuctionBirdsRequested);
@@ -464,6 +464,8 @@ class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
       title: event.title,
       description: event.description,
       tags: event.tags,
+      startTime: event.startTime,
+      endTime: event.endTime,
     );
     result.fold(
       (f) => emit(state.copyWith(isUpdating: false, updateError: f.message)),
@@ -471,6 +473,29 @@ class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
         final updated = state.auctions.map((a) => a.id == auction.id ? auction : a).toList();
         emit(state.copyWith(
           isUpdating: false,
+          selectedAuction: auction,
+          auctions: updated,
+        ));
+      },
+    );
+  }
+
+  Future<void> _onReactivateRequested(
+    AuctionReactivateRequested event,
+    Emitter<AuctionsState> emit,
+  ) async {
+    emit(state.copyWith(isReactivating: true, clearReactivateError: true));
+    final result = await _repository.reactivateAuction(
+      event.auctionId,
+      startTime: event.startTime,
+      endTime: event.endTime,
+    );
+    result.fold(
+      (f) => emit(state.copyWith(isReactivating: false, reactivateError: f.message)),
+      (auction) {
+        final updated = state.auctions.map((a) => a.id == auction.id ? auction : a).toList();
+        emit(state.copyWith(
+          isReactivating: false,
           selectedAuction: auction,
           auctions: updated,
         ));
@@ -490,27 +515,6 @@ class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
         isDeleting: false,
         auctions: state.auctions.where((a) => a.id != event.auctionId).toList(),
       )),
-    );
-  }
-
-  Future<void> _onBuyNowRequested(
-    AuctionBuyNowRequested event,
-    Emitter<AuctionsState> emit,
-  ) async {
-    emit(state.copyWith(isBuyingNow: true, clearBuyNowError: true));
-    final result = await _repository.buyNow(event.itemId);
-    await result.fold(
-      (f) async => emit(state.copyWith(isBuyingNow: false, buyNowError: f.message)),
-      (_) async {
-        // Same stale-errorMessage hazard as the bid-success path above.
-        emit(state.copyWith(isBuyingNow: false, clearError: true));
-        if (state.selectedAuction != null) {
-          await _onDetailRequested(
-            AuctionDetailRequested(state.selectedAuction!.id),
-            emit,
-          );
-        }
-      },
     );
   }
 

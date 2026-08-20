@@ -3,14 +3,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
+import '../../../../core/di/injection.dart';
 import '../../model/pedigree_document_model.dart';
 import '../../viewmodel/pedigree_box_mapper.dart';
+import '../../viewmodel/pedigree_tree_cubit.dart';
 import '../../viewmodel/pedigrees_bloc.dart';
 import '../../viewmodel/pedigrees_event.dart';
 import '../../viewmodel/pedigrees_state.dart';
 import '../widgets/pedigree_certificate_viewer.dart';
 import '../widgets/pedigree_tree_canvas.dart';
 import 'pedigree_review_editor_page.dart';
+import 'pedigree_tree_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
@@ -106,6 +109,57 @@ class _PedigreeDetailPageState extends State<PedigreeDetailPage> {
           backgroundColor: AppColors.pageBackground,
           appBar: PPWAppBar(
             title: AppLocalizations.of(context).shhadaNsb(doc.id),
+            actions: [
+              // The simple ring+description review form (below) only ever
+              // persists the *subject* bird (`path: ''`) — every ancestor box
+              // shown in the "extracted OCR data" card above is display-only
+              // until it's actually confirmed/mapped through the full
+              // box-mapping review editor. So: check the real tree first —
+              // if ancestors already exist (a prior full review already ran),
+              // skip straight to the tree's own print flow (generation count
+              // → template → PDF) instead of re-asking the user to redo
+              // gender/box mapping they already finished once. Only fall
+              // back to the editor when the tree really is subject-only.
+              if (doc.isReviewed)
+                IconButton(
+                  icon: const Icon(Icons.download_rounded),
+                  tooltip: localizedText(
+                    ar: 'عرض الشجرة وتوليد شهادة PDF',
+                    en: 'View tree & generate PDF certificate',
+                  ),
+                  onPressed: () async {
+                    final treeKey = (doc.reviewedBirdRingNumber ?? '').trim();
+                    final treeCubit = sl<PedigreeTreeCubit>();
+                    await treeCubit.load();
+                    final hasAncestors =
+                        (treeCubit.state.trees[treeKey]?.nodes.length ?? 0) >
+                        1;
+                    if (!context.mounted) return;
+
+                    if (hasAncestors && treeKey.isNotEmpty) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => BlocProvider.value(
+                            value: treeCubit,
+                            child: PedigreeTreePage(treeKey: treeKey),
+                          ),
+                        ),
+                      );
+                      return;
+                    }
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => BlocProvider.value(
+                          value: context.read<PedigreesBloc>(),
+                          child: PedigreeReviewEditorPage(document: doc),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+            ],
           ),
           body: SingleChildScrollView(
             padding: EdgeInsets.all(16),

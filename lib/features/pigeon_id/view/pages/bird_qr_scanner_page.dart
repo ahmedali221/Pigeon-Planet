@@ -8,7 +8,7 @@ import 'public_bird_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
 class BirdQrScannerPage extends StatefulWidget {
-  BirdQrScannerPage({super.key});
+  const BirdQrScannerPage({super.key});
 
   static Future<void> push(BuildContext context) => Navigator.push(
         context,
@@ -157,7 +157,7 @@ class _BirdQrScannerPageState extends State<BirdQrScannerPage> {
 class _CameraPermissionDeniedView extends StatelessWidget {
   final VoidCallback onOpenSettings;
 
-  _CameraPermissionDeniedView({required this.onOpenSettings});
+  const _CameraPermissionDeniedView({required this.onOpenSettings});
 
   @override
   Widget build(BuildContext context) {
@@ -199,7 +199,7 @@ class _CameraPermissionDeniedView extends StatelessWidget {
 class _ScanFrame extends StatelessWidget {
   final bool scanning;
 
-  _ScanFrame({required this.scanning});
+  const _ScanFrame({required this.scanning});
 
   @override
   Widget build(BuildContext context) {
@@ -254,7 +254,7 @@ class _Corner extends StatelessWidget {
   final bool top;
   final bool start;
 
-  _Corner({
+  const _Corner({
     required this.color,
     required this.len,
     required this.width,

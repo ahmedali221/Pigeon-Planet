@@ -4,13 +4,18 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
 import '../../../../../core/utils/auction_labels.dart';
+import '../../../../../core/widgets/home_list_controls.dart';
+import '../../../../../core/widgets/local_datetime_text.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../../core/widgets/price_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../feed/viewmodel/feed_bloc.dart';
+import '../../../support/view/widgets/support_lock_dialog.dart';
 import '../../model/auction_item_model.dart';
 import '../../model/auction_model.dart';
 import '../../viewmodel/auctions_bloc.dart';
+import '../widgets/auction_reactivate_sheet.dart';
+import 'auction_edit_page.dart';
 import 'auction_item_detail_page.dart';
 
 /// Seller-facing view of a finished auction: every item with its final
@@ -38,14 +43,167 @@ class FinishedAuctionPage extends StatelessWidget {
 class _FinishedAuctionView extends StatelessWidget {
   const _FinishedAuctionView();
 
+  void _confirmDelete(BuildContext context, int auctionId) {
+    final l = AppLocalizations.of(context);
+    final bloc = context.read<AuctionsBloc>();
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l.deleteAuctionTitle),
+        content: Text(l.deleteAuctionConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(l.back),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              bloc.add(AuctionDeleteRequested(auctionId));
+            },
+            child: Text(
+              l.delete,
+              style: const TextStyle(color: AppColors.error),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
 
-    return Scaffold(
-      backgroundColor: AppColors.pageBackground,
-      appBar: PPWAppBar(title: l.finishedAuctions),
-      body: BlocBuilder<AuctionsBloc, AuctionsState>(
+    return BlocListener<AuctionsBloc, AuctionsState>(
+      listenWhen: (previous, current) =>
+          previous.isDeleting && !current.isDeleting,
+      listener: (context, state) {
+        if (state.deleteError != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.deleteError!),
+              backgroundColor: AppColors.error,
+            ),
+          );
+          return;
+        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l.auctionDeletedSuccess),
+            backgroundColor: AppColors.success,
+          ),
+        );
+        Navigator.pop(context);
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.pageBackground,
+        appBar: PPWAppBar(
+          title: l.finishedAuctions,
+          actions: [
+            BlocBuilder<AuctionsBloc, AuctionsState>(
+              buildWhen: (p, c) =>
+                  p.selectedAuction?.isOwner != c.selectedAuction?.isOwner ||
+                  p.selectedAuction?.status != c.selectedAuction?.status ||
+                  p.selectedAuction?.biddersCount !=
+                      c.selectedAuction?.biddersCount ||
+                  p.isDeleting != c.isDeleting,
+              builder: (context, state) {
+                final auction = state.selectedAuction;
+                if (auction == null || !auction.isOwner) {
+                  return const SizedBox.shrink();
+                }
+                final hasStarted =
+                    !DateTime.now().isBefore(auction.startTime);
+                final isSettled = auction.status == 'cancelled' ||
+                    auction.status == 'closed' ||
+                    auction.status == 'ended';
+                // Only a CANCELLED auction stays self-deletable after start
+                // — CLOSED/ENDED auctions are never seller-deletable per
+                // AuctionService._validate_auction_deletable, regardless of
+                // bidders.
+                final canDeleteAfterStart = auction.status == 'cancelled';
+                final deleteLocked = hasStarted && !canDeleteAfterStart;
+                // Reactivation stays available for any settled status with
+                // zero bidders, per
+                // AuctionService._validate_auction_reactivatable.
+                final canReactivate =
+                    isSettled && auction.biddersCount == 0;
+                return Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      icon: const Icon(
+                        Icons.edit_outlined,
+                        color: Colors.white,
+                      ),
+                      tooltip: l.edit,
+                      onPressed: () {
+                        if (hasStarted) {
+                          showSupportLockDialog(
+                            context,
+                            message: l.auctionLockedAfterStartNote,
+                          );
+                          return;
+                        }
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => BlocProvider.value(
+                              value: context.read<AuctionsBloc>(),
+                              child: AuctionEditPage(auction: auction),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    IconButton(
+                      icon: state.isDeleting
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Icon(
+                              Icons.delete_outline,
+                              color: Colors.white,
+                            ),
+                      tooltip: l.delete,
+                      onPressed: state.isDeleting
+                          ? null
+                          : () {
+                              if (deleteLocked) {
+                                showSupportLockDialog(
+                                  context,
+                                  message: l.auctionLockedAfterStartNote,
+                                );
+                                return;
+                              }
+                              _confirmDelete(context, auction.id);
+                            },
+                    ),
+                    if (canReactivate)
+                      IconButton(
+                        icon: const Icon(
+                          Icons.restart_alt_rounded,
+                          color: Colors.white,
+                        ),
+                        tooltip: l.reactivateAuction,
+                        onPressed: () => showReactivateAuctionSheet(
+                          context,
+                          auctionId: auction.id,
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
+        body: BlocBuilder<AuctionsBloc, AuctionsState>(
         builder: (context, state) {
           if (state.status == AuctionsStatus.loading ||
               state.selectedAuction == null) {
@@ -84,14 +242,19 @@ class _FinishedAuctionView extends StatelessWidget {
                   textAlign: TextAlign.start,
                 ),
                 const SizedBox(height: 10),
-                for (final item in auction.items) ...[
-                  _FinishedItemTile(auction: auction, item: item),
-                  const SizedBox(height: 10),
-                ],
+                HomeResponsiveGrid(
+                  itemCount: auction.items.length,
+                  columnsFor: (w) => w >= 1000 ? 3 : (w >= 620 ? 2 : 1),
+                  itemBuilder: (context, i) => _FinishedItemTile(
+                    auction: auction,
+                    item: auction.items[i],
+                  ),
+                ),
               ],
             ),
           );
         },
+        ),
       ),
     );
   }
@@ -108,8 +271,7 @@ class _AuctionSummaryCard extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final a = auction;
     final soldCount = a.items.where((i) => i.winnerId != null).length;
-    final endDate =
-        '${a.endTime.day}/${a.endTime.month}/${a.endTime.year}';
+    final endDate = context.localDateTimeString(a.endTime, showTime: false);
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -321,8 +483,9 @@ class _FinishedItemTile extends StatelessWidget {
                           style: const TextStyle(
                               fontSize: 12, color: AppColors.textSecondary),
                         ),
-                        PriceText(
+                        DualPriceText(
                           item.currentPrice,
+                          item.currency,
                           style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,

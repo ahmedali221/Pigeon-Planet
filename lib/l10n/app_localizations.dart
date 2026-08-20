@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// Application name
   ///
   /// In ar, this message translates to:
-  /// **'كوكب الحمام'**
+  /// **'PP'**
   String get appName;
 
   /// Login button / page title
@@ -632,6 +632,24 @@ abstract class AppLocalizations {
   /// **'تعديل المزاد'**
   String get editAuction;
 
+  /// No description provided for @reactivateAuction.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة تفعيل المزاد'**
+  String get reactivateAuction;
+
+  /// No description provided for @reactivateAuctionHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدد وقت بدء ونهاية جديدين في المستقبل لإعادة نشر هذا المزاد.'**
+  String get reactivateAuctionHint;
+
+  /// No description provided for @auctionReactivatedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إعادة تفعيل المزاد بنجاح'**
+  String get auctionReactivatedSuccess;
+
   /// No description provided for @auctionDescriptionLabel.
   ///
   /// In ar, this message translates to:
@@ -661,18 +679,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تفاصيل المزاد'**
   String get auctionDetails;
-
-  /// No description provided for @buyNowDialogTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'شراء فوري'**
-  String get buyNowDialogTitle;
-
-  /// No description provided for @buyNowConfirm.
-  ///
-  /// In ar, this message translates to:
-  /// **'هل تريد شراء هذا الطائر فوراً بسعر {price} ج.م؟'**
-  String buyNowConfirm(String price);
 
   /// No description provided for @sendPaymentRequestBtn.
   ///
@@ -775,12 +781,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'كن أول من يستفسر!'**
   String get beFirstToInquire;
-
-  /// No description provided for @buyNowBeforeItsTooLate.
-  ///
-  /// In ar, this message translates to:
-  /// **'اشتري الآن قبل فوات الفرصة!'**
-  String get buyNowBeforeItsTooLate;
 
   /// No description provided for @specialPrice.
   ///
@@ -1559,7 +1559,7 @@ abstract class AppLocalizations {
   /// No description provided for @invalidQrCode.
   ///
   /// In ar, this message translates to:
-  /// **'رمز QR غير صالح — لا ينتمي لطائر في كوكب الحمام'**
+  /// **'رمز QR غير صالح — لا ينتمي لطائر في PP'**
   String get invalidQrCode;
 
   /// No description provided for @pigeonFormValidation.
@@ -1727,7 +1727,7 @@ abstract class AppLocalizations {
   /// No description provided for @auctionEditNote.
   ///
   /// In ar, this message translates to:
-  /// **'يمكن تعديل العنوان والوصف والوسوم فقط، ولا يمكن تعديل الأسعار أو الطيور بعد إنشاء المزاد.'**
+  /// **'يمكن تعديل العنوان والوصف والوسوم ووقتي البدء والنهاية، ولا يمكن تعديل الأسعار أو الطيور بعد إنشاء المزاد.'**
   String get auctionEditNote;
 
   /// No description provided for @auctionEditTeamOnlyNote.
@@ -1819,6 +1819,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مزايدة فائزة'**
   String get winningBid;
+
+  /// No description provided for @bidderChampionName.
+  ///
+  /// In ar, this message translates to:
+  /// **'البطل {arg0}'**
+  String bidderChampionName(Object arg0);
 
   /// No description provided for @bidders.
   ///
@@ -2162,17 +2168,35 @@ abstract class AppLocalizations {
   /// **'أدخل اسم المستخدم (بدون مسافات)'**
   String get usernameHint;
 
+  /// Username persistent helper text clarifying required format
+  ///
+  /// In ar, this message translates to:
+  /// **'من 3 إلى 150 حرفًا، ويُسمح فقط بالحروف والأرقام والرموز: . @ + - _'**
+  String get usernameHelper;
+
   /// No description provided for @passwordHint.
   ///
   /// In ar, this message translates to:
   /// **'8 أحرف على الأقل، أرقام وحروف'**
   String get passwordHint;
 
+  /// Password persistent helper text clarifying required format
+  ///
+  /// In ar, this message translates to:
+  /// **'8 أحرف على الأقل، ولا يمكن أن تكون أرقامًا فقط'**
+  String get passwordHelper;
+
   /// No description provided for @confirmPasswordHint.
   ///
   /// In ar, this message translates to:
   /// **'أعد كتابة كلمة المرور للتأكيد'**
   String get confirmPasswordHint;
+
+  /// Confirm password persistent helper text
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب أن تتطابق مع كلمة المرور أعلاه'**
+  String get confirmPasswordHelper;
 
   /// Personal account type label
   ///
@@ -3260,18 +3284,6 @@ abstract class AppLocalizations {
   /// **'مدة التمديد'**
   String get extensionDuration;
 
-  /// No description provided for @buyNowDesc.
-  ///
-  /// In ar, this message translates to:
-  /// **'السماح بالشراء الفوري'**
-  String get buyNowDesc;
-
-  /// No description provided for @buyNowPriceField.
-  ///
-  /// In ar, this message translates to:
-  /// **'سعر الشراء الفوري'**
-  String get buyNowPriceField;
-
   /// No description provided for @depositRequired.
   ///
   /// In ar, this message translates to:
@@ -3325,12 +3337,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'فرخ'**
   String get chick;
-
-  /// No description provided for @buyNowConfirmMessage.
-  ///
-  /// In ar, this message translates to:
-  /// **'هل تريد الشراء الآن بسعر {arg0} ج.م؟'**
-  String buyNowConfirmMessage(Object arg0);
 
   /// No description provided for @amountDisplay.
   ///
@@ -4028,6 +4034,30 @@ abstract class AppLocalizations {
   /// **'تم استبدال {cost} نقطة بنجاح'**
   String redeemOfferSuccess(Object cost);
 
+  /// No description provided for @redeemSuccessDialogTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم استبدال القسيمة!'**
+  String get redeemSuccessDialogTitle;
+
+  /// No description provided for @redeemSuccessDialogVoucherAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت إضافة \"{title}\" إلى حسابك وهي جاهزة للاستخدام.'**
+  String redeemSuccessDialogVoucherAdded(Object title);
+
+  /// No description provided for @redeemSuccessDialogExpiresOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'صالحة حتى {date}'**
+  String redeemSuccessDialogExpiresOn(Object date);
+
+  /// No description provided for @redeemSuccessDialogNewBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد الجديد: {balance} نقطة'**
+  String redeemSuccessDialogNewBalance(Object balance);
+
   /// No description provided for @redeemPackageWithPointsBannerTitle.
   ///
   /// In ar, this message translates to:
@@ -4693,6 +4723,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لوحة الأداء الكاملة'**
   String get fullPerformanceDashboard;
+
+  /// No description provided for @loftSubscribersLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المشتركين'**
+  String get loftSubscribersLabel;
+
+  /// No description provided for @loftTotalBirdsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الطيور'**
+  String get loftTotalBirdsLabel;
 
   /// No description provided for @miniKpiAuctions.
   ///
@@ -6248,6 +6290,18 @@ abstract class AppLocalizations {
   /// **'تمت إضافة شارة جديدة إلى ملفك الشخصي. ستظهر لجميع المستخدمين على المنصة.'**
   String get prizeUsageBadge;
 
+  /// No description provided for @prizeUsageFreePedigreeUpload.
+  ///
+  /// In ar, this message translates to:
+  /// **'لقد فزت برفع نسب مجاني — الطائر القادم الذي تضيفه يدويًا لن يستهلك رصيد باقة النسب.'**
+  String get prizeUsageFreePedigreeUpload;
+
+  /// No description provided for @prizeUsageFreePedigreeScan.
+  ///
+  /// In ar, this message translates to:
+  /// **'لقد فزت بمسح نسب مجاني — عملية المسح الضوئي القادمة لن تستهلك رصيد باقة النسب.'**
+  String get prizeUsageFreePedigreeScan;
+
   /// No description provided for @spinNowLabel.
   ///
   /// In ar, this message translates to:
@@ -6296,11 +6350,11 @@ abstract class AppLocalizations {
   /// **'لم يتم تعيين جوائز لعجلة الحظ بعد.'**
   String get noPrizesConfiguredHint;
 
-  /// No description provided for @wheelTurnAvailable.
+  /// No description provided for @wheelSpinsAvailableCount.
   ///
   /// In ar, this message translates to:
-  /// **'🎰 دورتك متاحة!'**
-  String get wheelTurnAvailable;
+  /// **'🎰 لديك {count} دورة متاحة!'**
+  String wheelSpinsAvailableCount(int count);
 
   /// No description provided for @noPrizesWheelEmpty.
   ///
@@ -7790,6 +7844,18 @@ abstract class AppLocalizations {
   /// **'المناقشات'**
   String get discussion;
 
+  /// No description provided for @deleteCommentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف التعليق'**
+  String get deleteCommentTitle;
+
+  /// No description provided for @deleteCommentConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل أنت متأكد من حذف هذا التعليق؟ لا يمكن التراجع عن هذا الإجراء.'**
+  String get deleteCommentConfirm;
+
   /// No description provided for @auctionClosedLabel.
   ///
   /// In ar, this message translates to:
@@ -8011,6 +8077,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تاريخ الإلغاء'**
   String get badgeRevokedOn;
+
+  /// No description provided for @pendingBadgeRequestsSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد المراجعة'**
+  String get pendingBadgeRequestsSection;
+
+  /// No description provided for @rejectedBadgeRequestsSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبات مرفوضة'**
+  String get rejectedBadgeRequestsSection;
+
+  /// No description provided for @myEarnedBadgesSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأوسمة المكتسبة'**
+  String get myEarnedBadgesSection;
+
+  /// No description provided for @badgeRequestedOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الطلب'**
+  String get badgeRequestedOn;
+
+  /// No description provided for @badgeRequestRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفوض'**
+  String get badgeRequestRejected;
+
+  /// No description provided for @badgeRequestNoReasonGiven.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُذكر إدارة المنصة سبباً للرفض.'**
+  String get badgeRequestNoReasonGiven;
 
   /// No description provided for @criteriaActivityType.
   ///
@@ -8408,6 +8510,18 @@ abstract class AppLocalizations {
   /// **'اختر دولتك'**
   String get countryHint;
 
+  /// No description provided for @currency.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة'**
+  String get currency;
+
+  /// No description provided for @currencyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر عملتك'**
+  String get currencyHint;
+
   /// No description provided for @pedigreeEnterRingNumberError.
   ///
   /// In ar, this message translates to:
@@ -8431,6 +8545,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عند اختيار \"نشط في OLR\" أو \"مفقود في OLR\" يجب إدخال اسم النقطة'**
   String get pedigreeOlrPointNameRequiredError;
+
+  /// No description provided for @pedigreeParentBirthdayInvalidError.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب أن يكون تاريخ الميلاد بعد تاريخ ميلاد الأب/الأم المحدد'**
+  String get pedigreeParentBirthdayInvalidError;
 
   /// No description provided for @pedigreeOwnerNameRequiredError.
   ///
@@ -8489,7 +8609,7 @@ abstract class AppLocalizations {
   /// No description provided for @pedigreeBirdPhotoLabel.
   ///
   /// In ar, this message translates to:
-  /// **'صورة الطائر *'**
+  /// **'صورة الطائر'**
   String get pedigreeBirdPhotoLabel;
 
   /// No description provided for @pedigreeNameLabel.
@@ -8507,7 +8627,7 @@ abstract class AppLocalizations {
   /// No description provided for @pedigreeRingNumberLabel.
   ///
   /// In ar, this message translates to:
-  /// **'رقم الحلقة'**
+  /// **'رقم الحلقة *'**
   String get pedigreeRingNumberLabel;
 
   /// No description provided for @pedigreeRingColourLabel.
@@ -8555,7 +8675,7 @@ abstract class AppLocalizations {
   /// No description provided for @pedigreeOwnerLabel.
   ///
   /// In ar, this message translates to:
-  /// **'المالك *'**
+  /// **'المالك'**
   String get pedigreeOwnerLabel;
 
   /// No description provided for @pedigreeOwnerHint.
@@ -8647,6 +8767,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'هل أنت متأكد من حذف هذا الطائر؟'**
   String get pedigreeDeleteBirdConfirm;
+
+  /// No description provided for @pedigreeDeleteNodeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الطائر وأسلافه'**
+  String get pedigreeDeleteNodeTitle;
+
+  /// No description provided for @pedigreeDeleteNodeConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم حذف هذا الطائر مع أبيه وأمه وكل سلف يسبقه في هذه الشجرة. لا يمكن التراجع عن هذا الإجراء.'**
+  String get pedigreeDeleteNodeConfirm;
 
   /// No description provided for @pedigreeViewTreeButton.
   ///
@@ -10517,7 +10649,7 @@ abstract class AppLocalizations {
   /// No description provided for @no74.
   ///
   /// In ar, this message translates to:
-  /// **'التوكيل لاحقاً. أوافق على التقيد بسياسات وأنظمة منصة Pigeon Planet'**
+  /// **'التوكيل لاحقاً. أوافق على التقيد بسياسات وأنظمة منصة PP'**
   String get no74;
 
   /// No description provided for @no75.
@@ -11324,6 +11456,12 @@ abstract class AppLocalizations {
   /// **'اضغط على قالب لمعاينة شهادة النسب بهذا الشكل'**
   String get pedigreeChooseTemplateHint;
 
+  /// No description provided for @pedigreeTemplatesMaxGenerationsNotice.
+  ///
+  /// In ar, this message translates to:
+  /// **'جميع القوالب تدعم حتى 7 أجيال'**
+  String get pedigreeTemplatesMaxGenerationsNotice;
+
   /// No description provided for @pedigreeTemplateDetailed.
   ///
   /// In ar, this message translates to:
@@ -11747,7 +11885,7 @@ abstract class AppLocalizations {
   /// No description provided for @agentConsentText.
   ///
   /// In ar, this message translates to:
-  /// **'بتقديم هذا الطلب، أقر بأن جميع البيانات والمستندات المقدمة صحيحة وكاملة، وأتفهم أن أي معلومات مضللة قد تؤدي إلى رفض الطلب أو إلغاء التوكيل لاحقاً. أوافق على التقيد بسياسات وأنظمة منصة Pigeon Planet الخاصة بالوكلاء، وأتحمل المسؤولية الكاملة عن الأنشطة التي تجري باسمي في المحافظة المخصصة.'**
+  /// **'بتقديم هذا الطلب، أقر بأن جميع البيانات والمستندات المقدمة صحيحة وكاملة، وأتفهم أن أي معلومات مضللة قد تؤدي إلى رفض الطلب أو إلغاء التوكيل لاحقاً. أوافق على التقيد بسياسات وأنظمة منصة PP الخاصة بالوكلاء، وأتحمل المسؤولية الكاملة عن الأنشطة التي تجري باسمي في المحافظة المخصصة.'**
   String get agentConsentText;
 
   /// No description provided for @conditionalAuctionExplanation.
@@ -11911,6 +12049,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'وقت البداية يجب أن يكون في المستقبل'**
   String get migratedText021;
+
+  /// No description provided for @auctionStartHourInPastError.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن اختيار الساعة الحالية أو وقت سابق لبدء المزاد، يرجى اختيار وقت بعد ساعة على الأقل'**
+  String get auctionStartHourInPastError;
 
   /// No description provided for @migratedText022.
   ///
@@ -12593,7 +12737,7 @@ abstract class AppLocalizations {
   /// No description provided for @migratedText135.
   ///
   /// In ar, this message translates to:
-  /// **'حفظ كملف PDF'**
+  /// **'رؤية شهادة النسب'**
   String get migratedText135;
 
   /// No description provided for @migratedText136.
@@ -12629,7 +12773,7 @@ abstract class AppLocalizations {
   /// No description provided for @migratedText141.
   ///
   /// In ar, this message translates to:
-  /// **'LOFT-Manager • Pigeon Planet'**
+  /// **'LOFT-Manager • PP'**
   String get migratedText141;
 
   /// No description provided for @migratedText142.
@@ -12713,7 +12857,7 @@ abstract class AppLocalizations {
   /// No description provided for @migratedText155.
   ///
   /// In ar, this message translates to:
-  /// **'أضف صورة الطائر *'**
+  /// **'أضف صورة الطائر'**
   String get migratedText155;
 
   /// No description provided for @migratedText156.
@@ -12737,7 +12881,7 @@ abstract class AppLocalizations {
   /// No description provided for @migratedText159.
   ///
   /// In ar, this message translates to:
-  /// **'Pigeon Planet'**
+  /// **'PP'**
   String get migratedText159;
 
   /// No description provided for @migratedText160.
@@ -12749,7 +12893,7 @@ abstract class AppLocalizations {
   /// No description provided for @migratedText161.
   ///
   /// In ar, this message translates to:
-  /// **'هوية رقمية موثّقة — كوكب الحمام'**
+  /// **'هوية رقمية موثّقة — PP'**
   String get migratedText161;
 
   /// No description provided for @migratedText162.
@@ -13207,6 +13351,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أدخل اسم اللوفت'**
   String get sellerLoftNameHint;
+
+  /// No description provided for @sellerLoftNameHelper.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم الذي يظهر للمشترين للوفت أو المتجر الخاص بك'**
+  String get sellerLoftNameHelper;
 
   /// No description provided for @sellerLoftNameRequiredError.
   ///

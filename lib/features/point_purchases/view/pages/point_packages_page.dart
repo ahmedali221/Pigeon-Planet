@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
+import '../../../../core/widgets/price_text.dart';
 import '../../model/point_package_model.dart';
 import '../../viewmodel/point_purchases_bloc.dart';
 import '../../viewmodel/point_purchases_event.dart';
@@ -248,7 +249,10 @@ class _PendingRequestBanner extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  localizedText(ar: '${pending.points} نقطة مقابل ${pending.price} ج.م — بانتظار مراجعة الإدارة', en: '${pending.points} point for ${pending.price} EGP — Pending management review'),
+                  localizedText(
+                    ar: '${pending.points} نقطة مقابل ${context.priceString(double.tryParse(pending.price) ?? 0)} — بانتظار مراجعة الإدارة',
+                    en: '${pending.points} point for ${context.priceString(double.tryParse(pending.price) ?? 0)} — Pending management review',
+                  ),
                   style: const TextStyle(
                     fontSize: 11,
                     color: AppColors.textSecondary,

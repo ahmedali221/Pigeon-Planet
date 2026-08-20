@@ -12,7 +12,56 @@ PedigreeBox box(int index) => PedigreeBox(
   y1: 0.05,
 );
 
+PedigreeBox positionedBox(
+  int index, {
+  required double x0,
+  required double y0,
+  required double x1,
+  required double y1,
+}) => PedigreeBox(
+  index: index,
+  boxId: 'b${index + 1}',
+  lines: ['RING-$index'],
+  ocrError: null,
+  x0: x0,
+  y0: y0,
+  x1: x1,
+  y1: y1,
+);
+
 void main() {
+  test('mapToPositions ignores a small fragment left of the real subject', () {
+    final fragment = positionedBox(
+      0,
+      x0: 0.01,
+      y0: 0.02,
+      x1: 0.10,
+      y1: 0.10,
+    );
+    final subject = positionedBox(
+      1,
+      x0: 0.03,
+      y0: 0.30,
+      x1: 0.25,
+      y1: 0.70,
+    );
+    final father = positionedBox(
+      2,
+      x0: 0.35,
+      y0: 0.10,
+      x1: 0.55,
+      y1: 0.45,
+    );
+
+    final result = PedigreeBoxMapper.mapToPositions([
+      fragment,
+      subject,
+      father,
+    ]);
+
+    expect(result[''], same(subject));
+  });
+
   test('reassignBox swaps occupied positions without duplicating boxes', () {
     final first = box(0);
     final second = box(1);

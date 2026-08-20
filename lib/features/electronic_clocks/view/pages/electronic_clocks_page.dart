@@ -306,7 +306,6 @@ class _ClocksTabContentState extends State<_ClocksTabContent> {
                   itemCount: filtered.length > _displayCount
                       ? _displayCount
                       : filtered.length,
-                  aspectRatioFor: (cols) => cols == 1 ? 1.6 : 0.68,
                   itemBuilder: (context, i) => ClockCard(
                     clock: filtered[i],
                     onTap: () => _navigateToClock(context, filtered[i]),

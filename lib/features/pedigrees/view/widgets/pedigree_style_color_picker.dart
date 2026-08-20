@@ -1,0 +1,246 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../../../core/constants/app_colors.dart';
+import 'package:pigeon_planet/l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
+
+Color? colorFromHex(String? hex) {
+  if (hex == null) return null;
+  var h = hex.trim();
+  if (h.isEmpty) return null;
+  if (h.startsWith('#')) h = h.substring(1);
+  if (h.length == 6) h = 'FF$h';
+  if (h.length != 8) return null;
+  final value = int.tryParse(h, radix: 16);
+  return value == null ? null : Color(value);
+}
+
+String colorToHex(Color color) {
+  final argb = color.toARGB32();
+  return '#${(argb & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
+}
+
+const _kPresetColors = [
+  ...AppColors.pedigreeTitleColorPresets,
+  Colors.white,
+  Colors.black,
+  Color(0xFF9E9E9E),
+];
+
+/// Opens a preset-grid + hex-input dialog and resolves to:
+/// - a hex string (e.g. `#1D4ED8`) if the user picked/typed a color,
+/// - `''` if the user tapped "Use default" (explicitly clears any override —
+///   see the "no override -> no custom value" rule for style parameters),
+/// - `null` if the user dismissed without changing anything.
+Future<String?> pickPedigreeStyleColor(
+  BuildContext context, {
+  String? current,
+}) {
+  return showDialog<String>(
+    context: context,
+    builder: (_) => _PedigreeStyleColorDialog(current: current),
+  );
+}
+
+class _PedigreeStyleColorDialog extends StatefulWidget {
+  final String? current;
+
+  const _PedigreeStyleColorDialog({this.current});
+
+  @override
+  State<_PedigreeStyleColorDialog> createState() =>
+      _PedigreeStyleColorDialogState();
+}
+
+class _PedigreeStyleColorDialogState extends State<_PedigreeStyleColorDialog> {
+  late final TextEditingController _hexController;
+  Color? _preview;
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = colorFromHex(widget.current);
+    _hexController = TextEditingController(
+      text: initial != null ? colorToHex(initial).substring(1) : '',
+    );
+    _preview = initial;
+  }
+
+  @override
+  void dispose() {
+    _hexController.dispose();
+    super.dispose();
+  }
+
+  void _onHexChanged(String value) {
+    setState(() => _preview = colorFromHex(value));
+  }
+
+  void _selectPreset(Color color) {
+    setState(() {
+      _preview = color;
+      _hexController.text = colorToHex(color).substring(1);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(localizedText(ar: 'اختر لوناً', en: 'Choose a color')),
+      content: SizedBox(
+        width: 300,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 6,
+                mainAxisSpacing: 8,
+                crossAxisSpacing: 8,
+                childAspectRatio: 1,
+              ),
+              itemCount: _kPresetColors.length,
+              itemBuilder: (context, i) {
+                final color = _kPresetColors[i];
+                final isSelected =
+                    _preview != null && _preview!.toARGB32() == color.toARGB32();
+                return GestureDetector(
+                  onTap: () => _selectPreset(color),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: color,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: isSelected
+                            ? AppColors.textPrimary
+                            : AppColors.border,
+                        width: isSelected ? 3 : 1,
+                      ),
+                    ),
+                    child: isSelected
+                        ? Icon(
+                            Icons.check,
+                            size: 16,
+                            color: ThemeData.estimateBrightnessForColor(color) ==
+                                    Brightness.dark
+                                ? Colors.white
+                                : Colors.black,
+                          )
+                        : null,
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: _preview ?? Colors.transparent,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.border),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: TextField(
+                    controller: _hexController,
+                    onChanged: _onHexChanged,
+                    maxLength: 6,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp('[0-9a-fA-F]')),
+                    ],
+                    decoration: const InputDecoration(
+                      prefixText: '#',
+                      counterText: '',
+                      isDense: true,
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, ''),
+          child: Text(localizedText(ar: 'اللون الافتراضي', en: 'Use default')),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l.cancel),
+        ),
+        FilledButton(
+          onPressed: _preview == null
+              ? null
+              : () => Navigator.pop(context, colorToHex(_preview!)),
+          child: Text(l.save),
+        ),
+      ],
+    );
+  }
+}
+
+/// One labeled swatch button — tap opens [pickPedigreeStyleColor] and reports
+/// the result through [onChanged] (a hex string, `''` to clear, or no call at
+/// all if the dialog was dismissed).
+class PedigreeStyleColorSwatchButton extends StatelessWidget {
+  final String label;
+  final String? value;
+  final ValueChanged<String> onChanged;
+
+  const PedigreeStyleColorSwatchButton({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = colorFromHex(value);
+    return InkWell(
+      borderRadius: BorderRadius.circular(10),
+      onTap: () async {
+        final result = await pickPedigreeStyleColor(context, current: value);
+        if (result != null) onChanged(result);
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          children: [
+            Container(
+              width: 26,
+              height: 26,
+              decoration: BoxDecoration(
+                color: color ?? Colors.transparent,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.border, width: color == null ? 1 : 1.5),
+              ),
+              child: color == null
+                  ? const Icon(Icons.remove, size: 14, color: AppColors.textHint)
+                  : null,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                label,
+                style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded, color: AppColors.textHint, size: 18),
+          ],
+        ),
+      ),
+    );
+  }
+}

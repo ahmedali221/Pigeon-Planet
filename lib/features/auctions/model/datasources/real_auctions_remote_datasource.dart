@@ -115,7 +115,7 @@ class RealAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
       ApiConstants.placeBid(itemId),
       data: {
         'amount': amount.toStringAsFixed(2),
-        if (bidMode != null) 'bid_mode': bidMode,
+        'bid_mode': ?bidMode,
       },
     );
     return BidModel.fromJson(response.data as Map<String, dynamic>);
@@ -166,24 +166,44 @@ class RealAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
   }
 
   @override
-  Future<AuctionModel> updateAuction(int id, {String? title, String? description, String? tags}) async {
+  Future<AuctionModel> updateAuction(
+    int id, {
+    String? title,
+    String? description,
+    String? tags,
+    DateTime? startTime,
+    DateTime? endTime,
+  }) async {
     final data = <String, dynamic>{
-      if (title != null) 'title': title,
-      if (description != null) 'description': description,
-      if (tags != null) 'tags': tags,
+      'title': ?title,
+      'description': ?description,
+      'tags': ?tags,
+      if (startTime != null) 'start_time': startTime.toUtc().toIso8601String(),
+      if (endTime != null) 'end_time': endTime.toUtc().toIso8601String(),
     };
     final response = await _dio.patch(ApiConstants.auctionDetail(id), data: data);
     return AuctionModel.fromJson(response.data as Map<String, dynamic>);
   }
 
   @override
-  Future<void> deleteAuction(int id) async {
-    await _dio.delete(ApiConstants.auctionDetail(id));
+  Future<AuctionModel> reactivateAuction(
+    int id, {
+    required DateTime startTime,
+    required DateTime endTime,
+  }) async {
+    final response = await _dio.post(
+      ApiConstants.auctionReactivate(id),
+      data: {
+        'start_time': startTime.toUtc().toIso8601String(),
+        'end_time': endTime.toUtc().toIso8601String(),
+      },
+    );
+    return AuctionModel.fromJson(response.data as Map<String, dynamic>);
   }
 
   @override
-  Future<void> buyNow(int itemId) async {
-    await _dio.post(ApiConstants.buyNow(itemId), data: {});
+  Future<void> deleteAuction(int id) async {
+    await _dio.delete(ApiConstants.auctionDetail(id));
   }
 
   @override
@@ -338,6 +358,11 @@ class RealAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
     return AuctionCommentModel.fromJson(response.data as Map<String, dynamic>);
   }
 
+  @override
+  Future<void> deleteItemComment(int commentId) async {
+    await _dio.delete(ApiConstants.auctionItemCommentDetail(commentId));
+  }
+
   // ── Post-win: wins & deposits (عربون) ─────────────────────────────────────
 
   @override
@@ -424,7 +449,7 @@ class RealAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
       {int? auctionId}) async {
     final response = await _dio.get(
       ApiConstants.entryDeposits,
-      queryParameters: {if (auctionId != null) 'auction_id': auctionId},
+      queryParameters: {'auction_id': ?auctionId},
     );
     final data = response.data;
     if (data == null) return [];

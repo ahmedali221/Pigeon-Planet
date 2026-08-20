@@ -11,27 +11,25 @@ import 'app_notifications_state.dart';
 
 export 'app_notifications_state.dart';
 
-/// App-wide single source of truth for notifications. Owns both the
-/// real-time [NotificationSocketService] (primary delivery path) and a
-/// slow reconciliation poll (fallback for anything missed while the socket
-/// was disconnected) — both funnel into the same watermark/dedup logic so
-/// UI consumers (badges, the notifications list page) never need to know a
-/// socket exists at all.
+/// App-wide single source of truth for notifications. Owns the real-time
+/// [NotificationSocketService] (sole delivery path) plus a one-shot
+/// reconciliation fetch every time the socket (re)connects — both funnel
+/// into the same watermark/dedup logic so UI consumers (badges, the
+/// notifications list page) never need to know a socket exists at all.
 ///
 /// The very first sync after (re)starting only seeds the id watermark — it
 /// never fires a notification for a user's pre-existing unread backlog.
-/// Every genuinely new item, whether observed via the socket or the poll,
-/// is surfaced as an OS notification via [LocalNotificationService]
-/// unconditionally (regardless of foreground/background state).
+/// Every genuinely new item, whether observed via the socket or the
+/// reconnect fetch, is surfaced as an OS notification via
+/// [LocalNotificationService] unconditionally (regardless of
+/// foreground/background state).
 class AppNotificationsCubit extends Cubit<AppNotificationsState> {
-  static const _reconciliationPollInterval = Duration(minutes: 2);
-
   final NotificationsRepository _repository;
   final NotificationSocketService _socketService;
-  Timer? _pollTimer;
   StreamSubscription<AuthState>? _authSub;
   StreamSubscription<Map<String, dynamic>>? _socketSub;
   StreamSubscription<void>? _socketConnectedSub;
+  bool _active = false;
   int? _lastMaxId;
 
   AppNotificationsCubit({
@@ -42,33 +40,33 @@ class AppNotificationsCubit extends Cubit<AppNotificationsState> {
         _socketService = socketService,
         super(const AppNotificationsState()) {
     _socketSub = _socketService.messages.listen(_onSocketMessage);
-    _socketConnectedSub = _socketService.onConnected.listen((_) => _poll());
+    _socketConnectedSub = _socketService.onConnected.listen((_) {
+      if (_active) _poll();
+    });
     _sync(authBloc.state);
     _authSub = authBloc.stream.listen(_sync);
   }
 
   void _sync(AuthState authState) {
     if (authStateUser(authState) != null) {
-      _startPolling();
+      _startTracking();
       unawaited(_socketService.connect());
     } else {
-      _stopPolling();
+      _stopTracking();
       unawaited(_socketService.disconnect());
     }
   }
 
-  void _startPolling() {
-    if (_pollTimer != null) return;
+  void _startTracking() {
+    if (_active) return;
+    _active = true;
     _lastMaxId = null;
     emit(const AppNotificationsState());
     _poll();
-    _pollTimer =
-        Timer.periodic(_reconciliationPollInterval, (_) => _poll());
   }
 
-  void _stopPolling() {
-    _pollTimer?.cancel();
-    _pollTimer = null;
+  void _stopTracking() {
+    _active = false;
     _lastMaxId = null;
     emit(const AppNotificationsState());
   }
@@ -132,7 +130,6 @@ class AppNotificationsCubit extends Cubit<AppNotificationsState> {
 
   @override
   Future<void> close() {
-    _pollTimer?.cancel();
     _authSub?.cancel();
     _socketSub?.cancel();
     _socketConnectedSub?.cancel();

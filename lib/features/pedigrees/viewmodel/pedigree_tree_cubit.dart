@@ -94,7 +94,10 @@ class PedigreeTreeCubit extends Cubit<PedigreeTreeState> {
       if (bird.ringNumber.trim().isEmpty) continue;
       final nodes = <String, PedigreeNode>{};
       _walk(bird, '', byId, nodes, <int>{});
-      trees[bird.ringNumber] = PedigreeTree(nodes: nodes);
+      trees[bird.ringNumber] = PedigreeTree(
+        nodes: nodes,
+        rawAncestorTree: bird.ancestorTree,
+      );
     }
     return trees;
   }
@@ -113,8 +116,63 @@ class PedigreeTreeCubit extends Cubit<PedigreeTreeState> {
 
     final father = bird.father != null ? byId[bird.father] : null;
     final mother = bird.mother != null ? byId[bird.mother] : null;
-    if (father != null) _walk(father, '${position}f', byId, out, {...seen});
-    if (mother != null) _walk(mother, '${position}m', byId, out, {...seen});
+    if (father != null) {
+      _walk(father, '${position}f', byId, out, {...seen});
+    } else {
+      _walkAncestorTree(bird.ancestorTree?['father'], '${position}f', out);
+    }
+    if (mother != null) {
+      _walk(mother, '${position}m', byId, out, {...seen});
+    } else {
+      _walkAncestorTree(bird.ancestorTree?['mother'], '${position}m', out);
+    }
+  }
+
+  // Ancestors extracted from an AI/OCR pedigree scan aren't standalone
+  // `PedigreeBird` records (see `PedigreeReviewedBirdService`, backend) —
+  // they only live in the subject's `ancestor_tree` JSON blob, nested
+  // father/mother recursively. Walked the same way as the FK-linked case
+  // above, just without a `birdId` on the resulting nodes (so they render as
+  // read-only history rather than editable/deletable birds).
+  void _walkAncestorTree(
+    Map<String, dynamic>? node,
+    String position,
+    Map<String, PedigreeNode> out,
+  ) {
+    if (node == null || position.length > 6) return;
+    out[position] = _ancestorTreeNodeToNode(node, position);
+    _walkAncestorTree(
+      node['father'] as Map<String, dynamic>?,
+      '${position}f',
+      out,
+    );
+    _walkAncestorTree(
+      node['mother'] as Map<String, dynamic>?,
+      '${position}m',
+      out,
+    );
+  }
+
+  PedigreeNode _ancestorTreeNodeToNode(
+    Map<String, dynamic> node,
+    String position,
+  ) {
+    final name = node['name'] as String? ?? '';
+    final owner = node['external_owner_name'] as String? ?? '';
+    final breed = node['description'] as String? ?? '';
+    final sex = node['sex'] as String?;
+    return PedigreeNode(
+      position: position,
+      ringNumber: node['ring_number'] as String? ?? '',
+      name: name.isEmpty ? null : name,
+      owner: owner.isEmpty ? null : owner,
+      gender: sex == 'male'
+          ? 'male'
+          : sex == 'female'
+          ? 'female'
+          : null,
+      breed: breed.isEmpty ? null : breed,
+    );
   }
 
   PedigreeNode _birdToNode(PedigreeBirdModel bird, String position) {
@@ -137,11 +195,18 @@ class PedigreeTreeCubit extends Cubit<PedigreeTreeState> {
 
   // ── Mutations (public API preserved from the old file-based cubit) ────────────
 
-  /// Persists an entire wizard-built tree, then reloads the graph.
+  /// Persists an entire wizard-built tree, then reloads the graph. The
+  /// wizard always constructs a fresh [PedigreeTree] with no
+  /// [PedigreeTree.rawAncestorTree] of its own (see `PedigreeTreeAddPage`),
+  /// so scan-sourced-ness is looked up from the last-loaded state via the
+  /// root's `birdId` instead of trusting the passed-in tree object.
   Future<void> saveTree(PedigreeTree tree) async {
     final root = tree.nodes[''];
     if (root == null || root.ringNumber.trim().isEmpty) return;
-    await _syncNodes(tree.nodes);
+    await _syncNodes(
+      tree.nodes,
+      rawAncestorTree: _rawAncestorTreeForBird(root.birdId),
+    );
   }
 
   /// Creates/updates one node within a tree, then reloads the graph.
@@ -149,7 +214,15 @@ class PedigreeTreeCubit extends Cubit<PedigreeTreeState> {
     final current = state.trees[treeKey];
     if (current == null) return;
     final merged = {...current.nodes, node.position: node};
-    await _syncNodes(merged);
+    await _syncNodes(merged, rawAncestorTree: current.rawAncestorTree);
+  }
+
+  Map<String, dynamic>? _rawAncestorTreeForBird(int? birdId) {
+    if (birdId == null) return null;
+    for (final tree in state.trees.values) {
+      if (tree.nodes['']?.birdId == birdId) return tree.rawAncestorTree;
+    }
+    return null;
   }
 
   /// Removes a node and its ancestor branch, then reloads the graph.
@@ -213,8 +286,22 @@ class PedigreeTreeCubit extends Cubit<PedigreeTreeState> {
 
   // Upserts every node bottom-up so parents exist before children link to them,
   // wiring father/mother foreign keys as it goes. Reloads on success.
-  Future<void> _syncNodes(Map<String, PedigreeNode> nodes) async {
+  //
+  // [rawAncestorTree] non-null (possibly `{}`) means the root bird is
+  // scan-sourced (see `PedigreeReviewedBirdService`, backend) — every other
+  // position then persists into its JSON `ancestor_tree` instead of becoming
+  // a standalone `PedigreeBird`, so re-saving a scanned tree never
+  // reintroduces the very ancestor-bird rows the scan flow stopped creating.
+  Future<void> _syncNodes(
+    Map<String, PedigreeNode> nodes, {
+    Map<String, dynamic>? rawAncestorTree,
+  }) async {
     emit(state.copyWith(status: PedigreeTreeStatus.saving, clearError: true));
+
+    if (rawAncestorTree != null) {
+      await _syncScanSourcedTree(nodes, rawAncestorTree);
+      return;
+    }
 
     // Existing birds let us reuse a record when a ring number already exists.
     final existingResult = await _repository.listAllBirds();
@@ -264,6 +351,87 @@ class PedigreeTreeCubit extends Cubit<PedigreeTreeState> {
     }
 
     await load();
+  }
+
+  // Scan-sourced trees only ever PATCH the one real bird — the subject —
+  // with its own scalar fields plus a rebuilt `ancestor_tree` JSON. No
+  // ancestor position ever becomes its own `PedigreeBird`.
+  Future<void> _syncScanSourcedTree(
+    Map<String, PedigreeNode> nodes,
+    Map<String, dynamic> rawAncestorTree,
+  ) async {
+    final root = nodes['']!;
+    final payload = <String, dynamic>{
+      'ring_number': root.ringNumber,
+      'name': root.name ?? '',
+      'external_owner_name': root.owner ?? '',
+      'sex': root.gender ?? 'unknown',
+      'description': root.breed ?? '',
+      'notes': root.notes ?? '',
+      'ancestor_tree': _mergedAncestorTree(nodes, rawAncestorTree),
+    };
+
+    final result = await _repository.updateBird(root.birdId!, payload);
+    result.fold(
+      (failure) => emit(
+        state.copyWith(
+          status: PedigreeTreeStatus.error,
+          errorMessage: failure.message,
+        ),
+      ),
+      (_) async => load(),
+    );
+  }
+
+  Map<String, dynamic> _mergedAncestorTree(
+    Map<String, PedigreeNode> nodes,
+    Map<String, dynamic> rawAncestorTree,
+  ) {
+    return {
+      'father': _mergedAncestorNode(
+        nodes,
+        rawAncestorTree['father'] as Map<String, dynamic>?,
+        'f',
+      ),
+      'mother': _mergedAncestorNode(
+        nodes,
+        rawAncestorTree['mother'] as Map<String, dynamic>?,
+        'm',
+      ),
+    };
+  }
+
+  // Seeds each position from its last-known raw node — preserving fields the
+  // tree canvas never exposes (ring code, colour, life status, dates, ...)
+  // — then overlays only the fields the canvas actually edits. A position
+  // with no node left (deleted, or never existed) drops out of the tree
+  // entirely, including everything nested beneath it.
+  Map<String, dynamic>? _mergedAncestorNode(
+    Map<String, PedigreeNode> nodes,
+    Map<String, dynamic>? raw,
+    String position,
+  ) {
+    final node = nodes[position];
+    if (node == null || node.ringNumber.trim().isEmpty) return null;
+
+    return {
+      ...?raw,
+      'ring_number': node.ringNumber,
+      'name': node.name ?? '',
+      'description': node.breed ?? '',
+      'sex': node.gender ?? 'unknown',
+      'external_owner_name': node.owner ?? '',
+      'father': _mergedAncestorNode(
+        nodes,
+        raw?['father'] as Map<String, dynamic>?,
+        '${position}f',
+      ),
+      'mother': _mergedAncestorNode(
+        nodes,
+        raw?['mother'] as Map<String, dynamic>?,
+        '${position}m',
+      ),
+    };
   }
 
   // Mirrors backend normalize_ring_number: upper-case, collapse whitespace.

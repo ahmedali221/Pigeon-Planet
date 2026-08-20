@@ -67,29 +67,6 @@ class RealChatRemoteDataSource implements ChatRemoteDataSource {
   }
 
   @override
-  Future<List<ChatMessageModel>> pollMessages(int conversationId,
-      {int? afterId}) async {
-    try {
-      final params = <String, dynamic>{if (afterId != null) 'after_id': afterId};
-      final response = await _dio.get(
-        ApiConstants.chatMessages(conversationId),
-        queryParameters: params.isEmpty ? null : params,
-      );
-      final data = response.data;
-      final list = data is List
-          ? data
-          : (data is Map ? (data['results'] as List? ?? []) : []);
-      return list
-          .map((e) => ChatMessageModel.fromJson(e as Map<String, dynamic>))
-          .toList();
-    } on ApiException {
-      rethrow;
-    } catch (_) {
-      throw ApiException(localizedText(ar: 'فشل تحديث الرسائل', en: 'Failed to update messages'));
-    }
-  }
-
-  @override
   Future<ChatMessageModel> sendMessage(
       int conversationId, String body) async {
     try {

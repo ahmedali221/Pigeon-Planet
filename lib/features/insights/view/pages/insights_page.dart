@@ -12,7 +12,7 @@ import '../../viewmodel/insights_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
 class InsightsPage extends StatelessWidget {
-  InsightsPage({super.key});
+  const InsightsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +24,7 @@ class InsightsPage extends StatelessWidget {
 }
 
 class _InsightsView extends StatelessWidget {
-  _InsightsView();
+  const _InsightsView();
 
   @override
   Widget build(BuildContext context) {
@@ -246,7 +246,7 @@ class _InsightsHeader extends StatelessWidget {
   final VoidCallback onBack;
   final VoidCallback? onRefresh;
 
-  _InsightsHeader({required this.onBack, this.onRefresh});
+  const _InsightsHeader({required this.onBack, this.onRefresh});
 
   @override
   Widget build(BuildContext context) {
@@ -296,7 +296,7 @@ class _SectionCard extends StatelessWidget {
   final List<Widget> children;
   final VoidCallback? onTap;
 
-  _SectionCard({
+  const _SectionCard({
     required this.icon,
     required this.iconBg,
     required this.iconColor,
@@ -363,7 +363,7 @@ class _StatRow extends StatelessWidget {
   final String value;
   final Color? valueColor;
 
-  _StatRow({
+  const _StatRow({
     required this.label,
     required this.value,
     this.valueColor,
@@ -404,7 +404,7 @@ class _ErrorView extends StatelessWidget {
   final String? message;
   final VoidCallback onRetry;
 
-  _ErrorView({this.message, required this.onRetry});
+  const _ErrorView({this.message, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {

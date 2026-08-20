@@ -110,8 +110,8 @@ class _SubscriptionInvoicePageState extends State<SubscriptionInvoicePage> {
             return Center(
               child: Text(
                 localizedText(
-                  ar: 'الرجاء اختيار مدة وحصة الطيور أولاً',
-                  en: 'Please choose a duration and a bird quota tier first',
+                  ar: 'الرجاء اختيار مدة وباقة القوالب أولاً',
+                  en: 'Please choose a duration and a template tier first',
                 ),
                 style: const TextStyle(color: AppColors.textSecondary),
               ),

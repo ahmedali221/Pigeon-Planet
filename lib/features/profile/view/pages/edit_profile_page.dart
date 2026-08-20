@@ -3,8 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../../core/constants/app_colors.dart';
+import '../../../../../core/currency/currency_catalog.dart';
 import '../../../../../core/currency/currency_cubit.dart';
 import '../../../../../core/services/permission_service.dart';
+import '../../../../../core/timezone/timezone_cubit.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../model/profile_model.dart';
 import '../../viewmodel/profile_bloc.dart';
@@ -12,7 +14,7 @@ import '../../viewmodel/profile_bloc.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class EditProfilePage extends StatefulWidget {
-  EditProfilePage({super.key});
+  const EditProfilePage({super.key});
 
   @override
   State<EditProfilePage> createState() => _EditProfilePageState();
@@ -60,7 +62,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
     final profile = context.read<ProfileBloc>().state.profile!;
     final updated = profile.copyWith(
       nickname: profile.isSeller ? _nicknameCtrl.text.trim() : null,
-      loftName: profile.isSeller ? _loftNameCtrl.text.trim() : null,
+      loftName: _loftNameCtrl.text.trim(),
       country: _selectedCountry,
       currency: _selectedCurrency,
       nationalId: _nationalIdCtrl.text.trim(),
@@ -164,6 +166,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       listener: (context, state) {
         if (state.status == ProfileStatus.updated) {
           context.read<CurrencyCubit>().setCurrency(_selectedCurrency);
+          context.read<TimezoneCubit>().setCountry(_selectedCountry);
           Navigator.pop(context, true);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -336,20 +339,20 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       },
                     ),
                     SizedBox(height: 20),
-                    _sectionLabel(
-                      AppLocalizations.of(context).sellerLoftNameLabel,
-                    ),
-                    SizedBox(height: 8),
-                    TextFormField(
-                      controller: _loftNameCtrl,
-                      enabled: !isBusy,
-                      decoration: _inputDecoration(
-                        hint: AppLocalizations.of(context).sellerLoftNameHint,
-                        icon: Icons.home_work_outlined,
-                      ),
-                    ),
-                    SizedBox(height: 20),
                   ],
+                  _sectionLabel(
+                    AppLocalizations.of(context).sellerLoftNameLabel,
+                  ),
+                  SizedBox(height: 8),
+                  TextFormField(
+                    controller: _loftNameCtrl,
+                    enabled: !isBusy,
+                    decoration: _inputDecoration(
+                      hint: AppLocalizations.of(context).sellerLoftNameHint,
+                      icon: Icons.home_work_outlined,
+                    ),
+                  ),
+                  SizedBox(height: 20),
                   _sectionLabel(AppLocalizations.of(context).country),
                   SizedBox(height: 8),
                   DropdownButtonFormField<String>(
@@ -401,10 +404,16 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       hint: AppLocalizations.of(context).akhtrAlamla,
                       icon: Icons.currency_exchange_outlined,
                     ),
-                    items: ProfileModel.countryCurrency.values
-                        .toSet()
-                        .map((c) => DropdownMenuItem(value: c, child: Text(c)))
-                        .toList(),
+                    items: CurrencyCatalog.all.values.map((info) {
+                      final isArabic =
+                          Localizations.localeOf(context).languageCode ==
+                          'ar';
+                      final name = isArabic ? info.nameAr : info.nameEn;
+                      return DropdownMenuItem(
+                        value: info.code,
+                        child: Text('${info.flag} $name (${info.code})'),
+                      );
+                    }).toList(),
                     onChanged: isBusy
                         ? null
                         : (val) {

@@ -13,7 +13,7 @@ import '../../viewmodel/promotions_bloc.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 class PromotionsOffersPage extends StatelessWidget {
-  PromotionsOffersPage({super.key});
+  const PromotionsOffersPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +26,7 @@ class PromotionsOffersPage extends StatelessWidget {
 }
 
 class _PromotionsOffersView extends StatelessWidget {
-  _PromotionsOffersView();
+  const _PromotionsOffersView();
 
   @override
   Widget build(BuildContext context) {
@@ -140,7 +140,7 @@ class _SectionHeader extends StatelessWidget {
   final String title;
   final Color color;
 
-  _SectionHeader({
+  const _SectionHeader({
     required this.icon,
     required this.title,
     required this.color,
@@ -172,7 +172,7 @@ class _SectionHeader extends StatelessWidget {
 
 class _GrantTile extends StatelessWidget {
   final UserPromotionGrantModel grant;
-  _GrantTile({required this.grant});
+  const _GrantTile({required this.grant});
 
   @override
   Widget build(BuildContext context) {
@@ -259,7 +259,7 @@ class _GrantsLoadMore extends StatelessWidget {
   final bool hasMore;
   final bool loading;
 
-  _GrantsLoadMore({required this.hasMore, required this.loading});
+  const _GrantsLoadMore({required this.hasMore, required this.loading});
 
   @override
   Widget build(BuildContext context) {
@@ -286,7 +286,7 @@ class _GrantsLoadMore extends StatelessWidget {
 
 class _DiscountOfferTile extends StatelessWidget {
   final DiscountOfferModel offer;
-  _DiscountOfferTile({required this.offer});
+  const _DiscountOfferTile({required this.offer});
 
   @override
   Widget build(BuildContext context) {
@@ -306,7 +306,7 @@ class _DiscountOfferTile extends StatelessWidget {
 
 class _CashbackOfferTile extends StatelessWidget {
   final CashbackOfferModel offer;
-  _CashbackOfferTile({required this.offer});
+  const _CashbackOfferTile({required this.offer});
 
   @override
   Widget build(BuildContext context) {
@@ -335,7 +335,7 @@ class _OfferCard extends StatelessWidget {
   final String footer;
   final double minimumOrder;
 
-  _OfferCard({
+  const _OfferCard({
     required this.icon,
     required this.iconColor,
     required this.bgColor,
@@ -459,7 +459,7 @@ class _OfferCard extends StatelessWidget {
 }
 
 class _EmptyOffersState extends StatelessWidget {
-  _EmptyOffersState();
+  const _EmptyOffersState();
 
   @override
   Widget build(BuildContext context) {

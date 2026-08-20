@@ -121,7 +121,11 @@ class PedigreeTreeCanvas extends StatefulWidget {
 }
 
 class _PedigreeTreeCanvasState extends State<PedigreeTreeCanvas> {
-  static const double _minScale = 0.4;
+  // Low enough that _fitToScreen can always shrink a full, tall tree (deep
+  // generations with long multi-line OCR text routinely need well under 40%
+  // to fit) — otherwise the fit clamps short, the deepest generation lands
+  // outside the viewport, and it reads as "missing" until manually panned to.
+  static const double _minScale = 0.1;
   static const double _maxScale = 2.5;
 
   final _transformController = TransformationController();
@@ -682,10 +686,7 @@ class _TreeCanvasNodeCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: borderColor,
-              width: selected ? 2.2 : 1.2,
-            ),
+            border: Border.all(color: borderColor, width: selected ? 2.2 : 1.2),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.07),
@@ -694,89 +695,98 @@ class _TreeCanvasNodeCard extends StatelessWidget {
               ),
             ],
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
-                decoration: BoxDecoration(
-                  color: genColor.withValues(alpha: 0.1),
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(9),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        ring,
-                        style: _cardRingStyle.copyWith(color: genColor),
-                      ),
+          // Ring/name/description are pedigree data — always pasted in
+          // English/Latin script regardless of app locale — so this card's
+          // content forces LTR instead of following the ambient (possibly
+          // RTL) Directionality.
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+                  decoration: BoxDecoration(
+                    color: genColor.withValues(alpha: 0.1),
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(9),
                     ),
-                    if (node?.gender == 'male')
-                      const Icon(
-                        Icons.male_rounded,
-                        size: 12,
-                        color: AppColors.blue,
-                      )
-                    else if (node?.gender == 'female')
-                      const Icon(
-                        Icons.female_rounded,
-                        size: 12,
-                        color: AppColors.purple,
-                      ),
-                    if (node?.isLinked == true)
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(start: 4),
-                        child: Icon(
-                          Icons.link_rounded,
-                          size: 12,
-                          color: genColor,
-                        ),
-                      ),
-                    if (node?.hasPhoto == true)
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(start: 4),
-                        child: Icon(
-                          Icons.photo_rounded,
-                          size: 12,
-                          color: genColor,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
-                // No line caps or ellipsis — the card is already sized to
-                // fit this content exactly, so it just renders in full.
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (name.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 2),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
                         child: Text(
-                          name,
-                          style: _cardNameStyle.copyWith(
-                            color: AppColors.textSecondary,
+                          ring,
+                          style: _cardRingStyle.copyWith(color: genColor),
+                        ),
+                      ),
+                      if (node?.gender == 'male')
+                        const Icon(
+                          Icons.male_rounded,
+                          size: 12,
+                          color: AppColors.blue,
+                        )
+                      else if (node?.gender == 'female')
+                        const Icon(
+                          Icons.female_rounded,
+                          size: 12,
+                          color: AppColors.purple,
+                        ),
+                      if (node?.isLinked == true)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(start: 4),
+                          child: Icon(
+                            Icons.link_rounded,
+                            size: 12,
+                            color: genColor,
                           ),
                         ),
-                      ),
-                    Text(
-                      hasDescription
-                          ? description
-                          : PedigreeNode.positionLabel(position),
-                      style: _cardDescStyle.copyWith(
-                        color: AppColors.textHint,
-                      ),
-                    ),
-                  ],
+                      if (node?.hasPhoto == true)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(start: 4),
+                          child: Icon(
+                            Icons.photo_rounded,
+                            size: 12,
+                            color: genColor,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+                  // No line caps or ellipsis — the card is already sized to
+                  // fit this content exactly, so it just renders in full.
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (name.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 2),
+                          child: Text(
+                            name,
+                            style: _cardNameStyle.copyWith(
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ),
+                      Text(
+                        hasDescription
+                            ? description
+                            : PedigreeNode.positionLabel(position),
+                        style: _cardDescStyle.copyWith(
+                          color: hasDescription
+                              ? AppColors.textPrimary
+                              : AppColors.textHint,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -12,7 +12,7 @@ import 'package:pigeon_planet/core/currency/currency_cubit.dart';
 import 'package:pigeon_planet/core/widgets/price_text.dart';
 
 class CashbackHistoryPage extends StatelessWidget {
-  CashbackHistoryPage({super.key});
+  const CashbackHistoryPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +24,7 @@ class CashbackHistoryPage extends StatelessWidget {
 }
 
 class _CashbackHistoryView extends StatelessWidget {
-  _CashbackHistoryView();
+  const _CashbackHistoryView();
 
   @override
   Widget build(BuildContext context) {
@@ -99,7 +99,7 @@ class _LoadMoreRow extends StatelessWidget {
   final bool loading;
   final VoidCallback onLoad;
 
-  _LoadMoreRow({
+  const _LoadMoreRow({
     required this.hasMore,
     required this.loading,
     required this.onLoad,
@@ -128,7 +128,7 @@ class _LoadMoreRow extends StatelessWidget {
 
 class _BalanceCard extends StatelessWidget {
   final double balance;
-  _BalanceCard({required this.balance});
+  const _BalanceCard({required this.balance});
 
   @override
   Widget build(BuildContext context) {
@@ -164,13 +164,20 @@ class _BalanceCard extends StatelessWidget {
                 style: TextStyle(color: Colors.white70, fontSize: 13),
               ),
               SizedBox(height: 4),
-              Text(
-                '${balance.toStringAsFixed(2)} ${context.watch<CurrencyCubit>().state.currencyCode}',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                ),
+              Builder(
+                builder: (context) {
+                  final isArabic =
+                      Localizations.localeOf(context).languageCode == 'ar';
+                  final state = context.watch<CurrencyCubit>().state;
+                  return Text(
+                    state.formatIn(balance, state.currencyCode, isArabic: isArabic),
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 26,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  );
+                },
               ),
             ],
           ),
@@ -182,7 +189,7 @@ class _BalanceCard extends StatelessWidget {
 
 class _TransactionTile extends StatelessWidget {
   final CashbackTransactionModel transaction;
-  _TransactionTile({required this.transaction});
+  const _TransactionTile({required this.transaction});
 
   @override
   Widget build(BuildContext context) {
@@ -273,7 +280,7 @@ class _TransactionTile extends StatelessWidget {
 }
 
 class _EmptyState extends StatelessWidget {
-  _EmptyState();
+  const _EmptyState();
 
   @override
   Widget build(BuildContext context) {
@@ -314,7 +321,7 @@ class _EmptyState extends StatelessWidget {
 class _ErrorState extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
-  _ErrorState({required this.message, required this.onRetry});
+  const _ErrorState({required this.message, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {

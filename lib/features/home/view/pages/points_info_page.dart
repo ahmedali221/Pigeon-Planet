@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/shell_scaffold.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../point_purchases/view/pages/point_packages_page.dart';
 import '../../../promotions/view/widgets/redeemable_offers_section.dart';
 import '../../../subscription/view/pages/packages_page.dart';
+import '../../model/datasources/points_remote_datasource.dart';
+import '../../model/points_earn_rule_ui.dart';
 import '../widgets/membership_level_card.dart';
 import 'points_history_page.dart';
 
-class PointsInfoPage extends StatelessWidget {
+class PointsInfoPage extends StatefulWidget {
   final int balance;
   final bool isSeller;
 
@@ -20,9 +23,23 @@ class PointsInfoPage extends StatelessWidget {
   });
 
   @override
+  State<PointsInfoPage> createState() => _PointsInfoPageState();
+}
+
+class _PointsInfoPageState extends State<PointsInfoPage> {
+  late final Future<List<PointsEarnRuleModel>> _earnRulesFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _earnRulesFuture = sl<PointsRemoteDataSource>().fetchEarnRules();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final balance = widget.balance;
+    final isSeller = widget.isSeller;
     final l10n = AppLocalizations.of(context);
-    final earns = isSeller ? _sellerEarns(l10n) : _customerEarns(l10n);
 
     return Scaffold(
       backgroundColor: AppColors.pageBackground,
@@ -131,7 +148,29 @@ class PointsInfoPage extends StatelessWidget {
             // ── How to earn ───────────────────────────────────────────────
             _SectionHeader(icon: '⚡', label: l10n.howEarnPoints),
             const SizedBox(height: 10),
-            ...earns.map((e) => _EarnTile(item: e)),
+            FutureBuilder<List<PointsEarnRuleModel>>(
+              future: _earnRulesFuture,
+              builder: (context, snapshot) {
+                final rules = snapshot.data ?? const [];
+                if (snapshot.connectionState == ConnectionState.waiting &&
+                    rules.isEmpty) {
+                  return const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 12),
+                    child: Center(
+                      child: SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(strokeWidth: 2.4),
+                      ),
+                    ),
+                  );
+                }
+                final earns = pointsEarnEntriesFromRules(rules);
+                return Column(
+                  children: earns.map((e) => _EarnTile(item: e)).toList(),
+                );
+              },
+            ),
             const SizedBox(height: 24),
 
             // ── Redeem points for a voucher (customer) ─────────────────────
@@ -274,7 +313,7 @@ class _NavCard extends StatelessWidget {
 // ── Earn tile ──────────────────────────────────────────────────────────────────
 
 class _EarnTile extends StatelessWidget {
-  final _EarnEntry item;
+  final PointsEarnEntry item;
 
   const _EarnTile({required this.item});
 
@@ -355,127 +394,4 @@ class _EarnTile extends StatelessWidget {
   }
 }
 
-// ── Data models ────────────────────────────────────────────────────────────────
-
-class _EarnEntry {
-  final IconData icon;
-  final Color color;
-  final Color colorBg;
-  final String title;
-  final String subtitle;
-  final int points;
-
-  const _EarnEntry({
-    required this.icon,
-    required this.color,
-    required this.colorBg,
-    required this.title,
-    required this.subtitle,
-    required this.points,
-  });
-}
-
-// ── Static data ────────────────────────────────────────────────────────────────
-
-List<_EarnEntry> _customerEarns(AppLocalizations l) => [
-  _EarnEntry(
-    icon: Icons.shopping_bag_rounded,
-    color: AppColors.primary,
-    colorBg: AppColors.primaryLight,
-    title: l.earnCompletePurchase,
-    subtitle: l.earnCompletePurchaseSub,
-    points: 100,
-  ),
-  _EarnEntry(
-    icon: Icons.bolt_rounded,
-    color: AppColors.orange,
-    colorBg: AppColors.orangeLight,
-    title: l.earnPayOnTime,
-    subtitle: l.earnPayOnTimeSub,
-    points: 50,
-  ),
-  _EarnEntry(
-    icon: Icons.star_rounded,
-    color: AppColors.orange,
-    colorBg: AppColors.orangeLight,
-    title: l.earnFiveStarRating,
-    subtitle: l.earnFiveStarRatingSub,
-    points: 30,
-  ),
-  _EarnEntry(
-    icon: Icons.person_add_rounded,
-    color: AppColors.purple,
-    colorBg: AppColors.purpleLight,
-    title: l.earnInviteFriend,
-    subtitle: l.earnInviteFriendSub,
-    points: 30,
-  ),
-  _EarnEntry(
-    icon: Icons.share_rounded,
-    color: AppColors.primary,
-    colorBg: AppColors.primaryLight,
-    title: l.earnShareAuction,
-    subtitle: l.earnShareAuctionSub,
-    points: 10,
-  ),
-  _EarnEntry(
-    icon: Icons.login_rounded,
-    color: AppColors.textSecondary,
-    colorBg: AppColors.inputBg,
-    title: l.earnDailyLogin,
-    subtitle: l.earnDailyLoginSub,
-    points: 5,
-  ),
-];
-
-List<_EarnEntry> _sellerEarns(AppLocalizations l) => [
-  _EarnEntry(
-    icon: Icons.gavel_rounded,
-    color: AppColors.primary,
-    colorBg: AppColors.primaryLight,
-    title: l.earnCompleteSale,
-    subtitle: l.earnCompleteSaleSub,
-    points: 100,
-  ),
-  _EarnEntry(
-    icon: Icons.star_rounded,
-    color: AppColors.orange,
-    colorBg: AppColors.orangeLight,
-    title: l.earnFiveStarRating,
-    subtitle: l.earnFiveStarRatingSub,
-    points: 30,
-  ),
-  _EarnEntry(
-    icon: Icons.person_add_rounded,
-    color: AppColors.purple,
-    colorBg: AppColors.purpleLight,
-    title: l.earnInviteFriend,
-    subtitle: l.earnInviteFriendSub,
-    points: 30,
-  ),
-  _EarnEntry(
-    icon: Icons.badge_rounded,
-    color: AppColors.blue,
-    colorBg: AppColors.blueLight,
-    title: l.earnAddDigitalId,
-    subtitle: l.earnAddDigitalIdSub,
-    points: 20,
-  ),
-  _EarnEntry(
-    icon: Icons.share_rounded,
-    color: AppColors.primary,
-    colorBg: AppColors.primaryLight,
-    title: l.earnShareAuction,
-    subtitle: l.earnShareAuctionSub,
-    points: 10,
-  ),
-  _EarnEntry(
-    icon: Icons.login_rounded,
-    color: AppColors.textSecondary,
-    colorBg: AppColors.inputBg,
-    title: l.earnDailyLogin,
-    subtitle: l.earnDailyLoginSub,
-    points: 5,
-  ),
-];
 

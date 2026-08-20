@@ -165,7 +165,11 @@ class _PedigreesViewState extends State<_PedigreesView> {
                     style: const TextStyle(color: Colors.white),
                   ),
                 ),
-          body: _Body(state: state, isReadOnly: isReadOnly),
+          body: _Body(
+            state: state,
+            isReadOnly: isReadOnly,
+            birdId: widget.birdId,
+          ),
         );
       },
     );
@@ -244,7 +248,12 @@ class _PedigreeScanningOverlay extends StatelessWidget {
 class _Body extends StatelessWidget {
   final PedigreesState state;
   final bool isReadOnly;
-  const _Body({required this.state, required this.isReadOnly});
+  final int? birdId;
+  const _Body({
+    required this.state,
+    required this.isReadOnly,
+    required this.birdId,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -277,12 +286,18 @@ class _Body extends StatelessWidget {
       return _EmptyState(isReadOnly: isReadOnly);
     }
 
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
-      itemCount: state.documents.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (context, i) =>
-          _DocumentTile(document: state.documents[i], isReadOnly: isReadOnly),
+    return RefreshIndicator(
+      color: AppColors.primary,
+      onRefresh: () async => context
+          .read<PedigreesBloc>()
+          .add(PedigreesListRequested(birdId: birdId)),
+      child: ListView.separated(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+        itemCount: state.documents.length,
+        separatorBuilder: (_, _) => const SizedBox(height: 12),
+        itemBuilder: (context, i) =>
+            _DocumentTile(document: state.documents[i], isReadOnly: isReadOnly),
+      ),
     );
   }
 }

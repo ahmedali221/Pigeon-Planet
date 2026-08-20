@@ -38,7 +38,7 @@ class PaymentBuyerNoteUpdateRequested extends PaymentsEvent {
   final String buyerNote;
   final PlatformFile? proofFile;
 
-  PaymentBuyerNoteUpdateRequested(this.requestId, this.buyerNote, {this.proofFile});
+  const PaymentBuyerNoteUpdateRequested(this.requestId, this.buyerNote, {this.proofFile});
 
   @override
   List<Object?> get props => [requestId, buyerNote, proofFile?.path];

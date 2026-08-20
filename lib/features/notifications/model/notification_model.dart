@@ -15,7 +15,6 @@ enum NotificationType {
   packageExpiringSoon,
   manualManagerNotification,
   auctionBidPlaced,
-  auctionBuyNowSuccess,
   orderItemPendingSeller,
   orderItemAutoCancelled,
   agentRequestApproved,
@@ -31,6 +30,16 @@ enum NotificationType {
   entryDepositSubmitted,
   entryDepositApproved,
   entryDepositRejected,
+  sellerPackageRequestApproved,
+  sellerPackageRequestRejected,
+  subscriptionRequestApproved,
+  subscriptionRequestRejected,
+  clockPaymentRequestApproved,
+  clockPaymentRequestRejected,
+  accountApproved,
+  accountSuspended,
+  accountRestored,
+  balanceAdjusted,
   unknown,
 }
 
@@ -113,8 +122,6 @@ class NotificationModel {
         return NotificationType.manualManagerNotification;
       case 'auction_bid_placed':
         return NotificationType.auctionBidPlaced;
-      case 'auction_buy_now_success':
-        return NotificationType.auctionBuyNowSuccess;
       case 'order_item_pending_seller':
         return NotificationType.orderItemPendingSeller;
       case 'order_item_auto_cancelled':
@@ -145,6 +152,26 @@ class NotificationModel {
         return NotificationType.entryDepositApproved;
       case 'entry_deposit_rejected':
         return NotificationType.entryDepositRejected;
+      case 'seller_package_request_approved':
+        return NotificationType.sellerPackageRequestApproved;
+      case 'seller_package_request_rejected':
+        return NotificationType.sellerPackageRequestRejected;
+      case 'subscription_request_approved':
+        return NotificationType.subscriptionRequestApproved;
+      case 'subscription_request_rejected':
+        return NotificationType.subscriptionRequestRejected;
+      case 'clock_payment_request_approved':
+        return NotificationType.clockPaymentRequestApproved;
+      case 'clock_payment_request_rejected':
+        return NotificationType.clockPaymentRequestRejected;
+      case 'account_approved':
+        return NotificationType.accountApproved;
+      case 'account_suspended':
+        return NotificationType.accountSuspended;
+      case 'account_restored':
+        return NotificationType.accountRestored;
+      case 'balance_adjusted':
+        return NotificationType.balanceAdjusted;
       default:
         return NotificationType.unknown;
     }

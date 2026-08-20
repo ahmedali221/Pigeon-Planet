@@ -26,6 +26,7 @@ dependencies:
   dio: ^5.7.0
   crypto: ^3.0.6
   flutter_secure_storage: ^9.0.0
+  shared_preferences: ^2.3.3
 
   # Realtime (notifications, auctions)
   web_socket_channel: ^3.0.1
@@ -76,8 +77,14 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: ^0.20.2
+  timezone: ^0.9.4
   share_plus: ^12.0.2
   pdf: ^3.12.0
+  printing: ^5.13.4
+
+  # Save certificate images to the device gallery
+  gal: ^2.3.3
+  connectivity_plus: ^7.3.1
 
 dev_dependencies:
   flutter_test:

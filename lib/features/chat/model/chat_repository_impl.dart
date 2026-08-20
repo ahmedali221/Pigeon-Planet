@@ -58,19 +58,6 @@ class ChatRepositoryImpl implements ChatRepository {
   }
 
   @override
-  Future<Either<Failure, List<ChatMessageModel>>> pollMessages(
-      int conversationId, {int? afterId}) async {
-    try {
-      return Right(
-          await _dataSource.pollMessages(conversationId, afterId: afterId));
-    } on ApiException catch (e) {
-      return Left(_map(e));
-    } catch (_) {
-      return const Left(ServerFailure());
-    }
-  }
-
-  @override
   Future<Either<Failure, ChatMessageModel>> sendMessage(
       int conversationId, String body) async {
     try {

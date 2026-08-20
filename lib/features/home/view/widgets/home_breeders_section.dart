@@ -187,8 +187,6 @@ class _HomeBreedersSectionState extends State<HomeBreedersSection> {
             itemCount: filtered.length > _displayCount
                 ? _displayCount
                 : filtered.length,
-            aspectRatioFor: (cols) => cols == 2 ? 0.66 : 0.76,
-            singleColumnAsList: true,
             itemBuilder: (context, i) => _BreederCard(seller: filtered[i]),
           ),
       ],

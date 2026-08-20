@@ -10,8 +10,6 @@ abstract class ChatRepository {
       int receiverProfileId);
   Future<Either<Failure, List<ChatMessageModel>>> listMessages(
       int conversationId);
-  Future<Either<Failure, List<ChatMessageModel>>> pollMessages(
-      int conversationId, {int? afterId});
   Future<Either<Failure, ChatMessageModel>> sendMessage(
       int conversationId, String body);
   Future<Either<Failure, void>> markRead(int conversationId);

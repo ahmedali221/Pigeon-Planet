@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
+import '../../../../../core/network/auction_item_socket_service.dart';
 import '../../../../../core/widgets/seller_follow_button.dart';
 import '../../../auth/viewmodel/auth_bloc.dart';
 import '../../../chat/view/pages/chat_room_page.dart';
@@ -18,11 +21,13 @@ import '../../model/auction_model.dart';
 class AuctionChatSection extends StatefulWidget {
   final AuctionModel auction;
   final int itemId;
+  final AuctionItemSocketService socketService;
 
   const AuctionChatSection({
     super.key,
     required this.auction,
     required this.itemId,
+    required this.socketService,
   });
 
   @override
@@ -35,11 +40,14 @@ class _AuctionChatSectionState extends State<AuctionChatSection> {
   bool _loadingComments = false;
   bool _submittingComment = false;
   String? _commentError;
+  int? _deletingCommentId;
+  StreamSubscription<Map<String, dynamic>>? _socketSub;
 
   @override
   void initState() {
     super.initState();
     _loadComments();
+    _socketSub = widget.socketService.messages.listen(_onSocketMessage);
   }
 
   @override
@@ -51,8 +59,18 @@ class _AuctionChatSectionState extends State<AuctionChatSection> {
     }
   }
 
+  void _onSocketMessage(Map<String, dynamic> message) {
+    if (message['type'] != 'auction.comment') return;
+    final commentJson = message['comment'];
+    if (commentJson is! Map<String, dynamic>) return;
+    final comment = AuctionCommentModel.fromJson(commentJson);
+    if (_comments.any((c) => c.id == comment.id)) return;
+    setState(() => _comments.add(comment));
+  }
+
   @override
   void dispose() {
+    _socketSub?.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -125,6 +143,45 @@ class _AuctionChatSectionState extends State<AuctionChatSection> {
           _comments.add(comment);
         });
       },
+    );
+  }
+
+  Future<void> _confirmDeleteComment(AuctionCommentModel comment) async {
+    final l = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l.deleteCommentTitle),
+        content: Text(l.deleteCommentConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l.back),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l.delete, style: const TextStyle(color: AppColors.error)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await _deleteComment(comment);
+  }
+
+  Future<void> _deleteComment(AuctionCommentModel comment) async {
+    setState(() => _deletingCommentId = comment.id);
+    final result = await sl<AuctionsRepository>().deleteItemComment(comment.id);
+    if (!mounted) return;
+    result.fold(
+      (failure) => setState(() {
+        _deletingCommentId = null;
+        _commentError = failure.message;
+      }),
+      (_) => setState(() {
+        _deletingCommentId = null;
+        _comments.removeWhere((c) => c.id == comment.id);
+      }),
     );
   }
 
@@ -372,7 +429,12 @@ class _AuctionChatSectionState extends State<AuctionChatSection> {
               ),
             )
           else
-            ..._comments.map((comment) => _CommentTile(comment: comment)),
+            ..._comments.map((comment) => _CommentTile(
+                  comment: comment,
+                  canDelete: comment.isMine || widget.auction.isOwner,
+                  isDeleting: _deletingCommentId == comment.id,
+                  onDelete: () => _confirmDeleteComment(comment),
+                )),
         ],
       ),
     );
@@ -455,8 +517,16 @@ class _SellerContactRow extends StatelessWidget {
 
 class _CommentTile extends StatelessWidget {
   final AuctionCommentModel comment;
+  final bool canDelete;
+  final bool isDeleting;
+  final VoidCallback onDelete;
 
-  const _CommentTile({required this.comment});
+  const _CommentTile({
+    required this.comment,
+    required this.canDelete,
+    required this.isDeleting,
+    required this.onDelete,
+  });
 
   static final _avatarColors = [
     AppColors.primary,
@@ -551,6 +621,29 @@ class _CommentTile extends StatelessWidget {
                   ],
                 ),
               ),
+              if (canDelete)
+                SizedBox(
+                  width: 28,
+                  height: 28,
+                  child: isDeleting
+                      ? const Padding(
+                          padding: EdgeInsets.all(6),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.error,
+                          ),
+                        )
+                      : IconButton(
+                          padding: EdgeInsets.zero,
+                          icon: const Icon(
+                            Icons.delete_outline,
+                            size: 16,
+                            color: AppColors.textHint,
+                          ),
+                          tooltip: l.delete,
+                          onPressed: onDelete,
+                        ),
+                ),
             ],
           ),
           const SizedBox(height: 8),

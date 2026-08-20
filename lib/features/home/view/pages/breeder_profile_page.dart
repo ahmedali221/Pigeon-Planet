@@ -17,7 +17,7 @@ import 'package:pigeon_planet/core/locale/localized_text.dart';
 class BreederProfilePage extends StatelessWidget {
   final SellerModel seller;
 
-  BreederProfilePage({super.key, required this.seller});
+  const BreederProfilePage({super.key, required this.seller});
 
   @override
   Widget build(BuildContext context) {
@@ -376,7 +376,7 @@ class BreederProfilePage extends StatelessWidget {
 class _FollowButton extends StatelessWidget {
   final int sellerId;
   final String sellerName;
-  _FollowButton({required this.sellerId, required this.sellerName});
+  const _FollowButton({required this.sellerId, required this.sellerName});
 
   @override
   Widget build(BuildContext context) {
@@ -411,7 +411,7 @@ class _ChatButton extends StatelessWidget {
   final int sellerId;
   final String sellerNickname;
 
-  _ChatButton({required this.sellerId, required this.sellerNickname});
+  const _ChatButton({required this.sellerId, required this.sellerNickname});
 
   @override
   Widget build(BuildContext context) {
@@ -499,7 +499,7 @@ class _StatCell extends StatelessWidget {
   final IconData icon;
   final Color iconColor;
 
-  _StatCell({
+  const _StatCell({
     required this.value,
     required this.label,
     required this.icon,
@@ -538,7 +538,7 @@ class _SectionCard extends StatelessWidget {
   final Widget child;
   final Widget? trailing;
 
-  _SectionCard({
+  const _SectionCard({
     required this.title,
     required this.icon,
     required this.child,
@@ -596,7 +596,7 @@ class _SectionCard extends StatelessWidget {
 class _AuctionPlaceholderTile extends StatelessWidget {
   final int index;
   final int seed;
-  _AuctionPlaceholderTile({required this.index, required this.seed});
+  const _AuctionPlaceholderTile({required this.index, required this.seed});
 
   @override
   Widget build(BuildContext context) {
@@ -655,7 +655,7 @@ class _AuctionPlaceholderTile extends StatelessWidget {
 // ── Tag chip ──────────────────────────────────────────────────────────────────
 class _Tag extends StatelessWidget {
   final String label;
-  _Tag({required this.label});
+  const _Tag({required this.label});
 
   @override
   Widget build(BuildContext context) {

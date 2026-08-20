@@ -9,7 +9,7 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appName => 'كوكب الحمام';
+  String get appName => 'PP';
 
   @override
   String get login => 'تسجيل الدخول';
@@ -282,6 +282,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get editAuction => 'تعديل المزاد';
 
   @override
+  String get reactivateAuction => 'إعادة تفعيل المزاد';
+
+  @override
+  String get reactivateAuctionHint =>
+      'حدد وقت بدء ونهاية جديدين في المستقبل لإعادة نشر هذا المزاد.';
+
+  @override
+  String get auctionReactivatedSuccess => 'تم إعادة تفعيل المزاد بنجاح';
+
+  @override
   String get auctionDescriptionLabel => 'وصف المزاد';
 
   @override
@@ -295,14 +305,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get auctionDetails => 'تفاصيل المزاد';
-
-  @override
-  String get buyNowDialogTitle => 'شراء فوري';
-
-  @override
-  String buyNowConfirm(String price) {
-    return 'هل تريد شراء هذا الطائر فوراً بسعر $price ج.م؟';
-  }
 
   @override
   String get sendPaymentRequestBtn => 'إرسال طلب دفع';
@@ -357,9 +359,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get beFirstToInquire => 'كن أول من يستفسر!';
-
-  @override
-  String get buyNowBeforeItsTooLate => 'اشتري الآن قبل فوات الفرصة!';
 
   @override
   String get specialPrice => 'السعر الخاص';
@@ -754,7 +753,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get writeYourComment => 'اكتب تعليقك هنا...';
 
   @override
-  String get invalidQrCode => 'رمز QR غير صالح — لا ينتمي لطائر في كوكب الحمام';
+  String get invalidQrCode => 'رمز QR غير صالح — لا ينتمي لطائر في PP';
 
   @override
   String get pigeonFormValidation =>
@@ -842,7 +841,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get auctionEditNote =>
-      'يمكن تعديل العنوان والوصف والوسوم فقط، ولا يمكن تعديل الأسعار أو الطيور بعد إنشاء المزاد.';
+      'يمكن تعديل العنوان والوصف والوسوم ووقتي البدء والنهاية، ولا يمكن تعديل الأسعار أو الطيور بعد إنشاء المزاد.';
 
   @override
   String get auctionEditTeamOnlyNote =>
@@ -893,6 +892,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get winningBid => 'مزايدة فائزة';
+
+  @override
+  String bidderChampionName(Object arg0) {
+    return 'البطل $arg0';
+  }
 
   @override
   String get bidders => 'المزايدون';
@@ -1075,10 +1079,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get usernameHint => 'أدخل اسم المستخدم (بدون مسافات)';
 
   @override
+  String get usernameHelper =>
+      'من 3 إلى 150 حرفًا، ويُسمح فقط بالحروف والأرقام والرموز: . @ + - _';
+
+  @override
   String get passwordHint => '8 أحرف على الأقل، أرقام وحروف';
 
   @override
+  String get passwordHelper => '8 أحرف على الأقل، ولا يمكن أن تكون أرقامًا فقط';
+
+  @override
   String get confirmPasswordHint => 'أعد كتابة كلمة المرور للتأكيد';
+
+  @override
+  String get confirmPasswordHelper => 'يجب أن تتطابق مع كلمة المرور أعلاه';
 
   @override
   String get personalAccount => 'حساب شخصي';
@@ -1670,12 +1684,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get extensionDuration => 'مدة التمديد';
 
   @override
-  String get buyNowDesc => 'السماح بالشراء الفوري';
-
-  @override
-  String get buyNowPriceField => 'سعر الشراء الفوري';
-
-  @override
   String get depositRequired => 'العربون مطلوب';
 
   @override
@@ -1703,11 +1711,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chick => 'فرخ';
-
-  @override
-  String buyNowConfirmMessage(Object arg0) {
-    return 'هل تريد الشراء الآن بسعر $arg0 ج.م؟';
-  }
 
   @override
   String amountDisplay(Object arg0) {
@@ -2106,6 +2109,24 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get redeemSuccessDialogTitle => 'تم استبدال القسيمة!';
+
+  @override
+  String redeemSuccessDialogVoucherAdded(Object title) {
+    return 'تمت إضافة \"$title\" إلى حسابك وهي جاهزة للاستخدام.';
+  }
+
+  @override
+  String redeemSuccessDialogExpiresOn(Object date) {
+    return 'صالحة حتى $date';
+  }
+
+  @override
+  String redeemSuccessDialogNewBalance(Object balance) {
+    return 'الرصيد الجديد: $balance نقطة';
+  }
+
+  @override
   String get redeemPackageWithPointsBannerTitle => 'استبدل باقة مجانية بالنقاط';
 
   @override
@@ -2465,6 +2486,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fullPerformanceDashboard => 'لوحة الأداء الكاملة';
+
+  @override
+  String get loftSubscribersLabel => 'المشتركين';
+
+  @override
+  String get loftTotalBirdsLabel => 'عدد الطيور';
 
   @override
   String get miniKpiAuctions => 'مزادات';
@@ -3326,6 +3353,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'تمت إضافة شارة جديدة إلى ملفك الشخصي. ستظهر لجميع المستخدمين على المنصة.';
 
   @override
+  String get prizeUsageFreePedigreeUpload =>
+      'لقد فزت برفع نسب مجاني — الطائر القادم الذي تضيفه يدويًا لن يستهلك رصيد باقة النسب.';
+
+  @override
+  String get prizeUsageFreePedigreeScan =>
+      'لقد فزت بمسح نسب مجاني — عملية المسح الضوئي القادمة لن تستهلك رصيد باقة النسب.';
+
+  @override
   String get spinNowLabel => 'أدر الآن';
 
   @override
@@ -3350,7 +3385,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noPrizesConfiguredHint => 'لم يتم تعيين جوائز لعجلة الحظ بعد.';
 
   @override
-  String get wheelTurnAvailable => '🎰 دورتك متاحة!';
+  String wheelSpinsAvailableCount(int count) {
+    return '🎰 لديك $count دورة متاحة!';
+  }
 
   @override
   String get noPrizesWheelEmpty => 'لا توجد جوائز';
@@ -4140,6 +4177,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get discussion => 'المناقشات';
 
   @override
+  String get deleteCommentTitle => 'حذف التعليق';
+
+  @override
+  String get deleteCommentConfirm =>
+      'هل أنت متأكد من حذف هذا التعليق؟ لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
   String get auctionClosedLabel => 'المزاد مغلق';
 
   @override
@@ -4262,6 +4306,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get badgeRevokedOn => 'تاريخ الإلغاء';
+
+  @override
+  String get pendingBadgeRequestsSection => 'قيد المراجعة';
+
+  @override
+  String get rejectedBadgeRequestsSection => 'طلبات مرفوضة';
+
+  @override
+  String get myEarnedBadgesSection => 'الأوسمة المكتسبة';
+
+  @override
+  String get badgeRequestedOn => 'تاريخ الطلب';
+
+  @override
+  String get badgeRequestRejected => 'مرفوض';
+
+  @override
+  String get badgeRequestNoReasonGiven => 'لم تُذكر إدارة المنصة سبباً للرفض.';
 
   @override
   String get criteriaActivityType => 'نوع النشاط';
@@ -4471,6 +4533,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get countryHint => 'اختر دولتك';
 
   @override
+  String get currency => 'العملة';
+
+  @override
+  String get currencyHint => 'اختر عملتك';
+
+  @override
   String get pedigreeEnterRingNumberError => 'أدخل رقم الحلقة';
 
   @override
@@ -4483,6 +4551,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get pedigreeOlrPointNameRequiredError =>
       'عند اختيار \"نشط في OLR\" أو \"مفقود في OLR\" يجب إدخال اسم النقطة';
+
+  @override
+  String get pedigreeParentBirthdayInvalidError =>
+      'يجب أن يكون تاريخ الميلاد بعد تاريخ ميلاد الأب/الأم المحدد';
 
   @override
   String get pedigreeOwnerNameRequiredError => 'أدخل اسم المالك';
@@ -4512,7 +4584,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pedigreeAddBirdTitle => 'إضافة طائر';
 
   @override
-  String get pedigreeBirdPhotoLabel => 'صورة الطائر *';
+  String get pedigreeBirdPhotoLabel => 'صورة الطائر';
 
   @override
   String get pedigreeNameLabel => 'الاسم';
@@ -4521,7 +4593,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pedigreeNameHint => 'اسم الطائر';
 
   @override
-  String get pedigreeRingNumberLabel => 'رقم الحلقة';
+  String get pedigreeRingNumberLabel => 'رقم الحلقة *';
 
   @override
   String get pedigreeRingColourLabel => 'لون الحلقة';
@@ -4545,7 +4617,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pedigreePointNameLabel => 'اسم النقطة';
 
   @override
-  String get pedigreeOwnerLabel => 'المالك *';
+  String get pedigreeOwnerLabel => 'المالك';
 
   @override
   String get pedigreeOwnerHint => 'اسم المالك';
@@ -4592,6 +4664,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pedigreeDeleteBirdConfirm => 'هل أنت متأكد من حذف هذا الطائر؟';
+
+  @override
+  String get pedigreeDeleteNodeTitle => 'حذف الطائر وأسلافه';
+
+  @override
+  String get pedigreeDeleteNodeConfirm =>
+      'سيتم حذف هذا الطائر مع أبيه وأمه وكل سلف يسبقه في هذه الشجرة. لا يمكن التراجع عن هذا الإجراء.';
 
   @override
   String get pedigreeViewTreeButton => 'شجرة النسب';
@@ -5578,8 +5657,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'وكاملة، وأتفهم أن أي معلومات مضللة قد تؤدي إلى رفض الطلب أو إلغاء';
 
   @override
-  String get no74 =>
-      'التوكيل لاحقاً. أوافق على التقيد بسياسات وأنظمة منصة Pigeon Planet';
+  String get no74 => 'التوكيل لاحقاً. أوافق على التقيد بسياسات وأنظمة منصة PP';
 
   @override
   String get no75 =>
@@ -6022,6 +6100,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'اضغط على قالب لمعاينة شهادة النسب بهذا الشكل';
 
   @override
+  String get pedigreeTemplatesMaxGenerationsNotice =>
+      'جميع القوالب تدعم حتى 7 أجيال';
+
+  @override
   String get pedigreeTemplateDetailed => 'التفصيلي';
 
   @override
@@ -6260,7 +6342,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get agentConsentText =>
-      'بتقديم هذا الطلب، أقر بأن جميع البيانات والمستندات المقدمة صحيحة وكاملة، وأتفهم أن أي معلومات مضللة قد تؤدي إلى رفض الطلب أو إلغاء التوكيل لاحقاً. أوافق على التقيد بسياسات وأنظمة منصة Pigeon Planet الخاصة بالوكلاء، وأتحمل المسؤولية الكاملة عن الأنشطة التي تجري باسمي في المحافظة المخصصة.';
+      'بتقديم هذا الطلب، أقر بأن جميع البيانات والمستندات المقدمة صحيحة وكاملة، وأتفهم أن أي معلومات مضللة قد تؤدي إلى رفض الطلب أو إلغاء التوكيل لاحقاً. أوافق على التقيد بسياسات وأنظمة منصة PP الخاصة بالوكلاء، وأتحمل المسؤولية الكاملة عن الأنشطة التي تجري باسمي في المحافظة المخصصة.';
 
   @override
   String get conditionalAuctionExplanation =>
@@ -6353,6 +6435,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get migratedText021 => 'وقت البداية يجب أن يكون في المستقبل';
+
+  @override
+  String get auctionStartHourInPastError =>
+      'لا يمكن اختيار الساعة الحالية أو وقت سابق لبدء المزاد، يرجى اختيار وقت بعد ساعة على الأقل';
 
   @override
   String get migratedText022 => 'وقت النهاية يجب أن يكون بعد وقت البداية';
@@ -6704,7 +6790,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get migratedText134 => 'حفظ كصورة';
 
   @override
-  String get migratedText135 => 'حفظ كملف PDF';
+  String get migratedText135 => 'رؤية شهادة النسب';
 
   @override
   String get migratedText136 => 'تعديل الشجرة';
@@ -6722,7 +6808,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get migratedText140 => 'لا توجد بيانات متاحة';
 
   @override
-  String get migratedText141 => 'LOFT-Manager • Pigeon Planet';
+  String get migratedText141 => 'LOFT-Manager • PP';
 
   @override
   String get migratedText142 =>
@@ -6766,7 +6852,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get migratedText154 => 'إضافة نتيجة سباق';
 
   @override
-  String get migratedText155 => 'أضف صورة الطائر *';
+  String get migratedText155 => 'أضف صورة الطائر';
 
   @override
   String get migratedText156 => 'لا توجد طيور';
@@ -6779,13 +6865,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'يحتاج التطبيق إذن الوصول إلى الكاميرا لمسح الرمز';
 
   @override
-  String get migratedText159 => 'Pigeon Planet';
+  String get migratedText159 => 'PP';
 
   @override
   String get migratedText160 => 'امسح للتحقق';
 
   @override
-  String get migratedText161 => 'هوية رقمية موثّقة — كوكب الحمام';
+  String get migratedText161 => 'هوية رقمية موثّقة — PP';
 
   @override
   String get migratedText162 => 'العودة لطيوري';
@@ -7021,6 +7107,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sellerLoftNameHint => 'أدخل اسم اللوفت';
+
+  @override
+  String get sellerLoftNameHelper =>
+      'الاسم الذي يظهر للمشترين للوفت أو المتجر الخاص بك';
 
   @override
   String get sellerLoftNameRequiredError => 'اسم اللوفت مطلوب';

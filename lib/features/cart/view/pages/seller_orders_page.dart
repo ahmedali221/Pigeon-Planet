@@ -321,15 +321,17 @@ class _SellerOrderItemCard extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           if (item.hasDiscount) ...[
-            PriceText(
+            DualPriceText(
               item.grossTotal,
+              item.currency,
               style: const TextStyle(
                   fontSize: 11,
                   color: AppColors.textHint,
                   decoration: TextDecoration.lineThrough),
             ),
-            PriceText(
+            DualPriceText(
               item.discountAmount,
+              item.currency,
               prefix: '-',
               style: const TextStyle(
                   fontSize: 11,
@@ -337,8 +339,9 @@ class _SellerOrderItemCard extends StatelessWidget {
                   fontWeight: FontWeight.w600),
             ),
           ],
-          PriceText(
+          DualPriceText(
             item.total,
+            item.currency,
             prefix: '${l.total}: ',
             style: const TextStyle(
                 fontSize: 13,
@@ -353,7 +356,12 @@ class _SellerOrderItemCard extends StatelessWidget {
                     color: AppColors.success, size: 13),
                 const SizedBox(width: 4),
                 Text(
-                  l.cashbackEarned(item.cashbackEarnedAmount.toStringAsFixed(2)),
+                  l.cashbackEarned(
+                    context.dualPriceString(
+                      item.cashbackEarnedAmount,
+                      item.currency,
+                    ),
+                  ),
                   style: const TextStyle(
                       fontSize: 11, color: AppColors.success),
                 ),
@@ -369,7 +377,11 @@ class _SellerOrderItemCard extends StatelessWidget {
                 const SizedBox(width: 4),
                 Text(
                   l.cashbackRedeemed(
-                      item.cashbackRedeemedAmount.toStringAsFixed(2)),
+                    context.dualPriceString(
+                      item.cashbackRedeemedAmount,
+                      item.currency,
+                    ),
+                  ),
                   style: const TextStyle(fontSize: 11, color: AppColors.blue),
                 ),
               ],

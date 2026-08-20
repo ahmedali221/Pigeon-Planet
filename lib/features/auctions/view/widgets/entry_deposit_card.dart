@@ -7,6 +7,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/utils/auction_labels.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/file_source_sheet.dart';
+import '../../../../core/widgets/local_datetime_text.dart';
 import '../../../../core/widgets/price_text.dart';
 import '../../model/auction_entry_deposit_model.dart';
 import '../../model/auction_model.dart';
@@ -138,16 +139,26 @@ class _EntryDepositBody extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 AppLocalizations.of(context).entryDepositRequirement(
-                  context.priceString(auction.entryDepositAmount ?? 0),
+                  context.dualPriceString(
+                    auction.entryDepositAmount ?? 0,
+                    auction.currency,
+                  ),
                 ),
                 style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
               if (auction.entryDepositDeadline != null) ...[
                 const SizedBox(height: 6),
-                Text(
-                  localizedText(ar: 'آخر موعد لتقديم الطلب: ${_fmtDt(auction.entryDepositDeadline!)}', en: 'Application deadline: ${_fmtDt(auction.entryDepositDeadline!)}'),
-                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                ),
+                Builder(builder: (context) {
+                  final deadline =
+                      context.localDateTimeString(auction.entryDepositDeadline!);
+                  return Text(
+                    localizedText(
+                      ar: 'آخر موعد لتقديم الطلب: $deadline',
+                      en: 'Application deadline: $deadline',
+                    ),
+                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  );
+                }),
               ],
               if (auction.entryDepositPaymentMethods.isNotEmpty) ...[
                 const SizedBox(height: 10),
@@ -220,9 +231,6 @@ class _EntryDepositBody extends StatelessWidget {
       ),
     );
   }
-
-  String _fmtDt(DateTime dt) =>
-      '${dt.day}/${dt.month}/${dt.year}  ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
 }
 
 class _EntryDepositSubmitSheet extends StatefulWidget {
@@ -290,7 +298,7 @@ class _EntryDepositSubmitSheetState extends State<_EntryDepositSubmitSheet> {
           ),
           const SizedBox(height: 4),
           Text(
-            localizedText(ar: 'المبلغ: ${context.priceString(widget.auction.entryDepositAmount ?? 0)}', en: 'Amount: ${context.priceString(widget.auction.entryDepositAmount ?? 0)}'),
+            localizedText(ar: 'المبلغ: ${context.dualPriceString(widget.auction.entryDepositAmount ?? 0, widget.auction.currency)}', en: 'Amount: ${context.dualPriceString(widget.auction.entryDepositAmount ?? 0, widget.auction.currency)}'),
             style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
           ),
           const SizedBox(height: 16),

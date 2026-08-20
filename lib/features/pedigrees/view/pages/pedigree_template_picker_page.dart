@@ -1,22 +1,103 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:printing/printing.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
-import '../../model/pedigree_certificate_template.dart';
+import '../../../subscriptions/view/pages/my_subscription_page.dart';
+import '../../model/pedigree_report_payload.dart';
+import '../../model/pedigree_report_template.dart';
+import '../../viewmodel/pedigree_certificate_cubit.dart';
+import '../widgets/pedigree_certificate.dart' show CertificateOwner;
 import 'package:pigeon_planet/l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
-/// Lets the user pick which visual style the exported pedigree certificate
-/// should use before opening the full data-driven preview. Each option shows
-/// a small static mockup of that template's chrome (border, card shape,
-/// labels) — not a real render of the user's tree, so it's cheap to build
-/// and always looks the same regardless of the bird's data.
+/// Lets the user pick which real pedigree PDF template (from the external
+/// FastReport catalog) to generate. Templates outside the profile's active
+/// subscription entitlement show as locked with an upgrade prompt — the
+/// backend still enforces this for real on generate.
+///
+/// Every row loads collapsed, showing only its title/generations/lock
+/// status. Tapping the row itself proceeds immediately (same as before —
+/// entitled selects the template, locked opens the subscription page);
+/// tapping the small chevron button instead expands the row in place and
+/// lazily fetches its layout preview (only then, not for the whole catalog
+/// upfront) — entitled templates preview with the real bird tree at
+/// [generationDepth] (`POST /pedigrees/generate/`); locked templates fall
+/// back to the free blank/sample-data preview
+/// (`POST /pedigrees/templates/preview/`) so they can still be browsed
+/// before subscribing.
 class PedigreeTemplatePickerPage extends StatelessWidget {
-  final ValueChanged<PedigreeCertificateTemplate> onTemplateSelected;
+  final int subjectBirdId;
+  final int generationDepth;
+  final CertificateOwner? owner;
+  final String? birdImageUrl;
+  final ValueChanged<PedigreeReportTemplate> onTemplateSelected;
 
   const PedigreeTemplatePickerPage({
     super.key,
+    required this.subjectBirdId,
+    required this.generationDepth,
+    required this.owner,
+    required this.birdImageUrl,
     required this.onTemplateSelected,
   });
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => sl<PedigreeCertificateCubit>()
+        ..loadTemplates(
+          subjectBirdId: subjectBirdId,
+          generationDepth: generationDepth,
+          owner: pedigreeOwnerPayload(owner),
+          customization: pedigreeCustomizationPayload(birdImageUrl),
+        ),
+      child: _PedigreeTemplatePickerView(
+        subjectBirdId: subjectBirdId,
+        generationDepth: generationDepth,
+        owner: owner,
+        birdImageUrl: birdImageUrl,
+        onTemplateSelected: onTemplateSelected,
+      ),
+    );
+  }
+}
+
+class _PedigreeTemplatePickerView extends StatelessWidget {
+  final int subjectBirdId;
+  final int generationDepth;
+  final CertificateOwner? owner;
+  final String? birdImageUrl;
+  final ValueChanged<PedigreeReportTemplate> onTemplateSelected;
+
+  const _PedigreeTemplatePickerView({
+    required this.subjectBirdId,
+    required this.generationDepth,
+    required this.owner,
+    required this.birdImageUrl,
+    required this.onTemplateSelected,
+  });
+
+  void _openSubscription(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const MySubscriptionPage()),
+    );
+  }
+
+  void _retryPreview(BuildContext context, PedigreeReportTemplate template) {
+    context.read<PedigreeCertificateCubit>().retryPreview(
+      template: template,
+      subjectBirdId: subjectBirdId,
+      generationDepth: generationDepth,
+      owner: pedigreeOwnerPayload(owner),
+      customization: pedigreeCustomizationPayload(birdImageUrl),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,35 +108,126 @@ class PedigreeTemplatePickerPage extends StatelessWidget {
         title: l.pedigreeChooseTemplateTitle,
         showCartAction: false,
       ),
-      body: Column(
+      body: BlocBuilder<PedigreeCertificateCubit, PedigreeCertificateState>(
+        builder: (context, state) {
+          if (state.status == PedigreeCertificateStatus.initial ||
+              state.status == PedigreeCertificateStatus.loading) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (state.templates.isEmpty) {
+            return _EmptyView(
+              message:
+                  state.loadError ??
+                  localizedText(
+                    ar: 'تعذر تحميل قائمة القوالب من مزود الخدمة حالياً.',
+                    en:
+                        'Unable to load the template catalog from the provider right now.',
+                  ),
+              onRetry: () => context
+                  .read<PedigreeCertificateCubit>()
+                  .loadTemplates(
+                    subjectBirdId: subjectBirdId,
+                    generationDepth: generationDepth,
+                    owner: pedigreeOwnerPayload(owner),
+                    customization: pedigreeCustomizationPayload(birdImageUrl),
+                  ),
+            );
+          }
+          return Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+                child: Text(
+                  l.pedigreeChooseTemplateHint,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: _GenerationsInfoBanner(
+                  message: l.pedigreeTemplatesMaxGenerationsNotice,
+                ),
+              ),
+              if (state.subscription == null) ...[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: _NoSubscriptionBanner(
+                    onSubscribe: () => _openSubscription(context),
+                  ),
+                ),
+              ],
+              Expanded(
+                child: ListView.separated(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: state.templates.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
+                  itemBuilder: (context, index) {
+                    final template = state.templates[index];
+                    final allowed = state.allowsTemplate(template.pdfId);
+                    final preview = state.previews[template.pdfId];
+                    return _TemplateListTile(
+                      template: template,
+                      requestedGenerationDepth: generationDepth,
+                      allowed: allowed,
+                      preview: preview,
+                      onAction: allowed
+                          ? () => onTemplateSelected(template)
+                          : () => _openSubscription(context),
+                      onExpand: () => context
+                          .read<PedigreeCertificateCubit>()
+                          .ensurePreviewLoaded(
+                            template: template,
+                            subjectBirdId: subjectBirdId,
+                            generationDepth: generationDepth,
+                            owner: pedigreeOwnerPayload(owner),
+                            customization: pedigreeCustomizationPayload(
+                              birdImageUrl,
+                            ),
+                          ),
+                      onRetryPreview: () => _retryPreview(context, template),
+                    );
+                  },
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Static, non-dismissible notice — not derived from any single template's
+/// `generations` list, just a general expectation-setter shown above the
+/// list regardless of catalog contents.
+class _GenerationsInfoBanner extends StatelessWidget {
+  final String message;
+
+  const _GenerationsInfoBanner({required this.message});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.blueLight,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-            child: Text(
-              l.pedigreeChooseTemplateHint,
-              style: const TextStyle(
-                fontSize: 13,
-                color: AppColors.textSecondary,
-              ),
-            ),
+          const Icon(
+            Icons.info_outline_rounded,
+            color: AppColors.primary,
+            size: 18,
           ),
+          const SizedBox(width: 8),
           Expanded(
-            child: GridView.builder(
-              padding: const EdgeInsets.all(16),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 14,
-                crossAxisSpacing: 14,
-                childAspectRatio: 0.72,
-              ),
-              itemCount: PedigreeCertificateTemplate.values.length,
-              itemBuilder: (context, index) {
-                final template = PedigreeCertificateTemplate.values[index];
-                return _TemplateOptionCard(
-                  template: template,
-                  onTap: () => onTemplateSelected(template),
-                );
-              },
+            child: Text(
+              message,
+              style: const TextStyle(fontSize: 12, color: AppColors.textPrimary),
             ),
           ),
         ],
@@ -64,348 +236,387 @@ class PedigreeTemplatePickerPage extends StatelessWidget {
   }
 }
 
-class _TemplateOptionCard extends StatelessWidget {
-  final PedigreeCertificateTemplate template;
-  final VoidCallback onTap;
+class _NoSubscriptionBanner extends StatelessWidget {
+  final VoidCallback onSubscribe;
 
-  const _TemplateOptionCard({required this.template, required this.onTap});
-
-  Widget _thumbnail() => switch (template) {
-    PedigreeCertificateTemplate.detailed => const _DetailedThumbnail(),
-    PedigreeCertificateTemplate.classicFrame => const _ClassicFrameThumbnail(),
-    PedigreeCertificateTemplate.modernBadge => const _ModernBadgeThumbnail(),
-    PedigreeCertificateTemplate.maroonLedger => const _MaroonLedgerThumbnail(),
-    PedigreeCertificateTemplate.originLedger => const _OriginLedgerThumbnail(),
-  };
+  const _NoSubscriptionBanner({required this.onSubscribe});
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.orange.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.orange.withValues(alpha: 0.4)),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.lock_outline_rounded,
+            color: AppColors.orange,
+            size: 18,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              localizedText(
+                ar: 'اشترك لتتمكن من توليد شهادات النسب.',
+                en: 'Subscribe to generate pedigree certificates.',
+              ),
+              style: const TextStyle(fontSize: 12, color: AppColors.textPrimary),
+            ),
+          ),
+          TextButton(
+            onPressed: onSubscribe,
+            child: Text(
+              localizedText(ar: 'اشترك', en: 'Subscribe'),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One row = one declared state at a glance: title, supported generations,
+/// allowed/locked status. Collapsed by default. Two separate tap targets:
+/// the row itself fires [onAction] immediately (select/subscribe, same as
+/// before), while the small chevron button toggles the row open/closed and
+/// lazily fetches its layout preview the first time it's expanded (real
+/// bird data when entitled, sample data otherwise).
+class _TemplateListTile extends StatefulWidget {
+  final PedigreeReportTemplate template;
+  final int requestedGenerationDepth;
+  final bool allowed;
+  final TemplatePreview? preview;
+  final VoidCallback onAction;
+  final VoidCallback onExpand;
+  final VoidCallback onRetryPreview;
+
+  const _TemplateListTile({
+    required this.template,
+    required this.requestedGenerationDepth,
+    required this.allowed,
+    required this.preview,
+    required this.onAction,
+    required this.onExpand,
+    required this.onRetryPreview,
+  });
+
+  @override
+  State<_TemplateListTile> createState() => _TemplateListTileState();
+}
+
+class _TemplateListTileState extends State<_TemplateListTile> {
+  bool _expanded = false;
+
+  String _generationsLabel() {
+    final template = widget.template;
+    if (template.generations.isEmpty) return '';
+    final sorted = [...template.generations]..sort();
+    if (sorted.length == 1) {
+      return localizedText(
+        ar: 'يدعم ${sorted.first} أجيال فقط',
+        en: 'Supports ${sorted.first} generations only',
+      );
+    }
+    final isContiguous = sorted.last - sorted.first == sorted.length - 1;
+    if (isContiguous) {
+      return localizedText(
+        ar: 'يدعم من ${sorted.first} إلى ${sorted.last} أجيال',
+        en: 'Supports ${sorted.first}–${sorted.last} generations',
+      );
+    }
+    // Non-contiguous support (e.g. [2, 4, 6]) — a min–max range would
+    // falsely imply every depth in between is available.
+    return localizedText(
+      ar: 'يدعم الأجيال: ${sorted.join('، ')}',
+      en: 'Supports generations: ${sorted.join(', ')}',
+    );
+  }
+
+  /// Informational only (never blocks selection): if this template's own
+  /// range can't fit the depth chosen on the previous screen, the actual
+  /// export will silently use the nearest depth this template supports —
+  /// this just tells the user that upfront instead of them being surprised
+  /// by a different-looking certificate (extra blank ancestor boxes if
+  /// clamped up, or a shallower tree than expected if clamped down).
+  String? _effectiveDepthNote() {
+    final requested = widget.requestedGenerationDepth;
+    // clampGeneration works in the provider's wire convention (subject at
+    // depth 1), one higher than this screen's tree convention (subject at
+    // generation 0) — convert requested up to wire terms, clamp, then back
+    // down to tree terms so the note speaks the same numbers as the picker.
+    final wireDepth = widget.template.clampGeneration(requested + 1);
+    final effective = wireDepth - 1;
+    if (effective == requested) return null;
+    return localizedText(
+      ar: 'سيتم التوليد بـ $effective أجيال بدلاً من $requested لتوافق هذا القالب',
+      en: 'Will generate at $effective generations instead of $requested to fit this template',
+    );
+  }
+
+  void _toggleExpanded() {
+    final expanding = !_expanded;
+    setState(() => _expanded = expanding);
+    if (expanding) widget.onExpand();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final template = widget.template;
+    final allowed = widget.allowed;
+    final title = template.title.isNotEmpty ? template.title : template.reportName;
     return Material(
       color: Colors.white,
       borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: allowed ? AppColors.primary.withValues(alpha: 0.3) : AppColors.border,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(child: Center(child: _thumbnail())),
-              const SizedBox(height: 10),
-              Text(
-                template.displayName(l),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          children: [
+            InkWell(
+              // Tapping the tile itself proceeds immediately (same as
+              // before): entitled -> select this template; locked -> open
+              // the subscription page. Only the chevron button below
+              // expands/collapses the inline preview — the two are
+              // deliberately separate tap targets, not the same one.
+              onTap: widget.onAction,
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  children: [
+                    Icon(
+                      allowed ? Icons.check_circle_rounded : Icons.lock_outline_rounded,
+                      color: allowed ? AppColors.primary : AppColors.textHint,
+                      size: 22,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: allowed ? AppColors.textPrimary : AppColors.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            _generationsLabel(),
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                          if (_effectiveDepthNote() case final note?) ...[
+                            const SizedBox(height: 3),
+                            Text(
+                              note,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: AppColors.orange,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                          if (!allowed) ...[
+                            const SizedBox(height: 3),
+                            Text(
+                              localizedText(ar: 'يتطلب اشتراكاً', en: 'Requires subscription'),
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: AppColors.orange,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    InkWell(
+                      onTap: _toggleExpanded,
+                      borderRadius: BorderRadius.circular(16),
+                      child: Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary.withValues(alpha: 0.08),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          _expanded
+                              ? Icons.keyboard_arrow_up_rounded
+                              : Icons.keyboard_arrow_down_rounded,
+                          color: AppColors.primary,
+                          size: 22,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 3),
+            ),
+            if (_expanded)
+              _InlineTemplatePreview(
+                preview: widget.preview,
+                onRetry: widget.onRetryPreview,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _InlineTemplatePreview extends StatelessWidget {
+  final TemplatePreview? preview;
+  final VoidCallback onRetry;
+
+  const _InlineTemplatePreview({required this.preview, required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    final isSample = preview?.isSample ?? true;
+    return Container(
+      height: 440,
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: AppColors.border)),
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: double.infinity,
+            color: isSample ? AppColors.blueLight : AppColors.primaryLight,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Text(
+              isSample
+                  ? localizedText(
+                      ar: 'معاينة ببيانات تجريبية — ليست الشهادة النهائية',
+                      en: 'Preview with sample data — not the final certificate',
+                    )
+                  : localizedText(
+                      ar: 'معاينة ببياناتك الحقيقية حسب الأجيال المختارة',
+                      en: 'Preview with your real data at the chosen generations',
+                    ),
+              style: const TextStyle(fontSize: 12, color: AppColors.textPrimary),
+            ),
+          ),
+          Expanded(child: Builder(builder: _buildBody)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBody(BuildContext context) {
+    final state = preview;
+    if (state == null || state.loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (state.error != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.error_outline_rounded, size: 40, color: AppColors.error),
+              const SizedBox(height: 10),
               Text(
-                template.description(l),
+                state.error!,
                 textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 10.5,
-                  color: AppColors.textSecondary,
-                ),
+                style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+              ),
+              const SizedBox(height: 14),
+              OutlinedButton.icon(
+                onPressed: onRetry,
+                icon: const Icon(Icons.refresh_rounded, size: 18),
+                label: Text(AppLocalizations.of(context).retry),
               ),
             ],
           ),
         ),
-      ),
+      );
+    }
+    final bytes = state.bytes;
+    if (bytes == null) return const SizedBox.shrink();
+    return _StaticPdfPreview(bytes: bytes);
+  }
+}
+
+/// A non-interactive [PdfPreview] — no built-in print/share/zoom chrome —
+/// used purely as a layout thumbnail inside the picker row.
+class _StaticPdfPreview extends StatelessWidget {
+  final Uint8List bytes;
+
+  const _StaticPdfPreview({required this.bytes});
+
+  @override
+  Widget build(BuildContext context) {
+    return PdfPreview(
+      build: (format) async => bytes,
+      canChangePageFormat: false,
+      canChangeOrientation: false,
+      canDebug: false,
+      allowSharing: false,
+      allowPrinting: false,
+      useActions: false,
     );
   }
 }
 
-/// Small placeholder rectangle standing in for a card in a template's
-/// thumbnail mockup — never shows real bird data.
-class _MockBox extends StatelessWidget {
-  final double width;
-  final double height;
-  final Color borderColor;
-  final Color fillColor;
-  final double radius;
-  final bool shadow;
-  final Color? headerColor;
-  final String? cornerLabel;
-  final Color cornerLabelColor;
+class _EmptyView extends StatelessWidget {
+  final String message;
+  final VoidCallback onRetry;
 
-  const _MockBox({
-    required this.width,
-    required this.height,
-    required this.borderColor,
-    this.fillColor = Colors.white,
-    this.radius = 3,
-    this.shadow = false,
-    this.headerColor,
-    this.cornerLabel,
-    this.cornerLabelColor = Colors.black87,
-  });
+  const _EmptyView({required this.message, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: width,
-      height: height,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: fillColor,
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: borderColor),
-        boxShadow: shadow
-            ? const [
-                BoxShadow(color: Color(0x33000000), offset: Offset(2, 2)),
-              ]
-            : null,
-      ),
-      child: headerColor == null
-          ? (cornerLabel == null
-                ? null
-                : Align(
-                    alignment: Alignment.topRight,
-                    child: Padding(
-                      padding: const EdgeInsets.all(2),
-                      child: Text(
-                        cornerLabel!,
-                        style: TextStyle(
-                          fontSize: 7,
-                          fontWeight: FontWeight.bold,
-                          color: cornerLabelColor,
-                        ),
-                      ),
-                    ),
-                  ))
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Container(
-                  height: (height * 0.3).clamp(8.0, height),
-                  color: headerColor,
-                  child: cornerLabel == null
-                      ? null
-                      : Align(
-                          alignment: Alignment.centerRight,
-                          child: Padding(
-                            padding: const EdgeInsets.only(right: 3),
-                            child: Text(
-                              cornerLabel!,
-                              style: TextStyle(
-                                fontSize: 7,
-                                fontWeight: FontWeight.bold,
-                                color: cornerLabelColor,
-                              ),
-                            ),
-                          ),
-                        ),
-                ),
-              ],
-            ),
-    );
-  }
-}
-
-/// Self card (tall, left) + two ancestor cards (right, stacked) — the same
-/// silhouette every template's real grid renders, at thumbnail scale.
-class _TreeSilhouette extends StatelessWidget {
-  final Widget Function() selfBox;
-  final Widget Function() fatherBox;
-  final Widget Function() motherBox;
-
-  const _TreeSilhouette({
-    required this.selfBox,
-    required this.fatherBox,
-    required this.motherBox,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        selfBox(),
-        const SizedBox(width: 5),
-        Column(
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            fatherBox(),
-            const SizedBox(height: 5),
-            motherBox(),
+            const Icon(
+              Icons.cloud_off_rounded,
+              size: 56,
+              color: AppColors.textHint,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+              label: Text(AppLocalizations.of(context).retry),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+            ),
           ],
         ),
-      ],
-    );
-  }
-}
-
-class _DetailedThumbnail extends StatelessWidget {
-  const _DetailedThumbnail();
-
-  @override
-  Widget build(BuildContext context) {
-    return _TreeSilhouette(
-      selfBox: () => _MockBox(
-        width: 30,
-        height: 76,
-        borderColor: const Color(0xFFB7BCC1),
-        headerColor: AppColors.primary,
-      ),
-      fatherBox: () => _MockBox(
-        width: 30,
-        height: 35,
-        borderColor: const Color(0xFFB7BCC1),
-        headerColor: AppColors.blue,
-      ),
-      motherBox: () => _MockBox(
-        width: 30,
-        height: 35,
-        borderColor: const Color(0xFFB7BCC1),
-        headerColor: AppColors.purple,
-      ),
-    );
-  }
-}
-
-class _ClassicFrameThumbnail extends StatelessWidget {
-  const _ClassicFrameThumbnail();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(6),
-      decoration: BoxDecoration(border: Border.all(color: AppColors.gold)),
-      child: _TreeSilhouette(
-        selfBox: () => const _MockBox(
-          width: 26,
-          height: 76,
-          borderColor: Colors.black87,
-          shadow: true,
-        ),
-        fatherBox: () => const _MockBox(
-          width: 26,
-          height: 35,
-          borderColor: Colors.black87,
-          shadow: true,
-        ),
-        motherBox: () => const _MockBox(
-          width: 26,
-          height: 35,
-          borderColor: Colors.black87,
-          shadow: true,
-        ),
-      ),
-    );
-  }
-}
-
-class _ModernBadgeThumbnail extends StatelessWidget {
-  const _ModernBadgeThumbnail();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: _TreeSilhouette(
-        selfBox: () => _MockBox(
-          width: 28,
-          height: 76,
-          radius: 8,
-          borderColor: AppColors.border,
-          headerColor: AppColors.lightBlue,
-        ),
-        fatherBox: () => _MockBox(
-          width: 28,
-          height: 35,
-          radius: 8,
-          borderColor: AppColors.border,
-          headerColor: AppColors.lightYellow,
-          cornerLabel: '♂',
-        ),
-        motherBox: () => _MockBox(
-          width: 28,
-          height: 35,
-          radius: 8,
-          borderColor: AppColors.border,
-          headerColor: AppColors.lightYellow,
-          cornerLabel: '♀',
-        ),
-      ),
-    );
-  }
-}
-
-class _MaroonLedgerThumbnail extends StatelessWidget {
-  const _MaroonLedgerThumbnail();
-
-  @override
-  Widget build(BuildContext context) {
-    return _TreeSilhouette(
-      selfBox: () => _MockBox(
-        width: 28,
-        height: 76,
-        radius: 8,
-        fillColor: const Color(0xFFF3F3F3),
-        borderColor: AppColors.maroon,
-      ),
-      fatherBox: () => _MockBox(
-        width: 28,
-        height: 35,
-        radius: 8,
-        fillColor: const Color(0xFFF3F3F3),
-        borderColor: AppColors.maroon,
-        cornerLabel: 'C',
-        cornerLabelColor: AppColors.maroon,
-      ),
-      motherBox: () => _MockBox(
-        width: 28,
-        height: 35,
-        radius: 8,
-        fillColor: const Color(0xFFF3F3F3),
-        borderColor: AppColors.maroon,
-        cornerLabel: 'H',
-        cornerLabelColor: AppColors.maroon,
-      ),
-    );
-  }
-}
-
-class _OriginLedgerThumbnail extends StatelessWidget {
-  const _OriginLedgerThumbnail();
-
-  @override
-  Widget build(BuildContext context) {
-    return _TreeSilhouette(
-      selfBox: () => const _MockBox(
-        width: 28,
-        height: 76,
-        borderColor: AppColors.border,
-      ),
-      fatherBox: () => const _MockBox(
-        width: 28,
-        height: 35,
-        borderColor: AppColors.border,
-        cornerLabel: 'C',
-      ),
-      motherBox: () => const _MockBox(
-        width: 28,
-        height: 35,
-        borderColor: AppColors.border,
-        cornerLabel: 'H',
       ),
     );
   }

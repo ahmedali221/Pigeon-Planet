@@ -8,7 +8,7 @@ import '../../../../l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class ReferralsPage extends StatefulWidget {
-  ReferralsPage({super.key});
+  const ReferralsPage({super.key});
 
   @override
   State<ReferralsPage> createState() => _ReferralsPageState();
@@ -90,7 +90,7 @@ class _ReferralsPageState extends State<ReferralsPage> {
 class _MyCodeCard extends StatelessWidget {
   final ReferralsState state;
 
-  _MyCodeCard({required this.state});
+  const _MyCodeCard({required this.state});
 
   String _formatDate(DateTime dt) =>
       '${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}  '
@@ -189,7 +189,7 @@ class _MyCodeCard extends StatelessWidget {
 class _CodeDisplay extends StatelessWidget {
   final String code;
 
-  _CodeDisplay({required this.code});
+  const _CodeDisplay({required this.code});
 
   @override
   Widget build(BuildContext context) {
@@ -238,7 +238,7 @@ class _RedeemCard extends StatelessWidget {
   final bool isRedeeming;
   final VoidCallback onRedeem;
 
-  _RedeemCard({
+  const _RedeemCard({
     required this.controller,
     required this.isRedeeming,
     required this.onRedeem,

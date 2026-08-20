@@ -70,6 +70,7 @@ class AppTextField extends StatelessWidget {
 class AppPasswordField extends StatefulWidget {
   final String label;
   final String hint;
+  final String? helperText;
   final TextEditingController controller;
   final String? Function(String?)? validator;
 
@@ -77,6 +78,7 @@ class AppPasswordField extends StatefulWidget {
     super.key,
     required this.label,
     required this.hint,
+    this.helperText,
     required this.controller,
     this.validator,
   });
@@ -93,6 +95,7 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
     return AppTextField(
       label: widget.label,
       hint: widget.hint,
+      helperText: widget.helperText,
       controller: widget.controller,
       validator: widget.validator,
       obscureText: _obscure,

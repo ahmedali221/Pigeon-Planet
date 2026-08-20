@@ -32,6 +32,7 @@ class ApiConstants {
   static const String loyaltyBadges = '/loyalty/badges/';
   static const String loyaltyMyBadges = '/loyalty/badges/my/';
   static const String loyaltyBadgeRequests = '/loyalty/badge-requests/';
+  static const String loyaltyPointsEarnRules = '/loyalty/points-earn-rules/';
 
   // ── Notifications ─────────────────────────────────────────────────────────
   static const String notifications = '/notifications/';
@@ -47,6 +48,15 @@ class ApiConstants {
     final uri = Uri.parse(baseUrl);
     final wsScheme = uri.scheme == 'https' ? 'wss' : 'ws';
     return '$wsScheme://${uri.authority}/ws/notifications/';
+  }
+
+  // Same separate Daphne/Channels process as [notificationsWebSocketUrl],
+  // but scoped per auction item — every viewer of one item's page joins the
+  // same group, unlike the per-profile notifications/chat sockets.
+  static String auctionItemWebSocketUrl(int itemId) {
+    final uri = Uri.parse(baseUrl);
+    final wsScheme = uri.scheme == 'https' ? 'wss' : 'ws';
+    return '$wsScheme://${uri.authority}/ws/auctions/items/$itemId/';
   }
 
   // Announcements
@@ -77,11 +87,11 @@ class ApiConstants {
   static String auctionDetail(int id) => '/auctions/$id/';
   static String auctionCancel(int id) => '/auctions/$id/cancel/';
   static String auctionClose(int id) => '/auctions/$id/close/';
+  static String auctionReactivate(int id) => '/auctions/$id/reactivate/';
   // Items are fetched via query param — no nested /<id>/items/ endpoint exists
   static const String auctionItems = '/auctions/items/';
   static String auctionItemDetail(int id) => '/auctions/items/$id/';
   static String placeBid(int itemId) => '/auctions/items/$itemId/place_bid/';
-  static String buyNow(int itemId) => '/auctions/items/$itemId/buy_now/';
   static const String bids = '/auctions/bids/';
   static const String myBids = '/auctions/bids/my_bids/';
   static const String myAuctionWins = '/auctions/items/my_wins/';
@@ -105,6 +115,7 @@ class ApiConstants {
   static const String auctionTerms = '/auctions/terms/';
   static String auctionTermDetail(int id) => '/auctions/terms/$id/';
   static const String auctionItemComments = '/auctions/comments/';
+  static String auctionItemCommentDetail(int id) => '/auctions/comments/$id/';
 
   // ── Packages ──────────────────────────────────────────────────────────────
   static const String packages = '/packages/';
@@ -241,7 +252,11 @@ class ApiConstants {
       '/pedigrees/medications/$id/';
   // External FastReport certificate provider (proxied by PPW).
   static const String pedigreeTemplates = '/pedigrees/templates/';
+  static const String pedigreeTemplatePreview = '/pedigrees/templates/preview/';
+  static String pedigreeTemplateStyleParameters(int shape) =>
+      '/pedigrees/templates/$shape/style-parameters/';
   static const String pedigreeGenerate = '/pedigrees/generate/';
+  static const String pedigreeGeneratedCertificates = '/pedigrees/generated/';
 
   // ── Subscriptions (build-your-own pedigree subscription) ─────────────────
   static const String subscriptionDurationPlans =

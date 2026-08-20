@@ -8,7 +8,7 @@ class MarketCategoryTile extends StatelessWidget {
   final CategoryModel category;
   final VoidCallback onTap;
 
-  MarketCategoryTile({super.key, required this.category, required this.onTap});
+  const MarketCategoryTile({super.key, required this.category, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

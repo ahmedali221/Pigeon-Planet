@@ -11,10 +11,11 @@ import '../../../home/view/pages/home_page.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/avatar_picker_widget.dart';
 import '../widgets/country_city_picker.dart';
+import '../widgets/currency_picker_field.dart';
 import '../widgets/register_header.dart';
 
 class RegisterProviderPage extends StatefulWidget {
-  RegisterProviderPage({super.key});
+  const RegisterProviderPage({super.key});
 
   @override
   State<RegisterProviderPage> createState() => _RegisterProviderPageState();
@@ -29,6 +30,7 @@ class _RegisterProviderPageState extends State<RegisterProviderPage> {
   final _confirmPasswordCtrl = TextEditingController();
 
   String _country = '';
+  String? _currency;
   String? _avatarPath;
   bool _agreedToTerms = false;
 
@@ -49,6 +51,10 @@ class _RegisterProviderPageState extends State<RegisterProviderPage> {
       _showError(context, l.country);
       return;
     }
+    if (_currency == null || _currency!.isEmpty) {
+      _showError(context, l.currency);
+      return;
+    }
     if (!_agreedToTerms) {
       _showError(context, l.mustAgreeToTerms);
       return;
@@ -61,6 +67,7 @@ class _RegisterProviderPageState extends State<RegisterProviderPage> {
         phoneNumber: _phoneCtrl.text.trim(),
         password: _passwordCtrl.text,
         country: _country,
+        currency: _currency!,
         avatarPath: _avatarPath,
       ),
     );
@@ -134,6 +141,7 @@ class _RegisterProviderPageState extends State<RegisterProviderPage> {
                       AppTextField(
                         label: l.username,
                         hint: l.usernameHint,
+                        helperText: l.usernameHelper,
                         controller: _usernameCtrl,
                         keyboardType: TextInputType.text,
                         validator: AppValidators.username(context),
@@ -144,6 +152,7 @@ class _RegisterProviderPageState extends State<RegisterProviderPage> {
                       AppTextField(
                         label: l.sellerLoftNameLabel,
                         hint: l.sellerLoftNameHint,
+                        helperText: l.sellerLoftNameHelper,
                         controller: _loftNameCtrl,
                         keyboardType: TextInputType.text,
                         validator: (v) => (v == null || v.trim().isEmpty)
@@ -171,9 +180,18 @@ class _RegisterProviderPageState extends State<RegisterProviderPage> {
 
                       const SizedBox(height: 16),
 
+                      CurrencyPickerField(
+                        value: _currency,
+                        onChanged: (currency) =>
+                            setState(() => _currency = currency),
+                      ),
+
+                      const SizedBox(height: 16),
+
                       AppPasswordField(
                         label: l.password,
                         hint: l.passwordHint,
+                        helperText: l.passwordHelper,
                         controller: _passwordCtrl,
                         validator: AppValidators.password(context),
                       ),
@@ -183,6 +201,7 @@ class _RegisterProviderPageState extends State<RegisterProviderPage> {
                       AppPasswordField(
                         label: l.confirmPassword,
                         hint: l.confirmPasswordHint,
+                        helperText: l.confirmPasswordHelper,
                         controller: _confirmPasswordCtrl,
                         validator: AppValidators.confirmPassword(
                           context,

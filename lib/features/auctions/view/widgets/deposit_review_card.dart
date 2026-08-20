@@ -152,7 +152,7 @@ class _DepositReviewBody extends StatelessWidget {
                 AppLocalizations.of(context).depositReviewSummary(
                   item.winnerUsername ?? '—',
                   proof.tierDays ?? '-',
-                  context.priceString(proof.amount ?? 0),
+                  context.dualPriceString(proof.amount ?? 0, item.currency),
                 ),
                 style: const TextStyle(
                     fontSize: 12, color: AppColors.textSecondary),

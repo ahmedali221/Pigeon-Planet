@@ -291,8 +291,9 @@ class SellerProductGridCard extends StatelessWidget {
                   ),
                   SizedBox(height: 4),
                   // price
-                  PriceText(
+                  DualPriceText(
                     product.price,
+                    product.currency,
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,

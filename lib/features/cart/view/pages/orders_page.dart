@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
+import '../../../../core/widgets/price_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../model/order_model.dart';
 import '../../viewmodel/cart_bloc.dart';
@@ -238,7 +239,10 @@ class _OrderCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    l.orderSummary(order.displayItemCount, order.totalPrice.toStringAsFixed(2)),
+                    l.orderSummary(
+                      order.displayItemCount,
+                      context.groupedTotalString(order.totalByCurrency),
+                    ),
                     style: const TextStyle(
                         fontSize: 12, color: AppColors.textSecondary),
                   ),

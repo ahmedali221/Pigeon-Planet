@@ -138,9 +138,9 @@ class CloudinaryService {
       }
 
       final dio = Dio(BaseOptions(
-        connectTimeout: const Duration(seconds: 60),
-        sendTimeout: const Duration(seconds: 60),
-        receiveTimeout: const Duration(seconds: 60),
+        connectTimeout: const Duration(hours: 1),
+        sendTimeout: const Duration(hours: 1),
+        receiveTimeout: const Duration(hours: 1),
       ));
       final response = await dio.post(
         url,

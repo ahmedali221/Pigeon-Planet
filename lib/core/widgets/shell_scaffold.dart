@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/auth/viewmodel/auth_bloc.dart';
 import '../../features/cart/viewmodel/cart_bloc.dart';
 import '../../features/home/view/widgets/home_bottom_nav_bar.dart';
+import '../../features/profile/viewmodel/account_activation_cubit.dart';
 import '../../l10n/app_localizations.dart';
 
 class ShellScaffold extends StatefulWidget {
@@ -78,6 +79,7 @@ class _ShellScaffoldState extends State<ShellScaffold> {
           builder: (ctx, authState) {
             final isSeller =
                 authState is AuthSuccess && authState.user.isSeller;
+            final isPending = ctx.watch<AccountActivationCubit>().state;
             final navMax = 6;
             return Scaffold(
               body: widget.navigationShell,
@@ -88,6 +90,7 @@ class _ShellScaffoldState extends State<ShellScaffold> {
                 ),
                 onTap: (index) => _onTap(context, index),
                 isSeller: isSeller,
+                isPending: isPending,
               ),
             );
           },
@@ -114,7 +117,6 @@ class _ShellScaffoldState extends State<ShellScaffold> {
 
 class _ShellBackScope extends InheritedNotifier<_ShellBackController> {
   const _ShellBackScope({
-    super.key,
     required _ShellBackController controller,
     required super.child,
   }) : super(notifier: controller);

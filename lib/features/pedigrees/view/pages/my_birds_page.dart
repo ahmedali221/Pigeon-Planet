@@ -4,23 +4,19 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
-import '../../../subscriptions/model/subscription_model.dart';
-import '../../../subscriptions/view/pages/my_subscription_page.dart';
-import '../../../subscriptions/viewmodel/my_subscription_bloc.dart';
-import '../../../subscriptions/viewmodel/my_subscription_event.dart';
-import '../../../subscriptions/viewmodel/my_subscription_state.dart';
+import '../../../insights/viewmodel/insights_bloc.dart';
 import '../../model/pedigree_bird_model.dart';
 import '../../model/pedigree_reference_data.dart';
 import '../../viewmodel/pedigree_birds_bloc.dart';
 import '../../viewmodel/pedigree_birds_event.dart';
 import '../../viewmodel/pedigree_birds_state.dart';
 import '../widgets/loft_drawer.dart';
+import '../widgets/loft_overview_stats_bar.dart';
 import '../widgets/pedigree_gender_stats.dart';
 import 'loft_filtered_birds_page.dart';
 import 'pedigree_bird_form_page.dart';
 import 'pedigrees_page.dart';
 import 'package:pigeon_planet/l10n/app_localizations.dart';
-import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 /// Illustrative cover image shown on each category tile, keyed by
 /// [PedigreeOption.value] — falls back to a solid color background when a
@@ -54,27 +50,36 @@ class MyBirdsPage extends StatefulWidget {
 
 class _MyBirdsPageState extends State<MyBirdsPage> {
   late final PedigreeBirdsBloc _bloc;
-  late final MySubscriptionBloc _quotaBloc;
+  late final InsightsBloc _insightsBloc;
 
   @override
   void initState() {
     super.initState();
     _bloc = sl<PedigreeBirdsBloc>()..add(const PedigreeBirdsRequested());
-    // Both sellers and customers own pedigree birds and are quota-gated by
-    // the profile's active pedigree subscription — see
-    // apps.subscriptions.PedigreeQuotaService.applies_to_profile.
-    _quotaBloc = sl<MySubscriptionBloc>()
-      ..add(MySubscriptionLoadRequested());
+    _insightsBloc = sl<InsightsBloc>()..add(const InsightsStarted());
   }
 
   @override
   void dispose() {
     _bloc.close();
-    _quotaBloc.close();
+    _insightsBloc.close();
     super.dispose();
   }
 
   void _reload() => _bloc.add(const PedigreeBirdsRequested());
+
+  Future<void> _onRefresh() async {
+    _bloc.add(const PedigreeBirdsRequested());
+    _insightsBloc.add(const InsightsRefreshRequested());
+    await Future.wait([
+      _bloc.stream.firstWhere(
+        (s) => s.status != PedigreeBirdsStatus.loading,
+      ),
+      _insightsBloc.stream.firstWhere(
+        (s) => s.status != InsightsStatus.loading,
+      ),
+    ]);
+  }
 
   void _openForm([PedigreeBirdModel? initial]) {
     Navigator.push(
@@ -85,16 +90,13 @@ class _MyBirdsPageState extends State<MyBirdsPage> {
           child: PedigreeBirdFormPage(initial: initial),
         ),
       ),
-    );
+    ).then((_) => _reload());
   }
 
-  void _openPedigreePackages() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const MySubscriptionPage()),
-    );
-  }
-
+  // LoftFilteredBirdsPage owns its own PedigreeBirdsBloc instance (it needs
+  // server-side filtering by status), so edits/deletes made in there — or in
+  // any bird detail/edit page pushed from it — never touch this page's
+  // _bloc. Reload on return so the category tile counts stay accurate.
   void _openCategory(PedigreeOption option) {
     Navigator.push(
       context,
@@ -104,7 +106,7 @@ class _MyBirdsPageState extends State<MyBirdsPage> {
           statusFilter: option.value,
         ),
       ),
-    );
+    ).then((_) => _reload());
   }
 
   void _openPedigreeUpload() {
@@ -113,14 +115,17 @@ class _MyBirdsPageState extends State<MyBirdsPage> {
       MaterialPageRoute(
         builder: (_) => const PedigreesPage(documentsOnly: true),
       ),
-    );
+    ).then((_) => _reload());
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return BlocProvider.value(
-      value: _bloc,
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: _bloc),
+        BlocProvider.value(value: _insightsBloc),
+      ],
       child: Scaffold(
         backgroundColor: AppColors.pageBackground,
         drawer: const LoftDrawer(),
@@ -135,102 +140,101 @@ class _MyBirdsPageState extends State<MyBirdsPage> {
             ),
           ],
         ),
-        bottomNavigationBar:
-            BlocBuilder<MySubscriptionBloc, MySubscriptionState>(
-              bloc: _quotaBloc,
-              builder: (context, quotaState) {
-                final active = quotaState.active;
-                final canAdd =
-                    quotaState.status != MySubscriptionStatus.loaded ||
-                    (active != null && !active.isQuotaExhausted);
-                return _buildActionBar(
-                  l,
-                  canAdd: canAdd,
-                  quotaMessage:
-                      quotaState.status == MySubscriptionStatus.loaded
-                      ? _quotaMessage(active)
-                      : null,
+        bottomNavigationBar: _buildActionBar(l),
+        body: Column(
+          children: [
+            BlocBuilder<PedigreeBirdsBloc, PedigreeBirdsState>(
+              buildWhen: (previous, current) =>
+                  previous.birds.length != current.birds.length,
+              builder: (context, birdsState) {
+                return BlocBuilder<InsightsBloc, InsightsState>(
+                  builder: (context, insightsState) {
+                    final isPlatformStatsLoading =
+                        insightsState.status == InsightsStatus.loading &&
+                        insightsState.insights == null;
+                    return LoftOverviewStatsBar(
+                      subscribersCount: insightsState
+                              .insights
+                              ?.activeSubscribedCustomersCount ??
+                          0,
+                      totalBirdsCount: insightsState
+                              .insights
+                              ?.subscribedCustomersBirdsCount ??
+                          0,
+                      isSubscribersLoading: isPlatformStatsLoading,
+                      isTotalBirdsLoading: isPlatformStatsLoading,
+                    );
+                  },
                 );
               },
             ),
-        body: BlocBuilder<PedigreeBirdsBloc, PedigreeBirdsState>(
-          builder: (context, state) {
-            if (state.status == PedigreeBirdsStatus.loading &&
-                state.birds.isEmpty) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (state.status == PedigreeBirdsStatus.error &&
-                state.birds.isEmpty) {
-              return _ErrorView(message: state.errorMessage, onRetry: _reload);
-            }
-            // Category tiles always render, even with zero birds — every
-            // count and gender badge just reads 0, rather than hiding the
-            // whole grid behind a separate empty state.
-            return _CategoryAnalyticsGrid(
-              birds: state.birds,
-              onCategoryTap: _openCategory,
-            );
-          },
+            Expanded(
+              child: RefreshIndicator(
+                color: AppColors.primary,
+                onRefresh: _onRefresh,
+                child: BlocBuilder<PedigreeBirdsBloc, PedigreeBirdsState>(
+                  builder: (context, state) {
+                    if (state.status == PedigreeBirdsStatus.loading &&
+                        state.birds.isEmpty) {
+                      return _PullToRefreshFallback(
+                        child: const Center(
+                          child: CircularProgressIndicator(),
+                        ),
+                      );
+                    }
+                    if (state.status == PedigreeBirdsStatus.error &&
+                        state.birds.isEmpty) {
+                      return _PullToRefreshFallback(
+                        child: _ErrorView(
+                          message: state.errorMessage,
+                          onRetry: _reload,
+                        ),
+                      );
+                    }
+                    // Category tiles always render, even with zero birds —
+                    // every count and gender badge just reads 0, rather than
+                    // hiding the whole grid behind a separate empty state.
+                    return _CategoryAnalyticsGrid(
+                      birds: state.birds,
+                      onCategoryTap: _openCategory,
+                    );
+                  },
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  String? _quotaMessage(SubscriptionModel? active) {
-    if (active == null) {
-      return AppLocalizations.of(context).pedigreePackagesNoActiveMessage;
-    }
-    if (!active.isQuotaExhausted) return null;
-    return localizedText(
-      ar:
-          'لقد استنفدت حصة الطيور في اشتراك "${active.pedigreeTier.name}". '
-          'جدد الاشتراك لإضافة المزيد من الطيور.',
-      en:
-          'You have used up the bird quota in your "${active.pedigreeTier.name}" '
-          'subscription. Renew it to add more birds.',
-    );
-  }
-
-  Widget _buildActionBar(
-    AppLocalizations l, {
-    required bool canAdd,
-    String? quotaMessage,
-  }) {
+  Widget _buildActionBar(AppLocalizations l) {
     return SafeArea(
       minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      child: Row(
         children: [
-          if (quotaMessage != null) ...[
-            _QuotaBanner(message: quotaMessage, onRenew: _openPedigreePackages),
-            const SizedBox(height: 10),
-          ],
-          Row(
-            children: [
-              Expanded(
-                child: ElevatedButton.icon(
-                  onPressed: canAdd ? _openPedigreeUpload : null,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                  ),
-                  icon: const Icon(Icons.document_scanner_outlined),
-                  label: Text(l.pedigreeScanAi),
-                ),
+          Expanded(
+            child: ElevatedButton.icon(
+              onPressed: _openPedigreeUpload,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: ElevatedButton.icon(
-                  onPressed: canAdd ? () => _openForm() : null,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                  ),
-                  icon: const Icon(Icons.add),
-                  label: Text(l.pedigreeAddBirdTitle),
-                ),
+              icon: const Icon(Icons.document_scanner_outlined),
+              label: Text(l.pedigreeScanAi),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: ElevatedButton.icon(
+              onPressed: () => _openForm(),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
               ),
-            ],
+              icon: const Icon(Icons.add),
+              label: Text(l.pedigreeAddBirdTitle),
+            ),
           ),
         ],
       ),
@@ -256,6 +260,7 @@ class _CategoryAnalyticsGrid extends StatelessWidget {
     }
 
     return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -380,50 +385,21 @@ class _CategoryTile extends StatelessWidget {
   }
 }
 
-class _QuotaBanner extends StatelessWidget {
-  final String message;
-  final VoidCallback onRenew;
+/// Makes a non-scrolling child (loading spinner, error view) draggable so
+/// [RefreshIndicator] can still be pulled from these states, not just once
+/// the category grid has data.
+class _PullToRefreshFallback extends StatelessWidget {
+  final Widget child;
 
-  const _QuotaBanner({required this.message, required this.onRenew});
+  const _PullToRefreshFallback({required this.child});
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppColors.orange.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.orange.withValues(alpha: 0.4)),
-      ),
-      child: Row(
+    return LayoutBuilder(
+      builder: (context, constraints) => ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
         children: [
-          const Icon(
-            Icons.warning_amber_rounded,
-            color: AppColors.orange,
-            size: 18,
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              message,
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.textPrimary,
-              ),
-            ),
-          ),
-          TextButton(
-            onPressed: onRenew,
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.primary,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-            ),
-            child: Text(
-              l.pedigreePackagesRenewCta,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-            ),
-          ),
+          SizedBox(height: constraints.maxHeight, child: child),
         ],
       ),
     );

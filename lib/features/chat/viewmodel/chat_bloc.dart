@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/error/failures.dart';
+import '../../../core/network/notification_socket_service.dart';
+import '../model/chat_conversation_model.dart';
+import '../model/chat_message_model.dart';
 import '../model/chat_repository.dart';
 import 'chat_event.dart';
 import 'chat_state.dart';
@@ -10,38 +13,75 @@ import 'chat_state.dart';
 export 'chat_event.dart';
 export 'chat_state.dart';
 
-// Internal polling ticks — defined here so they stay private to this file.
-class _PollTick extends ChatEvent {
-  const _PollTick();
+// Internal socket events — defined here so they stay private to this file.
+class _ChatMessagePushed extends ChatEvent {
+  final Map<String, dynamic> payload;
+  const _ChatMessagePushed(this.payload);
 }
 
-class _ConversationsPollTick extends ChatEvent {
-  const _ConversationsPollTick();
+class _ChatSocketReconnected extends ChatEvent {
+  const _ChatSocketReconnected();
 }
 
 class ChatBloc extends Bloc<ChatEvent, ChatState> {
   final ChatRepository _repository;
-  Timer? _pollTimer;
-  Timer? _conversationsPollTimer;
+  final NotificationSocketService _socketService;
+  StreamSubscription<Map<String, dynamic>>? _socketSub;
+  StreamSubscription<void>? _socketConnectedSub;
 
-  ChatBloc({required ChatRepository repository})
-      : _repository = repository,
+  /// Whether a chat room is currently on screen — tracked separately from
+  /// [ChatState.activeConversationId] because that id is deliberately not
+  /// cleared on close (so the room can rebuild during its close animation),
+  /// but a socket push for that same conversation after the user has left
+  /// must NOT be treated as "currently being viewed".
+  bool _roomOpen = false;
+
+  ChatBloc({
+    required ChatRepository repository,
+    required NotificationSocketService socketService,
+  })  : _repository = repository,
+        _socketService = socketService,
         super(const ChatState()) {
     on<ChatStarted>(_onStarted);
     on<ChatConversationStartRequested>(_onStartConversation);
     on<ChatRoomOpened>(_onRoomOpened);
     on<ChatRoomClosed>(_onRoomClosed);
-    on<_PollTick>(_onPollTick);
-    on<_ConversationsPollTick>(_onConversationsPollTick);
     on<ChatMessageSent>(_onMessageSent);
     on<ChatMarkReadRequested>(_onMarkRead);
+    on<_ChatMessagePushed>(_onMessagePushed);
+    on<_ChatSocketReconnected>(_onSocketReconnected);
+    _socketSub = _socketService.messages.listen(_onSocketMessage);
+    _socketConnectedSub =
+        _socketService.onConnected.listen((_) => add(const _ChatSocketReconnected()));
   }
 
   @override
   Future<void> close() {
-    _pollTimer?.cancel();
-    _conversationsPollTimer?.cancel();
+    _socketSub?.cancel();
+    _socketConnectedSub?.cancel();
     return super.close();
+  }
+
+  void _onSocketMessage(Map<String, dynamic> message) {
+    if (isClosed || message['type'] != 'chat.message') return;
+    add(_ChatMessagePushed(message));
+  }
+
+  /// One-off catch-up after the socket reconnects — covers whatever was
+  /// missed while disconnected. Not polling: this only fires on the
+  /// (rare) reconnect event, never on a timer.
+  Future<void> _onSocketReconnected(
+      _ChatSocketReconnected e, Emitter<ChatState> emit) async {
+    if (state.conversationsStatus != ChatStatus.initial) {
+      final result = await _repository.listConversations();
+      result.fold((_) {}, (convs) => emit(state.copyWith(conversations: convs)));
+    }
+
+    final activeId = state.activeConversationId;
+    if (_roomOpen && activeId != null) {
+      final msgResult = await _repository.listMessages(activeId);
+      msgResult.fold((_) {}, (msgs) => emit(state.copyWith(messages: msgs)));
+    }
   }
 
   Future<void> _onStarted(ChatStarted e, Emitter<ChatState> emit) async {
@@ -55,26 +95,10 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         conversationsStatus: ChatStatus.error,
         errorMessage: f.message,
       )),
-      (convs) {
-        emit(state.copyWith(
-          conversationsStatus: ChatStatus.loaded,
-          conversations: convs,
-        ));
-        _conversationsPollTimer?.cancel();
-        _conversationsPollTimer = Timer.periodic(
-          const Duration(seconds: 30),
-          (_) { if (!isClosed) add(const _ConversationsPollTick()); },
-        );
-      },
-    );
-  }
-
-  Future<void> _onConversationsPollTick(
-      _ConversationsPollTick e, Emitter<ChatState> emit) async {
-    final result = await _repository.listConversations();
-    result.fold(
-      (_) {},
-      (convs) => emit(state.copyWith(conversations: convs)),
+      (convs) => emit(state.copyWith(
+        conversationsStatus: ChatStatus.loaded,
+        conversations: convs,
+      )),
     );
   }
 
@@ -107,8 +131,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
   Future<void> _onRoomOpened(
       ChatRoomOpened e, Emitter<ChatState> emit) async {
-    _pollTimer?.cancel();
-    _pollTimer = null;
+    _roomOpen = true;
     emit(state.copyWith(
       activeConversationId: e.conversationId,
       roomStatus: ChatRoomStatus.loading,
@@ -125,9 +148,6 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
           roomStatus: ChatRoomStatus.loaded,
           messages: msgs,
         ));
-        _pollTimer = Timer.periodic(const Duration(seconds: 5), (_) {
-          if (!isClosed) add(const _PollTick());
-        });
         if (!isClosed) add(ChatMarkReadRequested(e.conversationId));
       },
     );
@@ -135,27 +155,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
   Future<void> _onRoomClosed(
       ChatRoomClosed e, Emitter<ChatState> emit) async {
-    _pollTimer?.cancel();
-    _pollTimer = null;
-  }
-
-  Future<void> _onPollTick(
-      _PollTick e, Emitter<ChatState> emit) async {
-    final convId = state.activeConversationId;
-    if (convId == null) return;
-    final afterId = state.messages.isEmpty ? null : state.messages.last.id;
-    final result =
-        await _repository.pollMessages(convId, afterId: afterId);
-    result.fold(
-      (_) {}, // silent poll failure
-      (newMsgs) {
-        if (newMsgs.isEmpty) return;
-        emit(state.copyWith(
-          messages: [...state.messages, ...newMsgs],
-        ));
-        if (!isClosed) add(ChatMarkReadRequested(convId));
-      },
-    );
+    _roomOpen = false;
   }
 
   Future<void> _onMessageSent(
@@ -175,6 +175,11 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       (msg) => emit(state.copyWith(
         sendStatus: ChatSendStatus.idle,
         messages: [...state.messages, msg],
+        conversations: _withConversationPreview(
+          convId,
+          lastMessage: msg.body,
+          lastMessageAt: msg.createdAt,
+        ),
       )),
     );
   }
@@ -186,5 +191,68 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         .map((c) => c.id == e.conversationId ? c.copyWith(unreadCount: 0) : c)
         .toList();
     emit(state.copyWith(conversations: updated));
+  }
+
+  Future<void> _onMessagePushed(
+      _ChatMessagePushed e, Emitter<ChatState> emit) async {
+    final messageJson = e.payload['message'];
+    if (messageJson is! Map<String, dynamic>) return;
+    final message = ChatMessageModel.fromJson(messageJson);
+    final conversationId = message.conversationId;
+    if (conversationId == null) return;
+
+    final isOpenRoom =
+        _roomOpen && state.activeConversationId == conversationId;
+    if (isOpenRoom) {
+      emit(state.copyWith(messages: [...state.messages, message]));
+    }
+
+    final hasConversation =
+        state.conversations.any((c) => c.id == conversationId);
+    if (!hasConversation) {
+      // First message from a brand-new conversation started by the other
+      // side — a one-off refetch rather than periodic polling.
+      final result = await _repository.listConversations();
+      result.fold((_) {}, (convs) => emit(state.copyWith(conversations: convs)));
+    } else {
+      final unreadCount = isOpenRoom
+          ? 0
+          : (e.payload['conversation_unread_count'] as num?)?.toInt() ?? 0;
+      emit(state.copyWith(
+        conversations: _withConversationPreview(
+          conversationId,
+          lastMessage: message.body,
+          lastMessageAt: message.createdAt,
+          unreadCount: unreadCount,
+        ),
+      ));
+    }
+
+    if (isOpenRoom && !isClosed) add(ChatMarkReadRequested(conversationId));
+  }
+
+  List<ChatConversationModel> _withConversationPreview(
+    int conversationId, {
+    required String lastMessage,
+    required DateTime lastMessageAt,
+    int? unreadCount,
+  }) {
+    final updated = state.conversations.map((c) {
+      if (c.id != conversationId) return c;
+      return c.copyWith(
+        lastMessage: lastMessage,
+        lastMessageAt: lastMessageAt,
+        unreadCount: unreadCount,
+      );
+    }).toList();
+    updated.sort((a, b) {
+      final aAt = a.lastMessageAt;
+      final bAt = b.lastMessageAt;
+      if (aAt == null && bAt == null) return 0;
+      if (aAt == null) return 1;
+      if (bAt == null) return -1;
+      return bAt.compareTo(aAt);
+    });
+    return updated;
   }
 }

@@ -132,15 +132,33 @@ class AuctionUpdateRequested extends AuctionsEvent {
   final String? title;
   final String? description;
   final String? tags;
+  final DateTime? startTime;
+  final DateTime? endTime;
   const AuctionUpdateRequested({
     required this.auctionId,
     this.title,
     this.description,
     this.tags,
+    this.startTime,
+    this.endTime,
   });
 
   @override
-  List<Object?> get props => [auctionId, title, description, tags];
+  List<Object?> get props => [auctionId, title, description, tags, startTime, endTime];
+}
+
+class AuctionReactivateRequested extends AuctionsEvent {
+  final int auctionId;
+  final DateTime startTime;
+  final DateTime endTime;
+  const AuctionReactivateRequested({
+    required this.auctionId,
+    required this.startTime,
+    required this.endTime,
+  });
+
+  @override
+  List<Object?> get props => [auctionId, startTime, endTime];
 }
 
 class AuctionDeleteRequested extends AuctionsEvent {
@@ -149,14 +167,6 @@ class AuctionDeleteRequested extends AuctionsEvent {
 
   @override
   List<Object?> get props => [auctionId];
-}
-
-class AuctionBuyNowRequested extends AuctionsEvent {
-  final int itemId;
-  const AuctionBuyNowRequested(this.itemId);
-
-  @override
-  List<Object?> get props => [itemId];
 }
 
 class AuctionMyBidsLoadRequested extends AuctionsEvent {

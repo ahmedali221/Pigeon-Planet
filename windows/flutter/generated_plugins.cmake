@@ -4,10 +4,13 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   awesome_notifications
+  connectivity_plus
   ffmpeg_kit_flutter_new
   file_selector_windows
   flutter_secure_storage_windows
+  gal
   permission_handler_windows
+  printing
   share_plus
   url_launcher_windows
 )

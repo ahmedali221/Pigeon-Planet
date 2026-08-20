@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/constants/app_colors.dart';
+import '../../../../../core/widgets/local_datetime_text.dart';
 import '../../../../../core/widgets/price_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../model/auction_model.dart';
@@ -42,11 +43,13 @@ class FinishedAuctionCard extends StatelessWidget {
           ],
         ),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // ── Image ──────────────────────────────────────────────────────
-            Expanded(
-              flex: 2,
+            // ── Image (fixed height — the card's height must never depend on
+            // an arbitrary photo's own aspect ratio) ───────────────────────
+            SizedBox(
+              height: 100,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -66,14 +69,14 @@ class FinishedAuctionCard extends StatelessWidget {
                               child: const Icon(
                                 Icons.image_not_supported_rounded,
                                 color: AppColors.primary,
-                                size: 48,
+                                size: 40,
                               ),
                             ),
                           )
                         : Container(
                             color: AppColors.primaryLight,
                             child: const Icon(Icons.flutter_dash,
-                                color: AppColors.primary, size: 48),
+                                color: AppColors.primary, size: 40),
                           ),
                   ),
                   // ended strip
@@ -92,7 +95,7 @@ class FinishedAuctionCard extends StatelessWidget {
                           const SizedBox(width: 4),
                           Text(
                             '${l.auctionEnded2} • '
-                            '${a.endTime.day}/${a.endTime.month}/${a.endTime.year}',
+                            '${context.localDateTimeString(a.endTime, showTime: false)}',
                             style: const TextStyle(
                                 color: Colors.white70, fontSize: 10),
                           ),
@@ -104,115 +107,103 @@ class FinishedAuctionCard extends StatelessWidget {
               ),
             ),
 
-            // ── Ring + sold count ──────────────────────────────────────────
-            Expanded(
-              flex: 1,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
+            // ── Ring + sold count ────────────────────────────────────────
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 3),
+              child: Text(
+                ringNumber,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.start,
+                maxLines: 1,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
+              child: Row(
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 0, 10, 3),
-                    child: Text(
-                      ringNumber,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.start,
-                      maxLines: 1,
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.sell_rounded,
-                            color: AppColors.textSecondary, size: 12),
-                        const SizedBox(width: 3),
-                        Text(
-                          '${l.statusSold}: $soldCount/${a.items.length}',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
+                  const Icon(Icons.sell_rounded,
+                      color: AppColors.textSecondary, size: 12),
+                  const SizedBox(width: 3),
+                  Text(
+                    '${l.statusSold}: $soldCount/${a.items.length}',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ],
               ),
             ),
 
-            // ── Final price + winner ───────────────────────────────────────
-            Expanded(
-              flex: 1,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+            // ── Final price + winner ─────────────────────────────────────
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Divider(height: 1, color: AppColors.divider),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 6, 10, 2),
+              child: Text(
+                l.finalPriceLabel,
+                style: const TextStyle(
+                    fontSize: 10, color: AppColors.textSecondary),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
+              child: OwnerAwarePriceText(
+                item?.currentPrice ?? a.currentPrice,
+                a.currency,
+                isOwner: a.isOwner,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.primary,
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: 10, vertical: 7),
+              decoration: const BoxDecoration(
+                color: AppColors.primaryLight,
+                borderRadius: BorderRadius.only(
+                  bottomLeft: Radius.circular(14),
+                  bottomRight: Radius.circular(14),
+                ),
+              ),
+              child: Row(
                 children: [
-                  const Divider(height: 1, color: AppColors.divider),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 6, 10, 2),
+                  Icon(
+                    winnerName != null
+                        ? Icons.emoji_events_rounded
+                        : Icons.person_off_rounded,
+                    color: winnerName != null
+                        ? AppColors.orange
+                        : AppColors.textHint,
+                    size: 12,
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
                     child: Text(
-                      l.finalPriceLabel,
-                      style: const TextStyle(
-                          fontSize: 10, color: AppColors.textSecondary),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
-                    child: PriceText(
-                      item?.currentPrice ?? a.currentPrice,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.primary,
+                      winnerName != null
+                          ? l.winnerLabel(winnerName)
+                          : l.noWinner,
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        color: winnerName != null
+                            ? AppColors.textPrimary
+                            : AppColors.textHint,
                       ),
-                    ),
-                  ),
-                  const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 7),
-                    decoration: const BoxDecoration(
-                      color: AppColors.primaryLight,
-                      borderRadius: BorderRadius.only(
-                        bottomLeft: Radius.circular(14),
-                        bottomRight: Radius.circular(14),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          winnerName != null
-                              ? Icons.emoji_events_rounded
-                              : Icons.person_off_rounded,
-                          color: winnerName != null
-                              ? AppColors.orange
-                              : AppColors.textHint,
-                          size: 12,
-                        ),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Text(
-                            winnerName != null
-                                ? l.winnerLabel(winnerName)
-                                : l.noWinner,
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
-                              color: winnerName != null
-                                  ? AppColors.textPrimary
-                                  : AppColors.textHint,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],

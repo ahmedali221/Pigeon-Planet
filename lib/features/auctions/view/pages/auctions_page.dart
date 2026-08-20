@@ -767,7 +767,6 @@ class _AuctionSectionState extends State<_AuctionSection> {
         HomeResponsiveGrid(
           itemCount: shown,
           columnsFor: (w) => w >= 920 ? 4 : (w >= 640 ? 3 : 2),
-          aspectRatioFor: (_) => 0.58,
           itemBuilder: (context, i) => _buildCard(auctions[i]),
         ),
         if (shown < auctions.length) ...[

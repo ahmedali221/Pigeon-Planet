@@ -30,7 +30,7 @@ class RealComplaintsRemoteDataSource implements ComplaintsRemoteDataSource {
 
   @override
   Future<ComplaintModel> createComplaint({
-    required int paymentRequestId,
+    int? paymentRequestId,
     required String title,
     required String description,
     required String complaintType,
@@ -39,7 +39,7 @@ class RealComplaintsRemoteDataSource implements ComplaintsRemoteDataSource {
       final response = await _dio.post(
         ApiConstants.complaints,
         data: {
-          'payment_request_id': paymentRequestId,
+          if (paymentRequestId != null) 'payment_request_id': paymentRequestId,
           'title': title,
           'description': description,
           'complaint_type': complaintType,

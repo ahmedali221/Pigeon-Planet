@@ -409,7 +409,8 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
                 value: _startTime != null ? acFmtDt(_startTime!) : null,
                 onTap: () async {
                   final picked = await acPickDateTime(
-                      context, _startTime ?? DateTime.now());
+                      context, _startTime ?? DateTime.now(),
+                      isStartTime: true);
                   if (picked != null) setState(() => _startTime = picked);
                 },
               ),

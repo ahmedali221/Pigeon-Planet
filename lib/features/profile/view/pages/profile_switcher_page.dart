@@ -13,7 +13,7 @@ import 'edit_room_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 class ProfileSwitcherPage extends StatelessWidget {
-  ProfileSwitcherPage({super.key});
+  const ProfileSwitcherPage({super.key});
 
   static Route<void> route(AuthBloc authBloc) => MaterialPageRoute(
         builder: (_) => BlocProvider(
@@ -82,7 +82,7 @@ class ProfileSwitcherPage extends StatelessWidget {
 class _RoomTile extends StatelessWidget {
   final ProfileModel room;
 
-  _RoomTile({required this.room});
+  const _RoomTile({required this.room});
 
   @override
   Widget build(BuildContext context) {
@@ -299,7 +299,7 @@ class _RoomMenuButton extends StatelessWidget {
 class _AddRoomButton extends StatelessWidget {
   final List<ProfileModel> rooms;
 
-  _AddRoomButton({required this.rooms});
+  const _AddRoomButton({required this.rooms});
 
   @override
   Widget build(BuildContext context) {

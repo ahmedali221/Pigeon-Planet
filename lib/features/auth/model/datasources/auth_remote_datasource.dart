@@ -12,6 +12,7 @@ abstract class AuthRemoteDataSource {
     required String password,
     required String country,
     required String username,
+    String? loftName,
     String? avatarPath,
   });
 
@@ -21,6 +22,7 @@ abstract class AuthRemoteDataSource {
     required String country,
     required String username,
     required String loftName,
+    required String currency,
     String? avatarPath,
   });
 
@@ -30,7 +32,7 @@ abstract class AuthRemoteDataSource {
 
   Future<UserModel> switchProfileById(int profileId);
 
-  Future<void> createSellerProfile({String? loftName});
+  Future<void> createSellerProfile({String? loftName, String? currency});
 
   Future<List<int>> fetchMySellerProfileIds();
 
@@ -74,6 +76,7 @@ class DemoAuthRemoteDataSource implements AuthRemoteDataSource {
     required String password,
     required String country,
     required String username,
+    String? loftName,
     String? avatarPath,
   }) async {
     await Future.delayed(_fakeDelay);
@@ -93,6 +96,7 @@ class DemoAuthRemoteDataSource implements AuthRemoteDataSource {
     required String country,
     required String username,
     required String loftName,
+    required String currency,
     String? avatarPath,
   }) async {
     await Future.delayed(_fakeDelay);
@@ -135,7 +139,7 @@ class DemoAuthRemoteDataSource implements AuthRemoteDataSource {
   }
 
   @override
-  Future<void> createSellerProfile({String? loftName}) async {}
+  Future<void> createSellerProfile({String? loftName, String? currency}) async {}
 
   @override
   Future<List<int>> fetchMySellerProfileIds() async => [];

@@ -16,7 +16,7 @@ class HomeMyListingsSection extends StatelessWidget {
   final void Function(AuctionModel)? onAuctionTap;
   final void Function(BirdSummaryModel)? onBirdTap;
 
-  HomeMyListingsSection({
+  const HomeMyListingsSection({
     super.key,
     required this.auctions,
     required this.birds,
@@ -105,7 +105,7 @@ class _SectionHeader extends StatelessWidget {
   final Color iconColor;
   final VoidCallback? onSeeAll;
 
-  _SectionHeader({
+  const _SectionHeader({
     required this.title,
     required this.count,
     required this.icon,
@@ -185,7 +185,7 @@ class _EmptyCard extends StatelessWidget {
   final IconData icon;
   final String message;
 
-  _EmptyCard({required this.icon, required this.message});
+  const _EmptyCard({required this.icon, required this.message});
 
   @override
   Widget build(BuildContext context) {
@@ -217,7 +217,7 @@ class _AuctionCard extends StatelessWidget {
   final AuctionModel auction;
   final void Function(AuctionModel)? onTap;
 
-  _AuctionCard({required this.auction, this.onTap});
+  const _AuctionCard({required this.auction, this.onTap});
 
   Color get _statusColor {
     switch (auction.status) {
@@ -358,7 +358,7 @@ class _BirdCard extends StatelessWidget {
   final BirdSummaryModel bird;
   final void Function(BirdSummaryModel)? onTap;
 
-  _BirdCard({required this.bird, this.onTap});
+  const _BirdCard({required this.bird, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -414,8 +414,9 @@ class _BirdCard extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: PriceText(
+                    child: DualPriceText(
                       bird.price,
+                      bird.currency,
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,

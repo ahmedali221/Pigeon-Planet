@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:timezone/data/latest_all.dart' as tz_data;
 
 import 'core/di/injection.dart';
 import 'core/router/app_router.dart';
@@ -11,7 +12,9 @@ import 'features/auth/viewmodel/auth_bloc.dart';
 import 'features/chat/viewmodel/chat_badge_cubit.dart';
 import 'features/notifications/viewmodel/app_notifications_cubit.dart';
 import 'features/profile/viewmodel/display_name_cubit.dart';
+import 'features/profile/viewmodel/account_activation_cubit.dart';
 import 'core/currency/currency_cubit.dart';
+import 'core/timezone/timezone_cubit.dart';
 
 import 'core/network/dio_client.dart';
 import 'core/services/app_lifecycle_service.dart';
@@ -20,7 +23,9 @@ import 'core/services/permission_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  tz_data.initializeTimeZones();
   setupDependencies();
+  await LocaleService.init();
   sl<AppLifecycleService>().start();
   await LocalNotificationService.initialize();
   await PermissionService.requestStartupPermissions();
@@ -51,7 +56,11 @@ class PigeonPlanetApp extends StatelessWidget {
           create: (_) => sl<AppNotificationsCubit>(),
         ),
         BlocProvider<DisplayNameCubit>(create: (_) => sl<DisplayNameCubit>()),
+        BlocProvider<AccountActivationCubit>(
+          create: (_) => sl<AccountActivationCubit>(),
+        ),
         BlocProvider<CurrencyCubit>(create: (_) => sl<CurrencyCubit>()),
+        BlocProvider<TimezoneCubit>(create: (_) => sl<TimezoneCubit>()),
       ],
       child: ValueListenableBuilder<Locale>(
         valueListenable: LocaleService.notifier,
@@ -74,14 +83,30 @@ class PigeonPlanetApp extends StatelessWidget {
             // ratio makes them responsive; the system scale respects
             // accessibility settings.
             builder: (context, child) {
-              final mq = MediaQuery.of(context);
-              final systemScale = mq.textScaler.scale(1.0);
-              final screenScale = (mq.size.width / 390.0).clamp(0.82, 1.18);
+              // Narrow dependency on purpose: MediaQuery.of(context) would
+              // rebuild this whole subtree (every route/dialog in the
+              // Overlay included) on ANY MediaQueryData change, e.g. the
+              // keyboard showing/hiding. That previously tore down dialogs
+              // mid-dismiss (disposed TextEditingController used by a
+              // still-rebuilding TextField) and corrupted this MediaQuery's
+              // own dependent tracking. sizeOf/textScalerOf only rebuild
+              // when those specific aspects actually change.
+              final size = MediaQuery.sizeOf(context);
+              final systemScale = MediaQuery.textScalerOf(context).scale(1.0);
+              final screenScale = (size.width / 390.0).clamp(0.82, 1.18);
               const baseReduction = 0.90;
               final combined = (systemScale * screenScale * baseReduction)
                   .clamp(0.70, 1.25);
+              // Read the ambient data without MediaQuery.of(context) here —
+              // that call would re-subscribe to every MediaQueryData field
+              // (defeating the narrow sizeOf/textScalerOf reads above).
+              final ambientData = context
+                  .getInheritedWidgetOfExactType<MediaQuery>()!
+                  .data;
               return MediaQuery(
-                data: mq.copyWith(textScaler: TextScaler.linear(combined)),
+                data: ambientData.copyWith(
+                  textScaler: TextScaler.linear(combined),
+                ),
                 child: child!,
               );
             },

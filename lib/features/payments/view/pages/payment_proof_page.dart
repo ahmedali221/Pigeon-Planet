@@ -181,8 +181,9 @@ class _ItemSummaryCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                PriceText(
+                DualPriceText(
                   item.total,
+                  item.currency,
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,

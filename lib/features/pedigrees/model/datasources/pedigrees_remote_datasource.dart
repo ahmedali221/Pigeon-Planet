@@ -3,8 +3,11 @@ import 'dart:typed_data';
 import 'package:image_picker/image_picker.dart';
 
 import '../pedigree_document_model.dart';
+import '../pedigree_generated_certificate_model.dart';
+import '../pedigree_report_template.dart';
 import '../pedigree_review_node.dart';
 import '../pedigree_review_result.dart';
+import '../pedigree_style_parameter.dart';
 
 abstract class PedigreesRemoteDataSource {
   Future<List<PedigreeDocumentModel>> listDocuments({int? birdId});
@@ -29,8 +32,28 @@ abstract class PedigreesRemoteDataSource {
   );
 
   /// Lists external FastReport certificate templates (proxied by PPW).
-  Future<dynamic> fetchReportTemplates();
+  Future<List<PedigreeReportTemplate>> fetchReportTemplates();
 
   /// Generates a certificate PDF and returns its bytes.
   Future<Uint8List> generateReport(Map<String, dynamic> payload);
+
+  /// Renders [pdfId] with blank/sample data so the user can see what it
+  /// looks like — not subscription-gated, no real bird involved.
+  Future<Uint8List> previewReportTemplate({
+    required int pdfId,
+    int generationDepth,
+  });
+
+  /// The external provider's stylable color/shape parameters for one
+  /// shape/generation combo (proxied verbatim by PPW).
+  Future<PedigreeStyleCatalog> fetchStyleParameters({
+    required int shape,
+    required int generation,
+  });
+
+  /// History of successfully generated certificates (metadata only, no PDF
+  /// bytes), optionally scoped to one bird.
+  Future<List<PedigreeGeneratedCertificateModel>> fetchGeneratedCertificates({
+    int? birdId,
+  });
 }

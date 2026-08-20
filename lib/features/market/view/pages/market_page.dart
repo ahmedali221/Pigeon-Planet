@@ -20,7 +20,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/price_text.dart';
 
 class MarketPage extends StatelessWidget {
-  MarketPage({super.key});
+  const MarketPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +37,7 @@ class MarketPage extends StatelessWidget {
 }
 
 class _MarketView extends StatelessWidget {
-  _MarketView();
+  const _MarketView();
 
   @override
   Widget build(BuildContext context) {
@@ -296,7 +296,7 @@ class _MarketHeader extends StatelessWidget {
 // ── Stats bar ─────────────────────────────────────────────────────────────────
 class _StatsBar extends StatelessWidget {
   final int totalProducts;
-  _StatsBar({required this.totalProducts});
+  const _StatsBar({required this.totalProducts});
 
   @override
   Widget build(BuildContext context) {
@@ -435,7 +435,7 @@ class _PromotionsStrip extends StatelessWidget {
   final List<DiscountOfferModel> discountOffers;
   final List<CashbackOfferModel> cashbackOffers;
 
-  _PromotionsStrip({
+  const _PromotionsStrip({
     required this.discountOffers,
     required this.cashbackOffers,
   });
@@ -519,7 +519,7 @@ class _OfferChip extends StatelessWidget {
   final Color color;
   final String icon;
 
-  _OfferChip({required this.label, required this.color, required this.icon});
+  const _OfferChip({required this.label, required this.color, required this.icon});
 
   @override
   Widget build(BuildContext context) {
@@ -557,7 +557,7 @@ class _FeedSection extends StatelessWidget {
   final bool isLoading;
   final VoidCallback onLoadMore;
 
-  _FeedSection({
+  const _FeedSection({
     required this.products,
     required this.hasMore,
     required this.isLoading,
@@ -663,7 +663,7 @@ class _FeedProductCard extends StatelessWidget {
   final ProductModel product;
   final VoidCallback onTap;
 
-  _FeedProductCard({required this.product, required this.onTap});
+  const _FeedProductCard({required this.product, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -764,8 +764,9 @@ class _FeedProductCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     Spacer(),
-                    PriceText(
+                    DualPriceText(
                       product.price,
+                      product.currency,
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,

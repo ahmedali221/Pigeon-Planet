@@ -19,11 +19,14 @@ abstract class SubscriptionsRemoteDataSource {
 
   Future<List<AddOnModel>> fetchAddOns();
 
-  /// Stateless authoritative price quote — no persistence.
+  /// Stateless authoritative price quote — no persistence. [templateIds]
+  /// also gets validated server-side against the chosen tier's limit/trial
+  /// rules, surfacing selection errors before the user reaches checkout.
   Future<QuoteModel> quote({
     required int durationPlanId,
     required int pedigreeTierId,
     required List<int> addonIds,
+    required List<int> templateIds,
   });
 
   /// The profile's current active entitlement, or `null` if none.
@@ -35,10 +38,14 @@ abstract class SubscriptionsRemoteDataSource {
   /// Creates a new subscription request. [proofFile] is required unless the
   /// chosen duration plan is a trial (`is_trial: true`), in which case it
   /// must be omitted and the subscription activates instantly server-side.
+  /// [templateIds] are the external `pdf_id`s the customer picked for this
+  /// tier (exactly one for a trial; up to the tier's limit otherwise; any
+  /// number, including none, for an unlimited tier).
   Future<SubscriptionModel> createSubscription({
     required int durationPlanId,
     required int pedigreeTierId,
     required List<int> addonIds,
+    required List<int> templateIds,
     PlatformFile? proofFile,
   });
 

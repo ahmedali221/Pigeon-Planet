@@ -37,7 +37,9 @@ class AuctionBirdFormPage extends StatefulWidget {
 }
 
 class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
+  // Must mirror AuctionBirdCreateSerializer.MIN_MEDIA_IMAGES / MAX_MEDIA_IMAGES.
   static const int _minImages = 1;
+  static const int _maxImages = 5;
 
   final _formKey = GlobalKey<FormState>();
   final _nameCtrl = TextEditingController();
@@ -115,7 +117,22 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
 
   // ── Images ───────────────────────────────────────────────────────────────────
 
+  int get _totalImages => _existingImageUrls.length + _localImageFiles.length;
+
   Future<void> _pickImages() async {
+    if (_totalImages >= _maxImages) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            localizedText(
+              ar: 'الحد الأقصى $_maxImages صور',
+              en: 'Maximum of $_maxImages images',
+            ),
+          ),
+        ),
+      );
+      return;
+    }
     final picked = await _picker.pickMultiImage(
       imageQuality: 80,
       maxWidth: 1280,
@@ -128,12 +145,26 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
       setState(() => _galleryPermissionDenied = permanentlyDenied);
       return;
     }
+    final remaining = _maxImages - _totalImages;
+    final accepted = picked.take(remaining).toList();
     setState(() {
       _galleryPermissionDenied = false;
-      for (final xf in picked) {
+      for (final xf in accepted) {
         _localImageFiles.add(File(xf.path));
       }
     });
+    if (accepted.length < picked.length && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            localizedText(
+              ar: 'الحد الأقصى $_maxImages صور',
+              en: 'Maximum of $_maxImages images',
+            ),
+          ),
+        ),
+      );
+    }
   }
 
   void _removeImage(int index) =>
@@ -184,11 +215,12 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
     });
     final ctrl = VideoPlayerController.file(File(localPath));
     ctrl.initialize().then((_) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _videoCtrl = ctrl;
           _videoInitialized = true;
         });
+      }
     });
   }
 
@@ -206,8 +238,7 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    final totalImages = _existingImageUrls.length + _localImageFiles.length;
-    if (totalImages < _minImages) {
+    if (_totalImages < _minImages) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -511,7 +542,7 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
                   const SizedBox(height: 12),
                 ],
                 OutlinedButton.icon(
-                  onPressed: _pickImages,
+                  onPressed: _totalImages >= _maxImages ? null : _pickImages,
                   icon: const Icon(Icons.add_photo_alternate_outlined),
                   label: Text(AppLocalizations.of(context).migratedText004),
                   style: OutlinedButton.styleFrom(
@@ -522,11 +553,11 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '${_existingImageUrls.length + _localImageFiles.length} / $_minImages',
+                  '$_totalImages / $_maxImages',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: _existingImageUrls.length + _localImageFiles.length >= _minImages
+                    color: _totalImages >= _minImages
                         ? AppColors.primary
                         : AppColors.error,
                   ),

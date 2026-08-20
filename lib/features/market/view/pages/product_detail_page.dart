@@ -73,6 +73,7 @@ class ProductDetailPage extends StatelessWidget {
                   _QuantityRow(
                     quantity: state.quantity,
                     total: state.currentPrice,
+                    currency: product.currency,
                   ),
                   SizedBox(height: 20),
 
@@ -91,7 +92,7 @@ class ProductDetailPage extends StatelessWidget {
 // ── Image ─────────────────────────────────────────────────────────────────────
 class _ProductImage extends StatelessWidget {
   final ProductModel product;
-  _ProductImage({required this.product});
+  const _ProductImage({required this.product});
 
   @override
   Widget build(BuildContext context) {
@@ -166,7 +167,7 @@ class _ProductImage extends StatelessWidget {
 }
 
 class _ProductImagePlaceholder extends StatelessWidget {
-  _ProductImagePlaceholder();
+  const _ProductImagePlaceholder();
 
   @override
   Widget build(BuildContext context) {
@@ -185,7 +186,7 @@ class _ProductImagePlaceholder extends StatelessWidget {
 // ── Name + rating ─────────────────────────────────────────────────────────────
 class _ProductHeader extends StatelessWidget {
   final ProductModel product;
-  _ProductHeader({required this.product});
+  const _ProductHeader({required this.product});
 
   @override
   Widget build(BuildContext context) {
@@ -256,7 +257,7 @@ class _ProductHeader extends StatelessWidget {
 // ── Description ───────────────────────────────────────────────────────────────
 class _ProductDescription extends StatelessWidget {
   final ProductModel product;
-  _ProductDescription({required this.product});
+  const _ProductDescription({required this.product});
 
   @override
   Widget build(BuildContext context) {
@@ -293,7 +294,7 @@ class _ProductDescription extends StatelessWidget {
 // ── Seller ────────────────────────────────────────────────────────────────────
 class _SellerSection extends StatelessWidget {
   final ProductModel product;
-  _SellerSection({required this.product});
+  const _SellerSection({required this.product});
 
   @override
   Widget build(BuildContext context) {
@@ -350,7 +351,7 @@ class _ProductRatingsSection extends StatelessWidget {
   final int assetId;
   final bool canRate;
 
-  _ProductRatingsSection({
+  const _ProductRatingsSection({
     required this.assetId,
     required this.canRate,
   });
@@ -371,7 +372,7 @@ class _ProductRatingsSection extends StatelessWidget {
 
 class _ProductBenefits extends StatelessWidget {
   final List<String> benefits;
-  _ProductBenefits({required this.benefits});
+  const _ProductBenefits({required this.benefits});
 
   @override
   Widget build(BuildContext context) {
@@ -424,8 +425,13 @@ class _ProductBenefits extends StatelessWidget {
 class _QuantityRow extends StatelessWidget {
   final int quantity;
   final double total;
+  final String currency;
 
-  _QuantityRow({required this.quantity, required this.total});
+  const _QuantityRow({
+    required this.quantity,
+    required this.total,
+    required this.currency,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -458,8 +464,9 @@ class _QuantityRow extends StatelessWidget {
                       color: AppColors.textSecondary,
                     ),
                   ),
-                  PriceText(
+                  DualPriceText(
                     total,
+                    currency,
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
@@ -508,7 +515,7 @@ class _QuantityRow extends StatelessWidget {
 class _StepBtn extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
-  _StepBtn({required this.icon, required this.onTap});
+  const _StepBtn({required this.icon, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

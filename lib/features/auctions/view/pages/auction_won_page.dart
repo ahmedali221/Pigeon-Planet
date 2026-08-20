@@ -316,8 +316,9 @@ class _WonHeaderCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 6),
-                PriceText(
+                DualPriceText(
                   item.currentPrice,
+                  item.currency,
                   prefix: AppLocalizations.of(context).mzaydtkAlfayza,
                   style: const TextStyle(
                     color: Colors.white,
@@ -1123,8 +1124,9 @@ class _InstantAmountCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          PriceText(
+          DualPriceText(
             item.currentPrice,
+            item.currency,
             style: const TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.bold,
@@ -1171,8 +1173,9 @@ class _PayButton extends StatelessWidget {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              PriceText(
+              DualPriceText(
                 amount,
+                item.currency,
                 prefix: AppLocalizations.of(context).almblghAlmtlwb,
               ),
               const SizedBox(height: 12),

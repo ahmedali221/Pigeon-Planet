@@ -4,7 +4,9 @@ import '../../../../core/constants/app_countries.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class CountryCityPicker extends StatefulWidget {
-  final void Function(String country, String city) onChanged;
+  /// [countryCode] is the ISO 3166-1 alpha-2 code (e.g. 'EG', 'FR') — what
+  /// the backend expects, not the display name.
+  final void Function(String countryCode, String city) onChanged;
 
   const CountryCityPicker({super.key, required this.onChanged});
 
@@ -33,7 +35,7 @@ class _CountryCityPickerState extends State<CountryCityPicker> {
   void _notify() {
     if (_selectedCountry != null) {
       final city = _hasCityList ? (_selectedCity ?? '') : _cityController.text;
-      widget.onChanged(_selectedCountry!.name, city);
+      widget.onChanged(_selectedCountry!.code, city);
     }
   }
 

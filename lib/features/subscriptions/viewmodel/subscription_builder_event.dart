@@ -14,6 +14,13 @@ class BuilderTierSelected extends SubscriptionBuilderEvent {
   BuilderTierSelected(this.pedigreeTierId);
 }
 
+/// Toggles one external FastReport `pdf_id` in/out of the selection the
+/// customer is locking in for this subscription (`selected_template_ids`).
+class BuilderTemplateToggled extends SubscriptionBuilderEvent {
+  final int pdfId;
+  BuilderTemplateToggled(this.pdfId);
+}
+
 class BuilderAddonToggled extends SubscriptionBuilderEvent {
   final int addonId;
   BuilderAddonToggled(this.addonId);

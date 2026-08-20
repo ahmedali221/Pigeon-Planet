@@ -267,11 +267,9 @@ class _SellersListPageState extends State<SellersListPage> {
                                             )
                                           : HomeResponsiveGrid(
                                               itemCount: sellers.length,
-                                              singleColumnAsList: true,
                                               columnsFor: (w) => w >= 1000
                                                   ? 3
                                                   : (w >= 620 ? 2 : 1),
-                                              aspectRatioFor: (cols) => 0.6,
                                               itemBuilder: (context, i) =>
                                                   _RoomCard(
                                                     seller: sellers[i],

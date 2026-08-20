@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'Pigeon Planet';
+  String get appName => 'PP';
 
   @override
   String get login => 'Login';
@@ -282,6 +282,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editAuction => 'Edit Auction';
 
   @override
+  String get reactivateAuction => 'Reactivate Auction';
+
+  @override
+  String get reactivateAuctionHint =>
+      'Set a new future start and end time to relist this auction.';
+
+  @override
+  String get auctionReactivatedSuccess => 'Auction reactivated successfully';
+
+  @override
   String get auctionDescriptionLabel => 'Auction Description';
 
   @override
@@ -295,14 +305,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auctionDetails => 'Auction Details';
-
-  @override
-  String get buyNowDialogTitle => 'Buy Now';
-
-  @override
-  String buyNowConfirm(String price) {
-    return 'Do you want to buy this bird now for $price EGP?';
-  }
 
   @override
   String get sendPaymentRequestBtn => 'Send Payment Request';
@@ -357,9 +359,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get beFirstToInquire => 'Be the first to inquire!';
-
-  @override
-  String get buyNowBeforeItsTooLate => 'Buy now before it\'s too late!';
 
   @override
   String get specialPrice => 'Special Price';
@@ -760,7 +759,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invalidQrCode =>
-      'Invalid QR code — does not belong to a bird in Pigeon Planet';
+      'Invalid QR code — does not belong to a bird in PP';
 
   @override
   String get pigeonFormValidation =>
@@ -848,7 +847,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auctionEditNote =>
-      'Only title, description, and tags can be edited. Prices and birds cannot be changed after the auction is created.';
+      'Title, description, tags, and start/end time can be edited. Prices and birds cannot be changed after the auction is created.';
 
   @override
   String get auctionEditTeamOnlyNote =>
@@ -899,6 +898,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get winningBid => 'Winning Bid';
+
+  @override
+  String bidderChampionName(Object arg0) {
+    return 'Champion $arg0';
+  }
 
   @override
   String get bidders => 'Bidders';
@@ -1082,10 +1086,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get usernameHint => 'Enter username (no spaces)';
 
   @override
+  String get usernameHelper =>
+      '3-150 characters. Letters, numbers, and . @ + - _ only';
+
+  @override
   String get passwordHint => 'At least 8 characters, letters and numbers';
 
   @override
+  String get passwordHelper => 'At least 8 characters. Can\'t be numbers only';
+
+  @override
   String get confirmPasswordHint => 'Re-enter your password to confirm';
+
+  @override
+  String get confirmPasswordHelper => 'Must match the password above';
 
   @override
   String get personalAccount => 'Personal Account';
@@ -1680,12 +1694,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get extensionDuration => 'Extension Duration';
 
   @override
-  String get buyNowDesc => 'Allow buy now';
-
-  @override
-  String get buyNowPriceField => 'Buy Now Price';
-
-  @override
   String get depositRequired => 'Deposit Required';
 
   @override
@@ -1713,11 +1721,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chick => 'Chick';
-
-  @override
-  String buyNowConfirmMessage(Object arg0) {
-    return 'Do you want to buy now for $arg0 EGP?';
-  }
 
   @override
   String amountDisplay(Object arg0) {
@@ -2121,6 +2124,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get redeemSuccessDialogTitle => 'Voucher redeemed!';
+
+  @override
+  String redeemSuccessDialogVoucherAdded(Object title) {
+    return '\"$title\" has been added to your account and is ready to use.';
+  }
+
+  @override
+  String redeemSuccessDialogExpiresOn(Object date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String redeemSuccessDialogNewBalance(Object balance) {
+    return 'New balance: $balance points';
+  }
+
+  @override
   String get redeemPackageWithPointsBannerTitle =>
       'Redeem a free package with points';
 
@@ -2484,6 +2505,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fullPerformanceDashboard => 'Full Performance Dashboard';
+
+  @override
+  String get loftSubscribersLabel => 'Subscribers';
+
+  @override
+  String get loftTotalBirdsLabel => 'Total birds';
 
   @override
   String get miniKpiAuctions => 'auctions';
@@ -3353,6 +3380,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'A new badge has been added to your profile. It will be visible to everyone on the platform.';
 
   @override
+  String get prizeUsageFreePedigreeUpload =>
+      'You\'ve earned a free pedigree upload — your next manually-added bird won\'t use your pedigree package quota.';
+
+  @override
+  String get prizeUsageFreePedigreeScan =>
+      'You\'ve earned a free pedigree scan — your next AI-scanned pedigree won\'t use your pedigree package quota.';
+
+  @override
   String get spinNowLabel => 'Spin Now';
 
   @override
@@ -3378,7 +3413,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noPrizesConfiguredHint => 'Wheel prizes are not configured yet.';
 
   @override
-  String get wheelTurnAvailable => '🎰 Your spin is available!';
+  String wheelSpinsAvailableCount(int count) {
+    return '🎰 You have $count spins available!';
+  }
 
   @override
   String get noPrizesWheelEmpty => 'No prizes';
@@ -4173,6 +4210,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get discussion => 'Discussion';
 
   @override
+  String get deleteCommentTitle => 'Delete Comment';
+
+  @override
+  String get deleteCommentConfirm =>
+      'Are you sure you want to delete this comment? This cannot be undone.';
+
+  @override
   String get auctionClosedLabel => 'Auction closed';
 
   @override
@@ -4295,6 +4339,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get badgeRevokedOn => 'Revoked on';
+
+  @override
+  String get pendingBadgeRequestsSection => 'Pending review';
+
+  @override
+  String get rejectedBadgeRequestsSection => 'Rejected requests';
+
+  @override
+  String get myEarnedBadgesSection => 'Earned badges';
+
+  @override
+  String get badgeRequestedOn => 'Requested on';
+
+  @override
+  String get badgeRequestRejected => 'Rejected';
+
+  @override
+  String get badgeRequestNoReasonGiven => 'No reason was given by the admin.';
 
   @override
   String get criteriaActivityType => 'Activity type';
@@ -4502,6 +4564,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get countryHint => 'Choose your country';
 
   @override
+  String get currency => 'Currency';
+
+  @override
+  String get currencyHint => 'Choose your currency';
+
+  @override
   String get pedigreeEnterRingNumberError => 'Enter the ring number';
 
   @override
@@ -4514,6 +4582,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pedigreeOlrPointNameRequiredError =>
       'When status is \"Active OLR\" or \"Lost OLR\", you must enter the point name';
+
+  @override
+  String get pedigreeParentBirthdayInvalidError =>
+      'The birth date must be after the selected parent\'s birth date';
 
   @override
   String get pedigreeOwnerNameRequiredError => 'Enter the owner name';
@@ -4544,7 +4616,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pedigreeAddBirdTitle => 'Add Bird';
 
   @override
-  String get pedigreeBirdPhotoLabel => 'Bird photo *';
+  String get pedigreeBirdPhotoLabel => 'Bird photo';
 
   @override
   String get pedigreeNameLabel => 'Name';
@@ -4553,7 +4625,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pedigreeNameHint => 'Bird name';
 
   @override
-  String get pedigreeRingNumberLabel => 'Ring number';
+  String get pedigreeRingNumberLabel => 'Ring number *';
 
   @override
   String get pedigreeRingColourLabel => 'Ring colour';
@@ -4577,7 +4649,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pedigreePointNameLabel => 'Point name';
 
   @override
-  String get pedigreeOwnerLabel => 'Owner *';
+  String get pedigreeOwnerLabel => 'Owner';
 
   @override
   String get pedigreeOwnerHint => 'Owner name';
@@ -4625,6 +4697,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pedigreeDeleteBirdConfirm =>
       'Are you sure you want to delete this bird?';
+
+  @override
+  String get pedigreeDeleteNodeTitle => 'Delete Bird & Ancestors';
+
+  @override
+  String get pedigreeDeleteNodeConfirm =>
+      'This will delete this bird along with its father, mother, and every ancestor above it in this tree. This cannot be undone.';
 
   @override
   String get pedigreeViewTreeButton => 'Pedigree tree';
@@ -5653,7 +5732,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get no74 =>
-      'Power of attorney later. I agree to abide by the Pigeon Planet platform policies and regulations';
+      'Power of attorney later. I agree to abide by the PP platform policies and regulations';
 
   @override
   String get no75 =>
@@ -6105,6 +6184,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap a template to preview your pedigree certificate in that style';
 
   @override
+  String get pedigreeTemplatesMaxGenerationsNotice =>
+      'All templates can hold up to 7 generations';
+
+  @override
   String get pedigreeTemplateDetailed => 'Detailed';
 
   @override
@@ -6348,7 +6431,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get agentConsentText =>
-      'By submitting this request, I confirm that all provided information and documents are accurate and complete. I understand that misleading information may result in rejection or later revocation of the agency. I agree to follow Pigeon Planet\'s agent policies and rules and accept full responsibility for activity performed in my name in the assigned governorate.';
+      'By submitting this request, I confirm that all provided information and documents are accurate and complete. I understand that misleading information may result in rejection or later revocation of the agency. I agree to follow PP\'s agent policies and rules and accept full responsibility for activity performed in my name in the assigned governorate.';
 
   @override
   String get conditionalAuctionExplanation =>
@@ -6444,6 +6527,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get migratedText021 => 'The start time must be in the future';
+
+  @override
+  String get auctionStartHourInPastError =>
+      'The auction can\'t start in the current hour or earlier — please pick a time at least an hour from now';
 
   @override
   String get migratedText022 =>
@@ -6824,7 +6911,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get migratedText140 => 'No data available';
 
   @override
-  String get migratedText141 => 'LOFT-Manager • Pigeon Planet';
+  String get migratedText141 => 'LOFT-Manager • PP';
 
   @override
   String get migratedText142 =>
@@ -6868,7 +6955,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get migratedText154 => 'Add a race result';
 
   @override
-  String get migratedText155 => 'Add a photo of the bird *';
+  String get migratedText155 => 'Add a photo of the bird';
 
   @override
   String get migratedText156 => 'There are no birds';
@@ -6882,7 +6969,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The app needs camera access permission to scan the code';
 
   @override
-  String get migratedText159 => 'Pigeon Planet';
+  String get migratedText159 => 'PP';
 
   @override
   String get migratedText160 => 'Scan to check';
@@ -7128,6 +7215,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sellerLoftNameHint => 'Enter your loft name';
+
+  @override
+  String get sellerLoftNameHelper =>
+      'The name shown to buyers for your loft or store';
 
   @override
   String get sellerLoftNameRequiredError => 'Loft name is required';

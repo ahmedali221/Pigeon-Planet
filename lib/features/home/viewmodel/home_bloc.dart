@@ -7,6 +7,7 @@ import '../../auctions/model/auction_model.dart';
 import '../../auctions/model/auctions_repository.dart';
 import '../../auctions/model/bird_summary_model.dart';
 import '../../notifications/viewmodel/app_notifications_cubit.dart';
+import '../../profile/viewmodel/account_activation_cubit.dart';
 import '../model/announcement_model.dart';
 import '../model/customer_home_summary.dart';
 import '../model/datasources/points_remote_datasource.dart';
@@ -22,34 +23,48 @@ class _NotificationsUpdated extends HomeEvent {
   const _NotificationsUpdated(this.unreadCount);
 }
 
+class _ActivationUpdated extends HomeEvent {
+  final bool isPending;
+  const _ActivationUpdated(this.isPending);
+}
+
 class HomeBloc extends Bloc<HomeEvent, HomeState> {
   final AuctionsRepository _auctionsRepository;
   final SellerHomeRemoteDataSource _sellerHomeRemote;
   final PointsRemoteDataSource _pointsRemote;
   final AppNotificationsCubit _notificationsCubit;
+  final AccountActivationCubit _activationCubit;
   late final StreamSubscription<AppNotificationsState> _notificationsSub;
+  late final StreamSubscription<bool> _activationSub;
 
   HomeBloc({
     required AuctionsRepository auctionsRepository,
     required SellerHomeRemoteDataSource sellerHomeRemote,
     required PointsRemoteDataSource pointsRemote,
     required AppNotificationsCubit notificationsCubit,
+    required AccountActivationCubit activationCubit,
   }) : _auctionsRepository = auctionsRepository,
        _sellerHomeRemote = sellerHomeRemote,
        _pointsRemote = pointsRemote,
        _notificationsCubit = notificationsCubit,
+       _activationCubit = activationCubit,
        super(const HomeState()) {
     on<HomeStarted>(_onStarted);
     on<HomeRefreshRequested>(_onStarted);
     on<_NotificationsUpdated>(_onNotificationsUpdated);
+    on<_ActivationUpdated>(_onActivationUpdated);
     _notificationsSub = _notificationsCubit.stream.listen(
       (s) => add(_NotificationsUpdated(s.unreadCount)),
+    );
+    _activationSub = _activationCubit.stream.listen(
+      (isPending) => add(_ActivationUpdated(isPending)),
     );
   }
 
   @override
   Future<void> close() {
     _notificationsSub.cancel();
+    _activationSub.cancel();
     return super.close();
   }
 
@@ -60,8 +75,20 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     emit(state.copyWith(unreadNotificationCount: event.unreadCount));
   }
 
+  void _onActivationUpdated(
+    _ActivationUpdated event,
+    Emitter<HomeState> emit,
+  ) {
+    emit(state.copyWith(isProfilePending: event.isPending));
+  }
+
   Future<void> _onStarted(HomeEvent event, Emitter<HomeState> emit) async {
     final isSeller = event.isSeller;
+
+    // Re-check activation on every load/refresh — it's flipped by an admin
+    // on the dashboard, so a manual pull-to-refresh is the only way this
+    // bloc would otherwise notice approval happened mid-session.
+    _activationCubit.refresh();
 
     // Immediately render the page with skeletons in every section.
     emit(
@@ -76,6 +103,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         summaryLoading: true,
         sellerPrivateLoading: isSeller,
         featuredBirdsLoading: true,
+        isProfilePending: _activationCubit.state,
       ),
     );
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
+import '../../../../../core/widgets/pending_approval_banner.dart';
 import '../../viewmodel/home_bloc.dart';
 import '../widgets/home_account_row.dart';
 import '../widgets/home_top_bar.dart';
@@ -15,6 +16,7 @@ import '../../../auctions/view/pages/auction_type_select_page.dart';
 import '../../../auctions/viewmodel/auctions_bloc.dart';
 import '../../../cart/view/pages/cart_page.dart';
 import '../../../cart/viewmodel/cart_bloc.dart';
+import '../../../complaints/view/pages/account_approval_complaint_page.dart';
 import '../../../notifications/view/pages/notifications_page.dart';
 import '../../../profile/view/pages/profile_page.dart';
 import '../../../profile/viewmodel/profile_bloc.dart';
@@ -32,10 +34,11 @@ import '../../../subscription/view/pages/packages_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/utils/auction_labels.dart';
+import '../../../../core/locale/localized_text.dart';
 import '../../model/announcement_model.dart';
 
 class HomePage extends StatelessWidget {
-  HomePage({super.key});
+  const HomePage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +57,7 @@ class HomePage extends StatelessWidget {
 }
 
 class _HomeView extends StatefulWidget {
-  _HomeView();
+  const _HomeView();
 
   @override
   State<_HomeView> createState() => _HomeViewState();
@@ -93,6 +96,7 @@ class _HomeViewState extends State<_HomeView> {
         'desc': a.description,
         'seller': a.sellerNickname,
         'price': a.currentPrice,
+        'currency': a.currency,
         'timeLabel': timeLabel,
         'isFavorite': false,
         'color': 0xFF3E7B52,
@@ -118,6 +122,7 @@ class _HomeViewState extends State<_HomeView> {
         'name': a.title.isNotEmpty ? a.title : ring,
         'seller': a.sellerNickname,
         'price': a.currentPrice,
+        'currency': a.currency,
         'views': '0',
         'rating': '0.0',
         'days': '${seconds ~/ 86400}',
@@ -366,6 +371,7 @@ class _HomeViewState extends State<_HomeView> {
                     isSeller: isSeller,
                     unreadCount: homeState.unreadNotificationCount,
                     sellerNickname: homeState.sellerSummary?.nickname,
+                    isPending: homeState.isProfilePending,
                   ),
                   body: SafeArea(
                     child: Stack(
@@ -397,12 +403,12 @@ class _HomeViewState extends State<_HomeView> {
                                 ),
                                 onMenuPressed: () =>
                                     _scaffoldKey.currentState?.openEndDrawer(),
-                                onAvatarTap: () {
+                                onAvatarTap: () async {
                                   final profileType =
                                       (authUser?.isSeller ?? false)
                                       ? 'Seller'
                                       : 'Customer';
-                                  Navigator.push(
+                                  await Navigator.push(
                                     context,
                                     MaterialPageRoute(
                                       builder: (_) => BlocProvider(
@@ -415,20 +421,28 @@ class _HomeViewState extends State<_HomeView> {
                                       ),
                                     ),
                                   );
+                                  // Profile hosts the badges preview, which
+                                  // can spend points (badge purchase) — the
+                                  // Home FAB/balance would otherwise keep
+                                  // showing the pre-purchase total.
+                                  if (context.mounted) {
+                                    context.read<HomeBloc>().add(
+                                      HomeRefreshRequested(isSeller: isSeller),
+                                    );
+                                  }
                                 },
                               ),
                               HomeAccountRow(
                                 isServiceProvider: isSeller,
                                 isProfileSwitching: isProfileSwitching,
-                                pointsLabel: '$currentPointsBalance',
-                                pointsBalance: currentPointsBalance,
                                 onToggle: (wantSeller) {
                                   if (isProfileSwitching || authUser == null) {
                                     return;
                                   }
                                   if (wantSeller && authUser.isSeller) return;
-                                  if (!wantSeller && authUser.isCustomer)
+                                  if (!wantSeller && authUser.isCustomer) {
                                     return;
+                                  }
                                   if (wantSeller) {
                                     context.read<AuthBloc>().add(
                                       AuthBecomeSellerRequested(),
@@ -457,6 +471,27 @@ class _HomeViewState extends State<_HomeView> {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
+                                        if (homeState.isProfilePending)
+                                          PendingApprovalBanner(
+                                            message: localizedText(
+                                              ar:
+                                                  'حسابك قيد مراجعة الإدارة حاليًا. يمكنك تسجيل الدخول ومشاهدة الرئيسية، لكن الإجراءات الأخرى (كالمزايدة أو إضافة عناصر) لن تكون متاحة إلا بعد التفعيل. يمكنك تقديم شكوى إذا استغرق الأمر وقتًا طويلًا.',
+                                              en:
+                                                  'Your account is pending admin approval. You can log in and browse Home, but other actions (bidding, listing items, etc.) unlock after activation. You can submit a complaint if this is taking too long.',
+                                            ),
+                                            actionLabel: localizedText(
+                                              ar: 'تقديم شكوى',
+                                              en: 'Submit a complaint',
+                                            ),
+                                            onActionPressed: () =>
+                                                Navigator.push(
+                                              context,
+                                              MaterialPageRoute(
+                                                builder: (_) =>
+                                                    const AccountApprovalComplaintPage(),
+                                              ),
+                                            ),
+                                          ),
                                         if (!isSeller)
                                           CustomerHomeBody(
                                             homeState: homeState,
@@ -481,8 +516,11 @@ class _HomeViewState extends State<_HomeView> {
                             ],
                           ),
                         ),
-                        // Add button pinned at bottom center (sellers only)
-                        if (isSeller)
+                        // Add button pinned at bottom center (sellers only,
+                        // hidden while pending — every add flow it opens
+                        // would just 403 on submit until the account is
+                        // activated).
+                        if (isSeller && !homeState.isProfilePending)
                           Positioned(
                             bottom: 16,
                             left: 0,
@@ -520,11 +558,21 @@ class _HomeViewState extends State<_HomeView> {
                   ),
                   floatingActionButton: FloatingActionButton(
                     heroTag: 'fab_points',
-                    onPressed: () => PointsSystemModal.show(
-                      context,
-                      pointsBalance: currentPointsBalance,
-                      isSeller: isSeller,
-                    ),
+                    onPressed: () async {
+                      await PointsSystemModal.show(
+                        context,
+                        pointsBalance: currentPointsBalance,
+                        isSeller: isSeller,
+                      );
+                      // The modal (and any badge/offer redemption drilled
+                      // into from it) can spend points — refresh so the
+                      // FAB/home balance reflects the new total once closed.
+                      if (context.mounted) {
+                        context.read<HomeBloc>().add(
+                          HomeRefreshRequested(isSeller: isSeller),
+                        );
+                      }
+                    },
                     backgroundColor: AppColors.primary,
                     shape: CircleBorder(),
                     child: Icon(
@@ -550,7 +598,7 @@ class _AddOptionTile extends StatelessWidget {
   final String subtitle;
   final VoidCallback onTap;
 
-  _AddOptionTile({
+  const _AddOptionTile({
     required this.icon,
     required this.color,
     required this.title,
@@ -625,7 +673,7 @@ class _AddOptionTile extends StatelessWidget {
 class _WheelFloatingIcon extends StatefulWidget {
   final VoidCallback onTap;
 
-  _WheelFloatingIcon({required this.onTap});
+  const _WheelFloatingIcon({required this.onTap});
 
   @override
   State<_WheelFloatingIcon> createState() => _WheelFloatingIconState();

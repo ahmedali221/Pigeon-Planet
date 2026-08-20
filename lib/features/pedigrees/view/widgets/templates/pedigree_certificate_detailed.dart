@@ -529,8 +529,12 @@ class _CertificateNodeCard extends StatelessWidget {
                                     .floor(),
                               );
 
+                        // Name/facts/description are pedigree data — always
+                        // pasted in English/Latin script — so this stays LTR
+                        // like the rest of the certificate instead of
+                        // flipping back to RTL.
                         return Directionality(
-                          textDirection: TextDirection.rtl,
+                          textDirection: TextDirection.ltr,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [

@@ -13,7 +13,7 @@ import '../../../../l10n/app_localizations.dart';
 class ComplaintDetailPage extends StatelessWidget {
   final ComplaintModel initialComplaint;
 
-  ComplaintDetailPage({super.key, required this.initialComplaint});
+  const ComplaintDetailPage({super.key, required this.initialComplaint});
 
   @override
   Widget build(BuildContext context) {
@@ -110,7 +110,7 @@ class ComplaintDetailPage extends StatelessWidget {
 class _StatusCard extends StatelessWidget {
   final ComplaintModel complaint;
 
-  _StatusCard({required this.complaint});
+  const _StatusCard({required this.complaint});
 
   Color get _color => switch (complaint.status) {
         'open' => AppColors.orange,
@@ -180,7 +180,7 @@ class _StatusCard extends StatelessWidget {
 class _DetailsCard extends StatelessWidget {
   final ComplaintModel complaint;
 
-  _DetailsCard({required this.complaint});
+  const _DetailsCard({required this.complaint});
 
   @override
   Widget build(BuildContext context) {
@@ -198,12 +198,14 @@ class _DetailsCard extends StatelessWidget {
             label: AppLocalizations.of(context).complaintNumber,
             value: '#${complaint.id}',
           ),
-          Divider(height: 1, indent: 16, endIndent: 16),
-          _DetailRow(
-            icon: Icons.payment_rounded,
-            label: AppLocalizations.of(context).paymentRequest,
-            value: '#${complaint.paymentRequestId}',
-          ),
+          if (complaint.hasPaymentRequest) ...[
+            Divider(height: 1, indent: 16, endIndent: 16),
+            _DetailRow(
+              icon: Icons.payment_rounded,
+              label: AppLocalizations.of(context).paymentRequest,
+              value: '#${complaint.paymentRequestId}',
+            ),
+          ],
           Divider(height: 1, indent: 16, endIndent: 16),
           _DetailRow(
             icon: Icons.category_outlined,
@@ -243,7 +245,7 @@ class _DetailRow extends StatelessWidget {
   final String label;
   final String value;
 
-  _DetailRow({
+  const _DetailRow({
     required this.icon,
     required this.label,
     required this.value,
@@ -285,7 +287,7 @@ class _DetailRow extends StatelessWidget {
 class _DescriptionCard extends StatelessWidget {
   final ComplaintModel complaint;
 
-  _DescriptionCard({required this.complaint});
+  const _DescriptionCard({required this.complaint});
 
   @override
   Widget build(BuildContext context) {
@@ -328,7 +330,7 @@ class _DescriptionCard extends StatelessWidget {
 class _AdminNoteCard extends StatelessWidget {
   final String adminNote;
 
-  _AdminNoteCard({required this.adminNote});
+  const _AdminNoteCard({required this.adminNote});
 
   @override
   Widget build(BuildContext context) {
@@ -378,7 +380,7 @@ class _CancelCard extends StatelessWidget {
   final bool isCancelling;
   final VoidCallback onCancel;
 
-  _CancelCard({required this.isCancelling, required this.onCancel});
+  const _CancelCard({required this.isCancelling, required this.onCancel});
 
   @override
   Widget build(BuildContext context) {

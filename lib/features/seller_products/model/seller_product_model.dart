@@ -6,6 +6,7 @@ class SellerProductModel extends Equatable {
   final String title;
   final String description;
   final double price;
+  final String currency;
   final int count;
   final String status; // available | sold | inactive
   final bool isMarketListed;
@@ -22,6 +23,7 @@ class SellerProductModel extends Equatable {
     required this.title,
     required this.description,
     required this.price,
+    this.currency = 'EGP',
     required this.count,
     required this.status,
     required this.isMarketListed,
@@ -76,6 +78,7 @@ class SellerProductModel extends Equatable {
           : (json['title'] as String? ?? json['name'] as String? ?? ''),
       description: json['description'] as String? ?? '',
       price: double.tryParse(json['price']?.toString() ?? '0') ?? 0.0,
+      currency: json['currency'] as String? ?? 'EGP',
       count: json['count'] as int? ?? 0,
       status: json['status'] as String? ?? 'available',
       isMarketListed: json['is_market_listed'] as bool? ?? false,
@@ -110,6 +113,7 @@ class SellerProductModel extends Equatable {
     title: title ?? this.title,
     description: description ?? this.description,
     price: price ?? this.price,
+    currency: currency,
     count: count ?? this.count,
     status: status ?? this.status,
     isMarketListed: isMarketListed ?? this.isMarketListed,
@@ -128,6 +132,7 @@ class SellerProductModel extends Equatable {
     category,
     title,
     price,
+    currency,
     count,
     status,
     isMarketListed,

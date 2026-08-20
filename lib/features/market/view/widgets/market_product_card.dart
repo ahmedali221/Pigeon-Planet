@@ -12,7 +12,7 @@ class MarketProductCard extends StatelessWidget {
   final ProductModel product;
   final VoidCallback onTap;
 
-  MarketProductCard({
+  const MarketProductCard({
     super.key,
     required this.product,
     required this.onTap,
@@ -179,8 +179,9 @@ class MarketProductCard extends StatelessWidget {
                 children: [
                   // price — start (right in RTL)
                   product.price > 0
-                      ? PriceText(
+                      ? DualPriceText(
                           product.price,
+                          product.currency,
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,

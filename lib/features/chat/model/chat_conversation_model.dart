@@ -43,15 +43,20 @@ class ChatConversationModel extends Equatable {
     );
   }
 
-  ChatConversationModel copyWith({int? unreadCount, bool? isActive}) {
+  ChatConversationModel copyWith({
+    int? unreadCount,
+    bool? isActive,
+    String? lastMessage,
+    DateTime? lastMessageAt,
+  }) {
     return ChatConversationModel(
       id: id,
       customerId: customerId,
       customerNickname: customerNickname,
       sellerId: sellerId,
       sellerNickname: sellerNickname,
-      lastMessage: lastMessage,
-      lastMessageAt: lastMessageAt,
+      lastMessage: lastMessage ?? this.lastMessage,
+      lastMessageAt: lastMessageAt ?? this.lastMessageAt,
       unreadCount: unreadCount ?? this.unreadCount,
       isActive: isActive ?? this.isActive,
     );

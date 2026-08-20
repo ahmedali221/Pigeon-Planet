@@ -12,6 +12,7 @@ class BidModel {
   final String? bidderUsername;
   final String? bidderPhone;
   final double amount;
+  final String currency;
   final String bidMode;
   final DateTime created;
   final bool isWinningBid;
@@ -24,6 +25,7 @@ class BidModel {
     this.bidderUsername,
     this.bidderPhone,
     required this.amount,
+    this.currency = 'EGP',
     this.bidMode = BidMode.instant,
     required this.created,
     required this.isWinningBid,
@@ -37,6 +39,7 @@ class BidModel {
         bidderUsername: json['bidder_username'] as String?,
         bidderPhone: json['bidder_phone'] as String?,
         amount: double.parse(json['amount'].toString()),
+        currency: json['currency'] as String? ?? 'EGP',
         bidMode: json['bid_mode'] as String? ?? BidMode.instant,
         created: DateTime.parse(json['created'] as String),
         isWinningBid: json['is_winning_bid'] as bool? ?? false,

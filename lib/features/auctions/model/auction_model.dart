@@ -19,6 +19,7 @@ class AuctionModel {
   final bool isEnded;
   final double minBidIncrement;
   final double currentPrice;
+  final String currency;
   final int itemCount;
   final List<AuctionItemModel> items;
   final bool isOwner;
@@ -70,6 +71,7 @@ class AuctionModel {
     required this.isEnded,
     required this.minBidIncrement,
     this.currentPrice = 0.0,
+    this.currency = 'EGP',
     this.itemCount = 0,
     this.items = const [],
     this.isOwner = false,
@@ -148,6 +150,8 @@ class AuctionModel {
           double.parse((json['min_bid_increment'] ?? '1.00').toString()),
       currentPrice: double.tryParse(json['current_price']?.toString() ?? '') ??
           (items.isNotEmpty ? items.first.currentPrice : 0.0),
+      currency: json['currency'] as String? ??
+          (items.isNotEmpty ? items.first.currency : 'EGP'),
       itemCount: json['item_count'] as int? ?? 0,
       items: items,
       isOwner: json['is_owner'] as bool? ?? false,

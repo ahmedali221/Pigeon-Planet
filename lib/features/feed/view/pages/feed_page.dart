@@ -396,8 +396,9 @@ class _AuctionFeedCard extends StatelessWidget {
                   ],
                 ),
                 SizedBox(height: 8),
-                PriceText(
+                DualPriceText(
                   item.currentPrice,
+                  item.currency,
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,

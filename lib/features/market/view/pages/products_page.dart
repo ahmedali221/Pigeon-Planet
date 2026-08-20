@@ -10,7 +10,7 @@ import 'product_detail_page.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class ProductsPage extends StatelessWidget {
-  ProductsPage({super.key});
+  const ProductsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -187,7 +187,7 @@ class ProductsPage extends StatelessWidget {
 
 class _SortButton extends StatelessWidget {
   final String? activeOrdering;
-  _SortButton({this.activeOrdering});
+  const _SortButton({this.activeOrdering});
 
   List<({String label, String? value})> _options(AppLocalizations l) => [
         (label: l.newest, value: null),
@@ -276,7 +276,7 @@ class _SortButton extends StatelessWidget {
 // ── Header ────────────────────────────────────────────────────────────────────
 class _ProductsHeader extends StatelessWidget {
   final String title;
-  _ProductsHeader({required this.title});
+  const _ProductsHeader({required this.title});
 
   @override
   Widget build(BuildContext context) {

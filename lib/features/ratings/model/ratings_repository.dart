@@ -1,9 +1,7 @@
 import 'package:dartz/dartz.dart';
 
 import '../../../core/error/failures.dart';
-import 'comment_model.dart';
 import 'datasources/ratings_remote_datasource.dart';
-import 'rating_model.dart';
 
 abstract class RatingsRepository {
   Future<Either<Failure, RatingPageResult>> getAssetRatings(

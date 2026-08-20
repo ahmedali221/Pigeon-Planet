@@ -19,7 +19,7 @@ import 'pigeon_id_form_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
 class PigeonIdCardPage extends StatelessWidget {
-  PigeonIdCardPage({super.key});
+  const PigeonIdCardPage({super.key});
 
   void _confirmDelete(BuildContext context, int id) {
     showDialog<void>(
@@ -465,7 +465,7 @@ class _InfoRow extends StatelessWidget {
   final Color? valueColor;
   final bool bold;
 
-  _InfoRow({
+  const _InfoRow({
     required this.icon,
     required this.label,
     required this.value,
@@ -508,7 +508,7 @@ class _InfoRow extends StatelessWidget {
 
 class _BirdPedigreesSection extends StatelessWidget {
   final int birdId;
-  _BirdPedigreesSection({required this.birdId});
+  const _BirdPedigreesSection({required this.birdId});
 
   @override
   Widget build(BuildContext context) {
@@ -606,7 +606,7 @@ class _BirdPedigreesSection extends StatelessWidget {
 
 class _PedigreeDocTile extends StatelessWidget {
   final PedigreeDocumentModel doc;
-  _PedigreeDocTile({required this.doc});
+  const _PedigreeDocTile({required this.doc});
 
   static final _statusColors = {
     'uploaded': AppColors.orange,
@@ -666,7 +666,7 @@ class _PedigreeDocTile extends StatelessWidget {
 
 class _PhotoStrip extends StatelessWidget {
   final List<String> paths;
-  _PhotoStrip({required this.paths});
+  const _PhotoStrip({required this.paths});
 
   @override
   Widget build(BuildContext context) {

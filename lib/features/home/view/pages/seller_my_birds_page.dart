@@ -15,7 +15,7 @@ import '../../../pigeon_id/viewmodel/pigeon_id_bloc.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class SellerMyBirdsPage extends StatelessWidget {
-  SellerMyBirdsPage({super.key, this.mineOnly = true});
+  const SellerMyBirdsPage({super.key, this.mineOnly = true});
 
   final bool mineOnly;
 
@@ -31,7 +31,7 @@ class SellerMyBirdsPage extends StatelessWidget {
 }
 
 class _SellerMyBirdsView extends StatefulWidget {
-  _SellerMyBirdsView();
+  const _SellerMyBirdsView();
 
   @override
   State<_SellerMyBirdsView> createState() => _SellerMyBirdsViewState();
@@ -183,7 +183,7 @@ class _FilterBar extends StatelessWidget {
   final ValueChanged<String?> onGenderChanged;
   final ValueChanged<String?> onAuctionChanged;
 
-  _FilterBar({
+  const _FilterBar({
     required this.genderFilter,
     required this.auctionFilter,
     required this.availableIdsLoaded,
@@ -266,7 +266,7 @@ class _FilterChip extends StatelessWidget {
   final bool loading;
   final VoidCallback onTap;
 
-  _FilterChip({
+  const _FilterChip({
     required this.label,
     required this.selected,
     required this.onTap,
@@ -312,7 +312,7 @@ class _FilterChip extends StatelessWidget {
 
 class _EmptyState extends StatelessWidget {
   final VoidCallback onAdd;
-  _EmptyState({required this.onAdd});
+  const _EmptyState({required this.onAdd});
 
   @override
   Widget build(BuildContext context) {
@@ -359,7 +359,7 @@ class _EmptyState extends StatelessWidget {
 
 class _NoResultsState extends StatelessWidget {
   final VoidCallback onClear;
-  _NoResultsState({required this.onClear});
+  const _NoResultsState({required this.onClear});
 
   @override
   Widget build(BuildContext context) {
@@ -399,7 +399,7 @@ class _NoResultsState extends StatelessWidget {
 
 class _BirdListTile extends StatelessWidget {
   final BirdSummaryModel bird;
-  _BirdListTile({required this.bird});
+  const _BirdListTile({required this.bird});
 
   @override
   Widget build(BuildContext context) {
@@ -508,8 +508,9 @@ class _BirdListTile extends StatelessWidget {
                           ),
                         if (bird.price > 0) ...[
                           SizedBox(width: 8),
-                          PriceText(
+                          DualPriceText(
                             bird.price,
+                            bird.currency,
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
@@ -541,7 +542,7 @@ class _BirdListTile extends StatelessWidget {
 class _Badge extends StatelessWidget {
   final String label;
   final Color color;
-  _Badge({required this.label, required this.color});
+  const _Badge({required this.label, required this.color});
 
   @override
   Widget build(BuildContext context) {

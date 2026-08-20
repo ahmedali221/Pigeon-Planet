@@ -10,6 +10,7 @@ class AuctionItemModel {
   final double startingPrice;
   final double? requiredPrice;
   final double currentPrice;
+  final String currency;
   final String? currentHighestBidder;
   final bool hasBids;
   final double? myBidAmount;
@@ -43,6 +44,7 @@ class AuctionItemModel {
     required this.startingPrice,
     this.requiredPrice,
     required this.currentPrice,
+    this.currency = 'EGP',
     this.currentHighestBidder,
     this.hasBids = false,
     this.myBidAmount,
@@ -92,6 +94,7 @@ class AuctionItemModel {
       startingPrice: double.parse(json['starting_price'].toString()),
       requiredPrice: _decimal(json['required_price']),
       currentPrice: double.parse(json['current_price'].toString()),
+      currency: json['currency'] as String? ?? 'EGP',
       currentHighestBidder: json['current_highest_bidder'] as String?,
       hasBids: json['has_bids'] as bool? ?? false,
       myBidAmount: _decimal(json['my_bid_amount']),

@@ -4,12 +4,12 @@ import '../../../../../core/constants/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class HomeSellerDemoSection extends StatelessWidget {
-  HomeSellerDemoSection({super.key});
+  const HomeSellerDemoSection({super.key});
 
-  static Color _accent = AppColors.primary;
-  static Color _accentDark = AppColors.primaryDark;
-  static Color _accentLight = AppColors.primaryLight;
-  static Color _accentMid = Color(0xFF43A047);
+  static final Color _accent = AppColors.primary;
+  static final Color _accentDark = AppColors.primaryDark;
+  static final Color _accentLight = AppColors.primaryLight;
+  static final Color _accentMid = Color(0xFF43A047);
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +51,7 @@ class HomeSellerDemoSection extends StatelessWidget {
 // Referral Program Card
 // ─────────────────────────────────────────────────────────────────────────────
 class _ReferralCard extends StatefulWidget {
-  _ReferralCard();
+  const _ReferralCard();
 
   @override
   State<_ReferralCard> createState() => _ReferralCardState();
@@ -285,7 +285,7 @@ class _StatBox extends StatelessWidget {
   final String label;
   final Color valueColor;
 
-  _StatBox({
+  const _StatBox({
     required this.value,
     required this.label,
     this.valueColor = AppColors.textPrimary,
@@ -314,7 +314,7 @@ class _StatBox extends StatelessWidget {
 }
 
 class _VDivider extends StatelessWidget {
-  _VDivider();
+  const _VDivider();
 
   @override
   Widget build(BuildContext context) {

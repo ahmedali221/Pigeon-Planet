@@ -17,7 +17,7 @@ import '../../../../l10n/app_localizations.dart';
 class LuckyWheelPage extends StatelessWidget {
   final bool isSeller;
 
-  LuckyWheelPage({super.key, required this.isSeller});
+  const LuckyWheelPage({super.key, required this.isSeller});
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +34,7 @@ class LuckyWheelPage extends StatelessWidget {
 class _LuckyWheelView extends StatefulWidget {
   final bool isSeller;
 
-  _LuckyWheelView({required this.isSeller});
+  const _LuckyWheelView({required this.isSeller});
 
   @override
   State<_LuckyWheelView> createState() => _LuckyWheelViewState();
@@ -85,9 +85,14 @@ class _LuckyWheelViewState extends State<_LuckyWheelView>
       if (spinResult != null) {
         showModalBottomSheet(
           context: context,
+          useRootNavigator: true,
+          isScrollControlled: true,
           backgroundColor: Colors.white,
           shape: const RoundedRectangleBorder(
             borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          ),
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.85,
           ),
           isDismissible: false,
           enableDrag: false,
@@ -177,13 +182,14 @@ class _LuckyWheelViewState extends State<_LuckyWheelView>
       physics: const BouncingScrollPhysics(),
       child: Column(
         children: [
-          _WheelInfoHeader(
-            isSeller: widget.isSeller,
-            remainingAttempts: remainingAttempts,
-            hasPrizes: hasPrizes,
-          ),
-
-          SizedBox(height: 12 * s),
+          if (remainingAttempts > 0) ...[
+            _WheelInfoHeader(
+              isSeller: widget.isSeller,
+              remainingAttempts: remainingAttempts,
+              hasPrizes: hasPrizes,
+            ),
+            SizedBox(height: 12 * s),
+          ],
 
           _AttemptsStatusCard(
             remainingAttempts: remainingAttempts,
@@ -259,7 +265,8 @@ class _WheelInfoHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  AppLocalizations.of(context).wheelTurnAvailable,
+                  AppLocalizations.of(context)
+                      .wheelSpinsAvailableCount(remainingAttempts),
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 17 * s,

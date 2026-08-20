@@ -11,6 +11,7 @@ import '../../../auctions/view/pages/auction_detail_page.dart';
 import '../../../auctions/view/pages/auction_edit_page.dart';
 import '../../../auctions/view/pages/finished_auction_page.dart';
 import '../../../auctions/view/pages/my_auction_birds_page.dart';
+import '../../../auctions/view/widgets/auction_reactivate_sheet.dart';
 import '../../../auctions/viewmodel/auctions_bloc.dart';
 import '../../../support/view/widgets/support_lock_dialog.dart';
 
@@ -415,9 +416,19 @@ class _AuctionListTile extends StatelessWidget {
         : a.isEnded
         ? AppLocalizations.of(context).statusEnded
         : AppLocalizations.of(context).statusUpcoming;
-    // Sellers may only edit/delete an auction before it starts — once it's
-    // live, only the support team can change or remove it.
+    // Sellers may only edit an auction before it starts — once it's live,
+    // only the support team can change it.
     final hasStarted = !DateTime.now().isBefore(a.startTime);
+    final isSettled =
+        a.status == 'cancelled' || a.status == 'closed' || a.status == 'ended';
+    // Only a CANCELLED auction stays self-deletable after start — CLOSED/
+    // ENDED auctions are never seller-deletable per
+    // AuctionService._validate_auction_deletable, regardless of bidders.
+    final canDeleteAfterStart = a.status == 'cancelled';
+    final deleteLocked = hasStarted && !canDeleteAfterStart;
+    // Same zero-bidder safety bar as deletion — a settled auction with no
+    // real activity can be relisted directly instead of through support.
+    final canReactivate = isSettled && a.biddersCount == 0;
 
     return Container(
       margin: EdgeInsets.only(bottom: 12),
@@ -523,8 +534,9 @@ class _AuctionListTile extends StatelessWidget {
                     SizedBox(height: 10),
                     Row(
                       children: [
-                        PriceText(
+                        DualPriceText(
                           a.currentPrice,
+                          a.currency,
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
@@ -580,7 +592,7 @@ class _AuctionListTile extends StatelessWidget {
                   ),
                 );
               } else if (value == 'delete') {
-                if (hasStarted) {
+                if (deleteLocked) {
                   showSupportLockDialog(
                     context,
                     message: AppLocalizations.of(
@@ -592,6 +604,8 @@ class _AuctionListTile extends StatelessWidget {
                 _confirmDelete(context);
               } else if (value == 'cancel') {
                 _confirmCancel(context);
+              } else if (value == 'reactivate') {
+                showReactivateAuctionSheet(context, auctionId: a.id);
               } else if (value == 'detail') {
                 _openDetail(context);
               }
@@ -642,6 +656,25 @@ class _AuctionListTile extends StatelessWidget {
                       Text(
                         AppLocalizations.of(context).cancel,
                         style: TextStyle(color: Colors.red.shade400),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              if (canReactivate) ...[
+                PopupMenuItem(
+                  value: 'reactivate',
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.restart_alt_rounded,
+                        size: 18,
+                        color: AppColors.success,
+                      ),
+                      SizedBox(width: 8),
+                      Text(
+                        AppLocalizations.of(context).reactivateAuction,
+                        style: TextStyle(color: AppColors.success),
                       ),
                     ],
                   ),

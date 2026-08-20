@@ -40,6 +40,7 @@ class AuthRepositoryImpl implements AuthRepository {
     required String password,
     required String country,
     required String username,
+    String? loftName,
     String? avatarPath,
   }) async {
     try {
@@ -48,6 +49,7 @@ class AuthRepositoryImpl implements AuthRepository {
         password: password,
         country: country,
         username: username,
+        loftName: loftName,
         avatarPath: avatarPath,
       );
       return Right(user);
@@ -73,6 +75,7 @@ class AuthRepositoryImpl implements AuthRepository {
     required String country,
     required String username,
     required String loftName,
+    required String currency,
     String? avatarPath,
   }) async {
     try {
@@ -82,6 +85,7 @@ class AuthRepositoryImpl implements AuthRepository {
         country: country,
         username: username,
         loftName: loftName,
+        currency: currency,
         avatarPath: avatarPath,
       );
       return Right(user);
@@ -137,9 +141,15 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<Either<Failure, void>> createSellerProfile({String? loftName}) async {
+  Future<Either<Failure, void>> createSellerProfile({
+    String? loftName,
+    String? currency,
+  }) async {
     try {
-      await remoteDataSource.createSellerProfile(loftName: loftName);
+      await remoteDataSource.createSellerProfile(
+        loftName: loftName,
+        currency: currency,
+      );
       return const Right(null);
     } on ApiException catch (e) {
       return Left(_mapApiException(e));

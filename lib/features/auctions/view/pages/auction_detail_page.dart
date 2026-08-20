@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
+import '../../../../../core/widgets/local_datetime_text.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../../core/widgets/price_text.dart';
 import '../../../../../l10n/app_localizations.dart';
@@ -17,6 +18,7 @@ import '../../model/auction_model.dart';
 import '../../viewmodel/auctions_bloc.dart';
 import '../../../sponsors/view/widgets/sponsors_section.dart';
 import '../../../support/view/widgets/support_lock_dialog.dart';
+import '../widgets/auction_reactivate_sheet.dart';
 import 'auction_edit_page.dart';
 import 'auction_item_detail_page.dart';
 
@@ -167,6 +169,19 @@ class _AuctionOverviewView extends StatelessWidget {
                 final auction = state.selectedAuction;
                 if (auction == null) return const SizedBox.shrink();
                 final hasStarted = !DateTime.now().isBefore(auction.startTime);
+                final isSettled = auction.status == 'cancelled' ||
+                    auction.status == 'closed' ||
+                    auction.status == 'ended';
+                // Only a CANCELLED auction stays self-deletable after start
+                // — CLOSED/ENDED auctions are never seller-deletable per
+                // AuctionService._validate_auction_deletable, regardless of
+                // bidders.
+                final canDeleteAfterStart = auction.status == 'cancelled';
+                final deleteLocked = hasStarted && !canDeleteAfterStart;
+                // Reactivation stays available for any settled status with
+                // zero bidders, per AuctionService._validate_auction_reactivatable.
+                final canReactivate =
+                    isSettled && auction.biddersCount == 0;
                 return Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -214,7 +229,7 @@ class _AuctionOverviewView extends StatelessWidget {
                         onPressed: state.isDeleting
                             ? null
                             : () {
-                                if (hasStarted) {
+                                if (deleteLocked) {
                                   showSupportLockDialog(
                                     context,
                                     message: l.auctionLockedAfterStartNote,
@@ -224,6 +239,18 @@ class _AuctionOverviewView extends StatelessWidget {
                                 _confirmDelete(context, auction.id);
                               },
                       ),
+                      if (canReactivate)
+                        IconButton(
+                          icon: const Icon(
+                            Icons.restart_alt_rounded,
+                            color: Colors.white,
+                          ),
+                          tooltip: l.reactivateAuction,
+                          onPressed: () => showReactivateAuctionSheet(
+                            context,
+                            auctionId: auction.id,
+                          ),
+                        ),
                     ],
                     if (auction.isOwner && auction.isActive)
                       IconButton(
@@ -400,9 +427,6 @@ class _AuctionEventRow extends StatelessWidget {
     required this.created,
   });
 
-  String _formatDate(DateTime dt) =>
-      '${dt.day}/${dt.month}/${dt.year}  ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -443,8 +467,8 @@ class _AuctionEventRow extends StatelessWidget {
                 ],
                 if (created != null) ...[
                   const SizedBox(height: 3),
-                  Text(
-                    _formatDate(created!),
+                  LocalDateTimeText(
+                    created!,
                     style: const TextStyle(
                       color: AppColors.textHint,
                       fontSize: 11,
@@ -483,9 +507,7 @@ class _AuctionHeaderState extends State<_AuctionHeader> {
     super.dispose();
   }
 
-  String _formatDate(DateTime dt) {
-    return '${dt.day}/${dt.month}/${dt.year}  ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
-  }
+  String _formatDate(DateTime dt) => context.localDateTimeString(dt);
 
   String _timeRemaining(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -609,7 +631,13 @@ class _AuctionHeaderState extends State<_AuctionHeader> {
               children: [
                 _InfoChip(
                   icon: Icons.trending_up_rounded,
-                  label: l.minBidLabel(context.priceString(auction.minBidIncrement)),
+                  label: l.minBidLabel(
+                    context.ownerAwarePriceString(
+                      auction.minBidIncrement,
+                      auction.currency,
+                      isOwner: auction.isOwner,
+                    ),
+                  ),
                   color: AppColors.orange,
                 ),
                 _InfoChip(
@@ -911,8 +939,10 @@ class _AuctionItemCard extends StatelessWidget {
                                     fontSize: 11,
                                     color:
                                         AppColors.textSecondary)),
-                            PriceText(
+                            OwnerAwarePriceText(
                               item.currentPrice,
+                              item.currency,
+                              isOwner: auction.isOwner,
                               style: const TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.bold,

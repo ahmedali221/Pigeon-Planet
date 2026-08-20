@@ -18,7 +18,7 @@ class RatingsSection extends StatelessWidget {
   /// Pass true only for customer profiles — guards the "Rate" button.
   final bool canRate;
 
-  RatingsSection({
+  const RatingsSection({
     super.key,
     required this.targetType,
     required this.targetId,
@@ -51,7 +51,7 @@ class _RatingsSectionBody extends StatelessWidget {
   final int targetId;
   final bool canRate;
 
-  _RatingsSectionBody({
+  const _RatingsSectionBody({
     required this.targetType,
     required this.targetId,
     required this.canRate,
@@ -177,7 +177,7 @@ class _LoadMoreButton extends StatelessWidget {
   final bool loading;
   final VoidCallback onTap;
 
-  _LoadMoreButton({required this.loading, required this.onTap});
+  const _LoadMoreButton({required this.loading, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -209,7 +209,7 @@ class _SectionHeader extends StatelessWidget {
   final VoidCallback onRate;
   final VoidCallback onComment;
 
-  _SectionHeader({
+  const _SectionHeader({
     required this.avgStars,
     required this.ratingsCount,
     required this.canRate,
@@ -266,7 +266,7 @@ class _SectionHeader extends StatelessWidget {
 
 class _SubHeading extends StatelessWidget {
   final String text;
-  _SubHeading(this.text);
+  const _SubHeading(this.text);
 
   @override
   Widget build(BuildContext context) {
@@ -285,7 +285,7 @@ class _SubHeading extends StatelessWidget {
 
 class _RatingTile extends StatelessWidget {
   final RatingModel rating;
-  _RatingTile({required this.rating});
+  const _RatingTile({required this.rating});
 
   @override
   Widget build(BuildContext context) {
@@ -345,7 +345,7 @@ class _RatingTile extends StatelessWidget {
 
 class _CommentTile extends StatelessWidget {
   final CommentModel comment;
-  _CommentTile({required this.comment});
+  const _CommentTile({required this.comment});
 
   @override
   Widget build(BuildContext context) {
@@ -392,7 +392,7 @@ class _RatingBottomSheet extends StatefulWidget {
   final RatingTargetType targetType;
   final int targetId;
 
-  _RatingBottomSheet({required this.targetType, required this.targetId});
+  const _RatingBottomSheet({required this.targetType, required this.targetId});
 
   @override
   State<_RatingBottomSheet> createState() => _RatingBottomSheetState();
@@ -509,7 +509,7 @@ class _CommentBottomSheet extends StatefulWidget {
   final RatingTargetType targetType;
   final int targetId;
 
-  _CommentBottomSheet({required this.targetType, required this.targetId});
+  const _CommentBottomSheet({required this.targetType, required this.targetId});
 
   @override
   State<_CommentBottomSheet> createState() => _CommentBottomSheetState();

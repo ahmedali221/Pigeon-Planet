@@ -28,9 +28,20 @@ abstract class AuctionsRemoteDataSource {
   Future<AuctionModel> createAuction(AuctionCreatePayload payload);
   Future<void> cancelAuction(int id);
   Future<void> closeAuction(int id);
-  Future<AuctionModel> updateAuction(int id, {String? title, String? description, String? tags});
+  Future<AuctionModel> updateAuction(
+    int id, {
+    String? title,
+    String? description,
+    String? tags,
+    DateTime? startTime,
+    DateTime? endTime,
+  });
+  Future<AuctionModel> reactivateAuction(
+    int id, {
+    required DateTime startTime,
+    required DateTime endTime,
+  });
   Future<void> deleteAuction(int id);
-  Future<void> buyNow(int itemId);
   Future<BidPageResult> getMyBids({int page = 1});
   Future<List<BirdSummaryModel>> getSellerBirds({
     bool mineOnly = false,
@@ -54,6 +65,7 @@ abstract class AuctionsRemoteDataSource {
   // ── Item Discussion ───────────────────────────────────────────────────────
   Future<List<AuctionCommentModel>> getItemComments(int itemId);
   Future<AuctionCommentModel> postItemComment(int itemId, String body);
+  Future<void> deleteItemComment(int commentId);
 
   // ── Post-win: wins & deposits (عربون) ─────────────────────────────────────
   Future<List<AuctionItemModel>> getMyWins();

@@ -175,8 +175,8 @@ class OrderConfirmationPage extends StatelessWidget {
                             fontSize: 14, color: AppColors.textSecondary),
                       ),
                       const Spacer(),
-                      PriceText(
-                        order.totalPrice,
+                      CurrencyGroupedTotal(
+                        order.totalByCurrency,
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -278,15 +278,17 @@ class _OrderItemRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               if (item.hasDiscount)
-                PriceText(
+                DualPriceText(
                   item.grossTotal,
+                  item.currency,
                   style: const TextStyle(
                       fontSize: 11,
                       color: AppColors.textHint,
                       decoration: TextDecoration.lineThrough),
                 ),
-              PriceText(
+              DualPriceText(
                 item.total,
+                item.currency,
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,

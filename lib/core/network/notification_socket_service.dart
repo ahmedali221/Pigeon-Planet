@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:developer' as dev;
 import 'dart:math';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:web_socket_channel/web_socket_channel.dart';
 
@@ -44,6 +45,7 @@ class NotificationSocketService {
   WebSocketChannel? _channel;
   StreamSubscription<dynamic>? _channelSub;
   StreamSubscription<AppLifecycleState>? _lifecycleSub;
+  StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
   Timer? _reconnectTimer;
   bool _connecting = false;
   bool _disposed = false;
@@ -57,6 +59,8 @@ class NotificationSocketService {
         _dioClient = dioClient,
         _lifecycleService = lifecycleService {
     _lifecycleSub = _lifecycleService.stream.listen(_onLifecycleChanged);
+    _connectivitySub =
+        Connectivity().onConnectivityChanged.listen(_onConnectivityChanged);
   }
 
   bool get isConnected => _channel != null;
@@ -108,6 +112,7 @@ class NotificationSocketService {
     _disposed = true;
     await disconnect();
     await _lifecycleSub?.cancel();
+    await _connectivitySub?.cancel();
     await _messageController.close();
     await _connectedController.close();
   }
@@ -160,6 +165,17 @@ class NotificationSocketService {
 
   void _onLifecycleChanged(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && _channel == null && !_connecting) {
+      _retryAttempt = 0;
+      unawaited(connect());
+    }
+  }
+
+  void _onConnectivityChanged(List<ConnectivityResult> results) {
+    final hasNetwork = results.any((r) => r != ConnectivityResult.none);
+    if (hasNetwork && _channel == null && !_connecting) {
+      // Network just came back (e.g. left airplane mode, switched off wifi
+      // to cellular) — reconnect immediately instead of waiting out
+      // whatever backoff delay was scheduled while offline.
       _retryAttempt = 0;
       unawaited(connect());
     }
