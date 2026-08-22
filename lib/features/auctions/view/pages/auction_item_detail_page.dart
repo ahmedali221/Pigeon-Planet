@@ -102,7 +102,9 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
 
   void _onItemSocketMessage(Map<String, dynamic> message) {
     if (message['type'] == 'auction.bid') {
-      context.read<AuctionsBloc>().add(AuctionItemBidsPollTick(widget.item.id));
+      context.read<AuctionsBloc>().add(
+        AuctionItemBidsPollTick(widget.item.id, auctionId: widget.auction.id),
+      );
     }
   }
 
@@ -145,8 +147,12 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
     return buf.toString().split('').reversed.join();
   }
 
-  Map<String, dynamic> _buildData([AuctionItemModel? selectedItem]) {
+  Map<String, dynamic> _buildData([
+    AuctionItemModel? selectedItem,
+    AuctionModel? auctionOverride,
+  ]) {
     final item = selectedItem ?? widget.item;
+    final auction = auctionOverride ?? widget.auction;
     final bird = item.bird;
     final startingPrice = item.startingPrice;
     final currentPrice = item.currentPrice;
@@ -160,13 +166,13 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
     final age = AppLocalizations.of(context).notSpecified;
 
     return {
-      'name': bird.name.isNotEmpty ? bird.name : widget.auction.title,
+      'name': bird.name.isNotEmpty ? bird.name : auction.title,
       'breed': bird.colour.isNotEmpty ? bird.colour : '—',
-      'isLimited': widget.auction.isActive && !widget.auction.isEnded,
+      'isLimited': auction.isActive && !auction.isEnded,
       'age': age,
       'location': AppLocalizations.of(context).notAvailable2,
-      'breeder': widget.auction.sellerNickname.isNotEmpty
-          ? widget.auction.sellerNickname
+      'breeder': auction.sellerNickname.isNotEmpty
+          ? auction.sellerNickname
           : '—',
       'hasCertifiedPedigree': true,
       'hasDNA': true,
@@ -177,17 +183,22 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
       'savings': _fmt(savings),
       'liveViewers': 0,
       'todayRequests': 0,
-      'description': widget.auction.description.isNotEmpty
-          ? widget.auction.description
+      'description': auction.description.isNotEmpty
+          ? auction.description
           : AppLocalizations.of(context).no,
       'ringNumber': bird.ringNumber,
       'gender': bird.gender,
     };
   }
 
-  void _showBidDialog(BuildContext context, [AuctionItemModel? selectedItem]) {
+  void _showBidDialog(
+    BuildContext context, [
+    AuctionItemModel? selectedItem,
+    AuctionModel? auctionOverride,
+  ]) {
     final item = selectedItem ?? widget.item;
-    final minBid = item.currentPrice + widget.auction.minBidIncrement;
+    final auction = auctionOverride ?? widget.auction;
+    final minBid = item.currentPrice + auction.minBidIncrement;
     final bloc = context.read<AuctionsBloc>();
 
     showModalBottomSheet(
@@ -196,7 +207,7 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
       backgroundColor: Colors.transparent,
       builder: (sheetCtx) => BlocProvider.value(
         value: bloc,
-        child: _BidSheet(item: item, auction: widget.auction, minBid: minBid),
+        child: _BidSheet(item: item, auction: auction, minBid: minBid),
       ),
     );
   }
@@ -585,18 +596,26 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
           },
           builder: (context, state) {
             final item = state.selectedItemDetail ?? widget.item;
-            final contentData = _buildData(item);
-            final sellerId = widget.auction.sellerId;
+            // Prefer the bloc's reconciled auction (kept fresh by every bid
+            // poll tick) over the static widget.auction snapshot — an
+            // auto-extended end_time otherwise never reaches a page that's
+            // been open since before the extension happened.
+            final auction =
+                state.selectedAuction?.id == widget.auction.id
+                    ? state.selectedAuction!
+                    : widget.auction;
+            final contentData = _buildData(item, auction);
+            final sellerId = auction.sellerId;
             final sellerIsBlocked =
                 sellerId != null &&
                 context.select<FeedBloc, bool>(
                   (bloc) => bloc.state.blockedProfileIds.contains(sellerId),
                 );
             final now = DateTime.now();
-            final auctionStarted = !now.isBefore(widget.auction.startTime);
-            final auctionEnded = now.isAfter(widget.auction.endTime);
+            final auctionStarted = !now.isBefore(auction.startTime);
+            final auctionEnded = now.isAfter(auction.endTime);
             final myEntryDeposit =
-                _myEntryDepositOverride ?? widget.auction.myEntryDeposit;
+                _myEntryDepositOverride ?? auction.myEntryDeposit;
             // status guard: once the item settles (seller ended the auction
             // early, sold, unsold…), bidding controls must disappear even if
             // the original end_time is still in the future.
@@ -604,9 +623,9 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
                 auctionStarted &&
                 !auctionEnded &&
                 item.status == 'active' &&
-                !widget.auction.isOwner &&
+                !auction.isOwner &&
                 !sellerIsBlocked &&
-                (!widget.auction.requiresEntryDeposit ||
+                (!auction.requiresEntryDeposit ||
                     (myEntryDeposit?.isApproved ?? false));
             final myProfileId = context.select<AuthBloc, int?>((bloc) {
               final s = bloc.state;
@@ -628,7 +647,7 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (widget.showAuctionDetails) ...[
-                        _AuctionSummaryStrip(auction: widget.auction),
+                        _AuctionSummaryStrip(auction: auction),
                         const SizedBox(height: 8),
                       ],
                       AuctionMediaSection(
@@ -649,7 +668,7 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
                           data: _buildBirdInfoData(item.pairedBird!),
                         ),
                       ],
-                      if (widget.auction.auctionType == 'racing') ...[
+                      if (auction.auctionType == 'racing') ...[
                         const SizedBox(height: 12),
                         _RaceHistoryCard(
                           results:
@@ -667,7 +686,7 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
                       AuctionDetailsGrid(
                         data: contentData,
                         sellerTrailing:
-                            (!widget.auction.isOwner && sellerId != null)
+                            (!auction.isOwner && sellerId != null)
                             ? BlocBuilder<FeedBloc, FeedState>(
                                 buildWhen: (p, c) =>
                                     p.followedSellerIds.contains(sellerId) !=
@@ -682,7 +701,7 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
                                           .contains(sellerId),
                                       isBlocked: feedState.blockedProfileIds
                                           .contains(sellerId),
-                                      sellerName: widget.auction.sellerNickname,
+                                      sellerName: auction.sellerNickname,
                                       onFollow: () => context
                                           .read<FeedBloc>()
                                           .add(FeedFollowRequested(sellerId)),
@@ -697,11 +716,11 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
                       AuctionDescriptionSection(
                         text: contentData['description'] as String,
                       ),
-                      if (widget.auction.requiresEntryDeposit &&
-                          !widget.auction.isOwner) ...[
+                      if (auction.requiresEntryDeposit &&
+                          !auction.isOwner) ...[
                         const SizedBox(height: 12),
                         EntryDepositCard(
-                          auction: widget.auction,
+                          auction: auction,
                           myEntryDeposit: myEntryDeposit,
                           onSubmitted: (deposit) =>
                               setState(() => _myEntryDepositOverride = deposit),
@@ -711,42 +730,42 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
                         const SizedBox(height: 12),
                         _ConditionalTermsCard(item: item),
                       ],
-                      if (widget.auction.sellerTerms.isNotEmpty) ...[
+                      if (auction.sellerTerms.isNotEmpty) ...[
                         const SizedBox(height: 12),
-                        _SellerTermsCard(terms: widget.auction.sellerTerms),
+                        _SellerTermsCard(terms: auction.sellerTerms),
                       ],
                       const SizedBox(height: 12),
-                      SponsorsSection(sellerId: widget.auction.sellerId),
+                      SponsorsSection(sellerId: auction.sellerId),
                       const SizedBox(height: 12),
                       _ItemBidCard(
                         item: item,
-                        auction: widget.auction,
+                        auction: auction,
                         onBid: canBid
-                            ? () => _showBidDialog(context, item)
+                            ? () => _showBidDialog(context, item, auction)
                             : null,
                         blockedMessage: sellerIsBlocked
                             ? AppLocalizations.of(
                                 context,
                               ).cannotBidSellerBlocked
-                            : (widget.auction.requiresEntryDeposit &&
+                            : (auction.requiresEntryDeposit &&
                                   !(myEntryDeposit?.isApproved ?? false))
                             ? AppLocalizations.of(context).ok5
                             : null,
                       ),
                       // البائع: عربون الدخول — عرض عدد الطلبات بانتظار المراجعة
-                      if (widget.auction.isOwner &&
-                          widget.auction.requiresEntryDeposit) ...[
+                      if (auction.isOwner &&
+                          auction.requiresEntryDeposit) ...[
                         const SizedBox(height: 8),
-                        _EntryDepositReviewEntryButton(auction: widget.auction),
+                        _EntryDepositReviewEntryButton(auction: auction),
                       ],
                       // البائع: إنهاء المزاد فوراً وترسية النتائج
-                      if (widget.auction.isOwner &&
+                      if (auction.isOwner &&
                           item.status == 'active' &&
                           auctionStarted &&
                           !auctionEnded) ...[
                         const SizedBox(height: 8),
                         _EndAuctionButton(
-                          auction: widget.auction,
+                          auction: auction,
                           item: item,
                           isClosing: state.isClosing,
                         ),
@@ -798,7 +817,7 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
                         ),
                       ],
                       // البائع: مراجعة إثبات العربون المرسل من الفائز
-                      if (widget.auction.isOwner &&
+                      if (auction.isOwner &&
                           item.depositProof != null) ...[
                         const SizedBox(height: 8),
                         DepositReviewCard(
@@ -824,7 +843,7 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
                       else ...[
                         AuctionBidsSection(
                           bids: state.itemBids,
-                          isOwner: widget.auction.isOwner,
+                          isOwner: auction.isOwner,
                         ),
                         if (item.hasWinner) ...[
                           const SizedBox(height: 8),
@@ -832,7 +851,7 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
                             winnerUsername: item.winnerUsername ?? '',
                             birdName: item.bird.name.isNotEmpty
                                 ? item.bird.name
-                                : widget.auction.title,
+                                : auction.title,
                           ),
                         ],
                         // Ratings/reviews are intentionally hidden for now.
@@ -841,7 +860,7 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
                         // const SizedBox(height: 12),
                         const SizedBox(height: 12),
                         AuctionChatSection(
-                          auction: widget.auction,
+                          auction: auction,
                           itemId: item.id,
                           socketService: _itemSocket,
                         ),

@@ -299,20 +299,14 @@ class RealAuthRemoteDataSource implements AuthRemoteDataSource {
 
     final resolvedCurrency = currency ?? meta.currency;
 
-    try {
-      await _dio.post(
-        ApiConstants.mySellers,
-        data: {
-          'country': meta.country,
-          'currency': resolvedCurrency,
-          if ((loftName ?? '').isNotEmpty) 'loft_name': loftName,
-        },
-      );
-    } on ApiException catch (e) {
-      // 400 = "Profile already exists" — not an error, proceed to switch
-      if (e.statusCode == 400) return;
-      rethrow;
-    }
+    await _dio.post(
+      ApiConstants.mySellers,
+      data: {
+        'country': meta.country,
+        'currency': resolvedCurrency,
+        if ((loftName ?? '').isNotEmpty) 'loft_name': loftName,
+      },
+    );
   }
 
   @override

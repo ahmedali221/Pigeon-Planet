@@ -51,7 +51,7 @@ class LoftOverviewStatsBar extends StatelessWidget {
           Container(width: 1, height: 44, color: AppColors.divider),
           Expanded(
             child: _StatChip(
-              icon: Icons.pets_rounded,
+              icon: Icons.flutter_dash_rounded,
               color: AppColors.primary,
               value: isTotalBirdsLoading ? null : '$totalBirdsCount',
               label: l.loftTotalBirdsLabel,

@@ -10,6 +10,8 @@ import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../../core/widgets/price_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../feed/viewmodel/feed_bloc.dart';
+import '../../../chat/view/pages/chat_room_page.dart';
+import '../../../chat/viewmodel/chat_bloc.dart';
 import '../../../support/view/widgets/support_lock_dialog.dart';
 import '../../model/auction_item_model.dart';
 import '../../model/auction_model.dart';
@@ -17,6 +19,7 @@ import '../../viewmodel/auctions_bloc.dart';
 import '../widgets/auction_reactivate_sheet.dart';
 import 'auction_edit_page.dart';
 import 'auction_item_detail_page.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 /// Seller-facing view of a finished auction: every item with its final
 /// price, sale status, and winner. Read-only — no bidding UI.
@@ -113,9 +116,9 @@ class _FinishedAuctionView extends StatelessWidget {
                 if (auction == null || !auction.isOwner) {
                   return const SizedBox.shrink();
                 }
-                final hasStarted =
-                    !DateTime.now().isBefore(auction.startTime);
-                final isSettled = auction.status == 'cancelled' ||
+                final hasStarted = !DateTime.now().isBefore(auction.startTime);
+                final isSettled =
+                    auction.status == 'cancelled' ||
                     auction.status == 'closed' ||
                     auction.status == 'ended';
                 // Only a CANCELLED auction stays self-deletable after start
@@ -127,8 +130,7 @@ class _FinishedAuctionView extends StatelessWidget {
                 // Reactivation stays available for any settled status with
                 // zero bidders, per
                 // AuctionService._validate_auction_reactivatable.
-                final canReactivate =
-                    isSettled && auction.biddersCount == 0;
+                final canReactivate = isSettled && auction.biddersCount == 0;
                 return Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -204,56 +206,56 @@ class _FinishedAuctionView extends StatelessWidget {
           ],
         ),
         body: BlocBuilder<AuctionsBloc, AuctionsState>(
-        builder: (context, state) {
-          if (state.status == AuctionsStatus.loading ||
-              state.selectedAuction == null) {
-            if (state.status == AuctionsStatus.error) {
-              return Center(
-                child: Text(
-                  state.errorMessage ?? l.errorOccurred,
-                  style: const TextStyle(color: AppColors.textSecondary),
-                ),
+          builder: (context, state) {
+            if (state.status == AuctionsStatus.loading ||
+                state.selectedAuction == null) {
+              if (state.status == AuctionsStatus.error) {
+                return Center(
+                  child: Text(
+                    state.errorMessage ?? l.errorOccurred,
+                    style: const TextStyle(color: AppColors.textSecondary),
+                  ),
+                );
+              }
+              return const Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
               );
             }
-            return const Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
-            );
-          }
 
-          final auction = state.selectedAuction!;
-          return RefreshIndicator(
-            color: AppColors.primary,
-            onRefresh: () async => context
-                .read<AuctionsBloc>()
-                .add(AuctionDetailRequested(auction.id)),
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-              children: [
-                _AuctionSummaryCard(auction: auction),
-                const SizedBox(height: 16),
-                Text(
-                  l.auctionItemsAndWinners,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+            final auction = state.selectedAuction!;
+            return RefreshIndicator(
+              color: AppColors.primary,
+              onRefresh: () async => context.read<AuctionsBloc>().add(
+                AuctionDetailRequested(auction.id),
+              ),
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                children: [
+                  _AuctionSummaryCard(auction: auction),
+                  const SizedBox(height: 16),
+                  Text(
+                    l.auctionItemsAndWinners,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
+                    textAlign: TextAlign.start,
                   ),
-                  textAlign: TextAlign.start,
-                ),
-                const SizedBox(height: 10),
-                HomeResponsiveGrid(
-                  itemCount: auction.items.length,
-                  columnsFor: (w) => w >= 1000 ? 3 : (w >= 620 ? 2 : 1),
-                  itemBuilder: (context, i) => _FinishedItemTile(
-                    auction: auction,
-                    item: auction.items[i],
+                  const SizedBox(height: 10),
+                  HomeResponsiveGrid(
+                    itemCount: auction.items.length,
+                    columnsFor: (w) => w >= 1000 ? 3 : (w >= 620 ? 2 : 1),
+                    itemBuilder: (context, i) => _FinishedItemTile(
+                      auction: auction,
+                      item: auction.items[i],
+                    ),
                   ),
-                ),
-              ],
-            ),
-          );
-        },
+                ],
+              ),
+            );
+          },
         ),
       ),
     );
@@ -299,8 +301,7 @@ class _AuctionSummaryCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: AppColors.textSecondary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
@@ -319,22 +320,32 @@ class _AuctionSummaryCard extends StatelessWidget {
           const SizedBox(height: 8),
           Row(
             children: [
-              const Icon(Icons.event_rounded,
-                  size: 14, color: AppColors.textSecondary),
+              const Icon(
+                Icons.event_rounded,
+                size: 14,
+                color: AppColors.textSecondary,
+              ),
               const SizedBox(width: 4),
               Text(
                 l.endedOnDate(endDate),
                 style: const TextStyle(
-                    fontSize: 12, color: AppColors.textSecondary),
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                ),
               ),
               const SizedBox(width: 14),
-              const Icon(Icons.sell_rounded,
-                  size: 14, color: AppColors.textSecondary),
+              const Icon(
+                Icons.sell_rounded,
+                size: 14,
+                color: AppColors.textSecondary,
+              ),
               const SizedBox(width: 4),
               Text(
                 '${l.statusSold}: $soldCount / ${a.items.length}',
                 style: const TextStyle(
-                    fontSize: 12, color: AppColors.textSecondary),
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                ),
               ),
             ],
           ),
@@ -383,8 +394,9 @@ class _FinishedItemTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final thumb =
-        item.bird.mediaUrls.isNotEmpty ? item.bird.mediaUrls.first : null;
+    final thumb = item.bird.mediaUrls.isNotEmpty
+        ? item.bird.mediaUrls.first
+        : null;
     final hasWinner = item.winnerId != null;
 
     return GestureDetector(
@@ -422,14 +434,20 @@ class _FinishedItemTile extends StatelessWidget {
                         fit: BoxFit.cover,
                         errorBuilder: (_, _, _) => Container(
                           color: AppColors.primaryLight,
-                          child: const Icon(Icons.flutter_dash,
-                              color: AppColors.primary, size: 30),
+                          child: const Icon(
+                            Icons.flutter_dash,
+                            color: AppColors.primary,
+                            size: 30,
+                          ),
                         ),
                       )
                     : Container(
                         color: AppColors.primaryLight,
-                        child: const Icon(Icons.flutter_dash,
-                            color: AppColors.primary, size: 30),
+                        child: const Icon(
+                          Icons.flutter_dash,
+                          color: AppColors.primary,
+                          size: 30,
+                        ),
                       ),
               ),
             ),
@@ -459,7 +477,9 @@ class _FinishedItemTile extends StatelessWidget {
                         ),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 2),
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: _statusColor.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(8),
@@ -481,15 +501,25 @@ class _FinishedItemTile extends StatelessWidget {
                         Text(
                           '${l.finalPriceLabel}: ',
                           style: const TextStyle(
-                              fontSize: 12, color: AppColors.textSecondary),
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
-                        DualPriceText(
-                          item.currentPrice,
-                          item.currency,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.primary,
+                        Expanded(
+                          child: OwnerAwarePriceText(
+                            item.currentPrice,
+                            item.currency,
+                            isOwner: false,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.primary,
+                            ),
+                            approxStyle: const TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.textSecondary,
+                            ),
                           ),
                         ),
                       ],
@@ -527,14 +557,52 @@ class _FinishedItemTile extends StatelessWidget {
                         ),
                       ],
                     ),
+                    if (hasWinner && auction.isOwner) ...[
+                      const SizedBox(height: 4),
+                      TextButton.icon(
+                        onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => BlocProvider(
+                              create: (_) => sl<ChatBloc>()
+                                ..add(const ChatStarted(profileType: 'Seller')),
+                              child: ChatRoomPage(
+                                receiverProfileId: item.winnerId!,
+                                partnerNickname: item.winnerUsername ?? '',
+                              ),
+                            ),
+                          ),
+                        ),
+                        icon: const Icon(
+                          Icons.chat_bubble_outline_rounded,
+                          size: 16,
+                        ),
+                        label: Text(
+                          localizedText(
+                            ar: 'قم بالتواصل عبر الرسائل',
+                            en: 'Contact via messages',
+                          ),
+                          style: const TextStyle(fontSize: 11),
+                        ),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.primary,
+                          padding: EdgeInsets.zero,
+                          minimumSize: const Size(0, 28),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
             ),
             const Padding(
               padding: EdgeInsetsDirectional.only(end: 8),
-              child: Icon(Icons.chevron_left_rounded,
-                  color: AppColors.textHint, size: 22),
+              child: Icon(
+                Icons.chevron_left_rounded,
+                color: AppColors.textHint,
+                size: 22,
+              ),
             ),
           ],
         ),

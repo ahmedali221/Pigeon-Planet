@@ -134,6 +134,7 @@ import '../../features/transfers/model/datasources/real_transfers_remote_datasou
 import '../../features/transfers/model/transfers_repository.dart';
 import '../../features/transfers/model/transfers_repository_impl.dart';
 import '../../features/transfers/viewmodel/transfers_bloc.dart';
+import '../../features/transfers/viewmodel/loft_addition_requests_bloc.dart';
 import '../../features/electronic_clocks/model/datasources/clocks_remote_datasource.dart';
 import '../../features/electronic_clocks/model/datasources/real_clocks_remote_datasource.dart';
 import '../../features/electronic_clocks/model/clocks_repository.dart';
@@ -458,6 +459,7 @@ void setupDependencies() {
     () => TransfersRepositoryImpl(sl()),
   );
   sl.registerFactory(() => TransfersBloc(repository: sl()));
+  sl.registerFactory(() => LoftAdditionRequestsBloc(repository: sl()));
 
   // ── Electronic Clocks ─────────────────────────────────────────────────────
   sl.registerLazySingleton<ClocksRemoteDataSource>(

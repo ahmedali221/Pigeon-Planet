@@ -46,8 +46,7 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
   final TextEditingController _autoExtendCtrl = TextEditingController(
     text: '5',
   );
-  final TextEditingController _entryDepositAmountCtrl =
-      TextEditingController();
+  final TextEditingController _entryDepositAmountCtrl = TextEditingController();
 
   bool _autoExtend = false;
   bool _isConditional = false;
@@ -142,10 +141,10 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
         _showError(AppLocalizations.of(context).yrjaThdydAlijraAndAdm2);
         return false;
       }
-      if (_paymentMethods.isEmpty) {
-        _showError(AppLocalizations.of(context).add8);
-        return false;
-      }
+    }
+    if (_paymentMethods.isEmpty) {
+      _showError(AppLocalizations.of(context).add8);
+      return false;
     }
     if (_requiresEntryDeposit) {
       if ((double.tryParse(_entryDepositAmountCtrl.text.trim()) ?? 0) <= 0) {
@@ -285,7 +284,7 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
           : null,
       minBidIncrement: _minBidCtrl.text.trim(),
       isConditional: _isConditional,
-      paymentMethods: _isConditional ? _paymentMethods : {},
+      paymentMethods: _paymentMethods,
       depositTiers: _isConditional
           ? (_depositTiers.toList()..sort())
           : const [],
@@ -294,8 +293,9 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
       entryDepositAmount: _requiresEntryDeposit
           ? _entryDepositAmountCtrl.text.trim()
           : null,
-      entryDepositPaymentMethods:
-          _requiresEntryDeposit ? _entryDepositPaymentMethods : {},
+      entryDepositPaymentMethods: _requiresEntryDeposit
+          ? _entryDepositPaymentMethods
+          : {},
       entryDepositDeadline: _requiresEntryDeposit
           ? _entryDepositDeadline?.toUtc().toIso8601String()
           : null,
@@ -460,8 +460,9 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
             AcTextInput(
               controller: _titleCtrl,
               hint: AppLocalizations.of(context).auctionTitleHint,
-              validator: (v) =>
-                  v == null || v.isEmpty ? AppLocalizations.of(context).fieldRequiredError : null,
+              validator: (v) => v == null || v.isEmpty
+                  ? AppLocalizations.of(context).fieldRequiredError
+                  : null,
             ),
             const SizedBox(height: 12),
             AcFieldLabel(AppLocalizations.of(context).description),
@@ -469,8 +470,9 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
               controller: _descCtrl,
               hint: AppLocalizations.of(context).auctionDescHint,
               maxLines: 3,
-              validator: (v) =>
-                  v == null || v.isEmpty ? AppLocalizations.of(context).fieldRequiredError : null,
+              validator: (v) => v == null || v.isEmpty
+                  ? AppLocalizations.of(context).fieldRequiredError
+                  : null,
             ),
           ],
         ),
@@ -530,13 +532,17 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
               ),
               validator: (v) {
                 final val = double.tryParse(v ?? '');
-                if (val == null || val <= 0) return AppLocalizations.of(context).yrjaIdkhalQymaShyha2;
+                if (val == null || val <= 0)
+                  return AppLocalizations.of(context).yrjaIdkhalQymaShyha2;
                 return null;
               },
             ),
             const SizedBox(height: 12),
             AcFieldLabel(AppLocalizations.of(context).alwswmAkhtyary2),
-            AcTextInput(controller: _tagsCtrl, hint: AppLocalizations.of(context).mthalNadrMmyz2),
+            AcTextInput(
+              controller: _tagsCtrl,
+              hint: AppLocalizations.of(context).mthalNadrMmyz2,
+            ),
           ],
         ),
         const SizedBox(height: 16),
@@ -569,7 +575,8 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
               ),
               validator: (v) {
                 final val = double.tryParse(v ?? '');
-                if (val == null || val <= 0) return AppLocalizations.of(context).enterValidPrice;
+                if (val == null || val <= 0)
+                  return AppLocalizations.of(context).enterValidPrice;
                 return null;
               },
             ),
@@ -625,11 +632,6 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
                 value: _failurePolicy,
                 onChanged: (policy) => setState(() => _failurePolicy = policy),
               ),
-              const SizedBox(height: 12),
-              AcPaymentMethodsSection(
-                onChanged: (methods) =>
-                    setState(() => _paymentMethods = methods),
-              ),
             ] else ...[
               const SizedBox(height: 12),
               Text(
@@ -637,6 +639,10 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
                 style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
             ],
+            const SizedBox(height: 12),
+            AcPaymentMethodsSection(
+              onChanged: (methods) => setState(() => _paymentMethods = methods),
+            ),
           ],
         ),
         const SizedBox(height: 16),
@@ -645,8 +651,7 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
           children: [
             AcToggleRow(
               label: AppLocalizations.of(context).auction20,
-              subtitle:
-                  AppLocalizations.of(context).migratedText009,
+              subtitle: AppLocalizations.of(context).migratedText009,
               value: _requiresEntryDeposit,
               onChanged: (v) => setState(() => _requiresEntryDeposit = v),
             ),
@@ -657,8 +662,9 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
                 controller: _entryDepositAmountCtrl,
                 hint: '0.00',
                 maxLines: 1,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 validator: (v) {
                   if (!_requiresEntryDeposit) return null;
                   if (v == null || v.trim().isEmpty) {

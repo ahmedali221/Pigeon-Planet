@@ -41,6 +41,7 @@ class _AuctionChatSectionState extends State<AuctionChatSection> {
   bool _submittingComment = false;
   String? _commentError;
   int? _deletingCommentId;
+  AuctionCommentModel? _replyingTo;
   StreamSubscription<Map<String, dynamic>>? _socketSub;
 
   @override
@@ -55,6 +56,7 @@ class _AuctionChatSectionState extends State<AuctionChatSection> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.itemId != widget.itemId) {
       _comments.clear();
+      _replyingTo = null;
       _loadComments();
     }
   }
@@ -122,6 +124,7 @@ class _AuctionChatSectionState extends State<AuctionChatSection> {
   Future<void> _addComment() async {
     final text = _controller.text.trim();
     if (text.isEmpty) return;
+    final replyTarget = _replyingTo;
     setState(() {
       _submittingComment = true;
       _commentError = null;
@@ -129,6 +132,7 @@ class _AuctionChatSectionState extends State<AuctionChatSection> {
     final result = await sl<AuctionsRepository>().postItemComment(
       widget.itemId,
       text,
+      parentId: replyTarget?.id,
     );
     if (!mounted) return;
     await result.fold(
@@ -140,10 +144,29 @@ class _AuctionChatSectionState extends State<AuctionChatSection> {
         _controller.clear();
         setState(() {
           _submittingComment = false;
-          _comments.add(comment);
+          _replyingTo = null;
+          // The socket broadcast for this same comment can arrive before
+          // this HTTP response does (its `is_mine` is always false — the
+          // broadcast has no per-viewer request context — so it renders
+          // under the sender's nickname/type instead of "You"). Replace
+          // that placeholder instead of appending a second tile for it.
+          final idx = _comments.indexWhere((c) => c.id == comment.id);
+          if (idx != -1) {
+            _comments[idx] = comment;
+          } else {
+            _comments.add(comment);
+          }
         });
       },
     );
+  }
+
+  void _startReply(AuctionCommentModel comment) {
+    setState(() => _replyingTo = comment);
+  }
+
+  void _cancelReply() {
+    setState(() => _replyingTo = null);
   }
 
   Future<void> _confirmDeleteComment(AuctionCommentModel comment) async {
@@ -181,6 +204,7 @@ class _AuctionChatSectionState extends State<AuctionChatSection> {
       (_) => setState(() {
         _deletingCommentId = null;
         _comments.removeWhere((c) => c.id == comment.id);
+        if (_replyingTo?.id == comment.id) _replyingTo = null;
       }),
     );
   }
@@ -324,6 +348,13 @@ class _AuctionChatSectionState extends State<AuctionChatSection> {
               ),
             )
           else if (_isCustomer || _isSeller) ...[
+            if (_replyingTo != null) ...[
+              _ReplyBanner(
+                comment: _replyingTo!,
+                onCancel: _cancelReply,
+              ),
+              const SizedBox(height: 8),
+            ],
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -434,6 +465,9 @@ class _AuctionChatSectionState extends State<AuctionChatSection> {
                   canDelete: comment.isMine || widget.auction.isOwner,
                   isDeleting: _deletingCommentId == comment.id,
                   onDelete: () => _confirmDeleteComment(comment),
+                  onReply: _canComment && (_isCustomer || _isSeller)
+                      ? () => _startReply(comment)
+                      : null,
                 )),
         ],
       ),
@@ -520,12 +554,14 @@ class _CommentTile extends StatelessWidget {
   final bool canDelete;
   final bool isDeleting;
   final VoidCallback onDelete;
+  final VoidCallback? onReply;
 
   const _CommentTile({
     required this.comment,
     required this.canDelete,
     required this.isDeleting,
     required this.onDelete,
+    this.onReply,
   });
 
   static final _avatarColors = [
@@ -647,6 +683,10 @@ class _CommentTile extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
+          if (comment.parent != null) ...[
+            _QuotePreview(parent: comment.parent!),
+            const SizedBox(height: 6),
+          ],
           Text(
             comment.body,
             style: const TextStyle(
@@ -655,6 +695,32 @@ class _CommentTile extends StatelessWidget {
               height: 1.4,
             ),
           ),
+          if (onReply != null) ...[
+            const SizedBox(height: 6),
+            InkWell(
+              onTap: onReply,
+              borderRadius: BorderRadius.circular(6),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.reply_rounded,
+                        size: 14, color: AppColors.primary),
+                    const SizedBox(width: 4),
+                    Text(
+                      l.replyAction,
+                      style: const TextStyle(
+                        color: AppColors.primary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -668,6 +734,120 @@ class _CommentTile extends StatelessWidget {
     if (diff.inHours > 0) return l.hoursAgo(diff.inHours);
     if (diff.inMinutes > 0) return l.minutesAgo(diff.inMinutes);
     return l.now;
+  }
+}
+
+/// Quoted snippet of the comment being replied to, shown inside the reply
+/// tile itself so the thread stays readable without a separate detail view.
+class _QuotePreview extends StatelessWidget {
+  final AuctionCommentParentModel parent;
+
+  const _QuotePreview({required this.parent});
+
+  @override
+  Widget build(BuildContext context) {
+    final name = parent.senderNickname.isNotEmpty
+        ? parent.senderNickname
+        : parent.senderType;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.pageBackground,
+        borderRadius: BorderRadius.circular(8),
+        border: BorderDirectional(
+          start: BorderSide(color: AppColors.primary.withValues(alpha: 0.6), width: 3),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            name,
+            style: const TextStyle(
+              color: AppColors.primary,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            parent.body,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: AppColors.textHint,
+              fontSize: 11,
+              height: 1.3,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Banner shown above the comment input while composing a reply — names the
+/// target and lets the user back out before sending.
+class _ReplyBanner extends StatelessWidget {
+  final AuctionCommentModel comment;
+  final VoidCallback onCancel;
+
+  const _ReplyBanner({required this.comment, required this.onCancel});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final name = comment.isMine
+        ? l.youLabel
+        : (comment.senderNickname.isNotEmpty
+            ? comment.senderNickname
+            : comment.senderType);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: AppColors.primaryLight,
+        borderRadius: BorderRadius.circular(10),
+        border: BorderDirectional(
+          start: const BorderSide(color: AppColors.primary, width: 3),
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l.replyingTo(name),
+                  style: const TextStyle(
+                    color: AppColors.primary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  comment.body,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+            icon: const Icon(Icons.close, size: 16, color: AppColors.textHint),
+            tooltip: l.cancelReply,
+            onPressed: onCancel,
+          ),
+        ],
+      ),
+    );
   }
 }
 

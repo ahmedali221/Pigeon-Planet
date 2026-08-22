@@ -242,6 +242,7 @@ class _OlrFilterTabState extends State<_OlrFilterTab> {
   final _competitorCtrl = TextEditingController();
   final _birdCtrl = TextEditingController();
   String _pointName = '';
+  String _resultStationName = '';
   String _selectedYear = '';
   int _resetKey = 0;
 
@@ -258,6 +259,7 @@ class _OlrFilterTabState extends State<_OlrFilterTab> {
       RacesFilterSearchRequested(
         rank: _rankCtrl.text.trim(),
         pointName: _pointName,
+        resultStationName: _resultStationName,
         competitorName: _competitorCtrl.text.trim(),
         seasonYear: _selectedYear,
         birdNumber: _birdCtrl.text.trim(),
@@ -271,6 +273,7 @@ class _OlrFilterTabState extends State<_OlrFilterTab> {
     _birdCtrl.clear();
     setState(() {
       _pointName = '';
+      _resultStationName = '';
       _selectedYear = '';
       _resetKey++;
     });
@@ -306,6 +309,15 @@ class _OlrFilterTabState extends State<_OlrFilterTab> {
               options: opts.pointNames,
               isLoading: loading,
               onChanged: (v) => _pointName = v,
+            ),
+            const SizedBox(height: 10),
+            _AutocompleteField(
+              key: ValueKey('resultStationName_$_resetKey'),
+              label: l10n.olrStationNameLabel,
+              icon: Icons.train_rounded,
+              options: opts.resultStationNames,
+              isLoading: loading,
+              onChanged: (v) => _resultStationName = v,
             ),
             const SizedBox(height: 10),
             _FilterField(
@@ -972,11 +984,12 @@ class _ResultRow extends StatelessWidget {
                     icon: Icons.speed_rounded,
                     highlight: true,
                   ),
-                  _MetricChip(
-                    label: l10n.distanceKmUnit,
-                    value: result.distanceKm.toStringAsFixed(2),
-                    icon: Icons.straighten_rounded,
-                  ),
+                  if (result.distanceKm != null)
+                    _MetricChip(
+                      label: l10n.distanceKmUnit,
+                      value: result.distanceKm!.toStringAsFixed(2),
+                      icon: Icons.straighten_rounded,
+                    ),
                   if (result.points != null)
                     _MetricChip(
                       label: l10n.racePointsLabel,
@@ -990,11 +1003,30 @@ class _ResultRow extends StatelessWidget {
                       value: result.timeDifference!,
                       icon: Icons.timer_outlined,
                     ),
-                  if (result.arrivalsCount != null)
+                  if (result.stationName != null &&
+                      result.stationName!.isNotEmpty)
                     _MetricChip(
-                      label: l10n.arrivalsCountLabel,
-                      value: '${result.arrivalsCount}',
+                      label: l10n.olrStationNameLabel,
+                      value: result.stationName!,
+                      icon: Icons.train_rounded,
+                    ),
+                  if (result.season != null)
+                    _MetricChip(
+                      label: l10n.olrSeasonLabel,
+                      value: '${result.season}',
+                      icon: Icons.calendar_today_rounded,
+                    ),
+                  if (result.returningBirdsCount != null)
+                    _MetricChip(
+                      label: l10n.returningBirdsCountLabel,
+                      value: '${result.returningBirdsCount}',
                       icon: Icons.groups_rounded,
+                    ),
+                  if (result.participatingBirdsCount != null)
+                    _MetricChip(
+                      label: l10n.participatingBirdsCountLabel,
+                      value: '${result.participatingBirdsCount}',
+                      icon: Icons.groups_2_rounded,
                     ),
                   if (result.totalBirds != null)
                     _MetricChip(

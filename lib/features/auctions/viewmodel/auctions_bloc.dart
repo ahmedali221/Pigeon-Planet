@@ -35,6 +35,7 @@ class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
     on<AuctionsLoadMoreRequested>(_onLoadMore);
     on<AuctionsFilterChanged>(_onFilterChanged);
     on<AuctionDetailRequested>(_onDetailRequested);
+    on<AuctionDetailSilentRefresh>(_onDetailSilentRefresh);
     on<AuctionBidPlaced>(_onBidPlaced);
     on<AuctionSellerBirdsRequested>(_onSellerBirdsRequested);
     on<AuctionAvailableBirdIdsRequested>(_onAvailableBirdIdsRequested);
@@ -280,6 +281,16 @@ class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
     }
   }
 
+  Future<void> _onDetailSilentRefresh(
+    AuctionDetailSilentRefresh event,
+    Emitter<AuctionsState> emit,
+  ) async {
+    final result = await _repository.getAuctionDetail(event.auctionId);
+    final auction = result.fold((_) => null, (a) => a);
+    if (auction == null) return;
+    emit(state.copyWith(selectedAuction: auction));
+  }
+
   Future<void> _loadRaceHistoryForItems(
     List<AuctionItemModel> items,
     Emitter<AuctionsState> emit,
@@ -308,7 +319,16 @@ class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
       bidMode: event.bidMode,
     );
     await result.fold(
-      (f) async => emit(state.copyWith(isBidding: false, errorMessage: f.message)),
+      (f) async {
+        emit(state.copyWith(isBidding: false, errorMessage: f.message));
+        // A rejection usually means someone else's bid landed first — refresh
+        // the current price so a retry (or reopening the bid sheet) starts
+        // from the real minimum instead of repeating the same stale amount.
+        await _onItemBidsPollTick(
+          AuctionItemBidsPollTick(event.itemId, auctionId: state.selectedAuction?.id),
+          emit,
+        );
+      },
       (newBid) async {
         // Show the bid immediately, optimistically, using the row the
         // server just handed back — don't wait on a follow-up GET, which
@@ -332,7 +352,10 @@ class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
         }
         // Reconcile with the server's canonical bid list/price in the
         // background (in case someone else outbid in the meantime).
-        await _onItemBidsPollTick(AuctionItemBidsPollTick(event.itemId), emit);
+        await _onItemBidsPollTick(
+          AuctionItemBidsPollTick(event.itemId, auctionId: state.selectedAuction?.id),
+          emit,
+        );
       },
     );
   }
@@ -343,10 +366,16 @@ class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
   ) async {
     final bidsResult = await _repository.getBidsForItem(event.itemId);
     final itemResult = await _repository.getAuctionItemDetail(event.itemId);
+    AuctionModel? refreshedAuction;
+    if (event.auctionId != null) {
+      final auctionResult = await _repository.getAuctionDetail(event.auctionId!);
+      refreshedAuction = auctionResult.fold((_) => null, (a) => a);
+    }
     emit(state.copyWith(
       itemBids: bidsResult.fold((_) => state.itemBids, (b) => b),
       selectedItemDetail:
           itemResult.fold((_) => state.selectedItemDetail, (i) => i),
+      selectedAuction: refreshedAuction,
     ));
   }
 

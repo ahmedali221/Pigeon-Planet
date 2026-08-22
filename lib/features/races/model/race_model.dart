@@ -4,11 +4,13 @@ class RaceResultModel {
   final String? raceTitle;
   final int? raceSeasonYear;
   final String? raceStationName;
-  final String? raceReleaseDatetime;
   final int rank;
   final String competitorName;
   final String birdRingNumber;
-  final double distanceKm;
+  // CLUB-only (birds fly from different lofts to one release point, so
+  // distance varies per competitor). Always null for OLR results — one-loft
+  // racing tracks a single fixed distance on RaceModel.plannedDistanceKm.
+  final double? distanceKm;
   final double speed;
   final String arrivalDatetime;
   final int? basketNumber;
@@ -21,8 +23,11 @@ class RaceResultModel {
   final String? resultLines2;
   // Extended fields – OLR tab
   final String? pointName;
+  final String? stationName;
+  final int? season;
   final String? timeDifference;
-  final int? arrivalsCount;
+  final int? returningBirdsCount;
+  final int? participatingBirdsCount;
   final DateTime? created;
   final DateTime? modified;
   final DateTime? createdAt;
@@ -34,11 +39,10 @@ class RaceResultModel {
     this.raceTitle,
     this.raceSeasonYear,
     this.raceStationName,
-    this.raceReleaseDatetime,
     required this.rank,
     required this.competitorName,
     required this.birdRingNumber,
-    required this.distanceKm,
+    this.distanceKm,
     required this.speed,
     required this.arrivalDatetime,
     this.basketNumber,
@@ -49,8 +53,11 @@ class RaceResultModel {
     this.resultLines1,
     this.resultLines2,
     this.pointName,
+    this.stationName,
+    this.season,
     this.timeDifference,
-    this.arrivalsCount,
+    this.returningBirdsCount,
+    this.participatingBirdsCount,
     this.created,
     this.modified,
     this.createdAt,
@@ -65,11 +72,12 @@ class RaceResultModel {
       raceTitle: raceJson?['title'] as String?,
       raceSeasonYear: raceJson?['season_year'] as int?,
       raceStationName: raceJson?['station_name'] as String?,
-      raceReleaseDatetime: raceJson?['release_datetime'] as String?,
       rank: json['rank'] as int,
       competitorName: json['competitor_name'] as String? ?? '',
       birdRingNumber: json['bird_ring_number'] as String? ?? '',
-      distanceKm: double.tryParse(json['distance_km']?.toString() ?? '0') ?? 0.0,
+      distanceKm: json['distance_km'] != null
+          ? double.tryParse(json['distance_km'].toString())
+          : null,
       speed: double.tryParse(json['speed']?.toString() ?? '0') ?? 0.0,
       arrivalDatetime: json['arrival_datetime'] as String? ?? '',
       basketNumber: json['basket_number'] as int?,
@@ -80,8 +88,11 @@ class RaceResultModel {
       resultLines1: json['result_lines_1'] as String?,
       resultLines2: json['result_lines_2'] as String?,
       pointName: json['point_name'] as String? ?? raceJson?['point_name'] as String?,
+      stationName: json['station_name'] as String?,
+      season: json['season'] as int?,
       timeDifference: json['time_difference'] as String?,
-      arrivalsCount: json['arrivals_count'] as int?,
+      returningBirdsCount: json['returning_birds_count'] as int?,
+      participatingBirdsCount: json['participating_birds_count'] as int?,
       created: DateTime.tryParse(json['created'] as String? ?? ''),
       modified: DateTime.tryParse(json['modified'] as String? ?? ''),
       createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
@@ -96,7 +107,6 @@ class RaceModel {
   final String raceType;
   final int seasonYear;
   final String stationName;
-  final String releaseDatetime;
   final String weatherCondition;
   final int totalBirds;
   final int competitorsCount;
@@ -116,7 +126,6 @@ class RaceModel {
     this.raceType = 'CLUB',
     required this.seasonYear,
     required this.stationName,
-    required this.releaseDatetime,
     required this.weatherCondition,
     required this.totalBirds,
     required this.competitorsCount,
@@ -139,7 +148,6 @@ class RaceModel {
       raceType: json['race_type'] as String? ?? 'CLUB',
       seasonYear: json['season_year'] as int? ?? 0,
       stationName: json['station_name'] as String? ?? '',
-      releaseDatetime: json['release_datetime'] as String? ?? '',
       weatherCondition: json['weather_condition'] as String? ?? '',
       totalBirds: json['total_birds'] as int? ?? 0,
       competitorsCount: json['competitors_count'] as int? ?? 0,
@@ -182,6 +190,10 @@ class RaceFilterOptions {
   final List<String> countries;
   final List<String> clubNames;
   final List<String> pointNames;
+  // OLR-only: per-result station/season (a single OLR race/upload can span
+  // several stations and legs), distinct from the race-level lists above.
+  final List<String> resultStationNames;
+  final List<int> resultSeasons;
 
   const RaceFilterOptions({
     required this.seasonYears,
@@ -189,6 +201,8 @@ class RaceFilterOptions {
     required this.countries,
     required this.clubNames,
     required this.pointNames,
+    this.resultStationNames = const [],
+    this.resultSeasons = const [],
   });
 
   factory RaceFilterOptions.fromJson(Map<String, dynamic> json) =>
@@ -208,6 +222,13 @@ class RaceFilterOptions {
         pointNames: (json['point_names'] as List<dynamic>? ?? [])
             .map((e) => e as String)
             .toList(),
+        resultStationNames:
+            (json['result_station_names'] as List<dynamic>? ?? [])
+                .map((e) => e as String)
+                .toList(),
+        resultSeasons: (json['result_seasons'] as List<dynamic>? ?? [])
+            .map((e) => e as int)
+            .toList(),
       );
 
   static const empty = RaceFilterOptions(
@@ -216,5 +237,7 @@ class RaceFilterOptions {
     countries: [],
     clubNames: [],
     pointNames: [],
+    resultStationNames: [],
+    resultSeasons: [],
   );
 }

@@ -17,12 +17,13 @@ import '../../../../features/complaints/view/pages/complaints_page.dart';
 import '../../../../features/notifications/view/pages/notifications_page.dart';
 import '../../../../features/payments/view/pages/payments_page.dart';
 import '../../../../features/home/view/pages/points_history_page.dart';
-import '../../../../features/rooms/view/pages/rooms_page.dart';
 import '../../../../features/sponsors/view/pages/my_sponsors_page.dart';
 import '../../../../features/subscription/view/pages/packages_page.dart';
 import '../../../../features/auctions/view/pages/seller_terms_page.dart';
 import '../../../../features/auctions/viewmodel/auctions_bloc.dart';
 import '../../../../features/transfers/view/pages/transfer_history_page.dart';
+import '../../../../features/transfers/view/pages/loft_addition_requests_page.dart';
+import '../../../../features/pigeon_id/view/pages/bird_qr_scanner_page.dart';
 import '../../../home/viewmodel/home_bloc.dart';
 import '../../../loyalty/view/pages/seller_badges_page.dart';
 import '../../../profile/view/pages/profile_switcher_page.dart';
@@ -73,10 +74,11 @@ class HomeDrawer extends StatelessWidget {
                   isSeller: isSeller,
                 ),
                 if (!isPending) _ConversationsTile(isSeller: isSeller),
-                if (isSeller && !isPending) _ProfileSwitcherTile(),
                 if (isSeller && !isPending) _PackageTile(),
                 if (isSeller && !isPending) _MySponsorsTile(),
                 if (isSeller && !isPending) _TransferOwnershipTile(),
+                if (!isPending) const _ScanBirdQrTile(),
+                if (!isPending) const _LoftAdditionRequestsTile(),
                 if (isSeller && !isPending) _RoomsControlTile(),
                 if (!isPending) _BadgesTile(isSeller: isSeller),
                 const _SupportTile(),
@@ -292,29 +294,6 @@ class _ConversationsTile extends StatelessWidget {
   }
 }
 
-class _ProfileSwitcherTile extends StatelessWidget {
-  const _ProfileSwitcherTile();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      leading: Icon(
-        Icons.switch_account_rounded,
-        color: AppColors.primary,
-        size: 24,
-      ),
-      title: Text(AppLocalizations.of(context).switchProfile),
-      onTap: () {
-        Navigator.pop(context);
-        Navigator.push(
-          context,
-          ProfileSwitcherPage.route(context.read<AuthBloc>()),
-        );
-      },
-    );
-  }
-}
-
 class _PackageTile extends StatelessWidget {
   const _PackageTile();
 
@@ -385,6 +364,49 @@ class _TransferOwnershipTile extends StatelessWidget {
   }
 }
 
+class _ScanBirdQrTile extends StatelessWidget {
+  const _ScanBirdQrTile();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: Icon(
+        Icons.qr_code_scanner_rounded,
+        color: AppColors.primary,
+        size: 24,
+      ),
+      title: Text(AppLocalizations.of(context).scanBirdQrDrawerTile),
+      onTap: () {
+        Navigator.pop(context);
+        BirdQrScannerPage.push(context);
+      },
+    );
+  }
+}
+
+class _LoftAdditionRequestsTile extends StatelessWidget {
+  const _LoftAdditionRequestsTile();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: Icon(
+        Icons.move_to_inbox_rounded,
+        color: AppColors.primary,
+        size: 24,
+      ),
+      title: Text(AppLocalizations.of(context).loftAdditionRequestsTitle),
+      onTap: () {
+        Navigator.pop(context);
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const LoftAdditionRequestsPage()),
+        );
+      },
+    );
+  }
+}
+
 class _RoomsControlTile extends StatelessWidget {
   const _RoomsControlTile();
 
@@ -400,7 +422,10 @@ class _RoomsControlTile extends StatelessWidget {
       title: Text(l.migratedText114),
       onTap: () {
         Navigator.pop(context);
-        Navigator.push(context, MaterialPageRoute(builder: (_) => RoomsPage()));
+        Navigator.push(
+          context,
+          ProfileSwitcherPage.route(context.read<AuthBloc>()),
+        );
       },
     );
   }

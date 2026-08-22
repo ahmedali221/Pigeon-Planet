@@ -15,6 +15,11 @@ abstract class RacesRemoteDataSource {
     String? stationName,
     String? rank,
     String? pointName,
+    // OLR-only: per-result station/season (a single OLR race/upload can span
+    // several stations and legs), distinct from seasonYear/stationName above
+    // which target the parent race's own season_year/station_name.
+    String? resultStationName,
+    String? resultSeason,
     int page,
   });
   Future<RaceFilterOptions> getFilterOptions();

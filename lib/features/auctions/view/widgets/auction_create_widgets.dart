@@ -636,8 +636,17 @@ class _AcPaymentMethodsSectionState extends State<AcPaymentMethodsSection> {
       // Open into keyboard entry by default, forced 12-hour + AM/PM. See
       // acPickDateTime for why.
       initialEntryMode: TimePickerEntryMode.input,
+      // Clamp text scale: TimePickerEntryMode.input lays out its fields in a
+      // fixed-height frame, and a large device font-size setting can push
+      // the computed minimum height past that frame, crashing with a
+      // non-normalized BoxConstraints assertion.
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false),
+        data: MediaQuery.of(context).copyWith(
+          alwaysUse24HourFormat: false,
+          textScaler: MediaQuery.textScalerOf(
+            context,
+          ).clamp(maxScaleFactor: 1.2),
+        ),
         child: child!,
       ),
     );
@@ -1346,8 +1355,15 @@ Future<DateTime?> acPickDateTime(
     // toggle icon still lets the user switch to the dial if they'd
     // rather tap out the time than type it.
     initialEntryMode: TimePickerEntryMode.input,
+    // Clamp text scale: TimePickerEntryMode.input lays out its fields in a
+    // fixed-height frame, and a large device font-size setting can push
+    // the computed minimum height past that frame, crashing with a
+    // non-normalized BoxConstraints assertion.
     builder: (context, child) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false),
+      data: MediaQuery.of(context).copyWith(
+        alwaysUse24HourFormat: false,
+        textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2),
+      ),
       child: child!,
     ),
   );

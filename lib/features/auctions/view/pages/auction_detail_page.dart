@@ -494,11 +494,25 @@ class _AuctionHeader extends StatefulWidget {
 
 class _AuctionHeaderState extends State<_AuctionHeader> {
   Timer? _timer;
+  int _ticksSinceRefresh = 0;
 
   @override
   void initState() {
     super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      setState(() {});
+      // No websocket on this overview page (unlike the item detail page) —
+      // poll every 20s so an auto-extended end_time or a seller closing the
+      // auction elsewhere reaches this screen instead of ticking down
+      // against a stale cached deadline until it wrongly shows "ended".
+      _ticksSinceRefresh++;
+      if (_ticksSinceRefresh >= 20) {
+        _ticksSinceRefresh = 0;
+        context.read<AuctionsBloc>().add(
+          AuctionDetailSilentRefresh(widget.auction.id),
+        );
+      }
+    });
   }
 
   @override

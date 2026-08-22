@@ -170,8 +170,12 @@ class AuctionsRepositoryImpl implements AuctionsRepository {
       _wrap(() => _dataSource.getItemComments(itemId));
 
   @override
-  Future<Either<Failure, AuctionCommentModel>> postItemComment(int itemId, String body) =>
-      _wrap(() => _dataSource.postItemComment(itemId, body));
+  Future<Either<Failure, AuctionCommentModel>> postItemComment(
+    int itemId,
+    String body, {
+    int? parentId,
+  }) =>
+      _wrap(() => _dataSource.postItemComment(itemId, body, parentId: parentId));
 
   @override
   Future<Either<Failure, void>> deleteItemComment(int commentId) =>

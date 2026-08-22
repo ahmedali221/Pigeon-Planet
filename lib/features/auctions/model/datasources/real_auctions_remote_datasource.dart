@@ -350,10 +350,18 @@ class RealAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
   }
 
   @override
-  Future<AuctionCommentModel> postItemComment(int itemId, String body) async {
+  Future<AuctionCommentModel> postItemComment(
+    int itemId,
+    String body, {
+    int? parentId,
+  }) async {
     final response = await _dio.post(
       ApiConstants.auctionItemComments,
-      data: {'item_id': itemId, 'body': body},
+      data: {
+        'item_id': itemId,
+        'body': body,
+        if (parentId != null) 'parent_id': parentId,
+      },
     );
     return AuctionCommentModel.fromJson(response.data as Map<String, dynamic>);
   }

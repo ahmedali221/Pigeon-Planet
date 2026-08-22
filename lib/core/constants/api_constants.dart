@@ -183,6 +183,17 @@ class ApiConstants {
   static const String transfers = '/transfers/';
   static String transferDetail(int id) => '/transfers/$id/';
 
+  // ── Loft Addition Requests (QR scan → request → owner approves) ─────────
+  static const String loftAdditionRequests = '/transfers/loft-requests/';
+  static const String loftAdditionRequestCreate =
+      '/transfers/loft-requests/create/';
+  static String loftAdditionRequestDetail(int id) =>
+      '/transfers/loft-requests/$id/';
+  static String approveLoftAdditionRequest(int id) =>
+      '/transfers/loft-requests/$id/approve/';
+  static String rejectLoftAdditionRequest(int id) =>
+      '/transfers/loft-requests/$id/reject/';
+
   // ── Complaints ────────────────────────────────────────────────────────────
   static const String complaints = '/complaints/';
   static const String myComplaints = '/complaints/my/';

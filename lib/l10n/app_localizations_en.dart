@@ -1065,7 +1065,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timeDifferenceLabel => 'Time Diff';
 
   @override
-  String get arrivalsCountLabel => 'Arrivals';
+  String get olrStationNameLabel => 'Station Name';
+
+  @override
+  String get olrSeasonLabel => 'Season';
+
+  @override
+  String get returningBirdsCountLabel => 'Returning Birds';
+
+  @override
+  String get participatingBirdsCountLabel => 'Participating Birds';
 
   @override
   String get uploadSizeHint => 'PNG, JPG up to 10MB';
@@ -1331,6 +1340,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get finalPriceLabel => 'Final price';
+
+  @override
+  String get priceInYourCurrency => 'Price in your currency';
 
   @override
   String get auctionItemsAndWinners => 'Auction items & winners';
@@ -4148,6 +4160,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get writeComment => 'Write a comment';
+
+  @override
+  String replyingTo(String name) {
+    return 'Replying to $name';
+  }
+
+  @override
+  String get cancelReply => 'Cancel reply';
+
+  @override
+  String get replyAction => 'Reply';
+
+  @override
+  String get originalCommentDeleted => 'Original comment deleted';
 
   @override
   String get notesTitle => 'Notes';
@@ -7294,4 +7320,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get close => 'Close';
+
+  @override
+  String get addBirdToMyLoft => 'Add bird to my loft';
+
+  @override
+  String get loftRequestPendingLabel => 'Request pending';
+
+  @override
+  String get loftRequestSentSuccessMessage =>
+      'Request sent — waiting for the owner\'s approval';
+
+  @override
+  String get loftAdditionRequestsTitle => 'Loft Addition Requests';
+
+  @override
+  String get loftAdditionRequestsIncomingTab => 'Incoming';
+
+  @override
+  String get loftAdditionRequestsSentTab => 'Sent';
+
+  @override
+  String loftAdditionRequestFrom(Object name) {
+    return 'Request from $name';
+  }
+
+  @override
+  String loftAdditionRequestOwner(Object name) {
+    return 'Owner: $name';
+  }
+
+  @override
+  String get approve => 'Approve';
+
+  @override
+  String get rejectLoftAdditionRequestTitle => 'Reject Addition Request';
+
+  @override
+  String get rejectionReasonOptional => 'Rejection reason (optional)';
+
+  @override
+  String get noIncomingLoftRequests =>
+      'No incoming requests to add birds to your loft';
+
+  @override
+  String get noSentLoftRequests =>
+      'You haven\'t sent any loft addition requests';
+
+  @override
+  String get scanBirdQrDrawerTile => 'Scan Bird QR';
 }

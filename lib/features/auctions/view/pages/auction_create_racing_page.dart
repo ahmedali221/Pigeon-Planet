@@ -64,8 +64,7 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
   final TextEditingController _autoExtendCtrl = TextEditingController(
     text: '5',
   );
-  final TextEditingController _entryDepositAmountCtrl =
-      TextEditingController();
+  final TextEditingController _entryDepositAmountCtrl = TextEditingController();
 
   String? _thumbnailUrl;
   DateTime? _startTime;
@@ -156,11 +155,14 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
     setState(() {
       for (final entry in _birds) {
         final price = double.tryParse(entry.priceCtrl.text.trim()) ?? 0;
-        entry.priceError = price <= 0 ? AppLocalizations.of(context).enterValidPrice : null;
+        entry.priceError = price <= 0
+            ? AppLocalizations.of(context).enterValidPrice
+            : null;
         if (price <= 0) allValid = false;
       }
     });
-    if (!allValid) _showError(AppLocalizations.of(context).yrjaIdkhalAsaarShyhaLjmya2);
+    if (!allValid)
+      _showError(AppLocalizations.of(context).yrjaIdkhalAsaarShyhaLjmya2);
     return allValid;
   }
 
@@ -181,10 +183,10 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
         _showError(AppLocalizations.of(context).yrjaThdydAlijraAndAdm3);
         return false;
       }
-      if (_paymentMethods.isEmpty) {
-        _showError(AppLocalizations.of(context).add13);
-        return false;
-      }
+    }
+    if (_paymentMethods.isEmpty) {
+      _showError(AppLocalizations.of(context).add13);
+      return false;
     }
     if (_requiresEntryDeposit) {
       if ((double.tryParse(_entryDepositAmountCtrl.text.trim()) ?? 0) <= 0) {
@@ -284,7 +286,7 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
           : null,
       minBidIncrement: _minBidCtrl.text.trim(),
       isConditional: _isConditional,
-      paymentMethods: _isConditional ? _paymentMethods : {},
+      paymentMethods: _paymentMethods,
       depositTiers: _isConditional
           ? (_depositTiers.toList()..sort())
           : const [],
@@ -293,8 +295,9 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
       entryDepositAmount: _requiresEntryDeposit
           ? _entryDepositAmountCtrl.text.trim()
           : null,
-      entryDepositPaymentMethods:
-          _requiresEntryDeposit ? _entryDepositPaymentMethods : {},
+      entryDepositPaymentMethods: _requiresEntryDeposit
+          ? _entryDepositPaymentMethods
+          : {},
       entryDepositDeadline: _requiresEntryDeposit
           ? _entryDepositDeadline?.toUtc().toIso8601String()
           : null,
@@ -411,7 +414,11 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
               children: [
                 AcStepIndicator(
                   current: _step,
-                  labels: [l.details, AppLocalizations.of(context).racingType7, l.settings],
+                  labels: [
+                    l.details,
+                    AppLocalizations.of(context).racingType7,
+                    l.settings,
+                  ],
                 ),
                 Expanded(
                   child: SingleChildScrollView(
@@ -456,8 +463,9 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
             AcTextInput(
               controller: _titleCtrl,
               hint: AppLocalizations.of(context).auctionTitleHint,
-              validator: (v) =>
-                  v == null || v.isEmpty ? AppLocalizations.of(context).fieldRequiredError : null,
+              validator: (v) => v == null || v.isEmpty
+                  ? AppLocalizations.of(context).fieldRequiredError
+                  : null,
             ),
             const SizedBox(height: 12),
             AcFieldLabel(AppLocalizations.of(context).description),
@@ -465,8 +473,9 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
               controller: _descCtrl,
               hint: AppLocalizations.of(context).auctionDescHint,
               maxLines: 3,
-              validator: (v) =>
-                  v == null || v.isEmpty ? AppLocalizations.of(context).fieldRequiredError : null,
+              validator: (v) => v == null || v.isEmpty
+                  ? AppLocalizations.of(context).fieldRequiredError
+                  : null,
             ),
           ],
         ),
@@ -533,7 +542,10 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
             ),
             const SizedBox(height: 12),
             AcFieldLabel(AppLocalizations.of(context).alwswmAkhtyary3),
-            AcTextInput(controller: _tagsCtrl, hint: AppLocalizations.of(context).racingType8),
+            AcTextInput(
+              controller: _tagsCtrl,
+              hint: AppLocalizations.of(context).racingType8,
+            ),
           ],
         ),
         const SizedBox(height: 16),
@@ -712,11 +724,6 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
                 value: _failurePolicy,
                 onChanged: (policy) => setState(() => _failurePolicy = policy),
               ),
-              const SizedBox(height: 12),
-              AcPaymentMethodsSection(
-                onChanged: (methods) =>
-                    setState(() => _paymentMethods = methods),
-              ),
             ] else ...[
               const SizedBox(height: 12),
               Text(
@@ -724,6 +731,10 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
                 style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
             ],
+            const SizedBox(height: 12),
+            AcPaymentMethodsSection(
+              onChanged: (methods) => setState(() => _paymentMethods = methods),
+            ),
           ],
         ),
         const SizedBox(height: 16),
@@ -732,8 +743,7 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
           children: [
             AcToggleRow(
               label: AppLocalizations.of(context).auction24,
-              subtitle:
-                  AppLocalizations.of(context).migratedText009,
+              subtitle: AppLocalizations.of(context).migratedText009,
               value: _requiresEntryDeposit,
               onChanged: (v) => setState(() => _requiresEntryDeposit = v),
             ),
@@ -744,8 +754,9 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
                 controller: _entryDepositAmountCtrl,
                 hint: '0.00',
                 maxLines: 1,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 validator: (v) {
                   if (!_requiresEntryDeposit) return null;
                   if (v == null || v.trim().isEmpty) {
@@ -806,7 +817,10 @@ class _RaceHistorySummary extends StatelessWidget {
               RaceRankBadge(rank: best.rank, size: 22),
               const SizedBox(width: 8),
               Text(
-                localizedText(ar: 'أفضل ترتيب رسمي: #${best.rank} — ${entry.pastResults.length} سباق مسجل', en: 'Best official standings: #${best.rank} — ${entry.pastResults.length} registered race'),
+                localizedText(
+                  ar: 'أفضل ترتيب رسمي: #${best.rank} — ${entry.pastResults.length} سباق مسجل',
+                  en: 'Best official standings: #${best.rank} — ${entry.pastResults.length} registered race',
+                ),
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -823,7 +837,10 @@ class _RaceHistorySummary extends StatelessWidget {
         if (manualCount > 0) ...[
           const SizedBox(height: 4),
           Text(
-            localizedText(ar: 'سجل سباقات أدخله البائع: $manualCount', en: 'Race record entered by seller: $manualCount'),
+            localizedText(
+              ar: 'سجل سباقات أدخله البائع: $manualCount',
+              en: 'Race record entered by seller: $manualCount',
+            ),
             style: const TextStyle(
               fontSize: 12,
               color: AppColors.textSecondary,
@@ -833,7 +850,10 @@ class _RaceHistorySummary extends StatelessWidget {
         if (classification.isNotEmpty) ...[
           const SizedBox(height: 4),
           Text(
-            localizedText(ar: 'التصنيف: $classification', en: 'Category: $classification'),
+            localizedText(
+              ar: 'التصنيف: $classification',
+              en: 'Category: $classification',
+            ),
             style: const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,

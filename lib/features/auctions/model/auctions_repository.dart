@@ -67,7 +67,11 @@ abstract class AuctionsRepository {
 
   // ── Item Discussion ───────────────────────────────────────────────────────
   Future<Either<Failure, List<AuctionCommentModel>>> getItemComments(int itemId);
-  Future<Either<Failure, AuctionCommentModel>> postItemComment(int itemId, String body);
+  Future<Either<Failure, AuctionCommentModel>> postItemComment(
+    int itemId,
+    String body, {
+    int? parentId,
+  });
   Future<Either<Failure, void>> deleteItemComment(int commentId);
 
   // ── Post-win: wins & deposits (عربون) ─────────────────────────────────────

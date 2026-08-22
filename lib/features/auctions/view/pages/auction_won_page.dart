@@ -13,6 +13,8 @@ import '../../../../core/widgets/file_source_sheet.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../core/widgets/price_text.dart';
 import '../../../auth/viewmodel/auth_bloc.dart';
+import '../../../chat/view/pages/chat_room_page.dart';
+import '../../../chat/viewmodel/chat_bloc.dart';
 import '../../../payments/view/pages/payments_page.dart';
 import '../../model/auction_item_model.dart';
 import '../../model/deposit_proof_model.dart';
@@ -96,6 +98,10 @@ class _AuctionWonView extends StatelessWidget {
               children: [
                 _WonHeaderCard(item: item),
                 const SizedBox(height: 12),
+                if (item.auctionSellerId != null) ...[
+                  _ContactSellerButton(item: item),
+                  const SizedBox(height: 12),
+                ],
                 ..._buildStateSection(context, item, state),
                 const SizedBox(height: 40),
               ],
@@ -243,6 +249,51 @@ class _AuctionWonView extends StatelessWidget {
     if (authState is AuthSwitchingProfile) return authState.user.profileId;
     if (authState is AuthProfileSwitchFailure) return authState.user.profileId;
     return null;
+  }
+}
+
+class _ContactSellerButton extends StatelessWidget {
+  final AuctionItemModel item;
+
+  const _ContactSellerButton({required this.item});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      height: 50,
+      child: OutlinedButton.icon(
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => BlocProvider(
+              create: (_) =>
+                  sl<ChatBloc>()
+                    ..add(const ChatStarted(profileType: 'Customer')),
+              child: ChatRoomPage(
+                receiverProfileId: item.auctionSellerId!,
+                partnerNickname: item.auctionSellerNickname,
+              ),
+            ),
+          ),
+        ),
+        icon: const Icon(Icons.chat_bubble_outline_rounded),
+        label: Text(
+          localizedText(
+            ar: 'قم بالتواصل عبر الرسائل',
+            en: 'Contact via messages',
+          ),
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.primary,
+          side: const BorderSide(color: AppColors.primary),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+    );
   }
 }
 

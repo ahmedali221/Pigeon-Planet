@@ -24,7 +24,9 @@ class RealComplaintsRemoteDataSource implements ComplaintsRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException(localizedText(ar: 'فشل تحميل الشكاوى', en: 'Failed to load complaints'));
+      throw ApiException(
+        localizedText(ar: 'فشل تحميل الشكاوى', en: 'Failed to load complaints'),
+      );
     }
   }
 
@@ -39,7 +41,7 @@ class RealComplaintsRemoteDataSource implements ComplaintsRemoteDataSource {
       final response = await _dio.post(
         ApiConstants.complaints,
         data: {
-          if (paymentRequestId != null) 'payment_request_id': paymentRequestId,
+          'payment_request_id': ?paymentRequestId,
           'title': title,
           'description': description,
           'complaint_type': complaintType,
@@ -49,7 +51,12 @@ class RealComplaintsRemoteDataSource implements ComplaintsRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException(localizedText(ar: 'فشل في تقديم الشكوى', en: 'Failed to file a complaint'));
+      throw ApiException(
+        localizedText(
+          ar: 'فشل في تقديم الشكوى',
+          en: 'Failed to file a complaint',
+        ),
+      );
     }
   }
 
@@ -63,7 +70,12 @@ class RealComplaintsRemoteDataSource implements ComplaintsRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException(localizedText(ar: 'فشل تحميل تفاصيل الشكوى', en: 'Failed to load complaint details'));
+      throw ApiException(
+        localizedText(
+          ar: 'فشل تحميل تفاصيل الشكوى',
+          en: 'Failed to load complaint details',
+        ),
+      );
     }
   }
 
@@ -74,19 +86,31 @@ class RealComplaintsRemoteDataSource implements ComplaintsRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException(localizedText(ar: 'فشل في إلغاء الشكوى', en: 'Failed to cancel the complaint'));
+      throw ApiException(
+        localizedText(
+          ar: 'فشل في إلغاء الشكوى',
+          en: 'Failed to cancel the complaint',
+        ),
+      );
     }
   }
 
   @override
   Future<ComplaintModel> reopenComplaint(int complaintId) async {
     try {
-      final response = await _dio.post(ApiConstants.reopenComplaint(complaintId));
+      final response = await _dio.post(
+        ApiConstants.reopenComplaint(complaintId),
+      );
       return ComplaintModel.fromJson(response.data as Map<String, dynamic>);
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException(localizedText(ar: 'فشل في إعادة فتح الشكوى', en: 'Failed to reopen complaint'));
+      throw ApiException(
+        localizedText(
+          ar: 'فشل في إعادة فتح الشكوى',
+          en: 'Failed to reopen complaint',
+        ),
+      );
     }
   }
 }

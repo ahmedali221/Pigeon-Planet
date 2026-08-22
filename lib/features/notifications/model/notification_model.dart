@@ -40,6 +40,9 @@ enum NotificationType {
   accountSuspended,
   accountRestored,
   balanceAdjusted,
+  loftAdditionRequested,
+  loftAdditionApproved,
+  loftAdditionRejected,
   unknown,
 }
 
@@ -172,6 +175,12 @@ class NotificationModel {
         return NotificationType.accountRestored;
       case 'balance_adjusted':
         return NotificationType.balanceAdjusted;
+      case 'loft_addition_requested':
+        return NotificationType.loftAdditionRequested;
+      case 'loft_addition_approved':
+        return NotificationType.loftAdditionApproved;
+      case 'loft_addition_rejected':
+        return NotificationType.loftAdditionRejected;
       default:
         return NotificationType.unknown;
     }

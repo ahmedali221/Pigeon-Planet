@@ -2126,11 +2126,29 @@ abstract class AppLocalizations {
   /// **'فرق التوقيت'**
   String get timeDifferenceLabel;
 
-  /// No description provided for @arrivalsCountLabel.
+  /// No description provided for @olrStationNameLabel.
   ///
   /// In ar, this message translates to:
-  /// **'الواصلين'**
-  String get arrivalsCountLabel;
+  /// **'اسم المحطة'**
+  String get olrStationNameLabel;
+
+  /// No description provided for @olrSeasonLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'السيزون'**
+  String get olrSeasonLabel;
+
+  /// No description provided for @returningBirdsCountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الطيور العائدة'**
+  String get returningBirdsCountLabel;
+
+  /// No description provided for @participatingBirdsCountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطيور المشاركة'**
+  String get participatingBirdsCountLabel;
 
   /// Upload box file size/type hint
   ///
@@ -2599,6 +2617,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'السعر النهائي'**
   String get finalPriceLabel;
+
+  /// No description provided for @priceInYourCurrency.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر بعملتك'**
+  String get priceInYourCurrency;
 
   /// No description provided for @auctionItemsAndWinners.
   ///
@@ -7735,6 +7759,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اكتب تعليقاً'**
   String get writeComment;
+
+  /// No description provided for @replyingTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرد على {name}'**
+  String replyingTo(String name);
+
+  /// No description provided for @cancelReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الرد'**
+  String get cancelReply;
+
+  /// No description provided for @replyAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'رد'**
+  String get replyAction;
+
+  /// No description provided for @originalCommentDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف التعليق الأصلي'**
+  String get originalCommentDeleted;
 
   /// No description provided for @notesTitle.
   ///
@@ -13495,6 +13543,90 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إغلاق'**
   String get close;
+
+  /// No description provided for @addBirdToMyLoft.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة الطائر إلى لوفتي'**
+  String get addBirdToMyLoft;
+
+  /// No description provided for @loftRequestPendingLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب الإضافة قيد الانتظار'**
+  String get loftRequestPendingLabel;
+
+  /// No description provided for @loftRequestSentSuccessMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال طلب الإضافة، بانتظار موافقة المالك'**
+  String get loftRequestSentSuccessMessage;
+
+  /// No description provided for @loftAdditionRequestsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبات إضافة الطيور للوفت'**
+  String get loftAdditionRequestsTitle;
+
+  /// No description provided for @loftAdditionRequestsIncomingTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'واردة'**
+  String get loftAdditionRequestsIncomingTab;
+
+  /// No description provided for @loftAdditionRequestsSentTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرسلة'**
+  String get loftAdditionRequestsSentTab;
+
+  /// No description provided for @loftAdditionRequestFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب من {name}'**
+  String loftAdditionRequestFrom(Object name);
+
+  /// No description provided for @loftAdditionRequestOwner.
+  ///
+  /// In ar, this message translates to:
+  /// **'المالك: {name}'**
+  String loftAdditionRequestOwner(Object name);
+
+  /// No description provided for @approve.
+  ///
+  /// In ar, this message translates to:
+  /// **'موافقة'**
+  String get approve;
+
+  /// No description provided for @rejectLoftAdditionRequestTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفض طلب الإضافة'**
+  String get rejectLoftAdditionRequestTitle;
+
+  /// No description provided for @rejectionReasonOptional.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب الرفض (اختياري)'**
+  String get rejectionReasonOptional;
+
+  /// No description provided for @noIncomingLoftRequests.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد طلبات واردة لإضافة طيور إلى لوفتك'**
+  String get noIncomingLoftRequests;
+
+  /// No description provided for @noSentLoftRequests.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم ترسل أي طلبات إضافة إلى لوفت'**
+  String get noSentLoftRequests;
+
+  /// No description provided for @scanBirdQrDrawerTile.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح QR الطائر'**
+  String get scanBirdQrDrawerTile;
 }
 
 class _AppLocalizationsDelegate

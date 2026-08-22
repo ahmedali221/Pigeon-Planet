@@ -36,6 +36,11 @@ class RacesState extends Equatable {
   final String birdNumberFilter;
   // ── competitorName covers "Competitor Name" (Club) + "Hobbyist Name" (OLR)
   final String competitorNameFilter;
+  // ── Per-result station/season (a single OLR race/upload can span several
+  // stations and legs), distinct from stationNameFilter/seasonYearFilter
+  // above which target the parent race's own station_name/season_year.
+  final String resultStationNameFilter;
+  final String resultSeasonFilter;
   // ── Filter options loaded from backend ───────────────────────────────────
   final RaceFilterOptions filterOptions;
   final RacesFilterOptionsStatus filterOptionsStatus;
@@ -70,6 +75,8 @@ class RacesState extends Equatable {
     this.rankFilter = '',
     this.birdNumberFilter = '',
     this.competitorNameFilter = '',
+    this.resultStationNameFilter = '',
+    this.resultSeasonFilter = '',
     this.filterOptions = RaceFilterOptions.empty,
     this.filterOptionsStatus = RacesFilterOptionsStatus.initial,
     this.errorMessage,
@@ -90,7 +97,9 @@ class RacesState extends Equatable {
         competitorNameFilter.isNotEmpty ||
         seasonYearFilter.isNotEmpty ||
         rankFilter.isNotEmpty ||
-        birdNumberFilter.isNotEmpty;
+        birdNumberFilter.isNotEmpty ||
+        resultStationNameFilter.isNotEmpty ||
+        resultSeasonFilter.isNotEmpty;
   }
 
   RacesState copyWith({
@@ -117,6 +126,8 @@ class RacesState extends Equatable {
     String? rankFilter,
     String? birdNumberFilter,
     String? competitorNameFilter,
+    String? resultStationNameFilter,
+    String? resultSeasonFilter,
     RaceFilterOptions? filterOptions,
     RacesFilterOptionsStatus? filterOptionsStatus,
     String? errorMessage,
@@ -157,6 +168,9 @@ class RacesState extends Equatable {
       rankFilter: rankFilter ?? this.rankFilter,
       birdNumberFilter: birdNumberFilter ?? this.birdNumberFilter,
       competitorNameFilter: competitorNameFilter ?? this.competitorNameFilter,
+      resultStationNameFilter:
+          resultStationNameFilter ?? this.resultStationNameFilter,
+      resultSeasonFilter: resultSeasonFilter ?? this.resultSeasonFilter,
       filterOptions: filterOptions ?? this.filterOptions,
       filterOptionsStatus: filterOptionsStatus ?? this.filterOptionsStatus,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
@@ -194,6 +208,8 @@ class RacesState extends Equatable {
         rankFilter,
         birdNumberFilter,
         competitorNameFilter,
+        resultStationNameFilter,
+        resultSeasonFilter,
         filterOptions,
         filterOptionsStatus,
         errorMessage,

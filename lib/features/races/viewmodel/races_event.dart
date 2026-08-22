@@ -100,6 +100,11 @@ class RacesFilterSearchRequested extends RacesEvent {
   final String stationName;
   final String birdNumber;
   final String pointName;
+  // OLR-only: per-result station/season (a single OLR race/upload can span
+  // several stations and legs), distinct from seasonYear/stationName above
+  // which target the parent race's own season_year/station_name.
+  final String resultStationName;
+  final String resultSeason;
 
   const RacesFilterSearchRequested({
     this.rank = '',
@@ -110,12 +115,14 @@ class RacesFilterSearchRequested extends RacesEvent {
     this.stationName = '',
     this.birdNumber = '',
     this.pointName = '',
+    this.resultStationName = '',
+    this.resultSeason = '',
   });
 
   @override
   List<Object?> get props => [
         rank, country, clubName, competitorName, seasonYear,
-        stationName, birdNumber, pointName,
+        stationName, birdNumber, pointName, resultStationName, resultSeason,
       ];
 }
 

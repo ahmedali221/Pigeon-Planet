@@ -64,7 +64,11 @@ abstract class AuctionsRemoteDataSource {
 
   // ── Item Discussion ───────────────────────────────────────────────────────
   Future<List<AuctionCommentModel>> getItemComments(int itemId);
-  Future<AuctionCommentModel> postItemComment(int itemId, String body);
+  Future<AuctionCommentModel> postItemComment(
+    int itemId,
+    String body, {
+    int? parentId,
+  });
   Future<void> deleteItemComment(int commentId);
 
   // ── Post-win: wins & deposits (عربون) ─────────────────────────────────────

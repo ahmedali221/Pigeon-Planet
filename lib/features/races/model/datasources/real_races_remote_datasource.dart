@@ -113,6 +113,8 @@ class RealRacesRemoteDataSource implements RacesRemoteDataSource {
     String? stationName,
     String? rank,
     String? pointName,
+    String? resultStationName,
+    String? resultSeason,
     int page = 1,
   }) async {
     final params = <String, dynamic>{
@@ -132,6 +134,10 @@ class RealRacesRemoteDataSource implements RacesRemoteDataSource {
         'station_name': stationName,
       if (rank != null && rank.isNotEmpty) 'rank': rank,
       if (pointName != null && pointName.isNotEmpty) 'point_name': pointName,
+      if (resultStationName != null && resultStationName.isNotEmpty)
+        'result_station_name': resultStationName,
+      if (resultSeason != null && resultSeason.isNotEmpty)
+        'result_season': resultSeason,
     };
     final response = await _dio.get(
       ApiConstants.raceResultsGlobal,

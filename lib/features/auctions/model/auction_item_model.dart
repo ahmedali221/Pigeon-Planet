@@ -6,6 +6,8 @@ class AuctionItemModel {
   final int id;
   final int auctionId;
   final String auctionTitle;
+  final int? auctionSellerId;
+  final String auctionSellerNickname;
   final String status;
   final double startingPrice;
   final double? requiredPrice;
@@ -40,6 +42,8 @@ class AuctionItemModel {
     required this.id,
     required this.auctionId,
     required this.auctionTitle,
+    this.auctionSellerId,
+    this.auctionSellerNickname = '',
     required this.status,
     required this.startingPrice,
     this.requiredPrice,
@@ -90,6 +94,8 @@ class AuctionItemModel {
       id: json['id'] as int,
       auctionId: json['auction_id'] as int? ?? 0,
       auctionTitle: json['auction_title'] as String? ?? '',
+      auctionSellerId: (json['auction_seller_id'] as num?)?.toInt(),
+      auctionSellerNickname: json['auction_seller_nickname'] as String? ?? '',
       status: json['status'] as String? ?? '',
       startingPrice: double.parse(json['starting_price'].toString()),
       requiredPrice: _decimal(json['required_price']),
@@ -100,7 +106,8 @@ class AuctionItemModel {
       myBidAmount: _decimal(json['my_bid_amount']),
       isActive: json['is_active'] as bool? ?? false,
       bird: AuctionBirdModel.fromJson(
-          json['bird'] as Map<String, dynamic>? ?? {}),
+        json['bird'] as Map<String, dynamic>? ?? {},
+      ),
       pairedBird: pairedBirdJson != null
           ? AuctionBirdModel.fromJson(pairedBirdJson)
           : null,
@@ -111,12 +118,13 @@ class AuctionItemModel {
       winnerUsername: json['winner_username'] as String?,
       winnerPaymentRequestId: json['winner_payment_request_id'] as int?,
       isConditional: json['is_conditional'] as bool? ?? false,
-      auctionDepositTiers: (json['auction_deposit_tiers'] as List<dynamic>? ??
-              const [])
-          .map((t) => DepositTier.fromJson(t as Map<String, dynamic>))
-          .toList(),
-      auctionPaymentMethods:
-          methodsRaw.map((k, v) => MapEntry(k, v?.toString() ?? '')),
+      auctionDepositTiers:
+          (json['auction_deposit_tiers'] as List<dynamic>? ?? const [])
+              .map((t) => DepositTier.fromJson(t as Map<String, dynamic>))
+              .toList(),
+      auctionPaymentMethods: methodsRaw.map(
+        (k, v) => MapEntry(k, v?.toString() ?? ''),
+      ),
       failurePolicy: json['failure_policy'] as String? ?? '',
       depositDueAt: _date(json['deposit_due_at']),
       depositTierDays: (json['deposit_tier_days'] as num?)?.toInt(),
@@ -125,8 +133,9 @@ class AuctionItemModel {
       finalPaymentDueAt: _date(json['final_payment_due_at']),
       depositForfeitedAt: _date(json['deposit_forfeited_at']),
       remainingAmount: _decimal(json['remaining_amount']),
-      depositProof:
-          proofJson != null ? DepositProofModel.fromJson(proofJson) : null,
+      depositProof: proofJson != null
+          ? DepositProofModel.fromJson(proofJson)
+          : null,
     );
   }
 }

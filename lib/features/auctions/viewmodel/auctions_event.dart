@@ -43,6 +43,19 @@ class AuctionDetailRequested extends AuctionsEvent {
   List<Object?> get props => [auctionId];
 }
 
+/// Fired periodically while the overview page is on screen — re-fetches just
+/// the auction (end_time/status/current prices) without touching
+/// [AuctionsState.status], so an auto-extended deadline or a seller closing
+/// the auction reaches an already-open page without flashing a loading
+/// spinner over the whole body.
+class AuctionDetailSilentRefresh extends AuctionsEvent {
+  final int auctionId;
+  const AuctionDetailSilentRefresh(this.auctionId);
+
+  @override
+  List<Object?> get props => [auctionId];
+}
+
 class AuctionBidPlaced extends AuctionsEvent {
   final int itemId;
   final double amount;
@@ -101,10 +114,16 @@ class AuctionItemDetailRequested extends AuctionsEvent {
 /// instead of flashing a loading spinner.
 class AuctionItemBidsPollTick extends AuctionsEvent {
   final int itemId;
-  const AuctionItemBidsPollTick(this.itemId);
+
+  /// When provided, also re-fetches the parent auction so an auto-extended
+  /// [AuctionModel.endTime] (or a status flip to ended) reaches screens that
+  /// have been open since before the extension happened — otherwise their
+  /// countdown keeps ticking against the stale cached end time.
+  final int? auctionId;
+  const AuctionItemBidsPollTick(this.itemId, {this.auctionId});
 
   @override
-  List<Object?> get props => [itemId];
+  List<Object?> get props => [itemId, auctionId];
 }
 
 class AuctionCancelRequested extends AuctionsEvent {

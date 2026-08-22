@@ -214,26 +214,59 @@ class _MyBirdsPageState extends State<MyBirdsPage> {
       child: Row(
         children: [
           Expanded(
-            child: ElevatedButton.icon(
+            child: _LoftActionButton(
               onPressed: _openPedigreeUpload,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-              ),
-              icon: const Icon(Icons.document_scanner_outlined),
-              label: Text(l.pedigreeScanAi),
+              icon: Icons.document_scanner_outlined,
+              label: l.pedigreeScanAi,
             ),
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: ElevatedButton.icon(
+            child: _LoftActionButton(
               onPressed: () => _openForm(),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-              ),
-              icon: const Icon(Icons.add),
-              label: Text(l.pedigreeAddBirdTitle),
+              icon: Icons.add,
+              label: l.pedigreeAddBirdTitle,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Bottom-bar CTA button used on the loft manager home page. The label
+/// auto-shrinks to fit instead of overflowing/wrapping into the icon or the
+/// neighboring button on narrow phone widths.
+class _LoftActionButton extends StatelessWidget {
+  final VoidCallback onPressed;
+  final IconData icon;
+  final String label;
+
+  const _LoftActionButton({
+    required this.onPressed,
+    required this.icon,
+    required this.label,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ElevatedButton(
+      onPressed: onPressed,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 20),
+          const SizedBox(width: 6),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
           ),
         ],

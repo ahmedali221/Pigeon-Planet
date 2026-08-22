@@ -96,6 +96,8 @@ class RacesBloc extends Bloc<RacesEvent, RacesState> {
       pointNameFilter: event.pointName,
       rankFilter: event.rank,
       birdNumberFilter: event.birdNumber,
+      resultStationNameFilter: event.resultStationName,
+      resultSeasonFilter: event.resultSeason,
       globalSearchResults: [],
       resultSearchCurrentPage: 1,
       resultSearchHasMore: false,
@@ -111,6 +113,8 @@ class RacesBloc extends Bloc<RacesEvent, RacesState> {
       rank: _nullable(event.rank),
       pointName: _nullable(event.pointName),
       competitorName: _nullable(event.competitorName),
+      resultStationName: _nullable(event.resultStationName),
+      resultSeason: _nullable(event.resultSeason),
       page: 1,
     );
     result.fold(
@@ -318,6 +322,8 @@ class RacesBloc extends Bloc<RacesEvent, RacesState> {
       rank: _nullable(state.rankFilter),
       pointName: _nullable(state.pointNameFilter),
       competitorName: _nullable(state.competitorNameFilter),
+      resultStationName: _nullable(state.resultStationNameFilter),
+      resultSeason: _nullable(state.resultSeasonFilter),
       page: nextPage,
     );
     result.fold(

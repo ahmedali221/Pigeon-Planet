@@ -72,6 +72,8 @@ class RacesRepositoryImpl implements RacesRepository {
     String? stationName,
     String? rank,
     String? pointName,
+    String? resultStationName,
+    String? resultSeason,
     int page = 1,
   }) async {
     try {
@@ -86,6 +88,8 @@ class RacesRepositoryImpl implements RacesRepository {
         stationName: stationName,
         rank: rank,
         pointName: pointName,
+        resultStationName: resultStationName,
+        resultSeason: resultSeason,
         page: page,
       );
       return Right(list);

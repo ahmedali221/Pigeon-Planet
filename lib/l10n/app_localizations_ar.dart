@@ -1058,7 +1058,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get timeDifferenceLabel => 'فرق التوقيت';
 
   @override
-  String get arrivalsCountLabel => 'الواصلين';
+  String get olrStationNameLabel => 'اسم المحطة';
+
+  @override
+  String get olrSeasonLabel => 'السيزون';
+
+  @override
+  String get returningBirdsCountLabel => 'عدد الطيور العائدة';
+
+  @override
+  String get participatingBirdsCountLabel => 'الطيور المشاركة';
 
   @override
   String get uploadSizeHint => 'PNG, JPG حتى 10MB';
@@ -1323,6 +1332,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get finalPriceLabel => 'السعر النهائي';
+
+  @override
+  String get priceInYourCurrency => 'السعر بعملتك';
 
   @override
   String get auctionItemsAndWinners => 'عناصر المزاد والفائزون';
@@ -4115,6 +4127,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get writeComment => 'اكتب تعليقاً';
+
+  @override
+  String replyingTo(String name) {
+    return 'الرد على $name';
+  }
+
+  @override
+  String get cancelReply => 'إلغاء الرد';
+
+  @override
+  String get replyAction => 'رد';
+
+  @override
+  String get originalCommentDeleted => 'تم حذف التعليق الأصلي';
 
   @override
   String get notesTitle => 'الملاحظات';
@@ -7185,4 +7211,52 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get close => 'إغلاق';
+
+  @override
+  String get addBirdToMyLoft => 'إضافة الطائر إلى لوفتي';
+
+  @override
+  String get loftRequestPendingLabel => 'طلب الإضافة قيد الانتظار';
+
+  @override
+  String get loftRequestSentSuccessMessage =>
+      'تم إرسال طلب الإضافة، بانتظار موافقة المالك';
+
+  @override
+  String get loftAdditionRequestsTitle => 'طلبات إضافة الطيور للوفت';
+
+  @override
+  String get loftAdditionRequestsIncomingTab => 'واردة';
+
+  @override
+  String get loftAdditionRequestsSentTab => 'مرسلة';
+
+  @override
+  String loftAdditionRequestFrom(Object name) {
+    return 'طلب من $name';
+  }
+
+  @override
+  String loftAdditionRequestOwner(Object name) {
+    return 'المالك: $name';
+  }
+
+  @override
+  String get approve => 'موافقة';
+
+  @override
+  String get rejectLoftAdditionRequestTitle => 'رفض طلب الإضافة';
+
+  @override
+  String get rejectionReasonOptional => 'سبب الرفض (اختياري)';
+
+  @override
+  String get noIncomingLoftRequests =>
+      'لا توجد طلبات واردة لإضافة طيور إلى لوفتك';
+
+  @override
+  String get noSentLoftRequests => 'لم ترسل أي طلبات إضافة إلى لوفت';
+
+  @override
+  String get scanBirdQrDrawerTile => 'مسح QR الطائر';
 }

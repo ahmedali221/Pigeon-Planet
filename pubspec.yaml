@@ -86,6 +86,9 @@ dependencies:
   gal: ^2.3.3
   connectivity_plus: ^7.3.1
 
+  # Full-spectrum color palette picker (pedigree PDF style customization)
+  flutter_colorpicker: ^1.1.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

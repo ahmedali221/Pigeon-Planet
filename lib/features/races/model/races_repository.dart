@@ -26,6 +26,8 @@ abstract class RacesRepository {
     String? stationName,
     String? rank,
     String? pointName,
+    String? resultStationName,
+    String? resultSeason,
     int page,
   });
   Future<Either<Failure, RaceFilterOptions>> getFilterOptions();

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../constants/app_colors.dart';
 import '../currency/currency_amount.dart';
 import '../currency/currency_cubit.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Drop-in replacement for a `Text` showing a price. Give it the raw amount
 /// as stored by the backend (always EGP) and it converts + formats into the
@@ -203,6 +204,7 @@ class OwnerAwarePriceText extends StatelessWidget {
           children: [
             nativeText,
             Text(
+              '${AppLocalizations.of(context).priceInYourCurrency}: '
               '≈ ${state.formatIn(converted, state.currencyCode, isArabic: isArabic)}',
               style:
                   approxStyle ??

@@ -4,6 +4,8 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../../core/di/injection.dart';
+import '../../../transfers/model/loft_addition_request_model.dart';
+import '../../../transfers/model/transfers_repository.dart';
 import '../../model/pigeon_model.dart';
 import '../../model/pigeon_repository.dart';
 
@@ -27,6 +29,8 @@ class _PublicBirdPageState extends State<PublicBirdPage> {
   PigeonModel? _bird;
   String? _error;
   bool _loading = true;
+  LoftAdditionRequestStatus? _loftRequestStatus;
+  bool _sendingLoftRequest = false;
 
   @override
   void initState() {
@@ -52,6 +56,53 @@ class _PublicBirdPageState extends State<PublicBirdPage> {
         _loading = false;
       }),
     );
+    _loadLoftRequestStatus();
+  }
+
+  Future<void> _loadLoftRequestStatus() async {
+    final result = await sl<TransfersRepository>().getLoftAdditionRequests(
+      role: 'sent',
+      birdPublicId: widget.publicId,
+    );
+    if (!mounted) return;
+    result.fold((_) {}, (requests) {
+      final pending = requests
+          .where((r) => r.status == LoftAdditionRequestStatus.pending)
+          .toList();
+      if (pending.isNotEmpty) {
+        setState(() => _loftRequestStatus = LoftAdditionRequestStatus.pending);
+      }
+    });
+  }
+
+  Future<void> _requestAddToLoft() async {
+    setState(() => _sendingLoftRequest = true);
+    final result = await sl<TransfersRepository>().createLoftAdditionRequest(
+      widget.publicId,
+    );
+    if (!mounted) return;
+    setState(() => _sendingLoftRequest = false);
+    result.fold(
+      (f) => ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(f.message),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+        ),
+      ),
+      (request) {
+        setState(() => _loftRequestStatus = request.status);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context).loftRequestSentSuccessMessage,
+            ),
+            backgroundColor: AppColors.success,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -65,7 +116,12 @@ class _PublicBirdPageState extends State<PublicBirdPage> {
           ? Center(child: CircularProgressIndicator())
           : _error != null
               ? _ErrorView(message: _error!, onRetry: _load)
-              : _BirdView(bird: _bird!),
+              : _BirdView(
+                  bird: _bird!,
+                  loftRequestStatus: _loftRequestStatus,
+                  sendingLoftRequest: _sendingLoftRequest,
+                  onRequestAddToLoft: _requestAddToLoft,
+                ),
     );
   }
 }
@@ -117,8 +173,16 @@ class _ErrorView extends StatelessWidget {
 
 class _BirdView extends StatelessWidget {
   final PigeonModel bird;
+  final LoftAdditionRequestStatus? loftRequestStatus;
+  final bool sendingLoftRequest;
+  final VoidCallback onRequestAddToLoft;
 
-  const _BirdView({required this.bird});
+  const _BirdView({
+    required this.bird,
+    required this.loftRequestStatus,
+    required this.sendingLoftRequest,
+    required this.onRequestAddToLoft,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -134,6 +198,11 @@ class _BirdView extends StatelessWidget {
               children: [
                 _IdentityCard(bird: bird),
                 SizedBox(height: 16),
+                _AddToLoftButton(
+                  status: loftRequestStatus,
+                  sending: sendingLoftRequest,
+                  onPressed: onRequestAddToLoft,
+                ),
                 if (bird.description.isNotEmpty) ...[
                   SizedBox(height: 12),
                   _DetailCard(
@@ -149,6 +218,54 @@ class _BirdView extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _AddToLoftButton extends StatelessWidget {
+  final LoftAdditionRequestStatus? status;
+  final bool sending;
+  final VoidCallback onPressed;
+
+  const _AddToLoftButton({
+    required this.status,
+    required this.sending,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final isPending = status == LoftAdditionRequestStatus.pending;
+
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton.icon(
+        onPressed: (sending || isPending) ? null : onPressed,
+        icon: sending
+            ? const SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white,
+                ),
+              )
+            : Icon(
+                isPending
+                    ? Icons.hourglass_top_rounded
+                    : Icons.add_home_work_rounded,
+              ),
+        label: Text(isPending ? l.loftRequestPendingLabel : l.addBirdToMyLoft),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: isPending ? AppColors.textHint : AppColors.primary,
+          foregroundColor: Colors.white,
+          padding: EdgeInsets.symmetric(vertical: 14),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
       ),
     );
   }

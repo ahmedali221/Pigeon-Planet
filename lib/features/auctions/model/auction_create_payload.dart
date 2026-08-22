@@ -12,12 +12,12 @@ class AuctionItemInput {
   });
 
   Map<String, dynamic> toJson() => {
-        if (birdId != null) 'bird_id': birdId,
-        if (pairedBirdId != null) 'paired_bird_id': pairedBirdId,
-        'starting_price': startingPrice,
-        if (requiredPrice != null && requiredPrice!.isNotEmpty)
-          'required_price': requiredPrice,
-      };
+    if (birdId != null) 'bird_id': birdId,
+    if (pairedBirdId != null) 'paired_bird_id': pairedBirdId,
+    'starting_price': startingPrice,
+    if (requiredPrice != null && requiredPrice!.isNotEmpty)
+      'required_price': requiredPrice,
+  };
 }
 
 class AuctionCreatePayload {
@@ -86,38 +86,37 @@ class AuctionCreatePayload {
   });
 
   Map<String, dynamic> toJson() => {
-        'title': title,
-        'description': description,
-        'auction_type': auctionType,
-        'start_time': startTime,
-        'end_time': endTime,
-        'auto_extend_enabled': autoExtendEnabled,
-        if (autoExtendMinutes != null) 'auto_extend_minutes': autoExtendMinutes,
-        'deposit_required': depositRequired,
-        'min_bid_increment': minBidIncrement,
-        'is_conditional': isConditional,
-        'payment_methods': isConditional ? paymentMethods : {},
-        if (isConditional) 'deposit_tiers': depositTiers,
-        if (isConditional && failurePolicy != null && failurePolicy!.isNotEmpty)
-          'failure_policy': failurePolicy,
-        'requires_entry_deposit': requiresEntryDeposit,
-        if (requiresEntryDeposit) ...{
-          'entry_deposit_amount': entryDepositAmount,
-          'entry_deposit_payment_methods': entryDepositPaymentMethods,
-          if (entryDepositDeadline != null)
-            'entry_deposit_deadline': entryDepositDeadline,
-        },
-        if (tags != null && tags!.isNotEmpty) 'tags': tags,
-        if (sellerPackageId != null) 'seller_package_id': sellerPackageId,
-        if (thumbnailUrl != null && thumbnailUrl!.isNotEmpty)
-          'thumbnail_url': thumbnailUrl,
-        'items': items.map((i) => i.toJson()).toList(),
-      };
+    'title': title,
+    'description': description,
+    'auction_type': auctionType,
+    'start_time': startTime,
+    'end_time': endTime,
+    'auto_extend_enabled': autoExtendEnabled,
+    if (autoExtendMinutes != null) 'auto_extend_minutes': autoExtendMinutes,
+    'deposit_required': depositRequired,
+    'min_bid_increment': minBidIncrement,
+    'is_conditional': isConditional,
+    // Winners need the seller's payment instructions before uploading
+    // their receipt, regardless of instant/conditional settlement mode.
+    'payment_methods': paymentMethods,
+    if (isConditional) 'deposit_tiers': depositTiers,
+    if (isConditional && failurePolicy != null && failurePolicy!.isNotEmpty)
+      'failure_policy': failurePolicy,
+    'requires_entry_deposit': requiresEntryDeposit,
+    if (requiresEntryDeposit) ...{
+      'entry_deposit_amount': entryDepositAmount,
+      'entry_deposit_payment_methods': entryDepositPaymentMethods,
+      if (entryDepositDeadline != null)
+        'entry_deposit_deadline': entryDepositDeadline,
+    },
+    if (tags != null && tags!.isNotEmpty) 'tags': tags,
+    if (sellerPackageId != null) 'seller_package_id': sellerPackageId,
+    if (thumbnailUrl != null && thumbnailUrl!.isNotEmpty)
+      'thumbnail_url': thumbnailUrl,
+    'items': items.map((i) => i.toJson()).toList(),
+  };
 
-  AuctionCreatePayload copyWith({
-    String? thumbnailUrl,
-    int? sellerPackageId,
-  }) =>
+  AuctionCreatePayload copyWith({String? thumbnailUrl, int? sellerPackageId}) =>
       AuctionCreatePayload(
         title: title,
         description: description,

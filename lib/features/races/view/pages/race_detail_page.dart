@@ -4,7 +4,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../../../../core/constants/app_colors.dart';
@@ -159,7 +158,10 @@ class _RaceDetailBody extends StatelessWidget {
           if (state.detailResults.isEmpty)
             _EmptyResults()
           else ...[
-            RaceResultsTable(results: state.detailResults),
+            RaceResultsTable(
+              results: state.detailResults,
+              raceType: race.raceType,
+            ),
             if (state.detailResultsHasMore || state.detailResultsLoadingMore)
               _LoadMoreButton(
                 loading: state.detailResultsLoadingMore,
@@ -182,7 +184,6 @@ class _RaceInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final releaseDate = _formatDatetime(race.releaseDatetime);
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(16),
@@ -235,10 +236,6 @@ class _RaceInfoCard extends StatelessWidget {
               icon: Icons.location_on_rounded,
               label: AppLocalizations.of(context).station,
               value: race.stationName),
-          _DetailRow(
-              icon: Icons.access_time_rounded,
-              label: AppLocalizations.of(context).no20,
-              value: releaseDate),
           _DetailRow(
               icon: Icons.flutter_dash_rounded,
               label: AppLocalizations.of(context).addAltywr,
@@ -404,15 +401,5 @@ class _ErrorBody extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-
-String _formatDatetime(String iso) {
-  try {
-    final dt = DateTime.parse(iso).toLocal();
-    return DateFormat('yyyy/MM/dd HH:mm', 'ar').format(dt);
-  } catch (_) {
-    return iso;
   }
 }

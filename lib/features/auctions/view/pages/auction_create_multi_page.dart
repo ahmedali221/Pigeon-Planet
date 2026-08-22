@@ -49,8 +49,7 @@ class _AuctionCreateMultiPageState extends State<AuctionCreateMultiPage> {
   final TextEditingController _autoExtendCtrl = TextEditingController(
     text: '5',
   );
-  final TextEditingController _entryDepositAmountCtrl =
-      TextEditingController();
+  final TextEditingController _entryDepositAmountCtrl = TextEditingController();
 
   String? _thumbnailUrl;
   DateTime? _startTime;
@@ -147,11 +146,14 @@ class _AuctionCreateMultiPageState extends State<AuctionCreateMultiPage> {
     setState(() {
       for (final entry in _birds) {
         final price = double.tryParse(entry.priceCtrl.text.trim()) ?? 0;
-        entry.priceError = price <= 0 ? AppLocalizations.of(context).enterValidPrice : null;
+        entry.priceError = price <= 0
+            ? AppLocalizations.of(context).enterValidPrice
+            : null;
         if (price <= 0) allValid = false;
       }
     });
-    if (!allValid) _showError(AppLocalizations.of(context).yrjaIdkhalAsaarShyhaLjmya);
+    if (!allValid)
+      _showError(AppLocalizations.of(context).yrjaIdkhalAsaarShyhaLjmya);
     return allValid;
   }
 
@@ -172,10 +174,10 @@ class _AuctionCreateMultiPageState extends State<AuctionCreateMultiPage> {
         _showError(AppLocalizations.of(context).yrjaThdydAlijraAndAdm);
         return false;
       }
-      if (_paymentMethods.isEmpty) {
-        _showError(AppLocalizations.of(context).add6);
-        return false;
-      }
+    }
+    if (_paymentMethods.isEmpty) {
+      _showError(AppLocalizations.of(context).add6);
+      return false;
     }
     if (_requiresEntryDeposit) {
       if ((double.tryParse(_entryDepositAmountCtrl.text.trim()) ?? 0) <= 0) {
@@ -269,7 +271,7 @@ class _AuctionCreateMultiPageState extends State<AuctionCreateMultiPage> {
           : null,
       minBidIncrement: _minBidCtrl.text.trim(),
       isConditional: _isConditional,
-      paymentMethods: _isConditional ? _paymentMethods : {},
+      paymentMethods: _paymentMethods,
       depositTiers: _isConditional
           ? (_depositTiers.toList()..sort())
           : const [],
@@ -278,8 +280,9 @@ class _AuctionCreateMultiPageState extends State<AuctionCreateMultiPage> {
       entryDepositAmount: _requiresEntryDeposit
           ? _entryDepositAmountCtrl.text.trim()
           : null,
-      entryDepositPaymentMethods:
-          _requiresEntryDeposit ? _entryDepositPaymentMethods : {},
+      entryDepositPaymentMethods: _requiresEntryDeposit
+          ? _entryDepositPaymentMethods
+          : {},
       entryDepositDeadline: _requiresEntryDeposit
           ? _entryDepositDeadline?.toUtc().toIso8601String()
           : null,
@@ -420,8 +423,9 @@ class _AuctionCreateMultiPageState extends State<AuctionCreateMultiPage> {
             AcTextInput(
               controller: _titleCtrl,
               hint: AppLocalizations.of(context).auctionTitleHint,
-              validator: (v) =>
-                  v == null || v.isEmpty ? AppLocalizations.of(context).fieldRequiredError : null,
+              validator: (v) => v == null || v.isEmpty
+                  ? AppLocalizations.of(context).fieldRequiredError
+                  : null,
             ),
             const SizedBox(height: 12),
             AcFieldLabel(AppLocalizations.of(context).description),
@@ -429,8 +433,9 @@ class _AuctionCreateMultiPageState extends State<AuctionCreateMultiPage> {
               controller: _descCtrl,
               hint: AppLocalizations.of(context).auctionDescHint,
               maxLines: 3,
-              validator: (v) =>
-                  v == null || v.isEmpty ? AppLocalizations.of(context).fieldRequiredError : null,
+              validator: (v) => v == null || v.isEmpty
+                  ? AppLocalizations.of(context).fieldRequiredError
+                  : null,
             ),
           ],
         ),
@@ -497,7 +502,10 @@ class _AuctionCreateMultiPageState extends State<AuctionCreateMultiPage> {
             ),
             const SizedBox(height: 12),
             AcFieldLabel(AppLocalizations.of(context).alwswmAkhtyary),
-            AcTextInput(controller: _tagsCtrl, hint: AppLocalizations.of(context).mthalNadrMmyz),
+            AcTextInput(
+              controller: _tagsCtrl,
+              hint: AppLocalizations.of(context).mthalNadrMmyz,
+            ),
           ],
         ),
         const SizedBox(height: 16),
@@ -615,7 +623,10 @@ class _AuctionCreateMultiPageState extends State<AuctionCreateMultiPage> {
           )
         else
           Text(
-            localizedText(ar: 'تم الوصول للحد الأقصى ($_maxBirds طيور)', en: 'Limit reached ($_maxBirds birds)'),
+            localizedText(
+              ar: 'تم الوصول للحد الأقصى ($_maxBirds طيور)',
+              en: 'Limit reached ($_maxBirds birds)',
+            ),
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 12,
@@ -679,11 +690,6 @@ class _AuctionCreateMultiPageState extends State<AuctionCreateMultiPage> {
                 value: _failurePolicy,
                 onChanged: (policy) => setState(() => _failurePolicy = policy),
               ),
-              const SizedBox(height: 12),
-              AcPaymentMethodsSection(
-                onChanged: (methods) =>
-                    setState(() => _paymentMethods = methods),
-              ),
             ] else ...[
               const SizedBox(height: 12),
               Text(
@@ -691,6 +697,10 @@ class _AuctionCreateMultiPageState extends State<AuctionCreateMultiPage> {
                 style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
             ],
+            const SizedBox(height: 12),
+            AcPaymentMethodsSection(
+              onChanged: (methods) => setState(() => _paymentMethods = methods),
+            ),
           ],
         ),
         AcSectionCard(
@@ -698,8 +708,7 @@ class _AuctionCreateMultiPageState extends State<AuctionCreateMultiPage> {
           children: [
             AcToggleRow(
               label: AppLocalizations.of(context).auction16,
-              subtitle:
-                  AppLocalizations.of(context).migratedText009,
+              subtitle: AppLocalizations.of(context).migratedText009,
               value: _requiresEntryDeposit,
               onChanged: (v) => setState(() => _requiresEntryDeposit = v),
             ),
@@ -710,8 +719,9 @@ class _AuctionCreateMultiPageState extends State<AuctionCreateMultiPage> {
                 controller: _entryDepositAmountCtrl,
                 hint: '0.00',
                 maxLines: 1,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 validator: (v) {
                   if (!_requiresEntryDeposit) return null;
                   if (v == null || v.trim().isEmpty) {

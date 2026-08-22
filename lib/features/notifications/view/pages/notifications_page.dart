@@ -582,6 +582,21 @@ class _NotificationIcon extends StatelessWidget {
         AppColors.blueLight,
         AppColors.blue,
       ),
+      NotificationType.loftAdditionRequested => (
+        Icons.qr_code_scanner_rounded,
+        AppColors.blueLight,
+        AppColors.blue,
+      ),
+      NotificationType.loftAdditionApproved => (
+        Icons.move_to_inbox_rounded,
+        const Color(0xFFE8F5E9),
+        const Color(0xFF2E7D32),
+      ),
+      NotificationType.loftAdditionRejected => (
+        Icons.block_rounded,
+        const Color(0xFFFFEBEE),
+        const Color(0xFFE53935),
+      ),
       NotificationType.unknown => (
         Icons.notifications_rounded,
         AppColors.pageBackground,

@@ -115,44 +115,52 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
     }
     if ((double.tryParse(_minBidCtrl.text.trim()) ?? 0) <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).pleaseEnterValidMinBid)),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).pleaseEnterValidMinBid),
+        ),
       );
       return false;
     }
     if (_isConditional) {
       if (_depositTiers.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).yrjaAkhtyarMdaSdadAlarbwn3)),
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context).yrjaAkhtyarMdaSdadAlarbwn3,
+            ),
+          ),
         );
         return false;
       }
       if (_failurePolicy == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text(AppLocalizations.of(context).yrjaThdydAlijraAndAdm3)),
-        );
-        return false;
-      }
-      if (_paymentMethods.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content: Text(AppLocalizations.of(context).add13)),
+            content: Text(AppLocalizations.of(context).yrjaThdydAlijraAndAdm3),
+          ),
         );
         return false;
       }
     }
+    if (_paymentMethods.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).add13)),
+      );
+      return false;
+    }
     if (_requiresEntryDeposit) {
       if ((double.tryParse(_entryDepositAmountCtrl.text.trim()) ?? 0) <= 0) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).yrjaIdkhalMblghArbwnDkhwl3)),
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context).yrjaIdkhalMblghArbwnDkhwl3,
+            ),
+          ),
         );
         return false;
       }
       if (_entryDepositPaymentMethods.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content:
-                  Text(AppLocalizations.of(context).add14)),
+          SnackBar(content: Text(AppLocalizations.of(context).add14)),
         );
         return false;
       }
@@ -191,22 +199,26 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
 
     String? videoUrl;
     if (draft.localVideoPath != null) {
-      videoUrl =
-          await CloudinaryService.uploadVideo(draft.localVideoPath!, ring);
+      videoUrl = await CloudinaryService.uploadVideo(
+        draft.localVideoPath!,
+        ring,
+      );
       if (!mounted) return;
     }
 
     _waitingForBird = true;
-    _auctionsBloc.add(AuctionBirdCreateRequested({
-      'name': draft.name,
-      'ring_number': draft.ringNumber,
-      'gender': draft.gender,
-      'colour': draft.colour,
-      'breed': draft.breed,
-      'notes': draft.notes,
-      'media_urls': mediaUrls,
-      if (videoUrl != null && videoUrl.isNotEmpty) 'video_url': videoUrl,
-    }));
+    _auctionsBloc.add(
+      AuctionBirdCreateRequested({
+        'name': draft.name,
+        'ring_number': draft.ringNumber,
+        'gender': draft.gender,
+        'colour': draft.colour,
+        'breed': draft.breed,
+        'notes': draft.notes,
+        'media_urls': mediaUrls,
+        if (videoUrl != null && videoUrl.isNotEmpty) 'video_url': videoUrl,
+      }),
+    );
   }
 
   @override
@@ -226,61 +238,70 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
               !state.isCreatingBird) {
             _waitingForBird = false;
             final bird = state.createdBird!;
-            _auctionsBloc.add(AuctionCreateRequested(AuctionCreatePayload(
-              title: '${_birdDraft!.name} - ${_birdDraft!.ringNumber}',
-              description: _birdDraft!.notes,
-              auctionType: 'single',
-              startTime: _startTime!.toUtc().toIso8601String(),
-              endTime: _endTime!.toUtc().toIso8601String(),
-              autoExtendEnabled: _autoExtend,
-              autoExtendMinutes: _autoExtend
-                  ? int.tryParse(_autoExtendMinutesCtrl.text.trim())
-                  : null,
-              minBidIncrement: _minBidCtrl.text.trim(),
-              isConditional: _isConditional,
-              paymentMethods: _isConditional ? _paymentMethods : {},
-              depositTiers: _isConditional
-                  ? (_depositTiers.toList()..sort())
-                  : const [],
-              failurePolicy: _isConditional ? _failurePolicy : null,
-              requiresEntryDeposit: _requiresEntryDeposit,
-              entryDepositAmount: _requiresEntryDeposit
-                  ? _entryDepositAmountCtrl.text.trim()
-                  : null,
-              entryDepositPaymentMethods:
-                  _requiresEntryDeposit ? _entryDepositPaymentMethods : {},
-              entryDepositDeadline: _requiresEntryDeposit
-                  ? _entryDepositDeadline?.toUtc().toIso8601String()
-                  : null,
-              tags: _tagsCtrl.text.trim().isNotEmpty
-                  ? _tagsCtrl.text.trim()
-                  : null,
-              items: [
-                AuctionItemInput(
-                  birdId: bird.id,
-                  startingPrice: _startingPriceCtrl.text.trim(),
+            _auctionsBloc.add(
+              AuctionCreateRequested(
+                AuctionCreatePayload(
+                  title: '${_birdDraft!.name} - ${_birdDraft!.ringNumber}',
+                  description: _birdDraft!.notes,
+                  auctionType: 'single',
+                  startTime: _startTime!.toUtc().toIso8601String(),
+                  endTime: _endTime!.toUtc().toIso8601String(),
+                  autoExtendEnabled: _autoExtend,
+                  autoExtendMinutes: _autoExtend
+                      ? int.tryParse(_autoExtendMinutesCtrl.text.trim())
+                      : null,
+                  minBidIncrement: _minBidCtrl.text.trim(),
+                  isConditional: _isConditional,
+                  paymentMethods: _paymentMethods,
+                  depositTiers: _isConditional
+                      ? (_depositTiers.toList()..sort())
+                      : const [],
+                  failurePolicy: _isConditional ? _failurePolicy : null,
+                  requiresEntryDeposit: _requiresEntryDeposit,
+                  entryDepositAmount: _requiresEntryDeposit
+                      ? _entryDepositAmountCtrl.text.trim()
+                      : null,
+                  entryDepositPaymentMethods: _requiresEntryDeposit
+                      ? _entryDepositPaymentMethods
+                      : {},
+                  entryDepositDeadline: _requiresEntryDeposit
+                      ? _entryDepositDeadline?.toUtc().toIso8601String()
+                      : null,
+                  tags: _tagsCtrl.text.trim().isNotEmpty
+                      ? _tagsCtrl.text.trim()
+                      : null,
+                  items: [
+                    AuctionItemInput(
+                      birdId: bird.id,
+                      startingPrice: _startingPriceCtrl.text.trim(),
+                    ),
+                  ],
+                  sellerPackageId: _selectedPackageId,
+                  thumbnailUrl: bird.thumbnailUrl ?? '',
                 ),
-              ],
-              sellerPackageId: _selectedPackageId,
-              thumbnailUrl: bird.thumbnailUrl ?? '',
-            )));
+              ),
+            );
           }
           if (state.birdCreateError != null && _isSubmitting) {
             setState(() {
               _isSubmitting = false;
               _waitingForBird = false;
             });
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text(state.birdCreateError!),
-              backgroundColor: Colors.red,
-            ));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.birdCreateError!),
+                backgroundColor: Colors.red,
+              ),
+            );
           }
           if (state.createError != null && _isSubmitting) {
             setState(() => _isSubmitting = false);
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text(state.createError!),
-              backgroundColor: Colors.red,
-            ));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.createError!),
+                backgroundColor: Colors.red,
+              ),
+            );
           }
           if (state.createdAuction != null) {
             showAuctionCreatedModal(context);
@@ -377,10 +398,12 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
                 controller: _startingPriceCtrl,
                 hint: '0.00',
                 maxLines: 1,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 validator: (v) {
-                  if (v == null || v.trim().isEmpty) return AppLocalizations.of(context).fieldRequiredError;
+                  if (v == null || v.trim().isEmpty)
+                    return AppLocalizations.of(context).fieldRequiredError;
                   if ((double.tryParse(v.trim()) ?? 0) <= 0) {
                     return AppLocalizations.of(context).yrjaIdkhalQymaShyha4;
                   }
@@ -409,8 +432,10 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
                 value: _startTime != null ? acFmtDt(_startTime!) : null,
                 onTap: () async {
                   final picked = await acPickDateTime(
-                      context, _startTime ?? DateTime.now(),
-                      isStartTime: true);
+                    context,
+                    _startTime ?? DateTime.now(),
+                    isStartTime: true,
+                  );
                   if (picked != null) setState(() => _startTime = picked);
                 },
               ),
@@ -420,8 +445,10 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
                 hint: AppLocalizations.of(context).akhtrWqtAlnhaya,
                 value: _endTime != null ? acFmtDt(_endTime!) : null,
                 onTap: () async {
-                  final picked = await acPickDateTime(context,
-                      _endTime ?? DateTime.now().add(const Duration(days: 1)));
+                  final picked = await acPickDateTime(
+                    context,
+                    _endTime ?? DateTime.now().add(const Duration(days: 1)),
+                  );
                   if (picked != null) setState(() => _endTime = picked);
                 },
               ),
@@ -436,10 +463,12 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
                 controller: _minBidCtrl,
                 hint: '1.00',
                 maxLines: 1,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 validator: (v) {
-                  if (v == null || v.trim().isEmpty) return AppLocalizations.of(context).fieldRequiredError;
+                  if (v == null || v.trim().isEmpty)
+                    return AppLocalizations.of(context).fieldRequiredError;
                   if ((double.tryParse(v.trim()) ?? 0) <= 0) {
                     return AppLocalizations.of(context).yrjaIdkhalQymaShyha5;
                   }
@@ -497,8 +526,7 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
             children: [
               AcToggleRow(
                 label: AppLocalizations.of(context).auction27,
-                subtitle:
-                    AppLocalizations.of(context).no62,
+                subtitle: AppLocalizations.of(context).no62,
                 value: _isConditional,
                 onChanged: (v) => setState(() => _isConditional = v),
               ),
@@ -506,8 +534,7 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
                 const SizedBox(height: 12),
                 AcDepositTiersSelector(
                   selected: _depositTiers,
-                  onChanged: (tiers) =>
-                      setState(() => _depositTiers = tiers),
+                  onChanged: (tiers) => setState(() => _depositTiers = tiers),
                 ),
                 const SizedBox(height: 12),
                 AcFailurePolicySelector(
@@ -515,18 +542,21 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
                   onChanged: (policy) =>
                       setState(() => _failurePolicy = policy),
                 ),
-                const SizedBox(height: 12),
-                AcPaymentMethodsSection(
-                  onChanged: (methods) =>
-                      setState(() => _paymentMethods = methods),
-                ),
               ] else ...[
                 const SizedBox(height: 12),
                 Text(
                   AppLocalizations.of(context).migratedText008,
-                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ],
+              const SizedBox(height: 12),
+              AcPaymentMethodsSection(
+                onChanged: (methods) =>
+                    setState(() => _paymentMethods = methods),
+              ),
             ],
           ),
           AcSectionCard(
@@ -535,8 +565,7 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
             children: [
               AcToggleRow(
                 label: AppLocalizations.of(context).auction28,
-                subtitle:
-                    AppLocalizations.of(context).migratedText009,
+                subtitle: AppLocalizations.of(context).migratedText009,
                 value: _requiresEntryDeposit,
                 onChanged: (v) => setState(() => _requiresEntryDeposit = v),
               ),
@@ -548,7 +577,8 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
                   hint: '0.00',
                   maxLines: 1,
                   keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true),
+                    decimal: true,
+                  ),
                   validator: (v) {
                     if (!_requiresEntryDeposit) return null;
                     if (v == null || v.trim().isEmpty) {

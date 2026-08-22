@@ -15,6 +15,7 @@ import '../../chat/viewmodel/chat_bloc.dart';
 import '../../feed/viewmodel/feed_bloc.dart';
 import '../../payments/view/pages/payments_page.dart';
 import '../../subscriptions/view/pages/my_subscription_page.dart';
+import '../../transfers/view/pages/loft_addition_requests_page.dart';
 import '../model/notification_model.dart';
 import 'package:pigeon_planet/l10n/app_localizations.dart';
 
@@ -153,6 +154,26 @@ class NotificationRouter {
         Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => const MySubscriptionPage()),
+        );
+        return true;
+
+      // ── طلبات إضافة طائر إلى اللوفت عبر مسح QR ───────────────────────────
+      // الطلب الوارد يفتح تبويب "واردة" للمالك؛ نتيجة الموافقة/الرفض تفتح
+      // تبويب "مرسلة" لصاحب الطلب نفسه.
+      case NotificationType.loftAdditionRequested:
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const LoftAdditionRequestsPage()),
+        );
+        return true;
+      case NotificationType.loftAdditionApproved:
+      case NotificationType.loftAdditionRejected:
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) =>
+                const LoftAdditionRequestsPage(initialTabIsSent: true),
+          ),
         );
         return true;
 
