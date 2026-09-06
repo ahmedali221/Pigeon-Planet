@@ -7,6 +7,7 @@ import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../../core/di/injection.dart';
 import '../../../../core/widgets/price_text.dart';
+import '../../../auth/viewmodel/auth_bloc.dart';
 import '../../model/payment_request_model.dart';
 import '../../viewmodel/payments_bloc.dart';
 import 'payment_request_detail_page.dart';
@@ -18,6 +19,7 @@ class PaymentsPage extends StatelessWidget {
   final int? pendingOrderItemId;
   final String? pendingBuyerNote;
   final PlatformFile? pendingProofFile;
+  final int? pendingPromotionGrantId;
 
   const PaymentsPage({
     super.key,
@@ -25,6 +27,7 @@ class PaymentsPage extends StatelessWidget {
     this.pendingOrderItemId,
     this.pendingBuyerNote,
     this.pendingProofFile,
+    this.pendingPromotionGrantId,
   });
 
   @override
@@ -38,6 +41,7 @@ class PaymentsPage extends StatelessWidget {
               pendingAuctionItemId!,
               buyerNote: pendingBuyerNote,
               proofFile: pendingProofFile,
+              promotionGrantId: pendingPromotionGrantId,
             ),
           );
         } else if (pendingOrderItemId != null) {
@@ -63,6 +67,12 @@ class _PaymentsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isSeller = context.select<AuthBloc, bool>((b) {
+      final s = b.state;
+      if (s is AuthSuccess) return s.user.isSeller;
+      if (s is AuthSwitchingProfile) return s.user.isSeller;
+      return false;
+    });
     return BlocListener<PaymentsBloc, PaymentsState>(
       listenWhen: (p, c) => p.isCreating && !c.isCreating,
       listener: (context, state) {
@@ -192,6 +202,7 @@ class _PaymentsView extends StatelessWidget {
                 separatorBuilder: (_, _) => SizedBox(height: 10),
                 itemBuilder: (context, i) => _PaymentRequestCard(
                   request: state.requests[i],
+                  isOwner: isSeller,
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -216,8 +227,13 @@ class _PaymentsView extends StatelessWidget {
 class _PaymentRequestCard extends StatelessWidget {
   final PaymentRequestModel request;
   final VoidCallback onTap;
+  final bool isOwner;
 
-  const _PaymentRequestCard({required this.request, required this.onTap});
+  const _PaymentRequestCard({
+    required this.request,
+    required this.onTap,
+    this.isOwner = false,
+  });
 
   Color get _statusColor => switch (request.status) {
     'pending' => AppColors.orange,
@@ -309,6 +325,7 @@ class _PaymentRequestCard extends StatelessWidget {
                   DualPriceText(
                     request.amount,
                     request.currency,
+                    isOwner: isOwner,
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,

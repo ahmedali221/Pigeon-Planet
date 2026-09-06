@@ -147,12 +147,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
     emit(AuthSwitchingProfile(sessionUser));
 
-    final createResult = await _repository.createSellerProfile();
-    if (createResult.isLeft()) {
-      final message = createResult.fold((f) => f.message, (_) => '');
-      emit(AuthProfileSwitchFailure(sessionUser, message));
-      return;
-    }
+    // `switchProfile('Seller')` hits POST /auth/switch-profile/ with
+    // create_if_missing=True — the backend (switch_user_profile in
+    // apps/authentication/services.py) already reuses an existing seller
+    // profile if one exists, and only auto-creates one (mirroring the
+    // customer profile's country/currency/loft_name) the very first time.
+    // A separate createSellerProfile() call here used to run unconditionally
+    // before this, which force-created a brand-new duplicate SellerProfile
+    // room on every single customer->seller toggle — surfaced as "a room
+    // with this name already exists" once room-nickname uniqueness was
+    // enforced, since the new room's default nickname (the account
+    // username) collided with the seller's existing room.
     final switchResult = await _repository.switchProfile('Seller');
     switchResult.fold(
       (failure) => emit(AuthProfileSwitchFailure(sessionUser, failure.message)),

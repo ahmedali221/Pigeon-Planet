@@ -5,13 +5,13 @@ import '../../../../core/error/exceptions.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/services/cloudinary_service.dart';
 import '../asset_rating_model.dart';
-import '../auction_entry_deposit_model.dart';
 import '../deposit_proof_model.dart';
 import '../auction_bird_model.dart';
 import '../auction_comment_model.dart';
 import '../auction_item_model.dart';
 import '../auction_model.dart';
 import '../auction_create_payload.dart';
+import '../auction_raffle_win_model.dart';
 import '../bid_model.dart';
 import '../bird_summary_model.dart';
 import '../seller_term_model.dart';
@@ -76,6 +76,15 @@ class RealAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
       _fetchAllPages(ApiConstants.auctionsActive);
 
   @override
+  Future<List<AuctionModel>> getRoomAuctions({
+    required int ownerId,
+    String? status,
+  }) => _fetchAllPages(
+    ApiConstants.auctions,
+    queryParameters: {'owner_id': ownerId, 'status': ?status},
+  );
+
+  @override
   Future<List<AuctionModel>> getUpcomingAuctions() =>
       _fetchAllPages(ApiConstants.auctionsUpcoming);
 
@@ -122,6 +131,22 @@ class RealAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
   }
 
   @override
+  Future<void> challengeBidder(int itemId, int targetBidId) async {
+    await _dio.post(
+      ApiConstants.auctionChallengeBidder(itemId),
+      data: {'target_bid_id': targetBidId},
+    );
+  }
+
+  @override
+  Future<void> pickRival(int itemId, int targetBidId) async {
+    await _dio.post(
+      ApiConstants.auctionPickRival(itemId),
+      data: {'target_bid_id': targetBidId},
+    );
+  }
+
+  @override
   Future<List<BidModel>> getBidsForItem(int itemId) async {
     final response = await _dio.get(
       ApiConstants.bids,
@@ -156,6 +181,13 @@ class RealAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
   }
 
   @override
+  Future<int> getFreeAuctionCreditCount() async {
+    final response = await _dio.get(ApiConstants.auctionsFreeCredit);
+    final data = response.data as Map<String, dynamic>;
+    return data['count'] as int? ?? 0;
+  }
+
+  @override
   Future<void> cancelAuction(int id) async {
     await _dio.post(ApiConstants.auctionCancel(id), data: {});
   }
@@ -163,6 +195,17 @@ class RealAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
   @override
   Future<void> closeAuction(int id) async {
     await _dio.post(ApiConstants.auctionClose(id), data: {});
+  }
+
+  @override
+  Future<AuctionRaffleWinModel> fulfillRaffle(int auctionId) async {
+    final response = await _dio.post(
+      ApiConstants.auctionFulfillRaffle(auctionId),
+      data: {},
+    );
+    return AuctionRaffleWinModel.fromJson(
+      response.data as Map<String, dynamic>,
+    );
   }
 
   @override
@@ -360,7 +403,7 @@ class RealAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
       data: {
         'item_id': itemId,
         'body': body,
-        if (parentId != null) 'parent_id': parentId,
+        'parent_id': ?parentId,
       },
     );
     return AuctionCommentModel.fromJson(response.data as Map<String, dynamic>);
@@ -425,75 +468,5 @@ class RealAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
       data: {if (reason != null && reason.isNotEmpty) 'reason': reason},
     );
     return DepositProofModel.fromJson(response.data as Map<String, dynamic>);
-  }
-
-  // ── Pre-bid entry deposit (عربون الدخول) — independent from DepositProof ──
-
-  @override
-  Future<AuctionEntryDepositModel> submitEntryDeposit({
-    required int auctionId,
-    required String paymentMethod,
-    required PlatformFile proofFile,
-  }) async {
-    final proofUrl =
-        await CloudinaryService.uploadPaymentProof(proofFile.path!);
-    if (proofUrl == null) {
-      throw ServerException(localizedText(ar: 'تعذر رفع إثبات الدفع. حاول مرة أخرى.', en: 'Unable to upload proof of payment. Try again.'));
-    }
-    final response = await _dio.post(
-      ApiConstants.entryDeposits,
-      data: {
-        'auction_id': auctionId,
-        'payment_method': paymentMethod,
-        'proof_url': proofUrl,
-      },
-    );
-    return AuctionEntryDepositModel.fromJson(
-        response.data as Map<String, dynamic>);
-  }
-
-  @override
-  Future<List<AuctionEntryDepositModel>> getEntryDeposits(
-      {int? auctionId}) async {
-    final response = await _dio.get(
-      ApiConstants.entryDeposits,
-      queryParameters: {'auction_id': ?auctionId},
-    );
-    final data = response.data;
-    if (data == null) return [];
-    final items = data is Map
-        ? (data['results'] as List<dynamic>? ?? [])
-        : (data is List ? data : []);
-    return items
-        .map((j) =>
-            AuctionEntryDepositModel.fromJson(j as Map<String, dynamic>))
-        .toList();
-  }
-
-  @override
-  Future<AuctionEntryDepositModel> approveEntryDeposit(int id) async {
-    final response =
-        await _dio.post(ApiConstants.approveEntryDeposit(id), data: {});
-    return AuctionEntryDepositModel.fromJson(
-        response.data as Map<String, dynamic>);
-  }
-
-  @override
-  Future<AuctionEntryDepositModel> rejectEntryDeposit(int id,
-      {String? reason}) async {
-    final response = await _dio.post(
-      ApiConstants.rejectEntryDeposit(id),
-      data: {if (reason != null && reason.isNotEmpty) 'reason': reason},
-    );
-    return AuctionEntryDepositModel.fromJson(
-        response.data as Map<String, dynamic>);
-  }
-
-  @override
-  Future<AuctionEntryDepositModel> markEntryDepositRefunded(int id) async {
-    final response =
-        await _dio.post(ApiConstants.markEntryDepositRefunded(id), data: {});
-    return AuctionEntryDepositModel.fromJson(
-        response.data as Map<String, dynamic>);
   }
 }

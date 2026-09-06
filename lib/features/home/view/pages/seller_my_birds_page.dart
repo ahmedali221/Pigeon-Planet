@@ -511,6 +511,7 @@ class _BirdListTile extends StatelessWidget {
                           DualPriceText(
                             bird.price,
                             bird.currency,
+                            isOwner: true,
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,

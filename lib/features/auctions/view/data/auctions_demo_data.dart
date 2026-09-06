@@ -103,6 +103,17 @@ class AuctionsDemoData {
 
   static final _now = DateTime.now();
 
+  static String _currencyForAuction(int auctionId) => switch (auctionId) {
+    1 => 'EUR',
+    2 => 'EGP',
+    3 => 'SAR',
+    4 => 'AED',
+    5 => 'KWD',
+    6 => 'QAR',
+    7 => 'EUR',
+    _ => throw ArgumentError.value(auctionId, 'auctionId'),
+  };
+
   static List<BidModel> _bidsFor(
     int itemId,
     List<(int, String, double)> entries,
@@ -115,6 +126,7 @@ class AuctionsDemoData {
       bidder: bidder,
       bidderUsername: username,
       amount: amount,
+      currency: _currencyForAuction(itemId ~/ 10),
       created: _now.subtract(Duration(minutes: (entries.length - idx) * 15)),
       isWinningBid: isWinning,
     );
@@ -139,6 +151,7 @@ class AuctionsDemoData {
     status: isActive ? 'active' : 'ended',
     startingPrice: startingPrice,
     currentPrice: currentPrice,
+    currency: _currencyForAuction(auctionId),
     currentHighestBidder: highestBidder,
     isActive: isActive,
     bird: bird,
@@ -151,6 +164,7 @@ class AuctionsDemoData {
     // 1 — Single active auction, Belgian champion line
     AuctionModel(
       id: 1,
+      currency: _currencyForAuction(1),
       title: localizedText(
         ar: 'مزاد الصاعقة الزرقاء - خط Gaby Vandenabeele',
         en: 'Blue Thunderbolt Auction - Gaby Vandenabeele Line',
@@ -225,6 +239,7 @@ class AuctionsDemoData {
     // 2 — Single active, Dutch champion female
     AuctionModel(
       id: 2,
+      currency: _currencyForAuction(2),
       title: localizedText(
         ar: 'مزاد نجم الشمال - سلالة Van Loon الهولندية',
         en: 'North Star Auction - Dutch Van Loon Breed',
@@ -289,6 +304,7 @@ class AuctionsDemoData {
     // 3 — Multi-item auction (Egyptian male + pair)
     AuctionModel(
       id: 3,
+      currency: _currencyForAuction(3),
       title: localizedText(
         ar: 'مزاد متعدد - أبطال مصر 2024',
         en: 'Multi Auction - Egypt Champions 2024',
@@ -378,6 +394,7 @@ class AuctionsDemoData {
     // 4 — Breeding pair auction
     AuctionModel(
       id: 4,
+      currency: _currencyForAuction(4),
       title: localizedText(
         ar: 'زوج تربية - خط Vandenabeele البلجيكي الأصيل',
         en: 'Breeding pair - purebred Belgian Vandenabeele line',
@@ -490,6 +507,7 @@ class AuctionsDemoData {
     // 5 — Racing single (Saudi)
     AuctionModel(
       id: 5,
+      currency: _currencyForAuction(5),
       title: localizedText(
         ar: 'مزاد سباقات - درة الشرق السعودية',
         en: 'Racing Auction - Durrat Al Sharq Saudi Arabia',
@@ -564,6 +582,7 @@ class AuctionsDemoData {
     // 6 — High-value French import, few bids
     AuctionModel(
       id: 6,
+      currency: _currencyForAuction(6),
       title: localizedText(
         ar: 'مزاد حصري - سيف الريح الفرنسي المستورد',
         en: 'Exclusive Auction - Imported French Wind Sword',
@@ -624,6 +643,7 @@ class AuctionsDemoData {
     // 7 — Ended auction (for history/ended tab)
     AuctionModel(
       id: 7,
+      currency: _currencyForAuction(7),
       title: localizedText(
         ar: 'مزاد منتهي - ملكة السباقات NL23-1925764',
         en: 'Auction Ended - Racing Queen NL23-1925764',

@@ -43,6 +43,7 @@ class AuctionBirdModel {
   final String breed;
   final String notes;
   final String classification;
+  final String? approximatePrice;
   final List<AuctionBirdRaceRecordModel> raceRecords;
   final List<String> mediaUrls;
   final String? videoUrl;
@@ -56,6 +57,7 @@ class AuctionBirdModel {
     required this.breed,
     required this.notes,
     this.classification = '',
+    this.approximatePrice,
     this.raceRecords = const [],
     required this.mediaUrls,
     this.videoUrl,
@@ -114,6 +116,7 @@ class AuctionBirdModel {
       breed: json['breed'] as String? ?? '',
       notes: json['notes'] as String? ?? '',
       classification: json['classification'] as String? ?? '',
+      approximatePrice: json['approximate_price'] as String?,
       raceRecords: records,
       mediaUrls: urls,
       videoUrl: videoUrl,
@@ -128,6 +131,8 @@ class AuctionBirdModel {
     'breed': breed,
     'notes': notes,
     if (classification.isNotEmpty) 'classification': classification,
+    if (approximatePrice != null && approximatePrice!.isNotEmpty)
+      'approximate_price': approximatePrice,
     'media_urls': mediaUrls,
     if (videoUrl != null && videoUrl!.isNotEmpty) 'video_url': videoUrl,
   };

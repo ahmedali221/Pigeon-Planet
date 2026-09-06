@@ -28,7 +28,7 @@ class CustomerHomeSummary extends Equatable {
     return CustomerHomeSummary(
       nickname: j['nickname'] as String? ?? '',
       balance: j['balance'] as String? ?? '0',
-      currency: j['currency'] as String? ?? 'EGP',
+      currency: j['currency'] as String,
       openOrders: (j['open_orders'] as num?)?.toInt() ?? 0,
       pendingOrderItems: (j['pending_order_items'] as num?)?.toInt() ?? 0,
       notifications: notifs,

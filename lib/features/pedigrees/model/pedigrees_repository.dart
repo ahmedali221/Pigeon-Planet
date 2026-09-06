@@ -40,7 +40,9 @@ abstract class PedigreesRepository {
     List<PedigreeReviewNode> nodes,
   );
 
-  Future<Either<Failure, List<PedigreeReportTemplate>>> fetchReportTemplates();
+  Future<Either<Failure, List<PedigreeReportTemplate>>> fetchReportTemplates({
+    bool forSubscription = false,
+  });
 
   Future<Either<Failure, Uint8List>> generateReport(
     Map<String, dynamic> payload,

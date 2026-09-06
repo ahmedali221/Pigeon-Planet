@@ -66,6 +66,7 @@ class RealPaymentsRemoteDataSource implements PaymentsRemoteDataSource {
     int auctionItemId, {
     String? buyerNote,
     PlatformFile? proofFile,
+    int? promotionGrantId,
   }) async {
     assert(
       proofFile != null,
@@ -78,6 +79,7 @@ class RealPaymentsRemoteDataSource implements PaymentsRemoteDataSource {
         'auction_item_id': auctionItemId,
         if (buyerNote != null && buyerNote.isNotEmpty) 'buyer_note': buyerNote,
         'payment_proof': proofUrl,
+        if (promotionGrantId != null) 'promotion_grant_id': promotionGrantId,
       },
     );
     return _parse(response.data);

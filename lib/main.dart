@@ -1,3 +1,7 @@
+import 'dart:io' show Platform;
+
+import 'package:device_preview/device_preview.dart';
+import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -20,6 +24,8 @@ import 'core/network/dio_client.dart';
 import 'core/services/app_lifecycle_service.dart';
 import 'core/services/local_notification_service.dart';
 import 'core/services/permission_service.dart';
+import 'core/widgets/app_error_handler.dart';
+import 'core/locale/localized_text.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,12 +37,36 @@ void main() async {
   await PermissionService.requestStartupPermissions();
   await LocalNotificationService.requestPermission();
 
-  // Redirect to auth when a 401 is received from any API call.
+  // Redirect to auth when a 401 is received from any API call. Explains the
+  // logout instead of silently dropping the user back on the login screen.
   sl<DioClient>().onUnauthorized.listen((_) {
+    AppErrorHandler.showMessage(
+      localizedText(
+        ar: 'انتهت صلاحية الجلسة، الرجاء تسجيل الدخول مرة أخرى',
+        en: 'Your session has expired, please log in again',
+      ),
+    );
     sl<AuthBloc>().add(const AuthLogoutRequested());
   });
 
-  runApp(const PigeonPlanetApp());
+  runApp(
+    DevicePreview(
+      // Device Preview simulates a device frame inside the real window —
+      // useful on desktop/web where there's spare canvas to show it, but
+      // on an actual phone it shrinks the app into a tiny virtual screen.
+      // That starves dialogs (e.g. TimePickerDialog.input, which has a
+      // hard-coded 216px minimum height) of layout space they'd never
+      // lack on a real, full-size device, crashing with a non-normalized
+      // BoxConstraints error. It also caches its own locale independently
+      // of LocaleService, so leaving it enabled on mobile silently pins
+      // MaterialApp.locale to the device's system locale and makes the
+      // in-app language toggle a no-op for every AppLocalizations string.
+      enabled:
+          !kReleaseMode &&
+          (kIsWeb || Platform.isWindows || Platform.isMacOS || Platform.isLinux),
+      builder: (context) => const PigeonPlanetApp(),
+    ),
+  );
 }
 
 class PigeonPlanetApp extends StatelessWidget {
@@ -66,10 +96,11 @@ class PigeonPlanetApp extends StatelessWidget {
         valueListenable: LocaleService.notifier,
         builder: (_, locale, _) {
           return MaterialApp.router(
+            scaffoldMessengerKey: AppErrorHandler.messengerKey,
             onGenerateTitle: (context) => AppLocalizations.of(context).appName,
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light,
-            locale: locale,
+            locale: DevicePreview.locale(context) ?? locale,
             supportedLocales: const [Locale('ar'), Locale('en')],
             localizationsDelegates: const [
               AppLocalizations.delegate,
@@ -103,12 +134,13 @@ class PigeonPlanetApp extends StatelessWidget {
               final ambientData = context
                   .getInheritedWidgetOfExactType<MediaQuery>()!
                   .data;
-              return MediaQuery(
+              final scaled = MediaQuery(
                 data: ambientData.copyWith(
                   textScaler: TextScaler.linear(combined),
                 ),
                 child: child!,
               );
+              return DevicePreview.appBuilder(context, scaled);
             },
           );
         },

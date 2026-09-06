@@ -36,12 +36,14 @@ class PaymentsRepositoryImpl implements PaymentsRepository {
     int auctionItemId, {
     String? buyerNote,
     PlatformFile? proofFile,
+    int? promotionGrantId,
   }) async {
     try {
       return Right(await _dataSource.createAuctionPaymentRequest(
         auctionItemId,
         buyerNote: buyerNote,
         proofFile: proofFile,
+        promotionGrantId: promotionGrantId,
       ));
     } on ApiException catch (e) {
       return Left(_map(e));

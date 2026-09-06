@@ -23,6 +23,7 @@ class PedigreeBirdModel {
   final String
   status; // stock | flying | dead | lost | sold | active_olr | lost_olr
   final String? salePrice; // required when status == 'sold'
+  final String? approximatePrice; // seller-stated estimated market value
   final String buyerName; // required when status == 'sold'
   final String buyerPhone; // required when status == 'sold'
   final String pointName; // required when status == 'active_olr' | 'lost_olr'
@@ -59,6 +60,7 @@ class PedigreeBirdModel {
     this.activityStatus = 'active',
     this.status = '',
     this.salePrice,
+    this.approximatePrice,
     this.buyerName = '',
     this.buyerPhone = '',
     this.pointName = '',
@@ -92,6 +94,7 @@ class PedigreeBirdModel {
       activityStatus: json['activity_status'] as String? ?? 'active',
       status: json['status'] as String? ?? '',
       salePrice: json['sale_price'] as String?,
+      approximatePrice: json['approximate_price'] as String?,
       buyerName: json['buyer_name'] as String? ?? '',
       buyerPhone: json['buyer_phone'] as String? ?? '',
       pointName: json['point_name'] as String? ?? '',
@@ -127,6 +130,7 @@ class PedigreeBirdModel {
     'activity_status': activityStatus,
     'status': status,
     'sale_price': status == 'sold' ? salePrice : null,
+    'approximate_price': approximatePrice,
     'buyer_name': status == 'sold' ? buyerName : '',
     'buyer_phone': status == 'sold' ? buyerPhone : '',
     'point_name': status == 'active_olr' || status == 'lost_olr'
@@ -154,6 +158,7 @@ class PedigreeBirdModel {
     String? activityStatus,
     String? status,
     String? salePrice,
+    String? approximatePrice,
     String? buyerName,
     String? buyerPhone,
     String? pointName,
@@ -184,6 +189,7 @@ class PedigreeBirdModel {
       activityStatus: activityStatus ?? this.activityStatus,
       status: status ?? this.status,
       salePrice: salePrice ?? this.salePrice,
+      approximatePrice: approximatePrice ?? this.approximatePrice,
       buyerName: buyerName ?? this.buyerName,
       buyerPhone: buyerPhone ?? this.buyerPhone,
       pointName: pointName ?? this.pointName,

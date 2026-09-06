@@ -32,20 +32,24 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
   DateTime? _endTime;
   bool _autoExtend = false;
   bool _isConditional = false;
+  bool _followersOnly = false;
   Map<String, String> _paymentMethods = {};
   Set<int> _depositTiers = {};
   String? _failurePolicy;
   int? _selectedPackageId;
+  bool _useFreeAuctionCredit = false;
 
-  bool _requiresEntryDeposit = false;
-  Map<String, String> _entryDepositPaymentMethods = {};
-  DateTime? _entryDepositDeadline;
+  // المزاد الصامت — mutually exclusive with auto-extend.
+  bool _isSilentAuction = false;
+  // السحب الإلكتروني بعد المزاد (spec §3.5).
+  bool _raffleEnabled = false;
+  String? _rafflePrizeType;
 
   final _startingPriceCtrl = TextEditingController();
   final _minBidCtrl = TextEditingController(text: '1.00');
   final _tagsCtrl = TextEditingController();
   final _autoExtendMinutesCtrl = TextEditingController();
-  final _entryDepositAmountCtrl = TextEditingController();
+  final _silentReservePriceCtrl = TextEditingController();
 
   bool _isSubmitting = false;
   bool _waitingForBird = false;
@@ -63,7 +67,7 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
     _minBidCtrl.dispose();
     _tagsCtrl.dispose();
     _autoExtendMinutesCtrl.dispose();
-    _entryDepositAmountCtrl.dispose();
+    _silentReservePriceCtrl.dispose();
     super.dispose();
   }
 
@@ -147,23 +151,23 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
       );
       return false;
     }
-    if (_requiresEntryDeposit) {
-      if ((double.tryParse(_entryDepositAmountCtrl.text.trim()) ?? 0) <= 0) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              AppLocalizations.of(context).yrjaIdkhalMblghArbwnDkhwl3,
-            ),
+    if (_raffleEnabled && _rafflePrizeType == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).rafflePrizeTypeRequiredError,
           ),
-        );
-        return false;
-      }
-      if (_entryDepositPaymentMethods.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).add14)),
-        );
-        return false;
-      }
+        ),
+      );
+      return false;
+    }
+    if (_selectedPackageId == null && !_useFreeAuctionCredit) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).noActivePackageWarning),
+        ),
+      );
+      return false;
     }
     return true;
   }
@@ -215,6 +219,8 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
         'colour': draft.colour,
         'breed': draft.breed,
         'notes': draft.notes,
+        if (draft.approximatePrice.isNotEmpty)
+          'approximate_price': draft.approximatePrice,
         'media_urls': mediaUrls,
         if (videoUrl != null && videoUrl.isNotEmpty) 'video_url': videoUrl,
       }),
@@ -251,22 +257,15 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
                       ? int.tryParse(_autoExtendMinutesCtrl.text.trim())
                       : null,
                   minBidIncrement: _minBidCtrl.text.trim(),
+                  biddingMode: _isSilentAuction ? 'silent' : 'open',
+                  raffleEnabled: _raffleEnabled,
+                  rafflePrizeType: _raffleEnabled ? _rafflePrizeType : null,
                   isConditional: _isConditional,
                   paymentMethods: _paymentMethods,
                   depositTiers: _isConditional
                       ? (_depositTiers.toList()..sort())
                       : const [],
                   failurePolicy: _isConditional ? _failurePolicy : null,
-                  requiresEntryDeposit: _requiresEntryDeposit,
-                  entryDepositAmount: _requiresEntryDeposit
-                      ? _entryDepositAmountCtrl.text.trim()
-                      : null,
-                  entryDepositPaymentMethods: _requiresEntryDeposit
-                      ? _entryDepositPaymentMethods
-                      : {},
-                  entryDepositDeadline: _requiresEntryDeposit
-                      ? _entryDepositDeadline?.toUtc().toIso8601String()
-                      : null,
                   tags: _tagsCtrl.text.trim().isNotEmpty
                       ? _tagsCtrl.text.trim()
                       : null,
@@ -274,11 +273,17 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
                     AuctionItemInput(
                       birdId: bird.id,
                       startingPrice: _startingPriceCtrl.text.trim(),
+                      silentReservePrice: _isSilentAuction &&
+                              _silentReservePriceCtrl.text.trim().isNotEmpty
+                          ? _silentReservePriceCtrl.text.trim()
+                          : null,
                     ),
                   ],
                   sellerPackageId: _selectedPackageId,
                   thumbnailUrl: bird.thumbnailUrl ?? '',
+                  visibility: _followersOnly ? 'followers_only' : 'public',
                 ),
+                rollbackBirdIds: {bird.id},
               ),
             );
           }
@@ -402,8 +407,9 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
                   decimal: true,
                 ),
                 validator: (v) {
-                  if (v == null || v.trim().isEmpty)
+                  if (v == null || v.trim().isEmpty) {
                     return AppLocalizations.of(context).fieldRequiredError;
+                  }
                   if ((double.tryParse(v.trim()) ?? 0) <= 0) {
                     return AppLocalizations.of(context).yrjaIdkhalQymaShyha4;
                   }
@@ -467,8 +473,9 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
                   decimal: true,
                 ),
                 validator: (v) {
-                  if (v == null || v.trim().isEmpty)
+                  if (v == null || v.trim().isEmpty) {
                     return AppLocalizations.of(context).fieldRequiredError;
+                  }
                   if ((double.tryParse(v.trim()) ?? 0) <= 0) {
                     return AppLocalizations.of(context).yrjaIdkhalQymaShyha5;
                   }
@@ -487,6 +494,61 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
             ],
           ),
           AcSectionCard(
+            title: AppLocalizations.of(context).auctionSettings,
+            trailing: null,
+            children: [
+              AcToggleRow(
+                label: AppLocalizations.of(context).silentAuctionToggleLabel,
+                subtitle: AppLocalizations.of(context).silentAuctionToggleDesc,
+                value: _isSilentAuction,
+                onChanged: (v) => setState(() {
+                  _isSilentAuction = v;
+                  if (v) {
+                    _autoExtend = false;
+                    _isConditional = false;
+                  }
+                }),
+              ),
+              if (_isSilentAuction) ...[
+                const SizedBox(height: 12),
+                AcFieldLabel(AppLocalizations.of(context).silentReservePriceField),
+                AcTextInput(
+                  controller: _silentReservePriceCtrl,
+                  hint: '0.00',
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  validator: (v) {
+                    if (v == null || v.trim().isEmpty) return null;
+                    final reserve = double.tryParse(v.trim());
+                    final starting = double.tryParse(_startingPriceCtrl.text.trim());
+                    if (reserve != null && starting != null && reserve < starting) {
+                      return AppLocalizations.of(context).silentReservePriceTooLowError;
+                    }
+                    return null;
+                  },
+                ),
+              ],
+              const Divider(height: 28),
+              AcToggleRow(
+                label: AppLocalizations.of(context).raffleToggleLabel,
+                subtitle: AppLocalizations.of(context).raffleToggleDesc,
+                value: _raffleEnabled,
+                onChanged: (v) => setState(() {
+                  _raffleEnabled = v;
+                  if (!v) _rafflePrizeType = null;
+                }),
+              ),
+              if (_raffleEnabled) ...[
+                const SizedBox(height: 10),
+                AcFieldLabel(AppLocalizations.of(context).rafflePrizeTypeLabel),
+                const SizedBox(height: 6),
+                AcRafflePrizeSelector(
+                  selected: _rafflePrizeType,
+                  onChanged: (v) => setState(() => _rafflePrizeType = v),
+                ),
+              ],
+            ],
+          ),
+          AcSectionCard(
             title: AppLocalizations.of(context).altmdydAltlqayy4,
             trailing: null,
             children: [
@@ -494,7 +556,9 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
                 label: AppLocalizations.of(context).autoExtend,
                 subtitle: AppLocalizations.of(context).auction25,
                 value: _autoExtend,
-                onChanged: (v) => setState(() => _autoExtend = v),
+                onChanged: _isSilentAuction
+                    ? null
+                    : (v) => setState(() => _autoExtend = v),
               ),
               if (_autoExtend) ...[
                 const SizedBox(height: 12),
@@ -528,7 +592,9 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
                 label: AppLocalizations.of(context).auction27,
                 subtitle: AppLocalizations.of(context).no62,
                 value: _isConditional,
-                onChanged: (v) => setState(() => _isConditional = v),
+                onChanged: _isSilentAuction
+                    ? null
+                    : (v) => setState(() => _isConditional = v),
               ),
               if (_isConditional) ...[
                 const SizedBox(height: 12),
@@ -560,45 +626,15 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
             ],
           ),
           AcSectionCard(
-            title: AppLocalizations.of(context).arbwnAldkhwlShrtLlmzayda4,
+            title: AppLocalizations.of(context).roomPrivacyTitle,
             trailing: null,
             children: [
               AcToggleRow(
-                label: AppLocalizations.of(context).auction28,
-                subtitle: AppLocalizations.of(context).migratedText009,
-                value: _requiresEntryDeposit,
-                onChanged: (v) => setState(() => _requiresEntryDeposit = v),
+                label: AppLocalizations.of(context).roomPrivacyToggleLabel,
+                subtitle: AppLocalizations.of(context).roomPrivacyToggleSubtitle,
+                value: _followersOnly,
+                onChanged: (v) => setState(() => _followersOnly = v),
               ),
-              if (_requiresEntryDeposit) ...[
-                const SizedBox(height: 12),
-                AcFieldLabel(AppLocalizations.of(context).mblghArbwnAldkhwl4),
-                AcTextInput(
-                  controller: _entryDepositAmountCtrl,
-                  hint: '0.00',
-                  maxLines: 1,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  validator: (v) {
-                    if (!_requiresEntryDeposit) return null;
-                    if (v == null || v.trim().isEmpty) {
-                      return AppLocalizations.of(context).fieldRequiredError;
-                    }
-                    if ((double.tryParse(v.trim()) ?? 0) <= 0) {
-                      return AppLocalizations.of(context).yrjaIdkhalMblghShyh4;
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 12),
-                AcPaymentMethodsSection(
-                  depositDeadline: _entryDepositDeadline,
-                  onChanged: (methods) =>
-                      setState(() => _entryDepositPaymentMethods = methods),
-                  onDeadlineChanged: (date) =>
-                      setState(() => _entryDepositDeadline = date),
-                ),
-              ],
             ],
           ),
           AcSectionCard(
@@ -607,7 +643,15 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
             children: [
               AcPackageSelector(
                 selectedId: _selectedPackageId,
-                onSelected: (id) => setState(() => _selectedPackageId = id),
+                onSelected: (id) => setState(() {
+                  _selectedPackageId = id;
+                  _useFreeAuctionCredit = false;
+                }),
+                useFreeCredit: _useFreeAuctionCredit,
+                onFreeCreditChanged: (v) => setState(() {
+                  _useFreeAuctionCredit = v;
+                  if (v) _selectedPackageId = null;
+                }),
               ),
             ],
           ),

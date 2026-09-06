@@ -12,8 +12,12 @@ import '../../viewmodel/cart_bloc.dart';
 
 class OrderDetailPage extends StatefulWidget {
   final int orderId;
+  /// True when opened from the seller's own orders list (items they sold) —
+  /// prices then show in the seller's own currency only, no conversion.
+  /// False (default) is the buyer's own order history.
+  final bool isOwner;
 
-  const OrderDetailPage({super.key, required this.orderId});
+  const OrderDetailPage({super.key, required this.orderId, this.isOwner = false});
 
   @override
   State<OrderDetailPage> createState() => _OrderDetailPageState();
@@ -42,13 +46,13 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                 ? l.orderNumber(state.selectedOrder!.id)
                 : l.orderDetails,
           ),
-          body: _buildBody(context, state),
+          body: _buildBody(context, state, widget.isOwner),
         );
       },
     );
   }
 
-  Widget _buildBody(BuildContext context, CartState state) {
+  Widget _buildBody(BuildContext context, CartState state, bool isOwner) {
     final l = AppLocalizations.of(context);
     if (state.ordersLoading) {
       return const Center(child: CircularProgressIndicator());
@@ -90,7 +94,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
               color: AppColors.textPrimary),
         ),
         const SizedBox(height: 8),
-        ...order.items.map((item) => _OrderItemTile(item: item)),
+        ...order.items.map((item) => _OrderItemTile(item: item, isOwner: isOwner)),
       ],
     );
   }
@@ -261,8 +265,9 @@ class _OrderSummaryCard extends StatelessWidget {
 
 class _OrderItemTile extends StatelessWidget {
   final OrderItemModel item;
+  final bool isOwner;
 
-  const _OrderItemTile({required this.item});
+  const _OrderItemTile({required this.item, this.isOwner = false});
 
   Color _itemStatusColor(String status) {
     switch (status) {
@@ -348,6 +353,7 @@ class _OrderItemTile extends StatelessWidget {
                     DualPriceText(
                       item.grossTotal,
                       item.currency,
+                      isOwner: isOwner,
                       style: const TextStyle(
                           fontSize: 11,
                           color: AppColors.textHint,
@@ -356,6 +362,7 @@ class _OrderItemTile extends StatelessWidget {
                     DualPriceText(
                       item.discountAmount,
                       item.currency,
+                      isOwner: isOwner,
                       prefix: '-',
                       style: const TextStyle(
                           fontSize: 11,
@@ -366,6 +373,7 @@ class _OrderItemTile extends StatelessWidget {
                   DualPriceText(
                     item.total,
                     item.currency,
+                    isOwner: isOwner,
                     style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
@@ -387,6 +395,7 @@ class _OrderItemTile extends StatelessWidget {
                     context.dualPriceString(
                       item.cashbackEarnedAmount,
                       item.currency,
+                      isOwner: isOwner,
                     ),
                   ),
                   style: const TextStyle(
@@ -407,6 +416,7 @@ class _OrderItemTile extends StatelessWidget {
                     context.dualPriceString(
                       item.cashbackRedeemedAmount,
                       item.currency,
+                      isOwner: isOwner,
                     ),
                   ),
                   style: const TextStyle(

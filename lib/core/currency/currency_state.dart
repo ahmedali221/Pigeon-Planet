@@ -4,8 +4,8 @@ import 'package:intl/intl.dart';
 import 'currency_catalog.dart';
 
 class CurrencyState extends Equatable {
-  /// Profile currency code (e.g. 'EGP', 'SAR'). Defaults to the base
-  /// currency until the active profile's real currency is loaded.
+  /// Profile currency code (e.g. 'EGP', 'SAR'). Empty until the active
+  /// profile's actual currency is loaded; it never falls back to EGP.
   final String currencyCode;
 
   /// Units of [currencyCode] (and every other known code) per 1 EGP.
@@ -14,7 +14,7 @@ class CurrencyState extends Equatable {
   final bool ratesLoaded;
 
   const CurrencyState({
-    this.currencyCode = CurrencyCatalog.baseCurrency,
+    this.currencyCode = '',
     this.rates = const {},
     this.ratesLoaded = false,
   });
@@ -29,15 +29,22 @@ class CurrencyState extends Equatable {
     ratesLoaded: ratesLoaded ?? this.ratesLoaded,
   );
 
+  bool get hasCurrency => CurrencyCatalog.all.containsKey(currencyCode);
+
   /// Converts an amount stored in [CurrencyCatalog.baseCurrency] into the
-  /// current profile currency. Falls back to the raw EGP amount if the rate
-  /// for [currencyCode] isn't known yet (e.g. rates still loading).
+  /// current profile currency. Missing profile currency or rates are errors;
+  /// callers must not relabel the raw amount as another currency.
   double convert(num amountInBaseCurrency) {
+    if (!hasCurrency) {
+      throw StateError('The active profile currency has not loaded');
+    }
     if (currencyCode == CurrencyCatalog.baseCurrency) {
       return amountInBaseCurrency.toDouble();
     }
     final rate = rates[currencyCode];
-    if (rate == null) return amountInBaseCurrency.toDouble();
+    if (rate == null) {
+      throw StateError('No exchange rate is available for $currencyCode');
+    }
     return amountInBaseCurrency * rate;
   }
 
@@ -57,11 +64,26 @@ class CurrencyState extends Equatable {
   /// (every rate is "units of X per 1 EGP"). Falls back to the raw amount if
   /// a rate isn't known yet (e.g. rates still loading).
   double convertBetween(num amount, String from, String to) {
+    CurrencyCatalog.of(from);
+    CurrencyCatalog.of(to);
     if (from == to) return amount.toDouble();
     final fromRate = from == CurrencyCatalog.baseCurrency ? 1.0 : rates[from];
     final toRate = to == CurrencyCatalog.baseCurrency ? 1.0 : rates[to];
-    if (fromRate == null || toRate == null) return amount.toDouble();
+    if (fromRate == null || toRate == null) {
+      throw StateError('No exchange rate is available for $from -> $to');
+    }
     return (amount / fromRate) * toRate;
+  }
+
+  bool canConvertBetween(String from, String to) {
+    if (!CurrencyCatalog.all.containsKey(from) ||
+        !CurrencyCatalog.all.containsKey(to)) {
+      return false;
+    }
+    if (from == to) return true;
+    final hasFrom = from == CurrencyCatalog.baseCurrency || rates[from] != null;
+    final hasTo = to == CurrencyCatalog.baseCurrency || rates[to] != null;
+    return hasFrom && hasTo;
   }
 
   /// Formats [amount] as-is in [currencyCode] — no conversion. Used to show

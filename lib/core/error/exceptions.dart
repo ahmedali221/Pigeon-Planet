@@ -1,16 +1,24 @@
 import '../locale/locale_service.dart';
 
 class ApiException implements Exception {
-  final String _arMessage;
+  final String? _arMessage;
   final String? _enMessage;
   final int? statusCode;
 
-  const ApiException(this._arMessage, {String? messageEn, this.statusCode})
-      : _enMessage = messageEn;
+  const ApiException(String? message, {String? messageEn, this.statusCode})
+      : _arMessage = message,
+        _enMessage = messageEn;
 
+  /// Resolves to whichever slot matches the current locale, falling back to
+  /// the other slot (never both null in practice, but defensive) so a
+  /// single already-localized message — e.g. one produced upstream by
+  /// DioClient's backend-message mapping — always surfaces, in either
+  /// language, instead of being silently replaced by a generic default.
   String get message {
-    final en = _enMessage;
-    return (!LocaleService.isArabic && en != null) ? en : _arMessage;
+    if (LocaleService.isArabic) {
+      return _arMessage ?? _enMessage ?? 'حدث خطأ غير متوقع';
+    }
+    return _enMessage ?? _arMessage ?? 'An unexpected error occurred';
   }
 
   @override
@@ -18,26 +26,18 @@ class ApiException implements Exception {
 }
 
 class UnauthorizedException extends ApiException {
-  const UnauthorizedException([super.message = 'غير مصرح لك بهذا الإجراء'])
-      : super(
-          messageEn: 'You are not authorized to perform this action',
-          statusCode: 401,
-        );
+  const UnauthorizedException(String message, [String? messageEn])
+      : super(message, messageEn: messageEn, statusCode: 401);
 }
 
 class ForbiddenException extends ApiException {
-  const ForbiddenException([
-    super.message = 'لا تملك صلاحية الوصول',
-    String? messageEn,
-  ]) : super(
-          messageEn: messageEn ?? 'You do not have permission to do this',
-          statusCode: 403,
-        );
+  const ForbiddenException(String message, [String? messageEn])
+      : super(message, messageEn: messageEn, statusCode: 403);
 }
 
 class NotFoundException extends ApiException {
-  const NotFoundException([super.message = 'المورد غير موجود'])
-      : super(messageEn: 'Resource not found', statusCode: 404);
+  const NotFoundException(String message, [String? messageEn])
+      : super(message, messageEn: messageEn, statusCode: 404);
 }
 
 class ValidationException extends ApiException {
@@ -48,19 +48,13 @@ class ValidationException extends ApiException {
 }
 
 class ServerException extends ApiException {
-  const ServerException([
-    super.message = 'حدث خطأ في الخادم',
-    String? messageEn,
-  ]) : super(
-          messageEn: messageEn ?? 'A server error occurred',
-          statusCode: 500,
-        );
+  const ServerException(String message, [String? messageEn])
+      : super(message, messageEn: messageEn, statusCode: 500);
 }
 
 class NetworkException extends ApiException {
-  const NetworkException([super.message = 'تحقق من اتصالك بالإنترنت'])
-      : super(
-          messageEn: 'Check your internet connection',
-          statusCode: null,
-        );
+  const NetworkException([
+    String message = 'تحقق من اتصالك بالإنترنت',
+    String messageEn = 'Check your internet connection',
+  ]) : super(message, messageEn: messageEn, statusCode: null);
 }

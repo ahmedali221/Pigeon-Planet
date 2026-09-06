@@ -10,12 +10,14 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/utils/auction_labels.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/file_source_sheet.dart';
+import '../../../../core/widgets/payment_process_steps_card.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../core/widgets/price_text.dart';
 import '../../../auth/viewmodel/auth_bloc.dart';
 import '../../../chat/view/pages/chat_room_page.dart';
 import '../../../chat/viewmodel/chat_bloc.dart';
 import '../../../payments/view/pages/payments_page.dart';
+import '../../../promotions/view/widgets/promotion_grant_picker.dart';
 import '../../model/auction_item_model.dart';
 import '../../model/deposit_proof_model.dart';
 import '../../viewmodel/auction_wins_bloc.dart';
@@ -145,7 +147,7 @@ class _AuctionWonView extends StatelessWidget {
             color: AppColors.orange,
             title: AppLocalizations.of(context).alarbwnQydAlmrajaa,
             body: AppLocalizations.of(context).depositProofPendingApproval(
-              context.priceString(proof.amount ?? 0),
+              context.dualPriceString(proof.amount ?? 0, item.currency),
               proof.tierDays ?? '-',
             ),
           ),
@@ -192,7 +194,7 @@ class _AuctionWonView extends StatelessWidget {
           label: item.winnerPaymentRequestId != null
               ? AppLocalizations.of(context).view2
               : AppLocalizations.of(context).sdadAlmblghAlmtbqy,
-          amount: item.remainingAmount ?? item.currentPrice,
+          amount: item.remainingAmount ?? item.currentPrice!,
         ),
       ];
     }
@@ -228,7 +230,7 @@ class _AuctionWonView extends StatelessWidget {
           label: item.winnerPaymentRequestId != null
               ? AppLocalizations.of(context).view3
               : AppLocalizations.of(context).submit4,
-          amount: item.currentPrice,
+          amount: item.currentPrice!,
         ),
       ];
     }
@@ -368,7 +370,7 @@ class _WonHeaderCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 DualPriceText(
-                  item.currentPrice,
+                  item.currentPrice!,
                   item.currency,
                   prefix: AppLocalizations.of(context).mzaydtkAlfayza,
                   style: const TextStyle(
@@ -587,7 +589,7 @@ class _DepositSubmitSectionState extends State<_DepositSubmitSection> {
   }
 
   double? get _depositAmount => _selectedTier != null
-      ? widget.item.currentPrice * _selectedTier!.percent / 100
+      ? widget.item.currentPrice! * _selectedTier!.percent / 100
       : null;
 
   bool get _canSubmit =>
@@ -651,7 +653,7 @@ class _DepositSubmitSectionState extends State<_DepositSubmitSection> {
             if (_selectedTier != null)
               _TierChip(
                 tier: _selectedTier!,
-                amount: item.currentPrice * _selectedTier!.percent / 100,
+                amount: item.currentPrice! * _selectedTier!.percent / 100,
                 selected: true,
                 onTap: null,
               ),
@@ -663,7 +665,7 @@ class _DepositSubmitSectionState extends State<_DepositSubmitSection> {
                   .map(
                     (tier) => _TierChip(
                       tier: tier,
-                      amount: item.currentPrice * tier.percent / 100,
+                      amount: item.currentPrice! * tier.percent / 100,
                       selected: _selectedTier?.days == tier.days,
                       onTap: () => setState(() => _selectedTier = tier),
                     ),
@@ -681,8 +683,8 @@ class _DepositSubmitSectionState extends State<_DepositSubmitSection> {
               ),
               child: Text(
                 localizedText(
-                  ar: 'العربون المطلوب: ${context.priceString(_depositAmount!)}  •  المتبقي بعد العربون: ${context.priceString(item.currentPrice - _depositAmount!)}',
-                  en: 'Required deposit: ${context.priceString(_depositAmount!)} • Remaining after the deposit: ${context.priceString(item.currentPrice - _depositAmount!)}',
+                  ar: 'العربون المطلوب: ${context.dualPriceString(_depositAmount!, item.currency)}  •  المتبقي بعد العربون: ${context.dualPriceString(item.currentPrice! - _depositAmount!, item.currency)}',
+                  en: 'Required deposit: ${context.dualPriceString(_depositAmount!, item.currency)} • Remaining after the deposit: ${context.dualPriceString(item.currentPrice! - _depositAmount!, item.currency)}',
                 ),
                 style: const TextStyle(
                   fontSize: 13,
@@ -1043,7 +1045,7 @@ class _BalanceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final remaining =
-        item.remainingAmount ?? (item.currentPrice - (item.depositAmount ?? 0));
+            item.remainingAmount ?? (item.currentPrice! - (item.depositAmount ?? 0));
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -1055,20 +1057,20 @@ class _BalanceCard extends StatelessWidget {
         children: [
           _AmountRow(
             label: AppLocalizations.of(context).mzaydtkAlfayza2,
-            value: context.priceString(item.currentPrice),
+            value: context.dualPriceString(item.currentPrice!, item.currency),
           ),
           const SizedBox(height: 8),
           _AmountRow(
             label: AppLocalizations.of(
               context,
             ).alarbwnAlmdfwaYwm(item.depositTierDays ?? '-'),
-            value: '- ${context.priceString(item.depositAmount ?? 0)}',
+            value: '- ${context.dualPriceString(item.depositAmount ?? 0, item.currency)}',
             valueColor: AppColors.success,
           ),
           const Divider(height: 20, color: AppColors.divider),
           _AmountRow(
             label: AppLocalizations.of(context).almblghAlmtbqy,
-            value: context.priceString(remaining),
+            value: context.dualPriceString(remaining, item.currency),
             bold: true,
             valueColor: AppColors.primary,
           ),
@@ -1176,7 +1178,7 @@ class _InstantAmountCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           DualPriceText(
-            item.currentPrice,
+            item.currentPrice!,
             item.currency,
             style: const TextStyle(
               fontSize: 26,
@@ -1216,55 +1218,65 @@ class _PayButton extends StatelessWidget {
 
     String note = '';
     PlatformFile? proofFile;
+    int? selectedGrantId;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => AlertDialog(
           title: Text(AppLocalizations.of(context).migratedText046),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              DualPriceText(
-                amount,
-                item.currency,
-                prefix: AppLocalizations.of(context).almblghAlmtlwb,
-              ),
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                onPressed: () async {
-                  final file = await FileSourceSheet.show(
-                    ctx,
-                    allowedExtensions: const ['jpg', 'jpeg', 'png', 'pdf'],
-                  );
-                  if (file != null) setState(() => proofFile = file);
-                },
-                icon: Icon(
-                  proofFile != null
-                      ? Icons.check_circle_rounded
-                      : Icons.upload_file_rounded,
-                  size: 18,
-                  color: proofFile != null
-                      ? AppColors.success
-                      : AppColors.primary,
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DualPriceText(
+                  amount,
+                  item.currency,
+                  prefix: AppLocalizations.of(context).almblghAlmtlwb,
                 ),
-                label: Text(
-                  proofFile != null
-                      ? proofFile!.name
-                      : AppLocalizations.of(context).irfaqIthbatAldfa,
-                  style: const TextStyle(fontSize: 12),
-                  overflow: TextOverflow.ellipsis,
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    final file = await FileSourceSheet.show(
+                      ctx,
+                      allowedExtensions: const ['jpg', 'jpeg', 'png', 'pdf'],
+                    );
+                    if (file != null) setState(() => proofFile = file);
+                  },
+                  icon: Icon(
+                    proofFile != null
+                        ? Icons.check_circle_rounded
+                        : Icons.upload_file_rounded,
+                    size: 18,
+                    color: proofFile != null
+                        ? AppColors.success
+                        : AppColors.primary,
+                  ),
+                  label: Text(
+                    proofFile != null
+                        ? proofFile!.name
+                        : AppLocalizations.of(context).irfaqIthbatAldfa,
+                    style: const TextStyle(fontSize: 12),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).no70,
-                  border: OutlineInputBorder(),
+                const SizedBox(height: 12),
+                TextField(
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context).no70,
+                    border: OutlineInputBorder(),
+                  ),
+                  onChanged: (v) => note = v,
+                  maxLines: 2,
                 ),
-                onChanged: (v) => note = v,
-                maxLines: 2,
-              ),
-            ],
+                const SizedBox(height: 12),
+                PromotionGrantPicker(
+                  selectedGrantId: selectedGrantId,
+                  onSelected: (id) => setState(() => selectedGrantId = id),
+                  currency: item.currency,
+                ),
+                const PaymentProcessStepsCard(),
+              ],
+            ),
           ),
           actions: [
             TextButton(
@@ -1296,6 +1308,7 @@ class _PayButton extends StatelessWidget {
             pendingAuctionItemId: item.id,
             pendingBuyerNote: note.trim().isEmpty ? null : note.trim(),
             pendingProofFile: proofFile,
+            pendingPromotionGrantId: selectedGrantId,
           ),
         ),
       );

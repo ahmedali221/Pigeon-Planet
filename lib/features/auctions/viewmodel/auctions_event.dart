@@ -15,6 +15,20 @@ class AuctionsRefreshRequested extends AuctionsEvent {
   const AuctionsRefreshRequested();
 }
 
+/// Loads the "ending soon" section from the dedicated backend endpoint
+/// (`GET /auctions/ending_soon/?minutes=`) instead of client-side filtering
+/// the already-loaded active list. Public/un-scoped on the backend, so this
+/// is only used for the customer-facing browse view — sellers' "My
+/// Auctions" ending-soon section stays derived from their own owner-scoped
+/// list, since this endpoint has no owner filter.
+class AuctionsEndingSoonRequested extends AuctionsEvent {
+  final int minutes;
+  const AuctionsEndingSoonRequested({this.minutes = 180});
+
+  @override
+  List<Object?> get props => [minutes];
+}
+
 /// Fired every 5s while the auctions list is on screen — silently refreshes
 /// prices/highest-bid for the currently loaded auctions so users always bid
 /// against the live highest price.
@@ -93,10 +107,18 @@ class AuctionAvailableBirdIdsRequested extends AuctionsEvent {
 
 class AuctionCreateRequested extends AuctionsEvent {
   final AuctionCreatePayload payload;
-  const AuctionCreateRequested(this.payload);
+  /// Auction-bird IDs created by the current form submission. They are
+  /// deleted if auction creation fails; pre-existing seller birds are never
+  /// included here.
+  final Set<int> rollbackBirdIds;
+
+  const AuctionCreateRequested(
+    this.payload, {
+    this.rollbackBirdIds = const <int>{},
+  });
 
   @override
-  List<Object?> get props => [payload];
+  List<Object?> get props => [payload, rollbackBirdIds];
 }
 
 class AuctionItemDetailRequested extends AuctionsEvent {
@@ -106,6 +128,42 @@ class AuctionItemDetailRequested extends AuctionsEvent {
 
   @override
   List<Object?> get props => [itemId, birdId];
+}
+
+class AuctionBidderChallengeSent extends AuctionsEvent {
+  final int itemId;
+  final int targetBidId;
+  const AuctionBidderChallengeSent({
+    required this.itemId,
+    required this.targetBidId,
+  });
+
+  @override
+  List<Object?> get props => [itemId, targetBidId];
+}
+
+class AuctionRivalPicked extends AuctionsEvent {
+  final int itemId;
+  final int targetBidId;
+  const AuctionRivalPicked({
+    required this.itemId,
+    required this.targetBidId,
+  });
+
+  @override
+  List<Object?> get props => [itemId, targetBidId];
+}
+
+class AuctionItemFavoriteToggled extends AuctionsEvent {
+  final int itemId;
+  final bool currentlyFavorited;
+  const AuctionItemFavoriteToggled({
+    required this.itemId,
+    required this.currentlyFavorited,
+  });
+
+  @override
+  List<Object?> get props => [itemId, currentlyFavorited];
 }
 
 /// Fired every 5s while an item detail page is on screen — silently
@@ -144,6 +202,16 @@ class AuctionCloseRequested extends AuctionsEvent {
 
   @override
   List<Object?> get props => [auctionId, itemId, birdId];
+}
+
+/// Seller (owner) or manager confirms a raffle prize was honored manually
+/// — only meaningful for `free_shipping`, which has no automated delivery.
+class AuctionRaffleFulfillRequested extends AuctionsEvent {
+  final int auctionId;
+  const AuctionRaffleFulfillRequested(this.auctionId);
+
+  @override
+  List<Object?> get props => [auctionId];
 }
 
 class AuctionUpdateRequested extends AuctionsEvent {

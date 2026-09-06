@@ -34,6 +34,7 @@ class AuctionsPage extends StatelessWidget {
           bloc.add(const AuctionsFilterChanged('my_auctions'));
         } else {
           bloc.add(const AuctionsStarted());
+          bloc.add(const AuctionsEndingSoonRequested());
         }
         return bloc;
       },
@@ -127,7 +128,14 @@ class _AuctionsViewState extends State<_AuctionsView> {
         });
         break;
       case 'bidders':
-        auctions.sort((a, b) => b.biddersCount.compareTo(a.biddersCount));
+        auctions.sort((a, b) {
+          final aCount = a.biddersCount;
+          final bCount = b.biddersCount;
+          if (aCount == null && bCount == null) return 0;
+          if (aCount == null) return 1;
+          if (bCount == null) return -1;
+          return bCount.compareTo(aCount);
+        });
         break;
       default:
         if (fallback != null) auctions.sort(fallback);
@@ -339,25 +347,35 @@ class _AuctionsViewState extends State<_AuctionsView> {
                 // ── Split into 3 sections ────────────────────────────────────
                 // Each section keeps its own natural order (time remaining /
                 // start time) unless the user picked an explicit sort above.
-                final endingSoon = _applySort(
-                  displayed
-                      .where(
-                        (a) =>
-                            a.isActive &&
-                            a.timeRemaining != null &&
-                            a.timeRemaining! <= 10800,
+                // Customers: "ending soon" comes from the dedicated backend
+                // endpoint (un-scoped, so unusable for sellers' own-auctions
+                // view) rather than a client-side filter of the loaded list.
+                final endingSoonIds = <int>{};
+                final endingSoon = widget.isSeller
+                    ? _applySort(
+                        displayed
+                            .where(
+                              (a) =>
+                                  a.isActive &&
+                                  a.timeRemaining != null &&
+                                  a.timeRemaining! <= 10800,
+                            )
+                            .toList(),
+                        (a, b) => a.timeRemaining!.compareTo(b.timeRemaining!),
                       )
-                      .toList(),
-                  (a, b) => a.timeRemaining!.compareTo(b.timeRemaining!),
-                );
+                    : _applySearch(state.endingSoonAuctions)
+                  ..forEach((a) => endingSoonIds.add(a.id));
 
                 final ongoing = _applySort(
                   displayed
                       .where(
                         (a) =>
                             a.isActive &&
-                            (a.timeRemaining == null ||
-                                a.timeRemaining! > 10800),
+                            !endingSoonIds.contains(a.id) &&
+                            (widget.isSeller
+                                ? (a.timeRemaining == null ||
+                                    a.timeRemaining! > 10800)
+                                : true),
                       )
                       .toList(),
                   null,

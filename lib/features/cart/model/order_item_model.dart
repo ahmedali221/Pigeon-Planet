@@ -43,7 +43,7 @@ class OrderItemModel extends Equatable {
     required this.sellerNickname,
     required this.quantity,
     required this.unitPrice,
-    this.currency = 'EGP',
+    required this.currency,
     required this.grossTotal,
     this.discountOfferId,
     required this.discountAmount,
@@ -84,23 +84,26 @@ class OrderItemModel extends Equatable {
       sellerId: json['seller_id'] as int? ?? json['seller'] as int? ?? 0,
       sellerNickname: json['seller_nickname'] as String? ?? '',
       quantity: json['quantity'] as int? ?? 1,
-      unitPrice: double.tryParse(
-            (json['unit_price'] ?? json['unit_price_snapshot'])?.toString() ?? '',
+      unitPrice:
+          double.tryParse(
+            (json['unit_price'] ?? json['unit_price_snapshot'])?.toString() ??
+                '',
           ) ??
           0.0,
-      currency: json['currency'] as String? ?? 'EGP',
+      currency: json['currency'] as String,
       grossTotal: double.tryParse(json['gross_total']?.toString() ?? '') ?? 0.0,
       discountOfferId: json['discount_offer'] as int?,
       discountAmount:
           double.tryParse(json['discount_amount']?.toString() ?? '') ?? 0.0,
       cashbackOfferId: json['cashback_offer'] as int?,
-      cashbackRedeemedAmount: double.tryParse(
-              json['cashback_redeemed_amount']?.toString() ?? '') ??
+      cashbackRedeemedAmount:
+          double.tryParse(json['cashback_redeemed_amount']?.toString() ?? '') ??
           0.0,
-      cashbackEarnedAmount: double.tryParse(
-              json['cashback_earned_amount']?.toString() ?? '') ??
+      cashbackEarnedAmount:
+          double.tryParse(json['cashback_earned_amount']?.toString() ?? '') ??
           0.0,
-      total: double.tryParse(
+      total:
+          double.tryParse(
             (json['total'] ?? json['total_price'])?.toString() ?? '',
           ) ??
           0.0,
@@ -119,7 +122,10 @@ class OrderItemModel extends Equatable {
       case 'pending_seller':
         return localizedText(ar: 'في انتظار البائع', en: 'Waiting for seller');
       case 'awaiting_payment_review':
-        return localizedText(ar: 'بانتظار مراجعة الدفع', en: 'Waiting for payment review');
+        return localizedText(
+          ar: 'بانتظار مراجعة الدفع',
+          en: 'Waiting for payment review',
+        );
       case 'ready_handoff':
         return localizedText(ar: 'جاهز للتسليم', en: 'Ready for delivery');
       case 'completed':
@@ -133,30 +139,30 @@ class OrderItemModel extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        orderId,
-        assetId,
-        title,
-        assetCategory,
-        assetStatus,
-        assetMediaUrls,
-        assetPrice,
-        isMarketListed,
-        assetCount,
-        sellerId,
-        sellerNickname,
-        quantity,
-        unitPrice,
-        currency,
-        grossTotal,
-        discountOfferId,
-        discountAmount,
-        cashbackOfferId,
-        cashbackRedeemedAmount,
-        cashbackEarnedAmount,
-        total,
-        status,
-        created,
-        modified,
-      ];
+    id,
+    orderId,
+    assetId,
+    title,
+    assetCategory,
+    assetStatus,
+    assetMediaUrls,
+    assetPrice,
+    isMarketListed,
+    assetCount,
+    sellerId,
+    sellerNickname,
+    quantity,
+    unitPrice,
+    currency,
+    grossTotal,
+    discountOfferId,
+    discountAmount,
+    cashbackOfferId,
+    cashbackRedeemedAmount,
+    cashbackEarnedAmount,
+    total,
+    status,
+    created,
+    modified,
+  ];
 }

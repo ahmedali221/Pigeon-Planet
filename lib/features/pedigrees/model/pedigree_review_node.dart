@@ -19,6 +19,7 @@ class PedigreeReviewNode {
   final String? ownershipStatus;
   final String? activityStatus;
   final String? status;
+  final String? approximatePrice;
   final String? salePrice;
   final String? buyerName;
   final String? buyerPhone;
@@ -42,6 +43,7 @@ class PedigreeReviewNode {
     this.ownershipStatus,
     this.activityStatus,
     this.status,
+    this.approximatePrice,
     this.salePrice,
     this.buyerName,
     this.buyerPhone,
@@ -71,6 +73,7 @@ class PedigreeReviewNode {
     put('ownership_status', ownershipStatus);
     put('activity_status', activityStatus);
     put('status', status);
+    put('approximate_price', approximatePrice);
     put('sale_price', salePrice);
     put('buyer_name', buyerName);
     put('buyer_phone', buyerPhone);

@@ -169,7 +169,9 @@ class _HomeActiveAuctionsSectionState extends State<HomeActiveAuctionsSection> {
                   ? _displayCount
                   : filtered.length;
             }
-            return AppLocalizations.of(context).view6(shown, widget.auctions.length);
+            return AppLocalizations.of(
+              context,
+            ).view6(shown, widget.auctions.length);
           }(),
         ),
 
@@ -347,7 +349,7 @@ class _ActiveAuctionCard extends StatelessWidget {
                   const SizedBox(height: 6),
                   DualPriceText(
                     (a['price'] as num?) ?? 0,
-                    a['currency'] as String? ?? 'EGP',
+                    a['currency'] as String,
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,

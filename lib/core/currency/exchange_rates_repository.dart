@@ -8,8 +8,8 @@ import 'exchange_rates_remote_datasource.dart';
 
 /// Caches EGP-based exchange rates on disk so the app can format prices
 /// instantly on launch (and offline) while a fresh fetch happens in the
-/// background. Falls back to [CurrencyCatalog.fallbackRatesFromEgp] only
-/// when neither a live fetch nor a disk cache is available.
+/// background. If neither a live fetch nor a real cache is available, no
+/// approximate conversion is shown.
 abstract class ExchangeRatesRepository {
   Future<Map<String, double>> getRates();
 }
@@ -29,7 +29,8 @@ class ExchangeRatesRepositoryImpl implements ExchangeRatesRepository {
     required ExchangeRatesRemoteDataSource remote,
     FlutterSecureStorage? storage,
   }) : _remote = remote,
-       _storage = storage ??
+       _storage =
+           storage ??
            const FlutterSecureStorage(
              aOptions: AndroidOptions(encryptedSharedPreferences: true),
            );
@@ -57,7 +58,7 @@ class ExchangeRatesRepositoryImpl implements ExchangeRatesRepository {
       unawaited(_writeDiskCache(fresh, _memoryFetchedAt!));
       return fresh;
     } catch (_) {
-      return _memoryRates ?? CurrencyCatalog.fallbackRatesFromEgp;
+      return _memoryRates ?? const {};
     }
   }
 
@@ -66,7 +67,8 @@ class ExchangeRatesRepositoryImpl implements ExchangeRatesRepository {
     return DateTime.now().difference(fetchedAt) > _cacheTtl;
   }
 
-  Future<({Map<String, double> rates, DateTime fetchedAt})?> _readDiskCache() async {
+  Future<({Map<String, double> rates, DateTime fetchedAt})?>
+  _readDiskCache() async {
     try {
       final raw = await _storage.read(key: _ratesKey);
       final fetchedAtRaw = await _storage.read(key: _fetchedAtKey);
@@ -88,10 +90,7 @@ class ExchangeRatesRepositoryImpl implements ExchangeRatesRepository {
     try {
       await Future.wait([
         _storage.write(key: _ratesKey, value: jsonEncode(rates)),
-        _storage.write(
-          key: _fetchedAtKey,
-          value: fetchedAt.toIso8601String(),
-        ),
+        _storage.write(key: _fetchedAtKey, value: fetchedAt.toIso8601String()),
       ]);
     } catch (_) {
       // Disk cache is best-effort; in-memory rates already hold for this session.

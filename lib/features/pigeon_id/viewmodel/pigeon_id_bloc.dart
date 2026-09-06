@@ -32,6 +32,7 @@ class PigeonIdBloc extends Bloc<PigeonIdEvent, PigeonIdState> {
     on<PigeonIdRaceResultAdded>(_onRaceResultAdded);
     on<PigeonIdRaceResultRemoved>(_onRaceResultRemoved);
     on<PigeonIdPriceChanged>(_onPriceChanged);
+    on<PigeonIdApproximatePriceChanged>(_onApproximatePriceChanged);
     on<PigeonIdColourChanged>(_onColourChanged);
     on<PigeonIdSubmitted>(_onSubmitted);
     on<PigeonIdLoadedForEdit>(_onLoadedForEdit);
@@ -99,6 +100,11 @@ class PigeonIdBloc extends Bloc<PigeonIdEvent, PigeonIdState> {
     emit(state.copyWith(colour: event.value));
   }
 
+  void _onApproximatePriceChanged(
+      PigeonIdApproximatePriceChanged event, Emitter<PigeonIdState> emit) {
+    emit(state.copyWith(approximatePrice: event.value));
+  }
+
   void _onStatusChanged(
       PigeonIdStatusChanged event, Emitter<PigeonIdState> emit) {
     emit(state.copyWith(birdStatus: event.status));
@@ -120,6 +126,7 @@ class PigeonIdBloc extends Bloc<PigeonIdEvent, PigeonIdState> {
       breed: state.colour,
       gender: state.gender,
       price: double.tryParse(state.price) ?? 0.0,
+      approximatePrice: double.tryParse(state.approximatePrice),
       description: state.description,
       isMarketListed: state.isMarketListed,
       status: state.birdStatus,
@@ -174,6 +181,9 @@ class PigeonIdBloc extends Bloc<PigeonIdEvent, PigeonIdState> {
       photoPaths: p.photoPaths,
       videoPath: p.videoPath,
       price: p.price > 0 ? p.price.toStringAsFixed(0) : '',
+      approximatePrice: p.approximatePrice != null
+          ? p.approximatePrice!.toStringAsFixed(0)
+          : '',
       birdStatus: p.status,
       isMarketListed: p.isMarketListed,
       savedBird: p,

@@ -154,6 +154,10 @@ class ProfilePage extends StatelessWidget {
                           if (profile.isSeller) ...[
                             _RatingStatsCard(profile: profile),
                             SizedBox(height: 16),
+                            _ListingStatsCard(profile: profile),
+                            SizedBox(height: 16),
+                            _ActiveBirdsBreakdownCard(profile: profile),
+                            SizedBox(height: 16),
                           ],
                           _InfoCard(profile: profile),
                           SizedBox(height: 16),
@@ -766,6 +770,173 @@ class _RatingStatsCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _ListingStatsCard extends StatelessWidget {
+  final ProfileModel profile;
+  const _ListingStatsCard({required this.profile});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: IntrinsicHeight(
+        child: Row(
+          children: [
+            Expanded(
+              child: _ListingStatColumn(
+                icon: Icons.gavel_rounded,
+                value: profile.activeAuctionsCount,
+                label: localizedText(ar: 'مزادات نشطة', en: 'Active Auctions'),
+              ),
+            ),
+            VerticalDivider(width: 1, thickness: 1),
+            Expanded(
+              child: _ListingStatColumn(
+                icon: Icons.storefront_outlined,
+                value: profile.activeProductsCount,
+                label: localizedText(ar: 'منتجات نشطة', en: 'Active Products'),
+              ),
+            ),
+            VerticalDivider(width: 1, thickness: 1),
+            Expanded(
+              child: _ListingStatColumn(
+                icon: Icons.emoji_nature_outlined,
+                value: profile.activeBirdsCount,
+                label: localizedText(ar: 'حمام نشط', en: 'Active Birds'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ListingStatColumn extends StatelessWidget {
+  final IconData icon;
+  final int value;
+  final String label;
+  const _ListingStatColumn({
+    required this.icon,
+    required this.value,
+    required this.label,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Icon(icon, color: AppColors.primary, size: 26),
+        SizedBox(height: 8),
+        Text(
+          '$value',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        SizedBox(height: 4),
+        Text(
+          label,
+          style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+          textAlign: TextAlign.center,
+        ),
+      ],
+    );
+  }
+}
+
+class _ActiveBirdsBreakdownCard extends StatelessWidget {
+  final ProfileModel profile;
+  const _ActiveBirdsBreakdownCard({required this.profile});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                localizedText(
+                  ar: 'تفاصيل الحمام النشط',
+                  en: 'Active Birds Breakdown',
+                ),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              SizedBox(width: 6),
+              Icon(
+                Icons.emoji_nature_outlined,
+                size: 18,
+                color: AppColors.primary,
+              ),
+            ],
+          ),
+          SizedBox(height: 4),
+          Divider(height: 20),
+          IntrinsicHeight(
+            child: Row(
+              children: [
+                Expanded(
+                  child: _ListingStatColumn(
+                    icon: Icons.emoji_nature_outlined,
+                    value: profile.activeBirdsCount,
+                    label: localizedText(ar: 'إجمالي الحمام', en: 'Total Birds'),
+                  ),
+                ),
+                VerticalDivider(width: 1, thickness: 1),
+                Expanded(
+                  child: _ListingStatColumn(
+                    icon: Icons.storefront_outlined,
+                    value: profile.activeMarketBirdsCount,
+                    label: localizedText(ar: 'حمام السوق', en: 'Market Birds'),
+                  ),
+                ),
+                VerticalDivider(width: 1, thickness: 1),
+                Expanded(
+                  child: _ListingStatColumn(
+                    icon: Icons.gavel_rounded,
+                    value: profile.activeAuctionBirdsCount,
+                    label: localizedText(ar: 'حمام المزادات', en: 'Auction Birds'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

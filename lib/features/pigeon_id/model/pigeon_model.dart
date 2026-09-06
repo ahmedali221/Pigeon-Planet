@@ -26,6 +26,7 @@ class PigeonModel {
   final String? qrData;
   final String? thumbnailUrl;
   final double price;
+  final double? approximatePrice;
   final String description;
   final bool isMarketListed;
   final String status;
@@ -48,6 +49,7 @@ class PigeonModel {
     this.qrData,
     this.thumbnailUrl,
     this.price = 0.0,
+    this.approximatePrice,
     this.description = '',
     this.isMarketListed = true,
     this.status = 'available',
@@ -103,6 +105,9 @@ class PigeonModel {
       photoPaths: photoPaths,
       videoPath: (videoPath?.isNotEmpty ?? false) ? videoPath : null,
       price: double.tryParse(json['price']?.toString() ?? '') ?? 0.0,
+      approximatePrice: json['approximate_price'] != null
+          ? double.tryParse(json['approximate_price'].toString())
+          : null,
       description: json['description'] as String? ?? '',
       isMarketListed: json['is_market_listed'] as bool? ?? true,
       status: json['status'] as String? ?? 'available',
@@ -140,6 +145,7 @@ class PigeonModel {
     String? qrData,
     String? thumbnailUrl,
     double? price,
+    double? approximatePrice,
     String? description,
     bool? isMarketListed,
     String? status,
@@ -162,6 +168,7 @@ class PigeonModel {
         qrData: qrData ?? this.qrData,
         thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
         price: price ?? this.price,
+        approximatePrice: approximatePrice ?? this.approximatePrice,
         description: description ?? this.description,
         isMarketListed: isMarketListed ?? this.isMarketListed,
         status: status ?? this.status,

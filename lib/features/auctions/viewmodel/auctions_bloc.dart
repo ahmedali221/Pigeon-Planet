@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/error/failures.dart';
+import '../../favorites/model/favorites_repository.dart';
 import '../../races/model/race_model.dart';
 import '../../races/model/races_repository.dart';
 import '../model/asset_rating_model.dart';
@@ -10,6 +11,7 @@ import '../model/auction_bird_model.dart';
 import '../model/auction_create_payload.dart';
 import '../model/auction_item_model.dart';
 import '../model/auction_model.dart';
+import '../model/auction_raffle_win_model.dart';
 import '../model/auctions_repository.dart';
 import '../model/bid_model.dart';
 import '../model/bird_summary_model.dart';
@@ -22,15 +24,19 @@ part 'auctions_state.dart';
 class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
   final AuctionsRepository _repository;
   final RacesRepository _racesRepository;
+  final FavoritesRepository _favoritesRepository;
 
   AuctionsBloc({
     required AuctionsRepository repository,
     required RacesRepository racesRepository,
+    required FavoritesRepository favoritesRepository,
   })  : _repository = repository,
         _racesRepository = racesRepository,
+        _favoritesRepository = favoritesRepository,
         super(const AuctionsState()) {
     on<AuctionsStarted>(_onStarted);
     on<AuctionsRefreshRequested>(_onRefresh);
+    on<AuctionsEndingSoonRequested>(_onEndingSoonRequested);
     on<AuctionsPricesPollTick>(_onPricesPollTick);
     on<AuctionsLoadMoreRequested>(_onLoadMore);
     on<AuctionsFilterChanged>(_onFilterChanged);
@@ -41,9 +47,13 @@ class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
     on<AuctionAvailableBirdIdsRequested>(_onAvailableBirdIdsRequested);
     on<AuctionCreateRequested>(_onCreateRequested);
     on<AuctionItemDetailRequested>(_onItemDetailRequested);
+    on<AuctionItemFavoriteToggled>(_onItemFavoriteToggled);
+    on<AuctionBidderChallengeSent>(_onBidderChallengeSent);
+    on<AuctionRivalPicked>(_onRivalPicked);
     on<AuctionItemBidsPollTick>(_onItemBidsPollTick);
     on<AuctionCancelRequested>(_onCancelRequested);
     on<AuctionCloseRequested>(_onCloseRequested);
+    on<AuctionRaffleFulfillRequested>(_onRaffleFulfillRequested);
     on<AuctionUpdateRequested>(_onUpdateRequested);
     on<AuctionReactivateRequested>(_onReactivateRequested);
     on<AuctionDeleteRequested>(_onDeleteRequested);
@@ -151,6 +161,17 @@ class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
         auctionsCurrentPage: 1,
         auctionsLoadingMore: false,
         activeFilter: 'all'));
+  }
+
+  Future<void> _onEndingSoonRequested(
+    AuctionsEndingSoonRequested event,
+    Emitter<AuctionsState> emit,
+  ) async {
+    final result = await _repository.getEndingSoon(minutes: event.minutes);
+    result.fold(
+      (_) {}, // keep the client-side fallback if the endpoint call fails
+      (auctions) => emit(state.copyWith(endingSoonAuctions: auctions)),
+    );
   }
 
   Future<void> _onLoadMore(
@@ -395,6 +416,82 @@ class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
     ));
   }
 
+  Future<void> _onItemFavoriteToggled(
+    AuctionItemFavoriteToggled event,
+    Emitter<AuctionsState> emit,
+  ) async {
+    final current = state.selectedItemDetail;
+    if (current == null || current.id != event.itemId) return;
+
+    // Optimistic flip, reconciled with the server's actual result below.
+    emit(state.copyWith(
+      selectedItemDetail: current.copyWithFavorite(!event.currentlyFavorited),
+    ));
+
+    final result = await _favoritesRepository.toggleFavorite(
+      auctionItemId: event.itemId,
+    );
+    result.fold(
+      (_) {
+        // Revert on failure.
+        if (state.selectedItemDetail?.id == event.itemId) {
+          emit(state.copyWith(
+            selectedItemDetail: current,
+          ));
+        }
+      },
+      (isFavorited) {
+        if (state.selectedItemDetail?.id == event.itemId) {
+          emit(state.copyWith(
+            selectedItemDetail: current.copyWithFavorite(isFavorited),
+          ));
+        }
+      },
+    );
+  }
+
+  Future<void> _onBidderChallengeSent(
+    AuctionBidderChallengeSent event,
+    Emitter<AuctionsState> emit,
+  ) async {
+    emit(state.copyWith(isChallengingBidder: true, clearChallengeError: true));
+    final result = await _repository.challengeBidder(
+      event.itemId,
+      event.targetBidId,
+    );
+    result.fold(
+      (f) => emit(state.copyWith(
+        isChallengingBidder: false,
+        challengeError: f.message,
+      )),
+      (_) => emit(state.copyWith(
+        isChallengingBidder: false,
+        challengeSentTick: state.challengeSentTick + 1,
+      )),
+    );
+  }
+
+  Future<void> _onRivalPicked(
+    AuctionRivalPicked event,
+    Emitter<AuctionsState> emit,
+  ) async {
+    emit(state.copyWith(isPickingRival: true, clearPickRivalError: true));
+    final result = await _repository.pickRival(
+      event.itemId,
+      event.targetBidId,
+    );
+    result.fold(
+      (f) => emit(state.copyWith(
+        isPickingRival: false,
+        pickRivalError: f.message,
+      )),
+      (_) => emit(state.copyWith(
+        isPickingRival: false,
+        rivalPickedTick: state.rivalPickedTick + 1,
+      )),
+    );
+  }
+
   Future<void> _onSellerBirdsRequested(
     AuctionSellerBirdsRequested event,
     Emitter<AuctionsState> emit,
@@ -432,13 +529,32 @@ class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
   ) async {
     emit(state.copyWith(isCreating: true, clearCreateError: true));
     final result = await _repository.createAuction(event.payload);
+    Failure? failure;
+    AuctionModel? auction;
     result.fold(
-      (f) => emit(state.copyWith(isCreating: false, createError: f.message)),
-      (auction) => emit(state.copyWith(
-        isCreating: false,
-        createdAuction: auction,
-      )),
+      (f) => failure = f,
+      (created) => auction = created,
     );
+
+    if (failure != null) {
+      // The current API creates auction birds in a preceding request. Clean
+      // up only IDs explicitly owned by this submission so a failed auction
+      // cannot leave orphaned records or delete an existing seller bird.
+      await Future.wait(
+        event.rollbackBirdIds.map((id) async {
+          try {
+            await _repository.deleteAuctionBird(id);
+          } catch (_) {
+            // Preserve the original auction failure in the UI even if one
+            // cleanup request is temporarily unavailable.
+          }
+        }),
+      );
+      emit(state.copyWith(isCreating: false, createError: failure!.message));
+      return;
+    }
+
+    emit(state.copyWith(isCreating: false, createdAuction: auction));
   }
 
   Future<void> _onCancelRequested(
@@ -480,6 +596,27 @@ class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
           ));
         }
       },
+    );
+  }
+
+  Future<void> _onRaffleFulfillRequested(
+    AuctionRaffleFulfillRequested event,
+    Emitter<AuctionsState> emit,
+  ) async {
+    emit(state.copyWith(
+      isFulfillingRaffle: true,
+      clearFulfillRaffleError: true,
+    ));
+    final result = await _repository.fulfillRaffle(event.auctionId);
+    result.fold(
+      (f) => emit(state.copyWith(
+        isFulfillingRaffle: false,
+        fulfillRaffleError: f.message,
+      )),
+      (raffleWin) => emit(state.copyWith(
+        isFulfillingRaffle: false,
+        fulfilledRaffleWin: raffleWin,
+      )),
     );
   }
 

@@ -301,6 +301,103 @@ class AppLocalizationsAr extends AppLocalizations {
   String get currentPrice => 'السعر الحالي';
 
   @override
+  String get silentAuctionBadge => 'مزاد صامت';
+
+  @override
+  String get silentPriceHiddenLabel => 'السعر مخفي';
+
+  @override
+  String get yourOfferLabel => 'عرضك';
+
+  @override
+  String get silentBidsHiddenMessage =>
+      'العروض سرية في هذا المزاد الصامت — سيتم إعلان الفائز عند انتهاء المزاد.';
+
+  @override
+  String get silentEqualBidRule =>
+      'تُقبل العروض المتساوية، لكن يفوز العرض المتساوي الأسبق. أدخل أعلى عرض حقيقي لديك.';
+
+  @override
+  String get silentNoOfferYetMessage => 'لم تقدم عرضاً بعد على هذا العنصر.';
+
+  @override
+  String get silentAuctionToggleLabel => 'مزاد صامت';
+
+  @override
+  String get silentAuctionToggleDesc =>
+      'لا يرى المزايدون السعر الحالي أو عروض الآخرين — يُعلن الفائز فقط عند انتهاء المزاد.';
+
+  @override
+  String get silentReservePriceField => 'السعر الاحتياطي السري (اختياري)';
+
+  @override
+  String get silentReservePriceTooLowError =>
+      'يجب أن يكون السعر الاحتياطي أكبر من أو يساوي سعر البداية';
+
+  @override
+  String get raffleToggleLabel => 'السحب الإلكتروني بعد المزاد';
+
+  @override
+  String get raffleBadge => 'سحب إلكتروني';
+
+  @override
+  String get raffleToggleDesc =>
+      'سحب عشوائي بين كل من زايد على المزاد — تُمنح الجائزة فور انتهاء المزاد.';
+
+  @override
+  String get rafflePrizeTypeLabel => 'نوع الجائزة';
+
+  @override
+  String get rafflePrizeFreeShipping => 'شحن مجاني';
+
+  @override
+  String get rafflePrizeDiscountNextAuction => 'خصم 10% على أول مزاد قادم';
+
+  @override
+  String get rafflePrizeCashbackLastWin => 'استرجاع 10% من آخر مزاد فاز به';
+
+  @override
+  String get rafflePrizeTypeRequiredError =>
+      'الرجاء اختيار نوع الجائزة عند تفعيل السحب الإلكتروني';
+
+  @override
+  String get freeAuctionCreditOptionLabel => 'مزاد مجاني';
+
+  @override
+  String get freeAuctionCreditOptionDesc =>
+      'جائزة من عجلة الحظ — بدون خصم من أي باقة';
+
+  @override
+  String get prizeUsageFreeAuction =>
+      'يمكنك إنشاء مزاد واحد مجانًا بدون خصم من باقتك.';
+
+  @override
+  String get useMyDiscountLabel => 'استخدام خصم من عروضي';
+
+  @override
+  String get noDiscountOptionLabel => 'بدون خصم';
+
+  @override
+  String discountOfferValueOff(String value) {
+    return 'خصم $value';
+  }
+
+  @override
+  String get raffleWonTitle => '🎉 فزت بالسحب الإلكتروني!';
+
+  @override
+  String get raffleResultTitle => 'نتيجة السحب الإلكتروني';
+
+  @override
+  String get raffleWinnerLabel => 'الفائز';
+
+  @override
+  String get raffleFulfillButton => 'تأكيد تنفيذ الجائزة';
+
+  @override
+  String get raffleFulfilledLabel => 'تم التنفيذ';
+
+  @override
   String get details => 'التفاصيل';
 
   @override
@@ -651,6 +748,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get paymentProofSentSuccess => 'تم إرسال إثبات الدفع بنجاح';
+
+  @override
+  String get paymentProcessStepsTitle => 'الخطوات التالية';
+
+  @override
+  String get paymentProcessStep1 => 'يراجع البائع إثبات الدفع الذي أرسلته';
+
+  @override
+  String get paymentProcessStep2 => 'ستصلك رسالة فور الموافقة أو الرفض';
+
+  @override
+  String get paymentProcessStep3 =>
+      'بعد الموافقة، تواصل مع البائع عبر الدردشة لتنسيق الاستلام أو الشحن';
+
+  @override
+  String get paymentSupportTitle => 'هل تحتاج مساعدة في إكمال الدفع؟';
+
+  @override
+  String get paymentSupportDescription =>
+      'إذا تأخرت مراجعة الإثبات أو واجهتك مشكلة في إكمال الصفقة، تواصل مع فريق الدعم وسيتم إرسال رقم طلب الدفع تلقائياً.';
+
+  @override
+  String get contactSupportAboutPayment => 'تواصل مع الدعم بخصوص الطلب';
+
+  @override
+  String paymentSupportPrefill(int requestId) {
+    return 'أحتاج مساعدة بخصوص طلب الدفع رقم #$requestId.';
+  }
 
   @override
   String get approvePaymentBtn => 'قبول الدفع';
@@ -1110,6 +1235,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get personalAccountSub => 'للمربين والمشترين';
 
   @override
+  String get personalAccountLoftManagerNote =>
+      '(برنامج Loft Manager يتطلب اشتراك)';
+
+  @override
   String get phoneHint => 'مثال: +201xxxxxxxxx أو +966xxxxxxxxx';
 
   @override
@@ -1334,7 +1463,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get finalPriceLabel => 'السعر النهائي';
 
   @override
-  String get priceInYourCurrency => 'السعر بعملتك';
+  String get priceInYourCurrency => 'السعر التقريبي بعملتك';
 
   @override
   String get auctionItemsAndWinners => 'عناصر المزاد والفائزون';
@@ -4583,6 +4712,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'يجب أن يكون تاريخ الميلاد بعد تاريخ ميلاد الأب/الأم المحدد';
 
   @override
+  String get pedigreeAncestorBirthdayInvalidError =>
+      'يجب أن يكون تاريخ الميلاد بعد تاريخ ميلاد كل الأجداد المسجلين في شجرة النسب';
+
+  @override
+  String get pedigreeDescendantBirthdayInvalidError =>
+      'لا يمكن تعديل تاريخ الميلاد إلى تاريخ لاحق لتاريخ ميلاد أحد الأبناء المسجلين بالفعل';
+
+  @override
   String get pedigreeOwnerNameRequiredError => 'أدخل اسم المالك';
 
   @override
@@ -4629,6 +4766,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pedigreeSalePriceLabel => 'ثمن البيع';
+
+  @override
+  String get pedigreeApproximatePriceLabel => 'السعر التقريبي';
 
   @override
   String get pedigreeBuyerNameLabel => 'اسم المشترى';
@@ -4878,12 +5018,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get add6 => 'يرجى إضافة طريقة دفع واحدة على الأقل';
 
   @override
-  String get yrjaIdkhalMblghArbwnDkhwl => 'يرجى إدخال مبلغ عربون دخول صحيح';
-
-  @override
-  String get add7 => 'يرجى إضافة طريقة دفع واحدة على الأقل لعربون الدخول';
-
-  @override
   String fshlRfaSwrTayr(Object name) {
     return 'فشل رفع صور طائر \"$name\"، يرجى المحاولة مجدداً';
   }
@@ -4960,20 +5094,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auction15 => 'تفعيل شروط دفع خاصة للمزاد';
 
   @override
-  String get arbwnAldkhwlShrtLlmzayda => 'عربون الدخول (شرط للمزايدة)';
-
-  @override
-  String get auction16 => 'يتطلب هذا المزاد عربون دخول للمزايدة';
-
-  @override
   String get ok =>
       'العميل يجب أن يدفع هذا العربون ويحصل على موافقتك قبل أن يتمكن من المزايدة على هذ…';
-
-  @override
-  String get mblghArbwnAldkhwl => 'مبلغ عربون الدخول';
-
-  @override
-  String get yrjaIdkhalMblghShyh => 'يرجى إدخال مبلغ صحيح';
 
   @override
   String get yrjaIdkhalAlwsf2 => 'يرجى إدخال الوصف';
@@ -5001,12 +5123,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get add8 => 'يرجى إضافة طريقة دفع واحدة على الأقل';
-
-  @override
-  String get yrjaIdkhalMblghArbwnDkhwl2 => 'يرجى إدخال مبلغ عربون دخول صحيح';
-
-  @override
-  String get add9 => 'يرجى إضافة طريقة دفع واحدة على الأقل لعربون الدخول';
 
   @override
   String get add10 => 'يرجى إضافة الطائر الأول';
@@ -5095,20 +5211,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auction19 => 'تفعيل شروط دفع خاصة للمزاد';
 
   @override
-  String get arbwnAldkhwlShrtLlmzayda2 => 'عربون الدخول (شرط للمزايدة)';
-
-  @override
-  String get auction20 => 'يتطلب هذا المزاد عربون دخول للمزايدة';
-
-  @override
   String get ok2 =>
       'العميل يجب أن يدفع هذا العربون ويحصل على موافقتك قبل أن يتمكن من المزايدة على هذ…';
-
-  @override
-  String get mblghArbwnAldkhwl2 => 'مبلغ عربون الدخول';
-
-  @override
-  String get yrjaIdkhalMblghShyh2 => 'يرجى إدخال مبلغ صحيح';
 
   @override
   String get pairType5 => 'مزاد زوجي';
@@ -5158,12 +5262,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get add13 => 'يرجى إضافة طريقة دفع واحدة على الأقل';
-
-  @override
-  String get yrjaIdkhalMblghArbwnDkhwl3 => 'يرجى إدخال مبلغ عربون دخول صحيح';
-
-  @override
-  String get add14 => 'يرجى إضافة طريقة دفع واحدة على الأقل لعربون الدخول';
 
   @override
   String fshlRfaSwrTayr2(Object name) {
@@ -5245,20 +5343,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auction23 => 'تفعيل شروط دفع خاصة للمزاد';
 
   @override
-  String get arbwnAldkhwlShrtLlmzayda3 => 'عربون الدخول (شرط للمزايدة)';
-
-  @override
-  String get auction24 => 'يتطلب هذا المزاد عربون دخول للمزايدة';
-
-  @override
   String get ok3 =>
       'العميل يجب أن يدفع هذا العربون ويحصل على موافقتك قبل أن يتمكن من المزايدة على هذ…';
-
-  @override
-  String get mblghArbwnAldkhwl3 => 'مبلغ عربون الدخول';
-
-  @override
-  String get yrjaIdkhalMblghShyh3 => 'يرجى إدخال مبلغ صحيح';
 
   @override
   String get singleType2 => 'مزاد فردي';
@@ -5328,24 +5414,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'الفائز يدفع عربوناً خلال 60 دقيقة ثم يسدد الباقي خلال المدة المختارة';
 
   @override
-  String get arbwnAldkhwlShrtLlmzayda4 => 'عربون الدخول (شرط للمزايدة)';
-
-  @override
-  String get auction28 => 'يتطلب هذا المزاد عربون دخول للمزايدة';
-
-  @override
   String get ok4 =>
       'العميل يجب أن يدفع هذا العربون ويحصل على موافقتك قبل أن يتمكن من المزايدة على هذ…';
-
-  @override
-  String get mblghArbwnAldkhwl4 => 'مبلغ عربون الدخول';
-
-  @override
-  String get yrjaIdkhalMblghShyh4 => 'يرجى إدخال مبلغ صحيح';
-
-  @override
-  String get ok5 =>
-      'يجب الحصول على موافقة البائع على عربون الدخول قبل المزايدة';
 
   @override
   String get now4 => 'فزت بالمزاد — ادفع العربون الآن';
@@ -5382,14 +5452,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mzaydaMshrwtaBarbwn => 'مزايدة مشروطة بعربون';
-
-  @override
-  String tlbatArbwnAldkhwlBantzarAlmrajaa(int pendingCount) {
-    return 'طلبات عربون الدخول ($pendingCount بانتظار المراجعة)';
-  }
-
-  @override
-  String get tlbatArbwnAldkhwl => 'طلبات عربون الدخول';
 
   @override
   String get no66 =>
@@ -5513,24 +5575,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get no70 => 'ملاحظة (اختياري)';
 
   @override
-  String get tlbatArbwnAldkhwl2 => 'طلبات عربون الدخول';
-
-  @override
-  String get sbbAlrfdAkhtyary => 'سبب الرفض (اختياري)';
-
-  @override
-  String get bantzarAlmrajaa => 'بانتظار المراجعة';
-
-  @override
-  String get matmd => 'معتمد';
-
-  @override
-  String get mrfwd => 'مرفوض';
-
-  @override
-  String get amyl => 'عميل';
-
-  @override
   String get auction34 => 'مزاداتي الفائزة';
 
   @override
@@ -5628,22 +5672,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mrfwd2 => 'مرفوض';
-
-  @override
-  String get now5 => 'تم القبول — يمكنك المزايدة الآن';
-
-  @override
-  String get mrfwd3 => 'مرفوض';
-
-  @override
-  String get ok6 =>
-      'والحصول على موافقة البائع قبل التمكن من المزايدة على هذا المزاد.';
-
-  @override
-  String get tqdymTlbArbwnAldkhwl => 'تقديم طلب عربون الدخول';
-
-  @override
-  String get iaadaTqdymAltlb => 'إعادة تقديم الطلب';
 
   @override
   String km2(Object value, Object distanceKm) {
@@ -6375,8 +6403,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'عند المزايدة يمكنك الاختيار بين مزايدة عادية (سداد كامل خلال 48 ساعة عند الفوز) أو مزايدة مشروطة بعربون (سداد عربون خلال 60 دقيقة لحجز الطير، ثم الباقي خلال المدة الآتية).';
 
   @override
-  String entryDepositRequirement(Object amount) {
-    return 'يجب دفع عربون قدره $amount والحصول على موافقة البائع قبل التمكن من المزايدة على هذا المزاد.';
+  String auctionNumberLabel(Object id) {
+    return 'مزاد رقم $id';
   }
 
   @override
@@ -6421,10 +6449,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get migratedText008 =>
       'عند الفوز بالمزاد العادي، يجب على الفائز سداد قيمة الطير كاملة خلال 48 ساعة.';
-
-  @override
-  String get migratedText009 =>
-      'العميل يجب أن يدفع هذا العربون ويحصل على موافقتك قبل أن يتمكن من المزايدة على هذا المزاد';
 
   @override
   String get migratedText010 => 'أضف الطائر الأول للزوج';
@@ -6547,19 +6571,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get migratedText046 => 'إرسال إثبات الدفع';
 
   @override
-  String get migratedText047 => 'لا توجد طلبات عربون دخول حتى الآن';
-
-  @override
-  String get migratedText048 => 'رفض طلب عربون الدخول';
-
-  @override
-  String get migratedText049 => 'تم استرداد العربون لهذا العميل';
-
-  @override
   String get migratedText050 => 'تعذر عرض صورة الإثبات';
-
-  @override
-  String get migratedText051 => 'تحديد كمسترد';
 
   @override
   String get migratedText052 => 'لم تفز بأي مزاد بعد';
@@ -6600,12 +6612,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get migratedText064 => 'قبول وحجز الطير';
-
-  @override
-  String get migratedText065 => 'عربون الدخول مطلوب للمزايدة';
-
-  @override
-  String get migratedText066 => 'اختر طريقة الدفع';
 
   @override
   String get migratedText067 => 'يرجى اختيار تاريخ السباق';
@@ -7142,6 +7148,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sellerLoftNameRequiredError => 'اسم اللوفت مطلوب';
 
   @override
+  String loftNameEditDaysRemaining(int count) {
+    return 'لا يزال بإمكانك تغيير اسم اللوفت — متبقي $count يومًا';
+  }
+
+  @override
+  String get loftNameEditLastDay => 'اليوم الأخير لتغيير اسم اللوفت';
+
+  @override
+  String get loftNameEditLocked =>
+      'انتهت مهلة الـ60 يومًا لتغيير اسم اللوفت. تواصل مع الدعم إذا كنت بحاجة لتعديله.';
+
+  @override
   String get loftDrawerAllPigeons => 'حمامي';
 
   @override
@@ -7259,4 +7277,374 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get scanBirdQrDrawerTile => 'مسح QR الطائر';
+
+  @override
+  String get auctionUrgencyFiveMin =>
+      'آخر 5 دقائق! كل مزايدة تمنحك نقاط ذهبية ووسام \"يشعل النهاية\"';
+
+  @override
+  String get auctionUrgencyTenMin =>
+      'آخر 10 دقائق! يمكنك تحدي أحد المنافسين الآن';
+
+  @override
+  String get challengeBidderButton => 'تحدي';
+
+  @override
+  String get challengeBidderTitle => 'تحدي مزايد';
+
+  @override
+  String get challengeBidderPrompt => 'اختر مزايداً لتتحداه على هذا الطائر';
+
+  @override
+  String get challengeBidderSent => 'تم إرسال التحدي!';
+
+  @override
+  String get challengeBidderNoRivals =>
+      'لا يوجد مزايدون آخرون على هذا العنصر حالياً';
+
+  @override
+  String get pickRivalButton => 'اختر خصماً';
+
+  @override
+  String get pickRivalTitle => 'اختيار خصم';
+
+  @override
+  String get pickRivalPrompt =>
+      'اختر مزايداً ليكون خصمك — سنُخطرك عند مزايدته من جديد، وستحصل على مكافأة إذا فزت عليه';
+
+  @override
+  String get pickRivalSent => 'تم اختيار الخصم!';
+
+  @override
+  String get pickRivalNoRivals => 'لا يوجد مزايدون آخرون على هذا العنصر حالياً';
+
+  @override
+  String get roomPrivacyTitle => 'خصوصية المزاد';
+
+  @override
+  String get roomPrivacyToggleLabel => 'مشتركي غرفتي فقط';
+
+  @override
+  String get roomPrivacyToggleSubtitle =>
+      'عند التفعيل، لن يرى هذا المزاد إلا العملاء المتابعون لك. اتركه مغلقاً ليكون المزاد عاماً للجميع.';
+
+  @override
+  String get auctionTargetLabel => 'هدف الإدارة';
+
+  @override
+  String get auctionTargetReachedLabel => 'تم الوصول للهدف!';
+
+  @override
+  String get auctionTargetPrizeTypeBadge => 'شارة مميزة';
+
+  @override
+  String get auctionTargetPrizeTypeDiscount => 'كوبون خصم';
+
+  @override
+  String get auctionTargetPrizeTypeAmount => 'جائزة نقدية';
+
+  @override
+  String auctionTargetPrizeInfo(Object prizeType) {
+    return 'الجائزة: $prizeType';
+  }
+
+  @override
+  String get ignitesTheEndingBadgeLabel => 'يشعل النهاية';
+
+  @override
+  String goldenPointsEarnedToast(Object points) {
+    return 'حصلت على $points نقاط ذهبية ووسام \"يشعل النهاية\"!';
+  }
+
+  @override
+  String get advertiseDrawerTitle => 'الإعلانات';
+
+  @override
+  String get advertiseHeroEyebrow => 'Pigeon Planet · إعلانات';
+
+  @override
+  String get advertiseHeroTitleLine1 => 'أعلن معنا في';
+
+  @override
+  String get advertiseHeroSubtitle =>
+      'اجعل علامتك التجارية أمام جمهور يهتم فعلًا بالحمام الزاجل وسباقاته ومنتجاته وخدماته.';
+
+  @override
+  String get advertiseStatUsers => '50K+';
+
+  @override
+  String get advertiseStatUsersLabel => 'مستخدم';
+
+  @override
+  String get advertiseStatPlacements => '4';
+
+  @override
+  String get advertiseStatPlacementsLabel => 'مواقع إعلانية';
+
+  @override
+  String get advertiseStatEngagement => '98%';
+
+  @override
+  String get advertiseStatEngagementLabel => 'تفاعل';
+
+  @override
+  String get advertiseStatSupport => '24/7';
+
+  @override
+  String get advertiseStatSupportLabel => 'دعم';
+
+  @override
+  String get advertiseIntro =>
+      'في Pigeon Planet، لا تصل إلى جمهور عشوائي. علامتك التجارية تظهر داخل مجتمع متخصص يجمع المهتمين بالحمام الزاجل، السباقات، المزادات، والمنتجات المرتبطة بهذا المجال.';
+
+  @override
+  String get advertiseWhyEyebrow => 'الفرصة';
+
+  @override
+  String get advertiseWhyTitle => 'لماذا تعلن معنا؟';
+
+  @override
+  String get advertiseWhySubtitle =>
+      'لأن الوصول إلى الجمهور المناسب أهم من مجرد الوصول إلى جمهور أكبر.';
+
+  @override
+  String get advertiseWhyCard1Title => 'جمهور متخصص';
+
+  @override
+  String get advertiseWhyCard1Desc =>
+      'وصل إلى أشخاص لديهم اهتمام حقيقي بالحمام الزاجل وسباقاته ومنتجاته.';
+
+  @override
+  String get advertiseWhyCard2Title => 'ظهور في أماكن مهمة';
+
+  @override
+  String get advertiseWhyCard2Desc =>
+      'ضع علامتك داخل الصفحات التي يستخدمها جمهور Pigeon Planet باستمرار.';
+
+  @override
+  String get advertiseWhyCard3Title => 'حضور أقوى لعلامتك';
+
+  @override
+  String get advertiseWhyCard3Desc =>
+      'اجعل منتجاتك وخدماتك حاضرة أمام جمهورك في المكان والوقت المناسبين.';
+
+  @override
+  String get advertiseWhyCard4Title => 'فريق متخصص';
+
+  @override
+  String get advertiseWhyCard4Desc =>
+      'سنساعدك في اختيار الطريقة الأنسب لعرض علامتك التجارية بفاعلية.';
+
+  @override
+  String get advertisePlacementsEyebrow => 'المواقع الإعلانية';
+
+  @override
+  String get advertisePlacementsTitle => 'أين سيظهر إعلانك؟';
+
+  @override
+  String get advertisePlacementsSubtitle =>
+      'أربع مساحات إعلانية مصممة لتمنح علامتك التجارية حضورًا واضحًا داخل تجربة Pigeon Planet.';
+
+  @override
+  String get advertisePlacementBannerLabel => 'الشريط الإعلاني';
+
+  @override
+  String get advertisePlacementBannerSub => 'ظهور مستمر داخل صفحات التطبيق';
+
+  @override
+  String get advertisePlacementBannerDesc =>
+      'اجعل رسالتك الإعلانية حاضرة أمام المستخدم أثناء تصفحه لتجربة Pigeon Planet.';
+
+  @override
+  String get advertisePlacementAuctionsLabel => 'إعلان داخل قسم المزادات';
+
+  @override
+  String get advertisePlacementAuctionsSub => 'كن حاضرًا حيث تبدأ المنافسة';
+
+  @override
+  String get advertisePlacementAuctionsDesc =>
+      'ضع علامتك التجارية داخل قسم المزادات لتصل إلى جمهور شديد الاهتمام بالحمام الزاجل.';
+
+  @override
+  String get advertisePlacementStoreLabel => 'إعلان داخل قسم المنتجات';
+
+  @override
+  String get advertisePlacementStoreSub => 'ضع منتجاتك أمام من يبحث عنها';
+
+  @override
+  String get advertisePlacementStoreDesc =>
+      'مساحة مثالية للمتاجر والشركات لعرض منتجاتهم أمام جمهور مهتم بالحمام الزاجل.';
+
+  @override
+  String get advertisePlacementHomeLabel => 'إعلان بصري في الصفحة الرئيسية';
+
+  @override
+  String get advertisePlacementHomeSub => 'واجهة علامتك التجارية أمام الجميع';
+
+  @override
+  String get advertisePlacementHomeDesc =>
+      'مساحة بصرية مميزة تمنح علامتك التجارية حضورًا واضحًا منذ اللحظة الأولى لدخول المستخدم.';
+
+  @override
+  String get advertiseBrandEyebrow => 'رسالتك';
+
+  @override
+  String get advertiseBrandTitle => 'اجعل علامتك تُرى بالطريقة التي تستحقها';
+
+  @override
+  String get advertiseBrandSubtitle =>
+      'سواء كنت متجرًا، شركة، مزرعة، لوفت، مقدم خدمة أو علامة تجارية متخصصة — فريق الإعلانات يساعدك في الوصول إلى الطريقة الأنسب.';
+
+  @override
+  String get advertiseBrandCard1Title => 'صورة';
+
+  @override
+  String get advertiseBrandCard1Desc => 'اعرض علامتك بصورة قوية وملفتة.';
+
+  @override
+  String get advertiseBrandCard2Title => 'رسالة';
+
+  @override
+  String get advertiseBrandCard2Desc => 'وصّل عرضك مباشرة لجمهورك.';
+
+  @override
+  String get advertiseBrandCard3Title => 'حضور متكامل';
+
+  @override
+  String get advertiseBrandCard3Desc => 'اجمع الصورة والرسالة معًا.';
+
+  @override
+  String get advertiseAudienceEyebrow => 'الجمهور';
+
+  @override
+  String get advertiseAudienceTitle => 'إعلانك أمام جمهور يعرف ما يريد';
+
+  @override
+  String get advertiseAudienceHighlight =>
+      'لا تبحث عن جمهورك... هو هنا بالفعل.';
+
+  @override
+  String get advertiseAudienceDesc =>
+      'Pigeon Planet يجمع مجتمعًا متخصصًا في الحمام الزاجل وسباقاته ومستلزماته في مكان واحد.';
+
+  @override
+  String get advertiseAudienceCat1 => '🏆 مستلزمات الحمام الزاجل';
+
+  @override
+  String get advertiseAudienceCat2 => '🏁 سباقات الحمام';
+
+  @override
+  String get advertiseAudienceCat3 => '🏪 المتاجر';
+
+  @override
+  String get advertiseAudienceCat4 => '🧬 المزارع واللوفتات';
+
+  @override
+  String get advertiseAudienceCat5 => '💊 المنتجات والمكملات';
+
+  @override
+  String get advertiseAudienceCat6 => '📦 الشحن والخدمات';
+
+  @override
+  String get advertiseAudienceCat7 => '🏢 الشركات والعلامات';
+
+  @override
+  String get advertiseAudienceCat8 => '👤 الخدمات المتخصصة';
+
+  @override
+  String get advertiseEmotionalTitleLine1 => 'كل ظهور هو فرصة جديدة';
+
+  @override
+  String get advertiseEmotionalTitleAccent => 'لعلامتك التجارية';
+
+  @override
+  String get advertiseEmotionalDesc1 =>
+      'عندما يكون إعلانك أمام الأشخاص المهتمين فعلًا بما تقدمه، يصبح الظهور أكثر قيمة.';
+
+  @override
+  String get advertiseEmotionalDesc2 =>
+      'اجعل Pigeon Planet جزءًا من استراتيجية نمو علامتك التجارية.';
+
+  @override
+  String get advertiseCtaTitle => 'مستعد تجعل علامتك التجارية أكثر حضورًا؟';
+
+  @override
+  String get advertiseCtaDesc =>
+      'تحدث مع فريق إعلانات Pigeon Planet واكتشف أفضل فرصة لعرض علامتك التجارية أمام جمهور متخصص يهتم بما تقدمه.';
+
+  @override
+  String get advertiseCtaButton => 'تحدث مع فريق الإعلانات';
+
+  @override
+  String get advertiseCtaDisclaimer =>
+      'التواصل يتم داخل التطبيق فقط · بدون واتساب أو روابط خارجية';
+
+  @override
+  String get advertiseChatTeamName => 'فريق الإعلانات';
+
+  @override
+  String get advertiseChatOnline => 'متصل الآن';
+
+  @override
+  String get advertiseChatPrompt => 'اختر موضوع محادثتك';
+
+  @override
+  String get advertiseChatOpt1 => 'أريد الإعلان لأول مرة';
+
+  @override
+  String get advertiseChatOpt2 => 'أريد معرفة الأسعار';
+
+  @override
+  String get advertiseChatOpt3 => 'أريد تجديد إعلان سابق';
+
+  @override
+  String get advertiseChatOpt4 => 'أريد عرضًا إعلانيًا مخصصًا';
+
+  @override
+  String get advertiseChatOpt5 => 'لدي تصميم جاهز';
+
+  @override
+  String get advertiseChatOpt6 => 'أحتاج مساعدة في التصميم';
+
+  @override
+  String get advertiseChatPlaceholder => 'أو اكتب رسالتك هنا...';
+
+  @override
+  String get advertiseChatSend => 'إرسال';
+
+  @override
+  String get advertiseChatSentTitle => 'تم الإرسال!';
+
+  @override
+  String get advertiseChatSentSubtitle =>
+      'سيتواصل معك فريق الإعلانات في أقرب وقت';
+
+  @override
+  String get advertiseChatInquiryTitle => 'طلب إعلان';
+
+  @override
+  String get packageScopeTitle => 'نطاق الباقة';
+
+  @override
+  String get sellerAccountScopeLabel => 'حساب البائع';
+
+  @override
+  String get sellerAccountScopeDesc => 'المزادات والمنتجات والمتجر';
+
+  @override
+  String get loftManagerScopeDesc => 'إدارة اللوفت';
+
+  @override
+  String get scopeIncludedBadge => 'متضمنة';
+
+  @override
+  String get scopeSeparatePackageBadge => 'باقة منفصلة';
+
+  @override
+  String get packagesIndependenceNote =>
+      'كل باقة (نقاط - Loft Manager) مستقلة عن الاخري';
+
+  @override
+  String get loftManagerSeparatePackageNote =>
+      'باقة Loft Manager منفصلة عن باقة البائع';
 }

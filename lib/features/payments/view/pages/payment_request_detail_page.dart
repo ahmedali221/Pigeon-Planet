@@ -8,6 +8,7 @@ import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../core/widgets/price_text.dart';
 import '../../../auth/viewmodel/auth_bloc.dart';
 import '../../../complaints/view/pages/complaint_create_page.dart';
+import '../../../support/view/pages/support_page.dart';
 import '../../model/payment_request_model.dart';
 import '../../viewmodel/payments_bloc.dart';
 
@@ -63,7 +64,7 @@ class PaymentRequestDetailPage extends StatelessWidget {
           body: ListView(
             padding: EdgeInsets.all(16),
             children: [
-              _StatusCard(request: request),
+              _StatusCard(request: request, isOwner: isSeller),
               if (request.isRejected && request.isAuction) ...[
                 SizedBox(height: 14),
                 _AuctionRejectionBanner(),
@@ -72,13 +73,14 @@ class PaymentRequestDetailPage extends StatelessWidget {
               _DetailsCard(request: request),
               if (request.hasDepositContext) ...[
                 SizedBox(height: 14),
-                _DepositBreakdownCard(request: request),
+                _DepositBreakdownCard(request: request, isOwner: isSeller),
               ],
               if (request.orderItemBreakdown?.hasAnyContext ?? false) ...[
                 SizedBox(height: 14),
                 _MarketBreakdownCard(
                   breakdown: request.orderItemBreakdown!,
                   currency: request.currency,
+                  isOwner: isSeller,
                 ),
               ],
               if (request.buyerNote != null || request.sellerNote != null) ...[
@@ -88,6 +90,10 @@ class PaymentRequestDetailPage extends StatelessWidget {
               if (request.paymentProofUrl != null) ...[
                 SizedBox(height: 14),
                 _ProofCard(url: request.paymentProofUrl!),
+              ],
+              if (request.isPending) ...[
+                SizedBox(height: 14),
+                _PaymentSupportCard(request: request),
               ],
               if (request.isApproved || request.isRejected) ...[
                 SizedBox(height: 14),
@@ -104,6 +110,83 @@ class PaymentRequestDetailPage extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _PaymentSupportCard extends StatelessWidget {
+  final PaymentRequestModel request;
+
+  const _PaymentSupportCard({required this.request});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.blue.withValues(alpha: 0.3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.support_agent_rounded,
+                color: AppColors.blue,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l.paymentSupportTitle,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l.paymentSupportDescription,
+            style: const TextStyle(
+              fontSize: 13,
+              height: 1.45,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => SupportPage(
+                    initialMessage: l.paymentSupportPrefill(request.id),
+                  ),
+                ),
+              ),
+              icon: const Icon(Icons.support_agent_rounded, size: 18),
+              label: Text(l.contactSupportAboutPayment),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.blue,
+                padding: const EdgeInsets.symmetric(vertical: 13),
+                side: const BorderSide(color: AppColors.blue),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -200,7 +283,8 @@ class _AuctionRejectionBanner extends StatelessWidget {
 
 class _StatusCard extends StatelessWidget {
   final PaymentRequestModel request;
-  const _StatusCard({required this.request});
+  final bool isOwner;
+  const _StatusCard({required this.request, this.isOwner = false});
 
   Color get _color => switch (request.status) {
     'pending' => AppColors.orange,
@@ -240,6 +324,7 @@ class _StatusCard extends StatelessWidget {
           DualPriceText(
             request.amount,
             request.currency,
+            isOwner: isOwner,
             style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.bold,
@@ -379,7 +464,8 @@ class _DetailsCard extends StatelessWidget {
 
 class _DepositBreakdownCard extends StatelessWidget {
   final PaymentRequestModel request;
-  const _DepositBreakdownCard({required this.request});
+  final bool isOwner;
+  const _DepositBreakdownCard({required this.request, this.isOwner = false});
 
   @override
   Widget build(BuildContext context) {
@@ -418,7 +504,11 @@ class _DepositBreakdownCard extends StatelessWidget {
             _Row(
               icon: Icons.gavel_rounded,
               label: AppLocalizations.of(context).qymaAlfwzAlkamla,
-              value: context.dualPriceString(request.winningBid!, request.currency),
+              value: context.dualPriceString(
+                request.winningBid!,
+                request.currency,
+                isOwner: isOwner,
+              ),
             ),
           if (request.winningBid != null)
             Divider(height: 1, indent: 16, endIndent: 16),
@@ -429,7 +519,11 @@ class _DepositBreakdownCard extends StatelessWidget {
                     context,
                   ).alarbwnAlmdfwaYwm(request.depositTierDays!)
                 : AppLocalizations.of(context).alarbwnAlmdfwa2,
-            value: context.dualPriceString(request.depositAmount!, request.currency),
+            value: context.dualPriceString(
+              request.depositAmount!,
+              request.currency,
+              isOwner: isOwner,
+            ),
           ),
           Divider(height: 1, indent: 16, endIndent: 16),
           _Row(
@@ -441,7 +535,11 @@ class _DepositBreakdownCard extends StatelessWidget {
           _Row(
             icon: Icons.pending_actions_rounded,
             label: AppLocalizations.of(context).almtbqyHthaAltlb,
-            value: context.dualPriceString(request.amount, request.currency),
+            value: context.dualPriceString(
+              request.amount,
+              request.currency,
+              isOwner: isOwner,
+            ),
           ),
         ],
       ),
@@ -488,7 +586,12 @@ class _Row extends StatelessWidget {
 class _MarketBreakdownCard extends StatelessWidget {
   final OrderItemBreakdownModel breakdown;
   final String currency;
-  const _MarketBreakdownCard({required this.breakdown, required this.currency});
+  final bool isOwner;
+  const _MarketBreakdownCard({
+    required this.breakdown,
+    required this.currency,
+    this.isOwner = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -526,14 +629,19 @@ class _MarketBreakdownCard extends StatelessWidget {
           _Row(
             icon: Icons.sell_outlined,
             label: l.grossTotalLabel,
-            value: context.dualPriceString(breakdown.grossTotal, currency),
+            value: context.dualPriceString(
+              breakdown.grossTotal,
+              currency,
+              isOwner: isOwner,
+            ),
           ),
           if (breakdown.hasDiscount) ...[
             Divider(height: 1, indent: 16, endIndent: 16),
             _Row(
               icon: Icons.local_offer_outlined,
               label: l.discountAppliedLabel,
-              value: '-${context.dualPriceString(breakdown.discountAmount, currency)}',
+              value:
+                  '-${context.dualPriceString(breakdown.discountAmount, currency, isOwner: isOwner)}',
             ),
           ],
           if (breakdown.hasCashbackRedeemed) ...[
@@ -542,17 +650,24 @@ class _MarketBreakdownCard extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Row(
                 children: [
-                  Icon(Icons.remove_circle_outline,
-                      color: AppColors.blue, size: 18),
+                  Icon(
+                    Icons.remove_circle_outline,
+                    color: AppColors.blue,
+                    size: 18,
+                  ),
                   SizedBox(width: 10),
                   Text(
                     l.cashbackRedeemed(
                       context.dualPriceString(
                         breakdown.cashbackRedeemedAmount,
                         currency,
+                        isOwner: isOwner,
                       ),
                     ),
-                    style: TextStyle(fontSize: 13, color: AppColors.textPrimary),
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
                 ],
               ),
@@ -564,17 +679,24 @@ class _MarketBreakdownCard extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Row(
                 children: [
-                  Icon(Icons.add_circle_outline,
-                      color: AppColors.success, size: 18),
+                  Icon(
+                    Icons.add_circle_outline,
+                    color: AppColors.success,
+                    size: 18,
+                  ),
                   SizedBox(width: 10),
                   Text(
                     l.cashbackEarned(
                       context.dualPriceString(
                         breakdown.cashbackEarnedAmount,
                         currency,
+                        isOwner: isOwner,
                       ),
                     ),
-                    style: TextStyle(fontSize: 13, color: AppColors.textPrimary),
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
                 ],
               ),
@@ -638,7 +760,11 @@ class _NoteChip extends StatelessWidget {
   final String text;
   final bool isRed;
 
-  const _NoteChip({required this.label, required this.text, this.isRed = false});
+  const _NoteChip({
+    required this.label,
+    required this.text,
+    this.isRed = false,
+  });
 
   @override
   Widget build(BuildContext context) {

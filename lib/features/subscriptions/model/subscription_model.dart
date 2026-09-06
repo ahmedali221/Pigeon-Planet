@@ -39,9 +39,12 @@ class SubscriptionModel {
   final String tierPrice;
   final String addonsPrice;
   final String totalPrice;
+  final String currency;
   final bool isTrial;
   final bool pedigreeUnlimited;
   final List<int> selectedTemplateIds;
+  final int? birdQuotaTotal;
+  final int? remainingBirdQuota;
   final String status;
   final bool activated;
   final DateTime? activatedAt;
@@ -63,9 +66,12 @@ class SubscriptionModel {
     required this.tierPrice,
     required this.addonsPrice,
     required this.totalPrice,
+    required this.currency,
     required this.isTrial,
     required this.pedigreeUnlimited,
     required this.selectedTemplateIds,
+    required this.birdQuotaTotal,
+    required this.remainingBirdQuota,
     required this.status,
     required this.activated,
     required this.activatedAt,
@@ -85,6 +91,13 @@ class SubscriptionModel {
   bool get isCancelled => status == 'cancelled';
 
   bool hasAddon(String code) => addOns.any((a) => a.code == code);
+
+  /// Whether adding another pedigree bird — manual entry or smart-scan
+  /// alike — is still within this subscription's bird quota. Mirrors the
+  /// backend's `PedigreeEntitlementService.validate_can_add_birds` check,
+  /// client-side only for UI locking/upgrade prompts.
+  bool get hasUnlimitedBirdQuota =>
+      pedigreeUnlimited || remainingBirdQuota == null;
 
   /// Whether this subscription allows generating a certificate for
   /// [pdfId] — mirrors the backend's `require_pedigree_template` check, used
@@ -112,11 +125,14 @@ class SubscriptionModel {
       tierPrice: j['tier_price']?.toString() ?? '0',
       addonsPrice: j['addons_price']?.toString() ?? '0',
       totalPrice: j['total_price']?.toString() ?? '0',
+      currency: j['currency'] as String? ?? 'EGP',
       isTrial: j['is_trial'] as bool? ?? false,
       pedigreeUnlimited: j['pedigree_unlimited'] as bool? ?? false,
       selectedTemplateIds: ((j['selected_template_ids'] as List?) ?? const [])
           .map((e) => (e as num).toInt())
           .toList(),
+      birdQuotaTotal: (j['bird_quota_total'] as num?)?.toInt(),
+      remainingBirdQuota: (j['remaining_bird_quota'] as num?)?.toInt(),
       status: j['status'] as String? ?? '',
       activated: j['activated'] as bool? ?? false,
       activatedAt: j['activated_at'] != null

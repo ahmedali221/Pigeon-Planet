@@ -12,6 +12,7 @@ import '../../model/profile_model.dart';
 import '../../viewmodel/profile_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class EditProfilePage extends StatefulWidget {
   const EditProfilePage({super.key});
@@ -24,6 +25,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _nicknameCtrl;
   late TextEditingController _loftNameCtrl;
+  late TextEditingController _descriptionCtrl;
   late TextEditingController _nationalIdCtrl;
   late TextEditingController _addressCtrl;
   late TextEditingController _cityCtrl;
@@ -36,6 +38,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
     final profile = context.read<ProfileBloc>().state.profile!;
     _nicknameCtrl = TextEditingController(text: profile.nickname ?? '');
     _loftNameCtrl = TextEditingController(text: profile.loftName ?? '');
+    _descriptionCtrl = TextEditingController(text: profile.description ?? '');
     _nationalIdCtrl = TextEditingController(text: profile.nationalId ?? '');
     _addressCtrl = TextEditingController(text: profile.address ?? '');
     _cityCtrl = TextEditingController(text: profile.city ?? '');
@@ -51,6 +54,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   void dispose() {
     _nicknameCtrl.dispose();
     _loftNameCtrl.dispose();
+    _descriptionCtrl.dispose();
     _nationalIdCtrl.dispose();
     _addressCtrl.dispose();
     _cityCtrl.dispose();
@@ -62,7 +66,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
     final profile = context.read<ProfileBloc>().state.profile!;
     final updated = profile.copyWith(
       nickname: profile.isSeller ? _nicknameCtrl.text.trim() : null,
-      loftName: _loftNameCtrl.text.trim(),
+      loftName: profile.loftNameEditable ? _loftNameCtrl.text.trim() : null,
+      description: profile.isSeller ? _descriptionCtrl.text.trim() : null,
       country: _selectedCountry,
       currency: _selectedCurrency,
       nationalId: _nationalIdCtrl.text.trim(),
@@ -340,19 +345,39 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     ),
                     SizedBox(height: 20),
                   ],
-                  _sectionLabel(
-                    AppLocalizations.of(context).sellerLoftNameLabel,
-                  ),
+                  _sectionLabel(AppLocalizations.of(context).sellerLoftNameLabel),
                   SizedBox(height: 8),
                   TextFormField(
                     controller: _loftNameCtrl,
-                    enabled: !isBusy,
+                    enabled: !isBusy && profile.loftNameEditable,
                     decoration: _inputDecoration(
                       hint: AppLocalizations.of(context).sellerLoftNameHint,
                       icon: Icons.home_work_outlined,
                     ),
                   ),
+                  SizedBox(height: 6),
+                  _LoftNameEditHint(profile: profile),
                   SizedBox(height: 20),
+                  if (profile.isSeller) ...[
+                    _sectionLabel(
+                      localizedText(ar: 'نبذة عن الغرفة', en: 'Room bio'),
+                    ),
+                    SizedBox(height: 8),
+                    TextFormField(
+                      controller: _descriptionCtrl,
+                      enabled: !isBusy,
+                      minLines: 3,
+                      maxLines: 5,
+                      decoration: _inputDecoration(
+                        hint: localizedText(
+                          ar: 'اكتب نبذة يراها العملاء عن هذه الغرفة...',
+                          en: 'Write a bio customers will see for this room...',
+                        ),
+                        icon: Icons.description_outlined,
+                      ),
+                    ),
+                    SizedBox(height: 20),
+                  ],
                   _sectionLabel(AppLocalizations.of(context).country),
                   SizedBox(height: 8),
                   DropdownButtonFormField<String>(
@@ -581,6 +606,48 @@ class _EditProfilePageState extends State<EditProfilePage> {
     ),
     contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 14),
   );
+}
+
+/// Shows the loft-name self-edit countdown ("N days left") or the locked
+/// message once `loftNameEditable` flips to false — computed server-side
+/// from this specific profile's own creation date (customer profile or
+/// seller room each have their own independent window), decrementing daily
+/// as the user comes back to this page.
+class _LoftNameEditHint extends StatelessWidget {
+  const _LoftNameEditHint({required this.profile});
+
+  final ProfileModel profile;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final String text;
+    final Color color;
+    final IconData icon;
+    if (!profile.loftNameEditable) {
+      text = l10n.loftNameEditLocked;
+      color = Colors.red.shade600;
+      icon = Icons.lock_outline_rounded;
+    } else if (profile.loftNameEditDaysRemaining <= 1) {
+      text = l10n.loftNameEditLastDay;
+      color = Colors.orange.shade700;
+      icon = Icons.timer_outlined;
+    } else {
+      text = l10n.loftNameEditDaysRemaining(profile.loftNameEditDaysRemaining);
+      color = AppColors.textSecondary;
+      icon = Icons.timer_outlined;
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 14, color: color),
+        const SizedBox(width: 4),
+        Expanded(
+          child: Text(text, style: TextStyle(fontSize: 12, color: color)),
+        ),
+      ],
+    );
+  }
 }
 
 String _countryNameFor(BuildContext context, String code) {

@@ -19,6 +19,7 @@ import '../../viewmodel/auctions_bloc.dart';
 import '../../../sponsors/view/widgets/sponsors_section.dart';
 import '../../../support/view/widgets/support_lock_dialog.dart';
 import '../widgets/auction_reactivate_sheet.dart';
+import '../widgets/raffle_result_card.dart';
 import 'auction_edit_page.dart';
 import 'auction_item_detail_page.dart';
 
@@ -357,6 +358,13 @@ class _AuctionOverviewView extends StatelessWidget {
                 children: [
                   _AuctionHeader(auction: auction),
                   const SizedBox(height: 12),
+                  if (auction.raffleWin != null) ...[
+                    RaffleResultCard(
+                      auction: auction,
+                      raffleWin: auction.raffleWin!,
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   if (auction.description.isNotEmpty) ...[
                     _DescriptionCard(text: auction.description),
                     const SizedBox(height: 12),
@@ -953,15 +961,36 @@ class _AuctionItemCard extends StatelessWidget {
                                     fontSize: 11,
                                     color:
                                         AppColors.textSecondary)),
-                            OwnerAwarePriceText(
-                              item.currentPrice,
-                              item.currency,
-                              isOwner: auction.isOwner,
-                              style: const TextStyle(
+                            if (auction.isSilent &&
+                                !auction.isOwner &&
+                                item.status == 'active' &&
+                                item.currentPrice == null)
+                              Text(
+                                l.silentPriceHiddenLabel,
+                                style: const TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.primary),
-                            ),
+                                  color: AppColors.textSecondary,
+                                ),
+                              )
+                            else if (item.currentPrice != null)
+                              OwnerAwarePriceText(
+                                item.currentPrice!,
+                                item.currency,
+                                isOwner: auction.isOwner,
+                                style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.primary),
+                              )
+                            else
+                              Text(
+                                l.notAvailable2,
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
                           ],
                         ),
                       ],

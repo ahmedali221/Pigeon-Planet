@@ -1,12 +1,10 @@
-import 'dart:io';
-import 'dart:ui' as ui;
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:path_provider/path_provider.dart';
 
 import '../../../../../core/constants/app_colors.dart';
+import '../../../../../core/utils/repaint_boundary_exporter.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../model/race_model.dart';
 import '../../viewmodel/races_bloc.dart';
@@ -26,6 +24,7 @@ class RaceDetailPage extends StatefulWidget {
 class _RaceDetailPageState extends State<RaceDetailPage> {
   final _repaintKey = GlobalKey();
   bool _saving = false;
+  bool _sharing = false;
 
   @override
   void initState() {
@@ -33,25 +32,29 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
     context.read<RacesBloc>().add(RaceDetailRequested(widget.raceId));
   }
 
+  Future<Uint8List?> _captureOrShowError() async {
+    final bytes = await RepaintBoundaryExporter.capture(_repaintKey);
+    if (bytes == null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).migratedText199)),
+      );
+    }
+    return bytes;
+  }
+
   Future<void> _exportAsImage() async {
     if (_saving) return;
     setState(() => _saving = true);
     try {
-      final boundary = _repaintKey.currentContext?.findRenderObject()
-          as RenderRepaintBoundary?;
-      if (boundary == null) return;
+      final bytes = await _captureOrShowError();
+      if (bytes == null || !mounted) return;
 
-      final image = await boundary.toImage(pixelRatio: 3.0);
-      final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
-      if (byteData == null || !mounted) return;
-
-      final dir = await getApplicationDocumentsDirectory();
-      final racesDir = Directory('${dir.path}/pigeon_races');
-      if (!racesDir.existsSync()) racesDir.createSync(recursive: true);
       final timestamp = DateTime.now().millisecondsSinceEpoch;
-      final file =
-          File('${racesDir.path}/race_${widget.raceId}_$timestamp.png');
-      await file.writeAsBytes(byteData.buffer.asUint8List());
+      await RepaintBoundaryExporter.saveToAppDir(
+        bytes,
+        subDir: 'pigeon_races',
+        fileName: 'race_${widget.raceId}_$timestamp',
+      );
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -71,6 +74,27 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
     }
   }
 
+  Future<void> _shareAsImage() async {
+    if (_sharing) return;
+    setState(() => _sharing = true);
+    try {
+      final bytes = await _captureOrShowError();
+      if (bytes == null || !mounted) return;
+
+      await RepaintBoundaryExporter.share(
+        bytes,
+        fileName: 'race_${widget.raceId}',
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).migratedText199)),
+      );
+    } finally {
+      if (mounted) setState(() => _sharing = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -84,21 +108,44 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
           if (state.detailStatus != RacesDetailStatus.loaded) {
             return SizedBox.shrink();
           }
-          return FloatingActionButton.extended(
-            onPressed: _saving ? null : _exportAsImage,
-            icon: _saving
-                ? SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                      color: Colors.white,
-                      strokeWidth: 2,
-                    ),
-                  )
-                : Icon(Icons.download_rounded),
-            label: Text(_saving ? AppLocalizations.of(context).save3 : AppLocalizations.of(context).tnzylKswra),
-            backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FloatingActionButton(
+                heroTag: 'race_detail_share',
+                onPressed: _sharing ? null : _shareAsImage,
+                backgroundColor: Colors.white,
+                foregroundColor: AppColors.primary,
+                child: _sharing
+                    ? SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          color: AppColors.primary,
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : Icon(Icons.share_rounded),
+              ),
+              SizedBox(width: 12),
+              FloatingActionButton.extended(
+                heroTag: 'race_detail_save',
+                onPressed: _saving ? null : _exportAsImage,
+                icon: _saving
+                    ? SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : Icon(Icons.download_rounded),
+                label: Text(_saving ? AppLocalizations.of(context).save3 : AppLocalizations.of(context).tnzylKswra),
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+              ),
+            ],
           );
         },
       ),

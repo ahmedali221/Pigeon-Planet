@@ -9,11 +9,13 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/services/cloudinary_service.dart';
 import '../../../../core/services/permission_service.dart';
+import '../../../../core/widgets/pp_time_picker.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../subscription/model/datasources/subscription_packages_remote_datasource.dart';
 import '../../../subscription/model/subscription_package_model.dart';
 import '../../../subscription/view/pages/packages_page.dart';
 import '../../model/auction_bird_draft.dart';
+import '../../model/datasources/auctions_remote_datasource.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 // ── Step indicator ─────────────────────────────────────────────────────────────
@@ -445,7 +447,9 @@ class AcToggleRow extends StatelessWidget {
   final String label;
   final String subtitle;
   final bool value;
-  final ValueChanged<bool> onChanged;
+  // Nullable so callers can disable the switch (e.g. auto-extend while a
+  // silent auction is toggled on) by passing null instead of a handler.
+  final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -480,6 +484,73 @@ class AcToggleRow extends StatelessWidget {
           activeThumbColor: AppColors.primary,
         ),
       ],
+    );
+  }
+}
+
+// ── Raffle prize selector (السحب الإلكتروني بعد المزاد, spec §3.5) ────────────
+
+class AcRafflePrizeSelector extends StatelessWidget {
+  const AcRafflePrizeSelector({
+    super.key,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final String? selected;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    // Cashback ('cashback_last_win') deliberately removed — it paid out
+    // through the internal balance ledger, which has no real payout
+    // mechanism (no in-app payment gateway).
+    final options = [
+      ('free_shipping', l.rafflePrizeFreeShipping, Icons.local_shipping_outlined),
+      ('discount_next_auction', l.rafflePrizeDiscountNextAuction, Icons.sell_outlined),
+    ];
+    return Column(
+      children: options.map((o) {
+        final isSelected = selected == o.$1;
+        return GestureDetector(
+          onTap: () => onChanged(o.$1),
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: isSelected ? AppColors.primaryLight : AppColors.pageBackground,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: isSelected ? AppColors.primary : AppColors.border,
+                width: isSelected ? 1.5 : 1,
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  o.$3,
+                  size: 18,
+                  color: isSelected ? AppColors.primary : AppColors.textSecondary,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    o.$2,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                      color: isSelected ? AppColors.primary : AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+                if (isSelected)
+                  const Icon(Icons.check_circle_rounded, size: 18, color: AppColors.primary),
+              ],
+            ),
+          ),
+        );
+      }).toList(),
     );
   }
 }
@@ -636,16 +707,21 @@ class _AcPaymentMethodsSectionState extends State<AcPaymentMethodsSection> {
       // Open into keyboard entry by default, forced 12-hour + AM/PM. See
       // acPickDateTime for why.
       initialEntryMode: TimePickerEntryMode.input,
-      // Clamp text scale: TimePickerEntryMode.input lays out its fields in a
-      // fixed-height frame, and a large device font-size setting can push
-      // the computed minimum height past that frame, crashing with a
-      // non-normalized BoxConstraints assertion.
+      // Clamp text scale AND ignore keyboard insets: TimePickerEntryMode.input
+      // lays out its fields in a frame with a hard-coded 216px minimum height
+      // (see Flutter's TimePickerDialog), while the height actually available
+      // to it shrinks by the on-screen keyboard (which .input opens
+      // automatically). On shorter screens that gap goes negative and Flutter
+      // throws a non-normalized BoxConstraints assertion. Zeroing viewInsets
+      // stops the keyboard from eating into the dialog's available height;
+      // the text scale clamp guards the same frame against oversized fonts.
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(
           alwaysUse24HourFormat: false,
           textScaler: MediaQuery.textScalerOf(
             context,
           ).clamp(maxScaleFactor: 1.2),
+          viewInsets: EdgeInsets.zero,
         ),
         child: child!,
       ),
@@ -1055,35 +1131,107 @@ class AcPackageSelector extends StatefulWidget {
     super.key,
     required this.selectedId,
     required this.onSelected,
+    this.useFreeCredit = false,
+    this.onFreeCreditChanged,
   });
 
   final int? selectedId;
   final ValueChanged<int?> onSelected;
+
+  /// Whether the seller has chosen to redeem a Lucky-Wheel-granted free
+  /// auction credit instead of a package. When true, the caller must send
+  /// a null `seller_package_id` — the backend auto-detects and consumes an
+  /// available credit whenever it's omitted.
+  final bool useFreeCredit;
+  final ValueChanged<bool>? onFreeCreditChanged;
 
   @override
   State<AcPackageSelector> createState() => _AcPackageSelectorState();
 }
 
 class _AcPackageSelectorState extends State<AcPackageSelector> {
-  late final Future<List<ActiveSellerPackageModel>> _future;
+  late final Future<(List<ActiveSellerPackageModel>, int)> _future;
 
   @override
   void initState() {
     super.initState();
-    _future = sl<SubscriptionPackagesRemoteDataSource>()
-        .fetchActivePackages()
-        .then((list) {
-          if (list.length == 1 && mounted) {
-            widget.onSelected(list.first.id);
-          }
-          return list;
-        });
+    _future = Future.wait([
+      sl<SubscriptionPackagesRemoteDataSource>().fetchActivePackages(),
+      sl<AuctionsRemoteDataSource>().getFreeAuctionCreditCount(),
+    ]).then((results) {
+      final packages = results[0] as List<ActiveSellerPackageModel>;
+      final creditCount = results[1] as int;
+      // Auto-select only when there's exactly one option overall — a
+      // single package and no credit to choose between.
+      if (packages.length == 1 && creditCount == 0 && mounted) {
+        widget.onSelected(packages.first.id);
+      } else if (packages.isEmpty && creditCount > 0 && mounted) {
+        widget.onFreeCreditChanged?.call(true);
+      }
+      return (packages, creditCount);
+    });
+  }
+
+  Widget _freeCreditTile(AppLocalizations l, {required bool selectable}) {
+    final selected = widget.useFreeCredit;
+    final tile = Container(
+      margin: selectable ? const EdgeInsets.only(bottom: 8) : null,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: selected ? AppColors.primaryLight : Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: selected ? AppColors.primary : AppColors.border,
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            selectable
+                ? (selected
+                      ? Icons.radio_button_checked_rounded
+                      : Icons.radio_button_unchecked_rounded)
+                : Icons.card_giftcard_rounded,
+            color: selected ? AppColors.primary : AppColors.textHint,
+            size: 20,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l.freeAuctionCreditOptionLabel,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                Text(
+                  l.freeAuctionCreditOptionDesc,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+    if (!selectable) return tile;
+    return GestureDetector(
+      onTap: () => widget.onFreeCreditChanged?.call(true),
+      child: tile,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return FutureBuilder<List<ActiveSellerPackageModel>>(
+    return FutureBuilder<(List<ActiveSellerPackageModel>, int)>(
       future: _future,
       builder: (context, snap) {
         if (snap.connectionState == ConnectionState.waiting) {
@@ -1098,8 +1246,11 @@ class _AcPackageSelectorState extends State<AcPackageSelector> {
             ),
           );
         }
-        final packages = snap.data ?? [];
-        if (packages.isEmpty) {
+        final packages = snap.data?.$1 ?? [];
+        final creditCount = snap.data?.$2 ?? 0;
+        final hasCredit = creditCount > 0;
+
+        if (packages.isEmpty && !hasCredit) {
           return Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
@@ -1145,7 +1296,11 @@ class _AcPackageSelectorState extends State<AcPackageSelector> {
             ),
           );
         }
-        if (packages.length == 1) {
+        if (packages.isEmpty && hasCredit) {
+          // Single option overall — already auto-selected in initState.
+          return _freeCreditTile(l, selectable: false);
+        }
+        if (packages.length == 1 && !hasCredit) {
           final p = packages.first;
           return Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -1190,8 +1345,11 @@ class _AcPackageSelectorState extends State<AcPackageSelector> {
             ),
           );
         }
+        // 2+ total options (packages and/or the free-credit tile) — a real
+        // choice, rendered as a radio list.
         return Column(
           children: [
+            if (hasCredit) _freeCreditTile(l, selectable: true),
             for (final p in packages)
               GestureDetector(
                 onTap: () => widget.onSelected(p.id),
@@ -1202,12 +1360,12 @@ class _AcPackageSelectorState extends State<AcPackageSelector> {
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: widget.selectedId == p.id
+                    color: widget.selectedId == p.id && !widget.useFreeCredit
                         ? AppColors.primaryLight
                         : Colors.white,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: widget.selectedId == p.id
+                      color: widget.selectedId == p.id && !widget.useFreeCredit
                           ? AppColors.primary
                           : AppColors.border,
                     ),
@@ -1215,10 +1373,10 @@ class _AcPackageSelectorState extends State<AcPackageSelector> {
                   child: Row(
                     children: [
                       Icon(
-                        widget.selectedId == p.id
+                        widget.selectedId == p.id && !widget.useFreeCredit
                             ? Icons.radio_button_checked_rounded
                             : Icons.radio_button_unchecked_rounded,
-                        color: widget.selectedId == p.id
+                        color: widget.selectedId == p.id && !widget.useFreeCredit
                             ? AppColors.primary
                             : AppColors.textHint,
                         size: 20,
@@ -1335,38 +1493,28 @@ Future<DateTime?> acPickDateTime(
       ? DateTime(now.year, now.month, now.day, now.hour + 1)
       : now;
 
+  // Shared by both pickers so the time picker never pre-fills a moment
+  // that's already earlier than what's actually selectable (e.g. seeding
+  // it with "now" when the earliest allowed start is the top of next
+  // hour) — that mismatch let a seller submit the date/time pickers'
+  // own suggested values and still get rejected as "in the past".
+  final clampedInitial = (initial != null && initial.isAfter(minAllowed))
+      ? initial
+      : minAllowed;
+
   final date = await showDatePicker(
     context: context,
-    initialDate: (initial != null && initial.isAfter(minAllowed))
-        ? initial
-        : minAllowed,
+    initialDate: clampedInitial,
     firstDate: DateTime(minAllowed.year, minAllowed.month, minAllowed.day),
     lastDate: DateTime.now().add(const Duration(days: 365)),
   );
   if (date == null || !context.mounted) return null;
-  final time = await showTimePicker(
-    context: context,
-    initialTime: TimeOfDay.fromDateTime(initial ?? minAllowed),
-    // Force 12-hour + AM/PM entry regardless of device locale/settings,
-    // so the AM/PM choice is always an explicit, visible field rather
-    // than a 24-hour number the user has to get right unassisted.
-    //
-    // Open straight into keyboard entry mode instead of the dial — the
-    // toggle icon still lets the user switch to the dial if they'd
-    // rather tap out the time than type it.
-    initialEntryMode: TimePickerEntryMode.input,
-    // Clamp text scale: TimePickerEntryMode.input lays out its fields in a
-    // fixed-height frame, and a large device font-size setting can push
-    // the computed minimum height past that frame, crashing with a
-    // non-normalized BoxConstraints assertion.
-    builder: (context, child) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(
-        alwaysUse24HourFormat: false,
-        textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2),
-      ),
-      child: child!,
-    ),
-  );
+  // A swipe-to-scroll wheel (PpTimePicker) instead of Flutter's Material
+  // showTimePicker — see PpTimePicker's doc comment for why: its keyboard
+  // entry mode can freeze the dialog on some devices via a real Flutter
+  // framework bug, and a wheel is a more familiar interaction for our
+  // users than tapping a clock face anyway.
+  final time = await PpTimePicker.show(context, initialTime: clampedInitial);
   if (time == null || !context.mounted) return null;
   final combined =
       DateTime(date.year, date.month, date.day, time.hour, time.minute);

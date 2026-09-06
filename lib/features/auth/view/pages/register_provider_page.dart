@@ -205,7 +205,7 @@ class _RegisterProviderPageState extends State<RegisterProviderPage> {
                         controller: _confirmPasswordCtrl,
                         validator: AppValidators.confirmPassword(
                           context,
-                          _passwordCtrl.text,
+                          () => _passwordCtrl.text,
                         ),
                       ),
 

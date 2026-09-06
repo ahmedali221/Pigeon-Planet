@@ -11,7 +11,7 @@ abstract class CartRemoteDataSource {
   Future<CartModel> updateItem(int itemId, int quantity);
   Future<void> removeItem(int itemId);
   Future<void> clearCart();
-  Future<OrderModel> checkout();
+  Future<OrderModel> checkout({int? promotionGrantId});
   Future<OrderModel> createOrderFromItems(
     List<({int assetId, int quantity})> items,
   );

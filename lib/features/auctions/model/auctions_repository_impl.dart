@@ -3,13 +3,13 @@ import 'package:file_picker/file_picker.dart';
 import '../../../core/error/exceptions.dart';
 import '../../../core/error/failures.dart';
 import 'asset_rating_model.dart';
-import 'auction_entry_deposit_model.dart';
 import 'deposit_proof_model.dart';
 import 'auction_bird_model.dart';
 import 'auction_comment_model.dart';
 import 'auction_item_model.dart';
 import 'auction_model.dart';
 import 'auction_create_payload.dart';
+import 'auction_raffle_win_model.dart';
 import 'auctions_repository.dart';
 import 'bid_model.dart';
 import 'bird_summary_model.dart';
@@ -28,6 +28,12 @@ class AuctionsRepositoryImpl implements AuctionsRepository {
   @override
   Future<Either<Failure, List<AuctionModel>>> getActiveAuctions() =>
       _wrap(() => _dataSource.getActiveAuctions());
+
+  @override
+  Future<Either<Failure, List<AuctionModel>>> getRoomAuctions({
+    required int ownerId,
+    String? status,
+  }) => _wrap(() => _dataSource.getRoomAuctions(ownerId: ownerId, status: status));
 
   @override
   Future<Either<Failure, List<AuctionModel>>> getUpcomingAuctions() =>
@@ -62,6 +68,14 @@ class AuctionsRepositoryImpl implements AuctionsRepository {
       _wrap(() => _dataSource.getBidsForItem(itemId));
 
   @override
+  Future<Either<Failure, void>> challengeBidder(int itemId, int targetBidId) =>
+      _wrap(() => _dataSource.challengeBidder(itemId, targetBidId));
+
+  @override
+  Future<Either<Failure, void>> pickRival(int itemId, int targetBidId) =>
+      _wrap(() => _dataSource.pickRival(itemId, targetBidId));
+
+  @override
   Future<Either<Failure, AuctionModel>> createAuction(AuctionCreatePayload payload) =>
       _wrap(() => _dataSource.createAuction(payload));
 
@@ -72,6 +86,10 @@ class AuctionsRepositoryImpl implements AuctionsRepository {
   @override
   Future<Either<Failure, void>> closeAuction(int id) =>
       _wrap(() => _dataSource.closeAuction(id));
+
+  @override
+  Future<Either<Failure, AuctionRaffleWinModel>> fulfillRaffle(int auctionId) =>
+      _wrap(() => _dataSource.fulfillRaffle(auctionId));
 
   @override
   Future<Either<Failure, AuctionModel>> updateAuction(
@@ -208,39 +226,6 @@ class AuctionsRepositoryImpl implements AuctionsRepository {
   @override
   Future<Either<Failure, DepositProofModel>> rejectDepositProof(int proofId, {String? reason}) =>
       _wrap(() => _dataSource.rejectDepositProof(proofId, reason: reason));
-
-  // ── Pre-bid entry deposit (عربون الدخول) — independent from DepositProof ──
-
-  @override
-  Future<Either<Failure, AuctionEntryDepositModel>> submitEntryDeposit({
-    required int auctionId,
-    required String paymentMethod,
-    required PlatformFile proofFile,
-  }) =>
-      _wrap(() => _dataSource.submitEntryDeposit(
-            auctionId: auctionId,
-            paymentMethod: paymentMethod,
-            proofFile: proofFile,
-          ));
-
-  @override
-  Future<Either<Failure, List<AuctionEntryDepositModel>>> getEntryDeposits(
-          {int? auctionId}) =>
-      _wrap(() => _dataSource.getEntryDeposits(auctionId: auctionId));
-
-  @override
-  Future<Either<Failure, AuctionEntryDepositModel>> approveEntryDeposit(int id) =>
-      _wrap(() => _dataSource.approveEntryDeposit(id));
-
-  @override
-  Future<Either<Failure, AuctionEntryDepositModel>> rejectEntryDeposit(int id,
-          {String? reason}) =>
-      _wrap(() => _dataSource.rejectEntryDeposit(id, reason: reason));
-
-  @override
-  Future<Either<Failure, AuctionEntryDepositModel>> markEntryDepositRefunded(
-          int id) =>
-      _wrap(() => _dataSource.markEntryDepositRefunded(id));
 
   Future<Either<Failure, T>> _wrap<T>(Future<T> Function() call) async {
     try {

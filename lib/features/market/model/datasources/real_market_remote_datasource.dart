@@ -27,6 +27,8 @@ class RealMarketRemoteDataSource implements MarketRemoteDataSource {
     int page = 1,
     String? query,
     String? ordering,
+    int? owner,
+    bool? isForAuction,
   }) async {
     final endpoint = _endpoints[assetType];
     if (endpoint == null) return [];
@@ -37,6 +39,9 @@ class RealMarketRemoteDataSource implements MarketRemoteDataSource {
       'page': page,
       if (query != null && query.isNotEmpty) 'q': query,
       'ordering': ?ordering,
+      'owner': ?owner,
+      if (assetType == 'birds' && isForAuction != null)
+        'is_for_auction': isForAuction,
     };
 
     final response = await _dio.get(endpoint, queryParameters: params);

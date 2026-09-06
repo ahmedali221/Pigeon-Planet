@@ -25,6 +25,7 @@ class PigeonIdState extends Equatable {
   final String? qrData;
   final String? errorMessage;
   final String price;
+  final String approximatePrice;
   final String colour;
   final String birdStatus;
   final bool isMarketListed;
@@ -43,6 +44,7 @@ class PigeonIdState extends Equatable {
     this.qrData,
     this.errorMessage,
     this.price = '',
+    this.approximatePrice = '',
     this.colour = '',
     this.birdStatus = 'available',
     this.isMarketListed = true,
@@ -73,6 +75,7 @@ class PigeonIdState extends Equatable {
     String? qrData,
     String? errorMessage,
     String? price,
+    String? approximatePrice,
     String? colour,
     String? birdStatus,
     bool? isMarketListed,
@@ -91,6 +94,7 @@ class PigeonIdState extends Equatable {
         qrData: qrData ?? this.qrData,
         errorMessage: errorMessage ?? this.errorMessage,
         price: price ?? this.price,
+        approximatePrice: approximatePrice ?? this.approximatePrice,
         colour: colour ?? this.colour,
         birdStatus: birdStatus ?? this.birdStatus,
         isMarketListed: isMarketListed ?? this.isMarketListed,
@@ -111,6 +115,7 @@ class PigeonIdState extends Equatable {
         qrData,
         errorMessage,
         price,
+        approximatePrice,
         colour,
         birdStatus,
         isMarketListed,

@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../core/currency/currency_amount.dart';
 import '../../pedigrees/model/pedigree_report_template.dart';
 import '../model/add_on_model.dart';
 import '../model/duration_plan_model.dart';
@@ -81,6 +82,32 @@ class SubscriptionBuilderState extends Equatable {
       total += addon.priceValue;
     }
     return total;
+  }
+
+  /// Same running total as [runningTotal], but each component keeps its own
+  /// admin-set currency (duration/tier/add-ons may not all share one) — for
+  /// [CurrencyGroupedTotal], which converts+sums into the viewer's own
+  /// currency instead of naively summing raw numbers across currencies.
+  List<CurrencyAmount> get runningTotalAmounts {
+    final amounts = <CurrencyAmount>[];
+    final duration = selectedDurationPlan;
+    if (duration != null) {
+      amounts.add(
+        CurrencyAmount(currency: duration.currency, amount: duration.priceValue),
+      );
+    }
+    final tier = selectedPedigreeTier;
+    if (tier != null) {
+      amounts.add(
+        CurrencyAmount(currency: tier.currency, amount: tier.priceValue),
+      );
+    }
+    for (final addon in selectedAddons) {
+      amounts.add(
+        CurrencyAmount(currency: addon.currency, amount: addon.priceValue),
+      );
+    }
+    return amounts;
   }
 
   bool get canProceedFromDuration => selectedDurationPlanId != null;

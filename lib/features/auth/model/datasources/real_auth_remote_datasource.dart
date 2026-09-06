@@ -288,8 +288,8 @@ class RealAuthRemoteDataSource implements AuthRemoteDataSource {
       } else if (data is Map) {
         profile = Map<String, dynamic>.from(data);
       }
-      final country = profile['country'] as String? ?? 'EG';
-      final metaCurrency = profile['currency'] as String? ?? 'EGP';
+      final country = profile['country'] as String;
+      final metaCurrency = profile['currency'] as String;
       meta = (country: country, currency: metaCurrency);
       await _tokenStorage.saveCustomerMeta(
         country: country,
@@ -349,8 +349,18 @@ class RealAuthRemoteDataSource implements AuthRemoteDataSource {
     'MC': 'EUR', 'VA': 'EUR',
   };
 
-  String _defaultCurrencyForCountry(String countryCode) =>
-      _countryCurrency[countryCode.trim().toUpperCase()] ?? 'USD';
+  String _defaultCurrencyForCountry(String countryCode) {
+    final normalized = countryCode.trim().toUpperCase();
+    final currency = _countryCurrency[normalized];
+    if (currency == null) {
+      throw ArgumentError.value(
+        countryCode,
+        'countryCode',
+        'No supported account currency is configured for this country',
+      );
+    }
+    return currency;
+  }
 
   String? _avatarUrlFrom(Map<String, dynamic> payload) {
     final value = payload['avatar_url'] as String?;

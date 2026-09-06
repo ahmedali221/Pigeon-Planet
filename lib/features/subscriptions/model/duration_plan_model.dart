@@ -6,6 +6,7 @@ class DurationPlanModel {
   final String name;
   final int durationDays;
   final String price;
+  final String currency;
   final bool isTrial;
   final int order;
   final bool isActive;
@@ -18,6 +19,7 @@ class DurationPlanModel {
     required this.name,
     required this.durationDays,
     required this.price,
+    required this.currency,
     required this.isTrial,
     required this.order,
     required this.isActive,
@@ -34,6 +36,7 @@ class DurationPlanModel {
         name: j['name'] as String? ?? '',
         durationDays: (j['duration_days'] as num?)?.toInt() ?? 0,
         price: j['price']?.toString() ?? '0',
+        currency: j['currency'] as String? ?? 'EGP',
         isTrial: j['is_trial'] as bool? ?? false,
         order: (j['order'] as num?)?.toInt() ?? 0,
         isActive: j['is_active'] as bool? ?? true,

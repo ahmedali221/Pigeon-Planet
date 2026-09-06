@@ -8,11 +8,30 @@ class AuctionBidsSection extends StatelessWidget {
   final List<BidModel> bids;
   final bool isOwner;
 
+  /// المزاد الصامت: true when [bids] is empty specifically because the
+  /// server withheld it from this (non-owner) viewer, not because there
+  /// really are no bids — swaps the empty-state copy accordingly.
+  final bool isSilentHidden;
+
+  /// Used to flag bids placed in the auction's final 5 minutes — the same
+  /// window `LAST_MINUTE_BID_WINDOW_MINUTES` grants gold points and the
+  /// "Ignites the Ending" badge server-side (`reward_engine.py`).
+  final DateTime auctionEndTime;
+
   const AuctionBidsSection({
     super.key,
     required this.bids,
+    required this.auctionEndTime,
     this.isOwner = false,
+    this.isSilentHidden = false,
   });
+
+  static const _lastMinuteWindow = Duration(minutes: 5);
+
+  bool _wasLastMinute(DateTime bidCreated) {
+    final remaining = auctionEndTime.difference(bidCreated);
+    return remaining > Duration.zero && remaining <= _lastMinuteWindow;
+  }
 
   String _fmtDate(DateTime dt, AppLocalizations l) {
     final now = DateTime.now();
@@ -59,22 +78,24 @@ class AuctionBidsSection extends StatelessWidget {
                       color: AppColors.textPrimary,
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(20),
+                  if (!isSilentHidden) ...[
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        '${bids.length}',
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold),
+                      ),
                     ),
-                    child: Text(
-                      '${bids.length}',
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold),
-                    ),
-                  ),
+                  ],
                 ],
               ),
             ),
@@ -84,7 +105,8 @@ class AuctionBidsSection extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 24),
                 child: Center(
                   child: Text(
-                    l.noBidsYet,
+                    isSilentHidden ? l.silentBidsHiddenMessage : l.noBidsYet,
+                    textAlign: TextAlign.center,
                     style: const TextStyle(
                         fontSize: 14, color: AppColors.textSecondary),
                   ),
@@ -107,6 +129,7 @@ class AuctionBidsSection extends StatelessWidget {
                       fmtDate: (dt) => _fmtDate(dt, l),
                       l: l,
                       isOwner: isOwner,
+                      wasLastMinute: _wasLastMinute(bid.created),
                     );
                 },
               ),
@@ -125,6 +148,7 @@ class _OwnerBidRow extends StatelessWidget {
   final String Function(DateTime) fmtDate;
   final AppLocalizations l;
   final bool isOwner;
+  final bool wasLastMinute;
 
   const _OwnerBidRow({
     required this.bid,
@@ -133,6 +157,7 @@ class _OwnerBidRow extends StatelessWidget {
     required this.fmtDate,
     required this.l,
     required this.isOwner,
+    required this.wasLastMinute,
   });
 
   @override
@@ -185,13 +210,51 @@ class _OwnerBidRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  username,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: isTop ? const Color(0xFFD4A017) : AppColors.textPrimary,
-                  ),
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        username,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: isTop
+                              ? const Color(0xFFD4A017)
+                              : AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    if (wasLastMinute) ...[
+                      const SizedBox(width: 6),
+                      Tooltip(
+                        message: l.ignitesTheEndingBadgeLabel,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: AppColors.error.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Text('🔥', style: TextStyle(fontSize: 10)),
+                              const SizedBox(width: 2),
+                              Text(
+                                l.ignitesTheEndingBadgeLabel,
+                                style: const TextStyle(
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.error,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
                 if (bid.bidderPhone != null) ...[
                   const SizedBox(height: 1),
@@ -223,7 +286,7 @@ class _OwnerBidRow extends StatelessWidget {
                   color: isTop ? const Color(0xFFD4A017) : AppColors.textPrimary,
                 ),
               ),
-              if (bid.isWinningBid)
+              if (bid.isWinningBid == true)
                 Text(
                   l.highestBid,
                   style: const TextStyle(

@@ -392,6 +392,11 @@ class _NotificationIcon extends StatelessWidget {
         Color(0xFFFFEBEE),
         Color(0xFFE53935),
       ),
+      NotificationType.auctionBidderChallenge => (
+        Icons.sports_mma_rounded,
+        Color(0xFFFFF3E0),
+        Color(0xFFEF6C00),
+      ),
       NotificationType.orderItemApproved => (
         Icons.check_circle_rounded,
         AppColors.primaryLight,
@@ -404,6 +409,11 @@ class _NotificationIcon extends StatelessWidget {
       ),
       NotificationType.paymentRequestCreated => (
         Icons.payment_rounded,
+        AppColors.blueLight,
+        AppColors.blue,
+      ),
+      NotificationType.paymentRequestSubmitted => (
+        Icons.receipt_long_rounded,
         AppColors.blueLight,
         AppColors.blue,
       ),
@@ -441,6 +451,19 @@ class _NotificationIcon extends StatelessWidget {
         Icons.military_tech_rounded,
         Color(0xFFFFF8E1),
         Color(0xFFF9A825),
+      ),
+      NotificationType.badgePurchaseRequestSubmitted ||
+      NotificationType.badgePurchaseRequestRejected => (
+        Icons.military_tech_rounded,
+        Color(0xFFFFF8E1),
+        Color(0xFFF9A825),
+      ),
+      NotificationType.pointPurchaseRequestSubmitted ||
+      NotificationType.pointPurchaseRequestApproved ||
+      NotificationType.pointPurchaseRequestRejected => (
+        Icons.toll_rounded,
+        AppColors.blueLight,
+        AppColors.blue,
       ),
       NotificationType.packageExpiringSoon => (
         Icons.timer_rounded,
@@ -517,20 +540,12 @@ class _NotificationIcon extends StatelessWidget {
         const Color(0xFFFFEBEE),
         const Color(0xFFE53935),
       ),
-      NotificationType.entryDepositSubmitted => (
-        Icons.fact_check_outlined,
-        AppColors.purpleLight,
-        AppColors.purple,
-      ),
-      NotificationType.entryDepositApproved => (
-        Icons.verified_rounded,
-        const Color(0xFFE8F5E9),
-        const Color(0xFF2E7D32),
-      ),
-      NotificationType.entryDepositRejected => (
-        Icons.block_rounded,
-        const Color(0xFFFFEBEE),
-        const Color(0xFFE53935),
+      NotificationType.accountPendingApproval ||
+      NotificationType.sellerPackageRequestSubmitted ||
+      NotificationType.subscriptionRequestSubmitted => (
+        Icons.hourglass_top_rounded,
+        AppColors.blueLight,
+        AppColors.blue,
       ),
       NotificationType.sellerPackageRequestApproved => (
         Icons.verified_rounded,
@@ -596,6 +611,77 @@ class _NotificationIcon extends StatelessWidget {
         Icons.block_rounded,
         const Color(0xFFFFEBEE),
         const Color(0xFFE53935),
+      ),
+      NotificationType.supportMessageReceived => (
+        Icons.support_agent_rounded,
+        AppColors.blueLight,
+        AppColors.blue,
+      ),
+      NotificationType.auctionRaffleWon => (
+        Icons.card_giftcard_rounded,
+        const Color(0xFFFFF8E1),
+        const Color(0xFFF9A825),
+      ),
+      NotificationType.auctionRaffleDrawn => (
+        Icons.casino_rounded,
+        AppColors.blueLight,
+        AppColors.blue,
+      ),
+      NotificationType.auctionRivalBid => (
+        Icons.sports_mma_rounded,
+        const Color(0xFFFFF3E0),
+        const Color(0xFFEF6C00),
+      ),
+      NotificationType.auctionSilentBidUpdate => (
+        Icons.gavel_rounded,
+        AppColors.primaryLight,
+        AppColors.primary,
+      ),
+      NotificationType.auctionSilentLost => (
+        Icons.visibility_off_rounded,
+        const Color(0xFFFFEBEE),
+        const Color(0xFFE53935),
+      ),
+      NotificationType.auctionSilentReserveNotMet ||
+      NotificationType.auctionSilentReserveNotMetSeller => (
+        Icons.lock_clock_rounded,
+        const Color(0xFFFFEBEE),
+        const Color(0xFFE53935),
+      ),
+      NotificationType.welcomePrizeGranted => (
+        Icons.card_giftcard_rounded,
+        const Color(0xFFFFF8E1),
+        const Color(0xFFF9A825),
+      ),
+      NotificationType.pedigreeBirdAddedByManager => (
+        Icons.add_circle_outline_rounded,
+        const Color(0xFFE8F5E9),
+        const Color(0xFF2E7D32),
+      ),
+      NotificationType.pedigreeBirdUpdatedByManager => (
+        Icons.edit_note_rounded,
+        AppColors.blueLight,
+        AppColors.blue,
+      ),
+      NotificationType.pedigreeBirdDeletedByManager => (
+        Icons.delete_outline_rounded,
+        const Color(0xFFFFEBEE),
+        const Color(0xFFE53935),
+      ),
+      NotificationType.pedigreeTemplateAccessGranted => (
+        Icons.lock_open_rounded,
+        const Color(0xFFE8F5E9),
+        const Color(0xFF2E7D32),
+      ),
+      NotificationType.pedigreeTemplateAccessRevoked => (
+        Icons.lock_outline_rounded,
+        const Color(0xFFFFEBEE),
+        const Color(0xFFE53935),
+      ),
+      NotificationType.subscriptionTemplatesUpdated => (
+        Icons.description_outlined,
+        AppColors.blueLight,
+        AppColors.blue,
       ),
       NotificationType.unknown => (
         Icons.notifications_rounded,

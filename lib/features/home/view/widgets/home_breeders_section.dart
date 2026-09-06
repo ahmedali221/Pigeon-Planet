@@ -22,13 +22,10 @@ class HomeBreedersSection extends StatefulWidget {
 
 class _HomeBreedersSectionState extends State<HomeBreedersSection> {
   String get _allCountries => AppLocalizations.of(context).klAldwl2;
-  static const _countOptions = [4, 6, 8, 10, 12];
 
   String _selectedCountry = '';
   String _query = '';
   bool _searchOpen = false;
-  bool _isHorizontal = true;
-  int _displayCount = 8;
   final _searchCtrl = TextEditingController();
 
   @override
@@ -112,14 +109,6 @@ class _HomeBreedersSectionState extends State<HomeBreedersSection> {
                 ),
               ),
               const SizedBox(width: 8),
-              if (!_isHorizontal) ...[
-                HomeCountDropdown(
-                  value: _displayCount,
-                  options: _countOptions,
-                  onChanged: (v) => setState(() => _displayCount = v),
-                ),
-                const SizedBox(width: 8),
-              ],
               HomeIconToggleButton(
                 icon: _searchOpen ? Icons.close_rounded : Icons.search_rounded,
                 active: _searchOpen,
@@ -130,14 +119,6 @@ class _HomeBreedersSectionState extends State<HomeBreedersSection> {
                     _query = '';
                   }
                 }),
-              ),
-              const SizedBox(width: 8),
-              HomeIconToggleButton(
-                icon: _isHorizontal
-                    ? Icons.grid_view_rounded
-                    : Icons.view_carousel_rounded,
-                active: false,
-                onTap: () => setState(() => _isHorizontal = !_isHorizontal),
               ),
             ],
           ),
@@ -157,14 +138,9 @@ class _HomeBreedersSectionState extends State<HomeBreedersSection> {
 
         // ── Count label ────────────────────────────────────────────────────
         HomeResultsCountLabel(
-          text: () {
-            final shown = _isHorizontal
-                ? filtered.length
-                : (filtered.length > _displayCount
-                      ? _displayCount
-                      : filtered.length);
-            return AppLocalizations.of(context).view9(shown, widget.sellers.length);
-          }(),
+          text: AppLocalizations.of(
+            context,
+          ).view9(filtered.length, widget.sellers.length),
         ),
 
         const SizedBox(height: 10),
@@ -175,18 +151,11 @@ class _HomeBreedersSectionState extends State<HomeBreedersSection> {
             icon: Icons.people_outline_rounded,
             message: AppLocalizations.of(context).no87,
           )
-        else if (_isHorizontal)
+        else
           HomeResponsiveCarousel(
             itemCount: filtered.length,
             itemWidthFactor: 0.42,
             useIntrinsicHeight: true,
-            itemBuilder: (context, i) => _BreederCard(seller: filtered[i]),
-          )
-        else
-          HomeResponsiveGrid(
-            itemCount: filtered.length > _displayCount
-                ? _displayCount
-                : filtered.length,
             itemBuilder: (context, i) => _BreederCard(seller: filtered[i]),
           ),
       ],

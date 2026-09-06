@@ -24,6 +24,7 @@ class _PigeonIdFormPageState extends State<PigeonIdFormPage> {
   final _descCtrl = TextEditingController();
   final _colourCtrl = TextEditingController();
   final _priceCtrl = TextEditingController();
+  final _approxPriceCtrl = TextEditingController();
 
   @override
   void initState() {
@@ -35,6 +36,9 @@ class _PigeonIdFormPageState extends State<PigeonIdFormPage> {
       _descCtrl.text = p.description;
       _colourCtrl.text = p.breed;
       _priceCtrl.text = p.price > 0 ? p.price.toStringAsFixed(0) : '';
+      _approxPriceCtrl.text = p.approximatePrice != null
+          ? p.approximatePrice!.toStringAsFixed(0)
+          : '';
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           context.read<PigeonIdBloc>().add(PigeonIdLoadedForEdit(p));
@@ -50,6 +54,7 @@ class _PigeonIdFormPageState extends State<PigeonIdFormPage> {
     _descCtrl.dispose();
     _colourCtrl.dispose();
     _priceCtrl.dispose();
+    _approxPriceCtrl.dispose();
     super.dispose();
   }
 
@@ -205,6 +210,23 @@ class _PigeonIdFormPageState extends State<PigeonIdFormPage> {
                         onChanged: (v) => context
                             .read<PigeonIdBloc>()
                             .add(PigeonIdPriceChanged(v)),
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // ── Approximate price ─────────────────────────────
+                      PigeonFieldLabel(
+                          text: AppLocalizations.of(
+                              context).pedigreeApproximatePriceLabel),
+                      const SizedBox(height: 6),
+                      PigeonAppInput(
+                        controller: _approxPriceCtrl,
+                        hint: AppLocalizations.of(
+                            context).pedigreeApproximatePriceLabel,
+                        keyboardType: TextInputType.number,
+                        onChanged: (v) => context
+                            .read<PigeonIdBloc>()
+                            .add(PigeonIdApproximatePriceChanged(v)),
                       ),
 
                       const SizedBox(height: 16),

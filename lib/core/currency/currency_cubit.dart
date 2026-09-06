@@ -43,7 +43,7 @@ class CurrencyCubit extends Cubit<CurrencyState> {
     final user = authStateUser(authState);
     if (user == null) {
       _loadedKey = null;
-      emit(state.copyWith(currencyCode: CurrencyCatalog.baseCurrency));
+      emit(state.copyWith(currencyCode: ''));
       return;
     }
     final profileType = user.isSeller ? 'Seller' : 'Customer';
@@ -63,9 +63,10 @@ class CurrencyCubit extends Cubit<CurrencyState> {
   /// the user changes their currency in Edit Profile, so the whole app
   /// reflects the new choice without waiting for the next profile refetch.
   void setCurrency(String code) {
-    final normalized = CurrencyCatalog.all.containsKey(code)
-        ? code
-        : CurrencyCatalog.baseCurrency;
+    if (!CurrencyCatalog.all.containsKey(code)) {
+      throw ArgumentError.value(code, 'code', 'Unsupported profile currency');
+    }
+    final normalized = code;
     if (normalized == state.currencyCode) return;
     emit(state.copyWith(currencyCode: normalized));
   }

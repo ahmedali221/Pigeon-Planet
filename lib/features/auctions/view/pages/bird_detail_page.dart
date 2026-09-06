@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/constants/app_colors.dart';
+import '../../../../../core/currency/currency_cubit.dart';
 import '../../../../../core/di/injection.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../../core/widgets/price_text.dart';
@@ -10,6 +11,7 @@ import '../../../cart/view/pages/cart_page.dart';
 import '../../../cart/viewmodel/cart_bloc.dart';
 import '../../../pigeon_id/model/pigeon_model.dart';
 import '../../../pigeon_id/model/pigeon_repository.dart';
+import '../../../pigeon_id/view/pages/pigeon_id_card_page.dart';
 import '../../../pigeon_id/view/pages/pigeon_id_form_page.dart';
 import '../../../pigeon_id/viewmodel/pigeon_id_bloc.dart';
 import '../../../support/view/widgets/support_lock_dialog.dart';
@@ -18,7 +20,7 @@ import '../widgets/auction_bird_info_section.dart';
 import '../widgets/auction_description_section.dart';
 import '../widgets/auction_details_grid.dart';
 import '../widgets/auction_media_section.dart';
-import '../widgets/auction_verification_row.dart';
+// import '../widgets/auction_verification_row.dart';
 
 class BirdDetailPage extends StatefulWidget {
   final BirdSummaryModel bird;
@@ -70,6 +72,7 @@ class _BirdDetailPageState extends State<BirdDetailPage> {
       'hasHealthGuarantee': true,
       'originalPrice': _fmt(bird.price),
       'discountedPrice': bird.price,
+      'currency': bird.currency,
       'discountPercent': 0,
       'savings': '0',
       'liveViewers': 0,
@@ -84,6 +87,9 @@ class _BirdDetailPageState extends State<BirdDetailPage> {
       'color': 0xFF3E7B52,
       'ringNumber': bird.ringNumber,
       'gender': bird.gender,
+      'approximatePrice': bird.approximatePrice != null
+          ? context.dualPriceString(bird.approximatePrice!, bird.currency)
+          : null,
     };
   }
 
@@ -111,6 +117,20 @@ class _BirdDetailPageState extends State<BirdDetailPage> {
       price: b.price,
       description: b.description,
       isMarketListed: b.isMarketListed,
+      qrPayloadUrl: b.qrPayloadUrl,
+    );
+  }
+
+  void _openDigitalId(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => BlocProvider(
+          create: (_) => sl<PigeonIdBloc>()
+            ..add(PigeonIdLoadedForEdit(_toPigeonModel())),
+          child: const PigeonIdCardPage(),
+        ),
+      ),
     );
   }
 
@@ -220,6 +240,11 @@ class _BirdDetailPageState extends State<BirdDetailPage> {
           actions: widget.isOwner
               ? [
                   IconButton(
+                    icon: const Icon(Icons.qr_code_2_rounded, color: Colors.white),
+                    tooltip: l.viewDigitalId,
+                    onPressed: () => _openDigitalId(context),
+                  ),
+                  IconButton(
                     icon: const Icon(Icons.edit_rounded, color: Colors.white),
                     tooltip: l.edit,
                     onPressed: () => _openEdit(context),
@@ -256,9 +281,11 @@ class _BirdDetailPageState extends State<BirdDetailPage> {
                 videoUrl: widget.bird.videoUrl,
               ),
               AuctionBirdInfoSection(data: d),
-              const SizedBox(height: 8),
-              AuctionVerificationRow(data: d),
-              const SizedBox(height: 8),
+              // Verification badges (certified pedigree / DNA / health
+              // guarantee) hidden — the source fields were hardcoded to
+              // true for every bird, not backed by real data.
+              // AuctionVerificationRow(data: d),
+              // const SizedBox(height: 8),
               AuctionDetailsGrid(data: d),
               const SizedBox(height: 12),
               AuctionDescriptionSection(text: d['description'] as String),
@@ -340,28 +367,50 @@ class _BirdPriceSectionState extends State<_BirdPriceSection> {
           ),
           child: Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+                decoration: BoxDecoration(
+                  color: AppColors.orange.withValues(alpha: 0.08),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(13),
+                  ),
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          l.specialPrice,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textSecondary,
-                          ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.local_offer_rounded,
+                              size: 14,
+                              color: AppColors.orange,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              l.specialPrice,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.orange,
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 4),
-                        PriceText(
-                          widget.data['discountedPrice'] as num,
+                        const SizedBox(height: 6),
+                        _BirdPriceDisplay(
+                          amount: widget.data['discountedPrice'] as num,
+                          currency: widget.data['currency'] as String,
+                          isOwner: widget.isOwner,
                           style: const TextStyle(
-                            fontSize: 26,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.primary,
+                            fontSize: 28,
+                            fontWeight: FontWeight.w900,
+                            color: AppColors.orange,
                           ),
                         ),
                         Row(
@@ -373,7 +422,7 @@ class _BirdPriceSectionState extends State<_BirdPriceSection> {
                               l.savingsAmount(widget.data['savings']),
                               style: const TextStyle(
                                 fontSize: 12,
-                                color: AppColors.primary,
+                                color: AppColors.orange,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -389,6 +438,13 @@ class _BirdPriceSectionState extends State<_BirdPriceSection> {
                       decoration: BoxDecoration(
                         color: AppColors.orange,
                         borderRadius: BorderRadius.circular(8),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.orange.withValues(alpha: 0.35),
+                            blurRadius: 8,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
                       ),
                       child: Text(
                         l.discountPercent(widget.data['discountPercent']),
@@ -541,6 +597,40 @@ class _BirdPriceSectionState extends State<_BirdPriceSection> {
           ),
         ),
       ),
+    );
+  }
+}
+
+// ── Owner sees only the native listing price; everyone else sees the native
+// price plus its live-converted equivalent in their own currency ───────────
+class _BirdPriceDisplay extends StatelessWidget {
+  final num amount;
+  final String currency;
+  final bool isOwner;
+  final TextStyle? style;
+
+  const _BirdPriceDisplay({
+    required this.amount,
+    required this.currency,
+    required this.isOwner,
+    this.style,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (!isOwner) {
+      return OwnerAwarePriceText(
+        amount,
+        currency,
+        isOwner: false,
+        style: style,
+      );
+    }
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final state = context.read<CurrencyCubit>().state;
+    return Text(
+      state.formatIn(amount, currency, isArabic: isArabic),
+      style: style,
     );
   }
 }

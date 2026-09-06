@@ -31,6 +31,7 @@ class AppNotificationsCubit extends Cubit<AppNotificationsState> {
   StreamSubscription<void>? _socketConnectedSub;
   bool _active = false;
   int? _lastMaxId;
+  int? _lastProfileId;
 
   AppNotificationsCubit({
     required NotificationsRepository repository,
@@ -48,10 +49,20 @@ class AppNotificationsCubit extends Cubit<AppNotificationsState> {
   }
 
   void _sync(AuthState authState) {
-    if (authStateUser(authState) != null) {
+    final user = authStateUser(authState);
+    if (user != null) {
       _startTracking();
-      unawaited(_socketService.connect());
+      // A profile switch mints a new token for a *different* profile id but
+      // leaves the socket connected under the old one — connect() alone is
+      // a no-op once a channel is open, so force a re-auth in that case.
+      final profileChanged =
+          _lastProfileId != null && _lastProfileId != user.profileId;
+      _lastProfileId = user.profileId;
+      unawaited(
+        profileChanged ? _socketService.reconnect() : _socketService.connect(),
+      );
     } else {
+      _lastProfileId = null;
       _stopTracking();
       unawaited(_socketService.disconnect());
     }

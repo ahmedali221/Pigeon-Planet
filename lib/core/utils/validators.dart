@@ -35,12 +35,12 @@ class AppValidators {
 
   static String? Function(String?) confirmPassword(
     BuildContext context,
-    String original,
+    String Function() getOriginal,
   ) {
     final l = AppLocalizations.of(context);
     return (value) {
       if (value == null || value.trim().isEmpty) return l.fieldRequiredError;
-      if (value != original) return l.passwordsDoNotMatchError;
+      if (value != getOriginal()) return l.passwordsDoNotMatchError;
       return null;
     };
   }

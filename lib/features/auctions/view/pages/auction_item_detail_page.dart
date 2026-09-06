@@ -14,7 +14,6 @@ import '../../../../../core/widgets/price_text.dart';
 import '../../../../../core/widgets/seller_follow_button.dart';
 import '../../../../../core/currency/currency_catalog.dart';
 import '../../model/auction_bird_model.dart';
-import '../../model/auction_entry_deposit_model.dart';
 import '../../model/auction_item_model.dart';
 import '../../model/bid_model.dart';
 import '../../model/auction_model.dart';
@@ -22,17 +21,16 @@ import '../../viewmodel/auctions_bloc.dart';
 import '../../../auth/viewmodel/auth_bloc.dart';
 import '../../../feed/viewmodel/feed_bloc.dart';
 import '../widgets/deposit_review_card.dart';
-import '../widgets/entry_deposit_card.dart';
-import 'entry_deposit_requests_page.dart';
 import 'auction_won_page.dart';
 import '../widgets/auction_bids_section.dart';
 import '../widgets/auction_bird_info_section.dart';
 import '../widgets/auction_chat_section.dart';
 import '../widgets/auction_description_section.dart';
 import '../widgets/auction_details_grid.dart';
+import '../widgets/auction_end_countdown_banner.dart';
 import '../widgets/auction_media_section.dart';
 // import '../widgets/auction_reviews_section.dart';
-import '../widgets/auction_verification_row.dart';
+// import '../widgets/auction_verification_row.dart';
 import '../../../races/model/race_model.dart';
 // import '../../../races/view/widgets/race_results_table.dart'; // official race results placeholder — commented out
 import '../../../sponsors/view/widgets/sponsors_section.dart';
@@ -40,6 +38,7 @@ import '../../../support/view/widgets/support_lock_dialog.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 import '../widgets/auction_reactivate_sheet.dart';
+import '../widgets/raffle_result_card.dart';
 import 'auction_bird_form_page.dart';
 import 'auction_edit_page.dart';
 
@@ -61,14 +60,10 @@ class AuctionItemDetailPage extends StatefulWidget {
 
 class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
   int _currentImage = 0;
-  bool _isFavorite = false;
   Timer? _startCheckTimer;
   late final AuctionItemSocketService _itemSocket;
   StreamSubscription<Map<String, dynamic>>? _itemSocketSub;
 
-  // Overrides widget.auction.myEntryDeposit immediately after a successful
-  // submit, so the bid gate/card update without re-fetching the auction.
-  AuctionEntryDepositModel? _myEntryDepositOverride;
   String? _pendingBirdAction;
 
   @override
@@ -101,10 +96,20 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
   }
 
   void _onItemSocketMessage(Map<String, dynamic> message) {
-    if (message['type'] == 'auction.bid') {
+    if (message['type'] == 'auction.bid' ||
+        message['type'] == 'auction.private_refresh' ||
+        message['type'] == 'auction.result') {
       context.read<AuctionsBloc>().add(
         AuctionItemBidsPollTick(widget.item.id, auctionId: widget.auction.id),
       );
+      if (message['type'] == 'auction.result') {
+        context.read<AuctionsBloc>().add(
+          AuctionItemDetailRequested(
+            itemId: widget.item.id,
+            birdId: widget.item.bird.id,
+          ),
+        );
+      }
     }
   }
 
@@ -147,6 +152,140 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
     return buf.toString().split('').reversed.join();
   }
 
+  /// Unique rival bidders (by username) on this item, excluding the
+  /// challenger's own top bid — `bidder`/id is masked for non-owners (see
+  /// `BidSerializer`), so the only thing a challenger can reference another
+  /// bidder by is one of their visible bid rows.
+  List<BidModel> _rivalBidsFor(List<BidModel> bids, double myTopAmount) {
+    final seenUsernames = <String>{};
+    final rivals = <BidModel>[];
+    for (final bid in bids) {
+      if (bid.amount == myTopAmount) continue;
+      final username = bid.bidderUsername;
+      if (username == null || !seenUsernames.add(username)) continue;
+      rivals.add(bid);
+    }
+    return rivals;
+  }
+
+  void _showChallengePicker(int itemId, List<BidModel> rivals) {
+    final l = AppLocalizations.of(context);
+    if (rivals.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l.challengeBidderNoRivals)),
+      );
+      return;
+    }
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+              child: Text(
+                l.challengeBidderTitle,
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Text(
+                l.challengeBidderPrompt,
+                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              ),
+            ),
+            ...rivals.map(
+              (bid) => ListTile(
+                leading: const CircleAvatar(
+                  backgroundColor: AppColors.primaryLight,
+                  child: Icon(Icons.person_rounded, color: AppColors.primary),
+                ),
+                title: Text(bid.bidderUsername ?? ''),
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  context.read<AuctionsBloc>().add(
+                        AuctionBidderChallengeSent(
+                          itemId: itemId,
+                          targetBidId: bid.id,
+                        ),
+                      );
+                },
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// نظام الخصوم (Rival System) — pick another bidder as your rival; you're
+  /// alerted whenever they bid again, and earn bonus points if you win the
+  /// item while they were also bidding on it. Same identity-masking as the
+  /// challenge picker above — reference a rival only via their visible bid.
+  void _showRivalPicker(int itemId, List<BidModel> rivals) {
+    final l = AppLocalizations.of(context);
+    if (rivals.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l.pickRivalNoRivals)),
+      );
+      return;
+    }
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+              child: Text(
+                l.pickRivalTitle,
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Text(
+                l.pickRivalPrompt,
+                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              ),
+            ),
+            ...rivals.map(
+              (bid) => ListTile(
+                leading: const CircleAvatar(
+                  backgroundColor: AppColors.primaryLight,
+                  child: Icon(Icons.sports_kabaddi_rounded, color: AppColors.primary),
+                ),
+                title: Text(bid.bidderUsername ?? ''),
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  context.read<AuctionsBloc>().add(
+                        AuctionRivalPicked(
+                          itemId: itemId,
+                          targetBidId: bid.id,
+                        ),
+                      );
+                },
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+  }
+
   Map<String, dynamic> _buildData([
     AuctionItemModel? selectedItem,
     AuctionModel? auctionOverride,
@@ -156,7 +295,7 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
     final bird = item.bird;
     final startingPrice = item.startingPrice;
     final currentPrice = item.currentPrice;
-    final savings = currentPrice > startingPrice
+    final savings = currentPrice != null && currentPrice > startingPrice
         ? currentPrice - startingPrice
         : 0.0;
     final discountPercent = startingPrice > 0
@@ -178,7 +317,9 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
       'hasDNA': true,
       'hasHealthGuarantee': true,
       'originalPrice': _fmt(startingPrice),
-      'discountedPrice': _fmt(currentPrice),
+      'discountedPrice': currentPrice == null
+          ? AppLocalizations.of(context).silentPriceHiddenLabel
+          : _fmt(currentPrice),
       'discountPercent': discountPercent,
       'savings': _fmt(savings),
       'liveViewers': 0,
@@ -188,6 +329,12 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
           : AppLocalizations.of(context).no,
       'ringNumber': bird.ringNumber,
       'gender': bird.gender,
+      'approximatePrice': bird.approximatePrice != null
+          ? context.dualPriceString(
+              double.tryParse(bird.approximatePrice!) ?? 0,
+              auction.currency,
+            )
+          : null,
     };
   }
 
@@ -198,7 +345,10 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
   ]) {
     final item = selectedItem ?? widget.item;
     final auction = auctionOverride ?? widget.auction;
-    final minBid = item.currentPrice + auction.minBidIncrement;
+    final minBid = item.minNextBid(
+      isSilent: auction.isSilent,
+      minBidIncrement: auction.minBidIncrement,
+    );
     final bloc = context.read<AuctionsBloc>();
 
     showModalBottomSheet(
@@ -510,7 +660,48 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
                 ]
               : null,
         ),
-        body: BlocConsumer<AuctionsBloc, AuctionsState>(
+        body: MultiBlocListener(
+          listeners: [
+            BlocListener<AuctionsBloc, AuctionsState>(
+              listenWhen: (p, c) => p.challengeSentTick != c.challengeSentTick,
+              listener: (context, state) => ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(AppLocalizations.of(context).challengeBidderSent),
+                  backgroundColor: AppColors.success,
+                ),
+              ),
+            ),
+            BlocListener<AuctionsBloc, AuctionsState>(
+              listenWhen: (p, c) =>
+                  c.challengeError != null && p.challengeError != c.challengeError,
+              listener: (context, state) => ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(state.challengeError!),
+                  backgroundColor: AppColors.error,
+                ),
+              ),
+            ),
+            BlocListener<AuctionsBloc, AuctionsState>(
+              listenWhen: (p, c) => p.rivalPickedTick != c.rivalPickedTick,
+              listener: (context, state) => ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(AppLocalizations.of(context).pickRivalSent),
+                  backgroundColor: AppColors.success,
+                ),
+              ),
+            ),
+            BlocListener<AuctionsBloc, AuctionsState>(
+              listenWhen: (p, c) =>
+                  c.pickRivalError != null && p.pickRivalError != c.pickRivalError,
+              listener: (context, state) => ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(state.pickRivalError!),
+                  backgroundColor: AppColors.error,
+                ),
+              ),
+            ),
+          ],
+          child: BlocConsumer<AuctionsBloc, AuctionsState>(
           listenWhen: (p, c) =>
               (p.isBidding && !c.isBidding) ||
               (p.isClosing && !c.isClosing) ||
@@ -585,9 +776,20 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
                 ),
               );
             } else if (!state.isBidding) {
+              // A bid placed within the final 5 minutes always earns gold
+              // points + an "Ignites the Ending" badge server-side (see
+              // RewardEngine._handle_bid_placed) — celebrate it here using
+              // the same fixed window/points the backend uses.
+              final withinLastFive =
+                  widget.auction.endTime.difference(DateTime.now()) <=
+                      const Duration(minutes: 5);
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(AppLocalizations.of(context).bidSuccessful),
+                  content: Text(
+                    withinLastFive
+                        ? AppLocalizations.of(context).goldenPointsEarnedToast(5)
+                        : AppLocalizations.of(context).bidSuccessful,
+                  ),
                   backgroundColor: Colors.green,
                   behavior: SnackBarBehavior.floating,
                 ),
@@ -614,8 +816,6 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
             final now = DateTime.now();
             final auctionStarted = !now.isBefore(auction.startTime);
             final auctionEnded = now.isAfter(auction.endTime);
-            final myEntryDeposit =
-                _myEntryDepositOverride ?? auction.myEntryDeposit;
             // status guard: once the item settles (seller ended the auction
             // early, sold, unsold…), bidding controls must disappear even if
             // the original end_time is still in the future.
@@ -624,9 +824,7 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
                 !auctionEnded &&
                 item.status == 'active' &&
                 !auction.isOwner &&
-                !sellerIsBlocked &&
-                (!auction.requiresEntryDeposit ||
-                    (myEntryDeposit?.isApproved ?? false));
+                !sellerIsBlocked;
             final myProfileId = context.select<AuthBloc, int?>((bloc) {
               final s = bloc.state;
               if (s is AuthSuccess) return s.user.profileId;
@@ -636,6 +834,38 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
             });
             final iAmWinner =
                 item.winnerId != null && item.winnerId == myProfileId;
+            // Bidder Duel eligibility (spec §3.4): current highest bidder,
+            // within the final 10 minutes. Client-side is a UI convenience
+            // only — the backend re-validates all of this authoritatively.
+            final iAmHighestBidder =
+                item.hasBids == true &&
+                item.myBidAmount != null &&
+                item.currentPrice != null &&
+                item.myBidAmount == item.currentPrice;
+            final timeToEnd = auction.endTime.difference(now);
+            final canChallenge =
+                !auction.isSilent &&
+                canBid &&
+                iAmHighestBidder &&
+                timeToEnd > Duration.zero &&
+                timeToEnd <= const Duration(minutes: 10);
+            final rivalBids = item.currentPrice == null
+                ? const <BidModel>[]
+                : _rivalBidsFor(state.itemBids, item.currentPrice!);
+            // نظام الخصوم (Rival System): any bidder on this item (not just
+            // the current highest one) may pick a rival, any time the item
+            // is still active — no last-minutes window unlike the duel.
+            // Not available on silent items: bids aren't visible to pick a
+            // rival from, and the backend blocks it outright.
+            final canPickRival =
+                !auction.isSilent &&
+                canBid &&
+                item.myBidAmount != null &&
+                item.isActive;
+            final myRivalBids = _rivalBidsFor(
+              state.itemBids,
+              item.myBidAmount ?? -1,
+            );
             final winHasFollowUp =
                 item.isAwaitingDeposit ||
                 item.isReserved ||
@@ -652,13 +882,28 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
                       ],
                       AuctionMediaSection(
                         currentImage: _currentImage,
-                        isFavorite: _isFavorite,
+                        isFavorite: item.isFavorited,
                         onPageChanged: (i) => setState(() => _currentImage = i),
-                        onFavorite: () =>
-                            setState(() => _isFavorite = !_isFavorite),
+                        onFavorite: () => context.read<AuctionsBloc>().add(
+                              AuctionItemFavoriteToggled(
+                                itemId: item.id,
+                                currentlyFavorited: item.isFavorited,
+                              ),
+                            ),
                         imageUrls: item.bird.mediaUrls,
                         videoUrl: item.bird.videoUrl,
                       ),
+                      if (canBid)
+                        AuctionEndCountdownBanner(endTime: auction.endTime),
+                      if (auction.targetAmount != null)
+                        _AuctionTargetBadge(auction: auction),
+                      if (auction.raffleWin != null) ...[
+                        const SizedBox(height: 8),
+                        RaffleResultCard(
+                          auction: auction,
+                          raffleWin: auction.raffleWin!,
+                        ),
+                      ],
                       AuctionBirdInfoSection(data: contentData),
                       // ── Paired bird (pair auctions only) ───────────────────
                       if (item.pairedBird != null) ...[
@@ -680,9 +925,11 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
                           sellerRecords: item.bird.raceRecords,
                         ),
                       ],
-                      const SizedBox(height: 8),
-                      AuctionVerificationRow(data: contentData),
-                      const SizedBox(height: 8),
+                      // Verification badges (certified pedigree / DNA / health
+                      // guarantee) hidden — the source fields were hardcoded
+                      // to true for every item, not backed by real data.
+                      // AuctionVerificationRow(data: contentData),
+                      // const SizedBox(height: 8),
                       AuctionDetailsGrid(
                         data: contentData,
                         sellerTrailing:
@@ -716,16 +963,6 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
                       AuctionDescriptionSection(
                         text: contentData['description'] as String,
                       ),
-                      if (auction.requiresEntryDeposit &&
-                          !auction.isOwner) ...[
-                        const SizedBox(height: 12),
-                        EntryDepositCard(
-                          auction: auction,
-                          myEntryDeposit: myEntryDeposit,
-                          onSubmitted: (deposit) =>
-                              setState(() => _myEntryDepositOverride = deposit),
-                        ),
-                      ],
                       if (item.isConditional) ...[
                         const SizedBox(height: 12),
                         _ConditionalTermsCard(item: item),
@@ -747,17 +984,8 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
                             ? AppLocalizations.of(
                                 context,
                               ).cannotBidSellerBlocked
-                            : (auction.requiresEntryDeposit &&
-                                  !(myEntryDeposit?.isApproved ?? false))
-                            ? AppLocalizations.of(context).ok5
                             : null,
                       ),
-                      // البائع: عربون الدخول — عرض عدد الطلبات بانتظار المراجعة
-                      if (auction.isOwner &&
-                          auction.requiresEntryDeposit) ...[
-                        const SizedBox(height: 8),
-                        _EntryDepositReviewEntryButton(auction: auction),
-                      ],
                       // البائع: إنهاء المزاد فوراً وترسية النتائج
                       if (auction.isOwner &&
                           item.status == 'active' &&
@@ -844,7 +1072,77 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
                         AuctionBidsSection(
                           bids: state.itemBids,
                           isOwner: auction.isOwner,
+                          isSilentHidden: auction.isSilent &&
+                              !auction.isOwner &&
+                              item.currentPrice == null,
+                          auctionEndTime: auction.endTime,
                         ),
+                        if (canChallenge) ...[
+                          const SizedBox(height: 8),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: OutlinedButton.icon(
+                                onPressed: state.isChallengingBidder
+                                    ? null
+                                    : () => _showChallengePicker(item.id, rivalBids),
+                                icon: const Icon(
+                                  Icons.local_fire_department_rounded,
+                                  size: 18,
+                                  color: AppColors.orange,
+                                ),
+                                label: Text(
+                                  AppLocalizations.of(context).challengeBidderButton,
+                                  style: const TextStyle(
+                                    color: AppColors.orange,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                style: OutlinedButton.styleFrom(
+                                  side: const BorderSide(color: AppColors.orange),
+                                  padding: const EdgeInsets.symmetric(vertical: 11),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                        if (canPickRival) ...[
+                          const SizedBox(height: 8),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: OutlinedButton.icon(
+                                onPressed: state.isPickingRival
+                                    ? null
+                                    : () => _showRivalPicker(item.id, myRivalBids),
+                                icon: const Icon(
+                                  Icons.sports_kabaddi_rounded,
+                                  size: 18,
+                                  color: AppColors.primary,
+                                ),
+                                label: Text(
+                                  AppLocalizations.of(context).pickRivalButton,
+                                  style: const TextStyle(
+                                    color: AppColors.primary,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                style: OutlinedButton.styleFrom(
+                                  side: const BorderSide(color: AppColors.primary),
+                                  padding: const EdgeInsets.symmetric(vertical: 11),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                         if (item.hasWinner) ...[
                           const SizedBox(height: 8),
                           _WinnerBar(
@@ -873,6 +1171,7 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
             );
           },
         ),
+        ),
       ),
     );
   }
@@ -888,6 +1187,12 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
           ? bird.breed
           : '—',
       'isLimited': widget.auction.isActive && !widget.auction.isEnded,
+      'approximatePrice': bird.approximatePrice != null
+          ? context.dualPriceString(
+              double.tryParse(bird.approximatePrice!) ?? 0,
+              widget.auction.currency,
+            )
+          : null,
     };
   }
 }
@@ -908,10 +1213,19 @@ class _ItemBidCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final minBid = item.currentPrice + auction.minBidIncrement;
+    final minBid = item.minNextBid(
+      isSilent: auction.isSilent,
+      minBidIncrement: auction.minBidIncrement,
+    );
     final now = DateTime.now();
     final isUpcoming = now.isBefore(auction.startTime);
     final isEnded = now.isAfter(auction.endTime);
+    // The backend only ever nulls `current_price` for a silent, non-owner
+    // viewer who isn't this item's settled winner — open auctions never send
+    // a null price. Gating on that (rather than item.status) keeps this in
+    // sync once the item settles, instead of unmasking for every non-winner.
+    final isSilentHidden =
+        auction.isSilent && !auction.isOwner && item.currentPrice == null;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -956,14 +1270,18 @@ class _ItemBidCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              AppLocalizations.of(context).currentPrice,
+                              isSilentHidden
+                                  ? AppLocalizations.of(
+                                      context,
+                                    ).silentPriceHiddenLabel
+                                  : AppLocalizations.of(context).currentPrice,
                               style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.textSecondary,
                               ),
                             ),
-                            if (item.bids.isNotEmpty)
+                            if (!isSilentHidden && item.bids.isNotEmpty)
                               Text(
                                 AppLocalizations.of(
                                   context,
@@ -977,6 +1295,28 @@ class _ItemBidCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
+                      if (auction.isSilent)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 6),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.textPrimary.withValues(alpha: 0.08),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              AppLocalizations.of(context).silentAuctionBadge,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                          ),
+                        ),
                       _StatusBadge(
                         item: item,
                         isUpcoming: isUpcoming,
@@ -985,23 +1325,37 @@ class _ItemBidCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 10),
-                  OwnerAwarePriceText(
-                    item.currentPrice,
-                    item.currency,
-                    isOwner: auction.isOwner,
-                    style: const TextStyle(
-                      fontSize: 26,
-                      height: 1.15,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
+                  if (isSilentHidden)
+                    Text(
+                      item.myBidAmount != null
+                          ? '${AppLocalizations.of(context).yourOfferLabel}: '
+                              '${context.ownerAwarePriceString(item.myBidAmount!, item.currency, isOwner: false)}'
+                          : AppLocalizations.of(context).silentNoOfferYetMessage,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        height: 1.2,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    )
+                  else
+                    OwnerAwarePriceText(
+                      item.currentPrice!,
+                      item.currency,
+                      isOwner: auction.isOwner,
+                      style: const TextStyle(
+                        fontSize: 26,
+                        height: 1.15,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
+                      approxStyle: const TextStyle(
+                        fontSize: 13,
+                        height: 1.4,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
-                    approxStyle: const TextStyle(
-                      fontSize: 13,
-                      height: 1.4,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
                   const SizedBox(height: 16),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1030,6 +1384,20 @@ class _ItemBidCard extends StatelessWidget {
                       ),
                     ],
                   ),
+                  if (auction.isSilent &&
+                      auction.isOwner &&
+                      item.silentReservePrice != null) ...[
+                    const SizedBox(height: 10),
+                    _PriceDetailTile(
+                      label: AppLocalizations.of(
+                        context,
+                      ).silentReservePriceField,
+                      amount: item.silentReservePrice!,
+                      currency: item.currency,
+                      isOwner: auction.isOwner,
+                      icon: Icons.lock_outline_rounded,
+                    ),
+                  ],
                   if (item.myBidAmount != null) ...[
                     const SizedBox(height: 10),
                     Container(
@@ -1628,6 +1996,18 @@ class _BidSheetState extends State<_BidSheet> {
               ),
             ),
             const SizedBox(height: 20),
+            if (widget.auction.isSilent)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Text(
+                  AppLocalizations.of(context).silentEqualBidRule,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    height: 1.35,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Row(
@@ -1686,12 +2066,22 @@ class _BidSheetState extends State<_BidSheet> {
                 child: Row(
                   children: [
                     _PricePill(
-                      label: AppLocalizations.of(context).currentPrice2,
-                      value: context.ownerAwarePriceString(
-                        widget.item.currentPrice,
-                        widget.item.currency,
-                        isOwner: false,
-                      ),
+                      label: widget.auction.isSilent && !widget.auction.isOwner
+                          ? AppLocalizations.of(context).silentPriceHiddenLabel
+                          : AppLocalizations.of(context).currentPrice2,
+                      value: widget.auction.isSilent && !widget.auction.isOwner
+                          ? (widget.item.myBidAmount != null
+                              ? context.ownerAwarePriceString(
+                                  widget.item.myBidAmount!,
+                                  widget.item.currency,
+                                  isOwner: false,
+                                )
+                              : '—')
+                          : context.ownerAwarePriceString(
+                              widget.item.currentPrice!,
+                              widget.item.currency,
+                              isOwner: false,
+                            ),
                       valueColor: AppColors.textPrimary,
                     ),
                     Container(
@@ -2219,6 +2609,93 @@ class _PricePill extends StatelessWidget {
   }
 }
 
+// ── Admin Target banner (spec §3.4 مستهدف الإدارة) ────────────────────────────
+class _AuctionTargetBadge extends StatelessWidget {
+  final AuctionModel auction;
+  const _AuctionTargetBadge({required this.auction});
+
+  String? _prizeTypeLabel(AppLocalizations l) {
+    switch (auction.targetPrizeType) {
+      case 'badge':
+        return l.auctionTargetPrizeTypeBadge;
+      case 'discount':
+        return l.auctionTargetPrizeTypeDiscount;
+      case 'amount':
+        return l.auctionTargetPrizeTypeAmount;
+      default:
+        return null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final reached = auction.targetReachedAt != null;
+    final color = reached ? AppColors.success : AppColors.primary;
+    final prizeTypeLabel = _prizeTypeLabel(l);
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                reached ? Icons.emoji_events_rounded : Icons.flag_rounded,
+                color: color,
+                size: 16,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  reached ? l.auctionTargetReachedLabel : l.auctionTargetLabel,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: color,
+                  ),
+                ),
+              ),
+              if (!reached && auction.targetAmount != null)
+                OwnerAwarePriceText(
+                  auction.targetAmount!,
+                  auction.currency,
+                  isOwner: auction.isOwner,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: color,
+                  ),
+                ),
+            ],
+          ),
+          if (prizeTypeLabel != null) ...[
+            const SizedBox(height: 4),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 24),
+              child: Text(
+                l.auctionTargetPrizeInfo(prizeTypeLabel),
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: color.withValues(alpha: 0.85),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 // ── Auction summary card (single-bird shortcut) ───────────────────────────────
 class _AuctionSummaryStrip extends StatefulWidget {
   final AuctionModel auction;
@@ -2530,54 +3007,6 @@ class _RaceHistoryCard extends StatelessWidget {
 }
 
 // ── Conditional-auction terms (deposit tiers, failure policy) ──────────────────
-// ── Seller entry point: entry-deposit requests queue ────────────────────────
-class _EntryDepositReviewEntryButton extends StatelessWidget {
-  final AuctionModel auction;
-  const _EntryDepositReviewEntryButton({required this.auction});
-
-  @override
-  Widget build(BuildContext context) {
-    final pendingCount = auction.entryDepositPendingCount ?? 0;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: SizedBox(
-        width: double.infinity,
-        height: 46,
-        child: OutlinedButton.icon(
-          onPressed: () => Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => EntryDepositRequestsPage(auction: auction),
-            ),
-          ),
-          icon: const Icon(
-            Icons.fact_check_outlined,
-            color: AppColors.purple,
-            size: 18,
-          ),
-          label: Text(
-            pendingCount > 0
-                ? AppLocalizations.of(
-                    context,
-                  ).tlbatArbwnAldkhwlBantzarAlmrajaa(pendingCount)
-                : AppLocalizations.of(context).tlbatArbwnAldkhwl,
-            style: const TextStyle(
-              color: AppColors.purple,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          style: OutlinedButton.styleFrom(
-            side: const BorderSide(color: AppColors.purple),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _ConditionalTermsCard extends StatelessWidget {
   final AuctionItemModel item;
   const _ConditionalTermsCard({required this.item});

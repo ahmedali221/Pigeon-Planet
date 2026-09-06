@@ -34,7 +34,7 @@ class MarketMockData {
     ),
   ];
 
-  static List<ProductModel> get products => [
+  static List<ProductModel> products(String currency) => [
     ProductModel(
       id: 'p1',
       categoryId: 'supplies',
@@ -47,6 +47,7 @@ class MarketMockData {
         en: 'The cage is made of stainless steel with a comfortable design for the birds and allows excellent ventilation.',
       ),
       price: 850,
+      currency: currency,
       benefits: [
         localizedText(
           ar: 'مقاوم للصدأ والعوامل الجوية',
@@ -78,6 +79,7 @@ class MarketMockData {
         en: 'Smart watering can with automatic filling system by gravity.',
       ),
       price: 180,
+      currency: currency,
       rating: 4.6,
       reviewCount: 89,
       seed: 81,
@@ -94,6 +96,7 @@ class MarketMockData {
         en: 'A balanced blend of essential vitamins and minerals to support pigeon health.',
       ),
       price: 160,
+      currency: currency,
       benefits: [
         localizedText(
           ar: 'يحتوي على 12 فيتاميناً أساسياً',
@@ -125,6 +128,7 @@ class MarketMockData {
         en: 'A balanced mixture of the best types of grains carefully selected for homing pigeons.',
       ),
       price: 280,
+      currency: currency,
       benefits: [
         localizedText(
           ar: 'طاقة عالية للطيران لمسافات طويلة',

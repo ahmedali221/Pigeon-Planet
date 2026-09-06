@@ -6,13 +6,18 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
+import '../../../subscriptions/services/addon_access.dart';
+import '../../model/pedigree_bird_model.dart';
 import '../../model/pedigree_reference_data.dart';
 import '../../viewmodel/pedigree_birds_bloc.dart';
 import '../../viewmodel/pedigree_birds_event.dart';
 import '../../viewmodel/pedigree_birds_state.dart';
+import '../widgets/loft_action_button.dart';
 import '../widgets/pedigree_bird_card.dart';
 import '../widgets/pedigree_gender_stats.dart';
 import 'pedigree_bird_detail_page.dart';
+import 'pedigree_bird_form_page.dart';
+import 'pedigrees_page.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 
@@ -82,6 +87,39 @@ class _LoftFilteredBirdsViewState extends State<_LoftFilteredBirdsView> {
   void _onSearchChanged(String _) {
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 400), _applyFilters);
+  }
+
+  // Creating a new bird (not editing) is proactively gated on bird quota —
+  // mirrors MyBirdsPage's gate so the user finds out before filling out the
+  // whole form, not after a backend rejection.
+  Future<void> _openForm([PedigreeBirdModel? initial]) async {
+    if (initial == null) {
+      final hasQuota = await ensureBirdQuotaAccess(context);
+      if (!mounted || !hasQuota) return;
+    }
+    final bloc = context.read<PedigreeBirdsBloc>();
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => BlocProvider.value(
+          value: bloc,
+          child: PedigreeBirdFormPage(initial: initial),
+        ),
+      ),
+    );
+    if (!mounted) return;
+    _applyFilters();
+  }
+
+  Future<void> _openPedigreeUpload() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const PedigreesPage(documentsOnly: true),
+      ),
+    );
+    if (!mounted) return;
+    _applyFilters();
   }
 
   Future<void> _openFilterSheet() async {
@@ -254,6 +292,7 @@ class _LoftFilteredBirdsViewState extends State<_LoftFilteredBirdsView> {
           ),
         ],
       ),
+      bottomNavigationBar: _buildActionBar(l),
       body: Column(
         children: [
           Padding(
@@ -370,9 +409,28 @@ class _LoftFilteredBirdsViewState extends State<_LoftFilteredBirdsView> {
                 }
                 if (state.birds.isEmpty) {
                   return Center(
-                    child: Text(
-                      l.noBirdsYet,
-                      style: const TextStyle(color: AppColors.textSecondary),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          hasActiveFilter ? l.noBirdsWithFilter : l.noBirdsYet,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        if (!hasActiveFilter) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            l.addBirdsToAuctionsAndMarket,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   );
                 }
@@ -396,6 +454,31 @@ class _LoftFilteredBirdsViewState extends State<_LoftFilteredBirdsView> {
                   },
                 );
               },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActionBar(AppLocalizations l) {
+    return SafeArea(
+      minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: LoftActionButton(
+              onPressed: _openPedigreeUpload,
+              icon: Icons.document_scanner_outlined,
+              label: l.pedigreeScanAi,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: LoftActionButton(
+              onPressed: () => _openForm(),
+              icon: Icons.add,
+              label: l.pedigreeAddBirdTitle,
             ),
           ),
         ],

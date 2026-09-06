@@ -534,15 +534,22 @@ class _AuctionListTile extends StatelessWidget {
                     SizedBox(height: 10),
                     Row(
                       children: [
-                        DualPriceText(
-                          a.currentPrice,
-                          a.currency,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.primary,
+                        if (a.currentPrice != null)
+                          DualPriceText(
+                            a.currentPrice!,
+                            a.currency,
+                            isOwner: true,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.primary,
+                            ),
+                          )
+                        else
+                          Text(
+                            AppLocalizations.of(context).silentPriceHiddenLabel,
+                            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                           ),
-                        ),
                         SizedBox(width: 10),
                         Icon(
                           Icons.gavel_rounded,

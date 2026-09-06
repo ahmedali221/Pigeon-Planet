@@ -8,9 +8,11 @@ import 'package:share_plus/share_plus.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
+import '../../../../core/widgets/price_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 import '../../model/add_on_model.dart';
+import '../../model/other_profile_subscription_status_model.dart';
 import '../../model/subscription_model.dart';
 import '../../viewmodel/my_subscription_bloc.dart';
 import '../../viewmodel/my_subscription_event.dart';
@@ -176,7 +178,9 @@ class _MySubscriptionViewState extends State<_MySubscriptionView> {
         if (active != null)
           _ActiveSubscriptionCard(active: active)
         else
-          _NoActiveSubscriptionBanner(),
+          _NoActiveSubscriptionBanner(
+            otherProfileStatus: state.otherProfileStatus,
+          ),
         const SizedBox(height: 16),
         if (pending != null) ...[
           _PendingSubscriptionBanner(
@@ -249,26 +253,105 @@ class _MySubscriptionViewState extends State<_MySubscriptionView> {
 }
 
 class _NoActiveSubscriptionBanner extends StatelessWidget {
+  final OtherProfileSubscriptionStatusModel? otherProfileStatus;
+
+  const _NoActiveSubscriptionBanner({this.otherProfileStatus});
+
   @override
   Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: AppColors.blueLight,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.blue.withValues(alpha: 0.3)),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.info_outline_rounded, color: AppColors.blue, size: 22),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  localizedText(
+                    ar: 'لا يوجد لديك اشتراك نشط حالياً',
+                    en: 'You have no active subscription right now',
+                  ),
+                  style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (otherProfileStatus?.hasActiveElsewhere ?? false) ...[
+          const SizedBox(height: 10),
+          _OtherProfilePackageNotice(status: otherProfileStatus!),
+        ],
+      ],
+    );
+  }
+}
+
+/// Tells the user their package lives on their OTHER account role — e.g.
+/// they're browsing as a customer but the package is on their seller
+/// account — so this isn't a "you never subscribed" dead end, and
+/// activating one here still requires a separate subscription.
+class _OtherProfilePackageNotice extends StatelessWidget {
+  final OtherProfileSubscriptionStatusModel status;
+
+  const _OtherProfilePackageNotice({required this.status});
+
+  @override
+  Widget build(BuildContext context) {
+    final otherRoleName = status.otherIsSeller
+        ? localizedText(ar: 'مقدم الخدمة', en: 'seller')
+        : localizedText(ar: 'المشتري', en: 'customer');
+
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.blueLight,
+        color: AppColors.orangeLight,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.blue.withValues(alpha: 0.3)),
+        border: Border.all(color: AppColors.orange.withValues(alpha: 0.4)),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.info_outline_rounded, color: AppColors.blue, size: 22),
+          const Icon(
+            Icons.swap_horiz_rounded,
+            color: AppColors.orange,
+            size: 22,
+          ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
-              localizedText(
-                ar: 'لا يوجد لديك اشتراك نشط حالياً',
-                en: 'You have no active subscription right now',
-              ),
-              style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  localizedText(
+                    ar: 'لديك بالفعل باقة (${status.pedigreeTierName ?? ''}) لكن على حساب $otherRoleName الخاص بك.',
+                    en: 'You already have a package (${status.pedigreeTierName ?? ''}), but on your $otherRoleName account.',
+                  ),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  localizedText(
+                    ar: 'لتفعيل باقة على هذا الحساب، يجب الاشتراك بشكل منفصل — الباقات غير مشتركة بين الأدوار.',
+                    en: 'To activate a package on this account, you need a separate subscription — packages aren\'t shared across roles.',
+                  ),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -343,6 +426,14 @@ class _ActiveSubscriptionCard extends StatelessWidget {
                   ),
                 ),
               ),
+              Text(
+                context.dualPriceString(active.totalPriceValue, active.currency),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 14),
@@ -388,6 +479,57 @@ class _ActiveSubscriptionCard extends StatelessWidget {
                 ),
                 Text(
                   limit != null ? '$selectedCount / $limit' : '$selectedCount',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          const SizedBox(height: 10),
+          if (active.hasUnlimitedBirdQuota)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.all_inclusive_rounded, color: Colors.white, size: 15),
+                  const SizedBox(width: 6),
+                  Text(
+                    localizedText(
+                      ar: 'عدد غير محدود من الطيور',
+                      en: 'Unlimited birds',
+                    ),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  localizedText(
+                    ar: 'رصيد الطيور (يدوي أو سحب ذكي)',
+                    en: 'Bird quota (manual or smart-scan)',
+                  ),
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.85),
+                    fontSize: 13,
+                  ),
+                ),
+                Text(
+                  '${active.remainingBirdQuota ?? 0} / ${active.birdQuotaTotal ?? 0}',
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 13,
@@ -510,6 +652,18 @@ class _PendingSubscriptionBanner extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 11,
                         color: AppColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      context.dualPriceString(
+                        pending.totalPriceValue,
+                        pending.currency,
+                      ),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ],

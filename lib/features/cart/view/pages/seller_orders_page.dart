@@ -125,7 +125,8 @@ class _SellerOrdersPageState extends State<SellerOrdersPage> {
                                         builder: (_) => BlocProvider.value(
                                           value: context.read<CartBloc>(),
                                           child: OrderDetailPage(
-                                              orderId: filtered[i].orderId!),
+                                              orderId: filtered[i].orderId!,
+                                              isOwner: true),
                                         ),
                                       ),
                                     ),
@@ -324,6 +325,7 @@ class _SellerOrderItemCard extends StatelessWidget {
             DualPriceText(
               item.grossTotal,
               item.currency,
+              isOwner: true,
               style: const TextStyle(
                   fontSize: 11,
                   color: AppColors.textHint,
@@ -332,6 +334,7 @@ class _SellerOrderItemCard extends StatelessWidget {
             DualPriceText(
               item.discountAmount,
               item.currency,
+              isOwner: true,
               prefix: '-',
               style: const TextStyle(
                   fontSize: 11,
@@ -342,6 +345,7 @@ class _SellerOrderItemCard extends StatelessWidget {
           DualPriceText(
             item.total,
             item.currency,
+            isOwner: true,
             prefix: '${l.total}: ',
             style: const TextStyle(
                 fontSize: 13,
@@ -360,6 +364,7 @@ class _SellerOrderItemCard extends StatelessWidget {
                     context.dualPriceString(
                       item.cashbackEarnedAmount,
                       item.currency,
+                      isOwner: true,
                     ),
                   ),
                   style: const TextStyle(

@@ -130,7 +130,7 @@ class _BidCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: bid.isWinningBid
+        border: bid.isWinningBid == true
             ? Border.all(
                 color: AppColors.primary.withValues(alpha: 0.5), width: 1.5)
             : null,
@@ -147,16 +147,16 @@ class _BidCard extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: bid.isWinningBid
+              color: bid.isWinningBid == true
                   ? AppColors.primaryLight
                   : AppColors.pageBackground,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
-              bid.isWinningBid
+              bid.isWinningBid == true
                   ? Icons.emoji_events_rounded
                   : Icons.gavel_rounded,
-              color: bid.isWinningBid
+              color: bid.isWinningBid == true
                   ? AppColors.primary
                   : AppColors.textSecondary,
               size: 22,
@@ -185,11 +185,11 @@ class _BidCard extends StatelessWidget {
                       style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: bid.isWinningBid
+                          color: bid.isWinningBid == true
                               ? AppColors.primary
                               : AppColors.textPrimary),
                     ),
-                    if (bid.isWinningBid) ...[
+                    if (bid.isWinningBid == true) ...[
                       const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(

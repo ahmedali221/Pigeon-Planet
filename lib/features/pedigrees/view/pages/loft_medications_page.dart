@@ -4,9 +4,37 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
+import '../../../subscriptions/model/add_on_model.dart';
+import '../../../subscriptions/services/addon_access.dart';
 import '../../model/pedigree_medication_model.dart';
 import '../../viewmodel/pedigree_medications_cubit.dart';
 import '../../../../l10n/app_localizations.dart';
+
+// Medication logging is gated behind the `medication_log` subscription
+// add-on — checked proactively here so a user without it never reaches the
+// add form, instead of filling it out only for the backend to reject it.
+// Mirrors PedigreeMedicationSerializer.create's guard. Editing an existing
+// record is unaffected — only creation is gated, on mobile and backend alike.
+Future<void> _startAddMedication(BuildContext context) async {
+  bool hasAccess;
+  try {
+    hasAccess = await ensureAddonAccess(
+      context,
+      addOnCode: AddOnCodes.medicationLog,
+      bodyAr:
+          'سجل الأدوية غير مفعّل في اشتراكك الحالي. '
+          'يمكنك طلب هذه الإضافة.',
+      bodyEn:
+          'The medication log is not included in your current subscription. '
+          'You can request this add-on.',
+    );
+  } catch (_) {
+    hasAccess = true;
+  }
+  if (!context.mounted) return;
+  if (!hasAccess) return;
+  showMedicationForm(context);
+}
 
 /// "ما تم تقديمه من علاج للطائر " — treatment/medication log for the owner's loft as a whole,
 /// independent of any single pedigree bird
@@ -36,7 +64,7 @@ class _LoftMedicationsView extends StatelessWidget {
         showCartAction: false,
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => showMedicationForm(context),
+        onPressed: () => _startAddMedication(context),
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add),
@@ -132,9 +160,13 @@ class _MedicationCard extends StatelessWidget {
         ],
       ),
     );
-    if (ok == true && context.mounted) {
-      context.read<PedigreeMedicationsCubit>().delete(medication.id);
-    }
+    if (ok != true || !context.mounted) return;
+    final cubit = context.read<PedigreeMedicationsCubit>();
+    final succeeded = await cubit.delete(medication.id);
+    if (succeeded || !context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(cubit.state.errorMessage ?? l.errorOccurred)),
+    );
   }
 
   @override
@@ -397,6 +429,7 @@ Future<void> showMedicationForm(
   final dosageCtrl = TextEditingController(text: initial?.dosage ?? '');
   final notesCtrl = TextEditingController(text: initial?.notes ?? '');
   String? treatmentDate = initial?.treatmentDate;
+  bool isSaving = false;
 
   await showModalBottomSheet<void>(
     context: context,
@@ -546,18 +579,33 @@ Future<void> showMedicationForm(
                   width: double.infinity,
                   height: 46,
                   child: ElevatedButton(
-                    onPressed: () {
-                      cubit.save(
-                        id: initial?.id,
-                        payload: {
-                          'treatment_date': treatmentDate,
-                          'treatment_type': typeCtrl.text.trim(),
-                          'dosage': dosageCtrl.text.trim(),
-                          'notes': notesCtrl.text.trim(),
-                        },
-                      );
-                      Navigator.pop(sheetContext);
-                    },
+                    onPressed: isSaving
+                        ? null
+                        : () async {
+                            setState(() => isSaving = true);
+                            final succeeded = await cubit.save(
+                              id: initial?.id,
+                              payload: {
+                                'treatment_date': treatmentDate,
+                                'treatment_type': typeCtrl.text.trim(),
+                                'dosage': dosageCtrl.text.trim(),
+                                'notes': notesCtrl.text.trim(),
+                              },
+                            );
+                            if (!sheetContext.mounted) return;
+                            if (succeeded) {
+                              Navigator.pop(sheetContext);
+                              return;
+                            }
+                            setState(() => isSaving = false);
+                            ScaffoldMessenger.of(sheetContext).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  cubit.state.errorMessage ?? l.errorOccurred,
+                                ),
+                              ),
+                            );
+                          },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
@@ -565,7 +613,16 @@ Future<void> showMedicationForm(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    child: Text(l.save),
+                    child: isSaving
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Text(l.save),
                   ),
                 ),
               ],

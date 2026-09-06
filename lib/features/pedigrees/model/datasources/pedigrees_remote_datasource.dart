@@ -32,7 +32,9 @@ abstract class PedigreesRemoteDataSource {
   );
 
   /// Lists external FastReport certificate templates (proxied by PPW).
-  Future<List<PedigreeReportTemplate>> fetchReportTemplates();
+  Future<List<PedigreeReportTemplate>> fetchReportTemplates({
+    bool forSubscription = false,
+  });
 
   /// Generates a certificate PDF and returns its bytes.
   Future<Uint8List> generateReport(Map<String, dynamic> payload);

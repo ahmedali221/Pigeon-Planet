@@ -18,6 +18,16 @@ class UserPromotionGrantModel extends Equatable {
   final String? redeemedAt;
   final int? orderItem;
   final String created;
+  // Parsed from `discount_offer_detail` — lets a picker show the actual
+  // value ("10% off") and pre-filter obviously-ineligible grants
+  // client-side; final eligibility is always re-checked server-side.
+  final String? discountValueType;
+  final double? discountValue;
+  final double? discountMinimumOrderPrice;
+  final String? discountCurrency;
+  final String? discountTargetType;
+  final int? discountTargetAssetId;
+  final String? discountTargetCategory;
 
   const UserPromotionGrantModel({
     required this.id,
@@ -35,9 +45,17 @@ class UserPromotionGrantModel extends Equatable {
     this.redeemedAt,
     this.orderItem,
     required this.created,
+    this.discountValueType,
+    this.discountValue,
+    this.discountMinimumOrderPrice,
+    this.discountCurrency,
+    this.discountTargetType,
+    this.discountTargetAssetId,
+    this.discountTargetCategory,
   });
 
   factory UserPromotionGrantModel.fromJson(Map<String, dynamic> json) {
+    final detail = json['discount_offer_detail'] as Map<String, dynamic>?;
     return UserPromotionGrantModel(
       id: (json['id'] as num?)?.toInt() ?? 0,
       userId: (json['user_id'] as num?)?.toInt() ?? 0,
@@ -54,11 +72,30 @@ class UserPromotionGrantModel extends Equatable {
       redeemedAt: json['redeemed_at'] as String?,
       orderItem: (json['order_item'] as num?)?.toInt(),
       created: json['created'] as String? ?? '',
+      discountValueType: detail?['value_type'] as String?,
+      discountValue: double.tryParse(detail?['value']?.toString() ?? ''),
+      discountMinimumOrderPrice: double.tryParse(
+        detail?['minimum_order_price']?.toString() ?? '',
+      ),
+      discountCurrency: detail?['currency'] as String?,
+      discountTargetType: detail?['target_type'] as String?,
+      discountTargetAssetId: (detail?['asset'] as num?)?.toInt(),
+      discountTargetCategory: detail?['category'] as String?,
     );
   }
 
   bool get isActive => status == 'active';
   bool get isRedeemed => status == 'redeemed';
+  bool get isDiscount => grantType == 'discount';
+
+  String? get discountValueLabel {
+    if (discountValue == null) return null;
+    if (discountValueType == 'percentage') {
+      return '${discountValue!.toStringAsFixed(0)}%';
+    }
+    return '${discountValue!.toStringAsFixed(2)} ${discountCurrency ?? ''}'
+        .trim();
+  }
 
   String get displayTitle {
     if (discountOfferTitle != null && discountOfferTitle!.isNotEmpty) {

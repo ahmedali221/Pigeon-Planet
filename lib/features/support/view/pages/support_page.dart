@@ -11,27 +11,37 @@ import '../../viewmodel/support_cubit.dart';
 import '../../viewmodel/support_state.dart';
 
 class SupportPage extends StatelessWidget {
-  const SupportPage({super.key});
+  final String? initialMessage;
+
+  const SupportPage({super.key, this.initialMessage});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => SupportCubit(repository: sl<SupportRepository>())
-        ..loadContact(),
-      child: const _SupportView(),
+      create: (_) =>
+          SupportCubit(repository: sl<SupportRepository>())..loadContact(),
+      child: _SupportView(initialMessage: initialMessage),
     );
   }
 }
 
 class _SupportView extends StatefulWidget {
-  const _SupportView();
+  final String? initialMessage;
+
+  const _SupportView({this.initialMessage});
 
   @override
   State<_SupportView> createState() => _SupportViewState();
 }
 
 class _SupportViewState extends State<_SupportView> {
-  final _messageCtrl = TextEditingController();
+  late final TextEditingController _messageCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _messageCtrl = TextEditingController(text: widget.initialMessage ?? '');
+  }
 
   @override
   void dispose() {
@@ -50,7 +60,9 @@ class _SupportViewState extends State<_SupportView> {
 
   void _whatsapp(String phone) {
     final digits = phone.replaceAll(RegExp(r'[^\d]'), '');
-    _launch('https://wa.me/$digits');
+    final message = _messageCtrl.text.trim();
+    final query = message.isEmpty ? '' : '?text=${Uri.encodeComponent(message)}';
+    _launch('https://wa.me/$digits$query');
   }
 
   void _send(BuildContext context) {
@@ -91,15 +103,13 @@ class _SupportViewState extends State<_SupportView> {
       builder: (context, state) {
         final phone = state.contact?.phoneNumber;
         final submitting = state.status == SupportStatus.submitting;
-        final loading = state.status == SupportStatus.loading ||
+        final loading =
+            state.status == SupportStatus.loading ||
             state.status == SupportStatus.initial;
 
         return Scaffold(
           backgroundColor: AppColors.pageBackground,
-          appBar: PPWAppBar(
-            title: l10n.irpaSupport,
-            showCartAction: false,
-          ),
+          appBar: PPWAppBar(title: l10n.irpaSupport, showCartAction: false),
           body: loading
               ? const Center(
                   child: CircularProgressIndicator(color: AppColors.primary),
@@ -130,7 +140,6 @@ class _SupportViewState extends State<_SupportView> {
                       onSend: () => _send(context),
                     ),
 
-                    // Phone number display
                     if (phone != null) ...[
                       const SizedBox(height: 20),
                       Center(
@@ -234,8 +243,8 @@ class _ContactActionsCard extends StatelessWidget {
     required this.phone,
     required this.callLabel,
     required this.whatsappLabel,
-    this.onCall,
-    this.onWhatsApp,
+    required this.onCall,
+    required this.onWhatsApp,
   });
 
   @override
@@ -298,9 +307,7 @@ class _ContactButton extends StatelessWidget {
           decoration: BoxDecoration(
             color: filled ? AppColors.primary : Colors.transparent,
             borderRadius: BorderRadius.circular(10),
-            border: filled
-                ? null
-                : Border.all(color: AppColors.primary),
+            border: filled ? null : Border.all(color: AppColors.primary),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -360,10 +367,7 @@ class _MessageCard extends StatelessWidget {
             maxLines: 5,
             minLines: 4,
             textInputAction: TextInputAction.newline,
-            style: const TextStyle(
-              fontSize: 14,
-              color: AppColors.textPrimary,
-            ),
+            style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
             decoration: InputDecoration(
               hintText: hint,
               hintStyle: const TextStyle(

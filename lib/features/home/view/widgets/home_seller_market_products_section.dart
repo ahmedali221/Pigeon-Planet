@@ -435,6 +435,7 @@ class _ProductPreviewCard extends StatelessWidget {
                     DualPriceText(
                       product.price,
                       product.currency,
+                      isOwner: true,
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,

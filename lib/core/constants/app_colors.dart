@@ -42,6 +42,11 @@ class AppColors {
   static const Color redLight = Color(0xFFFFEBEE);
   static const Color pageBackground = Color(0xFFF5F5F7);
 
+  // Advertise-with-us landing page accents — matches the client's Figma
+  // reference design, not the app's general palette.
+  static const Color advertiseGreen = Color(0xFF7AB77D);
+  static const Color advertiseNavy = Color(0xFF222B33);
+
   // Pedigree template accents — used only by the printable certificate
   // templates (pedigree_certificate_*.dart), not general app UI.
   static const Color gold = Color(0xFFC9A227);

@@ -232,6 +232,30 @@ class RealFeedRemoteDataSource implements FeedRemoteDataSource {
   }
 
   @override
+  Future<List<SellerModel>> getSellerRooms(int userId) async {
+    try {
+      final response = await _dio.get(
+        ApiConstants.feedSellersList,
+        queryParameters: {'user_id': userId},
+      );
+      final data = response.data as Map<String, dynamic>;
+      final list = (data['results'] as List<dynamic>? ?? []);
+      return list
+          .map((e) => SellerModel.fromJson(e as Map<String, dynamic>))
+          .toList();
+    } on ApiException {
+      rethrow;
+    } catch (e) {
+      throw ApiException(
+        localizedText(
+          ar: 'فشل تحميل غرف البائع الأخرى',
+          en: 'Failed to load the seller\'s other rooms',
+        ),
+      );
+    }
+  }
+
+  @override
   Future<FeedAuctionResult> getAuctionFeed({String? cursor}) async {
     try {
       final params = <String, dynamic>{'cursor': ?cursor};

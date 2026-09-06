@@ -96,4 +96,8 @@ class LuckyWheelSpinHistoryModel {
   String? get pedigreeCreditStatus => rewardKind == 'pedigree_credit'
       ? (rewardDetail?['status'] as String?)
       : null;
+
+  String? get auctionCreditStatus => rewardKind == 'auction_credit'
+      ? (rewardDetail?['status'] as String?)
+      : null;
 }

@@ -3,14 +3,22 @@ import 'package:equatable/equatable.dart';
 import '../locale/locale_service.dart';
 
 abstract class Failure extends Equatable {
-  final String _arMessage;
+  final String? _arMessage;
   final String? _enMessage;
 
-  const Failure(this._arMessage, {String? messageEn}) : _enMessage = messageEn;
+  const Failure([String? message, String? messageEn])
+      : _arMessage = message,
+        _enMessage = messageEn;
 
+  /// Resolves to whichever slot matches the current locale, falling back to
+  /// the other slot, then to a generic message — never a hardcoded default
+  /// that could override an already-localized backend message passed in by
+  /// a repository's `_map(ApiException)` (see e.g. auctions_repository_impl).
   String get message {
-    final en = _enMessage;
-    return (!LocaleService.isArabic && en != null) ? en : _arMessage;
+    if (LocaleService.isArabic) {
+      return _arMessage ?? _enMessage ?? 'حدث خطأ غير متوقع، حاول مرة أخرى';
+    }
+    return _enMessage ?? _arMessage ?? 'An unexpected error occurred, please try again';
   }
 
   @override
@@ -18,30 +26,25 @@ abstract class Failure extends Equatable {
 }
 
 class ServerFailure extends Failure {
-  const ServerFailure([super.message = 'حدث خطأ في الخادم'])
-      : super(messageEn: 'A server error occurred');
+  const ServerFailure([super.message, super.messageEn]);
 }
 
 class NetworkFailure extends Failure {
-  const NetworkFailure([super.message = 'تحقق من اتصالك بالإنترنت'])
-      : super(messageEn: 'Check your internet connection');
+  const NetworkFailure([super.message, super.messageEn]);
 }
 
 class ValidationFailure extends Failure {
-  const ValidationFailure(super.message, {super.messageEn});
+  const ValidationFailure([super.message, super.messageEn]);
 }
 
 class UnauthorizedFailure extends Failure {
-  const UnauthorizedFailure([super.message = 'رقم الهاتف أو كلمة المرور غير صحيحة'])
-      : super(messageEn: 'Incorrect phone number or password');
+  const UnauthorizedFailure([super.message, super.messageEn]);
 }
 
 class NotFoundFailure extends Failure {
-  const NotFoundFailure([super.message = 'المورد غير موجود'])
-      : super(messageEn: 'Resource not found');
+  const NotFoundFailure([super.message, super.messageEn]);
 }
 
 class ForbiddenFailure extends Failure {
-  const ForbiddenFailure([super.message = 'لا تملك صلاحية الوصول'])
-      : super(messageEn: 'You do not have permission to do this');
+  const ForbiddenFailure([super.message, super.messageEn]);
 }

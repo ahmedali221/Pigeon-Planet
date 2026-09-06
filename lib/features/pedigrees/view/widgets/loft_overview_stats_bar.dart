@@ -12,6 +12,11 @@ class LoftOverviewStatsBar extends StatelessWidget {
   final int totalBirdsCount;
   final bool isSubscribersLoading;
   final bool isTotalBirdsLoading;
+  /// True when the load failed and no previous value exists to fall back
+  /// on — shows a distinct "—" + retry state instead of rendering the same
+  /// as a real zero (see [PedigreeBirdsBloc]'s equivalent `_ErrorView`).
+  final bool hasError;
+  final VoidCallback? onRetry;
 
   const LoftOverviewStatsBar({
     super.key,
@@ -19,14 +24,38 @@ class LoftOverviewStatsBar extends StatelessWidget {
     required this.totalBirdsCount,
     required this.isSubscribersLoading,
     required this.isTotalBirdsLoading,
+    this.hasError = false,
+    this.onRetry,
   });
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final content = Row(
+      children: [
+        Expanded(
+          child: _StatChip(
+            icon: Icons.groups_rounded,
+            color: AppColors.blue,
+            value: isSubscribersLoading ? null : '$subscribersCount',
+            label: l.loftSubscribersLabel,
+            hasError: hasError && !isSubscribersLoading,
+          ),
+        ),
+        Container(width: 1, height: 44, color: AppColors.divider),
+        Expanded(
+          child: _StatChip(
+            icon: Icons.flutter_dash_rounded,
+            color: AppColors.primary,
+            value: isTotalBirdsLoading ? null : '$totalBirdsCount',
+            label: l.loftTotalBirdsLabel,
+            hasError: hasError && !isTotalBirdsLoading,
+          ),
+        ),
+      ],
+    );
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      padding: const EdgeInsets.symmetric(vertical: 14),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -38,27 +67,19 @@ class LoftOverviewStatsBar extends StatelessWidget {
           ),
         ],
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: _StatChip(
-              icon: Icons.groups_rounded,
-              color: AppColors.blue,
-              value: isSubscribersLoading ? null : '$subscribersCount',
-              label: l.loftSubscribersLabel,
+      child: hasError && onRetry != null
+          ? InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: onRetry,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                child: content,
+              ),
+            )
+          : Padding(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              child: content,
             ),
-          ),
-          Container(width: 1, height: 44, color: AppColors.divider),
-          Expanded(
-            child: _StatChip(
-              icon: Icons.flutter_dash_rounded,
-              color: AppColors.primary,
-              value: isTotalBirdsLoading ? null : '$totalBirdsCount',
-              label: l.loftTotalBirdsLabel,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -68,39 +89,51 @@ class _StatChip extends StatelessWidget {
   final Color color;
   final String? value;
   final String label;
+  final bool hasError;
 
   const _StatChip({
     required this.icon,
     required this.color,
     required this.value,
     required this.label,
+    this.hasError = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final effectiveColor = hasError ? AppColors.error : color;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, color: color, size: 22),
+        Icon(
+          hasError ? Icons.error_outline_rounded : icon,
+          color: effectiveColor,
+          size: 22,
+        ),
         const SizedBox(height: 6),
-        value == null
+        value == null && !hasError
             ? const SizedBox(
                 width: 16,
                 height: 16,
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
             : Text(
-                value!,
+                hasError ? '—' : value!,
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: color,
+                  color: effectiveColor,
                 ),
               ),
         const SizedBox(height: 2),
         Text(
-          label,
-          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+          hasError ? l.retry : label,
+          style: TextStyle(
+            fontSize: 12,
+            color: hasError ? AppColors.error : AppColors.textSecondary,
+            decoration: hasError ? TextDecoration.underline : null,
+          ),
         ),
       ],
     );

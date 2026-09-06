@@ -10,6 +10,7 @@ import '../../../../core/widgets/file_source_sheet.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../core/widgets/price_text.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../promotions/view/widgets/promotion_grant_picker.dart';
 import '../../model/cart_item_model.dart';
 import '../../viewmodel/cart_bloc.dart';
 import 'order_confirmation_page.dart';
@@ -23,6 +24,7 @@ class CartPage extends StatefulWidget {
 
 class _CartPageState extends State<CartPage> {
   PlatformFile? _proofFile;
+  int? _selectedGrantId;
   final _noteController = TextEditingController();
 
   @override
@@ -159,6 +161,9 @@ class _CartPageState extends State<CartPage> {
                       proofFile: _proofFile,
                       noteController: _noteController,
                       onPickProof: _pickProof,
+                      selectedGrantId: _selectedGrantId,
+                      onGrantSelected: (id) =>
+                          setState(() => _selectedGrantId = id),
                       onCheckout: () {
                         context.read<CartBloc>().add(
                           CartCheckoutRequested(
@@ -166,6 +171,7 @@ class _CartPageState extends State<CartPage> {
                             buyerNote: _noteController.text.trim().isEmpty
                                 ? null
                                 : _noteController.text.trim(),
+                            promotionGrantId: _selectedGrantId,
                           ),
                         );
                       },
@@ -330,7 +336,7 @@ class _CartItemCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            '${context.priceString(item.unitPrice)} × ${item.quantity}',
+            '${context.dualPriceString(item.unitPrice, item.currency)} × ${item.quantity}',
             style: const TextStyle(fontSize: 11, color: AppColors.textHint),
           ),
         ],
@@ -417,6 +423,8 @@ class _CartFooter extends StatelessWidget {
   final TextEditingController noteController;
   final VoidCallback onPickProof;
   final VoidCallback onCheckout;
+  final int? selectedGrantId;
+  final ValueChanged<int?> onGrantSelected;
 
   const _CartFooter({
     required this.subtotalByCurrency,
@@ -426,6 +434,8 @@ class _CartFooter extends StatelessWidget {
     required this.noteController,
     required this.onPickProof,
     required this.onCheckout,
+    required this.selectedGrantId,
+    required this.onGrantSelected,
   });
 
   @override
@@ -475,6 +485,11 @@ class _CartFooter extends StatelessWidget {
             style: const TextStyle(fontSize: 13),
           ),
           const SizedBox(height: 12),
+          // ── Discount grant picker ─────────────────────────────────
+          PromotionGrantPicker(
+            selectedGrantId: selectedGrantId,
+            onSelected: onGrantSelected,
+          ),
           // ── Total row ─────────────────────────────────────────────
           Row(
             children: [

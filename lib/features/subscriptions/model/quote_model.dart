@@ -9,6 +9,7 @@ class QuoteModel {
   final String tierPrice;
   final String addonsPrice;
   final String totalPrice;
+  final String currency;
   final List<AddOnLineModel> addonLines;
 
   const QuoteModel({
@@ -16,6 +17,7 @@ class QuoteModel {
     required this.tierPrice,
     required this.addonsPrice,
     required this.totalPrice,
+    required this.currency,
     required this.addonLines,
   });
 
@@ -29,6 +31,7 @@ class QuoteModel {
     tierPrice: j['tier_price']?.toString() ?? '0',
     addonsPrice: j['addons_price']?.toString() ?? '0',
     totalPrice: j['total_price']?.toString() ?? '0',
+    currency: j['currency'] as String? ?? 'EGP',
     addonLines: ((j['addon_lines'] as List?) ?? const [])
         .whereType<Map>()
         .map((e) => AddOnLineModel.fromJson(Map<String, dynamic>.from(e)))

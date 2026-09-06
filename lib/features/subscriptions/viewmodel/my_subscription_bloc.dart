@@ -44,6 +44,12 @@ class MySubscriptionBloc
     emit(state.copyWith(status: MySubscriptionStatus.loading));
     try {
       final result = await _fetchActiveAndPending();
+      // Only worth checking the other profile type when this one has no
+      // active package of its own — it's purely informational context for
+      // the empty-state banner, not needed once a real package is shown.
+      final otherProfileStatus = result.active == null
+          ? await _datasource.fetchOtherProfileStatus()
+          : null;
       emit(
         state.copyWith(
           status: MySubscriptionStatus.loaded,
@@ -51,6 +57,8 @@ class MySubscriptionBloc
           clearActive: result.active == null,
           pending: result.pending,
           clearPending: result.pending == null,
+          otherProfileStatus: otherProfileStatus,
+          clearOtherProfileStatus: otherProfileStatus == null,
         ),
       );
     } catch (_) {

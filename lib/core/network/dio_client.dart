@@ -125,7 +125,12 @@ class DioClient {
     _isRefreshing = true;
     try {
       final refreshToken = await _tokenStorage.getRefreshToken();
-      if (refreshToken == null) throw const UnauthorizedException();
+      if (refreshToken == null) {
+        throw const UnauthorizedException(
+          'انتهت صلاحية الجلسة، الرجاء تسجيل الدخول مرة أخرى',
+          'Your session has expired, please log in again',
+        );
+      }
 
       final response = await _dio.post(
         ApiConstants.tokenRefresh,

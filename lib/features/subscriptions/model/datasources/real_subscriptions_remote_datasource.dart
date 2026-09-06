@@ -10,6 +10,7 @@ import '../../../../core/services/cloudinary_service.dart';
 import '../add_on_model.dart';
 import '../backup_snapshot_model.dart';
 import '../duration_plan_model.dart';
+import '../other_profile_subscription_status_model.dart';
 import '../pedigree_tier_model.dart';
 import '../quote_model.dart';
 import '../subscription_model.dart';
@@ -88,6 +89,22 @@ class RealSubscriptionsRemoteDataSource
   Future<List<SubscriptionModel>> fetchMySubscriptions() async {
     final response = await _dio.get(ApiConstants.mySubscriptions);
     return _asMapList(response.data).map(SubscriptionModel.fromJson).toList();
+  }
+
+  @override
+  Future<OtherProfileSubscriptionStatusModel> fetchOtherProfileStatus() async {
+    try {
+      final response = await _dio.get(
+        ApiConstants.subscriptionOtherProfileStatus,
+      );
+      final data = response.data;
+      if (data == null || data is! Map) return OtherProfileSubscriptionStatusModel.none;
+      return OtherProfileSubscriptionStatusModel.fromJson(
+        Map<String, dynamic>.from(data),
+      );
+    } catch (_) {
+      return OtherProfileSubscriptionStatusModel.none;
+    }
   }
 
   @override
@@ -170,5 +187,25 @@ class RealSubscriptionsRemoteDataSource
     if (data is Uint8List) return data;
     if (data is List<int>) return Uint8List.fromList(data);
     return Uint8List(0);
+  }
+
+  @override
+  Future<void> requestAddOn({
+    required int addOnId,
+    required String proofFilePath,
+  }) async {
+    final proofUrl = await CloudinaryService.uploadPaymentProof(proofFilePath);
+    if (proofUrl == null) {
+      throw Exception(
+        localizedText(
+          ar: 'فشل رفع إثبات الدفع',
+          en: 'Failed to upload payment proof',
+        ),
+      );
+    }
+    await _dio.post(
+      ApiConstants.subscriptionAddOnRequests,
+      data: {'add_on_id': addOnId, 'payment_proof': proofUrl},
+    );
   }
 }

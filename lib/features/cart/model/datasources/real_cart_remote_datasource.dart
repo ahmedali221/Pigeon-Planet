@@ -59,8 +59,11 @@ class RealCartRemoteDataSource implements CartRemoteDataSource {
   }
 
   @override
-  Future<OrderModel> checkout() async {
-    final response = await _dio.post(ApiConstants.checkout, data: {});
+  Future<OrderModel> checkout({int? promotionGrantId}) async {
+    final response = await _dio.post(
+      ApiConstants.checkout,
+      data: {if (promotionGrantId != null) 'promotion_grant_id': promotionGrantId},
+    );
     return OrderModel.fromJson(response.data as Map<String, dynamic>);
   }
 

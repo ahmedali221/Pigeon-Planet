@@ -125,8 +125,13 @@ class RealPedigreesRemoteDataSource implements PedigreesRemoteDataSource {
   }
 
   @override
-  Future<List<PedigreeReportTemplate>> fetchReportTemplates() async {
-    final response = await _dio.get(ApiConstants.pedigreeTemplates);
+  Future<List<PedigreeReportTemplate>> fetchReportTemplates({
+    bool forSubscription = false,
+  }) async {
+    final response = await _dio.get(
+      ApiConstants.pedigreeTemplates,
+      queryParameters: forSubscription ? {'for_subscription': 'true'} : null,
+    );
     return PedigreeReportTemplate.listFromJson(response.data);
   }
 

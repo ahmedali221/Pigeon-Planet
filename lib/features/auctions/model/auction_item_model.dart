@@ -11,10 +11,15 @@ class AuctionItemModel {
   final String status;
   final double startingPrice;
   final double? requiredPrice;
-  final double currentPrice;
+
+  /// المزاد الصامت only, owner/manager view only — never sent to a bidder.
+  final double? silentReservePrice;
+  /// Null means the current price is hidden for an active silent auction.
+  final double? currentPrice;
   final String currency;
   final String? currentHighestBidder;
-  final bool hasBids;
+  /// Null means bid existence is hidden, not that the item has no bids.
+  final bool? hasBids;
   final double? myBidAmount;
   final bool isActive;
   final AuctionBirdModel bird;
@@ -37,6 +42,7 @@ class AuctionItemModel {
   final DateTime? depositForfeitedAt;
   final double? remainingAmount;
   final DepositProofModel? depositProof;
+  final bool isFavorited;
 
   const AuctionItemModel({
     required this.id,
@@ -47,8 +53,9 @@ class AuctionItemModel {
     required this.status,
     required this.startingPrice,
     this.requiredPrice,
-    required this.currentPrice,
-    this.currency = 'EGP',
+    this.silentReservePrice,
+    this.currentPrice,
+    required this.currency,
     this.currentHighestBidder,
     this.hasBids = false,
     this.myBidAmount,
@@ -71,7 +78,20 @@ class AuctionItemModel {
     this.depositForfeitedAt,
     this.remainingAmount,
     this.depositProof,
+    this.isFavorited = false,
   });
+
+  /// The floor for this bidder's next bid. المزاد الصامت doesn't require
+  /// beating the (hidden) global highest — only the starting price and the
+  /// bidder's own previous bid, which may be matched, not just exceeded.
+  /// Open auctions keep the existing "beat current price by the increment"
+  /// rule.
+  double minNextBid({required bool isSilent, required double minBidIncrement}) {
+    if (isSilent) {
+      return myBidAmount ?? startingPrice;
+    }
+    return (currentPrice ?? startingPrice) + minBidIncrement;
+  }
 
   bool get isSold => status == 'sold';
   bool get hasWinner => winnerId != null;
@@ -99,10 +119,15 @@ class AuctionItemModel {
       status: json['status'] as String? ?? '',
       startingPrice: double.parse(json['starting_price'].toString()),
       requiredPrice: _decimal(json['required_price']),
-      currentPrice: double.parse(json['current_price'].toString()),
-      currency: json['currency'] as String? ?? 'EGP',
+      silentReservePrice: _decimal(json['silent_reserve_price']),
+      // المزاد الصامت: current_price comes back null for a bidder who isn't
+      // the owner/manager/settled winner — fall back to starting_price
+      // rather than crash; that's already-public information and today's
+      // display convention for an item with no bids yet.
+      currentPrice: _decimal(json['current_price']),
+      currency: json['currency'] as String,
       currentHighestBidder: json['current_highest_bidder'] as String?,
-      hasBids: json['has_bids'] as bool? ?? false,
+      hasBids: json['has_bids'] as bool?,
       myBidAmount: _decimal(json['my_bid_amount']),
       isActive: json['is_active'] as bool? ?? false,
       bird: AuctionBirdModel.fromJson(
@@ -136,6 +161,44 @@ class AuctionItemModel {
       depositProof: proofJson != null
           ? DepositProofModel.fromJson(proofJson)
           : null,
+      isFavorited: json['is_favorited'] as bool? ?? false,
     );
   }
+
+  AuctionItemModel copyWithFavorite(bool value) => AuctionItemModel(
+    id: id,
+    auctionId: auctionId,
+    auctionTitle: auctionTitle,
+    auctionSellerId: auctionSellerId,
+    auctionSellerNickname: auctionSellerNickname,
+    status: status,
+    startingPrice: startingPrice,
+    requiredPrice: requiredPrice,
+    silentReservePrice: silentReservePrice,
+    currentPrice: currentPrice,
+    currency: currency,
+    currentHighestBidder: currentHighestBidder,
+    hasBids: hasBids,
+    myBidAmount: myBidAmount,
+    isActive: isActive,
+    bird: bird,
+    pairedBird: pairedBird,
+    bids: bids,
+    winnerId: winnerId,
+    winnerUsername: winnerUsername,
+    winnerPaymentRequestId: winnerPaymentRequestId,
+    isConditional: isConditional,
+    auctionDepositTiers: auctionDepositTiers,
+    auctionPaymentMethods: auctionPaymentMethods,
+    failurePolicy: failurePolicy,
+    depositDueAt: depositDueAt,
+    depositTierDays: depositTierDays,
+    depositAmount: depositAmount,
+    depositPaidAt: depositPaidAt,
+    finalPaymentDueAt: finalPaymentDueAt,
+    depositForfeitedAt: depositForfeitedAt,
+    remainingAmount: remainingAmount,
+    depositProof: depositProof,
+    isFavorited: value,
+  );
 }

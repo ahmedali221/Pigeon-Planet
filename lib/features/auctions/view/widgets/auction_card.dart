@@ -7,6 +7,7 @@ import '../../../../../core/widgets/price_text.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../model/auction_model.dart';
 import '../pages/auction_detail_page.dart';
+import 'auction_raffle_badge.dart';
 
 class AuctionCard extends StatefulWidget {
   final AuctionModel auction;
@@ -56,10 +57,16 @@ class _AuctionCardState extends State<AuctionCard> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final a = widget.auction;
-    final ringNumber = a.items.isNotEmpty ? a.items.first.bird.ringNumber : a.title;
+    final ringNumber = a.items.isNotEmpty
+        ? a.items.first.bird.ringNumber
+        : a.title;
     final item = a.items.isNotEmpty ? a.items.first : null;
-    final hasBids = item != null && item.hasBids;
+    final hasBids = item?.hasBids == true;
     final highestBidPrice = item?.currentPrice ?? a.currentPrice;
+    // The backend only ever nulls the price for a silent, non-owner viewer —
+    // check that directly instead of trusting isActive/isEnded flags, so a
+    // masking bug on the list endpoint can't leak a real price here too.
+    final isSilentHidden = a.isSilent && !a.isOwner && highestBidPrice == null;
 
     return GestureDetector(
       onTap: () => Navigator.push(
@@ -100,33 +107,70 @@ class _AuctionCardState extends State<AuctionCard> {
                             fit: BoxFit.cover,
                             errorBuilder: (_, _, _) => Container(
                               color: AppColors.primaryLight,
-                              child: const Icon(Icons.image_not_supported_rounded,
-                                  color: AppColors.primary, size: 40),
+                              child: const Icon(
+                                Icons.image_not_supported_rounded,
+                                color: AppColors.primary,
+                                size: 40,
+                              ),
                             ),
                           )
                         : Container(
                             color: AppColors.primaryLight,
-                            child: const Icon(Icons.flutter_dash,
-                                color: AppColors.primary, size: 40),
+                            child: const Icon(
+                              Icons.flutter_dash,
+                              color: AppColors.primary,
+                              size: 40,
+                            ),
                           ),
                   ),
+                  if (a.raffleEnabled)
+                    const PositionedDirectional(
+                      top: 8,
+                      start: 8,
+                      child: AuctionRaffleBadge(),
+                    ),
+                  if (a.isSilent)
+                    PositionedDirectional(
+                      top: 8,
+                      end: 8,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.65),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          l.silentPriceHiddenLabel,
+                          style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ),
                   // end date strip
                   Positioned(
                     bottom: 0,
                     left: 0,
                     right: 0,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 4,
+                        horizontal: 8,
+                      ),
                       color: Colors.black.withValues(alpha: 0.45),
                       child: Row(
                         children: [
-                          const Icon(Icons.calendar_today_rounded,
-                              color: Colors.white70, size: 10),
+                          const Icon(
+                            Icons.calendar_today_rounded,
+                            color: Colors.white70,
+                            size: 10,
+                          ),
                           const SizedBox(width: 4),
                           LocalDateTimeText(
                             a.endTime,
                             showTime: false,
-                            style: const TextStyle(color: Colors.white70, fontSize: 10),
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 10,
+                            ),
                           ),
                         ],
                       ),
@@ -155,8 +199,11 @@ class _AuctionCardState extends State<AuctionCard> {
               padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
               child: Row(
                 children: [
-                  Icon(Icons.access_time_rounded,
-                      color: _countdownColor(_remaining), size: 12),
+                  Icon(
+                    Icons.access_time_rounded,
+                    color: _countdownColor(_remaining),
+                    size: 12,
+                  ),
                   const SizedBox(width: 3),
                   Text(
                     _formatTimeLeft(context, _remaining),
@@ -180,12 +227,19 @@ class _AuctionCardState extends State<AuctionCard> {
               child: Text(
                 l.highestBid,
                 style: const TextStyle(
-                    fontSize: 10, color: AppColors.textSecondary),
+                  fontSize: 10,
+                  color: AppColors.textSecondary,
+                ),
               ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
-              child: hasBids
+              child: isSilentHidden
+                  ? Text(
+                      l.silentBidsHiddenMessage,
+                      style: const TextStyle(fontSize: 11, color: AppColors.textHint),
+                    )
+                  : hasBids && highestBidPrice != null
                   ? OwnerAwarePriceText(
                       highestBidPrice,
                       a.currency,
@@ -216,20 +270,28 @@ class _AuctionCardState extends State<AuctionCard> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.home_work_rounded,
-                      color: AppColors.primary, size: 12),
+                  const Icon(
+                    Icons.home_work_rounded,
+                    color: AppColors.primary,
+                    size: 12,
+                  ),
                   const SizedBox(width: 4),
-                  Text(l.sponsored,
-                      style: const TextStyle(
-                          fontSize: 10, color: AppColors.textSecondary)),
+                  Text(
+                    l.sponsored,
+                    style: const TextStyle(
+                      fontSize: 10,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text(
                       a.sellerNickname,
                       style: const TextStyle(
-                          fontSize: 10,
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.w500),
+                        fontSize: 10,
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w500,
+                      ),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),

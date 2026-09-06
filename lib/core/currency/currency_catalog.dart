@@ -201,31 +201,11 @@ class CurrencyCatalog {
     ),
   };
 
-  static CurrencyInfo of(String code) => all[code] ?? all[baseCurrency]!;
-
-  /// Approximate units-per-1-EGP, used only when the live rates endpoint is
-  /// unreachable and no cached rates exist yet. Rough ballpark figures —
-  /// never authoritative, always superseded by the live fetch when online.
-  static const Map<String, double> fallbackRatesFromEgp = {
-    'EGP': 1.0,
-    'USD': 0.021,
-    'EUR': 0.019,
-    'SAR': 0.078,
-    'AED': 0.077,
-    'KWD': 0.0064,
-    'QAR': 0.076,
-    'BHD': 0.0078,
-    'OMR': 0.0081,
-    'JOD': 0.0149,
-    'LBP': 1870,
-    'MAD': 0.21,
-    'TND': 0.065,
-    'DZD': 2.8,
-    'LYD': 0.103,
-    'SDG': 12.6,
-    'YER': 5.2,
-    'CNY': 0.15,
-    'JPY': 3.2,
-    'GBP': 0.017,
-  };
+  static CurrencyInfo of(String code) {
+    final info = all[code];
+    if (info == null) {
+      throw ArgumentError.value(code, 'code', 'Unsupported currency code');
+    }
+    return info;
+  }
 }

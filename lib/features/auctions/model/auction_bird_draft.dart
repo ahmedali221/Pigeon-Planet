@@ -30,6 +30,7 @@ class AuctionBirdDraft {
   final String breed;
   final String notes;
   final String classification;
+  final String approximatePrice;
   final List<AuctionBirdRaceRecordDraft> raceRecords;
   final List<File> localImageFiles;
   final String? localVideoPath;
@@ -42,6 +43,7 @@ class AuctionBirdDraft {
     required this.breed,
     required this.notes,
     this.classification = '',
+    this.approximatePrice = '',
     this.raceRecords = const [],
     required this.localImageFiles,
     this.localVideoPath,

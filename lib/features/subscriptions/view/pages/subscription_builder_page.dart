@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/currency/currency_amount.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/price_text.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
@@ -118,6 +119,15 @@ class _SubscriptionBuilderViewState extends State<_SubscriptionBuilderView> {
               ar: 'حتى ${tier.templateLimit ?? 0} قوالب',
               en: 'Up to ${tier.templateLimit ?? 0} templates',
             ),
+      tier.isUnlimited
+          ? localizedText(
+              ar: 'عدد غير محدود من الطيور',
+              en: 'Unlimited birds',
+            )
+          : localizedText(
+              ar: 'حتى ${tier.birdQuota ?? 0} طيور (يدوي أو سحب ذكي)',
+              en: 'Up to ${tier.birdQuota ?? 0} birds (manual or smart-scan)',
+            ),
     ];
   }
 
@@ -126,7 +136,6 @@ class _SubscriptionBuilderViewState extends State<_SubscriptionBuilderView> {
     AddOnCodes.cloudBackup => Icons.cloud_upload_outlined,
     AddOnCodes.export => Icons.file_download_outlined,
     AddOnCodes.medicationLog => Icons.medication_outlined,
-    AddOnCodes.reminders => Icons.notifications_active_outlined,
     _ => Icons.extension_outlined,
   };
 
@@ -214,7 +223,11 @@ class _SubscriptionBuilderViewState extends State<_SubscriptionBuilderView> {
           }
           return Column(
             children: [
-              _StepHeader(step: _step, stepCount: _stepCount, runningTotal: state.runningTotal),
+              _StepHeader(
+                step: _step,
+                stepCount: _stepCount,
+                runningTotalAmounts: state.runningTotalAmounts,
+              ),
               Expanded(
                 child: PageView(
                   controller: _pageController,
@@ -283,6 +296,7 @@ class _SubscriptionBuilderViewState extends State<_SubscriptionBuilderView> {
               ),
               name: plan.name,
               priceEgp: plan.priceValue,
+              currency: plan.currency,
               period: _periodStr(l, plan.durationDays),
               color: s.color,
               lightColor: s.light,
@@ -344,6 +358,7 @@ class _SubscriptionBuilderViewState extends State<_SubscriptionBuilderView> {
               ),
               name: tier.name,
               priceEgp: tier.priceValue,
+              currency: tier.currency,
               period: _periodStr(l, state.selectedDurationPlan?.durationDays ?? 30),
               color: s.color,
               lightColor: s.light,
@@ -469,7 +484,8 @@ class _SubscriptionBuilderViewState extends State<_SubscriptionBuilderView> {
               icon: _addonIcon(addon.code),
               name: addon.name,
               description: addon.description,
-              priceEgp: addon.priceValue,
+              price: addon.priceValue,
+              currency: addon.currency,
               selected: selected,
               onChanged: (_) => context.read<SubscriptionBuilderBloc>().add(
                 BuilderAddonToggled(addon.id),
@@ -485,12 +501,12 @@ class _SubscriptionBuilderViewState extends State<_SubscriptionBuilderView> {
 class _StepHeader extends StatelessWidget {
   final int step;
   final int stepCount;
-  final double runningTotal;
+  final List<CurrencyAmount> runningTotalAmounts;
 
   const _StepHeader({
     required this.step,
     required this.stepCount,
-    required this.runningTotal,
+    required this.runningTotalAmounts,
   });
 
   @override
@@ -528,8 +544,8 @@ class _StepHeader extends StatelessWidget {
                   color: AppColors.textSecondary,
                 ),
               ),
-              PriceText(
-                runningTotal,
+              CurrencyGroupedTotal(
+                runningTotalAmounts,
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,

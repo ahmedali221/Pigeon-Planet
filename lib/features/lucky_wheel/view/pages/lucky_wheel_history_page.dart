@@ -105,6 +105,7 @@ class _SpinTile extends StatelessWidget {
         'badge' => l.prizeUsageBadge,
         'free_pedigree_upload' => l.prizeUsageFreePedigreeUpload,
         'free_pedigree_scan' => l.prizeUsageFreePedigreeScan,
+        'free_auction' => l.prizeUsageFreeAuction,
         _ => null,
       };
 
@@ -123,7 +124,11 @@ class _SpinTile extends StatelessWidget {
     final usageHint = awarded ? _usageHint(l) : null;
     final grant = spin.promotionGrant;
     final pedigreeStatus = spin.pedigreeCreditStatus;
-    final hasRewardInfo = usageHint != null || grant != null || pedigreeStatus != null;
+    final auctionCreditStatus = spin.auctionCreditStatus;
+    final hasRewardInfo = usageHint != null ||
+        grant != null ||
+        pedigreeStatus != null ||
+        auctionCreditStatus != null;
 
     return Container(
       margin: EdgeInsets.only(bottom: 10),
@@ -213,6 +218,7 @@ class _SpinTile extends StatelessWidget {
               hint: usageHint,
               grant: grant,
               pedigreeStatus: pedigreeStatus,
+              auctionCreditStatus: auctionCreditStatus,
               color: color,
             ),
           ],
@@ -228,12 +234,14 @@ class _RewardInfoBox extends StatelessWidget {
   final String? hint;
   final UserPromotionGrantModel? grant;
   final String? pedigreeStatus;
+  final String? auctionCreditStatus;
   final Color color;
 
   const _RewardInfoBox({
     required this.hint,
     required this.grant,
     required this.pedigreeStatus,
+    required this.auctionCreditStatus,
     required this.color,
   });
 
@@ -279,8 +287,17 @@ class _RewardInfoBox extends StatelessWidget {
           if (pedigreeStatus != null) ...[
             if (hint != null) SizedBox(height: 8),
             _RedeemStatusRow(
-              statusLabel: _pedigreeStatusLabel(pedigreeStatus!),
-              statusColor: _pedigreeStatusColor(pedigreeStatus!),
+              statusLabel: _creditStatusLabel(pedigreeStatus!),
+              statusColor: _creditStatusColor(pedigreeStatus!),
+              expiresAt: null,
+              onView: null,
+            ),
+          ],
+          if (auctionCreditStatus != null) ...[
+            if (hint != null) SizedBox(height: 8),
+            _RedeemStatusRow(
+              statusLabel: _creditStatusLabel(auctionCreditStatus!),
+              statusColor: _creditStatusColor(auctionCreditStatus!),
               expiresAt: null,
               onView: null,
             ),
@@ -306,14 +323,14 @@ class _RewardInfoBox extends StatelessWidget {
         _ => AppColors.textSecondary,
       };
 
-  String _pedigreeStatusLabel(String status) => switch (status) {
+  String _creditStatusLabel(String status) => switch (status) {
         'active' => localizedText(ar: 'جاهز للاستخدام', en: 'Ready to use'),
         'redeemed' => localizedText(ar: 'تم الاستخدام', en: 'Used'),
         'cancelled' => localizedText(ar: 'ملغي', en: 'Cancelled'),
         _ => status,
       };
 
-  Color _pedigreeStatusColor(String status) => switch (status) {
+  Color _creditStatusColor(String status) => switch (status) {
         'active' => AppColors.success,
         'redeemed' => AppColors.textSecondary,
         'cancelled' => AppColors.textSecondary,

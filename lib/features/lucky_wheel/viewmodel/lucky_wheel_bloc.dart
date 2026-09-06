@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/error/error_message_resolver.dart';
 import '../model/datasources/lucky_wheel_datasource.dart';
 import '../model/lucky_wheel_current_model.dart';
 import '../model/lucky_wheel_segment_model.dart';
@@ -149,7 +150,7 @@ class LuckyWheelBloc extends Bloc<LuckyWheelEvent, LuckyWheelState> {
       emit(
         state.copyWith(
           status: LuckyWheelStatus.error,
-          errorMessage: e.toString(),
+          errorMessage: resolveErrorMessage(e),
         ),
       );
     }
@@ -192,7 +193,7 @@ class LuckyWheelBloc extends Bloc<LuckyWheelEvent, LuckyWheelState> {
       emit(
         state.copyWith(
           status: LuckyWheelStatus.error,
-          errorMessage: e.toString(),
+          errorMessage: resolveErrorMessage(e),
         ),
       );
     }

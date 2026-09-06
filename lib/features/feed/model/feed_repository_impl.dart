@@ -165,4 +165,15 @@ class FeedRepositoryImpl implements FeedRepository {
       return const Left(ServerFailure());
     }
   }
+
+  @override
+  Future<Either<Failure, List<SellerModel>>> getSellerRooms(int userId) async {
+    try {
+      return Right(await _dataSource.getSellerRooms(userId));
+    } on ApiException catch (e) {
+      return Left(_map(e));
+    } catch (_) {
+      return const Left(ServerFailure());
+    }
+  }
 }

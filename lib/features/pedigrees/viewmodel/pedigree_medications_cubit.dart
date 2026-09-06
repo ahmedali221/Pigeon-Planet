@@ -75,7 +75,11 @@ class PedigreeMedicationsCubit extends Cubit<PedigreeMedicationsState> {
     );
   }
 
-  Future<void> save({int? id, required Map<String, dynamic> payload}) async {
+  /// Returns whether the save actually succeeded — callers (the add/edit
+  /// sheet) must await this and only close on `true`; on `false`,
+  /// `state.errorMessage` holds a user-facing message so the failure is
+  /// never silent, even after the list already has data.
+  Future<bool> save({int? id, required Map<String, dynamic> payload}) async {
     emit(
       state.copyWith(
         status: PedigreeMedicationsStatus.saving,
@@ -86,18 +90,22 @@ class PedigreeMedicationsCubit extends Cubit<PedigreeMedicationsState> {
         ? await _repository.createMedication(payload)
         : await _repository.updateMedication(id, payload);
 
-    await result.fold(
-      (failure) async => emit(
+    final succeeded = result.fold((failure) {
+      emit(
         state.copyWith(
           status: PedigreeMedicationsStatus.error,
           errorMessage: failure.message,
         ),
-      ),
-      (_) async => _reload(),
-    );
+      );
+      return false;
+    }, (_) => true);
+
+    if (succeeded) await _reload();
+    return succeeded;
   }
 
-  Future<void> delete(int id) async {
+  /// Returns whether the delete actually succeeded — see `save` above.
+  Future<bool> delete(int id) async {
     emit(
       state.copyWith(
         status: PedigreeMedicationsStatus.saving,
@@ -105,15 +113,18 @@ class PedigreeMedicationsCubit extends Cubit<PedigreeMedicationsState> {
       ),
     );
     final result = await _repository.deleteMedication(id);
-    await result.fold(
-      (failure) async => emit(
+    final succeeded = result.fold((failure) {
+      emit(
         state.copyWith(
           status: PedigreeMedicationsStatus.error,
           errorMessage: failure.message,
         ),
-      ),
-      (_) async => _reload(),
-    );
+      );
+      return false;
+    }, (_) => true);
+
+    if (succeeded) await _reload();
+    return succeeded;
   }
 
   Future<void> _reload() async {

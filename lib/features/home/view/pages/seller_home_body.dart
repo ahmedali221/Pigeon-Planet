@@ -15,12 +15,14 @@ class SellerHomeBody extends StatelessWidget {
   final HomeState homeState;
   final List<Map<String, dynamic>> myAuctions;
   final List<Map<String, dynamic>> announcementBanners;
+  final int? activeProfileId;
 
   const SellerHomeBody({
     super.key,
     required this.homeState,
     required this.myAuctions,
     required this.announcementBanners,
+    this.activeProfileId,
   });
 
   @override
@@ -68,8 +70,12 @@ class SellerHomeBody extends StatelessWidget {
         ),
         const SizedBox(height: 20),
 
-        // Seller's non-bird products
-        const HomeSellerMarketProductsSection(),
+        // Seller's non-bird products — keyed by the active room so
+        // switching rooms tears down and recreates its internal bloc
+        // (SellerProductsBloc lives in a BlocProvider created inside this
+        // widget, independent of HomeBloc's own refresh cycle, so nothing
+        // else tells it to refetch when the active room changes).
+        HomeSellerMarketProductsSection(key: ValueKey(activeProfileId)),
         const SizedBox(height: 20),
 
         // Error banner

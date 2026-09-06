@@ -6,12 +6,14 @@ class BirdSummaryModel {
   final String colour;
   final String description;
   final double price;
+  final double? approximatePrice;
   final String currency;
   final List<String> imageUrls;
   final String? videoUrl;
   final int? sellerId;
   final String sellerNickname;
   final bool isMarketListed;
+  final String? qrPayloadUrl;
 
   const BirdSummaryModel({
     required this.id,
@@ -21,12 +23,14 @@ class BirdSummaryModel {
     required this.colour,
     this.description = '',
     this.price = 0.0,
-    this.currency = 'EGP',
+    this.approximatePrice,
+    required this.currency,
     this.imageUrls = const [],
     this.videoUrl,
     this.sellerId,
     this.sellerNickname = '',
     this.isMarketListed = false,
+    this.qrPayloadUrl,
   });
 
   String? get thumbnailUrl => imageUrls.isNotEmpty ? imageUrls.first : null;
@@ -42,7 +46,10 @@ class BirdSummaryModel {
         price: json['price'] != null
             ? double.tryParse(json['price'].toString()) ?? 0.0
             : 0.0,
-        currency: json['currency'] as String? ?? 'EGP',
+        approximatePrice: json['approximate_price'] != null
+            ? double.tryParse(json['approximate_price'].toString())
+            : null,
+        currency: json['currency'] as String,
         imageUrls: (json['media'] as List<dynamic>? ?? [])
             .whereType<Map<String, dynamic>>()
             .where((m) => (m['media_type'] as String? ?? 'image') == 'image')
@@ -58,5 +65,6 @@ class BirdSummaryModel {
         sellerId: json['seller_id'] as int? ?? json['owner'] as int?,
         sellerNickname: json['seller_nickname'] as String? ?? '',
         isMarketListed: json['is_market_listed'] as bool? ?? false,
+        qrPayloadUrl: json['qr_payload_url'] as String?,
       );
 }

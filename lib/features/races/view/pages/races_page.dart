@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
+import '../../../../../core/utils/repaint_boundary_exporter.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../../home/view/widgets/welcome_tape_bar.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -797,18 +798,91 @@ class _ActionButtons extends StatelessWidget {
 
 // ── Result card ───────────────────────────────────────────────────────────────
 
-class _ResultRow extends StatelessWidget {
+class _ResultRow extends StatefulWidget {
   final RaceResultModel result;
   final VoidCallback? onTap;
 
   const _ResultRow({required this.result, this.onTap});
 
   @override
+  State<_ResultRow> createState() => _ResultRowState();
+}
+
+class _ResultRowState extends State<_ResultRow> {
+  final _repaintKey = GlobalKey();
+  bool _busy = false;
+
+  RaceResultModel get result => widget.result;
+  VoidCallback? get onTap => widget.onTap;
+
+  String get _fileNameBase =>
+      'race_result_${result.raceId ?? result.competitorName.hashCode}';
+
+  Future<Uint8List?> _captureOrShowError() async {
+    final bytes = await RepaintBoundaryExporter.capture(_repaintKey);
+    if (bytes == null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).migratedText199)),
+      );
+    }
+    return bytes;
+  }
+
+  Future<void> _save() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final bytes = await _captureOrShowError();
+      if (bytes == null || !mounted) return;
+      final timestamp = DateTime.now().millisecondsSinceEpoch;
+      await RepaintBoundaryExporter.saveToAppDir(
+        bytes,
+        subDir: 'pigeon_race_results',
+        fileName: '${_fileNameBase}_$timestamp',
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).migratedText198),
+          backgroundColor: Colors.green,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).migratedText199)),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _share() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final bytes = await _captureOrShowError();
+      if (bytes == null || !mounted) return;
+      await RepaintBoundaryExporter.share(bytes, fileName: _fileNameBase);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).migratedText199)),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return GestureDetector(
       onTap: onTap,
-      child: Container(
+      child: RepaintBoundary(
+        key: _repaintKey,
+        child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
@@ -887,6 +961,30 @@ class _ResultRow extends StatelessWidget {
                       ),
                     ),
                   ],
+                  _busy
+                      ? const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 8),
+                          child: SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        )
+                      : Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _RowActionIcon(
+                              icon: Icons.share_rounded,
+                              tooltip: l10n.share,
+                              onTap: _share,
+                            ),
+                            _RowActionIcon(
+                              icon: Icons.download_rounded,
+                              tooltip: l10n.save3,
+                              onTap: _save,
+                            ),
+                          ],
+                        ),
                   if (onTap != null) ...[
                     const SizedBox(width: 4),
                     Icon(
@@ -1082,6 +1180,34 @@ class _ResultRow extends StatelessWidget {
               ),
             ],
           ],
+        ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RowActionIcon extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  const _RowActionIcon({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(4),
+          child: Icon(icon, size: 16, color: AppColors.primary),
         ),
       ),
     );

@@ -16,12 +16,18 @@ class CustomerHomeBody extends StatelessWidget {
   final List<Map<String, dynamic>> endingSoon;
   final List<Map<String, dynamic>> announcementBanners;
 
+  /// Fired by a live countdown card (Coming Soon or Ending Soon) the
+  /// instant it hits zero, so the caller can reload the feed and reflect
+  /// the auction's new status.
+  final VoidCallback? onAuctionStatusChanged;
+
   const CustomerHomeBody({
     super.key,
     required this.homeState,
     required this.activeAuctions,
     required this.endingSoon,
     required this.announcementBanners,
+    this.onAuctionStatusChanged,
   });
 
   @override
@@ -63,14 +69,20 @@ class CustomerHomeBody extends StatelessWidget {
         if (homeState.comingSoonLoading)
           const HomeComingSoonSkeleton()
         else
-          HomeComingSoonSection(auctions: homeState.comingSoonAuctions),
+          HomeComingSoonSection(
+            auctions: homeState.comingSoonAuctions,
+            onAuctionStarted: onAuctionStatusChanged,
+          ),
         const SizedBox(height: 20),
 
         // Ending soon
         if (homeState.endingSoonLoading)
           const HomeEndingSoonSkeleton()
         else if (endingSoon.isNotEmpty)
-          HomeAuctionsSection(auctions: endingSoon),
+          HomeAuctionsSection(
+            auctions: endingSoon,
+            onAuctionEnded: onAuctionStatusChanged,
+          ),
         if (homeState.endingSoonLoading || endingSoon.isNotEmpty)
           const SizedBox(height: 20),
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/widgets/home_list_controls.dart';
@@ -11,7 +13,16 @@ import '../../../../l10n/app_localizations.dart';
 class HomeComingSoonSection extends StatefulWidget {
   final List<AuctionModel> auctions;
 
-  const HomeComingSoonSection({super.key, required this.auctions});
+  /// Fired once (per card) the moment its "starts in" countdown hits zero —
+  /// the parent should reload the home feed so the auction moves out of
+  /// this section (it's no longer `start_time > now`) and into Active.
+  final VoidCallback? onAuctionStarted;
+
+  const HomeComingSoonSection({
+    super.key,
+    required this.auctions,
+    this.onAuctionStarted,
+  });
 
   @override
   State<HomeComingSoonSection> createState() => _HomeComingSoonSectionState();
@@ -203,7 +214,10 @@ class _HomeComingSoonSectionState extends State<HomeComingSoonSection> {
             itemCount: filtered.length,
             itemWidthFactor: 0.85,
             useIntrinsicHeight: true,
-            itemBuilder: (context, i) => _ComingSoonCard(auction: filtered[i]),
+            itemBuilder: (context, i) => _ComingSoonCard(
+              auction: filtered[i],
+              onExpired: widget.onAuctionStarted,
+            ),
           )
         else
           HomeResponsiveGrid(
@@ -211,7 +225,10 @@ class _HomeComingSoonSectionState extends State<HomeComingSoonSection> {
                 ? _displayCount
                 : filtered.length,
             columnsFor: (w) => w < 680 ? 1 : 2,
-            itemBuilder: (context, i) => _ComingSoonCard(auction: filtered[i]),
+            itemBuilder: (context, i) => _ComingSoonCard(
+              auction: filtered[i],
+              onExpired: widget.onAuctionStarted,
+            ),
           ),
 
         const SizedBox(height: 14),
@@ -227,16 +244,71 @@ class _HomeComingSoonSectionState extends State<HomeComingSoonSection> {
 }
 
 // ── Coming soon card ─────────────────────────────────────────────────────────
-class _ComingSoonCard extends StatelessWidget {
+class _ComingSoonCard extends StatefulWidget {
   final AuctionModel auction;
 
-  const _ComingSoonCard({required this.auction});
+  /// Fired once, the instant the live countdown reaches zero.
+  final VoidCallback? onExpired;
 
-  ({int days, int hours, int minutes, int seconds}) _breakdown(AuctionModel a) {
-    final remaining =
-        a.timeRemaining ??
-        a.endTime.difference(DateTime.now()).inSeconds.clamp(0, 999999999);
-    final secs = remaining.clamp(0, 999999999);
+  const _ComingSoonCard({required this.auction, this.onExpired});
+
+  @override
+  State<_ComingSoonCard> createState() => _ComingSoonCardState();
+}
+
+class _ComingSoonCardState extends State<_ComingSoonCard> {
+  Timer? _timer;
+  int _secondsLeft = 0;
+  bool _expiredFired = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _secondsLeft = _computeSecondsLeft();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+  }
+
+  @override
+  void didUpdateWidget(covariant _ComingSoonCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.auction.startTime != widget.auction.startTime) {
+      _expiredFired = false;
+      _secondsLeft = _computeSecondsLeft();
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  /// These cards represent auctions that haven't started yet (see
+  /// `HomeBloc._loadComingSoon`, backed by `/auctions/upcoming/` which only
+  /// returns `start_time > now`), so the countdown must count down to
+  /// `startTime` — "starts in X" — not `endTime`/`timeRemaining` (that's
+  /// time-until-it-ends, the wrong direction for a not-yet-live auction and
+  /// the reason this used to show 00:00:00:00 once the auction's end_time
+  /// had already passed).
+  int _computeSecondsLeft() => widget.auction.startTime
+      .difference(DateTime.now())
+      .inSeconds
+      .clamp(0, 999999999);
+
+  void _tick() {
+    if (!mounted) return;
+    final secs = _computeSecondsLeft();
+    setState(() => _secondsLeft = secs);
+    // Edge-triggered: fire exactly once when the auction goes live, so the
+    // parent can reload the feed and move it into the Active section.
+    if (secs <= 0 && !_expiredFired) {
+      _expiredFired = true;
+      widget.onExpired?.call();
+    }
+  }
+
+  ({int days, int hours, int minutes, int seconds}) get _breakdown {
+    final secs = _secondsLeft;
     return (
       days: secs ~/ 86400,
       hours: (secs % 86400) ~/ 3600,
@@ -247,6 +319,7 @@ class _ComingSoonCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final auction = widget.auction;
     final bird = auction.items.isNotEmpty ? auction.items.first.bird : null;
     final isMale = bird?.gender == 'male';
     final ring = bird?.ringNumber ?? '';
@@ -264,7 +337,7 @@ class _ComingSoonCard extends StatelessWidget {
     final thumbnailUrl = (auction.thumbnailUrl?.isNotEmpty == true)
         ? auction.thumbnailUrl
         : bird?.thumbnailUrl;
-    final t = _breakdown(auction);
+    final t = _breakdown;
 
     return GestureDetector(
       onTap: () => Navigator.push(
@@ -473,15 +546,24 @@ class _ComingSoonCard extends StatelessWidget {
                               color: AppColors.textSecondary,
                             ),
                           ),
-                          DualPriceText(
-                            price,
-                            auction.currency,
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.primary,
+                          if (price != null)
+                            DualPriceText(
+                              price,
+                              auction.currency,
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.primary,
+                              ),
+                            )
+                          else
+                            Text(
+                              AppLocalizations.of(context).silentPriceHiddenLabel,
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColors.textSecondary,
+                              ),
                             ),
-                          ),
                         ],
                       ),
                     ],

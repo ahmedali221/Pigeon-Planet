@@ -9,7 +9,6 @@ import '../../features/auctions/model/datasources/auctions_remote_datasource.dar
 import '../../features/auctions/model/datasources/real_auctions_remote_datasource.dart';
 import '../../features/auctions/model/auctions_repository.dart';
 import '../../features/auctions/model/auctions_repository_impl.dart';
-import '../../features/auctions/viewmodel/auction_entry_deposit_bloc.dart';
 import '../../features/auctions/viewmodel/auction_wins_bloc.dart';
 import '../../features/auctions/viewmodel/auctions_bloc.dart';
 import '../../features/market/model/datasources/market_remote_datasource.dart';
@@ -17,6 +16,7 @@ import '../../features/market/model/datasources/real_market_remote_datasource.da
 import '../../features/market/model/market_repository.dart';
 import '../../features/market/model/market_repository_impl.dart';
 import '../../features/market/viewmodel/market_bloc.dart';
+import '../../features/rooms/viewmodel/room_bloc.dart';
 import '../../features/pigeon_id/model/datasources/pigeon_remote_datasource.dart';
 import '../../features/pigeon_id/model/datasources/real_pigeon_remote_datasource.dart';
 import '../../features/pigeon_id/model/pigeon_repository.dart';
@@ -42,8 +42,6 @@ import '../../features/home/viewmodel/home_bloc.dart';
 import '../../features/notifications/model/datasources/notifications_remote_datasource.dart';
 import '../../features/subscription/model/datasources/subscription_packages_remote_datasource.dart';
 import '../../features/subscription/viewmodel/packages_bloc.dart';
-import '../../features/pedigree_packages/model/datasources/pedigree_packages_remote_datasource.dart';
-import '../../features/pedigree_packages/viewmodel/pedigree_packages_bloc.dart';
 import '../../features/subscriptions/model/datasources/subscriptions_remote_datasource.dart';
 import '../../features/subscriptions/model/datasources/real_subscriptions_remote_datasource.dart';
 import '../../features/subscriptions/viewmodel/subscription_builder_bloc.dart';
@@ -80,6 +78,7 @@ import '../../features/insights/model/datasources/insights_remote_datasource.dar
 import '../../features/insights/model/insights_repository.dart';
 import '../../features/insights/model/insights_repository_impl.dart';
 import '../../features/insights/viewmodel/insights_bloc.dart';
+import '../../features/insights/viewmodel/loft_overview_cubit.dart';
 import '../../features/notifications/model/notifications_repository.dart';
 import '../../features/notifications/model/notifications_repository_impl.dart';
 import '../../features/notifications/viewmodel/app_notifications_cubit.dart';
@@ -141,6 +140,10 @@ import '../../features/electronic_clocks/model/clocks_repository.dart';
 import '../../features/electronic_clocks/model/clocks_repository_impl.dart';
 import '../../features/electronic_clocks/viewmodel/clocks_bloc.dart';
 import '../../features/electronic_clocks/viewmodel/agent_request_bloc.dart';
+import '../../features/favorites/model/datasources/favorites_remote_datasource.dart';
+import '../../features/favorites/model/datasources/real_favorites_remote_datasource.dart';
+import '../../features/favorites/model/favorites_repository.dart';
+import '../../features/favorites/model/favorites_repository_impl.dart';
 import '../../features/sponsors/model/datasources/sponsors_remote_datasource.dart';
 import '../../features/sponsors/model/datasources/real_sponsors_remote_datasource.dart';
 import '../../features/sponsors/model/sponsors_repository.dart';
@@ -151,6 +154,11 @@ import '../../features/sponsors/model/datasources/real_seller_sponsors_remote_da
 import '../../features/sponsors/model/seller_sponsors_repository.dart';
 import '../../features/sponsors/model/seller_sponsors_repository_impl.dart';
 import '../../features/sponsors/viewmodel/seller_sponsors_bloc.dart';
+import '../../features/advertise/model/datasources/advertise_remote_datasource.dart';
+import '../../features/advertise/model/datasources/real_advertise_remote_datasource.dart';
+import '../../features/advertise/model/repositories/advertise_repository.dart';
+import '../../features/advertise/model/repositories/advertise_repository_impl.dart';
+import '../../features/advertise/viewmodel/advertise_cubit.dart';
 import '../../features/support/model/datasources/support_remote_datasource.dart';
 import '../../features/support/model/datasources/real_support_remote_datasource.dart';
 import '../../features/support/model/repositories/support_repository.dart';
@@ -186,17 +194,31 @@ void setupDependencies() {
     () => AuctionsRepositoryImpl(sl()),
   );
   sl.registerFactory(
-    () => AuctionsBloc(repository: sl(), racesRepository: sl()),
+    () => AuctionsBloc(
+      repository: sl(),
+      racesRepository: sl(),
+      favoritesRepository: sl(),
+    ),
   );
   sl.registerFactory(() => AuctionWinsBloc(repository: sl()));
-  sl.registerFactory(() => AuctionEntryDepositBloc(repository: sl()));
 
   // ── Market ────────────────────────────────────────────────────────────────
   sl.registerLazySingleton<MarketRemoteDataSource>(
     () => RealMarketRemoteDataSource(sl()),
   );
   sl.registerLazySingleton<MarketRepository>(() => MarketRepositoryImpl(sl()));
-  sl.registerFactory(() => MarketBloc(repository: sl()));
+  sl.registerFactory(
+    () => MarketBloc(
+      repository: sl(),
+      favoritesRepository: sl(),
+      currencyCubit: sl(),
+    ),
+  );
+
+  // ── Rooms (customer-facing seller-room content) ─────────────────────────────
+  sl.registerFactory(
+    () => RoomBloc(auctionsRepository: sl(), marketRepository: sl()),
+  );
 
   // ── Pigeon ID ─────────────────────────────────────────────────────────────
   sl.registerLazySingleton<PigeonRemoteDataSource>(
@@ -292,10 +314,6 @@ void setupDependencies() {
     () => RealSubscriptionPackagesRemoteDataSource(sl()),
   );
   sl.registerFactory(() => PackagesBloc(datasource: sl()));
-  sl.registerLazySingleton<PedigreePackagesRemoteDataSource>(
-    () => RealPedigreePackagesRemoteDataSource(sl()),
-  );
-  sl.registerFactory(() => PedigreePackagesBloc(datasource: sl()));
   sl.registerLazySingleton<SubscriptionsRemoteDataSource>(
     () => RealSubscriptionsRemoteDataSource(sl()),
   );
@@ -357,6 +375,7 @@ void setupDependencies() {
     () => InsightsRepositoryImpl(sl()),
   );
   sl.registerFactory(() => InsightsBloc(repository: sl()));
+  sl.registerFactory(() => LoftOverviewCubit(repository: sl()));
 
   // ── Pedigrees ─────────────────────────────────────────────────────────────
   sl.registerLazySingleton<PedigreesRemoteDataSource>(
@@ -430,6 +449,7 @@ void setupDependencies() {
       pointsRemote: sl(),
       notificationsCubit: sl(),
       activationCubit: sl(),
+      currencyCubit: sl(),
     ),
   );
 
@@ -485,6 +505,14 @@ void setupDependencies() {
   );
   sl.registerFactory(() => SellerSponsorsBloc(repository: sl()));
 
+  // ── Favorites ─────────────────────────────────────────────────────────────
+  sl.registerLazySingleton<FavoritesRemoteDataSource>(
+    () => RealFavoritesRemoteDataSource(sl()),
+  );
+  sl.registerLazySingleton<FavoritesRepository>(
+    () => FavoritesRepositoryImpl(sl()),
+  );
+
   // ── Support ───────────────────────────────────────────────────────────────
   sl.registerLazySingleton<SupportRemoteDataSource>(
     () => RealSupportRemoteDataSource(sl()),
@@ -493,4 +521,13 @@ void setupDependencies() {
     () => SupportRepositoryImpl(sl()),
   );
   sl.registerFactory(() => SupportCubit(repository: sl()));
+
+  // ── Advertise ─────────────────────────────────────────────────────────────
+  sl.registerLazySingleton<AdvertiseRemoteDataSource>(
+    () => RealAdvertiseRemoteDataSource(sl()),
+  );
+  sl.registerLazySingleton<AdvertiseRepository>(
+    () => AdvertiseRepositoryImpl(sl()),
+  );
+  sl.registerFactory(() => AdvertiseCubit(repository: sl()));
 }

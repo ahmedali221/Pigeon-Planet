@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/widgets/home_list_controls.dart';
@@ -10,7 +12,16 @@ import 'package:pigeon_planet/core/locale/localized_text.dart';
 class HomeAuctionsSection extends StatefulWidget {
   final List<Map<String, dynamic>> auctions;
 
-  const HomeAuctionsSection({super.key, required this.auctions});
+  /// Fired once (per card) the moment its "ends in" countdown hits zero —
+  /// the parent should reload the home feed so the auction drops out of
+  /// this section once the backend reports it as no longer active.
+  final VoidCallback? onAuctionEnded;
+
+  const HomeAuctionsSection({
+    super.key,
+    required this.auctions,
+    this.onAuctionEnded,
+  });
 
   @override
   State<HomeAuctionsSection> createState() => _HomeAuctionsSectionState();
@@ -115,7 +126,9 @@ class _HomeAuctionsSectionState extends State<HomeAuctionsSection> {
                 : (filtered.length > _displayCount
                       ? _displayCount
                       : filtered.length);
-            return AppLocalizations.of(context).view8(shown, widget.auctions.length);
+            return AppLocalizations.of(
+              context,
+            ).view8(shown, widget.auctions.length);
           }(),
         ),
 
@@ -129,7 +142,10 @@ class _HomeAuctionsSectionState extends State<HomeAuctionsSection> {
             itemCount: filtered.length,
             itemWidthFactor: 0.67,
             useIntrinsicHeight: true,
-            itemBuilder: (context, i) => _AuctionCard(auction: filtered[i]),
+            itemBuilder: (context, i) => _AuctionCard(
+              auction: filtered[i],
+              onExpired: widget.onAuctionEnded,
+            ),
           )
         else
           // ── Responsive grid ───────────────────────────────────────────────
@@ -139,24 +155,91 @@ class _HomeAuctionsSectionState extends State<HomeAuctionsSection> {
                 : filtered.length,
             columnsFor: (w) => w < 680 ? 1 : 2,
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemBuilder: (context, i) => _AuctionCard(auction: filtered[i]),
+            itemBuilder: (context, i) => _AuctionCard(
+              auction: filtered[i],
+              onExpired: widget.onAuctionEnded,
+            ),
           ),
       ],
     );
   }
 }
 
-class _AuctionCard extends StatelessWidget {
+class _AuctionCard extends StatefulWidget {
   final Map<String, dynamic> auction;
 
-  const _AuctionCard({required this.auction});
+  /// Fired once, the instant the live countdown reaches zero.
+  final VoidCallback? onExpired;
+
+  const _AuctionCard({required this.auction, this.onExpired});
+
+  @override
+  State<_AuctionCard> createState() => _AuctionCardState();
+}
+
+class _AuctionCardState extends State<_AuctionCard> {
+  Timer? _timer;
+  int _secondsLeft = 0;
+  bool _expiredFired = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _secondsLeft = _computeSecondsLeft();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+  }
+
+  @override
+  void didUpdateWidget(covariant _AuctionCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.auction['endTime'] != widget.auction['endTime']) {
+      _expiredFired = false;
+      _secondsLeft = _computeSecondsLeft();
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  int _computeSecondsLeft() {
+    final endTime = widget.auction['endTime'] as DateTime?;
+    if (endTime == null) return 0;
+    return endTime.difference(DateTime.now()).inSeconds.clamp(0, 999999999);
+  }
+
+  void _tick() {
+    if (!mounted) return;
+    final secs = _computeSecondsLeft();
+    setState(() => _secondsLeft = secs);
+    // Edge-triggered: fire exactly once when the auction ends, so the
+    // parent can reload the feed and drop it from this section.
+    if (secs <= 0 && !_expiredFired) {
+      _expiredFired = true;
+      widget.onExpired?.call();
+    }
+  }
+
+  ({String days, String hours, String minutes, String seconds}) get _breakdown {
+    final secs = _secondsLeft;
+    return (
+      days: '${secs ~/ 86400}',
+      hours: ((secs % 86400) ~/ 3600).toString().padLeft(2, '0'),
+      minutes: ((secs % 3600) ~/ 60).toString().padLeft(2, '0'),
+      seconds: (secs % 60).toString().padLeft(2, '0'),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final auction = widget.auction;
     final auctionId = auction['id'] as int?;
     final thumbnailUrl = auction['thumbnailUrl'] as String?;
     final placeholderColor = Color(auction['color'] as int);
     final l = AppLocalizations.of(context);
+    final t = _breakdown;
 
     return GestureDetector(
       onTap: auctionId != null
@@ -281,25 +364,13 @@ class _AuctionCard extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        _CountdownUnit(
-                          value: auction['seconds'] as String,
-                          label: l.thanya,
-                        ),
+                        _CountdownUnit(value: t.seconds, label: l.thanya),
                         _sep(),
-                        _CountdownUnit(
-                          value: auction['minutes'] as String,
-                          label: l.dqyqa,
-                        ),
+                        _CountdownUnit(value: t.minutes, label: l.dqyqa),
                         _sep(),
-                        _CountdownUnit(
-                          value: auction['hours'] as String,
-                          label: l.saaa2,
-                        ),
+                        _CountdownUnit(value: t.hours, label: l.saaa2),
                         _sep(),
-                        _CountdownUnit(
-                          value: auction['days'] as String,
-                          label: l.ywm2,
-                        ),
+                        _CountdownUnit(value: t.days, label: l.ywm2),
                       ],
                     ),
                   ),
@@ -379,7 +450,7 @@ class _AuctionCard extends StatelessWidget {
                           ),
                           DualPriceText(
                             (auction['price'] as num?) ?? 0,
-                            auction['currency'] as String? ?? 'EGP',
+                            auction['currency'] as String,
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,

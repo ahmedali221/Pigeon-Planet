@@ -32,8 +32,8 @@ class CartRepositoryImpl implements CartRepository {
       _wrapVoid(_dataSource.clearCart);
 
   @override
-  Future<Either<Failure, OrderModel>> checkout() =>
-      _wrap(_dataSource.checkout);
+  Future<Either<Failure, OrderModel>> checkout({int? promotionGrantId}) =>
+      _wrap(() => _dataSource.checkout(promotionGrantId: promotionGrantId));
 
   @override
   Future<Either<Failure, OrderModel>> createOrderFromItems(

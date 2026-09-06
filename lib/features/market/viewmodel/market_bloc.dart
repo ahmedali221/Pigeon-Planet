@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/currency/currency_cubit.dart';
+import '../../favorites/model/favorites_repository.dart';
 import '../model/cashback_offer_model.dart';
 import '../model/category_model.dart';
 import '../model/discount_offer_model.dart';
@@ -14,10 +16,17 @@ part 'market_state.dart';
 
 class MarketBloc extends Bloc<MarketEvent, MarketState> {
   final MarketRepository _repository;
+  final FavoritesRepository _favoritesRepository;
+  final CurrencyCubit _currencyCubit;
 
-  MarketBloc({required MarketRepository repository})
-      : _repository = repository,
-        super(const MarketState()) {
+  MarketBloc({
+    required MarketRepository repository,
+    required FavoritesRepository favoritesRepository,
+    required CurrencyCubit currencyCubit,
+  }) : _repository = repository,
+       _favoritesRepository = favoritesRepository,
+       _currencyCubit = currencyCubit,
+       super(const MarketState()) {
     on<MarketStarted>(_onStarted);
     on<MarketCategorySelected>(_onCategorySelected);
     on<MarketSearchChanged>(_onSearchChanged);
@@ -31,16 +40,24 @@ class MarketBloc extends Bloc<MarketEvent, MarketState> {
     on<MarketSortChanged>(_onSortChanged);
   }
 
+  List<ProductModel> get _fallbackProducts {
+    final currency = _currencyCubit.state.currencyCode;
+    if (currency.isEmpty) return const [];
+    return MarketMockData.products(currency);
+  }
+
   Future<void> _onStarted(
     MarketStarted event,
     Emitter<MarketState> emit,
   ) async {
     final categories = MarketMockData.categories;
-    emit(state.copyWith(
-      status: MarketStatus.loading,
-      categories: categories,
-      feedLoading: true,
-    ));
+    emit(
+      state.copyWith(
+        status: MarketStatus.loading,
+        categories: categories,
+        feedLoading: true,
+      ),
+    );
 
     // Kick off all network requests in parallel
     final allCategoryFuts = categories
@@ -71,43 +88,49 @@ class MarketBloc extends Bloc<MarketEvent, MarketState> {
 
     if (firstResult != null) {
       firstResult.fold(
-        (f) => emit(state.copyWith(
-          status: MarketStatus.categoriesLoaded,
-          allProducts: MarketMockData.products,
-          filteredProducts: MarketMockData.products
-              .where((p) => p.categoryId == categories.first.id)
-              .toList(),
-          selectedCategory: categories.first,
-          discountOffers: discounts,
-          cashbackOffers: cashbacks,
-          feedProducts: feedData?.products ?? [],
-          feedCursor: feedData?.nextCursor,
-          feedHasMore: feedData?.nextCursor != null,
-          feedLoading: false,
-          totalProductsCount: totalCount,
-        )),
-        (products) => emit(state.copyWith(
-          status: MarketStatus.productsLoaded,
-          allProducts: products,
-          filteredProducts: products,
-          selectedCategory: categories.first,
-          discountOffers: discounts,
-          cashbackOffers: cashbacks,
-          feedProducts: feedData?.products ?? [],
-          feedCursor: feedData?.nextCursor,
-          feedHasMore: feedData?.nextCursor != null,
-          feedLoading: false,
-          totalProductsCount: totalCount,
-        )),
+        (f) => emit(
+          state.copyWith(
+            status: MarketStatus.categoriesLoaded,
+            allProducts: _fallbackProducts,
+            filteredProducts: _fallbackProducts
+                .where((p) => p.categoryId == categories.first.id)
+                .toList(),
+            selectedCategory: categories.first,
+            discountOffers: discounts,
+            cashbackOffers: cashbacks,
+            feedProducts: feedData?.products ?? [],
+            feedCursor: feedData?.nextCursor,
+            feedHasMore: feedData?.nextCursor != null,
+            feedLoading: false,
+            totalProductsCount: totalCount,
+          ),
+        ),
+        (products) => emit(
+          state.copyWith(
+            status: MarketStatus.productsLoaded,
+            allProducts: products,
+            filteredProducts: products,
+            selectedCategory: categories.first,
+            discountOffers: discounts,
+            cashbackOffers: cashbacks,
+            feedProducts: feedData?.products ?? [],
+            feedCursor: feedData?.nextCursor,
+            feedHasMore: feedData?.nextCursor != null,
+            feedLoading: false,
+            totalProductsCount: totalCount,
+          ),
+        ),
       );
     } else {
-      emit(state.copyWith(
-        status: MarketStatus.categoriesLoaded,
-        discountOffers: discounts,
-        cashbackOffers: cashbacks,
-        feedLoading: false,
-        totalProductsCount: totalCount,
-      ));
+      emit(
+        state.copyWith(
+          status: MarketStatus.categoriesLoaded,
+          discountOffers: discounts,
+          cashbackOffers: cashbacks,
+          feedLoading: false,
+          totalProductsCount: totalCount,
+        ),
+      );
     }
   }
 
@@ -115,11 +138,13 @@ class MarketBloc extends Bloc<MarketEvent, MarketState> {
     MarketCategorySelected event,
     Emitter<MarketState> emit,
   ) async {
-    emit(state.copyWith(
-      status: MarketStatus.loading,
-      selectedCategory: event.category,
-      searchQuery: '',
-    ));
+    emit(
+      state.copyWith(
+        status: MarketStatus.loading,
+        selectedCategory: event.category,
+        searchQuery: '',
+      ),
+    );
 
     final result = await _repository.getProducts(
       event.category.id,
@@ -127,20 +152,24 @@ class MarketBloc extends Bloc<MarketEvent, MarketState> {
     );
     result.fold(
       (f) {
-        final fallback = MarketMockData.products
+        final fallback = _fallbackProducts
             .where((p) => p.categoryId == event.category.id)
             .toList();
-        emit(state.copyWith(
-          status: MarketStatus.productsLoaded,
-          allProducts: fallback,
-          filteredProducts: fallback,
-        ));
+        emit(
+          state.copyWith(
+            status: MarketStatus.productsLoaded,
+            allProducts: fallback,
+            filteredProducts: fallback,
+          ),
+        );
       },
-      (products) => emit(state.copyWith(
-        status: MarketStatus.productsLoaded,
-        allProducts: products,
-        filteredProducts: products,
-      )),
+      (products) => emit(
+        state.copyWith(
+          status: MarketStatus.productsLoaded,
+          allProducts: products,
+          filteredProducts: products,
+        ),
+      ),
     );
   }
 
@@ -157,10 +186,9 @@ class MarketBloc extends Bloc<MarketEvent, MarketState> {
       final result = await _repository.getProducts(state.selectedCategory!.id);
       result.fold(
         (_) {},
-        (products) => emit(state.copyWith(
-          allProducts: products,
-          filteredProducts: products,
-        )),
+        (products) => emit(
+          state.copyWith(allProducts: products, filteredProducts: products),
+        ),
       );
       return;
     }
@@ -172,8 +200,10 @@ class MarketBloc extends Bloc<MarketEvent, MarketState> {
       return;
     }
 
-    final result =
-        await _repository.getProducts(state.selectedCategory!.id, query: q);
+    final result = await _repository.getProducts(
+      state.selectedCategory!.id,
+      query: q,
+    );
     result.fold(
       (_) {
         final filtered = state.allProducts
@@ -181,10 +211,9 @@ class MarketBloc extends Bloc<MarketEvent, MarketState> {
             .toList();
         emit(state.copyWith(filteredProducts: filtered));
       },
-      (products) => emit(state.copyWith(
-        allProducts: products,
-        filteredProducts: products,
-      )),
+      (products) => emit(
+        state.copyWith(allProducts: products, filteredProducts: products),
+      ),
     );
   }
 
@@ -193,22 +222,26 @@ class MarketBloc extends Bloc<MarketEvent, MarketState> {
     Emitter<MarketState> emit,
   ) async {
     if (state.selectedCategory == null) return;
-    emit(state.copyWith(
-      status: MarketStatus.loading,
-      activeOrdering: event.ordering,
-      clearOrdering: event.ordering == null,
-    ));
+    emit(
+      state.copyWith(
+        status: MarketStatus.loading,
+        activeOrdering: event.ordering,
+        clearOrdering: event.ordering == null,
+      ),
+    );
     final result = await _repository.getProducts(
       state.selectedCategory!.id,
       ordering: event.ordering,
     );
     result.fold(
       (_) {},
-      (products) => emit(state.copyWith(
-        status: MarketStatus.productsLoaded,
-        allProducts: products,
-        filteredProducts: products,
-      )),
+      (products) => emit(
+        state.copyWith(
+          status: MarketStatus.productsLoaded,
+          allProducts: products,
+          filteredProducts: products,
+        ),
+      ),
     );
   }
 
@@ -222,24 +255,25 @@ class MarketBloc extends Bloc<MarketEvent, MarketState> {
     final result = await _repository.getFeedMarket(cursor: state.feedCursor);
     result.fold(
       (_) => emit(state.copyWith(feedLoading: false)),
-      (data) => emit(state.copyWith(
-        feedProducts: [...state.feedProducts, ...data.products],
-        feedCursor: data.nextCursor,
-        feedHasMore: data.nextCursor != null,
-        feedLoading: false,
-      )),
+      (data) => emit(
+        state.copyWith(
+          feedProducts: [...state.feedProducts, ...data.products],
+          feedCursor: data.nextCursor,
+          feedHasMore: data.nextCursor != null,
+          feedLoading: false,
+        ),
+      ),
     );
   }
 
-  void _onProductOpened(
-    MarketProductOpened event,
-    Emitter<MarketState> emit,
-  ) {
-    emit(state.copyWith(
-      status: MarketStatus.productDetail,
-      selectedProduct: event.product,
-      quantity: 1,
-    ));
+  void _onProductOpened(MarketProductOpened event, Emitter<MarketState> emit) {
+    emit(
+      state.copyWith(
+        status: MarketStatus.productDetail,
+        selectedProduct: event.product,
+        quantity: 1,
+      ),
+    );
   }
 
   void _onWeightSelected(
@@ -269,29 +303,46 @@ class MarketBloc extends Bloc<MarketEvent, MarketState> {
     emit(state.copyWith(cartCount: state.cartCount + state.quantity));
   }
 
-  void _onFavoriteToggled(
+  Future<void> _onFavoriteToggled(
     MarketFavoriteToggled event,
+    Emitter<MarketState> emit,
+  ) async {
+    _applyFavorite(event.productId, (p) => !p.isFavorite, emit);
+
+    final assetId = int.tryParse(event.productId);
+    if (assetId == null) return;
+
+    final result = await _favoritesRepository.toggleFavorite(assetId: assetId);
+    result.fold(
+      // Revert the optimistic flip on failure.
+      (_) => _applyFavorite(event.productId, (p) => !p.isFavorite, emit),
+      (isFavorited) =>
+          _applyFavorite(event.productId, (_) => isFavorited, emit),
+    );
+  }
+
+  void _applyFavorite(
+    String productId,
+    bool Function(ProductModel) nextValue,
     Emitter<MarketState> emit,
   ) {
     final updated = state.allProducts.map((p) {
-      return p.id == event.productId
-          ? p.copyWith(isFavorite: !p.isFavorite)
-          : p;
+      return p.id == productId ? p.copyWith(isFavorite: nextValue(p)) : p;
     }).toList();
     final updatedFiltered = state.filteredProducts.map((p) {
-      return p.id == event.productId
-          ? p.copyWith(isFavorite: !p.isFavorite)
-          : p;
+      return p.id == productId ? p.copyWith(isFavorite: nextValue(p)) : p;
     }).toList();
-    final updatedSelected =
-        state.selectedProduct?.id == event.productId
-            ? state.selectedProduct!
-                .copyWith(isFavorite: !state.selectedProduct!.isFavorite)
-            : state.selectedProduct;
-    emit(state.copyWith(
-      allProducts: updated,
-      filteredProducts: updatedFiltered,
-      selectedProduct: updatedSelected,
-    ));
+    final updatedSelected = state.selectedProduct?.id == productId
+        ? state.selectedProduct!.copyWith(
+            isFavorite: nextValue(state.selectedProduct!),
+          )
+        : state.selectedProduct;
+    emit(
+      state.copyWith(
+        allProducts: updated,
+        filteredProducts: updatedFiltered,
+        selectedProduct: updatedSelected,
+      ),
+    );
   }
 }

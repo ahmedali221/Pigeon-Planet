@@ -24,6 +24,7 @@ class ApiConstants {
 
   // ── Insights ──────────────────────────────────────────────────────────────
   static const String insightsSellerHome = '/insights/seller/home/';
+  static const String insightsLoftOverview = '/insights/loft/overview/';
 
   // ── Loyalty ───────────────────────────────────────────────────────────────
   static const String loyaltyPoints = '/loyalty/points/';
@@ -84,10 +85,12 @@ class ApiConstants {
   static const String auctionsUpcoming = '/auctions/upcoming/';
   static const String auctionsEndingSoon = '/auctions/ending_soon/';
   static const String auctionsMyAuctions = '/auctions/my_auctions/';
+  static const String auctionsFreeCredit = '/auctions/free-credit/';
   static String auctionDetail(int id) => '/auctions/$id/';
   static String auctionCancel(int id) => '/auctions/$id/cancel/';
   static String auctionClose(int id) => '/auctions/$id/close/';
   static String auctionReactivate(int id) => '/auctions/$id/reactivate/';
+  static String auctionFulfillRaffle(int id) => '/auctions/$id/fulfill_raffle/';
   // Items are fetched via query param — no nested /<id>/items/ endpoint exists
   static const String auctionItems = '/auctions/items/';
   static String auctionItemDetail(int id) => '/auctions/items/$id/';
@@ -101,14 +104,6 @@ class ApiConstants {
       '/auctions/deposit-proofs/$id/approve/';
   static String rejectDepositProof(int id) =>
       '/auctions/deposit-proofs/$id/reject/';
-  static const String entryDeposits = '/auctions/entry-deposits/';
-  static const String myEntryDeposits = '/auctions/entry-deposits/my_deposits/';
-  static String approveEntryDeposit(int id) =>
-      '/auctions/entry-deposits/$id/approve/';
-  static String rejectEntryDeposit(int id) =>
-      '/auctions/entry-deposits/$id/reject/';
-  static String markEntryDepositRefunded(int id) =>
-      '/auctions/entry-deposits/$id/mark_refunded/';
   static const String auctionEvents = '/auctions/events/';
   static const String auctionBirds = '/auctions/birds/';
   static String auctionBirdDetail(int id) => '/auctions/birds/$id/';
@@ -279,9 +274,13 @@ class ApiConstants {
   static const String mySubscriptions = '/subscriptions/my-subscriptions/';
   static String cancelMySubscription(int id) =>
       '/subscriptions/my-subscriptions/$id/cancel/';
+  static const String subscriptionOtherProfileStatus =
+      '/subscriptions/my-subscriptions/other-profile-status/';
   static const String subscriptionBackups = '/subscriptions/backups/';
   static const String subscriptionExportExcel =
       '/subscriptions/export/excel/';
+  static const String subscriptionAddOnRequests =
+      '/subscriptions/my-subscription/addon-requests/';
 
   // ── Electronic Clocks ─────────────────────────────────────────────────────
   static const String clocks = '/clocks/';
@@ -298,6 +297,13 @@ class ApiConstants {
       '/clocks/agent-requests/$id/approve/';
   static String agentRequestReject(int id) =>
       '/clocks/agent-requests/$id/reject/';
+
+  static const String favorites = '/favorites/';
+  static String favoriteDetail(int id) => '/favorites/$id/';
+  static String auctionChallengeBidder(int itemId) =>
+      '/auctions/items/$itemId/challenge_bidder/';
+  static String auctionPickRival(int itemId) =>
+      '/auctions/items/$itemId/pick_rival/';
 
   // ── Dead / unimplemented backend endpoints (DO NOT USE in new code) ───────
   // `/core/activity/` does not exist in the current backend — feature is a stub

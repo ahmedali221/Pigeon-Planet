@@ -26,8 +26,19 @@ class RealSupportRemoteDataSource implements SupportRemoteDataSource {
 
   @override
   Future<void> sendMessage(String body) async {
+    // Routed into the Complaints queue (complaint_type=technical_support)
+    // instead of the old /support/messages/ inbox — that inbox wasn't being
+    // monitored, so messages appeared to vanish even though "sent" showed
+    // success. Complaints already has a manager-reviewed dashboard queue.
     try {
-      await _dio.post(ApiConstants.supportMessages, data: {'body': body});
+      await _dio.post(
+        ApiConstants.complaints,
+        data: {
+          'complaint_type': 'technical_support',
+          'title': localizedText(ar: 'رسالة دعم فني', en: 'Support message'),
+          'description': body,
+        },
+      );
     } on ApiException {
       rethrow;
     } catch (_) {

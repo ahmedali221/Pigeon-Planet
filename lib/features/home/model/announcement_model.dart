@@ -4,6 +4,7 @@ class AnnouncementModel {
   final String subtitle;
   final String details;
   final String imageUrl;
+  final bool isVideo;
   final String target;
   final bool isActive;
 
@@ -13,6 +14,7 @@ class AnnouncementModel {
     required this.subtitle,
     required this.details,
     required this.imageUrl,
+    required this.isVideo,
     required this.target,
     required this.isActive,
   });
@@ -25,6 +27,7 @@ class AnnouncementModel {
       details: json['details']?.toString() ?? '',
       imageUrl:
           json['image_url']?.toString() ?? json['image']?.toString() ?? '',
+      isVideo: json['media_type']?.toString() == 'video',
       target: json['target']?.toString() ?? '',
       isActive: json['is_active'] as bool? ?? true,
     );

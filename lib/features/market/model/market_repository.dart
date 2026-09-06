@@ -11,6 +11,8 @@ abstract class MarketRepository {
     int page = 1,
     String? query,
     String? ordering,
+    int? owner,
+    bool? isForAuction,
   });
 
   Future<Either<Failure, MarketFeedResult>> getFeedMarket({String? cursor});

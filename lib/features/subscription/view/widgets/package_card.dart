@@ -10,6 +10,13 @@ class PlanCard extends StatelessWidget {
   final String name;
   final String? subtitle;
   final double priceEgp;
+
+  /// When set, [priceEgp] is treated as an amount already in this currency
+  /// (an admin-set catalog price, e.g. a subscriptions duration/tier plan)
+  /// and is converted into the viewer's own profile currency for display,
+  /// instead of the default EGP-base [priceEgp] assumption. Legacy callers
+  /// (asset/product packages, which have no currency field) leave this null.
+  final String? currency;
   final String period;
   final Color color;
   final Color lightColor;
@@ -28,6 +35,7 @@ class PlanCard extends StatelessWidget {
     required this.name,
     this.subtitle,
     required this.priceEgp,
+    this.currency,
     required this.period,
     required this.color,
     required this.lightColor,
@@ -156,7 +164,12 @@ class PlanCard extends StatelessWidget {
                           text: TextSpan(
                             children: [
                               TextSpan(
-                                text: context.priceString(priceEgp),
+                                text: currency != null
+                                    ? context.dualPriceString(
+                                        priceEgp,
+                                        currency!,
+                                      )
+                                    : context.priceString(priceEgp),
                                 style: TextStyle(
                                   fontSize: 26,
                                   color: color,

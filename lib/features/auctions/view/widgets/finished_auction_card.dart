@@ -6,6 +6,7 @@ import '../../../../../core/widgets/price_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../model/auction_model.dart';
 import '../pages/finished_auction_page.dart';
+import 'auction_raffle_badge.dart';
 
 /// Card for a seller's finished auction: thumbnail, final price, and the
 /// winner of the first item. Tapping opens the items-and-winners page.
@@ -26,9 +27,7 @@ class FinishedAuctionCard extends StatelessWidget {
     return GestureDetector(
       onTap: () => Navigator.push(
         context,
-        MaterialPageRoute(
-          builder: (_) => FinishedAuctionPage(auctionId: a.id),
-        ),
+        MaterialPageRoute(builder: (_) => FinishedAuctionPage(auctionId: a.id)),
       ),
       child: Container(
         decoration: BoxDecoration(
@@ -75,10 +74,19 @@ class FinishedAuctionCard extends StatelessWidget {
                           )
                         : Container(
                             color: AppColors.primaryLight,
-                            child: const Icon(Icons.flutter_dash,
-                                color: AppColors.primary, size: 40),
+                            child: const Icon(
+                              Icons.flutter_dash,
+                              color: AppColors.primary,
+                              size: 40,
+                            ),
                           ),
                   ),
+                  if (a.raffleEnabled)
+                    const PositionedDirectional(
+                      top: 8,
+                      start: 8,
+                      child: AuctionRaffleBadge(),
+                    ),
                   // ended strip
                   Positioned(
                     bottom: 0,
@@ -86,18 +94,25 @@ class FinishedAuctionCard extends StatelessWidget {
                     right: 0,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          vertical: 4, horizontal: 8),
+                        vertical: 4,
+                        horizontal: 8,
+                      ),
                       color: Colors.black.withValues(alpha: 0.55),
                       child: Row(
                         children: [
-                          const Icon(Icons.flag_rounded,
-                              color: Colors.white70, size: 10),
+                          const Icon(
+                            Icons.flag_rounded,
+                            color: Colors.white70,
+                            size: 10,
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             '${l.auctionEnded2} • '
                             '${context.localDateTimeString(a.endTime, showTime: false)}',
                             style: const TextStyle(
-                                color: Colors.white70, fontSize: 10),
+                              color: Colors.white70,
+                              fontSize: 10,
+                            ),
                           ),
                         ],
                       ),
@@ -126,8 +141,11 @@ class FinishedAuctionCard extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
               child: Row(
                 children: [
-                  const Icon(Icons.sell_rounded,
-                      color: AppColors.textSecondary, size: 12),
+                  const Icon(
+                    Icons.sell_rounded,
+                    color: AppColors.textSecondary,
+                    size: 12,
+                  ),
                   const SizedBox(width: 3),
                   Text(
                     '${l.statusSold}: $soldCount/${a.items.length}',
@@ -151,13 +169,15 @@ class FinishedAuctionCard extends StatelessWidget {
               child: Text(
                 l.finalPriceLabel,
                 style: const TextStyle(
-                    fontSize: 10, color: AppColors.textSecondary),
+                  fontSize: 10,
+                  color: AppColors.textSecondary,
+                ),
               ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
               child: OwnerAwarePriceText(
-                item?.currentPrice ?? a.currentPrice,
+                (item?.currentPrice ?? a.currentPrice)!,
                 a.currency,
                 isOwner: a.isOwner,
                 style: const TextStyle(
@@ -169,8 +189,7 @@ class FinishedAuctionCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Container(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 10, vertical: 7),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
               decoration: const BoxDecoration(
                 color: AppColors.primaryLight,
                 borderRadius: BorderRadius.only(

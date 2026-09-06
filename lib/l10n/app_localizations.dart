@@ -668,6 +668,180 @@ abstract class AppLocalizations {
   /// **'السعر الحالي'**
   String get currentPrice;
 
+  /// No description provided for @silentAuctionBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزاد صامت'**
+  String get silentAuctionBadge;
+
+  /// No description provided for @silentPriceHiddenLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر مخفي'**
+  String get silentPriceHiddenLabel;
+
+  /// No description provided for @yourOfferLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرضك'**
+  String get yourOfferLabel;
+
+  /// No description provided for @silentBidsHiddenMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'العروض سرية في هذا المزاد الصامت — سيتم إعلان الفائز عند انتهاء المزاد.'**
+  String get silentBidsHiddenMessage;
+
+  /// No description provided for @silentEqualBidRule.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُقبل العروض المتساوية، لكن يفوز العرض المتساوي الأسبق. أدخل أعلى عرض حقيقي لديك.'**
+  String get silentEqualBidRule;
+
+  /// No description provided for @silentNoOfferYetMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تقدم عرضاً بعد على هذا العنصر.'**
+  String get silentNoOfferYetMessage;
+
+  /// No description provided for @silentAuctionToggleLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزاد صامت'**
+  String get silentAuctionToggleLabel;
+
+  /// No description provided for @silentAuctionToggleDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يرى المزايدون السعر الحالي أو عروض الآخرين — يُعلن الفائز فقط عند انتهاء المزاد.'**
+  String get silentAuctionToggleDesc;
+
+  /// No description provided for @silentReservePriceField.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر الاحتياطي السري (اختياري)'**
+  String get silentReservePriceField;
+
+  /// No description provided for @silentReservePriceTooLowError.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب أن يكون السعر الاحتياطي أكبر من أو يساوي سعر البداية'**
+  String get silentReservePriceTooLowError;
+
+  /// No description provided for @raffleToggleLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'السحب الإلكتروني بعد المزاد'**
+  String get raffleToggleLabel;
+
+  /// No description provided for @raffleBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'سحب إلكتروني'**
+  String get raffleBadge;
+
+  /// No description provided for @raffleToggleDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'سحب عشوائي بين كل من زايد على المزاد — تُمنح الجائزة فور انتهاء المزاد.'**
+  String get raffleToggleDesc;
+
+  /// No description provided for @rafflePrizeTypeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الجائزة'**
+  String get rafflePrizeTypeLabel;
+
+  /// No description provided for @rafflePrizeFreeShipping.
+  ///
+  /// In ar, this message translates to:
+  /// **'شحن مجاني'**
+  String get rafflePrizeFreeShipping;
+
+  /// No description provided for @rafflePrizeDiscountNextAuction.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم 10% على أول مزاد قادم'**
+  String get rafflePrizeDiscountNextAuction;
+
+  /// No description provided for @rafflePrizeCashbackLastWin.
+  ///
+  /// In ar, this message translates to:
+  /// **'استرجاع 10% من آخر مزاد فاز به'**
+  String get rafflePrizeCashbackLastWin;
+
+  /// No description provided for @rafflePrizeTypeRequiredError.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرجاء اختيار نوع الجائزة عند تفعيل السحب الإلكتروني'**
+  String get rafflePrizeTypeRequiredError;
+
+  /// No description provided for @freeAuctionCreditOptionLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزاد مجاني'**
+  String get freeAuctionCreditOptionLabel;
+
+  /// No description provided for @freeAuctionCreditOptionDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'جائزة من عجلة الحظ — بدون خصم من أي باقة'**
+  String get freeAuctionCreditOptionDesc;
+
+  /// No description provided for @prizeUsageFreeAuction.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك إنشاء مزاد واحد مجانًا بدون خصم من باقتك.'**
+  String get prizeUsageFreeAuction;
+
+  /// No description provided for @useMyDiscountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدام خصم من عروضي'**
+  String get useMyDiscountLabel;
+
+  /// No description provided for @noDiscountOptionLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون خصم'**
+  String get noDiscountOptionLabel;
+
+  /// No description provided for @discountOfferValueOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم {value}'**
+  String discountOfferValueOff(String value);
+
+  /// No description provided for @raffleWonTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'🎉 فزت بالسحب الإلكتروني!'**
+  String get raffleWonTitle;
+
+  /// No description provided for @raffleResultTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نتيجة السحب الإلكتروني'**
+  String get raffleResultTitle;
+
+  /// No description provided for @raffleWinnerLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفائز'**
+  String get raffleWinnerLabel;
+
+  /// No description provided for @raffleFulfillButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد تنفيذ الجائزة'**
+  String get raffleFulfillButton;
+
+  /// No description provided for @raffleFulfilledLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التنفيذ'**
+  String get raffleFulfilledLabel;
+
   /// No description provided for @details.
   ///
   /// In ar, this message translates to:
@@ -1357,6 +1531,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم إرسال إثبات الدفع بنجاح'**
   String get paymentProofSentSuccess;
+
+  /// No description provided for @paymentProcessStepsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوات التالية'**
+  String get paymentProcessStepsTitle;
+
+  /// No description provided for @paymentProcessStep1.
+  ///
+  /// In ar, this message translates to:
+  /// **'يراجع البائع إثبات الدفع الذي أرسلته'**
+  String get paymentProcessStep1;
+
+  /// No description provided for @paymentProcessStep2.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستصلك رسالة فور الموافقة أو الرفض'**
+  String get paymentProcessStep2;
+
+  /// No description provided for @paymentProcessStep3.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد الموافقة، تواصل مع البائع عبر الدردشة لتنسيق الاستلام أو الشحن'**
+  String get paymentProcessStep3;
+
+  /// No description provided for @paymentSupportTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تحتاج مساعدة في إكمال الدفع؟'**
+  String get paymentSupportTitle;
+
+  /// No description provided for @paymentSupportDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذا تأخرت مراجعة الإثبات أو واجهتك مشكلة في إكمال الصفقة، تواصل مع فريق الدعم وسيتم إرسال رقم طلب الدفع تلقائياً.'**
+  String get paymentSupportDescription;
+
+  /// No description provided for @contactSupportAboutPayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'تواصل مع الدعم بخصوص الطلب'**
+  String get contactSupportAboutPayment;
+
+  /// No description provided for @paymentSupportPrefill.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحتاج مساعدة بخصوص طلب الدفع رقم #{requestId}.'**
+  String paymentSupportPrefill(int requestId);
 
   /// No description provided for @approvePaymentBtn.
   ///
@@ -2228,6 +2450,12 @@ abstract class AppLocalizations {
   /// **'للمربين والمشترين'**
   String get personalAccountSub;
 
+  /// Note on the account type screen clarifying Loft Manager requires a subscription for personal accounts
+  ///
+  /// In ar, this message translates to:
+  /// **'(برنامج Loft Manager يتطلب اشتراك)'**
+  String get personalAccountLoftManagerNote;
+
   /// Phone number input hint
   ///
   /// In ar, this message translates to:
@@ -2621,7 +2849,7 @@ abstract class AppLocalizations {
   /// No description provided for @priceInYourCurrency.
   ///
   /// In ar, this message translates to:
-  /// **'السعر بعملتك'**
+  /// **'السعر التقريبي بعملتك'**
   String get priceInYourCurrency;
 
   /// No description provided for @auctionItemsAndWinners.
@@ -8600,6 +8828,18 @@ abstract class AppLocalizations {
   /// **'يجب أن يكون تاريخ الميلاد بعد تاريخ ميلاد الأب/الأم المحدد'**
   String get pedigreeParentBirthdayInvalidError;
 
+  /// No description provided for @pedigreeAncestorBirthdayInvalidError.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب أن يكون تاريخ الميلاد بعد تاريخ ميلاد كل الأجداد المسجلين في شجرة النسب'**
+  String get pedigreeAncestorBirthdayInvalidError;
+
+  /// No description provided for @pedigreeDescendantBirthdayInvalidError.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن تعديل تاريخ الميلاد إلى تاريخ لاحق لتاريخ ميلاد أحد الأبناء المسجلين بالفعل'**
+  String get pedigreeDescendantBirthdayInvalidError;
+
   /// No description provided for @pedigreeOwnerNameRequiredError.
   ///
   /// In ar, this message translates to:
@@ -8695,6 +8935,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ثمن البيع'**
   String get pedigreeSalePriceLabel;
+
+  /// No description provided for @pedigreeApproximatePriceLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر التقريبي'**
+  String get pedigreeApproximatePriceLabel;
 
   /// No description provided for @pedigreeBuyerNameLabel.
   ///
@@ -9170,18 +9416,6 @@ abstract class AppLocalizations {
   /// **'يرجى إضافة طريقة دفع واحدة على الأقل'**
   String get add6;
 
-  /// No description provided for @yrjaIdkhalMblghArbwnDkhwl.
-  ///
-  /// In ar, this message translates to:
-  /// **'يرجى إدخال مبلغ عربون دخول صحيح'**
-  String get yrjaIdkhalMblghArbwnDkhwl;
-
-  /// No description provided for @add7.
-  ///
-  /// In ar, this message translates to:
-  /// **'يرجى إضافة طريقة دفع واحدة على الأقل لعربون الدخول'**
-  String get add7;
-
   /// No description provided for @fshlRfaSwrTayr.
   ///
   /// In ar, this message translates to:
@@ -9326,35 +9560,11 @@ abstract class AppLocalizations {
   /// **'تفعيل شروط دفع خاصة للمزاد'**
   String get auction15;
 
-  /// No description provided for @arbwnAldkhwlShrtLlmzayda.
-  ///
-  /// In ar, this message translates to:
-  /// **'عربون الدخول (شرط للمزايدة)'**
-  String get arbwnAldkhwlShrtLlmzayda;
-
-  /// No description provided for @auction16.
-  ///
-  /// In ar, this message translates to:
-  /// **'يتطلب هذا المزاد عربون دخول للمزايدة'**
-  String get auction16;
-
   /// No description provided for @ok.
   ///
   /// In ar, this message translates to:
   /// **'العميل يجب أن يدفع هذا العربون ويحصل على موافقتك قبل أن يتمكن من المزايدة على هذ…'**
   String get ok;
-
-  /// No description provided for @mblghArbwnAldkhwl.
-  ///
-  /// In ar, this message translates to:
-  /// **'مبلغ عربون الدخول'**
-  String get mblghArbwnAldkhwl;
-
-  /// No description provided for @yrjaIdkhalMblghShyh.
-  ///
-  /// In ar, this message translates to:
-  /// **'يرجى إدخال مبلغ صحيح'**
-  String get yrjaIdkhalMblghShyh;
 
   /// No description provided for @yrjaIdkhalAlwsf2.
   ///
@@ -9409,18 +9619,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يرجى إضافة طريقة دفع واحدة على الأقل'**
   String get add8;
-
-  /// No description provided for @yrjaIdkhalMblghArbwnDkhwl2.
-  ///
-  /// In ar, this message translates to:
-  /// **'يرجى إدخال مبلغ عربون دخول صحيح'**
-  String get yrjaIdkhalMblghArbwnDkhwl2;
-
-  /// No description provided for @add9.
-  ///
-  /// In ar, this message translates to:
-  /// **'يرجى إضافة طريقة دفع واحدة على الأقل لعربون الدخول'**
-  String get add9;
 
   /// No description provided for @add10.
   ///
@@ -9590,35 +9788,11 @@ abstract class AppLocalizations {
   /// **'تفعيل شروط دفع خاصة للمزاد'**
   String get auction19;
 
-  /// No description provided for @arbwnAldkhwlShrtLlmzayda2.
-  ///
-  /// In ar, this message translates to:
-  /// **'عربون الدخول (شرط للمزايدة)'**
-  String get arbwnAldkhwlShrtLlmzayda2;
-
-  /// No description provided for @auction20.
-  ///
-  /// In ar, this message translates to:
-  /// **'يتطلب هذا المزاد عربون دخول للمزايدة'**
-  String get auction20;
-
   /// No description provided for @ok2.
   ///
   /// In ar, this message translates to:
   /// **'العميل يجب أن يدفع هذا العربون ويحصل على موافقتك قبل أن يتمكن من المزايدة على هذ…'**
   String get ok2;
-
-  /// No description provided for @mblghArbwnAldkhwl2.
-  ///
-  /// In ar, this message translates to:
-  /// **'مبلغ عربون الدخول'**
-  String get mblghArbwnAldkhwl2;
-
-  /// No description provided for @yrjaIdkhalMblghShyh2.
-  ///
-  /// In ar, this message translates to:
-  /// **'يرجى إدخال مبلغ صحيح'**
-  String get yrjaIdkhalMblghShyh2;
 
   /// No description provided for @pairType5.
   ///
@@ -9715,18 +9889,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يرجى إضافة طريقة دفع واحدة على الأقل'**
   String get add13;
-
-  /// No description provided for @yrjaIdkhalMblghArbwnDkhwl3.
-  ///
-  /// In ar, this message translates to:
-  /// **'يرجى إدخال مبلغ عربون دخول صحيح'**
-  String get yrjaIdkhalMblghArbwnDkhwl3;
-
-  /// No description provided for @add14.
-  ///
-  /// In ar, this message translates to:
-  /// **'يرجى إضافة طريقة دفع واحدة على الأقل لعربون الدخول'**
-  String get add14;
 
   /// No description provided for @fshlRfaSwrTayr2.
   ///
@@ -9878,35 +10040,11 @@ abstract class AppLocalizations {
   /// **'تفعيل شروط دفع خاصة للمزاد'**
   String get auction23;
 
-  /// No description provided for @arbwnAldkhwlShrtLlmzayda3.
-  ///
-  /// In ar, this message translates to:
-  /// **'عربون الدخول (شرط للمزايدة)'**
-  String get arbwnAldkhwlShrtLlmzayda3;
-
-  /// No description provided for @auction24.
-  ///
-  /// In ar, this message translates to:
-  /// **'يتطلب هذا المزاد عربون دخول للمزايدة'**
-  String get auction24;
-
   /// No description provided for @ok3.
   ///
   /// In ar, this message translates to:
   /// **'العميل يجب أن يدفع هذا العربون ويحصل على موافقتك قبل أن يتمكن من المزايدة على هذ…'**
   String get ok3;
-
-  /// No description provided for @mblghArbwnAldkhwl3.
-  ///
-  /// In ar, this message translates to:
-  /// **'مبلغ عربون الدخول'**
-  String get mblghArbwnAldkhwl3;
-
-  /// No description provided for @yrjaIdkhalMblghShyh3.
-  ///
-  /// In ar, this message translates to:
-  /// **'يرجى إدخال مبلغ صحيح'**
-  String get yrjaIdkhalMblghShyh3;
 
   /// No description provided for @singleType2.
   ///
@@ -10040,41 +10178,11 @@ abstract class AppLocalizations {
   /// **'الفائز يدفع عربوناً خلال 60 دقيقة ثم يسدد الباقي خلال المدة المختارة'**
   String get no62;
 
-  /// No description provided for @arbwnAldkhwlShrtLlmzayda4.
-  ///
-  /// In ar, this message translates to:
-  /// **'عربون الدخول (شرط للمزايدة)'**
-  String get arbwnAldkhwlShrtLlmzayda4;
-
-  /// No description provided for @auction28.
-  ///
-  /// In ar, this message translates to:
-  /// **'يتطلب هذا المزاد عربون دخول للمزايدة'**
-  String get auction28;
-
   /// No description provided for @ok4.
   ///
   /// In ar, this message translates to:
   /// **'العميل يجب أن يدفع هذا العربون ويحصل على موافقتك قبل أن يتمكن من المزايدة على هذ…'**
   String get ok4;
-
-  /// No description provided for @mblghArbwnAldkhwl4.
-  ///
-  /// In ar, this message translates to:
-  /// **'مبلغ عربون الدخول'**
-  String get mblghArbwnAldkhwl4;
-
-  /// No description provided for @yrjaIdkhalMblghShyh4.
-  ///
-  /// In ar, this message translates to:
-  /// **'يرجى إدخال مبلغ صحيح'**
-  String get yrjaIdkhalMblghShyh4;
-
-  /// No description provided for @ok5.
-  ///
-  /// In ar, this message translates to:
-  /// **'يجب الحصول على موافقة البائع على عربون الدخول قبل المزايدة'**
-  String get ok5;
 
   /// No description provided for @now4.
   ///
@@ -10135,18 +10243,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مزايدة مشروطة بعربون'**
   String get mzaydaMshrwtaBarbwn;
-
-  /// No description provided for @tlbatArbwnAldkhwlBantzarAlmrajaa.
-  ///
-  /// In ar, this message translates to:
-  /// **'طلبات عربون الدخول ({pendingCount} بانتظار المراجعة)'**
-  String tlbatArbwnAldkhwlBantzarAlmrajaa(int pendingCount);
-
-  /// No description provided for @tlbatArbwnAldkhwl.
-  ///
-  /// In ar, this message translates to:
-  /// **'طلبات عربون الدخول'**
-  String get tlbatArbwnAldkhwl;
 
   /// No description provided for @no66.
   ///
@@ -10364,42 +10460,6 @@ abstract class AppLocalizations {
   /// **'ملاحظة (اختياري)'**
   String get no70;
 
-  /// No description provided for @tlbatArbwnAldkhwl2.
-  ///
-  /// In ar, this message translates to:
-  /// **'طلبات عربون الدخول'**
-  String get tlbatArbwnAldkhwl2;
-
-  /// No description provided for @sbbAlrfdAkhtyary.
-  ///
-  /// In ar, this message translates to:
-  /// **'سبب الرفض (اختياري)'**
-  String get sbbAlrfdAkhtyary;
-
-  /// No description provided for @bantzarAlmrajaa.
-  ///
-  /// In ar, this message translates to:
-  /// **'بانتظار المراجعة'**
-  String get bantzarAlmrajaa;
-
-  /// No description provided for @matmd.
-  ///
-  /// In ar, this message translates to:
-  /// **'معتمد'**
-  String get matmd;
-
-  /// No description provided for @mrfwd.
-  ///
-  /// In ar, this message translates to:
-  /// **'مرفوض'**
-  String get mrfwd;
-
-  /// No description provided for @amyl.
-  ///
-  /// In ar, this message translates to:
-  /// **'عميل'**
-  String get amyl;
-
   /// No description provided for @auction34.
   ///
   /// In ar, this message translates to:
@@ -10597,36 +10657,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مرفوض'**
   String get mrfwd2;
-
-  /// No description provided for @now5.
-  ///
-  /// In ar, this message translates to:
-  /// **'تم القبول — يمكنك المزايدة الآن'**
-  String get now5;
-
-  /// No description provided for @mrfwd3.
-  ///
-  /// In ar, this message translates to:
-  /// **'مرفوض'**
-  String get mrfwd3;
-
-  /// No description provided for @ok6.
-  ///
-  /// In ar, this message translates to:
-  /// **'والحصول على موافقة البائع قبل التمكن من المزايدة على هذا المزاد.'**
-  String get ok6;
-
-  /// No description provided for @tqdymTlbArbwnAldkhwl.
-  ///
-  /// In ar, this message translates to:
-  /// **'تقديم طلب عربون الدخول'**
-  String get tqdymTlbArbwnAldkhwl;
-
-  /// No description provided for @iaadaTqdymAltlb.
-  ///
-  /// In ar, this message translates to:
-  /// **'إعادة تقديم الطلب'**
-  String get iaadaTqdymAltlb;
 
   /// No description provided for @km2.
   ///
@@ -11942,11 +11972,11 @@ abstract class AppLocalizations {
   /// **'عند المزايدة يمكنك الاختيار بين مزايدة عادية (سداد كامل خلال 48 ساعة عند الفوز) أو مزايدة مشروطة بعربون (سداد عربون خلال 60 دقيقة لحجز الطير، ثم الباقي خلال المدة الآتية).'**
   String get conditionalAuctionExplanation;
 
-  /// No description provided for @entryDepositRequirement.
+  /// No description provided for @auctionNumberLabel.
   ///
   /// In ar, this message translates to:
-  /// **'يجب دفع عربون قدره {amount} والحصول على موافقة البائع قبل التمكن من المزايدة على هذا المزاد.'**
-  String entryDepositRequirement(Object amount);
+  /// **'مزاد رقم {id}'**
+  String auctionNumberLabel(Object id);
 
   /// No description provided for @depositProofPendingApproval.
   ///
@@ -12019,12 +12049,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عند الفوز بالمزاد العادي، يجب على الفائز سداد قيمة الطير كاملة خلال 48 ساعة.'**
   String get migratedText008;
-
-  /// No description provided for @migratedText009.
-  ///
-  /// In ar, this message translates to:
-  /// **'العميل يجب أن يدفع هذا العربون ويحصل على موافقتك قبل أن يتمكن من المزايدة على هذا المزاد'**
-  String get migratedText009;
 
   /// No description provided for @migratedText010.
   ///
@@ -12254,35 +12278,11 @@ abstract class AppLocalizations {
   /// **'إرسال إثبات الدفع'**
   String get migratedText046;
 
-  /// No description provided for @migratedText047.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا توجد طلبات عربون دخول حتى الآن'**
-  String get migratedText047;
-
-  /// No description provided for @migratedText048.
-  ///
-  /// In ar, this message translates to:
-  /// **'رفض طلب عربون الدخول'**
-  String get migratedText048;
-
-  /// No description provided for @migratedText049.
-  ///
-  /// In ar, this message translates to:
-  /// **'تم استرداد العربون لهذا العميل'**
-  String get migratedText049;
-
   /// No description provided for @migratedText050.
   ///
   /// In ar, this message translates to:
   /// **'تعذر عرض صورة الإثبات'**
   String get migratedText050;
-
-  /// No description provided for @migratedText051.
-  ///
-  /// In ar, this message translates to:
-  /// **'تحديد كمسترد'**
-  String get migratedText051;
 
   /// No description provided for @migratedText052.
   ///
@@ -12361,18 +12361,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'قبول وحجز الطير'**
   String get migratedText064;
-
-  /// No description provided for @migratedText065.
-  ///
-  /// In ar, this message translates to:
-  /// **'عربون الدخول مطلوب للمزايدة'**
-  String get migratedText065;
-
-  /// No description provided for @migratedText066.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختر طريقة الدفع'**
-  String get migratedText066;
 
   /// No description provided for @migratedText067.
   ///
@@ -13412,6 +13400,24 @@ abstract class AppLocalizations {
   /// **'اسم اللوفت مطلوب'**
   String get sellerLoftNameRequiredError;
 
+  /// No description provided for @loftNameEditDaysRemaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يزال بإمكانك تغيير اسم اللوفت — متبقي {count} يومًا'**
+  String loftNameEditDaysRemaining(int count);
+
+  /// No description provided for @loftNameEditLastDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم الأخير لتغيير اسم اللوفت'**
+  String get loftNameEditLastDay;
+
+  /// No description provided for @loftNameEditLocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت مهلة الـ60 يومًا لتغيير اسم اللوفت. تواصل مع الدعم إذا كنت بحاجة لتعديله.'**
+  String get loftNameEditLocked;
+
   /// No description provided for @loftDrawerAllPigeons.
   ///
   /// In ar, this message translates to:
@@ -13627,6 +13633,684 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مسح QR الطائر'**
   String get scanBirdQrDrawerTile;
+
+  /// No description provided for @auctionUrgencyFiveMin.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر 5 دقائق! كل مزايدة تمنحك نقاط ذهبية ووسام \"يشعل النهاية\"'**
+  String get auctionUrgencyFiveMin;
+
+  /// No description provided for @auctionUrgencyTenMin.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر 10 دقائق! يمكنك تحدي أحد المنافسين الآن'**
+  String get auctionUrgencyTenMin;
+
+  /// No description provided for @challengeBidderButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدي'**
+  String get challengeBidderButton;
+
+  /// No description provided for @challengeBidderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدي مزايد'**
+  String get challengeBidderTitle;
+
+  /// No description provided for @challengeBidderPrompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر مزايداً لتتحداه على هذا الطائر'**
+  String get challengeBidderPrompt;
+
+  /// No description provided for @challengeBidderSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال التحدي!'**
+  String get challengeBidderSent;
+
+  /// No description provided for @challengeBidderNoRivals.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد مزايدون آخرون على هذا العنصر حالياً'**
+  String get challengeBidderNoRivals;
+
+  /// No description provided for @pickRivalButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر خصماً'**
+  String get pickRivalButton;
+
+  /// No description provided for @pickRivalTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار خصم'**
+  String get pickRivalTitle;
+
+  /// No description provided for @pickRivalPrompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر مزايداً ليكون خصمك — سنُخطرك عند مزايدته من جديد، وستحصل على مكافأة إذا فزت عليه'**
+  String get pickRivalPrompt;
+
+  /// No description provided for @pickRivalSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم اختيار الخصم!'**
+  String get pickRivalSent;
+
+  /// No description provided for @pickRivalNoRivals.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد مزايدون آخرون على هذا العنصر حالياً'**
+  String get pickRivalNoRivals;
+
+  /// No description provided for @roomPrivacyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصوصية المزاد'**
+  String get roomPrivacyTitle;
+
+  /// No description provided for @roomPrivacyToggleLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشتركي غرفتي فقط'**
+  String get roomPrivacyToggleLabel;
+
+  /// No description provided for @roomPrivacyToggleSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند التفعيل، لن يرى هذا المزاد إلا العملاء المتابعون لك. اتركه مغلقاً ليكون المزاد عاماً للجميع.'**
+  String get roomPrivacyToggleSubtitle;
+
+  /// No description provided for @auctionTargetLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'هدف الإدارة'**
+  String get auctionTargetLabel;
+
+  /// No description provided for @auctionTargetReachedLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الوصول للهدف!'**
+  String get auctionTargetReachedLabel;
+
+  /// No description provided for @auctionTargetPrizeTypeBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارة مميزة'**
+  String get auctionTargetPrizeTypeBadge;
+
+  /// No description provided for @auctionTargetPrizeTypeDiscount.
+  ///
+  /// In ar, this message translates to:
+  /// **'كوبون خصم'**
+  String get auctionTargetPrizeTypeDiscount;
+
+  /// No description provided for @auctionTargetPrizeTypeAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'جائزة نقدية'**
+  String get auctionTargetPrizeTypeAmount;
+
+  /// No description provided for @auctionTargetPrizeInfo.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجائزة: {prizeType}'**
+  String auctionTargetPrizeInfo(Object prizeType);
+
+  /// No description provided for @ignitesTheEndingBadgeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'يشعل النهاية'**
+  String get ignitesTheEndingBadgeLabel;
+
+  /// No description provided for @goldenPointsEarnedToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصلت على {points} نقاط ذهبية ووسام \"يشعل النهاية\"!'**
+  String goldenPointsEarnedToast(Object points);
+
+  /// No description provided for @advertiseDrawerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعلانات'**
+  String get advertiseDrawerTitle;
+
+  /// No description provided for @advertiseHeroEyebrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'Pigeon Planet · إعلانات'**
+  String get advertiseHeroEyebrow;
+
+  /// No description provided for @advertiseHeroTitleLine1.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعلن معنا في'**
+  String get advertiseHeroTitleLine1;
+
+  /// No description provided for @advertiseHeroSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اجعل علامتك التجارية أمام جمهور يهتم فعلًا بالحمام الزاجل وسباقاته ومنتجاته وخدماته.'**
+  String get advertiseHeroSubtitle;
+
+  /// No description provided for @advertiseStatUsers.
+  ///
+  /// In ar, this message translates to:
+  /// **'50K+'**
+  String get advertiseStatUsers;
+
+  /// No description provided for @advertiseStatUsersLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستخدم'**
+  String get advertiseStatUsersLabel;
+
+  /// No description provided for @advertiseStatPlacements.
+  ///
+  /// In ar, this message translates to:
+  /// **'4'**
+  String get advertiseStatPlacements;
+
+  /// No description provided for @advertiseStatPlacementsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواقع إعلانية'**
+  String get advertiseStatPlacementsLabel;
+
+  /// No description provided for @advertiseStatEngagement.
+  ///
+  /// In ar, this message translates to:
+  /// **'98%'**
+  String get advertiseStatEngagement;
+
+  /// No description provided for @advertiseStatEngagementLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاعل'**
+  String get advertiseStatEngagementLabel;
+
+  /// No description provided for @advertiseStatSupport.
+  ///
+  /// In ar, this message translates to:
+  /// **'24/7'**
+  String get advertiseStatSupport;
+
+  /// No description provided for @advertiseStatSupportLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'دعم'**
+  String get advertiseStatSupportLabel;
+
+  /// No description provided for @advertiseIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'في Pigeon Planet، لا تصل إلى جمهور عشوائي. علامتك التجارية تظهر داخل مجتمع متخصص يجمع المهتمين بالحمام الزاجل، السباقات، المزادات، والمنتجات المرتبطة بهذا المجال.'**
+  String get advertiseIntro;
+
+  /// No description provided for @advertiseWhyEyebrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفرصة'**
+  String get advertiseWhyEyebrow;
+
+  /// No description provided for @advertiseWhyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لماذا تعلن معنا؟'**
+  String get advertiseWhyTitle;
+
+  /// No description provided for @advertiseWhySubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لأن الوصول إلى الجمهور المناسب أهم من مجرد الوصول إلى جمهور أكبر.'**
+  String get advertiseWhySubtitle;
+
+  /// No description provided for @advertiseWhyCard1Title.
+  ///
+  /// In ar, this message translates to:
+  /// **'جمهور متخصص'**
+  String get advertiseWhyCard1Title;
+
+  /// No description provided for @advertiseWhyCard1Desc.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصل إلى أشخاص لديهم اهتمام حقيقي بالحمام الزاجل وسباقاته ومنتجاته.'**
+  String get advertiseWhyCard1Desc;
+
+  /// No description provided for @advertiseWhyCard2Title.
+  ///
+  /// In ar, this message translates to:
+  /// **'ظهور في أماكن مهمة'**
+  String get advertiseWhyCard2Title;
+
+  /// No description provided for @advertiseWhyCard2Desc.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضع علامتك داخل الصفحات التي يستخدمها جمهور Pigeon Planet باستمرار.'**
+  String get advertiseWhyCard2Desc;
+
+  /// No description provided for @advertiseWhyCard3Title.
+  ///
+  /// In ar, this message translates to:
+  /// **'حضور أقوى لعلامتك'**
+  String get advertiseWhyCard3Title;
+
+  /// No description provided for @advertiseWhyCard3Desc.
+  ///
+  /// In ar, this message translates to:
+  /// **'اجعل منتجاتك وخدماتك حاضرة أمام جمهورك في المكان والوقت المناسبين.'**
+  String get advertiseWhyCard3Desc;
+
+  /// No description provided for @advertiseWhyCard4Title.
+  ///
+  /// In ar, this message translates to:
+  /// **'فريق متخصص'**
+  String get advertiseWhyCard4Title;
+
+  /// No description provided for @advertiseWhyCard4Desc.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنساعدك في اختيار الطريقة الأنسب لعرض علامتك التجارية بفاعلية.'**
+  String get advertiseWhyCard4Desc;
+
+  /// No description provided for @advertisePlacementsEyebrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'المواقع الإعلانية'**
+  String get advertisePlacementsEyebrow;
+
+  /// No description provided for @advertisePlacementsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أين سيظهر إعلانك؟'**
+  String get advertisePlacementsTitle;
+
+  /// No description provided for @advertisePlacementsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أربع مساحات إعلانية مصممة لتمنح علامتك التجارية حضورًا واضحًا داخل تجربة Pigeon Planet.'**
+  String get advertisePlacementsSubtitle;
+
+  /// No description provided for @advertisePlacementBannerLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشريط الإعلاني'**
+  String get advertisePlacementBannerLabel;
+
+  /// No description provided for @advertisePlacementBannerSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'ظهور مستمر داخل صفحات التطبيق'**
+  String get advertisePlacementBannerSub;
+
+  /// No description provided for @advertisePlacementBannerDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'اجعل رسالتك الإعلانية حاضرة أمام المستخدم أثناء تصفحه لتجربة Pigeon Planet.'**
+  String get advertisePlacementBannerDesc;
+
+  /// No description provided for @advertisePlacementAuctionsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعلان داخل قسم المزادات'**
+  String get advertisePlacementAuctionsLabel;
+
+  /// No description provided for @advertisePlacementAuctionsSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'كن حاضرًا حيث تبدأ المنافسة'**
+  String get advertisePlacementAuctionsSub;
+
+  /// No description provided for @advertisePlacementAuctionsDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضع علامتك التجارية داخل قسم المزادات لتصل إلى جمهور شديد الاهتمام بالحمام الزاجل.'**
+  String get advertisePlacementAuctionsDesc;
+
+  /// No description provided for @advertisePlacementStoreLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعلان داخل قسم المنتجات'**
+  String get advertisePlacementStoreLabel;
+
+  /// No description provided for @advertisePlacementStoreSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضع منتجاتك أمام من يبحث عنها'**
+  String get advertisePlacementStoreSub;
+
+  /// No description provided for @advertisePlacementStoreDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساحة مثالية للمتاجر والشركات لعرض منتجاتهم أمام جمهور مهتم بالحمام الزاجل.'**
+  String get advertisePlacementStoreDesc;
+
+  /// No description provided for @advertisePlacementHomeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعلان بصري في الصفحة الرئيسية'**
+  String get advertisePlacementHomeLabel;
+
+  /// No description provided for @advertisePlacementHomeSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'واجهة علامتك التجارية أمام الجميع'**
+  String get advertisePlacementHomeSub;
+
+  /// No description provided for @advertisePlacementHomeDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساحة بصرية مميزة تمنح علامتك التجارية حضورًا واضحًا منذ اللحظة الأولى لدخول المستخدم.'**
+  String get advertisePlacementHomeDesc;
+
+  /// No description provided for @advertiseBrandEyebrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالتك'**
+  String get advertiseBrandEyebrow;
+
+  /// No description provided for @advertiseBrandTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اجعل علامتك تُرى بالطريقة التي تستحقها'**
+  String get advertiseBrandTitle;
+
+  /// No description provided for @advertiseBrandSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سواء كنت متجرًا، شركة، مزرعة، لوفت، مقدم خدمة أو علامة تجارية متخصصة — فريق الإعلانات يساعدك في الوصول إلى الطريقة الأنسب.'**
+  String get advertiseBrandSubtitle;
+
+  /// No description provided for @advertiseBrandCard1Title.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة'**
+  String get advertiseBrandCard1Title;
+
+  /// No description provided for @advertiseBrandCard1Desc.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعرض علامتك بصورة قوية وملفتة.'**
+  String get advertiseBrandCard1Desc;
+
+  /// No description provided for @advertiseBrandCard2Title.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالة'**
+  String get advertiseBrandCard2Title;
+
+  /// No description provided for @advertiseBrandCard2Desc.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصّل عرضك مباشرة لجمهورك.'**
+  String get advertiseBrandCard2Desc;
+
+  /// No description provided for @advertiseBrandCard3Title.
+  ///
+  /// In ar, this message translates to:
+  /// **'حضور متكامل'**
+  String get advertiseBrandCard3Title;
+
+  /// No description provided for @advertiseBrandCard3Desc.
+  ///
+  /// In ar, this message translates to:
+  /// **'اجمع الصورة والرسالة معًا.'**
+  String get advertiseBrandCard3Desc;
+
+  /// No description provided for @advertiseAudienceEyebrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجمهور'**
+  String get advertiseAudienceEyebrow;
+
+  /// No description provided for @advertiseAudienceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعلانك أمام جمهور يعرف ما يريد'**
+  String get advertiseAudienceTitle;
+
+  /// No description provided for @advertiseAudienceHighlight.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تبحث عن جمهورك... هو هنا بالفعل.'**
+  String get advertiseAudienceHighlight;
+
+  /// No description provided for @advertiseAudienceDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'Pigeon Planet يجمع مجتمعًا متخصصًا في الحمام الزاجل وسباقاته ومستلزماته في مكان واحد.'**
+  String get advertiseAudienceDesc;
+
+  /// No description provided for @advertiseAudienceCat1.
+  ///
+  /// In ar, this message translates to:
+  /// **'🏆 مستلزمات الحمام الزاجل'**
+  String get advertiseAudienceCat1;
+
+  /// No description provided for @advertiseAudienceCat2.
+  ///
+  /// In ar, this message translates to:
+  /// **'🏁 سباقات الحمام'**
+  String get advertiseAudienceCat2;
+
+  /// No description provided for @advertiseAudienceCat3.
+  ///
+  /// In ar, this message translates to:
+  /// **'🏪 المتاجر'**
+  String get advertiseAudienceCat3;
+
+  /// No description provided for @advertiseAudienceCat4.
+  ///
+  /// In ar, this message translates to:
+  /// **'🧬 المزارع واللوفتات'**
+  String get advertiseAudienceCat4;
+
+  /// No description provided for @advertiseAudienceCat5.
+  ///
+  /// In ar, this message translates to:
+  /// **'💊 المنتجات والمكملات'**
+  String get advertiseAudienceCat5;
+
+  /// No description provided for @advertiseAudienceCat6.
+  ///
+  /// In ar, this message translates to:
+  /// **'📦 الشحن والخدمات'**
+  String get advertiseAudienceCat6;
+
+  /// No description provided for @advertiseAudienceCat7.
+  ///
+  /// In ar, this message translates to:
+  /// **'🏢 الشركات والعلامات'**
+  String get advertiseAudienceCat7;
+
+  /// No description provided for @advertiseAudienceCat8.
+  ///
+  /// In ar, this message translates to:
+  /// **'👤 الخدمات المتخصصة'**
+  String get advertiseAudienceCat8;
+
+  /// No description provided for @advertiseEmotionalTitleLine1.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل ظهور هو فرصة جديدة'**
+  String get advertiseEmotionalTitleLine1;
+
+  /// No description provided for @advertiseEmotionalTitleAccent.
+  ///
+  /// In ar, this message translates to:
+  /// **'لعلامتك التجارية'**
+  String get advertiseEmotionalTitleAccent;
+
+  /// No description provided for @advertiseEmotionalDesc1.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندما يكون إعلانك أمام الأشخاص المهتمين فعلًا بما تقدمه، يصبح الظهور أكثر قيمة.'**
+  String get advertiseEmotionalDesc1;
+
+  /// No description provided for @advertiseEmotionalDesc2.
+  ///
+  /// In ar, this message translates to:
+  /// **'اجعل Pigeon Planet جزءًا من استراتيجية نمو علامتك التجارية.'**
+  String get advertiseEmotionalDesc2;
+
+  /// No description provided for @advertiseCtaTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستعد تجعل علامتك التجارية أكثر حضورًا؟'**
+  String get advertiseCtaTitle;
+
+  /// No description provided for @advertiseCtaDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدث مع فريق إعلانات Pigeon Planet واكتشف أفضل فرصة لعرض علامتك التجارية أمام جمهور متخصص يهتم بما تقدمه.'**
+  String get advertiseCtaDesc;
+
+  /// No description provided for @advertiseCtaButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدث مع فريق الإعلانات'**
+  String get advertiseCtaButton;
+
+  /// No description provided for @advertiseCtaDisclaimer.
+  ///
+  /// In ar, this message translates to:
+  /// **'التواصل يتم داخل التطبيق فقط · بدون واتساب أو روابط خارجية'**
+  String get advertiseCtaDisclaimer;
+
+  /// No description provided for @advertiseChatTeamName.
+  ///
+  /// In ar, this message translates to:
+  /// **'فريق الإعلانات'**
+  String get advertiseChatTeamName;
+
+  /// No description provided for @advertiseChatOnline.
+  ///
+  /// In ar, this message translates to:
+  /// **'متصل الآن'**
+  String get advertiseChatOnline;
+
+  /// No description provided for @advertiseChatPrompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر موضوع محادثتك'**
+  String get advertiseChatPrompt;
+
+  /// No description provided for @advertiseChatOpt1.
+  ///
+  /// In ar, this message translates to:
+  /// **'أريد الإعلان لأول مرة'**
+  String get advertiseChatOpt1;
+
+  /// No description provided for @advertiseChatOpt2.
+  ///
+  /// In ar, this message translates to:
+  /// **'أريد معرفة الأسعار'**
+  String get advertiseChatOpt2;
+
+  /// No description provided for @advertiseChatOpt3.
+  ///
+  /// In ar, this message translates to:
+  /// **'أريد تجديد إعلان سابق'**
+  String get advertiseChatOpt3;
+
+  /// No description provided for @advertiseChatOpt4.
+  ///
+  /// In ar, this message translates to:
+  /// **'أريد عرضًا إعلانيًا مخصصًا'**
+  String get advertiseChatOpt4;
+
+  /// No description provided for @advertiseChatOpt5.
+  ///
+  /// In ar, this message translates to:
+  /// **'لدي تصميم جاهز'**
+  String get advertiseChatOpt5;
+
+  /// No description provided for @advertiseChatOpt6.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحتاج مساعدة في التصميم'**
+  String get advertiseChatOpt6;
+
+  /// No description provided for @advertiseChatPlaceholder.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو اكتب رسالتك هنا...'**
+  String get advertiseChatPlaceholder;
+
+  /// No description provided for @advertiseChatSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال'**
+  String get advertiseChatSend;
+
+  /// No description provided for @advertiseChatSentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الإرسال!'**
+  String get advertiseChatSentTitle;
+
+  /// No description provided for @advertiseChatSentSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتواصل معك فريق الإعلانات في أقرب وقت'**
+  String get advertiseChatSentSubtitle;
+
+  /// No description provided for @advertiseChatInquiryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب إعلان'**
+  String get advertiseChatInquiryTitle;
+
+  /// Title of the info card clarifying what a seller package covers
+  ///
+  /// In ar, this message translates to:
+  /// **'نطاق الباقة'**
+  String get packageScopeTitle;
+
+  /// Label for the seller account row in the package scope card
+  ///
+  /// In ar, this message translates to:
+  /// **'حساب البائع'**
+  String get sellerAccountScopeLabel;
+
+  /// Description of what the seller account covers
+  ///
+  /// In ar, this message translates to:
+  /// **'المزادات والمنتجات والمتجر'**
+  String get sellerAccountScopeDesc;
+
+  /// Description of what Loft Manager covers
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة اللوفت'**
+  String get loftManagerScopeDesc;
+
+  /// Badge shown next to an item included in the package
+  ///
+  /// In ar, this message translates to:
+  /// **'متضمنة'**
+  String get scopeIncludedBadge;
+
+  /// Badge shown next to an item not covered, needing its own package
+  ///
+  /// In ar, this message translates to:
+  /// **'باقة منفصلة'**
+  String get scopeSeparatePackageBadge;
+
+  /// Note clarifying points, pedigree, and Loft Manager packages are independent
+  ///
+  /// In ar, this message translates to:
+  /// **'كل باقة (نقاط - Loft Manager) مستقلة عن الاخري'**
+  String get packagesIndependenceNote;
+
+  /// Note on the account type screen clarifying Loft Manager has its own package
+  ///
+  /// In ar, this message translates to:
+  /// **'باقة Loft Manager منفصلة عن باقة البائع'**
+  String get loftManagerSeparatePackageNote;
 }
 
 class _AppLocalizationsDelegate

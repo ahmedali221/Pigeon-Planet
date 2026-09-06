@@ -140,39 +140,6 @@ class _AuctionMediaSectionState extends State<AuctionMediaSection> {
                     ? _buildVideoView(current.url, l)
                     : _BirdImage(url: current.url),
               ),
-              // views — top right (start in RTL)
-              Positioned(
-                top: 12,
-                right: 12,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        l.zeroViews,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      const Icon(
-                        Icons.visibility_outlined,
-                        color: Colors.white70,
-                        size: 13,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
               // share + favorite — top left (end in RTL)
               Positioned(
                 top: 12,

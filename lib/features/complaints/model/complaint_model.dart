@@ -99,6 +99,8 @@ class ComplaintModel extends Equatable {
         'other' => localizedText(ar: 'أخرى', en: 'Other'),
         'account_approval' =>
           localizedText(ar: 'تفعيل الحساب', en: 'Account approval'),
+        'technical_support' =>
+          localizedText(ar: 'دعم فني', en: 'Technical support'),
         _ => complaintType,
       };
 

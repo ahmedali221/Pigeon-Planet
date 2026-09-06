@@ -60,6 +60,48 @@ class _PedigreeDetailPageState extends State<PedigreeDetailPage> {
     super.dispose();
   }
 
+  // The simple ring+description review form (below) only ever persists the
+  // *subject* bird (`path: ''`) — every ancestor box shown in the "extracted
+  // OCR data" card above is display-only until it's actually confirmed/mapped
+  // through the full box-mapping review editor. So: check the real tree first
+  // — if ancestors already exist (a prior full review already ran), skip
+  // straight to the tree's own print flow (generation count → template →
+  // PDF) instead of re-asking the user to redo gender/box mapping they
+  // already finished once. Only fall back to the editor when the tree really
+  // is subject-only.
+  Future<void> _openTreeOrEditor(
+    BuildContext context,
+    PedigreeDocumentModel doc,
+  ) async {
+    final treeKey = (doc.reviewedBirdRingNumber ?? '').trim();
+    final treeCubit = sl<PedigreeTreeCubit>();
+    await treeCubit.load();
+    final hasAncestors = (treeCubit.state.trees[treeKey]?.nodes.length ?? 0) > 1;
+    if (!context.mounted) return;
+
+    if (hasAncestors && treeKey.isNotEmpty) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => BlocProvider.value(
+            value: treeCubit,
+            child: PedigreeTreePage(treeKey: treeKey),
+          ),
+        ),
+      );
+      return;
+    }
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => BlocProvider.value(
+          value: context.read<PedigreesBloc>(),
+          child: PedigreeReviewEditorPage(document: doc),
+        ),
+      ),
+    );
+  }
+
   void _submit(BuildContext context, PedigreeDocumentModel doc) {
     final ring = _ringCtrl.text.trim();
     final desc = _descCtrl.text.trim();
@@ -109,57 +151,6 @@ class _PedigreeDetailPageState extends State<PedigreeDetailPage> {
           backgroundColor: AppColors.pageBackground,
           appBar: PPWAppBar(
             title: AppLocalizations.of(context).shhadaNsb(doc.id),
-            actions: [
-              // The simple ring+description review form (below) only ever
-              // persists the *subject* bird (`path: ''`) — every ancestor box
-              // shown in the "extracted OCR data" card above is display-only
-              // until it's actually confirmed/mapped through the full
-              // box-mapping review editor. So: check the real tree first —
-              // if ancestors already exist (a prior full review already ran),
-              // skip straight to the tree's own print flow (generation count
-              // → template → PDF) instead of re-asking the user to redo
-              // gender/box mapping they already finished once. Only fall
-              // back to the editor when the tree really is subject-only.
-              if (doc.isReviewed)
-                IconButton(
-                  icon: const Icon(Icons.download_rounded),
-                  tooltip: localizedText(
-                    ar: 'عرض الشجرة وتوليد شهادة PDF',
-                    en: 'View tree & generate PDF certificate',
-                  ),
-                  onPressed: () async {
-                    final treeKey = (doc.reviewedBirdRingNumber ?? '').trim();
-                    final treeCubit = sl<PedigreeTreeCubit>();
-                    await treeCubit.load();
-                    final hasAncestors =
-                        (treeCubit.state.trees[treeKey]?.nodes.length ?? 0) >
-                        1;
-                    if (!context.mounted) return;
-
-                    if (hasAncestors && treeKey.isNotEmpty) {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => BlocProvider.value(
-                            value: treeCubit,
-                            child: PedigreeTreePage(treeKey: treeKey),
-                          ),
-                        ),
-                      );
-                      return;
-                    }
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => BlocProvider.value(
-                          value: context.read<PedigreesBloc>(),
-                          child: PedigreeReviewEditorPage(document: doc),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-            ],
           ),
           body: SingleChildScrollView(
             padding: EdgeInsets.all(16),
@@ -168,6 +159,30 @@ class _PedigreeDetailPageState extends State<PedigreeDetailPage> {
               children: [
                 _StatusCard(doc: doc),
                 SizedBox(height: 16),
+                if (doc.isReviewed) ...[
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: ElevatedButton.icon(
+                      onPressed: () => _openTreeOrEditor(context, doc),
+                      icon: const Icon(Icons.download_rounded, size: 18),
+                      label: Text(
+                        localizedText(
+                          ar: 'عرض الشجرة وتوليد شهادة PDF',
+                          en: 'View tree & generate PDF certificate',
+                        ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 16),
+                ],
                 if ((doc.previewUrl ?? doc.fileUrl) != null) ...[
                   _FilePreviewCard(
                     previewUrl: doc.previewUrl,

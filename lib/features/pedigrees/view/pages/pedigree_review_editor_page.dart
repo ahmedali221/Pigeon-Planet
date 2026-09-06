@@ -279,6 +279,7 @@ class _PedigreeReviewEditorPageState extends State<PedigreeReviewEditorPage> {
     await _save(
       subjectSex: result['sex']!,
       subjectStatus: result['status']!,
+      approximatePrice: result['approximatePrice'],
       salePrice: result['salePrice'],
       buyerName: result['buyerName'],
       buyerPhone: result['buyerPhone'],
@@ -289,6 +290,7 @@ class _PedigreeReviewEditorPageState extends State<PedigreeReviewEditorPage> {
   Future<void> _save({
     required String subjectSex,
     required String subjectStatus,
+    String? approximatePrice,
     String? salePrice,
     String? buyerName,
     String? buyerPhone,
@@ -342,6 +344,7 @@ class _PedigreeReviewEditorPageState extends State<PedigreeReviewEditorPage> {
           // mother slot = female), matching the manual pedigree tree flow.
           sex: cell.path.isEmpty ? subjectSex : _deriveAncestorSex(cell.path),
           status: cell.path.isEmpty ? subjectStatus : null,
+          approximatePrice: cell.path.isEmpty ? approximatePrice : null,
           salePrice: cell.path.isEmpty ? salePrice : null,
           buyerName: cell.path.isEmpty ? buyerName : null,
           buyerPhone: cell.path.isEmpty ? buyerPhone : null,
@@ -1669,6 +1672,7 @@ class _FinalizeSheet extends StatefulWidget {
 class _FinalizeSheetState extends State<_FinalizeSheet> {
   String _sex = 'unknown';
   String _status = 'stock';
+  final _approximatePriceCtrl = TextEditingController();
   final _salePriceCtrl = TextEditingController();
   final _buyerNameCtrl = TextEditingController();
   final _buyerPhoneCtrl = TextEditingController();
@@ -1679,6 +1683,7 @@ class _FinalizeSheetState extends State<_FinalizeSheet> {
 
   @override
   void dispose() {
+    _approximatePriceCtrl.dispose();
     _salePriceCtrl.dispose();
     _buyerNameCtrl.dispose();
     _buyerPhoneCtrl.dispose();
@@ -1712,6 +1717,8 @@ class _FinalizeSheetState extends State<_FinalizeSheet> {
     Navigator.pop(context, {
       'sex': _sex,
       'status': _status,
+      if (_approximatePriceCtrl.text.trim().isNotEmpty)
+        'approximatePrice': _approximatePriceCtrl.text.trim(),
       if (_isSold) 'salePrice': _salePriceCtrl.text.trim(),
       if (_isSold) 'buyerName': _buyerNameCtrl.text.trim(),
       if (_isSold) 'buyerPhone': _buyerPhoneCtrl.text.trim(),
@@ -1832,6 +1839,12 @@ class _FinalizeSheetState extends State<_FinalizeSheet> {
               _StatusDropdown(
                 value: _status,
                 onChanged: (v) => setState(() => _status = v),
+              ),
+              const SizedBox(height: 12),
+              _SheetTextField(
+                controller: _approximatePriceCtrl,
+                label: l.pedigreeApproximatePriceLabel,
+                keyboardType: TextInputType.number,
               ),
               if (_isSold) ...[
                 const SizedBox(height: 14),

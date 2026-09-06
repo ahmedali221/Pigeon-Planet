@@ -6,6 +6,7 @@ import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../model/profile_model.dart';
 import '../../viewmodel/profile_bloc.dart';
 import '../../../../l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class EditRoomPage extends StatefulWidget {
   final ProfileModel room;
@@ -19,6 +20,7 @@ class EditRoomPage extends StatefulWidget {
 class _EditRoomPageState extends State<EditRoomPage> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _nicknameCtrl;
+  late TextEditingController _descriptionCtrl;
   late String _selectedCountry;
   late String _selectedCurrency;
 
@@ -26,6 +28,8 @@ class _EditRoomPageState extends State<EditRoomPage> {
   void initState() {
     super.initState();
     _nicknameCtrl = TextEditingController(text: widget.room.nickname ?? '');
+    _descriptionCtrl =
+        TextEditingController(text: widget.room.description ?? '');
     _selectedCountry = widget.room.country.isNotEmpty
         ? widget.room.country
         : ProfileModel.countryCodes.first;
@@ -37,6 +41,7 @@ class _EditRoomPageState extends State<EditRoomPage> {
   @override
   void dispose() {
     _nicknameCtrl.dispose();
+    _descriptionCtrl.dispose();
     super.dispose();
   }
 
@@ -44,6 +49,7 @@ class _EditRoomPageState extends State<EditRoomPage> {
     if (!_formKey.currentState!.validate()) return;
     final updated = widget.room.copyWith(
       nickname: _nicknameCtrl.text.trim(),
+      description: _descriptionCtrl.text.trim(),
       country: _selectedCountry,
       currency: _selectedCurrency,
     );
@@ -99,6 +105,20 @@ class _EditRoomPageState extends State<EditRoomPage> {
                       if (v.trim().length < 3) return AppLocalizations.of(context).no18;
                       return null;
                     },
+                  ),
+                  const SizedBox(height: 20),
+                  _label(localizedText(ar: 'نبذة عن الغرفة', en: 'Room bio')),
+                  const SizedBox(height: 8),
+                  TextFormField(
+                    controller: _descriptionCtrl,
+                    minLines: 3,
+                    maxLines: 5,
+                    decoration: _inputDecor(
+                      localizedText(
+                        ar: 'اكتب نبذة يراها العملاء عن هذه الغرفة...',
+                        en: 'Write a bio customers will see for this room...',
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 20),
                   _label(AppLocalizations.of(context).aldwla),

@@ -1,17 +1,25 @@
 import 'package:pigeon_planet/core/locale/localized_text.dart';
+
 enum NotificationType {
   chatMessageReceived,
   paymentRequestCreated,
+  paymentRequestSubmitted,
   paymentRequestApproved,
   paymentRequestRejected,
   orderItemApproved,
   orderItemRejected,
   auctionWon,
   auctionOutbid,
+  auctionBidderChallenge,
   complaintCreated,
   complaintStatusUpdated,
   cashbackEarned,
   badgeAwarded,
+  badgePurchaseRequestSubmitted,
+  badgePurchaseRequestRejected,
+  pointPurchaseRequestSubmitted,
+  pointPurchaseRequestApproved,
+  pointPurchaseRequestRejected,
   packageExpiringSoon,
   manualManagerNotification,
   auctionBidPlaced,
@@ -27,11 +35,11 @@ enum NotificationType {
   auctionAwardedSecondBidder,
   auctionReopened,
   depositForfeited,
-  entryDepositSubmitted,
-  entryDepositApproved,
-  entryDepositRejected,
+  accountPendingApproval,
+  sellerPackageRequestSubmitted,
   sellerPackageRequestApproved,
   sellerPackageRequestRejected,
+  subscriptionRequestSubmitted,
   subscriptionRequestApproved,
   subscriptionRequestRejected,
   clockPaymentRequestApproved,
@@ -43,6 +51,21 @@ enum NotificationType {
   loftAdditionRequested,
   loftAdditionApproved,
   loftAdditionRejected,
+  supportMessageReceived,
+  auctionRaffleWon,
+  auctionRaffleDrawn,
+  auctionRivalBid,
+  auctionSilentBidUpdate,
+  auctionSilentLost,
+  auctionSilentReserveNotMet,
+  auctionSilentReserveNotMetSeller,
+  welcomePrizeGranted,
+  pedigreeBirdAddedByManager,
+  pedigreeBirdUpdatedByManager,
+  pedigreeBirdDeletedByManager,
+  pedigreeTemplateAccessGranted,
+  pedigreeTemplateAccessRevoked,
+  subscriptionTemplatesUpdated,
   unknown,
 }
 
@@ -99,6 +122,8 @@ class NotificationModel {
         return NotificationType.chatMessageReceived;
       case 'payment_request_created':
         return NotificationType.paymentRequestCreated;
+      case 'payment_request_submitted':
+        return NotificationType.paymentRequestSubmitted;
       case 'payment_request_approved':
         return NotificationType.paymentRequestApproved;
       case 'payment_request_rejected':
@@ -111,6 +136,8 @@ class NotificationModel {
         return NotificationType.auctionWon;
       case 'auction_outbid':
         return NotificationType.auctionOutbid;
+      case 'auction_bidder_challenge':
+        return NotificationType.auctionBidderChallenge;
       case 'complaint_created':
         return NotificationType.complaintCreated;
       case 'complaint_status_updated':
@@ -119,6 +146,16 @@ class NotificationModel {
         return NotificationType.cashbackEarned;
       case 'badge_awarded':
         return NotificationType.badgeAwarded;
+      case 'badge_purchase_request_submitted':
+        return NotificationType.badgePurchaseRequestSubmitted;
+      case 'badge_purchase_request_rejected':
+        return NotificationType.badgePurchaseRequestRejected;
+      case 'point_purchase_request_submitted':
+        return NotificationType.pointPurchaseRequestSubmitted;
+      case 'point_purchase_request_approved':
+        return NotificationType.pointPurchaseRequestApproved;
+      case 'point_purchase_request_rejected':
+        return NotificationType.pointPurchaseRequestRejected;
       case 'package_expiring_soon':
         return NotificationType.packageExpiringSoon;
       case 'manual_manager_notification':
@@ -149,16 +186,16 @@ class NotificationModel {
         return NotificationType.auctionReopened;
       case 'deposit_forfeited':
         return NotificationType.depositForfeited;
-      case 'entry_deposit_submitted':
-        return NotificationType.entryDepositSubmitted;
-      case 'entry_deposit_approved':
-        return NotificationType.entryDepositApproved;
-      case 'entry_deposit_rejected':
-        return NotificationType.entryDepositRejected;
+      case 'account_pending_approval':
+        return NotificationType.accountPendingApproval;
+      case 'seller_package_request_submitted':
+        return NotificationType.sellerPackageRequestSubmitted;
       case 'seller_package_request_approved':
         return NotificationType.sellerPackageRequestApproved;
       case 'seller_package_request_rejected':
         return NotificationType.sellerPackageRequestRejected;
+      case 'subscription_request_submitted':
+        return NotificationType.subscriptionRequestSubmitted;
       case 'subscription_request_approved':
         return NotificationType.subscriptionRequestApproved;
       case 'subscription_request_rejected':
@@ -181,6 +218,36 @@ class NotificationModel {
         return NotificationType.loftAdditionApproved;
       case 'loft_addition_rejected':
         return NotificationType.loftAdditionRejected;
+      case 'support_message_received':
+        return NotificationType.supportMessageReceived;
+      case 'auction_raffle_won':
+        return NotificationType.auctionRaffleWon;
+      case 'auction_raffle_drawn':
+        return NotificationType.auctionRaffleDrawn;
+      case 'auction_rival_bid':
+        return NotificationType.auctionRivalBid;
+      case 'auction_silent_bid_update':
+        return NotificationType.auctionSilentBidUpdate;
+      case 'auction_silent_lost':
+        return NotificationType.auctionSilentLost;
+      case 'auction_silent_reserve_not_met':
+        return NotificationType.auctionSilentReserveNotMet;
+      case 'auction_silent_reserve_not_met_seller':
+        return NotificationType.auctionSilentReserveNotMetSeller;
+      case 'welcome_prize_granted':
+        return NotificationType.welcomePrizeGranted;
+      case 'pedigree_bird_added_by_manager':
+        return NotificationType.pedigreeBirdAddedByManager;
+      case 'pedigree_bird_updated_by_manager':
+        return NotificationType.pedigreeBirdUpdatedByManager;
+      case 'pedigree_bird_deleted_by_manager':
+        return NotificationType.pedigreeBirdDeletedByManager;
+      case 'pedigree_template_access_granted':
+        return NotificationType.pedigreeTemplateAccessGranted;
+      case 'pedigree_template_access_revoked':
+        return NotificationType.pedigreeTemplateAccessRevoked;
+      case 'subscription_templates_updated':
+        return NotificationType.subscriptionTemplatesUpdated;
       default:
         return NotificationType.unknown;
     }
@@ -193,14 +260,20 @@ class NotificationModel {
     if (secs < 60) return localizedText(ar: 'الآن', en: 'now');
     if (secs < 3600) {
       final m = secs ~/ 60;
-      return m == 1 ? localizedText(ar: 'منذ دقيقة', en: '1 minute ago') : 'منذ $m دقيقة';
+      return m == 1
+          ? localizedText(ar: 'منذ دقيقة', en: '1 minute ago')
+          : 'منذ $m دقيقة';
     }
     if (secs < 86400) {
       final h = secs ~/ 3600;
-      return h == 1 ? localizedText(ar: 'منذ ساعة', en: 'An hour ago') : 'منذ $h ساعة';
+      return h == 1
+          ? localizedText(ar: 'منذ ساعة', en: 'An hour ago')
+          : 'منذ $h ساعة';
     }
     final d = secs ~/ 86400;
-    return d == 1 ? localizedText(ar: 'منذ يوم', en: '1 day ago') : 'منذ $d يوم';
+    return d == 1
+        ? localizedText(ar: 'منذ يوم', en: '1 day ago')
+        : 'منذ $d يوم';
   }
 
   factory NotificationModel.fromJson(Map<String, dynamic> json) {
@@ -229,16 +302,16 @@ class NotificationModel {
   }
 
   NotificationModel markRead() => NotificationModel(
-        id: id,
-        notificationType: notificationType,
-        title: title,
-        body: body,
-        isRead: true,
-        created: created,
-        metadata: metadata,
-        actorProfile: actorProfile,
-        objectType: objectType,
-        objectId: objectId,
-        targetUrl: targetUrl,
-      );
+    id: id,
+    notificationType: notificationType,
+    title: title,
+    body: body,
+    isRead: true,
+    created: created,
+    metadata: metadata,
+    actorProfile: actorProfile,
+    objectType: objectType,
+    objectId: objectId,
+    targetUrl: targetUrl,
+  );
 }

@@ -136,6 +136,10 @@ class PedigreeBirdDetailPage extends StatelessWidget {
                   _InfoRow(l.pedigreeBirthdayLabel, b.birthday ?? '—'),
                   _InfoRow(l.pedigreeRecordDateLabel, b.recordDate ?? '—'),
                   _InfoRow(
+                    l.pedigreeApproximatePriceLabel,
+                    b.approximatePrice ?? '—',
+                  ),
+                  _InfoRow(
                     l.pedigreeFatherLabel,
                     _parentLabel(state, b.father),
                   ),

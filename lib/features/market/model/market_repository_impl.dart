@@ -19,6 +19,8 @@ class MarketRepositoryImpl implements MarketRepository {
     int page = 1,
     String? query,
     String? ordering,
+    int? owner,
+    bool? isForAuction,
   }) async {
     try {
       final list = await _dataSource.getProducts(
@@ -26,6 +28,8 @@ class MarketRepositoryImpl implements MarketRepository {
         page: page,
         query: query,
         ordering: ordering,
+        owner: owner,
+        isForAuction: isForAuction,
       );
       return Right(list);
     } on ApiException catch (e) {

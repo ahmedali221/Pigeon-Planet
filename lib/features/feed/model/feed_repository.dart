@@ -21,4 +21,5 @@ abstract class FeedRepository {
   Future<Either<Failure, void>> unblockProfile(int profileId);
   Future<Either<Failure, FeedAuctionResult>> getAuctionFeed({String? cursor});
   Future<Either<Failure, SellerListResult>> getSellersList(int page);
+  Future<Either<Failure, List<SellerModel>>> getSellerRooms(int userId);
 }

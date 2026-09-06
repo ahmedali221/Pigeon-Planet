@@ -68,7 +68,7 @@ class PaymentRequestModel {
     required this.status,
     required this.type,
     required this.amount,
-    this.currency = 'EGP',
+    required this.currency,
     this.buyerNote,
     this.sellerNote,
     this.auctionItemId,
@@ -138,7 +138,7 @@ class PaymentRequestModel {
           json['type'] as String? ??
           'market',
       amount: double.tryParse(json['amount']?.toString() ?? '0') ?? 0.0,
-      currency: json['currency'] as String? ?? 'EGP',
+      currency: json['currency'] as String,
       buyerNote: (json['buyer_note'] as String?)?.isEmpty == true
           ? null
           : json['buyer_note'] as String?,

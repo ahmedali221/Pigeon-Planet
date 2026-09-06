@@ -9,6 +9,7 @@ abstract class PaymentsRepository {
     int auctionItemId, {
     String? buyerNote,
     PlatformFile? proofFile,
+    int? promotionGrantId,
   });
   Future<Either<Failure, PaymentRequestModel>> createMarketPaymentRequest(
     int orderItemId, {

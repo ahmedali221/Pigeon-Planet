@@ -97,9 +97,9 @@ class RealTransfersRemoteDataSource implements TransfersRemoteDataSource {
     final response = await _dio.get(
       ApiConstants.loftAdditionRequests,
       queryParameters: {
-        if (role != null) 'role': role,
-        if (birdPublicId != null) 'bird_public_id': birdPublicId,
-        if (status != null) 'status': status,
+        'role': ?role,
+        'bird_public_id': ?birdPublicId,
+        'status': ?status,
       },
     );
     final data = response.data;
@@ -155,7 +155,7 @@ class RealTransfersRemoteDataSource implements TransfersRemoteDataSource {
   }) async {
     final response = await _dio.post(
       ApiConstants.rejectLoftAdditionRequest(id),
-      data: {if (ownerNote != null) 'owner_note': ownerNote},
+      data: {'owner_note': ?ownerNote},
     );
     return LoftAdditionRequestModel.fromJson(
       response.data as Map<String, dynamic>,

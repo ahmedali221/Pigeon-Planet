@@ -227,6 +227,7 @@ class _HomeStoreBirdsSectionState extends State<HomeStoreBirdsSection> {
             itemBuilder: (context, i) => _BirdCard(
               bird: filtered[i],
               onTap: () => _navigateToBird(filtered[i]),
+              isOwner: widget.isSellerView,
             ),
           )
         else
@@ -238,6 +239,7 @@ class _HomeStoreBirdsSectionState extends State<HomeStoreBirdsSection> {
             itemBuilder: (context, i) => _BirdCard(
               bird: filtered[i],
               onTap: () => _navigateToBird(filtered[i]),
+              isOwner: widget.isSellerView,
             ),
           ),
 
@@ -262,8 +264,9 @@ class _HomeStoreBirdsSectionState extends State<HomeStoreBirdsSection> {
 class _BirdCard extends StatelessWidget {
   final BirdSummaryModel bird;
   final VoidCallback onTap;
+  final bool isOwner;
 
-  const _BirdCard({required this.bird, required this.onTap});
+  const _BirdCard({required this.bird, required this.onTap, this.isOwner = false});
 
   @override
   Widget build(BuildContext context) {
@@ -433,17 +436,43 @@ class _BirdCard extends StatelessWidget {
                   DualPriceText(
                     bird.price,
                     bird.currency,
+                    isOwner: isOwner,
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
                       color: AppColors.primary,
                     ),
                   ),
+                  if (bird.approximatePrice != null) ...[
+                    const SizedBox(height: 2),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '${l.pedigreeApproximatePriceLabel}: ',
+                          style: const TextStyle(
+                            fontSize: 10,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        DualPriceText(
+                          bird.approximatePrice!,
+                          bird.currency,
+                          isOwner: isOwner,
+                          style: const TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),
 
-            const Spacer(),
+            const SizedBox(height: 12),
 
             // ── Button ────────────────────────────────────────────────────
             Padding(

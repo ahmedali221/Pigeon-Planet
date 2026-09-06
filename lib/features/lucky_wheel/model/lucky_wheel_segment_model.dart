@@ -91,6 +91,7 @@ class LuckyWheelSegmentModel extends Equatable {
     'badge' => const Color(0xFF8B5CF6),
     'free_pedigree_upload' => const Color(0xFF0EA5E9),
     'free_pedigree_scan' => const Color(0xFF14B8A6),
+    'free_auction' => const Color(0xFFEF4444),
     'no_prize' => const Color(0xFF22C55E),
     _ => const Color(0xFF6366F1),
   };
@@ -104,6 +105,7 @@ class LuckyWheelSegmentModel extends Equatable {
         'badge' => '🏅',
         'free_pedigree_upload' => '📜',
         'free_pedigree_scan' => '📷',
+        'free_auction' => '🔨',
         'no_prize' => '🍀',
         _ => '🎁',
       };

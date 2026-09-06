@@ -30,6 +30,7 @@ class AuctionDetailsGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final gender = data['gender'] as String? ?? '';
+    final approximatePrice = data['approximatePrice'] as String?;
 
     return Container(
       color: Colors.white,
@@ -51,6 +52,16 @@ class AuctionDetailsGrid extends StatelessWidget {
             iconColor: _genderColor(gender),
             fullWidth: true,
           ),
+          if (approximatePrice != null && approximatePrice.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            AuctionDetailCell(
+              label: l.pedigreeApproximatePriceLabel,
+              value: approximatePrice,
+              icon: Icons.price_check_rounded,
+              iconColor: AppColors.primary,
+              fullWidth: true,
+            ),
+          ],
           const SizedBox(height: 10),
           // breeder row (full width)
           Container(

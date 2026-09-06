@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
 import '../../../../../core/constants/app_colors.dart';
 
 class HomeHeroBanner extends StatefulWidget {
@@ -65,6 +66,7 @@ class _HomeHeroBannerState extends State<HomeHeroBanner> {
               itemBuilder: (context, i) {
                 final banner = widget.banners[i];
                 final imageUrl = banner['imageUrl'] as String? ?? '';
+                final isVideo = banner['isVideo'] as bool? ?? false;
                 return Container(
                   decoration: BoxDecoration(
                     color: Color(banner['color'] as int),
@@ -72,12 +74,19 @@ class _HomeHeroBannerState extends State<HomeHeroBanner> {
                   child: Stack(
                     children: [
                       Positioned.fill(
-                        child: Image.network(
-                          imageUrl,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) =>
-                              Container(color: Color(banner['color'] as int)),
-                        ),
+                        child: isVideo
+                            ? _HeroBannerVideo(
+                                url: imageUrl,
+                                isActive: i == _currentPage,
+                                fallbackColor: Color(banner['color'] as int),
+                              )
+                            : Image.network(
+                                imageUrl,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) => Container(
+                                  color: Color(banner['color'] as int),
+                                ),
+                              ),
                       ),
                       Positioned.fill(
                         child: DecoratedBox(
@@ -157,6 +166,84 @@ class _HomeHeroBannerState extends State<HomeHeroBanner> {
           }),
         ),
       ],
+    );
+  }
+}
+
+class _HeroBannerVideo extends StatefulWidget {
+  final String url;
+  final bool isActive;
+  final Color fallbackColor;
+
+  const _HeroBannerVideo({
+    required this.url,
+    required this.isActive,
+    required this.fallbackColor,
+  });
+
+  @override
+  State<_HeroBannerVideo> createState() => _HeroBannerVideoState();
+}
+
+class _HeroBannerVideoState extends State<_HeroBannerVideo> {
+  VideoPlayerController? _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.isActive) _init();
+  }
+
+  @override
+  void didUpdateWidget(_HeroBannerVideo old) {
+    super.didUpdateWidget(old);
+    if (widget.isActive && _controller == null) {
+      _init();
+    } else if (!widget.isActive && _controller != null) {
+      _controller?.pause();
+    } else if (widget.isActive && _controller != null) {
+      _controller?.play();
+    }
+  }
+
+  Future<void> _init() async {
+    if (widget.url.isEmpty) return;
+    final ctrl = VideoPlayerController.networkUrl(Uri.parse(widget.url));
+    try {
+      await ctrl.initialize();
+      ctrl.setLooping(true);
+      ctrl.setVolume(0);
+      ctrl.play();
+      if (mounted) {
+        setState(() => _controller = ctrl);
+      } else {
+        ctrl.dispose();
+      }
+    } catch (_) {
+      ctrl.dispose();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ctrl = _controller;
+    if (ctrl == null || !ctrl.value.isInitialized) {
+      return Container(color: widget.fallbackColor);
+    }
+    return FittedBox(
+      fit: BoxFit.cover,
+      clipBehavior: Clip.hardEdge,
+      child: SizedBox(
+        width: ctrl.value.size.width,
+        height: ctrl.value.size.height,
+        child: VideoPlayer(ctrl),
+      ),
     );
   }
 }

@@ -8,17 +8,16 @@ import 'seller_products_repository.dart';
 
 class SellerProductsRepositoryImpl implements SellerProductsRepository {
   final SellerProductsDataSource _dataSource;
-  int? _cachedProfileId;
 
   SellerProductsRepositoryImpl(this._dataSource);
 
-  Future<Either<Failure, int>> _getProfileId() async {
-    if (_cachedProfileId != null) return Right(_cachedProfileId!);
-    return _wrap(() async {
-      _cachedProfileId = await _dataSource.getSellerProfileId();
-      return _cachedProfileId!;
-    });
-  }
+  // Deliberately not cached: this repository is a lazy singleton (DI), so a
+  // cached profile id would silently keep pointing at whichever room was
+  // active when it was first resolved — even after the user switches to a
+  // different room via the room switcher. Always resolving fresh keeps "my
+  // products" scoped to whichever room is active *right now*.
+  Future<Either<Failure, int>> _getProfileId() =>
+      _wrap(() => _dataSource.getSellerProfileId());
 
   @override
   Future<Either<Failure, SellerProductsPageResult>> getMyProducts({

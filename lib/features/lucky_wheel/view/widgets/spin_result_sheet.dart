@@ -24,6 +24,7 @@ class SpinResultSheet extends StatelessWidget {
         'badge' => l.prizeUsageBadge,
         'free_pedigree_upload' => l.prizeUsageFreePedigreeUpload,
         'free_pedigree_scan' => l.prizeUsageFreePedigreeScan,
+        'free_auction' => l.prizeUsageFreeAuction,
         _ => null,
       };
 

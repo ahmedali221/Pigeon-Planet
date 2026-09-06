@@ -4,12 +4,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
-import '../../../insights/viewmodel/insights_bloc.dart';
+import '../../../insights/viewmodel/loft_overview_cubit.dart';
+import '../../../subscriptions/services/addon_access.dart';
 import '../../model/pedigree_bird_model.dart';
 import '../../model/pedigree_reference_data.dart';
 import '../../viewmodel/pedigree_birds_bloc.dart';
 import '../../viewmodel/pedigree_birds_event.dart';
 import '../../viewmodel/pedigree_birds_state.dart';
+import '../widgets/loft_action_button.dart';
 import '../widgets/loft_drawer.dart';
 import '../widgets/loft_overview_stats_bar.dart';
 import '../widgets/pedigree_gender_stats.dart';
@@ -50,19 +52,19 @@ class MyBirdsPage extends StatefulWidget {
 
 class _MyBirdsPageState extends State<MyBirdsPage> {
   late final PedigreeBirdsBloc _bloc;
-  late final InsightsBloc _insightsBloc;
+  late final LoftOverviewCubit _loftOverviewCubit;
 
   @override
   void initState() {
     super.initState();
     _bloc = sl<PedigreeBirdsBloc>()..add(const PedigreeBirdsRequested());
-    _insightsBloc = sl<InsightsBloc>()..add(const InsightsStarted());
+    _loftOverviewCubit = sl<LoftOverviewCubit>()..load();
   }
 
   @override
   void dispose() {
     _bloc.close();
-    _insightsBloc.close();
+    _loftOverviewCubit.close();
     super.dispose();
   }
 
@@ -70,18 +72,23 @@ class _MyBirdsPageState extends State<MyBirdsPage> {
 
   Future<void> _onRefresh() async {
     _bloc.add(const PedigreeBirdsRequested());
-    _insightsBloc.add(const InsightsRefreshRequested());
+    final loftOverviewLoad = _loftOverviewCubit.load();
     await Future.wait([
       _bloc.stream.firstWhere(
         (s) => s.status != PedigreeBirdsStatus.loading,
       ),
-      _insightsBloc.stream.firstWhere(
-        (s) => s.status != InsightsStatus.loading,
-      ),
+      loftOverviewLoad,
     ]);
   }
 
-  void _openForm([PedigreeBirdModel? initial]) {
+  // Creating a new bird (not editing) is proactively gated on bird quota —
+  // mirrors the AI-scan/medication-log add-on gates so the user finds out
+  // before filling out the whole form, not after a backend rejection.
+  Future<void> _openForm([PedigreeBirdModel? initial]) async {
+    if (initial == null) {
+      final hasQuota = await ensureBirdQuotaAccess(context);
+      if (!mounted || !hasQuota) return;
+    }
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -124,7 +131,7 @@ class _MyBirdsPageState extends State<MyBirdsPage> {
     return MultiBlocProvider(
       providers: [
         BlocProvider.value(value: _bloc),
-        BlocProvider.value(value: _insightsBloc),
+        BlocProvider.value(value: _loftOverviewCubit),
       ],
       child: Scaffold(
         backgroundColor: AppColors.pageBackground,
@@ -147,22 +154,25 @@ class _MyBirdsPageState extends State<MyBirdsPage> {
               buildWhen: (previous, current) =>
                   previous.birds.length != current.birds.length,
               builder: (context, birdsState) {
-                return BlocBuilder<InsightsBloc, InsightsState>(
-                  builder: (context, insightsState) {
+                return BlocBuilder<LoftOverviewCubit, LoftOverviewState>(
+                  builder: (context, overviewState) {
                     final isPlatformStatsLoading =
-                        insightsState.status == InsightsStatus.loading &&
-                        insightsState.insights == null;
+                        overviewState.status == LoftOverviewStatus.loading &&
+                        overviewState.overview == null;
+                    final hasPlatformStatsError =
+                        overviewState.status == LoftOverviewStatus.error &&
+                        overviewState.overview == null;
                     return LoftOverviewStatsBar(
-                      subscribersCount: insightsState
-                              .insights
-                              ?.activeSubscribedCustomersCount ??
-                          0,
-                      totalBirdsCount: insightsState
-                              .insights
-                              ?.subscribedCustomersBirdsCount ??
-                          0,
+                      subscribersCount:
+                          overviewState.overview?.subscribersCount ?? 0,
+                      totalBirdsCount:
+                          overviewState.overview?.totalBirdsCount ?? 0,
                       isSubscribersLoading: isPlatformStatsLoading,
                       isTotalBirdsLoading: isPlatformStatsLoading,
+                      hasError: hasPlatformStatsError,
+                      onRetry: hasPlatformStatsError
+                          ? () => _loftOverviewCubit.load()
+                          : null,
                     );
                   },
                 );
@@ -214,7 +224,7 @@ class _MyBirdsPageState extends State<MyBirdsPage> {
       child: Row(
         children: [
           Expanded(
-            child: _LoftActionButton(
+            child: LoftActionButton(
               onPressed: _openPedigreeUpload,
               icon: Icons.document_scanner_outlined,
               label: l.pedigreeScanAi,
@@ -222,51 +232,10 @@ class _MyBirdsPageState extends State<MyBirdsPage> {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: _LoftActionButton(
+            child: LoftActionButton(
               onPressed: () => _openForm(),
               icon: Icons.add,
               label: l.pedigreeAddBirdTitle,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Bottom-bar CTA button used on the loft manager home page. The label
-/// auto-shrinks to fit instead of overflowing/wrapping into the icon or the
-/// neighboring button on narrow phone widths.
-class _LoftActionButton extends StatelessWidget {
-  final VoidCallback onPressed;
-  final IconData icon;
-  final String label;
-
-  const _LoftActionButton({
-    required this.onPressed,
-    required this.icon,
-    required this.label,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ElevatedButton(
-      onPressed: onPressed,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: 20),
-          const SizedBox(width: 6),
-          Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
           ),
         ],

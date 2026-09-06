@@ -457,28 +457,13 @@ class _PedigreeTreePageState extends State<PedigreeTreePage> {
                     ),
                   ),
                 ),
-              if (tree != null && _pendingTemplate == null)
-                _preparingExport
-                    ? const Padding(
-                        padding: EdgeInsets.all(14),
-                        child: SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                      )
-                    : IconButton(
-                        icon: const Icon(Icons.download_rounded),
-                        tooltip: l.save,
-                        onPressed: () => _showExportSheet(tree!),
-                      ),
             ],
           ),
           body: tree == null
-              ? const _EmptyTreeState()
+              ? (state.status == PedigreeTreeStatus.initial ||
+                        state.status == PedigreeTreeStatus.loading)
+                    ? const _LoadingTreeState()
+                    : const _EmptyTreeState()
               : _TreeBody(
                   tree: tree,
                   treeKey: treeKey,
@@ -489,7 +474,9 @@ class _PedigreeTreePageState extends State<PedigreeTreePage> {
                   reviewingGeneration: _pendingGeneration,
                   certificateCubit: _certificateCubit,
                 ),
-          bottomNavigationBar: (tree != null && _pendingTemplate != null)
+          bottomNavigationBar: tree == null
+              ? null
+              : _pendingTemplate != null
               ? _CertificateReviewBar(
                   templateTitle: _pendingTemplate!.title.isNotEmpty
                       ? _pendingTemplate!.title
@@ -498,7 +485,11 @@ class _PedigreeTreePageState extends State<PedigreeTreePage> {
                   onCancel: _cancelCertificateReview,
                   onContinue: () => _continueToPreview(tree!),
                 )
-              : null,
+              : _SaveExportBar(
+                  label: l.save,
+                  loading: _preparingExport,
+                  onPressed: () => _showExportSheet(tree!),
+                ),
             ),
           ),
         );
@@ -614,6 +605,61 @@ class _CertificateReviewBar extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class _SaveExportBar extends StatelessWidget {
+  final String label;
+  final bool loading;
+  final VoidCallback onPressed;
+
+  const _SaveExportBar({
+    required this.label,
+    required this.loading,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      minimum: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+      child: SizedBox(
+        width: double.infinity,
+        height: 48,
+        child: ElevatedButton.icon(
+          onPressed: loading ? null : onPressed,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.primary,
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+          ),
+          icon: loading
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+              : const Icon(Icons.download_rounded),
+          label: Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
+        ),
+      ),
+    );
+  }
+}
+
+// ── Loading state ─────────────────────────────────────────────────────────────
+
+class _LoadingTreeState extends StatelessWidget {
+  const _LoadingTreeState();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(child: CircularProgressIndicator.adaptive());
   }
 }
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/constants/app_colors.dart';
@@ -66,6 +68,32 @@ class _HomeView extends StatefulWidget {
 class _HomeViewState extends State<_HomeView> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
 
+  // Coalesces bursts of near-simultaneous countdown expirations (e.g. an
+  // upcoming auction going live and an ending one wrapping up at once) into
+  // a single feed reload instead of firing one HomeRefreshRequested per card.
+  Timer? _autoRefreshDebounce;
+
+  @override
+  void dispose() {
+    _autoRefreshDebounce?.cancel();
+    super.dispose();
+  }
+
+  /// Called by a Coming Soon/Ending Soon card the instant its live
+  /// countdown hits zero, so the auction's on-screen status catches up with
+  /// its now-changed backend state (upcoming → active, or active → ended)
+  /// without the user having to pull-to-refresh manually.
+  void _scheduleAutoRefresh(BuildContext context) {
+    _autoRefreshDebounce?.cancel();
+    _autoRefreshDebounce = Timer(const Duration(milliseconds: 800), () {
+      if (!mounted) return;
+      final authUser = authStateUser(context.read<AuthBloc>().state);
+      context.read<HomeBloc>().add(
+        HomeRefreshRequested(isSeller: authUser?.isSeller ?? false),
+      );
+    });
+  }
+
   // ── Adapters: model → map for existing widgets ────────────────────────────
 
   List<Map<String, dynamic>> _toActiveAuctionMaps(
@@ -113,10 +141,6 @@ class _HomeViewState extends State<_HomeView> {
   ) {
     return auctions.map((a) {
       final ring = a.items.isNotEmpty ? a.items.first.bird.ringNumber : a.title;
-      final seconds = a.timeRemaining ?? 0;
-      final h = seconds ~/ 3600;
-      final m = (seconds % 3600) ~/ 60;
-      final s = seconds % 60;
       return {
         'id': a.id,
         'name': a.title.isNotEmpty ? a.title : ring,
@@ -125,10 +149,9 @@ class _HomeViewState extends State<_HomeView> {
         'currency': a.currency,
         'views': '0',
         'rating': '0.0',
-        'days': '${seconds ~/ 86400}',
-        'hours': h.toString().padLeft(2, '0'),
-        'minutes': m.toString().padLeft(2, '0'),
-        'seconds': s.toString().padLeft(2, '0'),
+        // Raw end time — HomeAuctionsSection's card ticks its own live
+        // countdown from this instead of a pre-baked, build-time-only string.
+        'endTime': a.endTime,
         'origin': ring,
         'note': a.description,
         'color': 0xFF3E7B52,
@@ -152,6 +175,7 @@ class _HomeViewState extends State<_HomeView> {
             ? announcement.subtitle
             : announcement.details,
         'imageUrl': announcement.imageUrl,
+        'isVideo': announcement.isVideo,
         'color': colors[index % colors.length],
       };
     }).toList();
@@ -499,6 +523,8 @@ class _HomeViewState extends State<_HomeView> {
                                             endingSoon: endingSoon,
                                             announcementBanners:
                                                 announcementBanners,
+                                            onAuctionStatusChanged: () =>
+                                                _scheduleAutoRefresh(context),
                                           ),
                                         if (isSeller)
                                           SellerHomeBody(
@@ -506,6 +532,7 @@ class _HomeViewState extends State<_HomeView> {
                                             myAuctions: myAuctions,
                                             announcementBanners:
                                                 announcementBanners,
+                                            activeProfileId: authUser?.profileId,
                                           ),
                                         const SizedBox(height: 90),
                                       ],

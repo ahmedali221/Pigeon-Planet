@@ -8,6 +8,7 @@ import '../../viewmodel/pedigree_birds_bloc.dart';
 import '../../viewmodel/pedigree_birds_event.dart';
 import '../pages/loft_filtered_birds_page.dart';
 import '../pages/loft_medications_page.dart';
+import '../../../transfers/view/pages/loft_addition_requests_page.dart';
 import '../../../auth/viewmodel/auth_bloc.dart';
 import '../../../subscriptions/view/pages/my_subscription_page.dart';
 import '../../../profile/view/pages/profile_page.dart';
@@ -117,6 +118,20 @@ class LoftDrawer extends StatelessWidget {
                         context,
                         MaterialPageRoute(
                           builder: (_) => const LoftMedicationsPage(),
+                        ),
+                      );
+                    },
+                  ),
+                  const Divider(height: 1),
+                  _LoftDrawerTile(
+                    icon: Icons.move_to_inbox_rounded,
+                    label: l.loftAdditionRequestsTitle,
+                    onTap: () {
+                      Navigator.pop(context);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const LoftAdditionRequestsPage(),
                         ),
                       );
                     },

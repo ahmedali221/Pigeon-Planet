@@ -507,7 +507,7 @@ class _FinishedItemTile extends StatelessWidget {
                         ),
                         Expanded(
                           child: OwnerAwarePriceText(
-                            item.currentPrice,
+                  item.currentPrice!,
                             item.currency,
                             isOwner: false,
                             style: const TextStyle(

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/currency/currency_cubit.dart';
 import '../../auctions/model/auction_model.dart';
 import '../../auctions/model/auctions_repository.dart';
 import '../../auctions/model/bird_summary_model.dart';
@@ -34,8 +35,15 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   final PointsRemoteDataSource _pointsRemote;
   final AppNotificationsCubit _notificationsCubit;
   final AccountActivationCubit _activationCubit;
+  final CurrencyCubit _currencyCubit;
   late final StreamSubscription<AppNotificationsState> _notificationsSub;
   late final StreamSubscription<bool> _activationSub;
+
+  // Bumped on every HomeStarted/HomeRefreshRequested. Lets an in-flight load
+  // detect that a newer one has superseded it and stop emitting — otherwise
+  // an overlapping refresh (e.g. triggered while the initial load is still
+  // in flight) can race and have its stale results overwrite fresher ones.
+  int _loadGeneration = 0;
 
   HomeBloc({
     required AuctionsRepository auctionsRepository,
@@ -43,11 +51,13 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     required PointsRemoteDataSource pointsRemote,
     required AppNotificationsCubit notificationsCubit,
     required AccountActivationCubit activationCubit,
+    required CurrencyCubit currencyCubit,
   }) : _auctionsRepository = auctionsRepository,
        _sellerHomeRemote = sellerHomeRemote,
        _pointsRemote = pointsRemote,
        _notificationsCubit = notificationsCubit,
        _activationCubit = activationCubit,
+       _currencyCubit = currencyCubit,
        super(const HomeState()) {
     on<HomeStarted>(_onStarted);
     on<HomeRefreshRequested>(_onStarted);
@@ -75,15 +85,14 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     emit(state.copyWith(unreadNotificationCount: event.unreadCount));
   }
 
-  void _onActivationUpdated(
-    _ActivationUpdated event,
-    Emitter<HomeState> emit,
-  ) {
+  void _onActivationUpdated(_ActivationUpdated event, Emitter<HomeState> emit) {
     emit(state.copyWith(isProfilePending: event.isPending));
   }
 
   Future<void> _onStarted(HomeEvent event, Emitter<HomeState> emit) async {
     final isSeller = event.isSeller;
+    final generation = ++_loadGeneration;
+    bool isCurrent() => generation == _loadGeneration;
 
     // Re-check activation on every load/refresh — it's flipped by an admin
     // on the dashboard, so a manual pull-to-refresh is the only way this
@@ -109,38 +118,48 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
 
     // Fire all independent sections in parallel — each emits as soon as it resolves.
     await Future.wait([
-      _loadActiveAuctions(emit),
-      _loadEndingSoon(emit),
-      _loadComingSoon(emit),
-      _loadSellers(emit),
-      _loadAnnouncements(emit),
-      _loadSummary(emit, isSeller),
-      _loadFeaturedBirds(emit),
+      _loadActiveAuctions(emit, isCurrent),
+      _loadEndingSoon(emit, isCurrent),
+      _loadComingSoon(emit, isCurrent),
+      _loadSellers(emit, isCurrent),
+      _loadAnnouncements(emit, isCurrent),
+      _loadSummary(emit, isSeller, isCurrent),
+      _loadFeaturedBirds(emit, isCurrent),
     ]);
 
     // Seller-only private data (sequential by design — birds before auctions).
-    if (isSeller) {
-      await _loadSellerPrivate(emit, isSeller);
+    if (isSeller && isCurrent()) {
+      await _loadSellerPrivate(emit, isSeller, isCurrent);
     }
 
-    emit(state.copyWith(status: HomeStatus.loaded));
+    if (isCurrent()) {
+      emit(state.copyWith(status: HomeStatus.loaded));
+    }
   }
 
-  Future<void> _loadFeaturedBirds(Emitter<HomeState> emit) async {
+  Future<void> _loadFeaturedBirds(
+    Emitter<HomeState> emit,
+    bool Function() isCurrent,
+  ) async {
     final result = await _auctionsRepository.getSellerBirds(
       isMarketListed: true,
     );
     final birds = result.fold((_) => <BirdSummaryModel>[], (list) => list);
+    if (!isCurrent()) return;
     emit(state.copyWith(featuredBirds: birds, featuredBirdsLoading: false));
   }
 
-  Future<void> _loadActiveAuctions(Emitter<HomeState> emit) async {
+  Future<void> _loadActiveAuctions(
+    Emitter<HomeState> emit,
+    bool Function() isCurrent,
+  ) async {
     String? errorMsg;
     final result = await _auctionsRepository.getActiveAuctions();
     final auctions = result.fold((failure) {
       errorMsg = failure.toString();
       return <AuctionModel>[];
     }, (list) => list);
+    if (!isCurrent()) return;
     emit(
       state.copyWith(
         activeAuctions: auctions,
@@ -151,34 +170,51 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     );
   }
 
-  Future<void> _loadEndingSoon(Emitter<HomeState> emit) async {
+  Future<void> _loadEndingSoon(
+    Emitter<HomeState> emit,
+    bool Function() isCurrent,
+  ) async {
     final result = await _auctionsRepository.getEndingSoon();
     final auctions = result.fold((_) => <AuctionModel>[], (list) => list);
+    if (!isCurrent()) return;
     emit(
       state.copyWith(endingSoonAuctions: auctions, endingSoonLoading: false),
     );
   }
 
-  Future<void> _loadComingSoon(Emitter<HomeState> emit) async {
-    final result = await _auctionsRepository.getAuctions();
-    final auctions = result.fold((_) => <AuctionModel>[], (page) => page.items);
+  Future<void> _loadComingSoon(
+    Emitter<HomeState> emit,
+    bool Function() isCurrent,
+  ) async {
+    final result = await _auctionsRepository.getUpcomingAuctions();
+    final auctions = result.fold((_) => <AuctionModel>[], (list) => list);
+    if (!isCurrent()) return;
     emit(
       state.copyWith(comingSoonAuctions: auctions, comingSoonLoading: false),
     );
   }
 
-  Future<void> _loadSellers(Emitter<HomeState> emit) async {
+  Future<void> _loadSellers(
+    Emitter<HomeState> emit,
+    bool Function() isCurrent,
+  ) async {
     try {
       final sellers = await _sellerHomeRemote.fetchSellers();
+      if (!isCurrent()) return;
       emit(state.copyWith(sellers: sellers, sellersLoading: false));
     } catch (_) {
+      if (!isCurrent()) return;
       emit(state.copyWith(sellers: const [], sellersLoading: false));
     }
   }
 
-  Future<void> _loadAnnouncements(Emitter<HomeState> emit) async {
+  Future<void> _loadAnnouncements(
+    Emitter<HomeState> emit,
+    bool Function() isCurrent,
+  ) async {
     try {
       final announcements = await _sellerHomeRemote.fetchAnnouncements();
+      if (!isCurrent()) return;
       emit(
         state.copyWith(
           announcements: announcements,
@@ -186,24 +222,33 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         ),
       );
     } catch (_) {
+      if (!isCurrent()) return;
       emit(
         state.copyWith(announcements: const [], announcementsLoading: false),
       );
     }
   }
 
-  Future<void> _loadSummary(Emitter<HomeState> emit, bool isSeller) async {
+  Future<void> _loadSummary(
+    Emitter<HomeState> emit,
+    bool isSeller,
+    bool Function() isCurrent,
+  ) async {
     SellerHomeSummary? remoteSellerSummary;
     CustomerHomeSummary? remoteCustomerSummary;
     final unreadCount = _notificationsCubit.state.unreadCount;
     int? pointsBalance;
+    bool sellerSummaryFetchFailed = false;
 
     await Future.wait([
       () async {
         if (!isSeller) return;
         try {
           remoteSellerSummary = await _sellerHomeRemote.fetchHomeSummary();
-        } catch (_) {}
+          if (remoteSellerSummary == null) sellerSummaryFetchFailed = true;
+        } catch (_) {
+          sellerSummaryFetchFailed = true;
+        }
       }(),
       () async {
         try {
@@ -219,6 +264,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         } catch (_) {}
       }(),
     ]);
+
+    if (!isCurrent()) return;
 
     final sellerSummary =
         remoteSellerSummary ??
@@ -242,6 +289,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         unreadNotificationCount: unreadCount,
         pointsBalance: pointsBalance,
         summaryLoading: false,
+        sellerSummaryFetchFailed: sellerSummaryFetchFailed,
       ),
     );
   }
@@ -249,6 +297,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   Future<void> _loadSellerPrivate(
     Emitter<HomeState> emit,
     bool isSeller,
+    bool Function() isCurrent,
   ) async {
     final birdsResult = await _auctionsRepository.getSellerBirds(
       mineOnly: true,
@@ -257,6 +306,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       (_) => <BirdSummaryModel>[],
       (list) => list,
     );
+    if (!isCurrent()) return;
     // Emit birds immediately so the metrics count updates as soon as possible.
     emit(state.copyWith(myBirds: myBirds));
 
@@ -265,12 +315,13 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       (_) => <AuctionModel>[],
       (list) => list,
     );
+    if (!isCurrent()) return;
 
-    // If the summary API failed (nickname is empty), build a fallback from local data
-    // but preserve any notifications that were already fetched from the API.
+    // If the summary API failed, build a fallback from local data but
+    // preserve any notifications that were already fetched from the API.
     final existingSummary = state.sellerSummary;
     final needsFallback =
-        existingSummary == null || existingSummary.nickname.isEmpty;
+        existingSummary == null || state.sellerSummaryFetchFailed;
     emit(
       state.copyWith(
         myAuctions: myAuctions,
@@ -300,7 +351,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     return SellerHomeSummary(
       nickname: '',
       balance: '0',
-      currency: 'EGP',
+      currency: _currencyCubit.state.currencyCode,
       profileActivated: true,
       pointsBalance: pointsBalance,
       activeLiveAuctions: activeAuctions,
@@ -320,7 +371,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     return CustomerHomeSummary(
       nickname: '',
       balance: '0',
-      currency: 'EGP',
+      currency: _currencyCubit.state.currencyCode,
       openOrders: 0,
       pendingOrderItems: 0,
       notifications: const [],

@@ -277,6 +277,10 @@ class _PackagesViewState extends State<_PackagesView> {
     return ListView(
       padding: EdgeInsets.fromLTRB(16, 16, 16, 32),
       children: [
+        // Package scope clarification (points vs pedigree vs loft manager)
+        _PackageScopeInfoCard(),
+        SizedBox(height: 16),
+
         // Active package banners (one per active package — multiple now allowed)
         if (state.activePackages.isNotEmpty) ...[
           for (final active in state.activePackages) ...[
@@ -335,6 +339,138 @@ class _PackagesViewState extends State<_PackagesView> {
             ),
           );
         }),
+      ],
+    );
+  }
+}
+
+// ── Package scope info card ───────────────────────────────────────────────────
+
+class _PackageScopeInfoCard extends StatelessWidget {
+  const _PackageScopeInfoCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Container(
+      padding: EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.primaryLight,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.info_outline_rounded, color: AppColors.primary, size: 18),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l.packageScopeTitle,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 12),
+          _ScopeRow(
+            included: true,
+            title: l.sellerAccountScopeLabel,
+            subtitle: l.sellerAccountScopeDesc,
+          ),
+          SizedBox(height: 8),
+          _ScopeRow(
+            included: false,
+            title: 'Loft Manager',
+            subtitle: l.loftManagerScopeDesc,
+          ),
+          SizedBox(height: 12),
+          Divider(color: AppColors.primary.withValues(alpha: 0.15), height: 1),
+          SizedBox(height: 12),
+          Text(
+            l.packagesIndependenceNote,
+            style: TextStyle(fontSize: 12, color: AppColors.textSecondary, height: 1.5),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ScopeRow extends StatelessWidget {
+  final bool included;
+  final String title;
+  final String subtitle;
+
+  const _ScopeRow({
+    required this.included,
+    required this.title,
+    required this.subtitle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          included ? Icons.check_circle_rounded : Icons.cancel_rounded,
+          color: included ? AppColors.success : AppColors.textHint,
+          size: 18,
+        ),
+        SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 6,
+                runSpacing: 4,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: included
+                          ? AppColors.success.withValues(alpha: 0.12)
+                          : AppColors.textHint.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      included
+                          ? AppLocalizations.of(context).scopeIncludedBadge
+                          : AppLocalizations.of(context).scopeSeparatePackageBadge,
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        color: included ? AppColors.success : AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 2),
+              Text(
+                subtitle,
+                style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/currency/currency_amount.dart';
 import '../../../../core/widgets/file_source_sheet.dart';
 import '../../../../core/widgets/price_text.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
@@ -14,8 +15,8 @@ import '../../viewmodel/subscription_builder_state.dart';
 import 'my_subscription_page.dart';
 
 /// Payment-proof upload step for a non-trial subscription — reuses the
-/// same attach-file + Cloudinary pattern as the legacy pedigree-packages
-/// purchase flow. On success, submits `POST /my-subscriptions/` with the
+/// same attach-file + Cloudinary pattern as the seller package purchase
+/// flow. On success, submits `POST /my-subscriptions/` with the
 /// uploaded proof and returns to [MySubscriptionPage].
 class SubscriptionPaymentPage extends StatefulWidget {
   const SubscriptionPaymentPage({super.key});
@@ -92,7 +93,10 @@ class _SubscriptionPaymentPageState extends State<SubscriptionPaymentPage> {
           }
         },
         builder: (context, state) {
-          final total = state.quote?.totalPriceValue ?? state.runningTotal;
+          final quote = state.quote;
+          final totalAmounts = quote != null
+              ? [CurrencyAmount(currency: quote.currency, amount: quote.totalPriceValue)]
+              : state.runningTotalAmounts;
           return Column(
             children: [
               Expanded(
@@ -116,8 +120,8 @@ class _SubscriptionPaymentPageState extends State<SubscriptionPaymentPage> {
                               color: AppColors.textSecondary,
                             ),
                           ),
-                          PriceText(
-                            total,
+                          CurrencyGroupedTotal(
+                            totalAmounts,
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,

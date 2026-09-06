@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/locale/backend_content_localizer.dart';
+import '../../../core/utils/prize_visuals.dart';
 import '../../promotions/model/user_promotion_grant_model.dart';
 
 class WheelSpinResultModel extends Equatable {
@@ -84,27 +85,9 @@ class WheelSpinResultModel extends Equatable {
 
   bool get isNoPrize => prizeType == 'no_prize';
 
-  Color get prizeColor => switch (prizeType) {
-    'pp_coins' => const Color(0xFFF59E0B),
-    'discount_offer' => const Color(0xFFEC4899),
-    'cashback_offer' => const Color(0xFF14B8A6),
-    'badge' => const Color(0xFF8B5CF6),
-    'free_pedigree_upload' => const Color(0xFF0EA5E9),
-    'free_pedigree_scan' => const Color(0xFF14B8A6),
-    'no_prize' => const Color(0xFF22C55E),
-    _ => const Color(0xFF6366F1),
-  };
+  Color get prizeColor => prizeColorFor(prizeType);
 
-  String get prizeEmoji => switch (prizeType) {
-    'pp_coins' => '🌕',
-    'discount_offer' => '✂️',
-    'cashback_offer' => '💰',
-    'badge' => '🏅',
-    'free_pedigree_upload' => '📜',
-    'free_pedigree_scan' => '📷',
-    'no_prize' => '🍀',
-    _ => '🎁',
-  };
+  String get prizeEmoji => prizeEmojiFor(prizeType);
 
   int? get newPointBalance {
     final v = balances['points'];

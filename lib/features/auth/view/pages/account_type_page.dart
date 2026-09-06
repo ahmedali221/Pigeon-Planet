@@ -48,6 +48,7 @@ class AccountTypePage extends StatelessWidget {
                   _AccountTypeCard(
                     title: l.personalAccount,
                     subtitle: l.personalAccountSub,
+                    note: l.personalAccountLoftManagerNote,
                     icon: Icons.person_rounded,
                     accentColor: AppColors.primary,
                     bgColor: AppColors.primaryLight,
@@ -65,6 +66,7 @@ class AccountTypePage extends StatelessWidget {
                   _AccountTypeCard(
                     title: l.sellerMode,
                     subtitle: l.serviceProviderSubtitle,
+                    note: l.loftManagerSeparatePackageNote,
                     icon: Icons.work_rounded,
                     accentColor: AppColors.orange,
                     bgColor: AppColors.orangeLight,
@@ -187,6 +189,7 @@ class _Header extends StatelessWidget {
 class _AccountTypeCard extends StatelessWidget {
   final String title;
   final String subtitle;
+  final String? note;
   final IconData icon;
   final Color accentColor;
   final Color bgColor;
@@ -195,6 +198,7 @@ class _AccountTypeCard extends StatelessWidget {
   const _AccountTypeCard({
     required this.title,
     required this.subtitle,
+    this.note,
     required this.icon,
     required this.accentColor,
     required this.bgColor,
@@ -236,6 +240,17 @@ class _AccountTypeCard extends StatelessWidget {
                       color: AppColors.textSecondary,
                     ),
                   ),
+                  if (note != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      note!,
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w600,
+                        color: accentColor,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

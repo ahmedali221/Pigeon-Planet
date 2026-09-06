@@ -4,11 +4,17 @@ class AuctionItemInput {
   final String startingPrice;
   final String? requiredPrice;
 
+  /// المزاد الصامت only — secret minimum the winning bid must clear at
+  /// settlement. Distinct from [requiredPrice] (the conditional-auction
+  /// deposit amount) — unrelated concepts that happen to share a UI shape.
+  final String? silentReservePrice;
+
   const AuctionItemInput({
     this.birdId,
     this.pairedBirdId,
     required this.startingPrice,
     this.requiredPrice,
+    this.silentReservePrice,
   });
 
   Map<String, dynamic> toJson() => {
@@ -17,6 +23,8 @@ class AuctionItemInput {
     'starting_price': startingPrice,
     if (requiredPrice != null && requiredPrice!.isNotEmpty)
       'required_price': requiredPrice,
+    if (silentReservePrice != null && silentReservePrice!.isNotEmpty)
+      'silent_reserve_price': silentReservePrice,
   };
 }
 
@@ -30,6 +38,13 @@ class AuctionCreatePayload {
   final int? autoExtendMinutes;
   final bool depositRequired;
   final String minBidIncrement;
+
+  /// المزاد الصامت: 'open' (default) or 'silent'. Locked after creation.
+  final String biddingMode;
+
+  /// السحب الإلكتروني بعد المزاد (spec §3.5) — opt-in, locked after creation.
+  final bool raffleEnabled;
+  final String? rafflePrizeType; // 'free_shipping' | 'discount_next_auction'
   final bool isConditional;
   final Map<String, String> paymentMethods;
   final String? depositDeadline;
@@ -41,16 +56,13 @@ class AuctionCreatePayload {
   /// winner doesn't pay the deposit within 60 minutes.
   final String? failurePolicy;
 
-  /// Pre-bid entry-deposit gate — independent from isConditional (post-win).
-  /// Locked at creation; there is no edit path for these fields afterward.
-  final bool requiresEntryDeposit;
-  final String? entryDepositAmount;
-  final Map<String, String> entryDepositPaymentMethods;
-  final String? entryDepositDeadline;
-
   final String? tags;
   final List<AuctionItemInput> items;
   final int? sellerPackageId;
+
+  /// خصوصية الغرف (Room Privacy): 'public' (everyone) or 'followers_only'
+  /// (this seller's room subscribers only).
+  final String visibility;
 
   /// Local file path of the cover image to upload to Cloudinary before sending.
   /// Not serialized; the datasource uploads it and injects the resulting URL.
@@ -69,20 +81,20 @@ class AuctionCreatePayload {
     this.autoExtendMinutes,
     this.depositRequired = false,
     required this.minBidIncrement,
+    this.biddingMode = 'open',
+    this.raffleEnabled = false,
+    this.rafflePrizeType,
     this.isConditional = false,
     this.paymentMethods = const {},
     this.depositDeadline,
     this.depositTiers = const [],
     this.failurePolicy,
-    this.requiresEntryDeposit = false,
-    this.entryDepositAmount,
-    this.entryDepositPaymentMethods = const {},
-    this.entryDepositDeadline,
     this.tags,
     required this.items,
     this.sellerPackageId,
     this.thumbnailPath,
     this.thumbnailUrl,
+    this.visibility = 'public',
   });
 
   Map<String, dynamic> toJson() => {
@@ -95,6 +107,9 @@ class AuctionCreatePayload {
     if (autoExtendMinutes != null) 'auto_extend_minutes': autoExtendMinutes,
     'deposit_required': depositRequired,
     'min_bid_increment': minBidIncrement,
+    'bidding_mode': biddingMode,
+    'raffle_enabled': raffleEnabled,
+    if (raffleEnabled && rafflePrizeType != null) 'raffle_prize_type': rafflePrizeType,
     'is_conditional': isConditional,
     // Winners need the seller's payment instructions before uploading
     // their receipt, regardless of instant/conditional settlement mode.
@@ -102,14 +117,8 @@ class AuctionCreatePayload {
     if (isConditional) 'deposit_tiers': depositTiers,
     if (isConditional && failurePolicy != null && failurePolicy!.isNotEmpty)
       'failure_policy': failurePolicy,
-    'requires_entry_deposit': requiresEntryDeposit,
-    if (requiresEntryDeposit) ...{
-      'entry_deposit_amount': entryDepositAmount,
-      'entry_deposit_payment_methods': entryDepositPaymentMethods,
-      if (entryDepositDeadline != null)
-        'entry_deposit_deadline': entryDepositDeadline,
-    },
     if (tags != null && tags!.isNotEmpty) 'tags': tags,
+    'visibility': visibility,
     if (sellerPackageId != null) 'seller_package_id': sellerPackageId,
     if (thumbnailUrl != null && thumbnailUrl!.isNotEmpty)
       'thumbnail_url': thumbnailUrl,
@@ -127,19 +136,19 @@ class AuctionCreatePayload {
         autoExtendMinutes: autoExtendMinutes,
         depositRequired: depositRequired,
         minBidIncrement: minBidIncrement,
+        biddingMode: biddingMode,
+        raffleEnabled: raffleEnabled,
+        rafflePrizeType: rafflePrizeType,
         isConditional: isConditional,
         paymentMethods: paymentMethods,
         depositDeadline: depositDeadline,
         depositTiers: depositTiers,
         failurePolicy: failurePolicy,
-        requiresEntryDeposit: requiresEntryDeposit,
-        entryDepositAmount: entryDepositAmount,
-        entryDepositPaymentMethods: entryDepositPaymentMethods,
-        entryDepositDeadline: entryDepositDeadline,
         tags: tags,
         items: items,
         sellerPackageId: sellerPackageId ?? this.sellerPackageId,
         thumbnailPath: thumbnailPath,
         thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
+        visibility: visibility,
       );
 }

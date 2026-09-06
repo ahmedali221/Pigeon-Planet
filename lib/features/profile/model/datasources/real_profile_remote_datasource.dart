@@ -32,7 +32,18 @@ class RealProfileRemoteDataSource implements ProfileRemoteDataSource {
         ),
       );
     }
-    return ProfileModel.fromJson(results.first as Map<String, dynamic>);
+    // Sellers can own multiple profiles ("rooms"); the backend orders this
+    // list newest-first, which is NOT the same as the currently active one
+    // (e.g. a brand-new pending room would otherwise shadow an already
+    // activated, currently-active room). Pick the one flagged active by the
+    // backend, falling back to the first entry only if none is marked so.
+    final activeJson = results
+        .cast<Map<String, dynamic>>()
+        .firstWhere(
+          (json) => json['is_active'] == true,
+          orElse: () => results.first as Map<String, dynamic>,
+        );
+    return ProfileModel.fromJson(activeJson);
   }
 
   @override
@@ -70,10 +81,15 @@ class RealProfileRemoteDataSource implements ProfileRemoteDataSource {
         ? ApiConstants.sellerDetail(profile.id)
         : ApiConstants.customerDetail(profile.id);
 
+    // loft_name is only accepted by the backend within the 60-day
+    // self-edit window (see loft_name_editable) — sending it past that
+    // point is safe, the backend rejects it with a clear error instead of
+    // silently dropping it.
     final body = profile.isSeller
         ? {
             'nickname': profile.nickname ?? '',
             'loft_name': profile.loftName ?? '',
+            'description': profile.description ?? '',
             'country': profile.country,
             'currency': profile.currency,
             'national_id': profile.nationalId ?? '',

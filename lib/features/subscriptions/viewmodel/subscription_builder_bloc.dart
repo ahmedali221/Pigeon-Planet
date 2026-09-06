@@ -49,9 +49,11 @@ class SubscriptionBuilderBloc
         // Best-effort: the external template provider being unreachable
         // shouldn't block the whole builder — templates just show empty and
         // the step surfaces its own retry affordance.
-        _pedigreesRepository.fetchReportTemplates().then(
-          (either) => templates = either.fold((_) => const [], (v) => v),
-        ),
+        _pedigreesRepository
+            .fetchReportTemplates(forSubscription: true)
+            .then(
+              (either) => templates = either.fold((_) => const [], (v) => v),
+            ),
       ]);
 
       final sortedDurations = [...?durationPlans]
@@ -76,8 +78,7 @@ class SubscriptionBuilderBloc
           status: BuilderStatus.error,
           errorMessage: localizedText(
             ar: 'تعذر تحميل خطط الاشتراك. تحقق من اتصالك وحاول مجدداً.',
-            en:
-                'Unable to load subscription plans. Check your connection and try again.',
+            en: 'Unable to load subscription plans. Check your connection and try again.',
           ),
         ),
       );
@@ -119,10 +120,14 @@ class SubscriptionBuilderBloc
     if (!updated.remove(event.pdfId)) {
       final tier = state.selectedPedigreeTier;
       final isTrial = state.selectedDurationPlan?.isTrial ?? false;
+      // Clear the trial's previous single pick *before* checking capacity —
+      // otherwise the stale pre-clear length makes a trial swap (replacing
+      // template A with template B) look like it's already at the 1-item
+      // cap, and the toggle is silently dropped instead of swapping.
+      if (isTrial) updated.clear();
       final limit = isTrial ? 1 : tier?.templateLimit;
       final unlimited = !isTrial && (tier?.isUnlimited ?? false);
       if (unlimited || limit == null || updated.length < limit) {
-        if (isTrial) updated.clear();
         updated.add(event.pdfId);
       } else {
         return;
@@ -219,6 +224,8 @@ class SubscriptionBuilderBloc
     BuilderSubmitReset event,
     Emitter<SubscriptionBuilderState> emit,
   ) {
-    emit(state.copyWith(clearSubmitError: true, clearCreatedSubscription: true));
+    emit(
+      state.copyWith(clearSubmitError: true, clearCreatedSubscription: true),
+    );
   }
 }

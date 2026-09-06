@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/currency/currency_amount.dart';
 import '../../../../core/widgets/price_text.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
@@ -146,23 +147,27 @@ class _SubscriptionInvoicePageState extends State<SubscriptionInvoicePage> {
                           const SizedBox(height: 14),
                           _InvoiceLine(
                             label: duration.name,
-                            priceEgp: quote?.durationPriceValue ?? duration.priceValue,
+                            price: quote?.durationPriceValue ?? duration.priceValue,
+                            currency: quote?.currency ?? duration.currency,
                           ),
                           _InvoiceLine(
                             label: tier.name,
-                            priceEgp: quote?.tierPriceValue ?? tier.priceValue,
+                            price: quote?.tierPriceValue ?? tier.priceValue,
+                            currency: quote?.currency ?? tier.currency,
                           ),
                           if (quote != null)
                             for (final line in quote.addonLines)
                               _InvoiceLine(
                                 label: line.name,
-                                priceEgp: line.priceValue,
+                                price: line.priceValue,
+                                currency: quote.currency,
                               )
                           else
                             for (final addon in state.selectedAddons)
                               _InvoiceLine(
                                 label: addon.name,
-                                priceEgp: addon.priceValue,
+                                price: addon.priceValue,
+                                currency: addon.currency,
                               ),
                           const Divider(height: 24, color: AppColors.border),
                           Row(
@@ -185,8 +190,15 @@ class _SubscriptionInvoicePageState extends State<SubscriptionInvoicePage> {
                                   ),
                                 )
                               else
-                                PriceText(
-                                  quote?.totalPriceValue ?? state.runningTotal,
+                                CurrencyGroupedTotal(
+                                  quote != null
+                                      ? [
+                                          CurrencyAmount(
+                                            currency: quote.currency,
+                                            amount: quote.totalPriceValue,
+                                          ),
+                                        ]
+                                      : state.runningTotalAmounts,
                                   style: const TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.bold,
@@ -265,9 +277,14 @@ class _SubscriptionInvoicePageState extends State<SubscriptionInvoicePage> {
 
 class _InvoiceLine extends StatelessWidget {
   final String label;
-  final double priceEgp;
+  final double price;
+  final String currency;
 
-  const _InvoiceLine({required this.label, required this.priceEgp});
+  const _InvoiceLine({
+    required this.label,
+    required this.price,
+    required this.currency,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -282,8 +299,8 @@ class _InvoiceLine extends StatelessWidget {
               style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
             ),
           ),
-          PriceText(
-            priceEgp,
+          Text(
+            context.dualPriceString(price, currency),
             style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
           ),
         ],

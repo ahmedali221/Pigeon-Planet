@@ -147,7 +147,7 @@ class SellerProductCard extends StatelessWidget {
               children: [
                 _InfoChip(
                   icon: Icons.attach_money_rounded,
-                  label: context.priceString(product.price),
+                  label: context.dualPriceString(product.price, product.currency, isOwner: true),
                   color: AppColors.primary,
                 ),
                 SizedBox(width: 8),
@@ -294,6 +294,7 @@ class SellerProductGridCard extends StatelessWidget {
                   DualPriceText(
                     product.price,
                     product.currency,
+                    isOwner: true,
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,

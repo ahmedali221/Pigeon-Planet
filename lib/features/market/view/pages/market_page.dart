@@ -24,14 +24,22 @@ class MarketPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final authState = context.read<AuthBloc>().state;
-    final isSeller = authState is AuthSuccess ? authState.user.isSeller : false;
+    return BlocBuilder<AuthBloc, AuthState>(
+      buildWhen: (previous, current) {
+        final prevIsSeller = previous is AuthSuccess ? previous.user.isSeller : false;
+        final currIsSeller = current is AuthSuccess ? current.user.isSeller : false;
+        return prevIsSeller != currIsSeller;
+      },
+      builder: (context, authState) {
+        final isSeller = authState is AuthSuccess ? authState.user.isSeller : false;
 
-    if (isSeller) return SellerProductsPage();
+        if (isSeller) return SellerProductsPage();
 
-    return BlocProvider(
-      create: (_) => sl<MarketBloc>()..add(MarketStarted()),
-      child: _MarketView(),
+        return BlocProvider(
+          create: (_) => sl<MarketBloc>()..add(MarketStarted()),
+          child: _MarketView(),
+        );
+      },
     );
   }
 }

@@ -334,10 +334,10 @@ class _AuctionCard extends StatelessWidget {
                 ),
               ],
             ),
-            if (auction.currentPrice > 0) ...[
+            if (auction.currentPrice != null && auction.currentPrice! > 0) ...[
               SizedBox(height: 2),
               Text(
-                '${l.currentPrice}: ${context.priceString(auction.currentPrice)}',
+                '${l.currentPrice}: ${context.dualPriceString(auction.currentPrice!, auction.currency, isOwner: true)}',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
@@ -410,13 +410,14 @@ class _BirdCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: EdgeInsets.fromLTRB(8, 2, 8, 6),
+              padding: EdgeInsets.fromLTRB(8, 2, 8, 0),
               child: Row(
                 children: [
                   Expanded(
                     child: DualPriceText(
                       bird.price,
                       bird.currency,
+                      isOwner: true,
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
@@ -450,6 +451,33 @@ class _BirdCard extends StatelessWidget {
                 ],
               ),
             ),
+            if (bird.approximatePrice != null)
+              Padding(
+                padding: EdgeInsets.fromLTRB(8, 2, 8, 6),
+                child: Row(
+                  children: [
+                    Text(
+                      '${l.pedigreeApproximatePriceLabel}: ',
+                      style: TextStyle(
+                        fontSize: 9,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    DualPriceText(
+                      bird.approximatePrice!,
+                      bird.currency,
+                      isOwner: true,
+                      style: TextStyle(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else
+              const SizedBox(height: 6),
           ],
         ),
       ),

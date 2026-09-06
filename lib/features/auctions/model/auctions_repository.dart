@@ -2,13 +2,13 @@ import 'package:dartz/dartz.dart';
 import 'package:file_picker/file_picker.dart';
 import '../../../core/error/failures.dart';
 import 'asset_rating_model.dart';
-import 'auction_entry_deposit_model.dart';
 import 'deposit_proof_model.dart';
 import 'auction_bird_model.dart';
 import 'auction_comment_model.dart';
 import 'auction_item_model.dart';
 import 'auction_model.dart';
 import 'auction_create_payload.dart';
+import 'auction_raffle_win_model.dart';
 import 'bid_model.dart';
 import 'bird_summary_model.dart';
 import 'datasources/auctions_remote_datasource.dart';
@@ -17,6 +17,10 @@ import 'seller_term_model.dart';
 abstract class AuctionsRepository {
   Future<Either<Failure, AuctionPageResult>> getAuctions({int page = 1});
   Future<Either<Failure, List<AuctionModel>>> getActiveAuctions();
+  Future<Either<Failure, List<AuctionModel>>> getRoomAuctions({
+    required int ownerId,
+    String? status,
+  });
   Future<Either<Failure, List<AuctionModel>>> getUpcomingAuctions();
   Future<Either<Failure, List<AuctionModel>>> getEndingSoon({int minutes = 60});
   Future<Either<Failure, List<AuctionModel>>> getMyAuctions({String? status});
@@ -28,6 +32,8 @@ abstract class AuctionsRepository {
     String? bidMode,
   });
   Future<Either<Failure, List<BidModel>>> getBidsForItem(int itemId);
+  Future<Either<Failure, void>> challengeBidder(int itemId, int targetBidId);
+  Future<Either<Failure, void>> pickRival(int itemId, int targetBidId);
   Future<Either<Failure, AuctionModel>> createAuction(AuctionCreatePayload payload);
   Future<Either<Failure, void>> cancelAuction(int id);
   Future<Either<Failure, void>> closeAuction(int id);
@@ -45,6 +51,7 @@ abstract class AuctionsRepository {
     required DateTime endTime,
   });
   Future<Either<Failure, void>> deleteAuction(int id);
+  Future<Either<Failure, AuctionRaffleWinModel>> fulfillRaffle(int auctionId);
   Future<Either<Failure, BidPageResult>> getMyBids({int page = 1});
   Future<Either<Failure, List<BirdSummaryModel>>> getSellerBirds({
     bool mineOnly = false,
@@ -84,15 +91,4 @@ abstract class AuctionsRepository {
   });
   Future<Either<Failure, DepositProofModel>> approveDepositProof(int proofId);
   Future<Either<Failure, DepositProofModel>> rejectDepositProof(int proofId, {String? reason});
-
-  // ── Pre-bid entry deposit (عربون الدخول) — independent from DepositProof ──
-  Future<Either<Failure, AuctionEntryDepositModel>> submitEntryDeposit({
-    required int auctionId,
-    required String paymentMethod,
-    required PlatformFile proofFile,
-  });
-  Future<Either<Failure, List<AuctionEntryDepositModel>>> getEntryDeposits({int? auctionId});
-  Future<Either<Failure, AuctionEntryDepositModel>> approveEntryDeposit(int id);
-  Future<Either<Failure, AuctionEntryDepositModel>> rejectEntryDeposit(int id, {String? reason});
-  Future<Either<Failure, AuctionEntryDepositModel>> markEntryDepositRefunded(int id);
 }

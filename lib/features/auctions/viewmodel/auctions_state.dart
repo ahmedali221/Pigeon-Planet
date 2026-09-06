@@ -5,6 +5,7 @@ enum AuctionsStatus { initial, loading, loaded, detail, error }
 class AuctionsState extends Equatable {
   final AuctionsStatus status;
   final List<AuctionModel> auctions;
+  final List<AuctionModel> endingSoonAuctions;
   final bool auctionsHasMore;
   final int auctionsCurrentPage;
   final bool auctionsLoadingMore;
@@ -19,6 +20,12 @@ class AuctionsState extends Equatable {
   final String activeFilter;
   final String? errorMessage;
   final bool isBidding;
+  final bool isChallengingBidder;
+  final String? challengeError;
+  final int challengeSentTick;
+  final bool isPickingRival;
+  final String? pickRivalError;
+  final int rivalPickedTick;
   final List<BirdSummaryModel> sellerBirds;
   final bool sellerBirdsLoading;
   final bool isCreating;
@@ -33,6 +40,9 @@ class AuctionsState extends Equatable {
   /// Set once after a successful seller "end auction now" — the page
   /// listener uses this single transition to show the success snackbar.
   final bool closeSucceeded;
+  final bool isFulfillingRaffle;
+  final String? fulfillRaffleError;
+  final AuctionRaffleWinModel? fulfilledRaffleWin;
   final bool isUpdating;
   final String? updateError;
   final bool isDeleting;
@@ -64,6 +74,7 @@ class AuctionsState extends Equatable {
   const AuctionsState({
     this.status = AuctionsStatus.initial,
     this.auctions = const [],
+    this.endingSoonAuctions = const [],
     this.auctionsHasMore = false,
     this.auctionsCurrentPage = 1,
     this.auctionsLoadingMore = false,
@@ -77,6 +88,12 @@ class AuctionsState extends Equatable {
     this.activeFilter = 'all',
     this.errorMessage,
     this.isBidding = false,
+    this.isChallengingBidder = false,
+    this.challengeError,
+    this.challengeSentTick = 0,
+    this.isPickingRival = false,
+    this.pickRivalError,
+    this.rivalPickedTick = 0,
     this.sellerBirds = const [],
     this.sellerBirdsLoading = false,
     this.isCreating = false,
@@ -88,6 +105,9 @@ class AuctionsState extends Equatable {
     this.isClosing = false,
     this.closeError,
     this.closeSucceeded = false,
+    this.isFulfillingRaffle = false,
+    this.fulfillRaffleError,
+    this.fulfilledRaffleWin,
     this.isUpdating = false,
     this.updateError,
     this.isDeleting = false,
@@ -117,6 +137,7 @@ class AuctionsState extends Equatable {
   AuctionsState copyWith({
     AuctionsStatus? status,
     List<AuctionModel>? auctions,
+    List<AuctionModel>? endingSoonAuctions,
     bool? auctionsHasMore,
     int? auctionsCurrentPage,
     bool? auctionsLoadingMore,
@@ -133,6 +154,14 @@ class AuctionsState extends Equatable {
     String? errorMessage,
     bool clearError = false,
     bool? isBidding,
+    bool? isChallengingBidder,
+    String? challengeError,
+    bool clearChallengeError = false,
+    int? challengeSentTick,
+    bool? isPickingRival,
+    String? pickRivalError,
+    bool clearPickRivalError = false,
+    int? rivalPickedTick,
     List<BirdSummaryModel>? sellerBirds,
     bool? sellerBirdsLoading,
     bool? isCreating,
@@ -149,6 +178,10 @@ class AuctionsState extends Equatable {
     String? closeError,
     bool clearCloseError = false,
     bool? closeSucceeded,
+    bool? isFulfillingRaffle,
+    String? fulfillRaffleError,
+    bool clearFulfillRaffleError = false,
+    AuctionRaffleWinModel? fulfilledRaffleWin,
     bool? isUpdating,
     String? updateError,
     bool clearUpdateError = false,
@@ -184,6 +217,7 @@ class AuctionsState extends Equatable {
       AuctionsState(
         status: status ?? this.status,
         auctions: auctions ?? this.auctions,
+        endingSoonAuctions: endingSoonAuctions ?? this.endingSoonAuctions,
         auctionsHasMore: auctionsHasMore ?? this.auctionsHasMore,
         auctionsCurrentPage: auctionsCurrentPage ?? this.auctionsCurrentPage,
         auctionsLoadingMore: auctionsLoadingMore ?? this.auctionsLoadingMore,
@@ -199,6 +233,14 @@ class AuctionsState extends Equatable {
         activeFilter: activeFilter ?? this.activeFilter,
         errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
         isBidding: isBidding ?? this.isBidding,
+        isChallengingBidder: isChallengingBidder ?? this.isChallengingBidder,
+        challengeError:
+            clearChallengeError ? null : (challengeError ?? this.challengeError),
+        challengeSentTick: challengeSentTick ?? this.challengeSentTick,
+        isPickingRival: isPickingRival ?? this.isPickingRival,
+        pickRivalError:
+            clearPickRivalError ? null : (pickRivalError ?? this.pickRivalError),
+        rivalPickedTick: rivalPickedTick ?? this.rivalPickedTick,
         sellerBirds: sellerBirds ?? this.sellerBirds,
         sellerBirdsLoading: sellerBirdsLoading ?? this.sellerBirdsLoading,
         isCreating: isCreating ?? this.isCreating,
@@ -212,6 +254,11 @@ class AuctionsState extends Equatable {
         isClosing: isClosing ?? this.isClosing,
         closeError: clearCloseError ? null : (closeError ?? this.closeError),
         closeSucceeded: closeSucceeded ?? this.closeSucceeded,
+        isFulfillingRaffle: isFulfillingRaffle ?? this.isFulfillingRaffle,
+        fulfillRaffleError: clearFulfillRaffleError
+            ? null
+            : (fulfillRaffleError ?? this.fulfillRaffleError),
+        fulfilledRaffleWin: fulfilledRaffleWin ?? this.fulfilledRaffleWin,
         isUpdating: isUpdating ?? this.isUpdating,
         updateError: clearUpdateError ? null : (updateError ?? this.updateError),
         isDeleting: isDeleting ?? this.isDeleting,
@@ -244,6 +291,7 @@ class AuctionsState extends Equatable {
   List<Object?> get props => [
         status,
         auctions,
+        endingSoonAuctions,
         auctionsHasMore,
         auctionsCurrentPage,
         auctionsLoadingMore,
@@ -257,6 +305,12 @@ class AuctionsState extends Equatable {
         activeFilter,
         errorMessage,
         isBidding,
+        isChallengingBidder,
+        challengeError,
+        challengeSentTick,
+        isPickingRival,
+        pickRivalError,
+        rivalPickedTick,
         sellerBirds,
         sellerBirdsLoading,
         isCreating,
@@ -268,6 +322,9 @@ class AuctionsState extends Equatable {
         isClosing,
         closeError,
         closeSucceeded,
+        isFulfillingRaffle,
+        fulfillRaffleError,
+        fulfilledRaffleWin?.id,
         isUpdating,
         updateError,
         isDeleting,

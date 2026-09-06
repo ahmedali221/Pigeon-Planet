@@ -4,7 +4,7 @@ import '../model/datasources/point_purchases_remote_datasource.dart';
 import '../model/point_package_model.dart';
 import 'point_purchases_event.dart';
 import 'point_purchases_state.dart';
-import 'package:pigeon_planet/core/locale/localized_text.dart';
+import 'package:pigeon_planet/core/error/error_message_resolver.dart';
 
 class PointPurchasesBloc
     extends Bloc<PointPurchasesEvent, PointPurchasesState> {
@@ -38,10 +38,10 @@ class PointPurchasesBloc
         packages: packages ?? [],
         pendingRequests: pendingRequests ?? [],
       ));
-    } catch (_) {
+    } catch (e) {
       emit(state.copyWith(
         status: PointPurchasesStatus.error,
-        errorMessage: localizedText(ar: 'تعذر تحميل باقات النقاط. تحقق من اتصالك وحاول مجدداً.', en: 'Points packages could not be downloaded. Check your connection and try again.'),
+        errorMessage: resolveErrorMessage(e),
       ));
     }
   }
@@ -71,11 +71,9 @@ class PointPurchasesBloc
         clearRequestError: true,
       ));
     } catch (e) {
-      final msg =
-          e.toString().isNotEmpty ? e.toString() : localizedText(ar: 'فشل تقديم الطلب. حاول مرة أخرى.', en: 'Request failed. Try again.');
       emit(state.copyWith(
         status: PointPurchasesStatus.loaded,
-        requestError: msg,
+        requestError: resolveErrorMessage(e),
         requestSuccess: false,
       ));
     }

@@ -210,7 +210,7 @@ class _AuctionCard extends StatelessWidget {
     final type = auction['type'] as String? ?? '';
     final ring = auction['ring'] as String? ?? '';
     final rawPrice = (auction['price'] as num?) ?? 0;
-    final rawCurrency = auction['currency'] as String? ?? 'EGP';
+    final rawCurrency = auction['currency'] as String;
     final timeLabel = auction['timeLabel'] as String? ?? '';
 
     return GestureDetector(
@@ -327,6 +327,7 @@ class _AuctionCard extends StatelessWidget {
                   DualPriceText(
                     rawPrice,
                     rawCurrency,
+                    isOwner: true,
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,

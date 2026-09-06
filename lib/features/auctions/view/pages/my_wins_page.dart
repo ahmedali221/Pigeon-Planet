@@ -183,7 +183,7 @@ class _WinCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   DualPriceText(
-                    item.currentPrice,
+                    item.currentPrice!,
                     item.currency,
                     style: const TextStyle(
                       fontSize: 14,

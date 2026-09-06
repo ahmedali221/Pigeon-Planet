@@ -6,6 +6,7 @@ class ProfileModel extends Equatable {
   final String type; // 'Seller' | 'Customer'
   final String? nickname; // seller only
   final String? loftName; // seller and customer
+  final String? description; // seller only — public room bio
   final String? username;
   final String? phoneNumber;
   final String? email;
@@ -31,12 +32,21 @@ class ProfileModel extends Equatable {
   final String? customerLevelLabel; // customer only
   final double? levelDiscountPercent; // customer only
   final double? levelCashbackPercent; // customer only
+  final bool isPrimary; // seller only — the account's original room
+  final int activeAuctionsCount; // seller only
+  final int activeProductsCount; // seller only
+  final int activeBirdsCount; // seller only — market birds + active-auction birds
+  final int activeMarketBirdsCount; // seller only — assets.Asset birds
+  final int activeAuctionBirdsCount; // seller only — birds in active auction items
+  final bool loftNameEditable; // false once the 60-day self-edit window closes
+  final int loftNameEditDaysRemaining; // counts down to 0, then locked
 
   const ProfileModel({
     required this.id,
     required this.type,
     this.nickname,
     this.loftName,
+    this.description,
     this.username,
     this.phoneNumber,
     this.email,
@@ -62,12 +72,28 @@ class ProfileModel extends Equatable {
     this.customerLevelLabel,
     this.levelDiscountPercent,
     this.levelCashbackPercent,
+    this.isPrimary = false,
+    this.activeAuctionsCount = 0,
+    this.activeProductsCount = 0,
+    this.activeBirdsCount = 0,
+    this.activeMarketBirdsCount = 0,
+    this.activeAuctionBirdsCount = 0,
+    this.loftNameEditable = true,
+    this.loftNameEditDaysRemaining = 0,
   });
 
   bool get isSeller => type == 'Seller';
 
+  /// Mirrors the backend's `get_seller_display_name`: the account's
+  /// primary (original) room shows the account username, every additional
+  /// room shows its own nickname — so a room switcher/profile view never
+  /// shows a name that's just an internal room label for the seller's main
+  /// identity.
   String get displayName {
     if (isSeller) {
+      if (isPrimary && (username != null && username!.isNotEmpty)) {
+        return username!;
+      }
       return (nickname != null && nickname!.isNotEmpty)
           ? nickname!
           : localizedText(ar: 'بائع', en: 'Seller');
@@ -132,6 +158,7 @@ class ProfileModel extends Equatable {
     type: json['type'] as String? ?? 'Customer',
     nickname: json['nickname'] as String?,
     loftName: json['loft_name'] as String?,
+    description: json['description'] as String?,
     username: json['username'] as String?,
     phoneNumber: json['phone_number'] as String?,
     email: json['email'] as String?,
@@ -165,11 +192,22 @@ class ProfileModel extends Equatable {
     levelCashbackPercent: double.tryParse(
       json['level_cashback_percent']?.toString() ?? '',
     ),
+    isPrimary: json['is_primary'] as bool? ?? false,
+    activeAuctionsCount: (json['active_auctions_count'] as int?) ?? 0,
+    activeProductsCount: (json['active_products_count'] as int?) ?? 0,
+    activeBirdsCount: (json['active_birds_count'] as int?) ?? 0,
+    activeMarketBirdsCount: (json['active_market_birds_count'] as int?) ?? 0,
+    activeAuctionBirdsCount:
+        (json['active_auction_birds_count'] as int?) ?? 0,
+    loftNameEditable: json['loft_name_editable'] as bool? ?? true,
+    loftNameEditDaysRemaining:
+        (json['loft_name_edit_days_remaining'] as int?) ?? 0,
   );
 
   ProfileModel copyWith({
     String? nickname,
     String? loftName,
+    String? description,
     String? avatarUrl,
     String? country,
     String? currency,
@@ -182,6 +220,7 @@ class ProfileModel extends Equatable {
     type: type,
     nickname: nickname ?? this.nickname,
     loftName: loftName ?? this.loftName,
+    description: description ?? this.description,
     username: username,
     phoneNumber: phoneNumber ?? this.phoneNumber,
     email: email,
@@ -207,6 +246,14 @@ class ProfileModel extends Equatable {
     customerLevelLabel: customerLevelLabel,
     levelDiscountPercent: levelDiscountPercent,
     levelCashbackPercent: levelCashbackPercent,
+    isPrimary: isPrimary,
+    activeAuctionsCount: activeAuctionsCount,
+    activeProductsCount: activeProductsCount,
+    activeBirdsCount: activeBirdsCount,
+    activeMarketBirdsCount: activeMarketBirdsCount,
+    activeAuctionBirdsCount: activeAuctionBirdsCount,
+    loftNameEditable: loftNameEditable,
+    loftNameEditDaysRemaining: loftNameEditDaysRemaining,
   );
 
   @override
@@ -215,6 +262,7 @@ class ProfileModel extends Equatable {
     type,
     nickname,
     loftName,
+    description,
     username,
     phoneNumber,
     email,
@@ -240,5 +288,13 @@ class ProfileModel extends Equatable {
     customerLevelLabel,
     levelDiscountPercent,
     levelCashbackPercent,
+    isPrimary,
+    activeAuctionsCount,
+    activeProductsCount,
+    activeBirdsCount,
+    activeMarketBirdsCount,
+    activeAuctionBirdsCount,
+    loftNameEditable,
+    loftNameEditDaysRemaining,
   ];
 }

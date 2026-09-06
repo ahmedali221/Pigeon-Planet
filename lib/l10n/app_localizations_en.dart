@@ -301,6 +301,105 @@ class AppLocalizationsEn extends AppLocalizations {
   String get currentPrice => 'Current Price';
 
   @override
+  String get silentAuctionBadge => 'Silent Auction';
+
+  @override
+  String get silentPriceHiddenLabel => 'Price Hidden';
+
+  @override
+  String get yourOfferLabel => 'Your Offer';
+
+  @override
+  String get silentBidsHiddenMessage =>
+      'Bids are secret in this silent auction — the winner will be announced when the auction ends.';
+
+  @override
+  String get silentEqualBidRule =>
+      'Equal offers are accepted, but an earlier equal offer wins. Enter your true maximum offer.';
+
+  @override
+  String get silentNoOfferYetMessage =>
+      'You haven\'t placed an offer on this item yet.';
+
+  @override
+  String get silentAuctionToggleLabel => 'Silent Auction';
+
+  @override
+  String get silentAuctionToggleDesc =>
+      'Bidders can\'t see the current price or others\' offers — the winner is only announced when the auction ends.';
+
+  @override
+  String get silentReservePriceField => 'Secret Reserve Price (optional)';
+
+  @override
+  String get silentReservePriceTooLowError =>
+      'Reserve price must be greater than or equal to the starting price';
+
+  @override
+  String get raffleToggleLabel => 'Post-Auction Raffle';
+
+  @override
+  String get raffleBadge => 'Raffle';
+
+  @override
+  String get raffleToggleDesc =>
+      'A random draw among everyone who bid on this auction — the prize is granted the instant the auction ends.';
+
+  @override
+  String get rafflePrizeTypeLabel => 'Prize Type';
+
+  @override
+  String get rafflePrizeFreeShipping => 'Free shipping';
+
+  @override
+  String get rafflePrizeDiscountNextAuction => '10% off your next auction';
+
+  @override
+  String get rafflePrizeCashbackLastWin =>
+      '10% cashback from your last won auction';
+
+  @override
+  String get rafflePrizeTypeRequiredError =>
+      'Please select a prize type since the raffle is enabled';
+
+  @override
+  String get freeAuctionCreditOptionLabel => 'Free Auction';
+
+  @override
+  String get freeAuctionCreditOptionDesc =>
+      'Lucky Wheel prize — no package deducted';
+
+  @override
+  String get prizeUsageFreeAuction =>
+      'You can create one auction for free, with no package deducted.';
+
+  @override
+  String get useMyDiscountLabel => 'Use a discount from my offers';
+
+  @override
+  String get noDiscountOptionLabel => 'No discount';
+
+  @override
+  String discountOfferValueOff(String value) {
+    return '$value off';
+  }
+
+  @override
+  String get raffleWonTitle => '🎉 You won the raffle!';
+
+  @override
+  String get raffleResultTitle => 'Raffle Result';
+
+  @override
+  String get raffleWinnerLabel => 'Winner';
+
+  @override
+  String get raffleFulfillButton => 'Confirm prize fulfilled';
+
+  @override
+  String get raffleFulfilledLabel => 'Fulfilled';
+
+  @override
   String get details => 'Details';
 
   @override
@@ -654,6 +753,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paymentProofSentSuccess => 'Payment proof sent successfully';
+
+  @override
+  String get paymentProcessStepsTitle => 'What happens next';
+
+  @override
+  String get paymentProcessStep1 =>
+      'The seller reviews the payment proof you sent';
+
+  @override
+  String get paymentProcessStep2 =>
+      'You\'ll be notified as soon as it\'s approved or rejected';
+
+  @override
+  String get paymentProcessStep3 =>
+      'Once approved, contact the seller in chat to arrange collection or shipping';
+
+  @override
+  String get paymentSupportTitle => 'Need help completing the payment?';
+
+  @override
+  String get paymentSupportDescription =>
+      'If proof review is delayed or you have trouble completing the deal, contact support and the payment request number will be included automatically.';
+
+  @override
+  String get contactSupportAboutPayment => 'Contact support about this request';
+
+  @override
+  String paymentSupportPrefill(int requestId) {
+    return 'I need help with payment request #$requestId.';
+  }
 
   @override
   String get approvePaymentBtn => 'Approve Payment';
@@ -1117,6 +1246,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get personalAccountSub => 'For breeders and buyers';
 
   @override
+  String get personalAccountLoftManagerNote =>
+      '(Loft Manager program requires a subscription)';
+
+  @override
   String get phoneHint => 'e.g. +201xxxxxxxxx or +966xxxxxxxxx';
 
   @override
@@ -1342,7 +1475,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get finalPriceLabel => 'Final price';
 
   @override
-  String get priceInYourCurrency => 'Price in your currency';
+  String get priceInYourCurrency => 'Approx. price in your currency';
 
   @override
   String get auctionItemsAndWinners => 'Auction items & winners';
@@ -4614,6 +4747,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'The birth date must be after the selected parent\'s birth date';
 
   @override
+  String get pedigreeAncestorBirthdayInvalidError =>
+      'The birth date must be after every ancestor recorded in the pedigree tree';
+
+  @override
+  String get pedigreeDescendantBirthdayInvalidError =>
+      'The birth date can\'t be changed to a date after an already-recorded child\'s birth date';
+
+  @override
   String get pedigreeOwnerNameRequiredError => 'Enter the owner name';
 
   @override
@@ -4661,6 +4802,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pedigreeSalePriceLabel => 'Sale price';
+
+  @override
+  String get pedigreeApproximatePriceLabel => 'Approximate price';
 
   @override
   String get pedigreeBuyerNameLabel => 'Buyer name';
@@ -4920,14 +5064,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get add6 => 'Please add at least one payment method';
 
   @override
-  String get yrjaIdkhalMblghArbwnDkhwl =>
-      'Please enter a valid entry deposit amount';
-
-  @override
-  String get add7 =>
-      'Please add at least one payment method to your entry deposit';
-
-  @override
   String fshlRfaSwrTayr(Object name) {
     return 'Failed to upload bird photos \"$name\", please try again.';
   }
@@ -5006,21 +5142,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auction15 => 'Activate special payment terms for the auction';
 
   @override
-  String get arbwnAldkhwlShrtLlmzayda =>
-      'Entry deposit (condition for bidding)';
-
-  @override
-  String get auction16 => 'This auction requires an entry deposit to bid';
-
-  @override
   String get ok =>
       'The customer must pay this deposit and obtain your approval before he can bid on this…';
-
-  @override
-  String get mblghArbwnAldkhwl => 'Entrance deposit amount';
-
-  @override
-  String get yrjaIdkhalMblghShyh => 'Please enter a valid amount';
 
   @override
   String get yrjaIdkhalAlwsf2 => 'Please enter a description';
@@ -5051,14 +5174,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get add8 => 'Please add at least one payment method';
-
-  @override
-  String get yrjaIdkhalMblghArbwnDkhwl2 =>
-      'Please enter a valid entry deposit amount';
-
-  @override
-  String get add9 =>
-      'Please add at least one payment method to your entry deposit';
 
   @override
   String get add10 => 'Please add the first bird';
@@ -5150,21 +5265,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auction19 => 'Activate special payment terms for the auction';
 
   @override
-  String get arbwnAldkhwlShrtLlmzayda2 =>
-      'Entry deposit (condition for bidding)';
-
-  @override
-  String get auction20 => 'This auction requires an entry deposit to bid';
-
-  @override
   String get ok2 =>
       'The customer must pay this deposit and obtain your approval before he can bid on this…';
-
-  @override
-  String get mblghArbwnAldkhwl2 => 'Entrance deposit amount';
-
-  @override
-  String get yrjaIdkhalMblghShyh2 => 'Please enter a valid amount';
 
   @override
   String get pairType5 => 'My husband\'s auction';
@@ -5219,14 +5321,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get add13 => 'Please add at least one payment method';
-
-  @override
-  String get yrjaIdkhalMblghArbwnDkhwl3 =>
-      'Please enter a valid entry deposit amount';
-
-  @override
-  String get add14 =>
-      'Please add at least one payment method to your entry deposit';
 
   @override
   String fshlRfaSwrTayr2(Object name) {
@@ -5310,21 +5404,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auction23 => 'Activate special payment terms for the auction';
 
   @override
-  String get arbwnAldkhwlShrtLlmzayda3 =>
-      'Entry deposit (condition for bidding)';
-
-  @override
-  String get auction24 => 'This auction requires an entry deposit to bid';
-
-  @override
   String get ok3 =>
       'The customer must pay this deposit and obtain your approval before he can bid on this…';
-
-  @override
-  String get mblghArbwnAldkhwl3 => 'Entrance deposit amount';
-
-  @override
-  String get yrjaIdkhalMblghShyh3 => 'Please enter a valid amount';
 
   @override
   String get singleType2 => 'Individual auction';
@@ -5396,24 +5477,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'The winner pays a deposit within 60 minutes and then pays the rest within the chosen period';
 
   @override
-  String get arbwnAldkhwlShrtLlmzayda4 =>
-      'Entry deposit (condition for bidding)';
-
-  @override
-  String get auction28 => 'This auction requires an entry deposit to bid';
-
-  @override
   String get ok4 =>
       'The customer must pay this deposit and obtain your approval before he can bid on this…';
-
-  @override
-  String get mblghArbwnAldkhwl4 => 'Entrance deposit amount';
-
-  @override
-  String get yrjaIdkhalMblghShyh4 => 'Please enter a valid amount';
-
-  @override
-  String get ok5 => 'The seller must approve the entry deposit before bidding';
 
   @override
   String get now4 => 'You won the auction — pay your deposit now';
@@ -5451,14 +5516,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mzaydaMshrwtaBarbwn => 'Bidding conditional upon deposit';
-
-  @override
-  String tlbatArbwnAldkhwlBantzarAlmrajaa(int pendingCount) {
-    return 'Entry deposit requests ($pendingCount awaiting review)';
-  }
-
-  @override
-  String get tlbatArbwnAldkhwl => 'Entry deposit requests';
 
   @override
   String get no66 =>
@@ -5585,24 +5642,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get no70 => 'Note (optional)';
 
   @override
-  String get tlbatArbwnAldkhwl2 => 'Entry deposit requests';
-
-  @override
-  String get sbbAlrfdAkhtyary => 'Reason for rejection (optional)';
-
-  @override
-  String get bantzarAlmrajaa => 'Waiting for review';
-
-  @override
-  String get matmd => 'Certified';
-
-  @override
-  String get mrfwd => 'unacceptable';
-
-  @override
-  String get amyl => 'client';
-
-  @override
   String get auction34 => 'My winning auctions';
 
   @override
@@ -5702,22 +5741,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mrfwd2 => 'unacceptable';
-
-  @override
-  String get now5 => 'Accepted — you can bid now';
-
-  @override
-  String get mrfwd3 => 'unacceptable';
-
-  @override
-  String get ok6 =>
-      'Obtain the seller\'s approval before you can bid on this auction.';
-
-  @override
-  String get tqdymTlbArbwnAldkhwl => 'Submit a request for an entry deposit';
-
-  @override
-  String get iaadaTqdymAltlb => 'Resubmit the application';
 
   @override
   String km2(Object value, Object distanceKm) {
@@ -6464,8 +6487,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'When bidding, you can choose between a standard bid (full payment within 48 hours after winning) or a deposit-based conditional bid (pay the deposit within 60 minutes to reserve the bird, then pay the balance within the stated period).';
 
   @override
-  String entryDepositRequirement(Object amount) {
-    return 'You must pay an entry deposit of $amount and receive seller approval before bidding in this auction.';
+  String auctionNumberLabel(Object id) {
+    return 'Auction #$id';
   }
 
   @override
@@ -6511,10 +6534,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get migratedText008 =>
       'Upon winning the regular auction, the winner must pay the full value of the bird within 48 hours.';
-
-  @override
-  String get migratedText009 =>
-      'Customer must pay this deposit and obtain your approval before they can bid on this auction';
 
   @override
   String get migratedText010 => 'Add the first bird of the pair';
@@ -6642,19 +6661,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get migratedText046 => 'Submit proof of payment';
 
   @override
-  String get migratedText047 => 'There are no deposit requests yet';
-
-  @override
-  String get migratedText048 => 'The request for an entry deposit was rejected';
-
-  @override
-  String get migratedText049 => 'This customer\'s deposit has been refunded';
-
-  @override
   String get migratedText050 => 'The proof image could not be displayed';
-
-  @override
-  String get migratedText051 => 'Mark as refund';
 
   @override
   String get migratedText052 => 'Haven\'t won any auctions yet';
@@ -6697,12 +6704,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get migratedText064 => 'Accepting and reserving birds';
-
-  @override
-  String get migratedText065 => 'An entry deposit is required to bid';
-
-  @override
-  String get migratedText066 => 'Choose payment method';
 
   @override
   String get migratedText067 => 'Please select a race date';
@@ -7250,6 +7251,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sellerLoftNameRequiredError => 'Loft name is required';
 
   @override
+  String loftNameEditDaysRemaining(int count) {
+    return 'You can still change your loft name — $count days left';
+  }
+
+  @override
+  String get loftNameEditLastDay => 'Last day to change your loft name';
+
+  @override
+  String get loftNameEditLocked =>
+      'The 60-day window to change your loft name has ended. Contact support if you need it changed.';
+
+  @override
   String get loftDrawerAllPigeons => 'My Pigeons';
 
   @override
@@ -7369,4 +7382,382 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanBirdQrDrawerTile => 'Scan Bird QR';
+
+  @override
+  String get auctionUrgencyFiveMin =>
+      'Final 5 minutes! Every bid earns gold points and an \"Ignites the Ending\" badge';
+
+  @override
+  String get auctionUrgencyTenMin =>
+      'Final 10 minutes! You can challenge a rival now';
+
+  @override
+  String get challengeBidderButton => 'Challenge';
+
+  @override
+  String get challengeBidderTitle => 'Challenge a Bidder';
+
+  @override
+  String get challengeBidderPrompt => 'Pick a bidder to challenge on this bird';
+
+  @override
+  String get challengeBidderSent => 'Challenge sent!';
+
+  @override
+  String get challengeBidderNoRivals => 'No other bidders on this item yet';
+
+  @override
+  String get pickRivalButton => 'Pick a Rival';
+
+  @override
+  String get pickRivalTitle => 'Pick a Rival';
+
+  @override
+  String get pickRivalPrompt =>
+      'Pick a bidder to be your rival — you\'ll be alerted when they bid again, and earn a bonus if you beat them';
+
+  @override
+  String get pickRivalSent => 'Rival picked!';
+
+  @override
+  String get pickRivalNoRivals => 'No other bidders on this item yet';
+
+  @override
+  String get roomPrivacyTitle => 'Auction Privacy';
+
+  @override
+  String get roomPrivacyToggleLabel => 'My room followers only';
+
+  @override
+  String get roomPrivacyToggleSubtitle =>
+      'When enabled, only customers who follow you can see this auction. Leave off for a public auction visible to everyone.';
+
+  @override
+  String get auctionTargetLabel => 'Admin Target';
+
+  @override
+  String get auctionTargetReachedLabel => 'Target reached!';
+
+  @override
+  String get auctionTargetPrizeTypeBadge => 'Special Badge';
+
+  @override
+  String get auctionTargetPrizeTypeDiscount => 'Discount Coupon';
+
+  @override
+  String get auctionTargetPrizeTypeAmount => 'Cash Prize';
+
+  @override
+  String auctionTargetPrizeInfo(Object prizeType) {
+    return 'Prize: $prizeType';
+  }
+
+  @override
+  String get ignitesTheEndingBadgeLabel => 'Ignites the Ending';
+
+  @override
+  String goldenPointsEarnedToast(Object points) {
+    return 'You earned $points gold points and an \"Ignites the Ending\" badge!';
+  }
+
+  @override
+  String get advertiseDrawerTitle => 'Advertising';
+
+  @override
+  String get advertiseHeroEyebrow => 'Pigeon Planet · Ads';
+
+  @override
+  String get advertiseHeroTitleLine1 => 'Advertise with us on';
+
+  @override
+  String get advertiseHeroSubtitle =>
+      'Put your brand in front of an audience that genuinely cares about racing pigeons, races, products and services.';
+
+  @override
+  String get advertiseStatUsers => '50K+';
+
+  @override
+  String get advertiseStatUsersLabel => 'Users';
+
+  @override
+  String get advertiseStatPlacements => '4';
+
+  @override
+  String get advertiseStatPlacementsLabel => 'Ad placements';
+
+  @override
+  String get advertiseStatEngagement => '98%';
+
+  @override
+  String get advertiseStatEngagementLabel => 'Engagement';
+
+  @override
+  String get advertiseStatSupport => '24/7';
+
+  @override
+  String get advertiseStatSupportLabel => 'Support';
+
+  @override
+  String get advertiseIntro =>
+      'On Pigeon Planet, you don\'t reach a random crowd. Your brand appears inside a specialized community focused on racing pigeons, races, auctions, and related products.';
+
+  @override
+  String get advertiseWhyEyebrow => 'The opportunity';
+
+  @override
+  String get advertiseWhyTitle => 'Why advertise with us?';
+
+  @override
+  String get advertiseWhySubtitle =>
+      'Because reaching the right audience matters more than just reaching a bigger one.';
+
+  @override
+  String get advertiseWhyCard1Title => 'A specialized audience';
+
+  @override
+  String get advertiseWhyCard1Desc =>
+      'Reach people with a genuine interest in racing pigeons, races and products.';
+
+  @override
+  String get advertiseWhyCard2Title => 'Visibility in the right places';
+
+  @override
+  String get advertiseWhyCard2Desc =>
+      'Place your brand inside the pages Pigeon Planet\'s audience uses constantly.';
+
+  @override
+  String get advertiseWhyCard3Title => 'A stronger presence for your brand';
+
+  @override
+  String get advertiseWhyCard3Desc =>
+      'Keep your products and services present for your audience at the right place and time.';
+
+  @override
+  String get advertiseWhyCard4Title => 'A dedicated team';
+
+  @override
+  String get advertiseWhyCard4Desc =>
+      'We\'ll help you choose the best way to showcase your brand effectively.';
+
+  @override
+  String get advertisePlacementsEyebrow => 'Ad placements';
+
+  @override
+  String get advertisePlacementsTitle => 'Where will your ad appear?';
+
+  @override
+  String get advertisePlacementsSubtitle =>
+      'Four ad placements designed to give your brand clear visibility across the Pigeon Planet experience.';
+
+  @override
+  String get advertisePlacementBannerLabel => 'Banner strip';
+
+  @override
+  String get advertisePlacementBannerSub =>
+      'Continuous visibility across app pages';
+
+  @override
+  String get advertisePlacementBannerDesc =>
+      'Keep your ad message present as users browse the Pigeon Planet experience.';
+
+  @override
+  String get advertisePlacementAuctionsLabel =>
+      'Ad inside the auctions section';
+
+  @override
+  String get advertisePlacementAuctionsSub =>
+      'Be present where the competition begins';
+
+  @override
+  String get advertisePlacementAuctionsDesc =>
+      'Place your brand inside the auctions section to reach an audience highly engaged with racing pigeons.';
+
+  @override
+  String get advertisePlacementStoreLabel => 'Ad inside the products section';
+
+  @override
+  String get advertisePlacementStoreSub =>
+      'Put your products in front of people looking for them';
+
+  @override
+  String get advertisePlacementStoreDesc =>
+      'An ideal space for stores and companies to showcase products to a racing-pigeon audience.';
+
+  @override
+  String get advertisePlacementHomeLabel => 'Visual ad on the home page';
+
+  @override
+  String get advertisePlacementHomeSub =>
+      'Your brand front and center for everyone';
+
+  @override
+  String get advertisePlacementHomeDesc =>
+      'A prominent visual space that gives your brand clear presence from the moment users open the app.';
+
+  @override
+  String get advertiseBrandEyebrow => 'Your message';
+
+  @override
+  String get advertiseBrandTitle => 'Make your brand seen the way it deserves';
+
+  @override
+  String get advertiseBrandSubtitle =>
+      'Whether you\'re a store, a company, a farm, a loft, a service provider or a specialized brand — our advertising team will help you find the best fit.';
+
+  @override
+  String get advertiseBrandCard1Title => 'Image';
+
+  @override
+  String get advertiseBrandCard1Desc =>
+      'Showcase your brand with a strong, eye-catching image.';
+
+  @override
+  String get advertiseBrandCard2Title => 'Message';
+
+  @override
+  String get advertiseBrandCard2Desc =>
+      'Deliver your offer straight to your audience.';
+
+  @override
+  String get advertiseBrandCard3Title => 'Full presence';
+
+  @override
+  String get advertiseBrandCard3Desc => 'Bring image and message together.';
+
+  @override
+  String get advertiseAudienceEyebrow => 'The audience';
+
+  @override
+  String get advertiseAudienceTitle =>
+      'Your ad in front of an audience that knows what it wants';
+
+  @override
+  String get advertiseAudienceHighlight =>
+      'Don\'t go looking for your audience... it\'s already here.';
+
+  @override
+  String get advertiseAudienceDesc =>
+      'Pigeon Planet brings together a specialized racing-pigeon community — races, supplies and all — in one place.';
+
+  @override
+  String get advertiseAudienceCat1 => '🏆 Racing pigeon supplies';
+
+  @override
+  String get advertiseAudienceCat2 => '🏁 Pigeon races';
+
+  @override
+  String get advertiseAudienceCat3 => '🏪 Stores';
+
+  @override
+  String get advertiseAudienceCat4 => '🧬 Farms and lofts';
+
+  @override
+  String get advertiseAudienceCat5 => '💊 Products and supplements';
+
+  @override
+  String get advertiseAudienceCat6 => '📦 Shipping and services';
+
+  @override
+  String get advertiseAudienceCat7 => '🏢 Companies and brands';
+
+  @override
+  String get advertiseAudienceCat8 => '👤 Specialized services';
+
+  @override
+  String get advertiseEmotionalTitleLine1 =>
+      'Every appearance is a new opportunity';
+
+  @override
+  String get advertiseEmotionalTitleAccent => 'for your brand';
+
+  @override
+  String get advertiseEmotionalDesc1 =>
+      'When your ad reaches people genuinely interested in what you offer, every appearance becomes more valuable.';
+
+  @override
+  String get advertiseEmotionalDesc2 =>
+      'Make Pigeon Planet part of your brand\'s growth strategy.';
+
+  @override
+  String get advertiseCtaTitle => 'Ready to give your brand more presence?';
+
+  @override
+  String get advertiseCtaDesc =>
+      'Talk to the Pigeon Planet advertising team and discover the best way to showcase your brand to a specialized, engaged audience.';
+
+  @override
+  String get advertiseCtaButton => 'Chat with the advertising team';
+
+  @override
+  String get advertiseCtaDisclaimer =>
+      'Communication happens inside the app only · no WhatsApp or external links';
+
+  @override
+  String get advertiseChatTeamName => 'Advertising team';
+
+  @override
+  String get advertiseChatOnline => 'Online now';
+
+  @override
+  String get advertiseChatPrompt => 'Choose your topic';
+
+  @override
+  String get advertiseChatOpt1 => 'I want to advertise for the first time';
+
+  @override
+  String get advertiseChatOpt2 => 'I want to know the prices';
+
+  @override
+  String get advertiseChatOpt3 => 'I want to renew a previous ad';
+
+  @override
+  String get advertiseChatOpt4 => 'I want a custom ad package';
+
+  @override
+  String get advertiseChatOpt5 => 'I already have a design ready';
+
+  @override
+  String get advertiseChatOpt6 => 'I need help with the design';
+
+  @override
+  String get advertiseChatPlaceholder => 'Or write your message here...';
+
+  @override
+  String get advertiseChatSend => 'Send';
+
+  @override
+  String get advertiseChatSentTitle => 'Sent!';
+
+  @override
+  String get advertiseChatSentSubtitle =>
+      'The advertising team will get back to you shortly';
+
+  @override
+  String get advertiseChatInquiryTitle => 'Advertising inquiry';
+
+  @override
+  String get packageScopeTitle => 'Package scope';
+
+  @override
+  String get sellerAccountScopeLabel => 'Seller account';
+
+  @override
+  String get sellerAccountScopeDesc => 'Auctions, products, and the store';
+
+  @override
+  String get loftManagerScopeDesc => 'Loft management';
+
+  @override
+  String get scopeIncludedBadge => 'Included';
+
+  @override
+  String get scopeSeparatePackageBadge => 'Separate package';
+
+  @override
+  String get packagesIndependenceNote =>
+      'Each package (Points, Pedigree, Loft Manager) is independent of the others';
+
+  @override
+  String get loftManagerSeparatePackageNote =>
+      'The Loft Manager package is separate from the seller package';
 }

@@ -10,8 +10,10 @@ import '../../../../core/services/cloudinary_service.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../../auth/viewmodel/auth_bloc.dart';
 import '../../../profile/model/profile_repository.dart';
+import '../../../subscriptions/services/addon_access.dart';
 import '../../model/pedigree_bird_model.dart';
 import '../../model/pedigree_birds_repository.dart';
+import '../../model/pedigree_birthday_chain_validator.dart';
 import '../../model/pedigree_reference_data.dart';
 import '../../viewmodel/pedigree_birds_bloc.dart';
 import '../../viewmodel/pedigree_birds_event.dart';
@@ -61,12 +63,14 @@ class PedigreeBirdFormPage extends StatefulWidget {
 
 class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
   final _repo = sl<PedigreeBirdsRepository>();
+  late final _birthdayChain = PedigreeBirthdayChainValidator(_repo);
 
   late final TextEditingController _nameCtrl;
   late final TextEditingController _ownerCtrl;
   late final TextEditingController _descCtrl;
   late final TextEditingController _notesCtrl;
   late final TextEditingController _salePriceCtrl;
+  late final TextEditingController _approximatePriceCtrl;
   late final TextEditingController _buyerNameCtrl;
   late final TextEditingController _buyerPhoneCtrl;
   late final TextEditingController _pointNameCtrl;
@@ -81,10 +85,8 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
   String? _recordDate;
   int? _fatherId;
   String _fatherLabel = '';
-  String? _fatherBirthday;
   int? _motherId;
   String _motherLabel = '';
-  String? _motherBirthday;
   String? _localPhotoPath;
   String _photoUrl = '';
   bool _submitting = false;
@@ -101,6 +103,9 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
     _descCtrl = TextEditingController(text: b?.description ?? '');
     _notesCtrl = TextEditingController(text: b?.notes ?? '');
     _salePriceCtrl = TextEditingController(text: b?.salePrice ?? '');
+    _approximatePriceCtrl = TextEditingController(
+      text: b?.approximatePrice ?? '',
+    );
     _buyerNameCtrl = TextEditingController(text: b?.buyerName ?? '');
     _buyerPhoneCtrl = TextEditingController(text: b?.buyerPhone ?? '');
     _pointNameCtrl = TextEditingController(text: b?.pointName ?? '');
@@ -160,9 +165,7 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
     if (!mounted) return;
     setState(() {
       _fatherLabel = f?.ringNumber ?? (b.father != null ? '#${b.father}' : '');
-      _fatherBirthday = f?.birthday;
       _motherLabel = m?.ringNumber ?? (b.mother != null ? '#${b.mother}' : '');
-      _motherBirthday = m?.birthday;
     });
   }
 
@@ -173,6 +176,7 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
     _descCtrl.dispose();
     _notesCtrl.dispose();
     _salePriceCtrl.dispose();
+    _approximatePriceCtrl.dispose();
     _buyerNameCtrl.dispose();
     _buyerPhoneCtrl.dispose();
     _pointNameCtrl.dispose();
@@ -196,6 +200,43 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
     );
   }
 
+  // Walks the FULL ancestor chain (not just the two direct parents) and,
+  // when editing an existing bird, the full descendant chain too — mirrors
+  // the backend's recursive `_ancestor_birthday_conflicts`/
+  // `_validate_descendants` (PedigreeBirdValidator, services.py). The old
+  // direct-parent-only check missed grandparent+ violations and never
+  // checked the reverse (editing an ancestor's birthday later than an
+  // already-recorded child's) direction at all. Returns a user-facing
+  // message on conflict, `null` when clear.
+  Future<String?> _findBirthdayChainConflict() async {
+    final l = AppLocalizations.of(context);
+    final birthday = _birthday;
+    if (birthday == null) return null;
+
+    final ancestorBirthdays = await _birthdayChain.collectAncestorBirthdays(
+      _fatherId,
+      _motherId,
+    );
+    if (PedigreeBirthdayChainValidator.ancestorBirthdayConflicts(
+      birthday,
+      ancestorBirthdays,
+    )) {
+      return l.pedigreeAncestorBirthdayInvalidError;
+    }
+
+    if (widget.isEdit) {
+      final descendantBirthdays = await _birthdayChain
+          .collectDescendantBirthdays(widget.initial!.id);
+      if (PedigreeBirthdayChainValidator.descendantBirthdayConflicts(
+        birthday,
+        descendantBirthdays,
+      )) {
+        return l.pedigreeDescendantBirthdayInvalidError;
+      }
+    }
+    return null;
+  }
+
   Future<void> _submit() async {
     final l = AppLocalizations.of(context);
     if (_ringNumber.trim().isEmpty) {
@@ -213,16 +254,19 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
       _snack(l.pedigreeOlrPointNameRequiredError);
       return;
     }
-    if (_birthday != null &&
-        [_fatherBirthday, _motherBirthday].any(
-          (parentBirthday) =>
-              parentBirthday != null && parentBirthday.compareTo(_birthday!) >= 0,
-        )) {
-      _snack(l.pedigreeParentBirthdayInvalidError);
-      return;
-    }
 
     setState(() => _submitting = true);
+
+    if (_birthday != null) {
+      final conflict = await _findBirthdayChainConflict();
+      if (conflict != null) {
+        if (!mounted) return;
+        setState(() => _submitting = false);
+        _snack(conflict);
+        return;
+      }
+    }
+    if (!mounted) return;
 
     var photoUrl = _photoUrl;
     if (_localPhotoPath != null) {
@@ -253,6 +297,9 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
       'colour': _colour,
       'status': _status,
       'sale_price': _isSold ? _salePriceCtrl.text.trim() : null,
+      'approximate_price': _approximatePriceCtrl.text.trim().isEmpty
+          ? null
+          : _approximatePriceCtrl.text.trim(),
       'buyer_name': _isSold ? _buyerNameCtrl.text.trim() : '',
       'buyer_phone': _isSold ? _buyerPhoneCtrl.text.trim() : '',
       'point_name': _isOlr ? _pointNameCtrl.text.trim() : '',
@@ -313,6 +360,11 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
     if (!mounted) return;
     switch (action) {
       case _PostSaveAction.addAnother:
+        // The bird just saved consumed one quota slot — re-check before
+        // opening a fresh form instead of letting the user fill it out only
+        // to hit a backend rejection if that was the last one.
+        final hasQuota = await ensureBirdQuotaAccess(context);
+        if (!mounted || !hasQuota) return;
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
@@ -462,6 +514,13 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
                 options: PedigreeRef.statuses,
                 onChanged: (v) => setState(() => _status = v),
               ),
+              const SizedBox(height: 14),
+              PedigreeFieldLabel(l.pedigreeApproximatePriceLabel),
+              PedigreeAppTextField(
+                controller: _approximatePriceCtrl,
+                hint: l.pedigreeApproximatePriceLabel,
+                keyboardType: TextInputType.number,
+              ),
               if (_isSold) ...[
                 const SizedBox(height: 14),
                 PedigreeFieldLabel(l.pedigreeSalePriceLabel),
@@ -562,12 +621,10 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
                 onSelected: (b) => setState(() {
                   _fatherId = b.id;
                   _fatherLabel = b.ringNumber;
-                  _fatherBirthday = b.birthday;
                 }),
                 onCleared: () => setState(() {
                   _fatherId = null;
                   _fatherLabel = '';
-                  _fatherBirthday = null;
                 }),
               ),
               const SizedBox(height: 14),
@@ -580,12 +637,10 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
                 onSelected: (b) => setState(() {
                   _motherId = b.id;
                   _motherLabel = b.ringNumber;
-                  _motherBirthday = b.birthday;
                 }),
                 onCleared: () => setState(() {
                   _motherId = null;
                   _motherLabel = '';
-                  _motherBirthday = null;
                 }),
               ),
               const SizedBox(height: 6),

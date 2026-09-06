@@ -47,6 +47,7 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
   final _colourCtrl = TextEditingController();
   final _breedCtrl = TextEditingController();
   final _notesCtrl = TextEditingController();
+  final _approxPriceCtrl = TextEditingController();
   static const List<String> _classificationOptions = ['A', 'B', 'C', 'D'];
   String? _classification;
   String _gender = 'male';
@@ -73,6 +74,7 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
     _colourCtrl.text = initial.colour;
     _breedCtrl.text = initial.breed;
     _notesCtrl.text = initial.notes;
+    _approxPriceCtrl.text = initial.approximatePrice ?? '';
     _gender = initial.gender;
     _classification = initial.classification.isEmpty ? null : initial.classification;
     _raceRecords.addAll(
@@ -96,6 +98,7 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
     _colourCtrl.dispose();
     _breedCtrl.dispose();
     _notesCtrl.dispose();
+    _approxPriceCtrl.dispose();
     _videoCtrl?.dispose();
     super.dispose();
   }
@@ -268,6 +271,7 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
           breed: _breedCtrl.text.trim(),
           notes: _notesCtrl.text.trim(),
           classification: _classification ?? '',
+          approximatePrice: _approxPriceCtrl.text.trim(),
           raceRecords: List.from(_raceRecords),
           localImageFiles: List.from(_localImageFiles),
           localVideoPath: _videoLocalPath,
@@ -301,6 +305,8 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
       'breed': _breedCtrl.text.trim(),
       'notes': _notesCtrl.text.trim(),
       'classification': _classification ?? '',
+      if (_approxPriceCtrl.text.trim().isNotEmpty)
+        'approximate_price': _approxPriceCtrl.text.trim(),
       'race_records': _raceRecords.map((r) => r.toJson()).toList(),
       'media_urls': mediaUrls,
       if (videoUrl != null && videoUrl.isNotEmpty) 'video_url': videoUrl,
@@ -369,6 +375,17 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
                   validator: (v) => v == null || v.trim().isEmpty
                       ? AppLocalizations.of(context).mtlwb4
                       : null,
+                ),
+                const SizedBox(height: 12),
+                _FieldLabel(
+                  AppLocalizations.of(context).pedigreeApproximatePriceLabel,
+                ),
+                _Input(
+                  controller: _approxPriceCtrl,
+                  hint: AppLocalizations.of(
+                    context,
+                  ).pedigreeApproximatePriceLabel,
+                  keyboardType: TextInputType.number,
                 ),
                 const SizedBox(height: 12),
                 _FieldLabel(AppLocalizations.of(context).no21),
@@ -874,12 +891,14 @@ class _Input extends StatelessWidget {
     this.hint,
     this.maxLines = 1,
     this.validator,
+    this.keyboardType,
   });
 
   final TextEditingController controller;
   final String? hint;
   final int maxLines;
   final String? Function(String?)? validator;
+  final TextInputType? keyboardType;
 
   @override
   Widget build(BuildContext context) {
@@ -887,6 +906,7 @@ class _Input extends StatelessWidget {
       controller: controller,
       maxLines: maxLines,
       validator: validator,
+      keyboardType: keyboardType,
       decoration: InputDecoration(
         hintText: hint,
         filled: true,

@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/file_source_sheet.dart';
+import '../../../../core/widgets/payment_process_steps_card.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../core/widgets/price_text.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -87,6 +88,8 @@ class _PaymentProofPageState extends State<PaymentProofPage> {
                         ),
                         const SizedBox(height: 16),
                         _NoteField(controller: _noteController),
+                        const SizedBox(height: 16),
+                        const PaymentProcessStepsCard(),
                       ],
                     ),
                   ),

@@ -166,7 +166,7 @@ class SellerHomeSummary extends Equatable {
     return SellerHomeSummary(
       nickname: j['nickname'] as String? ?? '',
       balance: j['balance'] as String? ?? '0',
-      currency: j['currency'] as String? ?? 'EGP',
+      currency: j['currency'] as String? ?? '',
       profileActivated: j['profile_activated'] as bool? ?? true,
       // Package
       subscriptionTier: activePkg?['name'] as String?,

@@ -14,6 +14,7 @@ class HomeState extends Equatable {
   final List<AnnouncementModel> announcements;
   final SellerHomeSummary? sellerSummary;
   final CustomerHomeSummary? customerSummary;
+  final bool sellerSummaryFetchFailed;
   final int unreadNotificationCount;
   final int? pointsBalance;
   final String? errorMessage;
@@ -48,6 +49,7 @@ class HomeState extends Equatable {
     this.announcements = const [],
     this.sellerSummary,
     this.customerSummary,
+    this.sellerSummaryFetchFailed = false,
     this.unreadNotificationCount = 0,
     this.pointsBalance,
     this.errorMessage,
@@ -83,6 +85,7 @@ class HomeState extends Equatable {
     List<AnnouncementModel>? announcements,
     SellerHomeSummary? sellerSummary,
     CustomerHomeSummary? customerSummary,
+    bool? sellerSummaryFetchFailed,
     int? unreadNotificationCount,
     int? pointsBalance,
     String? errorMessage,
@@ -114,6 +117,8 @@ class HomeState extends Equatable {
     customerSummary: clearCustomerSummary
         ? null
         : (customerSummary ?? this.customerSummary),
+    sellerSummaryFetchFailed:
+        sellerSummaryFetchFailed ?? this.sellerSummaryFetchFailed,
     unreadNotificationCount:
         unreadNotificationCount ?? this.unreadNotificationCount,
     pointsBalance: pointsBalance ?? this.pointsBalance,
@@ -142,6 +147,7 @@ class HomeState extends Equatable {
     announcements,
     sellerSummary,
     customerSummary,
+    sellerSummaryFetchFailed,
     unreadNotificationCount,
     pointsBalance,
     errorMessage,

@@ -3,10 +3,10 @@ import 'package:file_picker/file_picker.dart';
 import '../asset_rating_model.dart';
 import '../auction_bird_model.dart';
 import '../auction_comment_model.dart';
-import '../auction_entry_deposit_model.dart';
 import '../auction_item_model.dart';
 import '../auction_model.dart';
 import '../auction_create_payload.dart';
+import '../auction_raffle_win_model.dart';
 import '../bid_model.dart';
 import '../bird_summary_model.dart';
 import '../deposit_proof_model.dart';
@@ -18,6 +18,13 @@ typedef BidPageResult = ({List<BidModel> items, bool hasMore});
 abstract class AuctionsRemoteDataSource {
   Future<AuctionPageResult> getAuctions({int page = 1});
   Future<List<AuctionModel>> getActiveAuctions();
+  /// One seller room's auctions — scopes the global auction list to a
+  /// single SellerProfile (a "room"), e.g. for a customer browsing that
+  /// room's listings specifically rather than the whole marketplace.
+  Future<List<AuctionModel>> getRoomAuctions({
+    required int ownerId,
+    String? status,
+  });
   Future<List<AuctionModel>> getUpcomingAuctions();
   Future<List<AuctionModel>> getEndingSoon({int minutes = 60});
   Future<List<AuctionModel>> getMyAuctions({String? status});
@@ -25,7 +32,12 @@ abstract class AuctionsRemoteDataSource {
   Future<AuctionItemModel> getAuctionItemDetail(int id);
   Future<BidModel> placeBid(int itemId, double amount, {String? bidMode});
   Future<List<BidModel>> getBidsForItem(int itemId);
+  Future<void> challengeBidder(int itemId, int targetBidId);
+  Future<void> pickRival(int itemId, int targetBidId);
   Future<AuctionModel> createAuction(AuctionCreatePayload payload);
+  /// How many Lucky-Wheel-granted free-auction credits the requesting
+  /// seller currently has available to redeem instead of a package.
+  Future<int> getFreeAuctionCreditCount();
   Future<void> cancelAuction(int id);
   Future<void> closeAuction(int id);
   Future<AuctionModel> updateAuction(
@@ -42,6 +54,7 @@ abstract class AuctionsRemoteDataSource {
     required DateTime endTime,
   });
   Future<void> deleteAuction(int id);
+  Future<AuctionRaffleWinModel> fulfillRaffle(int auctionId);
   Future<BidPageResult> getMyBids({int page = 1});
   Future<List<BirdSummaryModel>> getSellerBirds({
     bool mineOnly = false,
@@ -81,15 +94,4 @@ abstract class AuctionsRemoteDataSource {
   });
   Future<DepositProofModel> approveDepositProof(int proofId);
   Future<DepositProofModel> rejectDepositProof(int proofId, {String? reason});
-
-  // ── Pre-bid entry deposit (عربون الدخول) — independent from DepositProof ──
-  Future<AuctionEntryDepositModel> submitEntryDeposit({
-    required int auctionId,
-    required String paymentMethod,
-    required PlatformFile proofFile,
-  });
-  Future<List<AuctionEntryDepositModel>> getEntryDeposits({int? auctionId});
-  Future<AuctionEntryDepositModel> approveEntryDeposit(int id);
-  Future<AuctionEntryDepositModel> rejectEntryDeposit(int id, {String? reason});
-  Future<AuctionEntryDepositModel> markEntryDepositRefunded(int id);
 }

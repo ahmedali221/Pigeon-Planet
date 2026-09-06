@@ -6,6 +6,8 @@ import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
 import '../../../../../core/widgets/file_source_sheet.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
+import '../../../subscriptions/model/add_on_model.dart';
+import '../../../subscriptions/services/addon_access.dart';
 import '../../viewmodel/pedigree_tree_cubit.dart';
 import '../../model/pedigree_document_model.dart';
 import '../../viewmodel/pedigrees_bloc.dart';
@@ -72,10 +74,37 @@ class _PedigreesViewState extends State<_PedigreesView> {
   // Whether the full-screen "Scanning Pedigree…" overlay is currently shown.
   bool _scanningOpen = false;
 
+  // AI-scan is gated behind the `ai_scan` subscription add-on — checked
+  // proactively here so a user without it never reaches the file picker at
+  // all, instead of being let in and only failing once the backend rejects
+  // the upload. Mirrors PedigreeDocumentService.upload_and_process's guard.
+  Future<bool> _hasAiScanAccess(BuildContext context) async {
+    try {
+      return await ensureAddonAccess(
+        context,
+        addOnCode: AddOnCodes.aiScan,
+        bodyAr:
+            'مسح شهادات النسب بالذكاء الاصطناعي غير مفعّل في اشتراكك الحالي. '
+            'يمكنك طلب هذه الإضافة.',
+        bodyEn:
+            'AI pedigree-scan is not included in your current subscription. '
+            'You can request this add-on.',
+      );
+    } catch (_) {
+      // Network/parsing hiccup while checking — don't block the flow on it;
+      // the backend still enforces the real gate on upload either way.
+      return true;
+    }
+  }
+
   // Offers three sources (browse files/storage, gallery, take a photo) via the
   // shared sheet; documents may be images or PDF. Uploads the pick as a
   // pedigree document, which the backend scans with AI.
   Future<void> _pickAndUpload(BuildContext context) async {
+    final hasAccess = await _hasAiScanAccess(context);
+    if (!context.mounted) return;
+    if (!hasAccess) return;
+
     final bloc = context.read<PedigreesBloc>();
     final file = await FileSourceSheet.show(
       context,

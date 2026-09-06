@@ -1,4 +1,5 @@
 import 'package:pigeon_planet/core/locale/localized_text.dart';
+
 class ProductModel {
   final String id;
   final String categoryId;
@@ -33,8 +34,9 @@ class ProductModel {
   bool get isSold => status == 'sold';
   bool get isInactive => status == 'inactive';
   bool get isPlatformProduct => saleChannel == 'PLATFORM';
-  String get displaySellerName =>
-      isPlatformProduct ? localizedText(ar: 'متجر بيجن بلانيت', en: 'Big Planet Store') : (sellerNickname ?? '');
+  String get displaySellerName => isPlatformProduct
+      ? localizedText(ar: 'متجر بيجن بلانيت', en: 'Big Planet Store')
+      : (sellerNickname ?? '');
 
   const ProductModel({
     required this.id,
@@ -42,7 +44,7 @@ class ProductModel {
     required this.name,
     required this.description,
     required this.price,
-    this.currency = 'EGP',
+    required this.currency,
     this.count = 0,
     this.thumbnailUrl,
     this.rating = 0.0,
@@ -69,8 +71,13 @@ class ProductModel {
         .whereType<Map<String, dynamic>>()
         .where((m) => (m['media_type'] as String? ?? 'image') == 'image')
         .toList();
-    final primary = imagesList.where((e) => e['is_primary'] == true).firstOrNull;
-    final thumbUrl = (primary ?? (imagesList.isNotEmpty ? imagesList.first : null))?['media_url'] as String?;
+    final primary = imagesList
+        .where((e) => e['is_primary'] == true)
+        .firstOrNull;
+    final thumbUrl =
+        (primary ??
+                (imagesList.isNotEmpty ? imagesList.first : null))?['media_url']
+            as String?;
 
     // seller_nickname: direct field on non-bird assets, nested on birds
     final sellerNode = json['seller'];
@@ -85,11 +92,12 @@ class ProductModel {
       name: json['title'] as String? ?? json['name'] as String? ?? '',
       description: json['description'] as String? ?? '',
       price: price,
-      currency: json['currency'] as String? ?? 'EGP',
+      currency: json['currency'] as String,
       count: json['count'] as int? ?? 0,
       thumbnailUrl: thumbUrl,
       rating: (json['rating'] as num?)?.toDouble() ?? 0.0,
       reviewCount: (json['review_count'] as num?)?.toInt() ?? 0,
+      isFavorite: json['is_favorited'] as bool? ?? false,
       status: json['status'] as String? ?? 'available',
       seed: int.tryParse(id) ?? 0,
       source: json['source'] as String?,
@@ -107,28 +115,27 @@ class ProductModel {
     String? status,
     String? sellerNickname,
     String? saleChannel,
-  }) =>
-      ProductModel(
-        id: id,
-        categoryId: categoryId,
-        name: name,
-        description: description,
-        price: price ?? this.price,
-        currency: currency,
-        count: count,
-        thumbnailUrl: thumbnailUrl,
-        rating: rating,
-        reviewCount: reviewCount,
-        isFavorite: isFavorite ?? this.isFavorite,
-        status: status ?? this.status,
-        benefits: benefits,
-        isBestSeller: isBestSeller,
-        seed: seed,
-        source: source,
-        ringNumber: ringNumber,
-        gender: gender,
-        colour: colour,
-        sellerNickname: sellerNickname ?? this.sellerNickname,
-        saleChannel: saleChannel ?? this.saleChannel,
-      );
+  }) => ProductModel(
+    id: id,
+    categoryId: categoryId,
+    name: name,
+    description: description,
+    price: price ?? this.price,
+    currency: currency,
+    count: count,
+    thumbnailUrl: thumbnailUrl,
+    rating: rating,
+    reviewCount: reviewCount,
+    isFavorite: isFavorite ?? this.isFavorite,
+    status: status ?? this.status,
+    benefits: benefits,
+    isBestSeller: isBestSeller,
+    seed: seed,
+    source: source,
+    ringNumber: ringNumber,
+    gender: gender,
+    colour: colour,
+    sellerNickname: sellerNickname ?? this.sellerNickname,
+    saleChannel: saleChannel ?? this.saleChannel,
+  );
 }

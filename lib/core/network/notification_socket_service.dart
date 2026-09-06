@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../constants/api_constants.dart';
+import '../locale/locale_service.dart';
 import '../services/app_lifecycle_service.dart';
 import 'dio_client.dart';
 import 'token_storage.dart';
@@ -36,6 +37,7 @@ class NotificationSocketService {
   Stream<Map<String, dynamic>> get messages => _messageController.stream;
 
   final _connectedController = StreamController<void>.broadcast();
+
   /// Fires each time the socket (re)connects — used to trigger an immediate
   /// out-of-band reconciliation fetch instead of waiting for the next
   /// scheduled poll, so anything missed while disconnected is caught up
@@ -55,12 +57,14 @@ class NotificationSocketService {
     required TokenStorage tokenStorage,
     required DioClient dioClient,
     required AppLifecycleService lifecycleService,
-  })  : _tokenStorage = tokenStorage,
-        _dioClient = dioClient,
-        _lifecycleService = lifecycleService {
+  }) : _tokenStorage = tokenStorage,
+       _dioClient = dioClient,
+       _lifecycleService = lifecycleService {
     _lifecycleSub = _lifecycleService.stream.listen(_onLifecycleChanged);
-    _connectivitySub =
-        Connectivity().onConnectivityChanged.listen(_onConnectivityChanged);
+    _connectivitySub = Connectivity().onConnectivityChanged.listen(
+      _onConnectivityChanged,
+    );
+    LocaleService.notifier.addListener(_onLocaleChanged);
   }
 
   bool get isConnected => _channel != null;
@@ -80,7 +84,13 @@ class NotificationSocketService {
       await channel.ready;
       _channel = channel;
 
-      channel.sink.add(jsonEncode({'type': 'auth', 'token': token}));
+      channel.sink.add(
+        jsonEncode({
+          'type': 'auth',
+          'token': token,
+          'lang': LocaleService.isArabic ? 'ar' : 'en',
+        }),
+      );
       _retryAttempt = 0;
       _connectedController.add(null);
 
@@ -98,6 +108,18 @@ class NotificationSocketService {
     }
   }
 
+  /// Tears down and re-opens the socket so it re-authenticates with
+  /// whatever access token is currently in [TokenStorage]. [connect] alone
+  /// is a no-op while a channel is already open, so this is required after
+  /// anything that mints a new token for a *different* profile (e.g.
+  /// switching between a dual-profile user's Seller/Customer profiles) —
+  /// otherwise the socket stays joined to the previous profile's
+  /// notification group indefinitely.
+  Future<void> reconnect() async {
+    await disconnect();
+    await connect();
+  }
+
   Future<void> disconnect() async {
     _reconnectTimer?.cancel();
     _reconnectTimer = null;
@@ -110,6 +132,7 @@ class NotificationSocketService {
 
   Future<void> dispose() async {
     _disposed = true;
+    LocaleService.notifier.removeListener(_onLocaleChanged);
     await disconnect();
     await _lifecycleSub?.cancel();
     await _connectivitySub?.cancel();
@@ -122,7 +145,10 @@ class NotificationSocketService {
       final decoded = jsonDecode(raw as String) as Map<String, dynamic>;
       _messageController.add(decoded);
     } catch (e) {
-      dev.log('Failed to decode notification socket message: $e', name: 'WS_NOTIF');
+      dev.log(
+        'Failed to decode notification socket message: $e',
+        name: 'WS_NOTIF',
+      );
     }
   }
 
@@ -136,7 +162,9 @@ class NotificationSocketService {
       // Access token was rejected/expired — force a refresh via the same
       // flow Dio uses for REST 401s, then reconnect immediately with a
       // fresh token rather than backing off as if this were a network blip.
-      final refreshed = await _dioClient.ensureFreshAccessToken(forceRefresh: true);
+      final refreshed = await _dioClient.ensureFreshAccessToken(
+        forceRefresh: true,
+      );
       if (refreshed != null) {
         unawaited(connect());
         return;
@@ -164,7 +192,9 @@ class NotificationSocketService {
   }
 
   void _onLifecycleChanged(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && _channel == null && !_connecting) {
+    if (state == AppLifecycleState.resumed &&
+        _channel == null &&
+        !_connecting) {
       _retryAttempt = 0;
       unawaited(connect());
     }
@@ -179,5 +209,12 @@ class NotificationSocketService {
       _retryAttempt = 0;
       unawaited(connect());
     }
+  }
+
+  void _onLocaleChanged() {
+    if (_disposed || _channel == null) return;
+    // Re-authenticate so subsequent live notifications use the same locale
+    // that Dio now sends in Accept-Language for REST requests.
+    unawaited(reconnect());
   }
 }

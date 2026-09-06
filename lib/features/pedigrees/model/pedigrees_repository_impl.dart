@@ -123,10 +123,15 @@ class PedigreesRepositoryImpl implements PedigreesRepository {
   }
 
   @override
-  Future<Either<Failure, List<PedigreeReportTemplate>>>
-  fetchReportTemplates() async {
+  Future<Either<Failure, List<PedigreeReportTemplate>>> fetchReportTemplates({
+    bool forSubscription = false,
+  }) async {
     try {
-      return Right(await _dataSource.fetchReportTemplates());
+      return Right(
+        await _dataSource.fetchReportTemplates(
+          forSubscription: forSubscription,
+        ),
+      );
     } on ApiException catch (e) {
       return Left(_map(e));
     } catch (_) {

@@ -1,6 +1,6 @@
-import 'auction_entry_deposit_model.dart';
 import 'auction_event_model.dart';
 import 'auction_item_model.dart';
+import 'auction_raffle_win_model.dart';
 import 'seller_term_model.dart';
 
 class AuctionModel {
@@ -9,6 +9,9 @@ class AuctionModel {
   final String description;
   final String auctionType;
   final String auctionTypeDisplay;
+
+  /// المزاد الصامت: 'open' (default) or 'silent'.
+  final String biddingMode;
   final String status;
   final String statusDisplay;
   final String sellerNickname;
@@ -18,7 +21,8 @@ class AuctionModel {
   final bool isActive;
   final bool isEnded;
   final double minBidIncrement;
-  final double currentPrice;
+  /// Null means the aggregate price is hidden for an active silent auction.
+  final double? currentPrice;
   final String currency;
   final int itemCount;
   final List<AuctionItemModel> items;
@@ -32,6 +36,9 @@ class AuctionModel {
   final int? owner;
   final int? sellerId;
   final bool isVisible;
+
+  /// خصوصية الغرف (Room Privacy): 'public' or 'followers_only'.
+  final String visibility;
   final List<AuctionEventModel> events;
   final bool isConditional;
   final String conditions;
@@ -39,21 +46,19 @@ class AuctionModel {
   final String? depositDeadline;
   final List<SellerTermModel> sellerTerms;
   final DateTime? created;
-  final int biddersCount;
+  /// Null means bidder count is intentionally hidden by the API.
+  final int? biddersCount;
 
-  /// Pre-bid entry-deposit gate — independent from [isConditional] (which is
-  /// the post-win deposit). If true, a customer must have an approved
-  /// [myEntryDeposit] before they can place any bid on this auction.
-  final bool requiresEntryDeposit;
-  final double? entryDepositAmount;
-  final Map<String, String> entryDepositPaymentMethods;
-  final DateTime? entryDepositDeadline;
+  /// Admin Target (spec §3.4 مستهدف الإدارة) — manager-configured, public.
+  final double? targetAmount;
+  final String? targetPrizeType; // '' | 'badge' | 'discount' | 'amount'
+  final DateTime? targetReachedAt;
 
-  /// The requesting customer's own entry-deposit submission, if any.
-  final AuctionEntryDepositModel? myEntryDeposit;
-
-  /// Owner-only: pending entry-deposit requests awaiting review.
-  final int? entryDepositPendingCount;
+  /// السحب الإلكتروني بعد المزاد (spec §3.5) — opt-in, locked after creation.
+  final bool raffleEnabled;
+  final String
+  rafflePrizeType; // '' | 'free_shipping' | 'discount_next_auction'
+  final AuctionRaffleWinModel? raffleWin;
 
   const AuctionModel({
     required this.id,
@@ -61,6 +66,7 @@ class AuctionModel {
     required this.description,
     required this.auctionType,
     required this.auctionTypeDisplay,
+    this.biddingMode = 'open',
     required this.status,
     this.statusDisplay = '',
     required this.sellerNickname,
@@ -70,8 +76,8 @@ class AuctionModel {
     required this.isActive,
     required this.isEnded,
     required this.minBidIncrement,
-    this.currentPrice = 0.0,
-    this.currency = 'EGP',
+    this.currentPrice,
+    required this.currency,
     this.itemCount = 0,
     this.items = const [],
     this.isOwner = false,
@@ -84,6 +90,7 @@ class AuctionModel {
     this.owner,
     this.sellerId,
     this.isVisible = true,
+    this.visibility = 'public',
     this.events = const [],
     this.isConditional = false,
     this.conditions = '',
@@ -91,22 +98,24 @@ class AuctionModel {
     this.depositDeadline,
     this.sellerTerms = const [],
     this.created,
-    this.biddersCount = 0,
-    this.requiresEntryDeposit = false,
-    this.entryDepositAmount,
-    this.entryDepositPaymentMethods = const {},
-    this.entryDepositDeadline,
-    this.myEntryDeposit,
-    this.entryDepositPendingCount,
+    this.biddersCount,
+    this.targetAmount,
+    this.targetPrizeType,
+    this.targetReachedAt,
+    this.raffleEnabled = false,
+    this.rafflePrizeType = '',
+    this.raffleWin,
   });
 
   factory AuctionModel.fromJson(Map<String, dynamic> json) {
     final now = DateTime.now();
     final endTime = DateTime.parse(json['end_time'] as String);
     final status = json['status'] as String? ?? '';
-    final isActive = json['is_active'] as bool? ??
+    final isActive =
+        json['is_active'] as bool? ??
         (status == 'active' && endTime.isAfter(now));
-    final isEnded = json['is_ended'] as bool? ??
+    final isEnded =
+        json['is_ended'] as bool? ??
         (status == 'ended' || endTime.isBefore(now));
 
     final items = (json['items'] as List<dynamic>? ?? [])
@@ -122,14 +131,9 @@ class AuctionModel {
     final rawMethods = json['payment_methods'];
     final Map<String, String> paymentMethods = rawMethods is Map
         ? Map<String, String>.from(
-            rawMethods.map((k, v) => MapEntry(k.toString(), v.toString())))
+            rawMethods.map((k, v) => MapEntry(k.toString(), v.toString())),
+          )
         : {};
-    final rawEntryDepositMethods = json['entry_deposit_payment_methods'];
-    final Map<String, String> entryDepositPaymentMethods =
-        rawEntryDepositMethods is Map
-            ? Map<String, String>.from(rawEntryDepositMethods
-                .map((k, v) => MapEntry(k.toString(), v.toString())))
-            : {};
     final ownerId = _readId(json['owner']);
 
     return AuctionModel(
@@ -138,6 +142,7 @@ class AuctionModel {
       description: json['description'] as String? ?? '',
       auctionType: json['auction_type'] as String? ?? '',
       auctionTypeDisplay: json['auction_type_display'] as String? ?? '',
+      biddingMode: json['bidding_mode'] as String? ?? 'open',
       status: status,
       statusDisplay: json['status_display'] as String? ?? '',
       sellerNickname: json['seller_nickname'] as String? ?? '',
@@ -146,12 +151,13 @@ class AuctionModel {
       timeRemaining: json['time_remaining'] as int?,
       isActive: isActive,
       isEnded: isEnded,
-      minBidIncrement:
-          double.parse((json['min_bid_increment'] ?? '1.00').toString()),
-      currentPrice: double.tryParse(json['current_price']?.toString() ?? '') ??
-          (items.isNotEmpty ? items.first.currentPrice : 0.0),
-      currency: json['currency'] as String? ??
-          (items.isNotEmpty ? items.first.currency : 'EGP'),
+      minBidIncrement: double.parse(
+        (json['min_bid_increment'] ?? '1.00').toString(),
+      ),
+      currentPrice: json['current_price'] == null
+          ? null
+          : double.tryParse(json['current_price'].toString()),
+      currency: json['currency'] as String,
       itemCount: json['item_count'] as int? ?? 0,
       items: items,
       isOwner: json['is_owner'] as bool? ?? false,
@@ -162,13 +168,15 @@ class AuctionModel {
       autoExtendEnabled: json['auto_extend_enabled'] as bool? ?? false,
       autoExtendMinutes: json['auto_extend_minutes'] as int?,
       owner: ownerId,
-      sellerId: _readId(json['seller_id']) ??
+      sellerId:
+          _readId(json['seller_id']) ??
           _readId(json['seller']) ??
           _readId(json['seller_profile']) ??
           _readId(json['seller_profile_id']) ??
           _readSellerPackageOwnerId(json['seller_package']) ??
           ownerId,
       isVisible: json['is_visible'] as bool? ?? true,
+      visibility: json['visibility'] as String? ?? 'public',
       events: events,
       isConditional: json['is_conditional'] as bool? ?? false,
       conditions: json['conditions'] as String? ?? '',
@@ -178,23 +186,25 @@ class AuctionModel {
       created: json['created'] != null
           ? DateTime.tryParse(json['created'] as String)
           : null,
-      biddersCount: json['bidders_count'] as int? ?? 0,
-      requiresEntryDeposit: json['requires_entry_deposit'] as bool? ?? false,
-      entryDepositAmount: json['entry_deposit_amount'] != null
-          ? double.tryParse(json['entry_deposit_amount'].toString())
+      biddersCount: (json['bidders_count'] as num?)?.toInt(),
+      targetAmount: json['target_amount'] != null
+          ? double.tryParse(json['target_amount'].toString())
           : null,
-      entryDepositPaymentMethods: entryDepositPaymentMethods,
-      entryDepositDeadline: json['entry_deposit_deadline'] != null
-          ? DateTime.tryParse(json['entry_deposit_deadline'].toString())
+      targetPrizeType: json['target_prize_type'] as String?,
+      targetReachedAt: json['target_reached_at'] != null
+          ? DateTime.tryParse(json['target_reached_at'].toString())
           : null,
-      myEntryDeposit: json['my_entry_deposit'] != null
-          ? AuctionEntryDepositModel.fromJson(
-              json['my_entry_deposit'] as Map<String, dynamic>)
+      raffleEnabled: json['raffle_enabled'] as bool? ?? false,
+      rafflePrizeType: json['raffle_prize_type'] as String? ?? '',
+      raffleWin: json['raffle_win'] != null
+          ? AuctionRaffleWinModel.fromJson(
+              json['raffle_win'] as Map<String, dynamic>,
+            )
           : null,
-      entryDepositPendingCount:
-          (json['entry_deposit_pending_count'] as num?)?.toInt(),
     );
   }
+
+  bool get isSilent => biddingMode == 'silent';
 
   static int? _readId(dynamic value) {
     if (value is int) return value;

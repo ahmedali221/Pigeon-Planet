@@ -185,7 +185,7 @@ class _RegisterPersonalPageState extends State<RegisterPersonalPage> {
                       controller: _confirmPasswordCtrl,
                       validator: AppValidators.confirmPassword(
                         context,
-                        _passwordCtrl.text,
+                        () => _passwordCtrl.text,
                       ),
                     ),
 

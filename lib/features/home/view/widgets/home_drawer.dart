@@ -28,9 +28,9 @@ import '../../../home/viewmodel/home_bloc.dart';
 import '../../../loyalty/view/pages/seller_badges_page.dart';
 import '../../../profile/view/pages/profile_switcher_page.dart';
 import '../../../support/view/pages/support_page.dart';
+import '../../../advertise/view/pages/advertise_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
-import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class HomeDrawer extends StatelessWidget {
   final UserModel? authUser;
@@ -84,6 +84,7 @@ class HomeDrawer extends StatelessWidget {
                 const _SupportTile(),
                 if (isPending) const _ComplaintsTile(),
                 if (isSeller && !isPending) const _SellerTermsTile(),
+                const _AdvertiseTile(),
                 if (isSeller && !isPending) _SellerOrdersTile(),
                 if (isSeller && !isPending) _SellerPaymentsTile(),
                 if (!isSeller && !isPending) _CustomerOwnershipTile(),
@@ -696,6 +697,29 @@ class _SupportTile extends StatelessWidget {
   }
 }
 
+class _AdvertiseTile extends StatelessWidget {
+  const _AdvertiseTile();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: const Icon(
+        Icons.campaign_outlined,
+        color: AppColors.advertiseGreen,
+        size: 24,
+      ),
+      title: Text(AppLocalizations.of(context).advertiseDrawerTitle),
+      onTap: () {
+        Navigator.pop(context);
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const AdvertisePage()),
+        );
+      },
+    );
+  }
+}
+
 class _ComplaintsTile extends StatelessWidget {
   const _ComplaintsTile();
 
@@ -745,7 +769,7 @@ class _LanguageTile extends StatelessWidget {
               ),
             ),
             child: Text(
-              isAr ? 'EN' : localizedText(ar: 'ع', en: 'A'),
+              isAr ? 'EN' : 'ع',
               style: TextStyle(
                 color: AppColors.primary,
                 fontSize: 12,

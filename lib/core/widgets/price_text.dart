@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../constants/app_colors.dart';
 import '../currency/currency_amount.dart';
+import '../currency/currency_catalog.dart';
 import '../currency/currency_cubit.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -37,6 +38,19 @@ class PriceText extends StatelessWidget {
       buildWhen: (prev, curr) =>
           prev.currencyCode != curr.currencyCode || prev.rates != curr.rates,
       builder: (context, state) {
+        if (!state.hasCurrency ||
+            !state.canConvertBetween(
+              CurrencyCatalog.baseCurrency,
+              state.currencyCode,
+            )) {
+          return Text(
+            '—',
+            style: style,
+            textAlign: textAlign,
+            maxLines: maxLines,
+            overflow: overflow,
+          );
+        }
         return Text(
           '$prefix${state.format(amountEgp, isArabic: isArabic)}$suffix',
           style: style,
@@ -57,16 +71,31 @@ extension PriceFormatting on BuildContext {
   String priceString(num amountEgp) {
     final isArabic = Localizations.localeOf(this).languageCode == 'ar';
     final state = watch<CurrencyCubit>().state;
+    if (!state.hasCurrency ||
+        !state.canConvertBetween(
+          CurrencyCatalog.baseCurrency,
+          state.currencyCode,
+        )) {
+      return '—';
+    }
     return state.format(amountEgp, isArabic: isArabic);
   }
 
   /// Like [DualPriceText] but returns a plain string — for embedding a
   /// seller-priced amount (its own [currency], no EGP-base assumption)
-  /// inside a larger localized sentence. Always converted into the viewer's
-  /// own profile currency — no native amount, no approx note.
-  String dualPriceString(num amount, String currency) {
+  /// inside a larger localized sentence. Converted into the viewer's own
+  /// profile currency — no native amount, no approx note (there's no room
+  /// for a second line inline). Pass [isOwner]: true when the viewer is the
+  /// seller who owns this listing — returns the native amount unconverted
+  /// instead, same guarantee as [DualPriceText].
+  String dualPriceString(num amount, String currency, {bool isOwner = false}) {
     final isArabic = Localizations.localeOf(this).languageCode == 'ar';
     final state = watch<CurrencyCubit>().state;
+    if (isOwner ||
+        !state.hasCurrency ||
+        !state.canConvertBetween(currency, state.currencyCode)) {
+      return state.formatIn(amount, currency, isArabic: isArabic);
+    }
     final converted = state.convertBetween(
       amount,
       currency,
@@ -83,9 +112,16 @@ extension PriceFormatting on BuildContext {
   String groupedTotalString(List<CurrencyAmount> amounts) {
     final isArabic = Localizations.localeOf(this).languageCode == 'ar';
     final state = watch<CurrencyCubit>().state;
+    if (!state.hasCurrency ||
+        amounts.any(
+          (a) => !state.canConvertBetween(a.currency, state.currencyCode),
+        )) {
+      return '—';
+    }
     final total = amounts.fold<double>(
       0,
-      (sum, a) => sum + state.convertBetween(a.amount, a.currency, state.currencyCode),
+      (sum, a) =>
+          sum + state.convertBetween(a.amount, a.currency, state.currencyCode),
     );
     return state.formatIn(total, state.currencyCode, isArabic: isArabic);
   }
@@ -119,12 +155,24 @@ class CurrencyGroupedTotal extends StatelessWidget {
       buildWhen: (prev, curr) =>
           prev.currencyCode != curr.currencyCode || prev.rates != curr.rates,
       builder: (context, state) {
+        if (!state.hasCurrency ||
+            amounts.any(
+              (a) => !state.canConvertBetween(a.currency, state.currencyCode),
+            )) {
+          return Text('—', style: style, textAlign: textAlign);
+        }
         final convertedTotal = amounts.fold<double>(
           0,
-          (sum, a) => sum + state.convertBetween(a.amount, a.currency, state.currencyCode),
+          (sum, a) =>
+              sum +
+              state.convertBetween(a.amount, a.currency, state.currencyCode),
         );
         return Text(
-          state.formatIn(convertedTotal, state.currencyCode, isArabic: isArabic),
+          state.formatIn(
+            convertedTotal,
+            state.currencyCode,
+            isArabic: isArabic,
+          ),
           style: style,
           textAlign: textAlign,
         );
@@ -174,29 +222,24 @@ class OwnerAwarePriceText extends StatelessWidget {
       buildWhen: (prev, curr) =>
           prev.currencyCode != curr.currencyCode || prev.rates != curr.rates,
       builder: (context, state) {
-        final converted = state.convertBetween(
-          amount,
-          currency,
-          state.currencyCode,
-        );
-
-        if (isOwner) {
-          return Text(
-            '$prefix${state.formatIn(converted, state.currencyCode, isArabic: isArabic)}$suffix',
-            style: style,
-            textAlign: textAlign,
-          );
-        }
-
         final nativeText = Text(
           '$prefix${state.formatIn(amount, currency, isArabic: isArabic)}$suffix',
           style: style,
           textAlign: textAlign,
         );
 
-        if (currency == state.currencyCode) {
+        if (isOwner ||
+            !state.hasCurrency ||
+            currency == state.currencyCode ||
+            !state.canConvertBetween(currency, state.currencyCode)) {
           return nativeText;
         }
+
+        final converted = state.convertBetween(
+          amount,
+          currency,
+          state.currencyCode,
+        );
 
         return Column(
           crossAxisAlignment: crossAxisAlignment,
@@ -234,17 +277,34 @@ extension OwnerAwarePriceFormatting on BuildContext {
   }) {
     final isArabic = Localizations.localeOf(this).languageCode == 'ar';
     final state = watch<CurrencyCubit>().state;
-    final converted = state.convertBetween(amount, currency, state.currencyCode);
+    if (!state.hasCurrency ||
+        !state.canConvertBetween(currency, state.currencyCode)) {
+      return state.formatIn(amount, currency, isArabic: isArabic);
+    }
+    final converted = state.convertBetween(
+      amount,
+      currency,
+      state.currencyCode,
+    );
     return state.formatIn(converted, state.currencyCode, isArabic: isArabic);
   }
 }
 
 /// Shows a price that was submitted by a seller in their own currency
-/// (e.g. a product/auction/bid amount) converted into the viewer's own
-/// profile currency — a single amount, no native currency shown alongside.
+/// (e.g. a product/auction/bid amount): the native amount as the primary
+/// line, plus a smaller "≈ converted" line in the viewer's own profile
+/// currency underneath when they differ. Same two-line shape as
+/// [OwnerAwarePriceText]'s non-owner view.
+///
+/// Pass [isOwner]: true when the viewer is the seller who owns this exact
+/// listing — always a single native-currency line then, no conversion, no
+/// matter what the seller's *current* profile currency is (mirrors
+/// [OwnerAwarePriceText]'s auction behavior). Defaults to false so existing
+/// call sites — which show this to a buyer/other viewer — are unaffected.
 class DualPriceText extends StatelessWidget {
   final num amount;
   final String currency;
+  final bool isOwner;
   final TextStyle? style;
   final TextStyle? approxStyle;
   final TextAlign? textAlign;
@@ -256,6 +316,7 @@ class DualPriceText extends StatelessWidget {
     this.amount,
     this.currency, {
     super.key,
+    this.isOwner = false,
     this.style,
     this.approxStyle,
     this.textAlign,
@@ -271,15 +332,43 @@ class DualPriceText extends StatelessWidget {
       buildWhen: (prev, curr) =>
           prev.currencyCode != curr.currencyCode || prev.rates != curr.rates,
       builder: (context, state) {
+        final nativeText = Text(
+          '$prefix${state.formatIn(amount, currency, isArabic: isArabic)}$suffix',
+          style: style,
+          textAlign: textAlign,
+        );
+
+        if (isOwner ||
+            !state.hasCurrency ||
+            currency == state.currencyCode ||
+            !state.canConvertBetween(currency, state.currencyCode)) {
+          return nativeText;
+        }
+
         final converted = state.convertBetween(
           amount,
           currency,
           state.currencyCode,
         );
-        return Text(
-          '$prefix${state.formatIn(converted, state.currencyCode, isArabic: isArabic)}$suffix',
-          style: style,
-          textAlign: textAlign,
+
+        return Column(
+          crossAxisAlignment: crossAxisAlignment,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            nativeText,
+            Text(
+              '${AppLocalizations.of(context).priceInYourCurrency}: '
+              '≈ ${state.formatIn(converted, state.currencyCode, isArabic: isArabic)}',
+              style:
+                  approxStyle ??
+                  style?.copyWith(
+                    fontSize: (style?.fontSize ?? 14) * 0.7,
+                    fontWeight: FontWeight.normal,
+                    color: AppColors.textSecondary,
+                  ),
+              textAlign: textAlign,
+            ),
+          ],
         );
       },
     );

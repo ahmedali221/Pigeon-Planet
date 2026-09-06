@@ -9,7 +9,8 @@ class AddOnToggleTile extends StatelessWidget {
   final IconData icon;
   final String name;
   final String description;
-  final double priceEgp;
+  final double price;
+  final String currency;
   final bool selected;
   final ValueChanged<bool> onChanged;
 
@@ -18,7 +19,8 @@ class AddOnToggleTile extends StatelessWidget {
     required this.icon,
     required this.name,
     required this.description,
-    required this.priceEgp,
+    required this.price,
+    required this.currency,
     required this.selected,
     required this.onChanged,
   });
@@ -81,8 +83,8 @@ class AddOnToggleTile extends StatelessWidget {
                     ),
                   ],
                   const SizedBox(height: 4),
-                  PriceText(
-                    priceEgp,
+                  Text(
+                    context.dualPriceString(price, currency),
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
