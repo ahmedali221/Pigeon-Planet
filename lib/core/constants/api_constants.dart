@@ -5,7 +5,8 @@ class ApiConstants {
   // static const String baseUrl = 'http://192.168.1.36:8000/api';   // real device (same Wi-Fi)
   // static const String baseUrl = 'http://127.0.0.1:8000/api';
   // static const String baseUrl = 'https://ppw-api.vercel.app/api';
-  static const String baseUrl = 'http://72.61.110.101:8010/api';
+  // static const String baseUrl = 'http://72.61.110.101:8010/api';
+  static const String baseUrl = 'http://34.68.71.154/api';
 
   // ── Auth ──────────────────────────────────────────────────────────────────
   static const String login = '/auth/login/';
