@@ -74,11 +74,16 @@ jobs:
           printf '[gdrive]\ntype = drive\nscope = drive\nservice_account_file = /tmp/sa.json\nroot_folder_id = %s\n' \
             "$GDRIVE_FOLDER_ID" > ~/.config/rclone/rclone.conf
 
+      # Fixed filename, not versioned: service accounts have zero Drive storage
+      # quota, so creating a brand-new file every run always fails with
+      # storageQuotaExceeded. Updating an existing file's content is billed to
+      # the file's real owner, not the service account, so it succeeds — but
+      # that only works if a file with this exact name already exists in the
+      # folder (create it once, manually, as yourself).
       - name: Upload APK to Google Drive
         run: |
           APK_SRC="build/app/outputs/flutter-apk/app-debug.apk"
-          APK_DST="${{ steps.meta.outputs.apk_name }}"
-          # Copy file and rename it on the remote
+          APK_DST="pigeon-planet-latest-debug.apk"
           rclone copyto "$APK_SRC" "gdrive:/$APK_DST" \
             --drive-chunk-size 128M \
             -v
