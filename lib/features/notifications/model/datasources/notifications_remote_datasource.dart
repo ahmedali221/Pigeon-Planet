@@ -12,6 +12,8 @@ abstract class NotificationsRemoteDataSource {
   Future<int> getUnreadCount();
   Future<void> markRead(int id);
   Future<int> markAllRead();
+  Future<void> registerDeviceToken(String token, {required String platform});
+  Future<void> unregisterDeviceToken(String token);
 }
 
 class RealNotificationsRemoteDataSource implements NotificationsRemoteDataSource {
@@ -66,5 +68,24 @@ class RealNotificationsRemoteDataSource implements NotificationsRemoteDataSource
     final data = response.data;
     if (data is Map) return (data['updated_count'] as num?)?.toInt() ?? 0;
     return 0;
+  }
+
+  @override
+  Future<void> registerDeviceToken(
+    String token, {
+    required String platform,
+  }) async {
+    await _dio.post(
+      ApiConstants.notificationsRegisterDevice,
+      data: {'token': token, 'platform': platform},
+    );
+  }
+
+  @override
+  Future<void> unregisterDeviceToken(String token) async {
+    await _dio.post(
+      ApiConstants.notificationsUnregisterDevice,
+      data: {'token': token},
+    );
   }
 }

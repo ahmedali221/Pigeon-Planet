@@ -84,6 +84,7 @@ import '../../features/notifications/model/notifications_repository_impl.dart';
 import '../../features/notifications/viewmodel/app_notifications_cubit.dart';
 import '../../features/notifications/viewmodel/notifications_bloc.dart';
 import '../services/app_lifecycle_service.dart';
+import '../services/push_notification_service.dart';
 import '../../features/pedigrees/model/datasources/pedigrees_remote_datasource.dart';
 import '../../features/pedigrees/model/datasources/real_pedigrees_remote_datasource.dart';
 import '../../features/pedigrees/model/datasources/pedigree_birds_remote_datasource.dart';
@@ -309,6 +310,9 @@ void setupDependencies() {
   );
   sl.registerFactory(
     () => NotificationsBloc(repository: sl(), notificationsCubit: sl()),
+  );
+  sl.registerLazySingleton<PushNotificationService>(
+    () => PushNotificationService(repository: sl(), authBloc: sl()),
   );
   sl.registerLazySingleton<SubscriptionPackagesRemoteDataSource>(
     () => RealSubscriptionPackagesRemoteDataSource(sl()),

@@ -60,4 +60,31 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
       return const Left(ServerFailure());
     }
   }
+
+  @override
+  Future<Either<Failure, void>> registerDeviceToken(
+    String token, {
+    required String platform,
+  }) async {
+    try {
+      await _dataSource.registerDeviceToken(token, platform: platform);
+      return const Right(null);
+    } on ApiException catch (e) {
+      return Left(_map(e));
+    } catch (_) {
+      return const Left(ServerFailure());
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> unregisterDeviceToken(String token) async {
+    try {
+      await _dataSource.unregisterDeviceToken(token);
+      return const Right(null);
+    } on ApiException catch (e) {
+      return Left(_map(e));
+    } catch (_) {
+      return const Left(ServerFailure());
+    }
+  }
 }

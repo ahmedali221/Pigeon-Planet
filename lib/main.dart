@@ -1,6 +1,8 @@
 import 'dart:io' show Platform;
 
 import 'package:device_preview/device_preview.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -24,18 +26,26 @@ import 'core/network/dio_client.dart';
 import 'core/services/app_lifecycle_service.dart';
 import 'core/services/local_notification_service.dart';
 import 'core/services/permission_service.dart';
+import 'core/services/push_notification_service.dart';
 import 'core/widgets/app_error_handler.dart';
 import 'core/locale/localized_text.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   tz_data.initializeTimeZones();
+  // Requires android/app/google-services.json and/or
+  // ios/Runner/GoogleService-Info.plist — see docs/FCM_SETUP.md.
+  await Firebase.initializeApp();
+  // Must be registered before runApp so a push can relaunch the app into
+  // this handler while it's fully killed.
+  FirebaseMessaging.onBackgroundMessage(pushNotificationBackgroundHandler);
   setupDependencies();
   await LocaleService.init();
   sl<AppLifecycleService>().start();
   await LocalNotificationService.initialize();
   await PermissionService.requestStartupPermissions();
   await LocalNotificationService.requestPermission();
+  await sl<PushNotificationService>().initialize();
 
   // Redirect to auth when a 401 is received from any API call. Explains the
   // logout instead of silently dropping the user back on the login screen.

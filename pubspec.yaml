@@ -52,6 +52,11 @@ dependencies:
   # Local push notifications
   awesome_notifications: ^0.12.1
 
+  # Push notifications (Firebase Cloud Messaging) — delivers notifications
+  # while the app is backgrounded or fully closed.
+  firebase_core: ^3.8.0
+  firebase_messaging: ^15.1.5
+
   # QR Code generation (Pigeon Digital ID)
   qr_flutter: ^4.1.0
 

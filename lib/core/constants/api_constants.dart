@@ -42,6 +42,12 @@ class ApiConstants {
   static const String notificationsMarkAllRead =
       '/notifications/mark-all-read/';
   static String notificationMarkRead(int id) => '/notifications/$id/mark-read/';
+  // FCM device token registration — see docs/FCM_SETUP.md for the backend
+  // contract these two calls expect (not yet implemented server-side).
+  static const String notificationsRegisterDevice =
+      '/notifications/devices/register/';
+  static const String notificationsUnregisterDevice =
+      '/notifications/devices/unregister/';
 
   // Served off the host root by a separate Daphne/Channels process, not
   // nested under `/api/` — derived from [baseUrl] so scheme/host/port stay
