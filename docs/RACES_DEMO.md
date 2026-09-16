@@ -1,8 +1,8 @@
-# Races Module — Demo Implementation
+# Races Module — Implementation Notes
 
 ## Overview
 
-The Races tab supports two distinct race types, each with its own set of filters accessed via a bottom sheet. Race details can be exported as a PNG image saved to the device.
+The Races tab supports two race types (Club, OLR), each with an inline filter form (no bottom sheet) that searches the global race-results endpoint. Race details can be exported as a PNG screenshot or a proper multi-page PDF results table, both saved to device storage or shared.
 
 ---
 
@@ -10,10 +10,10 @@ The Races tab supports two distinct race types, each with its own set of filters
 
 | Type | Arabic | Description |
 |---|---|---|
-| `RaceType.club` | سباقات الأندية | Club-level races filtered by country, club, and season |
-| `RaceType.olr` | سباقات نقاط مشتركة (O.L.R) | Open Long Race / shared-point races |
+| `RaceType.club` | سباقات الأندية | Club-level races — country/club/points/distance per result, one release point, birds fly from different lofts |
+| `RaceType.olr` | سباقات OLR | One-Loft Race — one loft, one fixed distance (`Race.plannedDistanceKm`); results carry point/station/season/time-difference/bird-counts instead |
 
-The active type is stored in `RacesState.raceType` and toggled via `RacesTypeChanged` event. Switching type clears all active filters and reloads the list.
+The active type is stored in `RacesState.raceType`, set by `RacesTypeChanged` on tab switch (`_onTabChanged` in `races_page.dart`). Switching tabs resets all filter fields.
 
 ---
 
@@ -22,102 +22,78 @@ The active type is stored in `RacesState.raceType` and toggled via `RacesTypeCha
 ```
 RacesPage
 └── TabBarView
-    ├── Tab 1 — Races
-    │   ├── _RaceTypeSwitcher       ← animated Club / O.L.R toggle
-    │   ├── Row
-    │   │   ├── _SearchBar          ← live search
-    │   │   └── _FilterIconButton   ← opens bottom sheet (badge when active)
-    │   └── ListView of _RaceCard
-    │
-    └── Tab 2 — Search Results
-        ├── _SearchBar
-        └── ListView of _ResultRow
+    ├── _ClubFilterTab   — inline filter form + result list (no separate "browse" list)
+    └── _OlrFilterTab    — inline filter form + result list
 ```
+
+Both tabs share `_FilterScrollLayout`: a filter card on top, then a `CustomScrollView` of matching results below (loading/error/empty/initial states handled per `RacesState.status`).
 
 ---
 
-## Filter Bottom Sheet
+## Filter Fields — both scope to `race_type` server-side
 
-Opened by tapping the filter icon. Content depends on the active race type.
+Every search from either tab always sends `race_type=CLUB` / `race_type=OLR` (derived from `RacesState.raceType` inside `RacesBloc._onFilterSearch`/`_onResultSearchLoadMore` — not something the UI has to set), so a broad/empty search on one tab can never surface the other type's results. Backend: `RaceResultFilter.race_type` (`apps/races/filters.py`), mapped to `race__race_type`.
 
-### Club Filters
-| Field | Arabic | Input |
+### Club tab
+| Field | Arabic | Backend param |
 |---|---|---|
-| Country | الدولة | Free text |
-| Club | النادي | Free text |
-| Season | السيزون | Year picker dialog |
+| Rank | المركز | `rank` |
+| Country | الدولة | `country` (autocomplete) |
+| Club name | اسم النادي | `club_name` (autocomplete) |
+| Competitor name | اسم المتسابق | `competitor_name` |
+| Season | الموسم | `season_year` (year picker) |
+| Station | المحطة | `station_name` (autocomplete, race-level) |
+| Bird ring number | رقم الطير | `bird_ring_number` |
 
-### OLR Filters
-| Field | Arabic | Input |
+### OLR tab
+| Field | Arabic | Backend param |
 |---|---|---|
-| Point name | اسم النقطة | Free text |
-| Station name | اسم المحطة | Free text |
-| Hobbyist name | اسم الهاوي | Free text |
-| Season | السيزون | Year picker dialog |
-| Rank | المركز | Numeric |
-| Bird number | رقم الطير | Free text |
+| Rank | المركز | `rank` |
+| Point name | اسم النقطة | `point_name` (autocomplete) |
+| Station name (per-result) | اسم المحطة | `result_station_name` (autocomplete) |
+| Competitor / hobbyist name | اسم المتسابق | `competitor_name` |
+| Season (race-level) | الموسم | `season_year` (year picker) |
+| Season (per-result) | السيزون | `result_season` (autocomplete) |
+| Bird ring number | رقم الطير | `bird_ring_number` |
 
-**Season field** uses Flutter's built-in `YearPicker` widget (range: 2000 → current year + 5). No external package required.
+`station_name`/`participating_birds_count` on `RaceResult` are shared fields usable by both race types (a real CLUB export can bundle several stations/legs in one upload, same as OLR already could) — see `apps/races/serializers.py` `OLR_ONLY_FIELDS`.
 
-**Filter badge** — a primary-colored dot appears on the filter icon whenever `RacesState.hasActiveFilters` is `true`.
+**Filter options dropdowns** come from `GET /api/races/filter-options/`, loaded once via `RacesFilterOptionsRequested` when the page mounts.
 
-**Backend note:** Only `seasonYear` and `stationName` are currently forwarded to the repository. All other fields are stored in state and ready for wiring once the backend exposes the corresponding query params.
-
----
-
-## Export as Image
-
-On the Race Detail page:
-
-- The entire detail body is wrapped in a `RepaintBoundary` keyed to `_repaintKey`.
-- A `FloatingActionButton.extended` (**تنزيل كصورة**) captures the boundary at `pixelRatio: 3.0`.
-- The PNG bytes are saved to:
-  ```
-  [getApplicationDocumentsDirectory()]/pigeon_races/race_{id}_{timestamp}.png
-  ```
-- No external package required — uses `path_provider` (already in pubspec) and `dart:io`.
-- FAB shows a spinner + **"جاري الحفظ..."** while saving, then a green SnackBar on success.
+**Dead code (not wired to any widget, left as-is):** `RacesFilterChanged`/`_onFilterChanged` (calls `getRaces()` on `/api/races/`), `RacesSearchChanged`/`RaceResultSearchChanged` (plain top-search-bar events). Only `RacesTypeChanged` and `RacesFilterSearchRequested` are ever dispatched from the UI today.
 
 ---
 
-## BLoC Changes
+## Export — Image and PDF
 
-### New Events
-```dart
-RacesTypeChanged(RaceType raceType)   // switch type, clear filters, reload
-RacesFilterChanged(...)               // all filter fields as named params (all optional)
-```
+On the Race Detail page (three FABs): **PDF** (leftmost), **share as image**, **save as image**.
 
-### New State Fields
-```dart
-RaceType raceType          // default: RaceType.club
-String countryFilter
-String clubFilter
-String seasonYearFilter
-String pointNameFilter
-String stationNameFilter
-String hobbyistNameFilter
-String rankFilter
-String birdNumberFilter
-bool hasActiveFilters      // computed getter — drives badge dot
-```
+### Export as Image
+- The whole detail body is wrapped in a `RepaintBoundary` keyed to `_repaintKey`.
+- Captured at `pixelRatio: 3.0` via `RepaintBoundaryExporter`.
+- Save → `[getApplicationDocumentsDirectory()]/pigeon_races/race_{id}_{timestamp}.png`
+- Share → temp dir + `share_plus`.
+
+### Export as PDF (results table, not a screenshot)
+- `RaceResultsPdfBuilder.build(race, results, generatedAt)` (`lib/features/races/model/race_results_pdf_builder.dart`) builds a landscape, paginated `pw.MultiPage` table via `package:pdf` — header block (title/station/total birds/competitors/distance/weather/notes) + a results table with CLUB or OLR columns depending on `race.raceType`.
+- Uses the app's own `Mada` font (`assets/fonts/Mada-VariableFont_wght.ttf`, loaded via `rootBundle`) so Arabic text renders — the `pdf` package's built-in fonts don't cover Arabic glyphs.
+- Labels/direction follow `LocaleService.isArabic` via `localizedText(ar:, en:)` — no `BuildContext` involved, safe across the async gap.
+- Results shown on screen are paginated; the PDF always fetches **every** page first (`_fetchAllResults()` in `race_detail_page.dart`, loops `RacesRepository.getRaceResults` until `hasMore == false`) so the document is never partial regardless of how much the user has scrolled/loaded.
+- Save/share bottom sheet reuses the new generic `FileBytesExporter` (`lib/core/utils/file_bytes_exporter.dart` — same save/share plumbing as `RepaintBoundaryExporter`, generalized to any extension/mime type).
+- Save → `[getApplicationDocumentsDirectory()]/pigeon_races_pdf/race_{id}_{timestamp}.pdf`
 
 ---
 
-## Files Changed
+## Files touched by the filter-scoping + PDF work
 
 | File | Change |
 |---|---|
-| `lib/features/races/viewmodel/races_state.dart` | `RaceType` enum, 7 new filter fields, `hasActiveFilters` getter |
-| `lib/features/races/viewmodel/races_event.dart` | `RacesTypeChanged`, extended `RacesFilterChanged` |
-| `lib/features/races/viewmodel/races_bloc.dart` | `_onTypeChanged` handler, updated `_onFilterChanged` |
-| `lib/features/races/view/pages/races_page.dart` | Type switcher, filter icon + badge, `_RaceFilterSheet`, `_SeasonPickerTile` |
-| `lib/features/races/view/pages/race_detail_page.dart` | `RepaintBoundary`, `_exportAsImage()`, download FAB |
-
----
-
-## What's Pending (Backend Wiring)
-
-- [ ] Pass `country`, `club`, `pointName`, `hobbyistName`, `rank`, `birdNumber` to `getRaces()` once the backend exposes these query params
-- [ ] Add `race_type` filter param to `getRaces()` to return only club or OLR races
-- [ ] Add `share_plus` to pubspec if share-to-apps export is needed (current implementation saves to device storage only)
+| `PPW/apps/races/filters.py` | `RaceResultFilter.race_type` |
+| `lib/features/races/model/datasources/races_remote_datasource.dart` / `real_races_remote_datasource.dart` | `raceType` param on `searchResults` |
+| `lib/features/races/model/races_repository.dart` / `races_repository_impl.dart` | `raceType` param threaded through |
+| `lib/features/races/viewmodel/races_bloc.dart` | `_onFilterSearch`/`_onResultSearchLoadMore` pass `race_type` from `state.raceType` |
+| `lib/features/races/view/pages/races_page.dart` | added the missing `resultSeason` (OLR per-result season) filter control |
+| `lib/features/races/model/race_results_pdf_builder.dart` | new — builds the PDF |
+| `lib/core/utils/file_bytes_exporter.dart` | new — generic save/share for arbitrary bytes |
+| `lib/features/races/view/pages/race_detail_page.dart` | PDF FAB + save/share bottom sheet |
+| `test/race_results_pdf_builder_test.dart` | new — asserts a valid, non-empty PDF for CLUB, OLR, and zero-result races |

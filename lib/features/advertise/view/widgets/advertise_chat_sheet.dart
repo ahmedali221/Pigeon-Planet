@@ -3,7 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
+import '../../../../core/widgets/whatsapp_contact_button.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../support/model/repositories/support_repository.dart';
 import '../../model/repositories/advertise_repository.dart';
 import '../../viewmodel/advertise_cubit.dart';
 import '../../viewmodel/advertise_state.dart';
@@ -14,7 +16,10 @@ Future<void> showAdvertiseChatSheet(BuildContext context) {
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     builder: (_) => BlocProvider(
-      create: (_) => AdvertiseCubit(repository: sl<AdvertiseRepository>()),
+      create: (_) => AdvertiseCubit(
+        repository: sl<AdvertiseRepository>(),
+        supportRepository: sl<SupportRepository>(),
+      )..loadWhatsappContact(),
       child: const _AdvertiseChatSheet(),
     ),
   );
@@ -248,6 +253,19 @@ class _AdvertiseChatSheetState extends State<_AdvertiseChatSheet> {
                                   state.errorMessage!,
                                   textAlign: TextAlign.center,
                                   style: const TextStyle(color: AppColors.error, fontSize: 12),
+                                ),
+                              ],
+                              if (state.whatsappPhone != null &&
+                                  state.whatsappPhone!.isNotEmpty) ...[
+                                const SizedBox(height: 12),
+                                WhatsAppContactButton(
+                                  phone: state.whatsappPhone!,
+                                  label: l10n.contactViaWhatsapp,
+                                  prefillMessage: [
+                                    ?_pick,
+                                    if (_messageCtrl.text.trim().isNotEmpty)
+                                      _messageCtrl.text.trim(),
+                                  ].join('\n'),
                                 ),
                               ],
                             ],

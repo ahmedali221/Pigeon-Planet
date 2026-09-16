@@ -64,6 +64,9 @@ dependencies:
   # Shimmer loading skeletons
   shimmer: ^3.0.0
 
+  # Scroll-visibility detection (lazy-load homepage sections on scroll)
+  visibility_detector: ^0.4.0+2
+
   # SVG assets
   flutter_svg: ^2.2.3
 

@@ -6,11 +6,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
+import '../../../../core/locale/localized_text.dart';
 import '../../../../core/widgets/file_source_sheet.dart';
 import '../../../../core/widgets/payment_process_steps_card.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../core/widgets/price_text.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/payment_method_selector.dart';
 import '../../../cart/model/order_item_model.dart';
 import '../../viewmodel/payments_bloc.dart';
 
@@ -25,6 +27,7 @@ class PaymentProofPage extends StatefulWidget {
 
 class _PaymentProofPageState extends State<PaymentProofPage> {
   PlatformFile? _proofFile;
+  String? _selectedPaymentMethod;
   final _noteController = TextEditingController();
 
   @override
@@ -82,6 +85,15 @@ class _PaymentProofPageState extends State<PaymentProofPage> {
                       children: [
                         _ItemSummaryCard(item: widget.item),
                         const SizedBox(height: 16),
+                        if (widget.item.assetPaymentMethods.isNotEmpty) ...[
+                          _PaymentMethodCard(
+                            methods: widget.item.assetPaymentMethods,
+                            selected: _selectedPaymentMethod,
+                            onSelected: (v) =>
+                                setState(() => _selectedPaymentMethod = v),
+                          ),
+                          const SizedBox(height: 16),
+                        ],
                         _ProofPickerCard(
                           proofFile: _proofFile,
                           onPick: _pickImage,
@@ -107,6 +119,19 @@ class _PaymentProofPageState extends State<PaymentProofPage> {
                       );
                       return;
                     }
+                    if (widget.item.assetPaymentMethods.isNotEmpty &&
+                        _selectedPaymentMethod == null) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(localizedText(
+                            ar: 'يرجى اختيار طريقة الدفع',
+                            en: 'Please select a payment method',
+                          )),
+                          backgroundColor: AppColors.error,
+                        ),
+                      );
+                      return;
+                    }
                     context.read<PaymentsBloc>().add(
                           MarketPaymentCreateRequested(
                             widget.item.id,
@@ -114,6 +139,7 @@ class _PaymentProofPageState extends State<PaymentProofPage> {
                                 ? null
                                 : _noteController.text.trim(),
                             proofFile: _proofFile,
+                            paymentMethod: _selectedPaymentMethod,
                           ),
                         );
                   },
@@ -211,6 +237,48 @@ class _ThumbPlaceholder extends StatelessWidget {
         Icons.image_not_supported_outlined,
         color: AppColors.primary,
         size: 24,
+      ),
+    );
+  }
+}
+
+class _PaymentMethodCard extends StatelessWidget {
+  final Map<String, String> methods;
+  final String? selected;
+  final ValueChanged<String> onSelected;
+
+  const _PaymentMethodCard({
+    required this.methods,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            localizedText(ar: 'اختر طريقة الدفع', en: 'Choose a payment method'),
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 10),
+          PaymentMethodSelector(
+            methods: methods,
+            selected: selected,
+            onSelected: onSelected,
+          ),
+        ],
       ),
     );
   }

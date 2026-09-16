@@ -6,6 +6,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../core/widgets/price_text.dart';
 import '../../../../l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 import '../../model/order_model.dart';
 import '../../viewmodel/cart_bloc.dart';
 import 'order_detail_page.dart';
@@ -19,6 +20,7 @@ class OrdersPage extends StatefulWidget {
 
 class _OrdersPageState extends State<OrdersPage> {
   String? _selectedStatus;
+  bool _onlyNeedsAction = false;
 
   @override
   void initState() {
@@ -76,21 +78,49 @@ class _OrdersPageState extends State<OrdersPage> {
                 if (state.orders.isEmpty) {
                   return const _EmptyView();
                 }
-                return ListView.separated(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: state.orders.length + (state.ordersHasMore ? 1 : 0),
-                  separatorBuilder: (_, _) => const SizedBox(height: 10),
-                  itemBuilder: (context, i) {
-                    if (i == state.orders.length) {
-                      return _LoadMoreButton(
-                        loading: state.ordersLoadingMore,
-                        onPressed: () => context.read<CartBloc>().add(
-                              OrdersLoadMoreRequested(status: _selectedStatus),
+                final needsActionCount =
+                    state.orders.where((o) => o.needsCustomerAction).length;
+                final visibleOrders = _onlyNeedsAction
+                    ? state.orders.where((o) => o.needsCustomerAction).toList()
+                    : state.orders;
+                return Column(
+                  children: [
+                    if (needsActionCount > 0)
+                      _NeedsActionToggle(
+                        count: needsActionCount,
+                        active: _onlyNeedsAction,
+                        onTap: () => setState(
+                          () => _onlyNeedsAction = !_onlyNeedsAction,
+                        ),
+                      ),
+                    Expanded(
+                      child: visibleOrders.isEmpty
+                          ? const _EmptyView()
+                          : ListView.separated(
+                              padding: const EdgeInsets.all(16),
+                              itemCount: visibleOrders.length +
+                                  (!_onlyNeedsAction && state.ordersHasMore
+                                      ? 1
+                                      : 0),
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(height: 10),
+                              itemBuilder: (context, i) {
+                                if (i == visibleOrders.length) {
+                                  return _LoadMoreButton(
+                                    loading: state.ordersLoadingMore,
+                                    onPressed: () =>
+                                        context.read<CartBloc>().add(
+                                              OrdersLoadMoreRequested(
+                                                status: _selectedStatus,
+                                              ),
+                                            ),
+                                  );
+                                }
+                                return _OrderCard(order: visibleOrders[i]);
+                              },
                             ),
-                      );
-                    }
-                    return _OrderCard(order: state.orders[i]);
-                  },
+                    ),
+                  ],
                 );
               },
             ),
@@ -120,6 +150,65 @@ class _LoadMoreButton extends StatelessWidget {
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
             : Text(l.loadMore),
+      ),
+    );
+  }
+}
+
+class _NeedsActionToggle extends StatelessWidget {
+  final int count;
+  final bool active;
+  final VoidCallback onTap;
+
+  const _NeedsActionToggle({
+    required this.count,
+    required this.active,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        margin: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: active ? AppColors.primary : AppColors.primaryLight,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: active ? AppColors.primary : AppColors.primary.withValues(alpha: 0.3),
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              Icons.notifications_active_outlined,
+              size: 18,
+              color: active ? Colors.white : AppColors.primary,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                localizedText(
+                  ar: 'بانتظار إجرائك ($count)',
+                  en: 'Needs your action ($count)',
+                ),
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: active ? Colors.white : AppColors.primary,
+                ),
+              ),
+            ),
+            Icon(
+              active ? Icons.close_rounded : Icons.filter_alt_outlined,
+              size: 16,
+              color: active ? Colors.white : AppColors.primary,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -214,15 +303,34 @@ class _OrderCard extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         child: Row(
           children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: AppColors.primaryLight,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(Icons.receipt_long_outlined,
-                  color: AppColors.primary, size: 20),
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryLight,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(Icons.receipt_long_outlined,
+                      color: AppColors.primary, size: 20),
+                ),
+                if (order.needsCustomerAction)
+                  Positioned(
+                    top: -3,
+                    right: -3,
+                    child: Container(
+                      width: 12,
+                      height: 12,
+                      decoration: BoxDecoration(
+                        color: AppColors.orange,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 1.5),
+                      ),
+                    ),
+                  ),
+              ],
             ),
             const SizedBox(width: 12),
             Expanded(

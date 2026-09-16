@@ -39,38 +39,58 @@ class _CountryCityPickerState extends State<CountryCityPicker> {
     }
   }
 
+  Future<void> _pickCountry(BuildContext context) async {
+    final picked = await showModalBottomSheet<AppCountry>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => const _CountryPickerSheet(),
+    );
+    if (picked != null && mounted) {
+      setState(() {
+        _selectedCountry = picked;
+        _selectedCity = null;
+        _cityController.clear();
+      });
+      _notify();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return Column(
       children: [
-        // Country dropdown
+        // Country picker — search sheet (list is 250+ countries long)
         _PickerLabel(
           label: l.country,
           icon: Icons.language_rounded,
           iconColor: AppColors.primary,
-          child: DropdownButtonFormField<AppCountry>(
-            value: _selectedCountry, // ignore: deprecated_member_use
-            isExpanded: true,
-            hint: Text(l.countryHint),
-            decoration: const InputDecoration(),
-            items: AppCountries.all
-                .map((c) => DropdownMenuItem(
-                      value: c,
-                      child: Text(
-                        '${c.flag}  ${c.displayName}',
-                        textDirection: TextDirection.rtl,
-                      ),
-                    ))
-                .toList(),
-            onChanged: (c) {
-              setState(() {
-                _selectedCountry = c;
-                _selectedCity = null;
-                _cityController.clear();
-              });
-              _notify();
-            },
+          child: InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTap: () => _pickCountry(context),
+            child: InputDecorator(
+              decoration: const InputDecoration(),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _selectedCountry == null
+                        ? Text(
+                            l.countryHint,
+                            style: const TextStyle(color: AppColors.textHint),
+                          )
+                        : Text(
+                            '${_selectedCountry!.flag}  ${_selectedCountry!.displayName}',
+                            textDirection: TextDirection.rtl,
+                          ),
+                  ),
+                  const Icon(Icons.arrow_drop_down, color: AppColors.textSecondary),
+                ],
+              ),
+            ),
           ),
         ),
 
@@ -118,6 +138,86 @@ class _CountryCityPickerState extends State<CountryCityPicker> {
                     ),
         ),
       ],
+    );
+  }
+}
+
+class _CountryPickerSheet extends StatefulWidget {
+  const _CountryPickerSheet();
+
+  @override
+  State<_CountryPickerSheet> createState() => _CountryPickerSheetState();
+}
+
+class _CountryPickerSheetState extends State<_CountryPickerSheet> {
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final q = _query.trim().toLowerCase();
+    final filtered = q.isEmpty
+        ? AppCountries.all
+        : AppCountries.all
+            .where((c) =>
+                c.name.toLowerCase().contains(q) ||
+                c.nameEn.toLowerCase().contains(q) ||
+                c.code.toLowerCase().contains(q))
+            .toList();
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      child: SizedBox(
+        height: MediaQuery.of(context).size.height * 0.75,
+        child: Column(
+          children: [
+            const SizedBox(height: 10),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.border,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: TextField(
+                autofocus: true,
+                onChanged: (v) => setState(() => _query = v),
+                textAlign: TextAlign.start,
+                decoration: InputDecoration(
+                  hintText: l.search10,
+                  prefixIcon: const Icon(Icons.search),
+                  filled: true,
+                  fillColor: AppColors.inputBg,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: ListView.builder(
+                itemCount: filtered.length,
+                itemBuilder: (context, i) {
+                  final c = filtered[i];
+                  return ListTile(
+                    leading: Text(c.flag, style: const TextStyle(fontSize: 22)),
+                    title: Text(
+                      c.displayName,
+                      style: const TextStyle(fontSize: 14),
+                      textAlign: TextAlign.start,
+                    ),
+                    onTap: () => Navigator.pop(context, c),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

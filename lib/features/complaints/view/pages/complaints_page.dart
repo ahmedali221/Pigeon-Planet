@@ -4,7 +4,9 @@ import 'package:intl/intl.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
+import '../../../../../core/widgets/whatsapp_contact_button.dart';
 import '../../../../../core/di/injection.dart';
+import '../../../support/model/repositories/support_repository.dart';
 import '../../model/complaint_model.dart';
 import '../../viewmodel/complaints_bloc.dart';
 import '../../viewmodel/complaints_event.dart';
@@ -53,67 +55,114 @@ class _ComplaintsView extends StatelessWidget {
           style: const TextStyle(color: Colors.white),
         ),
       ),
-      body: BlocConsumer<ComplaintsBloc, ComplaintsState>(
-        listenWhen: (p, c) =>
-            p.errorMessage != c.errorMessage && c.errorMessage != null,
-        listener: (context, state) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.errorMessage!),
-              backgroundColor: AppColors.error,
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
-        },
-        builder: (context, state) {
-          if (state.status == ComplaintsStatus.loading ||
-              state.status == ComplaintsStatus.initial) {
-            return Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
-            );
-          }
+      body: Column(
+        children: [
+          const _WhatsAppSupportCard(),
+          Expanded(
+            child: BlocConsumer<ComplaintsBloc, ComplaintsState>(
+              listenWhen: (p, c) =>
+                  p.errorMessage != c.errorMessage && c.errorMessage != null,
+              listener: (context, state) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(state.errorMessage!),
+                    backgroundColor: AppColors.error,
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+              },
+              builder: (context, state) {
+                if (state.status == ComplaintsStatus.loading ||
+                    state.status == ComplaintsStatus.initial) {
+                  return Center(
+                    child: CircularProgressIndicator(color: AppColors.primary),
+                  );
+                }
 
-          if (state.status == ComplaintsStatus.error &&
-              state.complaints.isEmpty) {
-            return _ErrorState(
-              message: state.errorMessage ?? AppLocalizations.of(context).errorOccurred,
-              onRetry: () => context
-                  .read<ComplaintsBloc>()
-                  .add(ComplaintsLoadRequested()),
-            );
-          }
+                if (state.status == ComplaintsStatus.error &&
+                    state.complaints.isEmpty) {
+                  return _ErrorState(
+                    message: state.errorMessage ?? AppLocalizations.of(context).errorOccurred,
+                    onRetry: () => context
+                        .read<ComplaintsBloc>()
+                        .add(ComplaintsLoadRequested()),
+                  );
+                }
 
-          if (state.complaints.isEmpty) {
-            return _EmptyState();
-          }
+                if (state.complaints.isEmpty) {
+                  return _EmptyState();
+                }
 
-          return RefreshIndicator(
-            color: AppColors.primary,
-            onRefresh: () async => context
-                .read<ComplaintsBloc>()
-                .add(ComplaintsLoadRequested()),
-            child: ListView.separated(
-              padding: EdgeInsets.all(16),
-              itemCount: state.complaints.length,
-              separatorBuilder: (_, _) => SizedBox(height: 10),
-              itemBuilder: (context, index) {
-                final complaint = state.complaints[index];
-                return _ComplaintCard(
-                  complaint: complaint,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => BlocProvider.value(
-                        value: context.read<ComplaintsBloc>(),
-                        child: ComplaintDetailPage(initialComplaint: complaint),
-                      ),
-                    ),
+                return RefreshIndicator(
+                  color: AppColors.primary,
+                  onRefresh: () async => context
+                      .read<ComplaintsBloc>()
+                      .add(ComplaintsLoadRequested()),
+                  child: ListView.separated(
+                    padding: EdgeInsets.all(16),
+                    itemCount: state.complaints.length,
+                    separatorBuilder: (_, _) => SizedBox(height: 10),
+                    itemBuilder: (context, index) {
+                      final complaint = state.complaints[index];
+                      return _ComplaintCard(
+                        complaint: complaint,
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => BlocProvider.value(
+                              value: context.read<ComplaintsBloc>(),
+                              child: ComplaintDetailPage(initialComplaint: complaint),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 );
               },
             ),
-          );
-        },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Offers a direct `wa.me` chat with the company's support number (same
+/// contact number and mechanism as the Support page) as an alternative to
+/// waiting for a manager to review the complaint on the dashboard.
+class _WhatsAppSupportCard extends StatefulWidget {
+  const _WhatsAppSupportCard();
+
+  @override
+  State<_WhatsAppSupportCard> createState() => _WhatsAppSupportCardState();
+}
+
+class _WhatsAppSupportCardState extends State<_WhatsAppSupportCard> {
+  String? _phone;
+
+  @override
+  void initState() {
+    super.initState();
+    sl<SupportRepository>().fetchContact().then((result) {
+      if (!mounted) return;
+      result.fold((_) => null, (contact) {
+        if (contact.phoneNumber != null && contact.phoneNumber!.isNotEmpty) {
+          setState(() => _phone = contact.phoneNumber);
+        }
+      });
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final phone = _phone;
+    if (phone == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      child: WhatsAppContactButton(
+        phone: phone,
+        label: AppLocalizations.of(context).contactViaWhatsapp,
       ),
     );
   }

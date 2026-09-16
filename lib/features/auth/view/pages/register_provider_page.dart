@@ -65,7 +65,7 @@ class _RegisterProviderPageState extends State<RegisterProviderPage> {
         username: _usernameCtrl.text.trim(),
         loftName: _loftNameCtrl.text.trim(),
         phoneNumber: _phoneCtrl.text.trim(),
-        password: _passwordCtrl.text,
+        password: _passwordCtrl.text.trim(),
         country: _country,
         currency: _currency!,
         avatarPath: _avatarPath,

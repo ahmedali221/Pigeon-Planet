@@ -275,6 +275,57 @@ class HomeComingSoonSkeleton extends StatelessWidget {
   }
 }
 
+/// Skeleton for HomeSellerMarketProductsSection (horizontal scroll of
+/// product cards) — shown before it scrolls into view, since that widget
+/// creates its own bloc/fetch at construction time rather than reading
+/// from HomeState like the other sections.
+class HomeSellerProductsSkeleton extends StatelessWidget {
+  const HomeSellerProductsSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return _Shimmer(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: const [
+                _Box(
+                  width: 32,
+                  height: 32,
+                  borderRadius: BorderRadius.all(Radius.circular(8)),
+                ),
+                SizedBox(width: 8),
+                _Box(width: 120, height: 16),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 240,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              itemCount: 3,
+              itemBuilder: (_, _) => Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 5),
+                child: _Box(
+                  width: 160,
+                  height: 240,
+                  borderRadius: BorderRadius.circular(18),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Skeleton for HomeAuctionsSection (ending-soon list).
 class HomeEndingSoonSkeleton extends StatelessWidget {
   const HomeEndingSoonSkeleton({super.key});

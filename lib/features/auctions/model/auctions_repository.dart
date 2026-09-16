@@ -16,12 +16,16 @@ import 'seller_term_model.dart';
 
 abstract class AuctionsRepository {
   Future<Either<Failure, AuctionPageResult>> getAuctions({int page = 1});
-  Future<Either<Failure, List<AuctionModel>>> getActiveAuctions();
+  Future<Either<Failure, List<AuctionModel>>> getActiveAuctions({
+    int maxPages,
+  });
   Future<Either<Failure, List<AuctionModel>>> getRoomAuctions({
     required int ownerId,
     String? status,
   });
-  Future<Either<Failure, List<AuctionModel>>> getUpcomingAuctions();
+  Future<Either<Failure, List<AuctionModel>>> getUpcomingAuctions({
+    int maxPages,
+  });
   Future<Either<Failure, List<AuctionModel>>> getEndingSoon({int minutes = 60});
   Future<Either<Failure, List<AuctionModel>>> getMyAuctions({String? status});
   Future<Either<Failure, AuctionModel>> getAuctionDetail(int id);

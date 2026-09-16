@@ -37,9 +37,15 @@ class CartRepositoryImpl implements CartRepository {
 
   @override
   Future<Either<Failure, OrderModel>> createOrderFromItems(
-    List<({int assetId, int quantity})> items,
-  ) =>
-      _wrap(() => _dataSource.createOrderFromItems(items));
+    List<({int assetId, int quantity})> items, {
+    int? promotionGrantId,
+  }) =>
+      _wrap(
+        () => _dataSource.createOrderFromItems(
+          items,
+          promotionGrantId: promotionGrantId,
+        ),
+      );
 
   @override
   Future<Either<Failure, OrderPageResult>> getOrders({

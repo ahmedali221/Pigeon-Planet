@@ -22,6 +22,10 @@ class RatingsBloc extends Bloc<RatingsEvent, RatingsState> {
     on<SellerRatingSubmitted>(_onSellerRatingSubmit);
     on<AssetCommentSubmitted>(_onAssetCommentSubmit);
     on<SellerCommentSubmitted>(_onSellerCommentSubmit);
+    on<CustomerRatingsLoadRequested>(_onCustomerRatingsLoad);
+    on<CustomerRatingsLoadMoreRequested>(_onCustomerRatingsLoadMore);
+    on<CustomerRatingSubmitted>(_onCustomerRatingSubmit);
+    on<CustomerCommentSubmitted>(_onCustomerCommentSubmit);
   }
 
   Future<void> _onAssetRatingsLoad(
@@ -202,6 +206,97 @@ class RatingsBloc extends Bloc<RatingsEvent, RatingsState> {
       (_) {
         emit(state.copyWith(submitting: false, submitSuccess: true));
         add(SellerRatingsLoadRequested(event.sellerId));
+      },
+    );
+  }
+
+  Future<void> _onCustomerRatingsLoad(
+    CustomerRatingsLoadRequested event,
+    Emitter<RatingsState> emit,
+  ) async {
+    emit(state.copyWith(
+      loading: true,
+      currentPage: 1,
+      hasMore: false,
+      clearError: true,
+    ));
+    final ratingsResult = await _repository.getCustomerRatings(event.customerId);
+    final commentsResult = await _repository.getCustomerComments(event.customerId);
+    final ratingsPage = ratingsResult.getOrElse(
+      () => (items: state.ratings, hasMore: false),
+    );
+    final commentsPage = commentsResult.getOrElse(
+      () => (items: state.comments, hasMore: false),
+    );
+    emit(state.copyWith(
+      loading: false,
+      ratings: ratingsPage.items,
+      comments: commentsPage.items,
+      hasMore: ratingsPage.hasMore || commentsPage.hasMore,
+      error: ratingsResult.isLeft() ? (ratingsResult.fold((f) => f.message, (_) => null)) : null,
+    ));
+  }
+
+  Future<void> _onCustomerRatingsLoadMore(
+    CustomerRatingsLoadMoreRequested event,
+    Emitter<RatingsState> emit,
+  ) async {
+    if (!state.hasMore || state.loadingMore) return;
+    final nextPage = state.currentPage + 1;
+    emit(state.copyWith(loadingMore: true, clearError: true));
+    final ratingsResult =
+        await _repository.getCustomerRatings(event.customerId, page: nextPage);
+    final commentsResult =
+        await _repository.getCustomerComments(event.customerId, page: nextPage);
+    final ratingsPage = ratingsResult.getOrElse(
+      () => (items: <RatingModel>[], hasMore: false),
+    );
+    final commentsPage = commentsResult.getOrElse(
+      () => (items: <CommentModel>[], hasMore: false),
+    );
+    emit(state.copyWith(
+      loadingMore: false,
+      currentPage: nextPage,
+      ratings: [...state.ratings, ...ratingsPage.items],
+      comments: [...state.comments, ...commentsPage.items],
+      hasMore: ratingsPage.hasMore || commentsPage.hasMore,
+      error: ratingsResult.isLeft() ? (ratingsResult.fold((f) => f.message, (_) => null)) : null,
+    ));
+  }
+
+  Future<void> _onCustomerRatingSubmit(
+    CustomerRatingSubmitted event,
+    Emitter<RatingsState> emit,
+  ) async {
+    emit(state.copyWith(submitting: true, clearSubmitError: true, submitSuccess: false));
+    final result = await _repository.createCustomerRating(
+      customerId: event.customerId,
+      stars: event.stars,
+      commentText: event.commentText,
+    );
+    result.fold(
+      (f) => emit(state.copyWith(submitting: false, submitError: f.message)),
+      (_) {
+        emit(state.copyWith(submitting: false, submitSuccess: true));
+        add(CustomerRatingsLoadRequested(event.customerId));
+      },
+    );
+  }
+
+  Future<void> _onCustomerCommentSubmit(
+    CustomerCommentSubmitted event,
+    Emitter<RatingsState> emit,
+  ) async {
+    emit(state.copyWith(submitting: true, clearSubmitError: true, submitSuccess: false));
+    final result = await _repository.createCustomerComment(
+      customerId: event.customerId,
+      text: event.text,
+    );
+    result.fold(
+      (f) => emit(state.copyWith(submitting: false, submitError: f.message)),
+      (_) {
+        emit(state.copyWith(submitting: false, submitSuccess: true));
+        add(CustomerRatingsLoadRequested(event.customerId));
       },
     );
   }

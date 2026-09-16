@@ -17,7 +17,10 @@ typedef BidPageResult = ({List<BidModel> items, bool hasMore});
 
 abstract class AuctionsRemoteDataSource {
   Future<AuctionPageResult> getAuctions({int page = 1});
-  Future<List<AuctionModel>> getActiveAuctions();
+  /// [maxPages] caps how many pages are walked — pass 1 for a homepage
+  /// teaser section that only needs the first page, omit for screens that
+  /// back a full list (defaults to the existing 20-page walk).
+  Future<List<AuctionModel>> getActiveAuctions({int maxPages});
   /// One seller room's auctions — scopes the global auction list to a
   /// single SellerProfile (a "room"), e.g. for a customer browsing that
   /// room's listings specifically rather than the whole marketplace.
@@ -25,7 +28,7 @@ abstract class AuctionsRemoteDataSource {
     required int ownerId,
     String? status,
   });
-  Future<List<AuctionModel>> getUpcomingAuctions();
+  Future<List<AuctionModel>> getUpcomingAuctions({int maxPages});
   Future<List<AuctionModel>> getEndingSoon({int minutes = 60});
   Future<List<AuctionModel>> getMyAuctions({String? status});
   Future<AuctionModel> getAuctionDetail(int id);

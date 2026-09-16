@@ -38,4 +38,21 @@ abstract class RatingsRepository {
     required int sellerId,
     required String text,
   });
+  Future<Either<Failure, RatingPageResult>> getCustomerRatings(
+    int customerId, {
+    int page = 1,
+  });
+  Future<Either<Failure, void>> createCustomerRating({
+    required int customerId,
+    required int stars,
+    String? commentText,
+  });
+  Future<Either<Failure, CommentPageResult>> getCustomerComments(
+    int customerId, {
+    int page = 1,
+  });
+  Future<Either<Failure, void>> createCustomerComment({
+    required int customerId,
+    required String text,
+  });
 }

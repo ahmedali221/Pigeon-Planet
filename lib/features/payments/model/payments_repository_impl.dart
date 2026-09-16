@@ -57,12 +57,14 @@ class PaymentsRepositoryImpl implements PaymentsRepository {
     int orderItemId, {
     String? buyerNote,
     PlatformFile? proofFile,
+    String? paymentMethod,
   }) async {
     try {
       return Right(await _dataSource.createMarketPaymentRequest(
         orderItemId,
         buyerNote: buyerNote,
         proofFile: proofFile,
+        paymentMethod: paymentMethod,
       ));
     } on ApiException catch (e) {
       return Left(_map(e));
@@ -113,6 +115,19 @@ class PaymentsRepositoryImpl implements PaymentsRepository {
         requestId,
         sellerNote: sellerNote,
       ));
+    } on ApiException catch (e) {
+      return Left(_map(e));
+    } catch (_) {
+      return const Left(ServerFailure());
+    }
+  }
+
+  @override
+  Future<Either<Failure, PaymentRequestModel>> confirmReceipt(
+    int requestId,
+  ) async {
+    try {
+      return Right(await _dataSource.confirmReceipt(requestId));
     } on ApiException catch (e) {
       return Left(_map(e));
     } catch (_) {

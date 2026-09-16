@@ -114,3 +114,15 @@ class SellerRejectPaymentForItemRequested extends CartEvent {
   @override
   List<Object?> get props => [orderItemId, sellerNote];
 }
+
+/// Buyer confirms physical receipt of a bird (spec §3.9) — the step that
+/// actually moves ownership/points/rating eligibility, for items sitting in
+/// `ready_handoff`. Carries the payment request id directly (already on
+/// [OrderItemModel.paymentRequestId]) rather than looking it up like the
+/// seller-side approve/reject actions above.
+class OrderItemConfirmReceiptRequested extends CartEvent {
+  final int paymentRequestId;
+  const OrderItemConfirmReceiptRequested(this.paymentRequestId);
+  @override
+  List<Object?> get props => [paymentRequestId];
+}

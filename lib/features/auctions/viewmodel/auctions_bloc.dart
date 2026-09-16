@@ -359,9 +359,14 @@ class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
         // state and the detail page's listener (which fires on any
         // isBidding true→false transition) re-shows it as if THIS bid had
         // failed, even though it just succeeded.
+        final currentItem = state.selectedItemDetail;
+        final patchedItem = currentItem != null && currentItem.id == event.itemId
+            ? currentItem.copyWithMyBid(event.amount)
+            : currentItem;
         emit(state.copyWith(
           isBidding: false,
           itemBids: [newBid, ...state.itemBids],
+          selectedItemDetail: patchedItem,
           clearError: true,
         ));
         // Refresh auction detail (updates item prices in the overview list).
@@ -485,10 +490,27 @@ class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
         isPickingRival: false,
         pickRivalError: f.message,
       )),
-      (_) => emit(state.copyWith(
-        isPickingRival: false,
-        rivalPickedTick: state.rivalPickedTick + 1,
-      )),
+      (_) {
+        // The pick endpoint doesn't echo the created row back — patch
+        // optimistically with what the caller already knew (the username
+        // they tapped) rather than waiting on a follow-up item refetch.
+        final currentItem = state.selectedItemDetail;
+        final patchedItem =
+            currentItem != null && currentItem.id == event.itemId
+                ? currentItem.copyWithRivalPick(
+                    RivalPickModel(
+                      id: event.targetBidId,
+                      rivalUsername: event.rivalUsername,
+                      created: DateTime.now(),
+                    ),
+                  )
+                : currentItem;
+        emit(state.copyWith(
+          isPickingRival: false,
+          selectedItemDetail: patchedItem,
+          rivalPickedTick: state.rivalPickedTick + 1,
+        ));
+      },
     );
   }
 

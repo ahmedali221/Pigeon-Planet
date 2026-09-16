@@ -34,6 +34,10 @@ class AuctionBirdDraft {
   final List<AuctionBirdRaceRecordDraft> raceRecords;
   final List<File> localImageFiles;
   final String? localVideoPath;
+  // Squab Pair info (spec type 4) — age + parent data, shown when available.
+  final DateTime? birthDate;
+  final int? fatherId;
+  final int? motherId;
 
   const AuctionBirdDraft({
     required this.name,
@@ -47,5 +51,14 @@ class AuctionBirdDraft {
     this.raceRecords = const [],
     required this.localImageFiles,
     this.localVideoPath,
+    this.birthDate,
+    this.fatherId,
+    this.motherId,
   });
+
+  String? get birthDateIso {
+    final d = birthDate;
+    if (d == null) return null;
+    return '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+  }
 }

@@ -1,79 +1,63 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
-import '../../../../core/widgets/price_text.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../model/discount_offer_model.dart';
-import '../../model/datasources/promotions_remote_datasource.dart';
+import '../../model/datasources/points_remote_datasource.dart';
 
-class _RedeemableOffer {
-  final DiscountOfferModel source;
-  final bool isCashback;
+String _prizeEmoji(String prizeType) => switch (prizeType) {
+  'badge' => '🏅',
+  'discount' => '🏷️',
+  'free_pedigree_scan' => '📷',
+  'free_pedigree_upload' => '📜',
+  _ => '🎁',
+};
 
-  const _RedeemableOffer({required this.source, required this.isCashback});
+String? _usageHint(AppLocalizations l, String prizeType) => switch (prizeType) {
+  'badge' => l.pointsPrizeUsageBadge,
+  'discount' => l.pointsPrizeUsageDiscount,
+  'free_pedigree_scan' => l.pointsPrizeUsageFreeScan,
+  'free_pedigree_upload' => l.pointsPrizeUsageFreeUpload,
+  _ => null,
+};
 
-  int get id => source.id;
-  String get title => source.title;
-  String get description => source.description;
-  String get valueType => source.valueType;
-  String get value => source.value;
-  int get pointCost => source.pointCost ?? 0;
-
-  String displayValue(BuildContext context) => valueType == 'percentage'
-      ? '$value%'
-      : context.priceString(double.tryParse(value) ?? 0);
-}
-
-/// Real customer-facing "spend points for a discount/cashback voucher"
-/// section, backed by manager_grant DiscountOffer/CashbackOffer rows that
-/// carry a point_cost.
-class RedeemableOffersSection extends StatefulWidget {
+/// PP Coins prize catalog — a customer or seller spends points on a badge,
+/// discount voucher, or free pedigree scan/upload credit that a manager
+/// configured. Deliberately a separate flow from the Lucky Wheel; nothing
+/// here shares code or data with it.
+class PointsPrizeCatalogSection extends StatefulWidget {
   final int pointsBalance;
   final ValueChanged<int>? onBalanceChanged;
 
-  const RedeemableOffersSection({
+  const PointsPrizeCatalogSection({
     super.key,
     required this.pointsBalance,
     this.onBalanceChanged,
   });
 
   @override
-  State<RedeemableOffersSection> createState() =>
-      _RedeemableOffersSectionState();
+  State<PointsPrizeCatalogSection> createState() =>
+      _PointsPrizeCatalogSectionState();
 }
 
-class _RedeemableOffersSectionState extends State<RedeemableOffersSection> {
-  late Future<List<_RedeemableOffer>> _future;
+class _PointsPrizeCatalogSectionState
+    extends State<PointsPrizeCatalogSection> {
+  late Future<List<PointsPrizeModel>> _future;
   int? _redeemingId;
 
   @override
   void initState() {
     super.initState();
-    _future = _load();
+    _future = sl<PointsRemoteDataSource>().fetchRedeemablePrizes();
   }
 
-  Future<List<_RedeemableOffer>> _load() async {
-    final datasource = sl<PromotionsRemoteDataSource>();
-    final discountsFuture = datasource.fetchRedeemableDiscountOffers();
-    final cashbacksFuture = datasource.fetchRedeemableCashbackOffers();
-    final discounts = (await discountsFuture)
-        .map((o) => _RedeemableOffer(source: o, isCashback: false))
-        .toList();
-    final cashbacks = (await cashbacksFuture)
-        .map((o) => _RedeemableOffer(source: o, isCashback: true))
-        .toList();
-    return [...discounts, ...cashbacks];
-  }
-
-  Future<void> _redeem(_RedeemableOffer offer) async {
+  Future<void> _redeem(PointsPrizeModel prize) async {
     final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.confirmPurchaseTitle),
-        content: Text(l10n.confirmRedeemOfferMessage(offer.pointCost)),
+        content: Text(l10n.pointsPrizeConfirmMessage(prize.pointCost)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -85,26 +69,27 @@ class _RedeemableOffersSectionState extends State<RedeemableOffersSection> {
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
-            child: Text(
-              l10n.confirm,
-              style: const TextStyle(color: Colors.white),
-            ),
+            child: Text(l10n.confirm, style: const TextStyle(color: Colors.white)),
           ),
         ],
       ),
     );
     if (confirmed != true || !mounted) return;
 
-    setState(() => _redeemingId = offer.id);
+    setState(() => _redeemingId = prize.id);
     try {
-      final datasource = sl<PromotionsRemoteDataSource>();
-      final key = 'redeem-${offer.id}-${DateTime.now().microsecondsSinceEpoch}';
-      final result = offer.isCashback
-          ? await datasource.redeemCashbackOffer(offer.id, idempotencyKey: key)
-          : await datasource.redeemDiscountOffer(offer.id, idempotencyKey: key);
+      final datasource = sl<PointsRemoteDataSource>();
+      final key = 'points-prize-${prize.id}-${DateTime.now().microsecondsSinceEpoch}';
+      final result = await datasource.redeemPrize(
+        prize.id,
+        idempotencyKey: key,
+      );
       if (!mounted) return;
       widget.onBalanceChanged?.call(result.pointBalance);
-      await _showSuccessDialog(result);
+      setState(() {
+        _future = sl<PointsRemoteDataSource>().fetchRedeemablePrizes();
+      });
+      await _showSuccessDialog(prize, result);
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -119,9 +104,12 @@ class _RedeemableOffersSectionState extends State<RedeemableOffersSection> {
     }
   }
 
-  Future<void> _showSuccessDialog(PromotionRedeemResult result) {
+  Future<void> _showSuccessDialog(
+    PointsPrizeModel prize,
+    PointsPrizeRedeemResult result,
+  ) {
     final l10n = AppLocalizations.of(context);
-    final expiresAt = DateTime.tryParse(result.grant.expiresAt ?? '');
+    final hint = _usageHint(l10n, prize.prizeType);
     return showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -129,28 +117,24 @@ class _RedeemableOffersSectionState extends State<RedeemableOffersSection> {
           children: [
             const Icon(Icons.check_circle_rounded, color: AppColors.success),
             const SizedBox(width: 8),
-            Expanded(child: Text(l10n.redeemSuccessDialogTitle)),
+            Expanded(child: Text(l10n.pointsPrizeSuccessTitle)),
           ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              l10n.redeemSuccessDialogVoucherAdded(result.grant.displayTitle),
-            ),
-            if (expiresAt != null) ...[
-              const SizedBox(height: 8),
+            Text(prize.label, style: const TextStyle(fontWeight: FontWeight.bold)),
+            if (hint != null) ...[
+              const SizedBox(height: 6),
               Text(
-                l10n.redeemSuccessDialogExpiresOn(
-                  DateFormat('yyyy/MM/dd').format(expiresAt),
-                ),
-                style: const TextStyle(color: AppColors.textSecondary),
+                hint,
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
               ),
             ],
             const SizedBox(height: 8),
             Text(
-              l10n.redeemSuccessDialogNewBalance(result.pointBalance),
+              l10n.pointsPrizeNewBalance(result.pointBalance),
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ],
@@ -169,7 +153,7 @@ class _RedeemableOffersSectionState extends State<RedeemableOffersSection> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return FutureBuilder<List<_RedeemableOffer>>(
+    return FutureBuilder<List<PointsPrizeModel>>(
       future: _future,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
@@ -189,8 +173,8 @@ class _RedeemableOffersSectionState extends State<RedeemableOffersSection> {
             ),
           );
         }
-        final offers = snapshot.data ?? const <_RedeemableOffer>[];
-        if (offers.isEmpty) {
+        final prizes = snapshot.data ?? const <PointsPrizeModel>[];
+        if (prizes.isEmpty) {
           return Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
@@ -200,19 +184,12 @@ class _RedeemableOffersSectionState extends State<RedeemableOffersSection> {
             ),
             child: Row(
               children: [
-                Icon(
-                  Icons.redeem_rounded,
-                  color: AppColors.textSecondary,
-                  size: 18,
-                ),
+                Icon(Icons.redeem_rounded, color: AppColors.textSecondary, size: 18),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    l10n.noRedeemableOffers,
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 12,
-                    ),
+                    l10n.pointsPrizeSectionEmpty,
+                    style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
                   ),
                 ),
               ],
@@ -220,13 +197,13 @@ class _RedeemableOffersSectionState extends State<RedeemableOffersSection> {
           );
         }
         return Column(
-          children: offers
+          children: prizes
               .map(
-                (offer) => _OfferCard(
-                  offer: offer,
-                  isRedeeming: _redeemingId == offer.id,
-                  canAfford: widget.pointsBalance >= offer.pointCost,
-                  onTap: () => _redeem(offer),
+                (prize) => _PrizeCard(
+                  prize: prize,
+                  isRedeeming: _redeemingId == prize.id,
+                  canAfford: widget.pointsBalance >= prize.pointCost,
+                  onTap: () => _redeem(prize),
                 ),
               )
               .toList(),
@@ -236,14 +213,14 @@ class _RedeemableOffersSectionState extends State<RedeemableOffersSection> {
   }
 }
 
-class _OfferCard extends StatelessWidget {
-  final _RedeemableOffer offer;
+class _PrizeCard extends StatelessWidget {
+  final PointsPrizeModel prize;
   final bool isRedeeming;
   final bool canAfford;
   final VoidCallback onTap;
 
-  const _OfferCard({
-    required this.offer,
+  const _PrizeCard({
+    required this.prize,
     required this.isRedeeming,
     required this.canAfford,
     required this.onTap,
@@ -252,7 +229,7 @@ class _OfferCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final color = offer.isCashback ? AppColors.orange : AppColors.primary;
+    final hint = _usageHint(l10n, prize.prizeType);
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
@@ -263,20 +240,17 @@ class _OfferCard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.1),
+                color: AppColors.primary.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Icon(
-                offer.isCashback
-                    ? Icons.currency_exchange_rounded
-                    : Icons.local_offer_rounded,
-                color: color,
-                size: 22,
+              child: Center(
+                child: Text(_prizeEmoji(prize.prizeType), style: const TextStyle(fontSize: 22)),
               ),
             ),
             const SizedBox(width: 12),
@@ -288,7 +262,7 @@ class _OfferCard extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          offer.title,
+                          prize.label,
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
@@ -296,34 +270,44 @@ class _OfferCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: color.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          offer.displayValue(context),
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                            color: color,
+                      if (prize.quantityTotal != null && prize.remaining != null) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: AppColors.orange.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            l10n.pointsPrizeRemainingLeft(prize.remaining!),
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.orange,
+                            ),
                           ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
-                  if (offer.description.isNotEmpty) ...[
+                  if (prize.description.isNotEmpty) ...[
                     const SizedBox(height: 3),
                     Text(
-                      offer.description,
+                      prize.description,
+                      style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                  if (hint != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      hint,
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 10.5,
                         color: AppColors.textSecondary,
+                        fontStyle: FontStyle.italic,
+                        height: 1.3,
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -332,35 +316,25 @@ class _OfferCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      Icon(
-                        Icons.monetization_on_rounded,
-                        color: AppColors.orange,
-                        size: 14,
-                      ),
+                      Icon(Icons.monetization_on_rounded, color: AppColors.orange, size: 14),
                       const SizedBox(width: 3),
                       Text(
-                        l10n.pointsAmount(offer.pointCost),
+                        l10n.pointsAmount(prize.pointCost),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                           color: AppColors.orange,
                         ),
                       ),
-                      Spacer(),
+                      const Spacer(),
                       GestureDetector(
                         onTap: (isRedeeming || !canAfford) ? null : onTap,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 6,
-                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                           decoration: BoxDecoration(
                             gradient: canAfford
                                 ? LinearGradient(
-                                    colors: [
-                                      AppColors.primaryDark,
-                                      AppColors.primary,
-                                    ],
+                                    colors: [AppColors.primaryDark, AppColors.primary],
                                     begin: Alignment.centerRight,
                                     end: Alignment.centerLeft,
                                   )
@@ -380,9 +354,7 @@ class _OfferCard extends StatelessWidget {
                               : Text(
                                   l10n.redeem,
                                   style: TextStyle(
-                                    color: canAfford
-                                        ? Colors.white
-                                        : AppColors.textHint,
+                                    color: canAfford ? Colors.white : AppColors.textHint,
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
                                   ),

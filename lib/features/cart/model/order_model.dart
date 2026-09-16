@@ -10,6 +10,7 @@ class OrderModel extends Equatable {
   final double totalPrice;
   final String? totalAmount;
   final List<CurrencyAmount> totalByCurrency;
+  final int? customerId;
   final String? customerName;
   final String? customerUsername;
   final String? customerPhone;
@@ -17,6 +18,10 @@ class OrderModel extends Equatable {
   final List<OrderItemModel> items;
   // item_count from list endpoint (OrderListSerializer has no items[])
   final int? itemCount;
+  // True when any item needs the buyer's action: pay (approved) or confirm
+  // receipt of a bird (ready_handoff). Computed server-side since the list
+  // endpoint doesn't return items[].
+  final bool needsCustomerAction;
   final DateTime? created;
   final DateTime? modified;
 
@@ -26,12 +31,14 @@ class OrderModel extends Equatable {
     required this.totalPrice,
     this.totalAmount,
     required this.totalByCurrency,
+    this.customerId,
     this.customerName,
     this.customerUsername,
     this.customerPhone,
     required this.sellersInvolved,
     required this.items,
     this.itemCount,
+    this.needsCustomerAction = false,
     this.created,
     this.modified,
   });
@@ -46,6 +53,7 @@ class OrderModel extends Equatable {
             double.tryParse(json['total_price']?.toString() ?? '') ?? 0.0,
         totalAmount: json['total_amount'] as String?,
         totalByCurrency: CurrencyAmount.listFromJson(json['total_by_currency']),
+        customerId: json['customer_id'] as int?,
         customerName: json['customer_name'] as String?,
         customerUsername: json['customer_username'] as String?,
         customerPhone: json['customer_phone'] as String?,
@@ -56,6 +64,7 @@ class OrderModel extends Equatable {
             .map((e) => OrderItemModel.fromJson(e as Map<String, dynamic>))
             .toList(),
         itemCount: json['item_count'] as int?,
+        needsCustomerAction: json['needs_customer_action'] as bool? ?? false,
         created: DateTime.tryParse(json['created'] as String? ?? ''),
         modified: DateTime.tryParse(json['modified'] as String? ?? ''),
       );
@@ -85,12 +94,14 @@ class OrderModel extends Equatable {
         totalPrice,
         totalAmount,
         totalByCurrency,
+        customerId,
         customerName,
         customerUsername,
         customerPhone,
         sellersInvolved,
         items,
         itemCount,
+        needsCustomerAction,
         created,
         modified,
       ];

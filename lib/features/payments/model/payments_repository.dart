@@ -15,6 +15,7 @@ abstract class PaymentsRepository {
     int orderItemId, {
     String? buyerNote,
     PlatformFile? proofFile,
+    String? paymentMethod,
   });
   Future<Either<Failure, PaymentRequestModel>> updateBuyerNote(
     int requestId,
@@ -28,4 +29,5 @@ abstract class PaymentsRepository {
     int requestId, {
     String? sellerNote,
   });
+  Future<Either<Failure, PaymentRequestModel>> confirmReceipt(int requestId);
 }

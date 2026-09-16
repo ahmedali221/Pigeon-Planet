@@ -244,6 +244,7 @@ class _OlrFilterTabState extends State<_OlrFilterTab> {
   final _birdCtrl = TextEditingController();
   String _pointName = '';
   String _resultStationName = '';
+  String _resultSeason = '';
   String _selectedYear = '';
   int _resetKey = 0;
 
@@ -261,6 +262,7 @@ class _OlrFilterTabState extends State<_OlrFilterTab> {
         rank: _rankCtrl.text.trim(),
         pointName: _pointName,
         resultStationName: _resultStationName,
+        resultSeason: _resultSeason,
         competitorName: _competitorCtrl.text.trim(),
         seasonYear: _selectedYear,
         birdNumber: _birdCtrl.text.trim(),
@@ -275,6 +277,7 @@ class _OlrFilterTabState extends State<_OlrFilterTab> {
     setState(() {
       _pointName = '';
       _resultStationName = '';
+      _resultSeason = '';
       _selectedYear = '';
       _resetKey++;
     });
@@ -332,6 +335,15 @@ class _OlrFilterTabState extends State<_OlrFilterTab> {
               selectedYear: _selectedYear,
               availableYears: opts.seasonYears,
               onPicked: (y) => setState(() => _selectedYear = y),
+            ),
+            const SizedBox(height: 10),
+            _AutocompleteField(
+              key: ValueKey('resultSeason_$_resetKey'),
+              label: l10n.olrSeasonLabel,
+              icon: Icons.event_repeat_rounded,
+              options: opts.resultSeasons.map((s) => '$s').toList(),
+              isLoading: loading,
+              onChanged: (v) => _resultSeason = v,
             ),
             const SizedBox(height: 10),
             _FilterField(

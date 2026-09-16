@@ -806,6 +806,12 @@ abstract class AppLocalizations {
   /// **'بدون خصم'**
   String get noDiscountOptionLabel;
 
+  /// No description provided for @discountGrantsPersonalHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه مكافآت شخصية خاصة بحسابك (من عجلة الحظ أو السحوبات أو الجوائز)، وليست خصمًا حدده البائع لهذا العنصر. كل مكافأة تُستخدم لمرة واحدة فقط.'**
+  String get discountGrantsPersonalHint;
+
   /// No description provided for @discountOfferValueOff.
   ///
   /// In ar, this message translates to:
@@ -1742,6 +1748,18 @@ abstract class AppLocalizations {
   /// **'تم الإرسال بنجاح'**
   String get ratingSubmittedSuccess;
 
+  /// No description provided for @rateDealTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيّم الصفقة'**
+  String get rateDealTitle;
+
+  /// No description provided for @dealCompletedRateHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفقة اكتملت ✅ شاركنا رأيك في تجربتك'**
+  String get dealCompletedRateHint;
+
   /// No description provided for @ratingLabel.
   ///
   /// In ar, this message translates to:
@@ -2059,6 +2077,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مجهول'**
   String get unknown;
+
+  /// No description provided for @myCurrentBidLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزايدتك الحالية'**
+  String get myCurrentBidLabel;
+
+  /// No description provided for @myPreviousBidsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزايداتك السابقة'**
+  String get myPreviousBidsLabel;
 
   /// No description provided for @highestBid.
   ///
@@ -4253,14 +4283,62 @@ abstract class AppLocalizations {
   /// No description provided for @redeemableOffersSection.
   ///
   /// In ar, this message translates to:
-  /// **'استبدل نقاطك بقسيمة'**
+  /// **'جوائز النقاط'**
   String get redeemableOffersSection;
 
-  /// No description provided for @noRedeemableOffers.
+  /// No description provided for @pointsPrizeSectionEmpty.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد عروض قابلة للاستبدال بالنقاط حالياً'**
-  String get noRedeemableOffers;
+  /// **'لا توجد جوائز متاحة للاستبدال بالنقاط حالياً'**
+  String get pointsPrizeSectionEmpty;
+
+  /// No description provided for @pointsPrizeConfirmMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم خصم {cost} نقطة من رصيدك للحصول على هذه الجائزة.'**
+  String pointsPrizeConfirmMessage(Object cost);
+
+  /// No description provided for @pointsPrizeSuccessTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الحصول على الجائزة!'**
+  String get pointsPrizeSuccessTitle;
+
+  /// No description provided for @pointsPrizeNewBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد الجديد: {balance} نقطة'**
+  String pointsPrizeNewBalance(Object balance);
+
+  /// No description provided for @pointsPrizeRemainingLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'متبقٍ {count}'**
+  String pointsPrizeRemainingLeft(Object count);
+
+  /// No description provided for @pointsPrizeUsageBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُضاف شارة جديدة إلى ملفك الشخصي فور الاستبدال.'**
+  String get pointsPrizeUsageBadge;
+
+  /// No description provided for @pointsPrizeUsageDiscount.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستحصل على قسيمة خصم جاهزة للاستخدام في عملية الشراء القادمة.'**
+  String get pointsPrizeUsageDiscount;
+
+  /// No description provided for @pointsPrizeUsageFreeScan.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستحصل على رصيد مسح نسب مجاني — لن تُخصم عملية المسح القادمة من باقتك.'**
+  String get pointsPrizeUsageFreeScan;
+
+  /// No description provided for @pointsPrizeUsageFreeUpload.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستحصل على رصيد إضافة طائر يدوي مجاني — لن تُخصم الإضافة القادمة من باقتك.'**
+  String get pointsPrizeUsageFreeUpload;
 
   /// No description provided for @redeemDiscountVoucherCta.
   ///
@@ -4285,30 +4363,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم استبدال {cost} نقطة بنجاح'**
   String redeemOfferSuccess(Object cost);
-
-  /// No description provided for @redeemSuccessDialogTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'تم استبدال القسيمة!'**
-  String get redeemSuccessDialogTitle;
-
-  /// No description provided for @redeemSuccessDialogVoucherAdded.
-  ///
-  /// In ar, this message translates to:
-  /// **'تمت إضافة \"{title}\" إلى حسابك وهي جاهزة للاستخدام.'**
-  String redeemSuccessDialogVoucherAdded(Object title);
-
-  /// No description provided for @redeemSuccessDialogExpiresOn.
-  ///
-  /// In ar, this message translates to:
-  /// **'صالحة حتى {date}'**
-  String redeemSuccessDialogExpiresOn(Object date);
-
-  /// No description provided for @redeemSuccessDialogNewBalance.
-  ///
-  /// In ar, this message translates to:
-  /// **'الرصيد الجديد: {balance} نقطة'**
-  String redeemSuccessDialogNewBalance(Object balance);
 
   /// No description provided for @redeemPackageWithPointsBannerTitle.
   ///
@@ -6530,12 +6584,6 @@ abstract class AppLocalizations {
   /// **'تمت إضافة قسيمة خصم إلى حسابك. استخدمها في عملية الشراء القادمة.'**
   String get prizeUsageDiscountOffer;
 
-  /// No description provided for @prizeUsageCashbackOffer.
-  ///
-  /// In ar, this message translates to:
-  /// **'تمت إضافة كاش باك إلى محفظتك. استخدمه في طلباتك القادمة أو حوّله إلى عملات PP.'**
-  String get prizeUsageCashbackOffer;
-
   /// No description provided for @prizeUsageBadge.
   ///
   /// In ar, this message translates to:
@@ -8437,6 +8485,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'واتساب'**
   String get whatsappAction;
+
+  /// No description provided for @contactViaWhatsapp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تواصل عبر واتساب'**
+  String get contactViaWhatsapp;
 
   /// No description provided for @sendToTeam.
   ///
@@ -13676,6 +13730,12 @@ abstract class AppLocalizations {
   /// **'لا يوجد مزايدون آخرون على هذا العنصر حالياً'**
   String get challengeBidderNoRivals;
 
+  /// No description provided for @challengeReceivedBanner.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديك من مزايد آخر! قدّم عرضاً أقوى قبل انتهاء الوقت.'**
+  String get challengeReceivedBanner;
+
   /// No description provided for @pickRivalButton.
   ///
   /// In ar, this message translates to:
@@ -13705,6 +13765,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا يوجد مزايدون آخرون على هذا العنصر حالياً'**
   String get pickRivalNoRivals;
+
+  /// No description provided for @pickRivalChooseTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار خصم'**
+  String get pickRivalChooseTab;
+
+  /// No description provided for @pickRivalMyPickTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصمي الحالي'**
+  String get pickRivalMyPickTab;
+
+  /// No description provided for @pickRivalCurrentLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصمك الحالي: {name}'**
+  String pickRivalCurrentLabel(Object name);
+
+  /// No description provided for @pickRivalNonePickedYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تختر خصماً بعد على هذا العنصر'**
+  String get pickRivalNonePickedYet;
+
+  /// No description provided for @pickRivalChangeHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح تبويب \"اختيار خصم\" لتغيير اختيارك'**
+  String get pickRivalChangeHint;
 
   /// No description provided for @roomPrivacyTitle.
   ///

@@ -12,6 +12,7 @@ class OrderItemModel extends Equatable {
   final double? assetPrice;
   final bool? isMarketListed;
   final int? assetCount;
+  final Map<String, String> assetPaymentMethods;
   final int sellerId;
   final String sellerNickname;
   final int quantity;
@@ -25,6 +26,7 @@ class OrderItemModel extends Equatable {
   final double cashbackEarnedAmount;
   final double total;
   final String status;
+  final int? paymentRequestId;
   final DateTime? created;
   final DateTime? modified;
 
@@ -39,6 +41,7 @@ class OrderItemModel extends Equatable {
     this.assetPrice,
     this.isMarketListed,
     this.assetCount,
+    this.assetPaymentMethods = const {},
     required this.sellerId,
     required this.sellerNickname,
     required this.quantity,
@@ -52,6 +55,7 @@ class OrderItemModel extends Equatable {
     required this.cashbackEarnedAmount,
     required this.total,
     required this.status,
+    this.paymentRequestId,
     this.created,
     this.modified,
   });
@@ -59,6 +63,7 @@ class OrderItemModel extends Equatable {
   bool get hasDiscount => discountAmount > 0;
   bool get hasCashbackEarned => cashbackEarnedAmount > 0;
   bool get hasCashbackRedeemed => cashbackRedeemedAmount > 0;
+  bool get isReadyForHandoff => status == 'ready_handoff';
 
   factory OrderItemModel.fromJson(Map<String, dynamic> json) {
     // Backend sends two shapes depending on the endpoint:
@@ -81,6 +86,9 @@ class OrderItemModel extends Equatable {
       assetPrice: double.tryParse(asset?['price']?.toString() ?? ''),
       isMarketListed: asset?['is_market_listed'] as bool?,
       assetCount: asset?['count'] as int?,
+      assetPaymentMethods: (asset?['payment_methods'] as Map<String, dynamic>?)
+              ?.map((k, v) => MapEntry(k, v.toString())) ??
+          const {},
       sellerId: json['seller_id'] as int? ?? json['seller'] as int? ?? 0,
       sellerNickname: json['seller_nickname'] as String? ?? '',
       quantity: json['quantity'] as int? ?? 1,
@@ -108,6 +116,7 @@ class OrderItemModel extends Equatable {
           ) ??
           0.0,
       status: json['status'] as String? ?? 'pending_seller',
+      paymentRequestId: json['payment_request_id'] as int?,
       created: DateTime.tryParse(json['created'] as String? ?? ''),
       modified: DateTime.tryParse(json['modified'] as String? ?? ''),
     );
@@ -149,6 +158,7 @@ class OrderItemModel extends Equatable {
     assetPrice,
     isMarketListed,
     assetCount,
+    assetPaymentMethods,
     sellerId,
     sellerNickname,
     quantity,
@@ -162,6 +172,7 @@ class OrderItemModel extends Equatable {
     cashbackEarnedAmount,
     total,
     status,
+    paymentRequestId,
     created,
     modified,
   ];

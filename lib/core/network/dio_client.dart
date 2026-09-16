@@ -206,7 +206,8 @@ class DioClient {
   bool _isAuthEndpoint(String path) {
     final normalized = path.startsWith('/') ? path : '/$path';
     return normalized == ApiConstants.login ||
-        normalized == ApiConstants.registerCustomer;
+        normalized == ApiConstants.registerCustomer ||
+        normalized == ApiConstants.registerSeller;
   }
 
   DioException _mapError(DioException error) {

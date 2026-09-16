@@ -5,11 +5,11 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/shell_scaffold.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../point_purchases/view/pages/point_packages_page.dart';
-import '../../../promotions/view/widgets/redeemable_offers_section.dart';
 import '../../../subscription/view/pages/packages_page.dart';
 import '../../model/datasources/points_remote_datasource.dart';
 import '../../model/points_earn_rule_ui.dart';
 import '../widgets/membership_level_card.dart';
+import '../widgets/points_prize_catalog_section.dart';
 import 'points_history_page.dart';
 
 class PointsInfoPage extends StatefulWidget {
@@ -173,13 +173,11 @@ class _PointsInfoPageState extends State<PointsInfoPage> {
             ),
             const SizedBox(height: 24),
 
-            // ── Redeem points for a voucher (customer) ─────────────────────
-            if (!isSeller) ...[
-              _SectionHeader(icon: '🎁', label: l10n.redeemableOffersSection),
-              const SizedBox(height: 10),
-              RedeemableOffersSection(pointsBalance: balance),
-              const SizedBox(height: 24),
-            ],
+            // ── PP Coins prize catalog (audience is server-controlled) ─────
+            _SectionHeader(icon: '🎁', label: l10n.redeemableOffersSection),
+            const SizedBox(height: 10),
+            PointsPrizeCatalogSection(pointsBalance: balance),
+            const SizedBox(height: 24),
 
             // ── Redeem a free package with points (seller) ─────────────────
             if (isSeller) ...[

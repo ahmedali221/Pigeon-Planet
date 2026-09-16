@@ -23,6 +23,7 @@ import '../../model/profile_model.dart';
 import '../../viewmodel/profile_bloc.dart';
 import 'edit_profile_page.dart';
 import '../../../notifications/view/pages/notifications_page.dart';
+import '../../../ratings/view/widgets/ratings_section.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
@@ -151,15 +152,17 @@ class ProfilePage extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           SizedBox(height: 16),
+                          _RatingStatsCard(profile: profile),
+                          SizedBox(height: 16),
                           if (profile.isSeller) ...[
-                            _RatingStatsCard(profile: profile),
-                            SizedBox(height: 16),
                             _ListingStatsCard(profile: profile),
                             SizedBox(height: 16),
                             _ActiveBirdsBreakdownCard(profile: profile),
                             SizedBox(height: 16),
                           ],
                           _InfoCard(profile: profile),
+                          SizedBox(height: 16),
+                          _ProfileRatingsListCard(profile: profile),
                           SizedBox(height: 16),
                           if (!profile.isSeller &&
                               ((profile.levelDiscountPercent ?? 0) > 0 ||
@@ -770,6 +773,39 @@ class _RatingStatsCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _ProfileRatingsListCard extends StatelessWidget {
+  final ProfileModel profile;
+  const _ProfileRatingsListCard({required this.profile});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      // Read-only here — canRate stays false since this is always the
+      // logged-in user's own profile, and rating yourself makes no sense.
+      // The seller-rates-buyer action lives on the order/auction detail
+      // page instead, scoped to a specific completed transaction.
+      child: RatingsSection(
+        targetType: profile.isSeller
+            ? RatingTargetType.seller
+            : RatingTargetType.customer,
+        targetId: profile.id,
       ),
     );
   }

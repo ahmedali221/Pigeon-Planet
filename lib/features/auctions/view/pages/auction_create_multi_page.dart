@@ -276,6 +276,10 @@ class _AuctionCreateMultiPageState extends State<AuctionCreateMultiPage> {
         if (entry.uploadedVideoUrl != null &&
             entry.uploadedVideoUrl!.isNotEmpty)
           'video_url': entry.uploadedVideoUrl,
+        if (entry.draft.birthDateIso != null)
+          'birth_date': entry.draft.birthDateIso,
+        if (entry.draft.fatherId != null) 'father': entry.draft.fatherId,
+        if (entry.draft.motherId != null) 'mother': entry.draft.motherId,
       }),
     );
   }

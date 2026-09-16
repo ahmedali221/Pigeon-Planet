@@ -114,4 +114,54 @@ class RealRatingsRemoteDataSource implements RatingsRemoteDataSource {
       'text': text,
     });
   }
+
+  @override
+  Future<RatingPageResult> getCustomerRatings(
+    int customerId, {
+    int page = 1,
+  }) async {
+    final response = await _dio.get(
+      ApiConstants.customerRatings,
+      queryParameters: {'customer_id': customerId, 'page': page},
+    );
+    return _parsePage(response.data, RatingModel.fromJson);
+  }
+
+  @override
+  Future<void> createCustomerRating({
+    required int customerId,
+    required int stars,
+    String? commentText,
+  }) async {
+    final data = <String, dynamic>{
+      'customer': {'id': customerId},
+      'stars': stars,
+      if (commentText != null && commentText.isNotEmpty)
+        'comment': {'text': commentText},
+    };
+    await _dio.post(ApiConstants.customerRatings, data: data);
+  }
+
+  @override
+  Future<CommentPageResult> getCustomerComments(
+    int customerId, {
+    int page = 1,
+  }) async {
+    final response = await _dio.get(
+      ApiConstants.customerComments,
+      queryParameters: {'customer_id': customerId, 'page': page},
+    );
+    return _parsePage(response.data, CommentModel.fromJson);
+  }
+
+  @override
+  Future<void> createCustomerComment({
+    required int customerId,
+    required String text,
+  }) async {
+    await _dio.post(ApiConstants.customerComments, data: {
+      'customer': {'id': customerId},
+      'text': text,
+    });
+  }
 }

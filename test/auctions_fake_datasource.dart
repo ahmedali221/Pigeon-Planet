@@ -144,7 +144,7 @@ class FakeAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
       throw UnimplementedError();
 
   @override
-  Future<List<AuctionModel>> getActiveAuctions() =>
+  Future<List<AuctionModel>> getActiveAuctions({int maxPages = 20}) =>
       throw UnimplementedError();
 
   @override
@@ -155,7 +155,7 @@ class FakeAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
       throw UnimplementedError();
 
   @override
-  Future<List<AuctionModel>> getUpcomingAuctions() =>
+  Future<List<AuctionModel>> getUpcomingAuctions({int maxPages = 20}) =>
       throw UnimplementedError();
 
   @override
@@ -301,6 +301,7 @@ class FakeRacesRepository implements RacesRepository {
     String? birdRingNumber,
     String? competitorName,
     int? raceId,
+    String? raceType,
     String? clubName,
     String? country,
     String? seasonYear,

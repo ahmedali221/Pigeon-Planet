@@ -145,13 +145,20 @@ class AuctionBidderChallengeSent extends AuctionsEvent {
 class AuctionRivalPicked extends AuctionsEvent {
   final int itemId;
   final int targetBidId;
+
+  /// The picked rival's username, already visible to the caller from the
+  /// candidate list they tapped — used to optimistically show "your
+  /// current rival" immediately, without waiting on a follow-up refetch.
+  final String? rivalUsername;
+
   const AuctionRivalPicked({
     required this.itemId,
     required this.targetBidId,
+    this.rivalUsername,
   });
 
   @override
-  List<Object?> get props => [itemId, targetBidId];
+  List<Object?> get props => [itemId, targetBidId, rivalUsername];
 }
 
 class AuctionItemFavoriteToggled extends AuctionsEvent {

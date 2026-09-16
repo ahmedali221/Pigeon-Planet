@@ -51,7 +51,14 @@ class HomePage extends StatelessWidget {
         BlocProvider(
           create: (_) => sl<HomeBloc>()..add(HomeStarted(isSeller: isSeller)),
         ),
-        BlocProvider(create: (_) => sl<FeedBloc>()..add(FeedStarted())),
+        // Home's breeder cards only need follow/block state — not the
+        // auction feed, suggestions, or followed packages that FeedStarted
+        // would also fetch (5 endpoints down to 2). Screens pushed from
+        // Home that need the rest (e.g. PeopleYouMayKnowPage) already
+        // refresh their own data on mount.
+        BlocProvider(
+          create: (_) => sl<FeedBloc>()..add(FeedHomeEssentialsRequested()),
+        ),
       ],
       child: _HomeView(),
     );
@@ -416,15 +423,25 @@ class _HomeViewState extends State<_HomeView> {
                                     builder: (_) => NotificationsPage(),
                                   ),
                                 ),
-                                onCartPressed: () => Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => BlocProvider.value(
-                                      value: context.read<CartBloc>(),
-                                      child: CartPage(),
+                                onCartPressed: () {
+                                  final cartBloc = context.read<CartBloc>();
+                                  // Cart is loaded on demand here rather than
+                                  // eagerly at Home mount — this is the only
+                                  // moment it's actually needed.
+                                  if (cartBloc.state.status ==
+                                      CartStatus.initial) {
+                                    cartBloc.add(const CartStarted());
+                                  }
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => BlocProvider.value(
+                                        value: cartBloc,
+                                        child: CartPage(),
+                                      ),
                                     ),
-                                  ),
-                                ),
+                                  );
+                                },
                                 onMenuPressed: () =>
                                     _scaffoldKey.currentState?.openEndDrawer(),
                                 onAvatarTap: () async {
@@ -448,10 +465,15 @@ class _HomeViewState extends State<_HomeView> {
                                   // Profile hosts the badges preview, which
                                   // can spend points (badge purchase) — the
                                   // Home FAB/balance would otherwise keep
-                                  // showing the pre-purchase total.
+                                  // showing the pre-purchase total. Only the
+                                  // points/summary can have changed here, so
+                                  // a scoped refresh avoids re-fetching all
+                                  // 7+ other homepage sections.
                                   if (context.mounted) {
                                     context.read<HomeBloc>().add(
-                                      HomeRefreshRequested(isSeller: isSeller),
+                                      HomePointsRefreshRequested(
+                                        isSeller: isSeller,
+                                      ),
                                     );
                                   }
                                 },
@@ -594,9 +616,11 @@ class _HomeViewState extends State<_HomeView> {
                       // The modal (and any badge/offer redemption drilled
                       // into from it) can spend points — refresh so the
                       // FAB/home balance reflects the new total once closed.
+                      // Scoped to points/summary only — nothing else on
+                      // Home can change from this modal.
                       if (context.mounted) {
                         context.read<HomeBloc>().add(
-                          HomeRefreshRequested(isSeller: isSeller),
+                          HomePointsRefreshRequested(isSeller: isSeller),
                         );
                       }
                     },

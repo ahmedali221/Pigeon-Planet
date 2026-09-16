@@ -383,6 +383,103 @@ class PointsEarnRuleModel {
   }
 }
 
+/// PP Coins prize catalog row — deliberately separate from the Lucky Wheel,
+/// no code or data shared with it.
+class PointsPrizeModel {
+  final int id;
+  final String label;
+  final String description;
+  final String labelEn;
+  final String descriptionEn;
+  final String prizeType;
+  final int pointCost;
+  final String targetProfileType;
+  final int? quantityTotal;
+  final int? remaining;
+
+  const PointsPrizeModel({
+    required this.id,
+    required this.label,
+    required this.description,
+    required this.labelEn,
+    required this.descriptionEn,
+    required this.prizeType,
+    required this.pointCost,
+    required this.targetProfileType,
+    this.quantityTotal,
+    this.remaining,
+  });
+
+  factory PointsPrizeModel.fromJson(Map<String, dynamic> json) {
+    return PointsPrizeModel(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      label: json['label'] as String? ?? '',
+      description: json['description'] as String? ?? '',
+      labelEn: json['label_en'] as String? ?? '',
+      descriptionEn: json['description_en'] as String? ?? '',
+      prizeType: json['prize_type'] as String? ?? '',
+      pointCost: (json['point_cost'] as num?)?.toInt() ?? 0,
+      targetProfileType: json['target_profile_type'] as String? ?? 'both',
+      quantityTotal: (json['quantity_total'] as num?)?.toInt(),
+      remaining: (json['remaining'] as num?)?.toInt(),
+    );
+  }
+}
+
+class PointsPrizeGrantModel {
+  final int id;
+  final int prize;
+  final String prizeLabel;
+  final String prizeLabelEn;
+  final String prizeType;
+  final String sourceType;
+  final int pointsSpent;
+
+  const PointsPrizeGrantModel({
+    required this.id,
+    required this.prize,
+    required this.prizeLabel,
+    required this.prizeLabelEn,
+    required this.prizeType,
+    required this.sourceType,
+    required this.pointsSpent,
+  });
+
+  factory PointsPrizeGrantModel.fromJson(Map<String, dynamic> json) {
+    return PointsPrizeGrantModel(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      prize: (json['prize'] as num?)?.toInt() ?? 0,
+      prizeLabel: json['prize_label'] as String? ?? '',
+      prizeLabelEn: json['prize_label_en'] as String? ?? '',
+      prizeType: json['prize_type'] as String? ?? '',
+      sourceType: json['source_type'] as String? ?? '',
+      pointsSpent: (json['points_spent'] as num?)?.toInt() ?? 0,
+    );
+  }
+}
+
+class PointsPrizeRedeemResult {
+  final int pointBalance;
+  final int pointsSpent;
+  final PointsPrizeGrantModel grant;
+
+  const PointsPrizeRedeemResult({
+    required this.pointBalance,
+    required this.pointsSpent,
+    required this.grant,
+  });
+
+  factory PointsPrizeRedeemResult.fromJson(Map<String, dynamic> json) {
+    return PointsPrizeRedeemResult(
+      pointBalance: (json['point_balance'] as num?)?.toInt() ?? 0,
+      pointsSpent: (json['points_spent'] as num?)?.toInt() ?? 0,
+      grant: PointsPrizeGrantModel.fromJson(
+        json['grant'] as Map<String, dynamic>? ?? const {},
+      ),
+    );
+  }
+}
+
 class LoyaltySnapshot {
   final int? balance;
   final int? loyaltyBalance;
@@ -392,6 +489,7 @@ class LoyaltySnapshot {
   final List<BadgeCatalogItem> catalog;
   final List<BadgePurchaseRequestModel> badgeRequests;
   final List<PointsEarnRuleModel> earnRules;
+  final List<PointsPrizeModel> prizes;
 
   const LoyaltySnapshot({
     required this.balance,
@@ -402,6 +500,7 @@ class LoyaltySnapshot {
     required this.catalog,
     this.badgeRequests = const [],
     this.earnRules = const [],
+    this.prizes = const [],
   });
 }
 
@@ -442,6 +541,16 @@ abstract class PointsRemoteDataSource {
   /// Manager-editable "how to earn points" catalog, pre-filtered by the
   /// backend to the caller's own audience (customer/seller + "both").
   Future<List<PointsEarnRuleModel>> fetchEarnRules();
+
+  /// PP Coins prize catalog, pre-filtered by the backend to the caller's
+  /// own audience and current inventory. Separate flow from the Lucky Wheel.
+  Future<List<PointsPrizeModel>> fetchRedeemablePrizes();
+
+  /// Spend points on [prizeId]; [idempotencyKey] prevents duplicate spends.
+  Future<PointsPrizeRedeemResult> redeemPrize(
+    int prizeId, {
+    required String idempotencyKey,
+  });
 
   /// Converts [cashbackAmount] into PP Coins (20 PP per 1 cashback unit).
   /// [idempotencyKey] prevents duplicate conversions.
@@ -585,6 +694,10 @@ class RealPointsRemoteDataSource implements PointsRemoteDataSource {
         fetchEarnRules,
         const <PointsEarnRuleModel>[],
       ),
+      _safe<List<PointsPrizeModel>>(
+        fetchRedeemablePrizes,
+        const <PointsPrizeModel>[],
+      ),
     ]);
     final loyaltyBalance = results[0] as int?;
     final packageBalance = results[1] as int?;
@@ -599,6 +712,29 @@ class RealPointsRemoteDataSource implements PointsRemoteDataSource {
       catalog: results[4] as List<BadgeCatalogItem>,
       badgeRequests: results[5] as List<BadgePurchaseRequestModel>,
       earnRules: results[6] as List<PointsEarnRuleModel>,
+      prizes: results[7] as List<PointsPrizeModel>,
+    );
+  }
+
+  @override
+  Future<List<PointsPrizeModel>> fetchRedeemablePrizes() async {
+    final response = await _dio.get(ApiConstants.pointsPrizesRedeemable);
+    return _readList(response.data)
+        .map((item) => PointsPrizeModel.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  @override
+  Future<PointsPrizeRedeemResult> redeemPrize(
+    int prizeId, {
+    required String idempotencyKey,
+  }) async {
+    final response = await _dio.post(
+      ApiConstants.pointsPrizeRedeem(prizeId),
+      data: {'idempotency_key': idempotencyKey},
+    );
+    return PointsPrizeRedeemResult.fromJson(
+      response.data as Map<String, dynamic>,
     );
   }
 

@@ -76,6 +76,41 @@ class RatingsRepositoryImpl implements RatingsRepository {
   }) =>
       _wrapVoid(() => _dataSource.createSellerComment(sellerId: sellerId, text: text));
 
+  @override
+  Future<Either<Failure, RatingPageResult>> getCustomerRatings(
+    int customerId, {
+    int page = 1,
+  }) =>
+      _wrap(() => _dataSource.getCustomerRatings(customerId, page: page));
+
+  @override
+  Future<Either<Failure, void>> createCustomerRating({
+    required int customerId,
+    required int stars,
+    String? commentText,
+  }) =>
+      _wrapVoid(() => _dataSource.createCustomerRating(
+            customerId: customerId,
+            stars: stars,
+            commentText: commentText,
+          ));
+
+  @override
+  Future<Either<Failure, CommentPageResult>> getCustomerComments(
+    int customerId, {
+    int page = 1,
+  }) =>
+      _wrap(() => _dataSource.getCustomerComments(customerId, page: page));
+
+  @override
+  Future<Either<Failure, void>> createCustomerComment({
+    required int customerId,
+    required String text,
+  }) =>
+      _wrapVoid(
+        () => _dataSource.createCustomerComment(customerId: customerId, text: text),
+      );
+
   Future<Either<Failure, T>> _wrap<T>(Future<T> Function() fn) async {
     try {
       return Right(await fn());

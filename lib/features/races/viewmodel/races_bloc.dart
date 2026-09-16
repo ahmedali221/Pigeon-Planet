@@ -105,6 +105,7 @@ class RacesBloc extends Bloc<RacesEvent, RacesState> {
     ));
 
     final result = await _repository.searchResults(
+      raceType: state.raceType == RaceType.club ? 'CLUB' : 'OLR',
       birdRingNumber: _nullable(event.birdNumber),
       clubName: _nullable(event.clubName),
       country: _nullable(event.country),
@@ -314,6 +315,7 @@ class RacesBloc extends Bloc<RacesEvent, RacesState> {
       q: state.resultSearchQuery.isNotEmpty
           ? state.resultSearchQuery
           : state.searchQuery,
+      raceType: state.raceType == RaceType.club ? 'CLUB' : 'OLR',
       birdRingNumber: _nullable(state.birdNumberFilter),
       clubName: _nullable(state.clubFilter),
       country: _nullable(state.countryFilter),

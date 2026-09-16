@@ -180,7 +180,7 @@ class _BidCard extends StatelessWidget {
                 Row(
                   children: [
                     DualPriceText(
-                      bid.amount,
+                      bid.amount ?? 0,
                       bid.currency,
                       style: TextStyle(
                           fontSize: 16,

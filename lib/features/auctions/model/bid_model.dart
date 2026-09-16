@@ -11,7 +11,9 @@ class BidModel {
   final int? bidder;
   final String? bidderUsername;
   final String? bidderPhone;
-  final double amount;
+  /// Null means the server masked this row's amount — an anonymized (not
+  /// mine) row on an active silent auction, per BidSerializer.
+  final double? amount;
   final String currency;
   final String bidMode;
   final DateTime created;
@@ -20,19 +22,24 @@ class BidModel {
   final bool? isWinningBid;
   final int? itemId;
   final String? auctionTitle;
+  /// True when this row is the requesting bidder's own bid — safe to trust
+  /// even in anonymized lists (`bidder`/`bidderUsername` null for
+  /// non-owners), since the backend only sets it for the caller's own rows.
+  final bool isMine;
 
   const BidModel({
     required this.id,
     this.bidder,
     this.bidderUsername,
     this.bidderPhone,
-    required this.amount,
+    this.amount,
     required this.currency,
     this.bidMode = BidMode.instant,
     required this.created,
     required this.isWinningBid,
     this.itemId,
     this.auctionTitle,
+    this.isMine = false,
   });
 
   factory BidModel.fromJson(Map<String, dynamic> json) => BidModel(
@@ -40,12 +47,15 @@ class BidModel {
     bidder: json['bidder'] as int?,
     bidderUsername: json['bidder_username'] as String?,
     bidderPhone: json['bidder_phone'] as String?,
-    amount: double.parse(json['amount'].toString()),
+    amount: json['amount'] == null
+        ? null
+        : double.tryParse(json['amount'].toString()),
     currency: json['currency'] as String,
     bidMode: json['bid_mode'] as String? ?? BidMode.instant,
     created: DateTime.parse(json['created'] as String),
     isWinningBid: json['is_winning_bid'] as bool?,
     itemId: json['item'] as int?,
     auctionTitle: json['auction_title'] as String?,
+    isMine: json['is_mine'] as bool? ?? false,
   );
 }

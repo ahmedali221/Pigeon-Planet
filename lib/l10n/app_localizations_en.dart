@@ -380,6 +380,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noDiscountOptionLabel => 'No discount';
 
   @override
+  String get discountGrantsPersonalHint =>
+      'These are your own personal rewards (from the Lucky Wheel, raffles, or prizes) — not a discount set by the seller for this item. Each reward can only be used once.';
+
+  @override
   String discountOfferValueOff(String value) {
     return '$value off';
   }
@@ -869,6 +873,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ratingSubmittedSuccess => 'Submitted successfully';
 
   @override
+  String get rateDealTitle => 'Rate the deal';
+
+  @override
+  String get dealCompletedRateHint =>
+      'The deal is complete ✅ Share your experience';
+
+  @override
   String get ratingLabel => 'Rating';
 
   @override
@@ -1038,6 +1049,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unknown => 'Unknown';
+
+  @override
+  String get myCurrentBidLabel => 'Your Current Bid';
+
+  @override
+  String get myPreviousBidsLabel => 'Your Previous Bids';
 
   @override
   String get highestBid => 'Highest Bid';
@@ -2242,11 +2259,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tierVipRange => '5,000+ points';
 
   @override
-  String get redeemableOffersSection => 'Redeem points for a voucher';
+  String get redeemableOffersSection => 'Points Prizes';
 
   @override
-  String get noRedeemableOffers =>
-      'No point-redeemable offers available right now';
+  String get pointsPrizeSectionEmpty =>
+      'No prizes currently redeemable with points.';
+
+  @override
+  String pointsPrizeConfirmMessage(Object cost) {
+    return 'This will deduct $cost points from your balance to get this prize.';
+  }
+
+  @override
+  String get pointsPrizeSuccessTitle => 'Prize redeemed!';
+
+  @override
+  String pointsPrizeNewBalance(Object balance) {
+    return 'New balance: $balance points';
+  }
+
+  @override
+  String pointsPrizeRemainingLeft(Object count) {
+    return '$count left';
+  }
+
+  @override
+  String get pointsPrizeUsageBadge =>
+      'A new badge will be added to your profile right after redeeming.';
+
+  @override
+  String get pointsPrizeUsageDiscount =>
+      'You\'ll get a discount voucher ready to use on your next purchase.';
+
+  @override
+  String get pointsPrizeUsageFreeScan =>
+      'You\'ll get a free pedigree scan credit — your next OCR scan won\'t use up your package quota.';
+
+  @override
+  String get pointsPrizeUsageFreeUpload =>
+      'You\'ll get a free manual bird-add credit — your next manual add won\'t use up your package quota.';
 
   @override
   String redeemDiscountVoucherCta(Object cost) {
@@ -2266,24 +2317,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String redeemOfferSuccess(Object cost) {
     return '$cost points redeemed successfully';
-  }
-
-  @override
-  String get redeemSuccessDialogTitle => 'Voucher redeemed!';
-
-  @override
-  String redeemSuccessDialogVoucherAdded(Object title) {
-    return '\"$title\" has been added to your account and is ready to use.';
-  }
-
-  @override
-  String redeemSuccessDialogExpiresOn(Object date) {
-    return 'Valid until $date';
-  }
-
-  @override
-  String redeemSuccessDialogNewBalance(Object balance) {
-    return 'New balance: $balance points';
   }
 
   @override
@@ -3517,10 +3550,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'A discount voucher has been added to your account. Apply it on your next purchase.';
 
   @override
-  String get prizeUsageCashbackOffer =>
-      'Cashback added to your wallet. Use it on future orders or convert it to PP Coins.';
-
-  @override
   String get prizeUsageBadge =>
       'A new badge has been added to your profile. It will be visible to everyone on the platform.';
 
@@ -4541,6 +4570,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get whatsappAction => 'WhatsApp';
+
+  @override
+  String get contactViaWhatsapp => 'Contact via WhatsApp';
 
   @override
   String get sendToTeam => 'Send to Team';
@@ -7407,6 +7439,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get challengeBidderNoRivals => 'No other bidders on this item yet';
 
   @override
+  String get challengeReceivedBanner =>
+      'Another bidder challenged you! Place a stronger bid before time runs out.';
+
+  @override
   String get pickRivalButton => 'Pick a Rival';
 
   @override
@@ -7421,6 +7457,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pickRivalNoRivals => 'No other bidders on this item yet';
+
+  @override
+  String get pickRivalChooseTab => 'Choose a Rival';
+
+  @override
+  String get pickRivalMyPickTab => 'My Current Rival';
+
+  @override
+  String pickRivalCurrentLabel(Object name) {
+    return 'Your current rival: $name';
+  }
+
+  @override
+  String get pickRivalNonePickedYet =>
+      'You haven\'t picked a rival on this item yet';
+
+  @override
+  String get pickRivalChangeHint =>
+      'Open the \"Choose a Rival\" tab to change your pick';
 
   @override
   String get roomPrivacyTitle => 'Auction Privacy';

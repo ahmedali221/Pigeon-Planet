@@ -533,12 +533,11 @@ class _SectionCard extends StatelessWidget {
   final Widget? trailing;
 
   const _SectionCard({
-    Key? key,
     required this.title,
     required this.icon,
     required this.child,
     this.trailing,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

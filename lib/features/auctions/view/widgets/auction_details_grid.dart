@@ -31,6 +31,9 @@ class AuctionDetailsGrid extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final gender = data['gender'] as String? ?? '';
     final approximatePrice = data['approximatePrice'] as String?;
+    final ageLabel = data['ageLabel'] as String?;
+    final fatherLabel = data['fatherLabel'] as String?;
+    final motherLabel = data['motherLabel'] as String?;
 
     return Container(
       color: Colors.white,
@@ -59,6 +62,38 @@ class AuctionDetailsGrid extends StatelessWidget {
               value: approximatePrice,
               icon: Icons.price_check_rounded,
               iconColor: AppColors.primary,
+              fullWidth: true,
+            ),
+          ],
+          // Squab Pair info (spec type 4) — age + parent data, shown only
+          // when the seller recorded it.
+          if (ageLabel != null) ...[
+            const SizedBox(height: 10),
+            AuctionDetailCell(
+              label: l.pedigreeBirthdayLabel,
+              value: ageLabel,
+              icon: Icons.cake_outlined,
+              iconColor: AppColors.primary,
+              fullWidth: true,
+            ),
+          ],
+          if (fatherLabel != null) ...[
+            const SizedBox(height: 10),
+            AuctionDetailCell(
+              label: l.pedigreeFatherLabel,
+              value: fatherLabel,
+              icon: Icons.male_rounded,
+              iconColor: AppColors.blue,
+              fullWidth: true,
+            ),
+          ],
+          if (motherLabel != null) ...[
+            const SizedBox(height: 10),
+            AuctionDetailCell(
+              label: l.pedigreeMotherLabel,
+              value: motherLabel,
+              icon: Icons.female_rounded,
+              iconColor: AppColors.red,
               fullWidth: true,
             ),
           ],

@@ -17,6 +17,7 @@ class SellerProductModel extends Equatable {
   final DateTime? created;
   final double? rating;
   final int? reviewCount;
+  final Map<String, String> paymentMethods;
 
   const SellerProductModel({
     required this.id,
@@ -34,6 +35,7 @@ class SellerProductModel extends Equatable {
     this.created,
     this.rating,
     this.reviewCount,
+    this.paymentMethods = const {},
   });
 
   static Map<String, String> get categoryNames => {
@@ -94,6 +96,9 @@ class SellerProductModel extends Equatable {
       ),
       reviewCount:
           json['review_count'] as int? ?? json['ratings_count'] as int?,
+      paymentMethods: (json['payment_methods'] as Map<String, dynamic>?)
+              ?.map((k, v) => MapEntry(k, v.toString())) ??
+          const {},
     );
   }
 
@@ -141,5 +146,6 @@ class SellerProductModel extends Equatable {
     created,
     rating,
     reviewCount,
+    paymentMethods,
   ];
 }

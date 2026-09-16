@@ -38,6 +38,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     on<OrderItemRejectRequested>(_onRejectItem);
     on<SellerApprovePaymentForItemRequested>(_onApprovePaymentForItem);
     on<SellerRejectPaymentForItemRequested>(_onRejectPaymentForItem);
+    on<OrderItemConfirmReceiptRequested>(_onConfirmReceipt);
   }
 
   Future<void> _onStarted(
@@ -359,6 +360,23 @@ class CartBloc extends Bloc<CartEvent, CartState> {
             add(const SellerOrderItemsLoadRequested());
           },
         );
+      },
+    );
+  }
+
+  Future<void> _onConfirmReceipt(
+      OrderItemConfirmReceiptRequested event, Emitter<CartState> emit) async {
+    emit(state.copyWith(itemActioning: true, clearItemActionError: true));
+    final result =
+        await _paymentsRepository.confirmReceipt(event.paymentRequestId);
+    result.fold(
+      (f) => emit(state.copyWith(itemActioning: false, itemActionError: f.message)),
+      (_) {
+        emit(state.copyWith(itemActioning: false));
+        final orderId = state.selectedOrder?.id;
+        if (orderId != null) {
+          add(OrderDetailRequested(orderId));
+        }
       },
     );
   }

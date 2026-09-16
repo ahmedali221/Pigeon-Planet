@@ -88,6 +88,38 @@ class UserPromotionGrantModel extends Equatable {
   bool get isRedeemed => status == 'redeemed';
   bool get isDiscount => grantType == 'discount';
 
+  /// Client-side pre-filter mirroring the backend's redemption checks
+  /// (currency lock, minimum order price, target scope) so pickers only
+  /// offer discounts that can actually be applied to a given purchase.
+  /// The backend always re-validates regardless — this only avoids
+  /// showing (and then rejecting) an obviously-ineligible grant.
+  /// `category` is optional: when the caller doesn't know the item's
+  /// category, a category-scoped offer is treated as potentially eligible
+  /// rather than hidden.
+  bool isEligibleFor({
+    required String currency,
+    required double amount,
+    int? assetId,
+    String? category,
+  }) {
+    if (discountCurrency != null && discountCurrency != currency) {
+      return false;
+    }
+    if (discountMinimumOrderPrice != null &&
+        amount < discountMinimumOrderPrice!) {
+      return false;
+    }
+    switch (discountTargetType) {
+      case 'asset':
+        return assetId != null && discountTargetAssetId == assetId;
+      case 'category':
+        if (category == null) return true;
+        return discountTargetCategory == category;
+      default:
+        return true;
+    }
+  }
+
   String? get discountValueLabel {
     if (discountValue == null) return null;
     if (discountValueType == 'percentage') {

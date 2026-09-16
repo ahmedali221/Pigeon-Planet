@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../viewmodel/home_bloc.dart';
 import '../widgets/home_active_auctions_section.dart';
 import '../widgets/home_auctions_section.dart';
 import '../widgets/home_breeders_section.dart';
 import '../widgets/home_coming_soon_section.dart';
 import '../widgets/home_hero_banner.dart';
+import '../widgets/home_lazy_section.dart';
 import '../widgets/home_section_skeletons.dart';
 import '../widgets/home_store_birds_section.dart';
 
@@ -35,7 +37,7 @@ class CustomerHomeBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Announcements banner
+        // Announcements banner — above the fold, always eager.
         if (homeState.announcementsLoading)
           const HomeHeroBannerSkeleton()
         else if (announcementBanners.isNotEmpty)
@@ -43,46 +45,81 @@ class CustomerHomeBody extends StatelessWidget {
         if (homeState.announcementsLoading || announcementBanners.isNotEmpty)
           const SizedBox(height: 20),
 
-        // Breeders
-        if (homeState.sellersLoading)
-          const HomeBreedersSkeleton()
-        else
-          HomeBreedersSection(sellers: homeState.sellers),
-        const SizedBox(height: 20),
-
-        // Active marketplace auctions
-        if (homeState.activeAuctionsLoading)
-          const HomeActiveAuctionsSkeleton()
-        else if (activeAuctions.isNotEmpty)
-          HomeActiveAuctionsSection(auctions: activeAuctions),
-        if (homeState.activeAuctionsLoading || activeAuctions.isNotEmpty)
-          const SizedBox(height: 20),
-
-        // Featured store birds
-        HomeStoreBirdsSection(
-          birds: homeState.featuredBirds,
-          isLoading: homeState.featuredBirdsLoading,
+        // Breeders — fetched only once this scrolls into view.
+        HomeLazySection(
+          visibilityKey: 'home_breeders',
+          placeholder: const HomeBreedersSkeleton(),
+          onVisible: () => context.read<HomeBloc>().add(
+            const HomeSectionRequested(HomeSection.breeders),
+          ),
+          builder: (_) => homeState.sellersLoading
+              ? const HomeBreedersSkeleton()
+              : HomeBreedersSection(sellers: homeState.sellers),
         ),
         const SizedBox(height: 20),
 
-        // Coming soon
-        if (homeState.comingSoonLoading)
-          const HomeComingSoonSkeleton()
-        else
-          HomeComingSoonSection(
-            auctions: homeState.comingSoonAuctions,
-            onAuctionStarted: onAuctionStatusChanged,
+        // Active marketplace auctions — lazy.
+        HomeLazySection(
+          visibilityKey: 'home_active_auctions',
+          placeholder: const HomeActiveAuctionsSkeleton(),
+          onVisible: () => context.read<HomeBloc>().add(
+            const HomeSectionRequested(HomeSection.activeAuctions),
           ),
+          builder: (_) => homeState.activeAuctionsLoading
+              ? const HomeActiveAuctionsSkeleton()
+              : (activeAuctions.isNotEmpty
+                    ? HomeActiveAuctionsSection(auctions: activeAuctions)
+                    : const SizedBox.shrink()),
+        ),
+        if (homeState.activeAuctionsLoading || activeAuctions.isNotEmpty)
+          const SizedBox(height: 20),
+
+        // Featured store birds — lazy.
+        HomeLazySection(
+          visibilityKey: 'home_featured_birds',
+          placeholder: const HomeStoreBirdsSection(birds: [], isLoading: true),
+          onVisible: () => context.read<HomeBloc>().add(
+            const HomeSectionRequested(HomeSection.featuredBirds),
+          ),
+          builder: (_) => HomeStoreBirdsSection(
+            birds: homeState.featuredBirds,
+            isLoading: homeState.featuredBirdsLoading,
+          ),
+        ),
         const SizedBox(height: 20),
 
-        // Ending soon
-        if (homeState.endingSoonLoading)
-          const HomeEndingSoonSkeleton()
-        else if (endingSoon.isNotEmpty)
-          HomeAuctionsSection(
-            auctions: endingSoon,
-            onAuctionEnded: onAuctionStatusChanged,
+        // Coming soon — lazy.
+        HomeLazySection(
+          visibilityKey: 'home_coming_soon',
+          placeholder: const HomeComingSoonSkeleton(),
+          onVisible: () => context.read<HomeBloc>().add(
+            const HomeSectionRequested(HomeSection.comingSoon),
           ),
+          builder: (_) => homeState.comingSoonLoading
+              ? const HomeComingSoonSkeleton()
+              : HomeComingSoonSection(
+                  auctions: homeState.comingSoonAuctions,
+                  onAuctionStarted: onAuctionStatusChanged,
+                ),
+        ),
+        const SizedBox(height: 20),
+
+        // Ending soon — lazy.
+        HomeLazySection(
+          visibilityKey: 'home_ending_soon',
+          placeholder: const HomeEndingSoonSkeleton(),
+          onVisible: () => context.read<HomeBloc>().add(
+            const HomeSectionRequested(HomeSection.endingSoon),
+          ),
+          builder: (_) => homeState.endingSoonLoading
+              ? const HomeEndingSoonSkeleton()
+              : (endingSoon.isNotEmpty
+                    ? HomeAuctionsSection(
+                        auctions: endingSoon,
+                        onAuctionEnded: onAuctionStatusChanged,
+                      )
+                    : const SizedBox.shrink()),
+        ),
         if (homeState.endingSoonLoading || endingSoon.isNotEmpty)
           const SizedBox(height: 20),
 

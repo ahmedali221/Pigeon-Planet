@@ -18,7 +18,6 @@ class DiscountOfferModel {
   final String minimumOrderPrice;
   final bool isActive;
   final int priority;
-  final int? pointCost;
   final DateTime created;
 
   const DiscountOfferModel({
@@ -38,7 +37,6 @@ class DiscountOfferModel {
     required this.minimumOrderPrice,
     required this.isActive,
     required this.priority,
-    this.pointCost,
     required this.created,
   }) : _title = title,
        _description = description;
@@ -60,9 +58,6 @@ class DiscountOfferModel {
     explicitArabic: descriptionAr,
     explicitEnglish: descriptionEn,
   );
-
-  bool get isRedeemableWithPoints =>
-      triggerType == 'manager_grant' && (pointCost ?? 0) > 0;
 
   factory DiscountOfferModel.fromJson(Map<String, dynamic> json) =>
       DiscountOfferModel(
@@ -90,7 +85,6 @@ class DiscountOfferModel {
         minimumOrderPrice: json['minimum_order_price'] as String? ?? '0',
         isActive: json['is_active'] as bool? ?? false,
         priority: json['priority'] as int? ?? 0,
-        pointCost: (json['point_cost'] as num?)?.toInt(),
         created: json['created'] != null
             ? DateTime.tryParse(json['created'] as String) ?? DateTime.now()
             : DateTime.now(),

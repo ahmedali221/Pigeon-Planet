@@ -58,7 +58,7 @@ class _RegisterPersonalPageState extends State<RegisterPersonalPage> {
           AuthRegisterPersonalRequested(
             username: _usernameCtrl.text.trim(),
             phoneNumber: _phoneCtrl.text.trim(),
-            password: _passwordCtrl.text,
+            password: _passwordCtrl.text.trim(),
             country: _country,
             loftName: _loftNameCtrl.text.trim(),
             avatarPath: _avatarPath,

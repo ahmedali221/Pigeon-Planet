@@ -121,3 +121,10 @@ class PigeonIdApproximatePriceChanged extends PigeonIdEvent {
   @override
   List<Object?> get props => [value];
 }
+
+class PigeonIdPaymentMethodsChanged extends PigeonIdEvent {
+  final Map<String, String> value;
+  const PigeonIdPaymentMethodsChanged(this.value);
+  @override
+  List<Object?> get props => [value];
+}

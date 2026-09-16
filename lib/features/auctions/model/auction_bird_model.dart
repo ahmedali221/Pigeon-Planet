@@ -1,3 +1,5 @@
+import '../../../core/locale/localized_text.dart';
+
 class AuctionBirdRaceRecordModel {
   final int? id;
   final String raceName;
@@ -34,6 +36,33 @@ class AuctionBirdRaceRecordModel {
   };
 }
 
+class AuctionBirdParentModel {
+  final int id;
+  final String name;
+  final String ringNumber;
+  final String? photo;
+
+  const AuctionBirdParentModel({
+    required this.id,
+    required this.name,
+    required this.ringNumber,
+    this.photo,
+  });
+
+  String get label => ringNumber.isNotEmpty ? ringNumber : name;
+
+  factory AuctionBirdParentModel.fromJson(Map<String, dynamic> json) {
+    return AuctionBirdParentModel(
+      id: json['id'] as int,
+      name: json['name'] as String? ?? '',
+      ringNumber: json['ring_number'] as String? ?? '',
+      photo: (json['photo'] as String?)?.trim().isEmpty ?? true
+          ? null
+          : json['photo'] as String,
+    );
+  }
+}
+
 class AuctionBirdModel {
   final int id;
   final String name;
@@ -47,6 +76,9 @@ class AuctionBirdModel {
   final List<AuctionBirdRaceRecordModel> raceRecords;
   final List<String> mediaUrls;
   final String? videoUrl;
+  final DateTime? birthDate;
+  final AuctionBirdParentModel? father;
+  final AuctionBirdParentModel? mother;
 
   const AuctionBirdModel({
     required this.id,
@@ -61,7 +93,26 @@ class AuctionBirdModel {
     this.raceRecords = const [],
     required this.mediaUrls,
     this.videoUrl,
+    this.birthDate,
+    this.father,
+    this.mother,
   });
+
+  /// Age computed from [birthDate] as whole years, falling back to months
+  /// for squabs under a year old — null when no birth date was recorded.
+  String? get ageLabel {
+    final date = birthDate;
+    if (date == null) return null;
+    final now = DateTime.now();
+    int months = (now.year - date.year) * 12 + (now.month - date.month);
+    if (now.day < date.day) months -= 1;
+    if (months < 0) months = 0;
+    if (months < 12) {
+      return '$months ${localizedText(ar: 'شهر', en: 'mo')}';
+    }
+    final years = months ~/ 12;
+    return '$years ${localizedText(ar: 'سنة', en: 'yr')}';
+  }
 
   String? get thumbnailUrl => mediaUrls.isNotEmpty ? mediaUrls.first : null;
 
@@ -107,6 +158,9 @@ class AuctionBirdModel {
               )
               .toList()
         : [];
+    final rawBirthDate = json['birth_date'] as String?;
+    final rawFather = json['father'];
+    final rawMother = json['mother'];
     return AuctionBirdModel(
       id: json['id'] as int,
       name: json['name'] as String? ?? '',
@@ -120,6 +174,15 @@ class AuctionBirdModel {
       raceRecords: records,
       mediaUrls: urls,
       videoUrl: videoUrl,
+      birthDate: rawBirthDate == null || rawBirthDate.isEmpty
+          ? null
+          : DateTime.tryParse(rawBirthDate),
+      father: rawFather is Map<String, dynamic>
+          ? AuctionBirdParentModel.fromJson(rawFather)
+          : null,
+      mother: rawMother is Map<String, dynamic>
+          ? AuctionBirdParentModel.fromJson(rawMother)
+          : null,
     );
   }
 

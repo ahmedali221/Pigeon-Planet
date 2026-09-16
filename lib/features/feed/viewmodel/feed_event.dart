@@ -46,6 +46,14 @@ class FeedFollowingRefreshed extends FeedEvent {
   const FeedFollowingRefreshed();
 }
 
+/// Lightweight alternative to [FeedStarted] for screens that only need
+/// follow/block state (e.g. Home's breeder cards) and don't render the
+/// auction feed, suggestions, or followed packages — fetches just the 2
+/// endpoints those screens actually consume instead of all 5.
+class FeedHomeEssentialsRequested extends FeedEvent {
+  const FeedHomeEssentialsRequested();
+}
+
 class FeedSuggestionsRefreshed extends FeedEvent {
   const FeedSuggestionsRefreshed();
 }

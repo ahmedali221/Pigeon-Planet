@@ -20,7 +20,6 @@ class SpinResultSheet extends StatelessWidget {
   String? _usageHint(AppLocalizations l) => switch (result.prizeType) {
         'pp_coins' => l.prizeUsagePpCoins,
         'discount_offer' => l.prizeUsageDiscountOffer,
-        'cashback_offer' => l.prizeUsageCashbackOffer,
         'badge' => l.prizeUsageBadge,
         'free_pedigree_upload' => l.prizeUsageFreePedigreeUpload,
         'free_pedigree_scan' => l.prizeUsageFreePedigreeScan,

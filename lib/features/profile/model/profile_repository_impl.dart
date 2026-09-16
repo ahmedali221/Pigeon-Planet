@@ -8,11 +8,25 @@ import 'profile_repository.dart';
 
 class ProfileRepositoryImpl implements ProfileRepository {
   final ProfileRemoteDataSource _dataSource;
-  const ProfileRepositoryImpl(this._dataSource);
+  ProfileRepositoryImpl(this._dataSource);
+
+  // Several app-wide cubits (AccountActivationCubit, CurrencyCubit,
+  // DisplayNameCubit, TimezoneCubit) each independently call getProfile()
+  // whenever AuthBloc emits — at login/Home-mount they all fire in the same
+  // tick. Coalescing identical in-flight calls collapses that burst into a
+  // single network round-trip instead of one per listener.
+  final Map<String, Future<Either<Failure, ProfileModel>>>
+      _inFlightGetProfile = {};
 
   @override
-  Future<Either<Failure, ProfileModel>> getProfile(String profileType) =>
-      _wrap(() => _dataSource.getProfile(profileType));
+  Future<Either<Failure, ProfileModel>> getProfile(String profileType) {
+    final existing = _inFlightGetProfile[profileType];
+    if (existing != null) return existing;
+    final future = _wrap(() => _dataSource.getProfile(profileType));
+    _inFlightGetProfile[profileType] = future;
+    future.whenComplete(() => _inFlightGetProfile.remove(profileType));
+    return future;
+  }
 
   @override
   Future<Either<Failure, List<ProfileModel>>> fetchAllSellerProfiles() =>

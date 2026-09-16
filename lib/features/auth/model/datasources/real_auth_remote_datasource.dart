@@ -93,21 +93,30 @@ class RealAuthRemoteDataSource implements AuthRemoteDataSource {
     required String currency,
     String? avatarPath,
   }) async {
+    // Dedicated seller-only registration endpoint — creates just a
+    // SellerProfile for the new account, unlike the old flow which reused
+    // the customer-registration endpoint first and silently left every
+    // service-provider sign-up with an unwanted, invisible customer
+    // account underneath.
+    String? avatarUrl;
+    if (avatarPath != null) {
+      avatarUrl = await CloudinaryService.uploadAvatar(avatarPath, username);
+    }
     await _dio.post(
-      ApiConstants.registerCustomer,
-      data: await _buildRegisterBody(
-        username: username,
-        phoneNumber: phoneNumber,
-        password: password,
-        countryCode: country,
-        currency: currency,
-        avatarPath: avatarPath,
-      ),
+      ApiConstants.registerSeller,
+      data: {
+        'username': username,
+        'phone_number': phoneNumber,
+        'password': password,
+        'seller_profile': {
+          'country': country,
+          'currency': currency,
+          if (loftName.isNotEmpty) 'loft_name': loftName,
+          ...?avatarUrl != null ? {'avatar_url': avatarUrl} : null,
+        },
+      },
     );
-    await _tokenStorage.saveCustomerMeta(country: country, currency: currency);
-    await login(phoneNumber: phoneNumber, password: password);
-    await createSellerProfile(loftName: loftName, currency: currency);
-    return switchProfile('Seller');
+    return login(phoneNumber: phoneNumber, password: password);
   }
 
   Future<Map<String, dynamic>> _buildRegisterBody({

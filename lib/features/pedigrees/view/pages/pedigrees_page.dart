@@ -9,6 +9,7 @@ import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../../subscriptions/model/add_on_model.dart';
 import '../../../subscriptions/services/addon_access.dart';
 import '../../viewmodel/pedigree_tree_cubit.dart';
+import '../../model/datasources/pedigrees_remote_datasource.dart';
 import '../../model/pedigree_document_model.dart';
 import '../../viewmodel/pedigrees_bloc.dart';
 import '../../viewmodel/pedigrees_event.dart';
@@ -74,11 +75,23 @@ class _PedigreesViewState extends State<_PedigreesView> {
   // Whether the full-screen "Scanning Pedigree…" overlay is currently shown.
   bool _scanningOpen = false;
 
-  // AI-scan is gated behind the `ai_scan` subscription add-on — checked
-  // proactively here so a user without it never reaches the file picker at
-  // all, instead of being let in and only failing once the backend rejects
-  // the upload. Mirrors PedigreeDocumentService.upload_and_process's guard.
+  // AI-scan is unlocked by EITHER the `ai_scan` subscription add-on OR an
+  // active free-scan credit (e.g. a Lucky Wheel/welcome-prize win) — both
+  // gates are re-checked live, server-side, every time the upload button is
+  // pressed (never cached), so a credit claimed seconds ago is honored
+  // immediately. Mirrors PedigreeDocumentService.upload_and_process's/
+  // has_ai_scan_access's combined guard; only falls through to the add-on
+  // request dialog when neither gate currently passes.
   Future<bool> _hasAiScanAccess(BuildContext context) async {
+    try {
+      if (await sl<PedigreesRemoteDataSource>().hasAiScanAccess()) return true;
+    } catch (_) {
+      // Network/parsing hiccup while checking — don't block the flow on it;
+      // the backend still enforces the real gate on upload either way.
+      return true;
+    }
+    if (!context.mounted) return false;
+
     try {
       return await ensureAddonAccess(
         context,
@@ -91,8 +104,6 @@ class _PedigreesViewState extends State<_PedigreesView> {
             'You can request this add-on.',
       );
     } catch (_) {
-      // Network/parsing hiccup while checking — don't block the flow on it;
-      // the backend still enforces the real gate on upload either way.
       return true;
     }
   }

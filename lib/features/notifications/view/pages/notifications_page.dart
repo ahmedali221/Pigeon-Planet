@@ -422,6 +422,16 @@ class _NotificationIcon extends StatelessWidget {
         AppColors.primaryLight,
         AppColors.primary,
       ),
+      NotificationType.paymentAwaitingHandoff => (
+        Icons.local_shipping_outlined,
+        AppColors.primaryLight,
+        AppColors.primary,
+      ),
+      NotificationType.dealCompletedRatingAvailable => (
+        Icons.star_rounded,
+        Color(0xFFFFF8E1),
+        Color(0xFFF9A825),
+      ),
       NotificationType.paymentRequestRejected => (
         Icons.money_off_rounded,
         Color(0xFFFFEBEE),

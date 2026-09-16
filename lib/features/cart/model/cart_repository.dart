@@ -13,8 +13,9 @@ abstract class CartRepository {
   Future<Either<Failure, void>> clearCart();
   Future<Either<Failure, OrderModel>> checkout({int? promotionGrantId});
   Future<Either<Failure, OrderModel>> createOrderFromItems(
-    List<({int assetId, int quantity})> items,
-  );
+    List<({int assetId, int quantity})> items, {
+    int? promotionGrantId,
+  });
   Future<Either<Failure, OrderPageResult>> getOrders({
     String? status,
     int page = 1,

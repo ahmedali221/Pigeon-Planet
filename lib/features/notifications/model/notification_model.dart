@@ -6,6 +6,8 @@ enum NotificationType {
   paymentRequestSubmitted,
   paymentRequestApproved,
   paymentRequestRejected,
+  paymentAwaitingHandoff,
+  dealCompletedRatingAvailable,
   orderItemApproved,
   orderItemRejected,
   auctionWon,
@@ -128,6 +130,10 @@ class NotificationModel {
         return NotificationType.paymentRequestApproved;
       case 'payment_request_rejected':
         return NotificationType.paymentRequestRejected;
+      case 'payment_awaiting_handoff':
+        return NotificationType.paymentAwaitingHandoff;
+      case 'deal_completed_rating_available':
+        return NotificationType.dealCompletedRatingAvailable;
       case 'order_item_approved':
         return NotificationType.orderItemApproved;
       case 'order_item_rejected':

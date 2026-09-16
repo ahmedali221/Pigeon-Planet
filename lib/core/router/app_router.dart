@@ -86,7 +86,15 @@ class AppRouter {
           if (isCustomer &&
               !cartBloc.isClosed &&
               cartBloc.state.status == CartStatus.initial) {
-            cartBloc.add(const CartStarted());
+            // Deferred so this warm-up doesn't compete with Home's own
+            // initial data load (several concurrent calls) for network/CPU
+            // right at app launch — the cart icon isn't tapped that instant.
+            Future.delayed(const Duration(milliseconds: 1200), () {
+              if (!cartBloc.isClosed &&
+                  cartBloc.state.status == CartStatus.initial) {
+                cartBloc.add(const CartStarted());
+              }
+            });
           }
           return MultiBlocProvider(
             providers: [

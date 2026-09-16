@@ -34,6 +34,7 @@ class PigeonModel {
   final double? avgRating;
   final int? ratingsCount;
   final DateTime? created;
+  final Map<String, String> paymentMethods;
 
   const PigeonModel({
     this.id,
@@ -57,6 +58,7 @@ class PigeonModel {
     this.avgRating,
     this.ratingsCount,
     this.created,
+    this.paymentMethods = const {},
   });
 
   factory PigeonModel.fromJson(Map<String, dynamic> json) {
@@ -117,6 +119,9 @@ class PigeonModel {
       created: json['created'] != null
           ? DateTime.tryParse(json['created'] as String)
           : null,
+      paymentMethods: (json['payment_methods'] as Map<String, dynamic>?)
+              ?.map((k, v) => MapEntry(k, v.toString())) ??
+          const {},
     );
   }
 
@@ -153,6 +158,7 @@ class PigeonModel {
     double? avgRating,
     int? ratingsCount,
     DateTime? created,
+    Map<String, String>? paymentMethods,
   }) =>
       PigeonModel(
         id: id ?? this.id,
@@ -176,5 +182,6 @@ class PigeonModel {
         avgRating: avgRating ?? this.avgRating,
         ratingsCount: ratingsCount ?? this.ratingsCount,
         created: created ?? this.created,
+        paymentMethods: paymentMethods ?? this.paymentMethods,
       );
 }

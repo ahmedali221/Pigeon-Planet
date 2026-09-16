@@ -9,6 +9,10 @@ abstract class RacesRemoteDataSource {
     String? birdRingNumber,
     String? competitorName,
     int? raceId,
+    // Scopes the search to one race type — always sent by the CLUB/OLR
+    // filter tabs so a broad/empty search on one tab can't surface the
+    // other type's results.
+    String? raceType,
     String? clubName,
     String? country,
     String? seasonYear,

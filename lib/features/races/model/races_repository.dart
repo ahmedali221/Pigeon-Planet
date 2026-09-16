@@ -20,6 +20,7 @@ abstract class RacesRepository {
     String? birdRingNumber,
     String? competitorName,
     int? raceId,
+    String? raceType,
     String? clubName,
     String? country,
     String? seasonYear,

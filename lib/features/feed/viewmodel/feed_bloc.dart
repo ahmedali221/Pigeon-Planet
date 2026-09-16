@@ -20,6 +20,7 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
     on<FeedBlockRequested>(_onBlock);
     on<FeedUnblockRequested>(_onUnblock);
     on<FeedFollowingRefreshed>(_onFollowingRefreshed);
+    on<FeedHomeEssentialsRequested>(_onHomeEssentialsRequested);
     on<FeedSuggestionsRefreshed>(_onSuggestionsRefreshed);
     on<FeedSellersListRequested>(_onSellersListRequested);
     on<FeedSellersListNextPageRequested>(_onSellersListNextPage);
@@ -191,6 +192,23 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
         ));
       },
     );
+  }
+
+  Future<void> _onHomeEssentialsRequested(
+    FeedHomeEssentialsRequested event,
+    Emitter<FeedState> emit,
+  ) async {
+    final followingFuture = _repository.getFollowing();
+    final blocksFuture = _repository.getBlocks();
+    final following = (await followingFuture).getOrElse(() => []);
+    final blocks = (await blocksFuture).getOrElse(() => []);
+
+    emit(state.copyWith(
+      following: following,
+      followedSellerIds: following.map((f) => f.seller.id).toSet(),
+      blocks: blocks,
+      blockedProfileIds: blocks.map((b) => b.profileId).toSet(),
+    ));
   }
 
   Future<void> _onSuggestionsRefreshed(

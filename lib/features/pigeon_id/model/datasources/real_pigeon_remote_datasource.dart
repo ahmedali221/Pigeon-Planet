@@ -46,6 +46,7 @@ class RealPigeonRemoteDataSource implements PigeonRemoteDataSource {
         'colour': pigeon.breed,
         'description': pigeon.description,
         'is_market_listed': pigeon.isMarketListed,
+        'payment_methods': pigeon.paymentMethods,
         'price': pigeon.price.toStringAsFixed(2),
         if (pigeon.approximatePrice != null)
           'approximate_price': pigeon.approximatePrice!.toStringAsFixed(2),

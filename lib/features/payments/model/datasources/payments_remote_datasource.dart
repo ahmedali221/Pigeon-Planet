@@ -14,6 +14,7 @@ abstract class PaymentsRemoteDataSource {
     int orderItemId, {
     String? buyerNote,
     PlatformFile? proofFile,
+    String? paymentMethod,
   });
   Future<PaymentRequestModel> updateBuyerNote(
     int requestId,
@@ -25,4 +26,5 @@ abstract class PaymentsRemoteDataSource {
     int requestId, {
     String? sellerNote,
   });
+  Future<PaymentRequestModel> confirmReceipt(int requestId);
 }

@@ -10,6 +10,7 @@ import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../../core/widgets/price_text.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../../core/utils/auction_labels.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
 import '../../../feed/viewmodel/feed_bloc.dart';
 import '../../../races/model/race_model.dart';
 import '../../../races/view/widgets/race_rank_badge.dart';
@@ -18,6 +19,7 @@ import '../../model/auction_model.dart';
 import '../../viewmodel/auctions_bloc.dart';
 import '../../../sponsors/view/widgets/sponsors_section.dart';
 import '../../../support/view/widgets/support_lock_dialog.dart';
+import '../../../auction_boosts/view/widgets/auction_boost_sheet.dart';
 import '../widgets/auction_reactivate_sheet.dart';
 import '../widgets/raffle_result_card.dart';
 import 'auction_edit_page.dart';
@@ -212,6 +214,21 @@ class _AuctionOverviewView extends StatelessWidget {
                           );
                         },
                       ),
+                      if (!isSettled)
+                        IconButton(
+                          icon: const Icon(
+                            Icons.rocket_launch_outlined,
+                            color: Colors.white,
+                          ),
+                          tooltip: localizedText(
+                            ar: 'إبراز المزاد',
+                            en: 'Boost Auction',
+                          ),
+                          onPressed: () => showAuctionBoostSheet(
+                            context,
+                            auctionId: auction.id,
+                          ),
+                        ),
                       IconButton(
                         icon: state.isDeleting
                             ? const SizedBox(
@@ -534,6 +551,9 @@ class _AuctionHeaderState extends State<_AuctionHeader> {
   String _timeRemaining(BuildContext context) {
     final l = AppLocalizations.of(context);
     final now = DateTime.now();
+    if (widget.auction.status == 'cancelled' || widget.auction.status == 'closed') {
+      return localizedAuctionStatus(widget.auction.status, l);
+    }
     if (widget.auction.isEnded || widget.auction.endTime.isBefore(now)) return l.auctionEnded;
     final diff = widget.auction.endTime.difference(now);
     if (diff.inDays > 0) return l.daysRemaining(diff.inDays);

@@ -11,8 +11,8 @@ import '../../../loyalty/view/pages/seller_badges_page.dart';
 import '../../../loyalty/view/widgets/badge_icon.dart';
 import '../../../loyalty/viewmodel/badges_bloc.dart';
 import '../../../point_purchases/view/pages/point_packages_page.dart';
-import '../../../promotions/view/widgets/redeemable_offers_section.dart';
 import '../../../subscription/view/pages/packages_page.dart';
+import 'points_prize_catalog_section.dart';
 
 import '../../../../l10n/app_localizations.dart';
 // ── Entry point ───────────────────────────────────────────────────────────────
@@ -870,21 +870,20 @@ class _RewardsTab extends StatelessWidget {
 
             SizedBox(height: 20),
 
-            // Real points-for-voucher redemption (customer only — backend
-            // scopes manager_grant discount/cashback redemption to customer
-            // profiles)
-            if (!isSeller) ...[
-              _SectionTitle(
-                icon: '🏆',
-                label: l10n.redeemableOffersSection,
-              ),
-              SizedBox(height: 10),
-              RedeemableOffersSection(
-                pointsBalance: pointsBalance,
-                onBalanceChanged: onBalanceChanged,
-              ),
-              SizedBox(height: 20),
-            ],
+            // PP Coins prize catalog — audience is server-controlled per
+            // prize (customer/seller/both), so both roles see it; a role
+            // simply sees an empty catalog if no manager-configured prize
+            // targets them.
+            _SectionTitle(
+              icon: '🏆',
+              label: l10n.redeemableOffersSection,
+            ),
+            SizedBox(height: 10),
+            PointsPrizeCatalogSection(
+              pointsBalance: pointsBalance,
+              onBalanceChanged: onBalanceChanged,
+            ),
+            SizedBox(height: 20),
 
             // Free package activation with points (seller only)
             if (isSeller) ...[

@@ -72,7 +72,6 @@ class LuckyWheelSpinHistoryModel {
   String get emoji => switch (prizeType) {
     'pp_coins' => '🌕',
     'discount_offer' => '✂️',
-    'cashback_offer' => '💰',
     'badge' => '🏅',
     'free_pedigree_upload' => '📜',
     'free_pedigree_scan' => '📷',

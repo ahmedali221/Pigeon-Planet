@@ -39,6 +39,20 @@ class RealPedigreesRemoteDataSource implements PedigreesRemoteDataSource {
   }
 
   @override
+  Future<bool> hasAiScanAccess() async {
+    final response = await _dio.get(ApiConstants.pedigreeDocumentAiScanAccess);
+    final data = response.data;
+    return data is Map && data['has_access'] == true;
+  }
+
+  @override
+  Future<bool> hasBirdUploadAccess() async {
+    final response = await _dio.get(ApiConstants.pedigreeBirdUploadAccess);
+    final data = response.data;
+    return data is Map && data['has_access'] == true;
+  }
+
+  @override
   Future<PedigreeDocumentModel> uploadDocument(
     XFile file, {
     int? birdId,

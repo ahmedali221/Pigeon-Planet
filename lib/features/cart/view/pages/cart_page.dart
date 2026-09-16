@@ -155,6 +155,7 @@ class _CartPageState extends State<CartPage> {
                       ),
                     ),
                     _CartFooter(
+                      cartItems: state.cart!.items,
                       subtotalByCurrency: state.cart!.subtotalByCurrency,
                       isBusy: isBusy,
                       isCheckingOut: state.status == CartStatus.checkingOut,
@@ -416,6 +417,7 @@ class _StepButton extends StatelessWidget {
 // ── Footer ───────────────────────────────────────────────────────────────────
 
 class _CartFooter extends StatelessWidget {
+  final List<CartItemModel> cartItems;
   final List<CurrencyAmount> subtotalByCurrency;
   final bool isBusy;
   final bool isCheckingOut;
@@ -427,6 +429,7 @@ class _CartFooter extends StatelessWidget {
   final ValueChanged<int?> onGrantSelected;
 
   const _CartFooter({
+    required this.cartItems,
     required this.subtotalByCurrency,
     required this.isBusy,
     required this.isCheckingOut,
@@ -486,9 +489,19 @@ class _CartFooter extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           // ── Discount grant picker ─────────────────────────────────
+          // A grant applies to whichever cart item it's eligible for
+          // first (mirrors the backend's per-item application), so it's
+          // offered here as long as ANY item in the cart qualifies.
           PromotionGrantPicker(
             selectedGrantId: selectedGrantId,
             onSelected: onGrantSelected,
+            isEligible: (grant) => cartItems.any(
+              (item) => grant.isEligibleFor(
+                currency: item.currency,
+                amount: item.total,
+                assetId: item.assetId,
+              ),
+            ),
           ),
           // ── Total row ─────────────────────────────────────────────
           Row(

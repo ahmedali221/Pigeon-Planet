@@ -7,6 +7,7 @@ class SellerProductPayload {
   final bool isMarketListed;
   final List<String> imageUrls;
   final int? sellerPackageId;
+  final Map<String, String> paymentMethods;
 
   const SellerProductPayload({
     required this.category,
@@ -17,6 +18,7 @@ class SellerProductPayload {
     this.isMarketListed = true,
     this.imageUrls = const [],
     this.sellerPackageId,
+    this.paymentMethods = const {},
   });
 
   Map<String, dynamic> toJson() => {
@@ -25,6 +27,7 @@ class SellerProductPayload {
         'price': price,
         'count': count,
         'is_market_listed': isMarketListed,
+        'payment_methods': paymentMethods,
         if (sellerPackageId != null) 'seller_package_id': sellerPackageId,
         if (imageUrls.isNotEmpty)
           'media': imageUrls.asMap().entries
@@ -46,6 +49,7 @@ class SellerProductUpdatePayload {
   final bool? isMarketListed;
   final String? status;
   final List<String>? imageUrls;
+  final Map<String, String>? paymentMethods;
 
   const SellerProductUpdatePayload({
     this.title,
@@ -55,6 +59,7 @@ class SellerProductUpdatePayload {
     this.isMarketListed,
     this.status,
     this.imageUrls,
+    this.paymentMethods,
   });
 
   Map<String, dynamic> toJson() => {
@@ -64,6 +69,7 @@ class SellerProductUpdatePayload {
         if (count != null) 'count': count,
         if (isMarketListed != null) 'is_market_listed': isMarketListed,
         if (status != null) 'status': status,
+        if (paymentMethods != null) 'payment_methods': paymentMethods,
         if (imageUrls != null)
           'media': imageUrls!.asMap().entries
               .map((e) => {

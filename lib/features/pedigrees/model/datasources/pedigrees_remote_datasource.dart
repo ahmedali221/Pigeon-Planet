@@ -11,6 +11,21 @@ import '../pedigree_style_parameter.dart';
 
 abstract class PedigreesRemoteDataSource {
   Future<List<PedigreeDocumentModel>> listDocuments({int? birdId});
+
+  /// Whether the active profile is currently allowed to upload/AI-scan a
+  /// pedigree document — true once either the `ai_scan` subscription add-on
+  /// or an active free-scan credit (e.g. a Lucky Wheel/welcome-prize win)
+  /// covers it. Checked before opening the file picker so a user who only
+  /// has the credit isn't blocked by a stale client-side addon-only check.
+  Future<bool> hasAiScanAccess();
+
+  /// Whether the active profile is currently allowed to add a pedigree bird
+  /// manually — true once either the active subscription still has bird
+  /// quota (or is unlimited) or an active free-upload credit (e.g. a Lucky
+  /// Wheel/welcome-prize/points-prize win) covers it. Checked before opening
+  /// the add-bird form so a user who only has the credit isn't blocked by a
+  /// subscription-only client-side check.
+  Future<bool> hasBirdUploadAccess();
   Future<PedigreeDocumentModel> uploadDocument(XFile file, {int? birdId});
   Future<PedigreeDocumentModel> createTextDocument(
     String ringNumber, {

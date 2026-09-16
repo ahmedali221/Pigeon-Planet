@@ -229,58 +229,27 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
   /// alerted whenever they bid again, and earn bonus points if you win the
   /// item while they were also bidding on it. Same identity-masking as the
   /// challenge picker above — reference a rival only via their visible bid.
-  void _showRivalPicker(int itemId, List<BidModel> rivals) {
-    final l = AppLocalizations.of(context);
-    if (rivals.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l.pickRivalNoRivals)),
-      );
-      return;
-    }
+  /// Two tabs in the same sheet: pick/change a rival, and see who (if
+  /// anyone) is currently picked — reopening no longer looks identical
+  /// regardless of whether a pick already exists.
+  void _showRivalPicker(
+    int itemId,
+    List<BidModel> rivals,
+    RivalPickModel? currentPick,
+  ) {
+    final bloc = context.read<AuctionsBloc>();
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-              child: Text(
-                l.pickRivalTitle,
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Text(
-                l.pickRivalPrompt,
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-              ),
-            ),
-            ...rivals.map(
-              (bid) => ListTile(
-                leading: const CircleAvatar(
-                  backgroundColor: AppColors.primaryLight,
-                  child: Icon(Icons.sports_kabaddi_rounded, color: AppColors.primary),
-                ),
-                title: Text(bid.bidderUsername ?? ''),
-                onTap: () {
-                  Navigator.of(sheetContext).pop();
-                  context.read<AuctionsBloc>().add(
-                        AuctionRivalPicked(
-                          itemId: itemId,
-                          targetBidId: bid.id,
-                        ),
-                      );
-                },
-              ),
-            ),
-            const SizedBox(height: 8),
-          ],
+      builder: (sheetContext) => BlocProvider.value(
+        value: bloc,
+        child: _RivalPickerSheet(
+          itemId: itemId,
+          rivals: rivals,
+          initialPick: currentPick,
         ),
       ),
     );
@@ -335,6 +304,9 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
               auction.currency,
             )
           : null,
+      'ageLabel': bird.ageLabel,
+      'fatherLabel': bird.father?.label,
+      'motherLabel': bird.mother?.label,
     };
   }
 
@@ -895,6 +867,10 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
                       ),
                       if (canBid)
                         AuctionEndCountdownBanner(endTime: auction.endTime),
+                      if (canBid && item.myChallengesReceived.isNotEmpty)
+                        _ChallengeReceivedBanner(
+                          count: item.myChallengesReceived.length,
+                        ),
                       if (auction.targetAmount != null)
                         _AuctionTargetBadge(auction: auction),
                       if (auction.raffleWin != null) ...[
@@ -1119,7 +1095,11 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
                               child: OutlinedButton.icon(
                                 onPressed: state.isPickingRival
                                     ? null
-                                    : () => _showRivalPicker(item.id, myRivalBids),
+                                    : () => _showRivalPicker(
+                                        item.id,
+                                        myRivalBids,
+                                        item.myRivalPick,
+                                      ),
                                 icon: const Icon(
                                   Icons.sports_kabaddi_rounded,
                                   size: 18,
@@ -1193,7 +1173,232 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
               widget.auction.currency,
             )
           : null,
+      'ageLabel': bird.ageLabel,
+      'fatherLabel': bird.father?.label,
+      'motherLabel': bird.mother?.label,
     };
+  }
+}
+
+// ── Rival picker sheet: choose a rival, or see who's currently picked ────────
+// ── Persistent "you've been challenged" banner ────────────────────────────────
+// Anonymous by design — mirrors the notification: the target learns THAT
+// they were challenged, never by whom (see BidderChallengeService._notify).
+class _ChallengeReceivedBanner extends StatelessWidget {
+  final int count;
+
+  const _ChallengeReceivedBanner({required this.count});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: AppColors.error.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.local_fire_department_rounded,
+              color: AppColors.error, size: 16),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              l.challengeReceivedBanner,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: AppColors.error,
+              ),
+            ),
+          ),
+          if (count > 1) ...[
+            const SizedBox(width: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: AppColors.error,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                '$count',
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _RivalPickerSheet extends StatelessWidget {
+  final int itemId;
+  final List<BidModel> rivals;
+  final RivalPickModel? initialPick;
+
+  const _RivalPickerSheet({
+    required this.itemId,
+    required this.rivals,
+    required this.initialPick,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return SafeArea(
+      child: DefaultTabController(
+        length: 2,
+        initialIndex: initialPick != null ? 1 : 0,
+        child: SizedBox(
+          height: MediaQuery.of(context).size.height * 0.6,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                child: Text(
+                  l.pickRivalTitle,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              TabBar(
+                labelColor: AppColors.primary,
+                unselectedLabelColor: AppColors.textSecondary,
+                indicatorColor: AppColors.primary,
+                tabs: [
+                  Tab(text: l.pickRivalChooseTab),
+                  Tab(text: l.pickRivalMyPickTab),
+                ],
+              ),
+              Expanded(
+                child: TabBarView(
+                  children: [
+                    _RivalChooseTab(itemId: itemId, rivals: rivals),
+                    _RivalMyPickTab(pick: initialPick),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RivalChooseTab extends StatelessWidget {
+  final int itemId;
+  final List<BidModel> rivals;
+
+  const _RivalChooseTab({required this.itemId, required this.rivals});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    if (rivals.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            l.pickRivalNoRivals,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+          ),
+        ),
+      );
+    }
+    final bloc = context.read<AuctionsBloc>();
+    return ListView(
+      padding: EdgeInsets.zero,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          child: Text(
+            l.pickRivalPrompt,
+            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+          ),
+        ),
+        ...rivals.map(
+          (bid) => ListTile(
+            leading: const CircleAvatar(
+              backgroundColor: AppColors.primaryLight,
+              child: Icon(Icons.sports_kabaddi_rounded, color: AppColors.primary),
+            ),
+            title: Text(bid.bidderUsername ?? ''),
+            onTap: () {
+              Navigator.of(context).pop();
+              bloc.add(
+                AuctionRivalPicked(
+                  itemId: itemId,
+                  targetBidId: bid.id,
+                  rivalUsername: bid.bidderUsername,
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 8),
+      ],
+    );
+  }
+}
+
+class _RivalMyPickTab extends StatelessWidget {
+  final RivalPickModel? pick;
+
+  const _RivalMyPickTab({required this.pick});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final currentPick = pick;
+    if (currentPick == null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            l.pickRivalNonePickedYet,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+          ),
+        ),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const CircleAvatar(
+              backgroundColor: AppColors.primaryLight,
+              child: Icon(Icons.sports_kabaddi_rounded, color: AppColors.primary),
+            ),
+            title: Text(
+              l.pickRivalCurrentLabel(currentPick.rivalUsername ?? l.unknown),
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l.pickRivalChangeHint,
+            style: const TextStyle(fontSize: 12, color: AppColors.textHint),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -2525,6 +2730,12 @@ class _PairedBirdCardState extends State<_PairedBirdCard> {
                   _InfoRow(label: l.breed, value: bird.breed),
                 if (bird.notes.isNotEmpty)
                   _InfoRow(label: l.notesTitle, value: bird.notes),
+                if (bird.ageLabel != null)
+                  _InfoRow(label: l.pedigreeBirthdayLabel, value: bird.ageLabel!),
+                if (bird.father != null)
+                  _InfoRow(label: l.pedigreeFatherLabel, value: bird.father!.label),
+                if (bird.mother != null)
+                  _InfoRow(label: l.pedigreeMotherLabel, value: bird.mother!.label),
               ],
             ),
           ),
@@ -2724,6 +2935,9 @@ class _AuctionSummaryStripState extends State<_AuctionSummaryStrip> {
     final l = AppLocalizations.of(context);
     final now = DateTime.now();
     final auction = widget.auction;
+    if (auction.status == 'cancelled' || auction.status == 'closed') {
+      return localizedAuctionStatus(auction.status, l);
+    }
     if (auction.isEnded || auction.endTime.isBefore(now)) return l.auctionEnded;
     final diff = auction.endTime.difference(now);
     if (diff.inDays > 0) return l.daysRemaining(diff.inDays);

@@ -11,6 +11,7 @@ class ApiConstants {
   // ── Auth ──────────────────────────────────────────────────────────────────
   static const String login = '/auth/login/';
   static const String registerCustomer = '/auth/register/customer/';
+  static const String registerSeller = '/auth/register/seller/';
   static const String tokenRefresh = '/auth/token/refresh/';
   static const String switchProfile = '/auth/switch-profile/';
   static const String changePhone = '/auth/change-phone/';
@@ -35,6 +36,9 @@ class ApiConstants {
   static const String loyaltyMyBadges = '/loyalty/badges/my/';
   static const String loyaltyBadgeRequests = '/loyalty/badge-requests/';
   static const String loyaltyPointsEarnRules = '/loyalty/points-earn-rules/';
+  static const String pointsPrizesRedeemable = '/loyalty/points-prizes/';
+  static String pointsPrizeRedeem(int id) =>
+      '/loyalty/points-prizes/$id/redeem/';
 
   // ── Notifications ─────────────────────────────────────────────────────────
   static const String notifications = '/notifications/';
@@ -119,19 +123,15 @@ class ApiConstants {
   static String cancelSellerPackage(int id) =>
       '/packages/my-packages/$id/cancel/';
 
+  // ── Auction Boosts ────────────────────────────────────────────────────────
+  static const String auctionBoostPlans = '/auction-boosts/plans/';
+  static const String myAuctionBoostPurchases = '/auction-boosts/my-purchases/';
+
   // ── Promotions ────────────────────────────────────────────────────────────
   static const String currentDiscountOffers =
       '/promotions/discount-offers/current/';
   static const String currentCashbackOffers =
       '/promotions/cashback-offers/current/';
-  static const String redeemableDiscountOffers =
-      '/promotions/discount-offers/redeemable/';
-  static const String redeemableCashbackOffers =
-      '/promotions/cashback-offers/redeemable/';
-  static String redeemDiscountOffer(int id) =>
-      '/promotions/discount-offers/$id/redeem/';
-  static String redeemCashbackOffer(int id) =>
-      '/promotions/cashback-offers/$id/redeem/';
   static const String cashbackBalance = '/promotions/cashback/balance/';
   static const String cashbackTransactions = '/promotions/cashback/my/';
   static const String myPromotionGrants = '/promotions/my-grants/';
@@ -146,8 +146,10 @@ class ApiConstants {
   // ── Ratings & Comments ────────────────────────────────────────────────────
   static const String assetRatings = '/asset-ratings/';
   static const String sellerRatings = '/seller-ratings/';
+  static const String customerRatings = '/customer-ratings/';
   static const String assetComments = '/asset-comments/';
   static const String sellerComments = '/seller-comments/';
+  static const String customerComments = '/customer-comments/';
 
   // ── Orders ────────────────────────────────────────────────────────────────
   static const String orders = '/orders/';
@@ -174,6 +176,8 @@ class ApiConstants {
       '/payments/requests/$id/approve/';
   static String rejectPaymentRequest(int id) =>
       '/payments/requests/$id/reject/';
+  static String confirmPaymentRequestReceipt(int id) =>
+      '/payments/requests/$id/confirm-receipt/';
 
   // ── Ownership Transfers ───────────────────────────────────────────────────
   static const String transfers = '/transfers/';
@@ -247,11 +251,15 @@ class ApiConstants {
 
   // ── Pedigrees ─────────────────────────────────────────────────────────────
   static const String pedigreeDocuments = '/pedigrees/documents/';
+  static const String pedigreeDocumentAiScanAccess =
+      '/pedigrees/documents/ai-scan-access/';
   static String pedigreeDocumentDetail(int id) => '/pedigrees/documents/$id/';
   static String pedigreeDocumentReview(int id) =>
       '/pedigrees/documents/$id/review/';
   // Private profile-owned pedigree bird graph (independent from assets.Bird).
   static const String pedigreeBirds = '/pedigrees/birds/';
+  static const String pedigreeBirdUploadAccess =
+      '/pedigrees/birds/upload-access/';
   static String pedigreeBirdDetail(int id) => '/pedigrees/birds/$id/';
   // Treatment/medication history for the owner's loft.
   static const String pedigreeMedications = '/pedigrees/medications/';

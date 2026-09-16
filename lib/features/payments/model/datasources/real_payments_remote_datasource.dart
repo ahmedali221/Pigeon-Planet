@@ -79,7 +79,7 @@ class RealPaymentsRemoteDataSource implements PaymentsRemoteDataSource {
         'auction_item_id': auctionItemId,
         if (buyerNote != null && buyerNote.isNotEmpty) 'buyer_note': buyerNote,
         'payment_proof': proofUrl,
-        if (promotionGrantId != null) 'promotion_grant_id': promotionGrantId,
+        'promotion_grant_id': ?promotionGrantId,
       },
     );
     return _parse(response.data);
@@ -90,6 +90,7 @@ class RealPaymentsRemoteDataSource implements PaymentsRemoteDataSource {
     int orderItemId, {
     String? buyerNote,
     PlatformFile? proofFile,
+    String? paymentMethod,
   }) async {
     assert(
       proofFile != null,
@@ -102,6 +103,8 @@ class RealPaymentsRemoteDataSource implements PaymentsRemoteDataSource {
         'order_item_id': orderItemId,
         if (buyerNote != null && buyerNote.isNotEmpty) 'buyer_note': buyerNote,
         'payment_proof': proofUrl,
+        if (paymentMethod != null && paymentMethod.isNotEmpty)
+          'payment_method': paymentMethod,
       },
     );
     return _parse(response.data);
@@ -144,6 +147,14 @@ class RealPaymentsRemoteDataSource implements PaymentsRemoteDataSource {
     final response = await _dio.post(
       ApiConstants.rejectPaymentRequest(requestId),
       data: payload.isEmpty ? null : payload,
+    );
+    return _parse(response.data);
+  }
+
+  @override
+  Future<PaymentRequestModel> confirmReceipt(int requestId) async {
+    final response = await _dio.post(
+      ApiConstants.confirmPaymentRequestReceipt(requestId),
     );
     return _parse(response.data);
   }

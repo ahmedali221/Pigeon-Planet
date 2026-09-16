@@ -21,7 +21,6 @@ class CashbackOfferModel extends DiscountOfferModel {
     required super.minimumOrderPrice,
     required super.isActive,
     required super.priority,
-    super.pointCost,
     required super.created,
     required this.allowedRedemptionAmount,
   });
@@ -55,7 +54,6 @@ class CashbackOfferModel extends DiscountOfferModel {
         minimumOrderPrice: json['minimum_order_price'] as String? ?? '0',
         isActive: json['is_active'] as bool? ?? false,
         priority: json['priority'] as int? ?? 0,
-        pointCost: (json['point_cost'] as num?)?.toInt(),
         created: json['created'] != null
             ? DateTime.tryParse(json['created'] as String) ?? DateTime.now()
             : DateTime.now(),

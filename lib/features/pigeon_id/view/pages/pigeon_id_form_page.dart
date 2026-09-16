@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/locale/localized_text.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
+import '../../../../shared/widgets/payment_methods_editor.dart';
 import '../../model/pigeon_model.dart';
 import '../../viewmodel/pigeon_id_bloc.dart';
 import '../widgets/pigeon_id_shared_widgets.dart';
@@ -274,6 +276,20 @@ class _PigeonIdFormPageState extends State<PigeonIdFormPage> {
                             ),
                           ],
                         ),
+                      ),
+
+                      // ── Payment methods ───────────────────────────────
+                      const SizedBox(height: 16),
+                      PigeonFieldLabel(
+                          text: localizedText(
+                              ar: 'طرق الدفع المتاحة للشراء',
+                              en: 'Payment methods for buyers')),
+                      const SizedBox(height: 8),
+                      PaymentMethodsEditor(
+                        value: state.paymentMethods,
+                        onChanged: (v) => context
+                            .read<PigeonIdBloc>()
+                            .add(PigeonIdPaymentMethodsChanged(v)),
                       ),
 
                       // ── Bird status (edit only) ───────────────────────

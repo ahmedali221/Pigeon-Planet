@@ -2,9 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../core/widgets/price_text.dart';
 import '../../../../l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/locale/localized_text.dart';
+import '../../../chat/view/pages/chat_room_page.dart';
+import '../../../chat/viewmodel/chat_bloc.dart';
 import '../../../payments/view/pages/payment_proof_page.dart';
 import '../../model/order_item_model.dart';
 import '../../model/order_model.dart';
@@ -33,11 +37,22 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return BlocBuilder<CartBloc, CartState>(
+    return BlocConsumer<CartBloc, CartState>(
+      listenWhen: (p, c) =>
+          p.itemActionError != c.itemActionError && c.itemActionError != null,
+      listener: (context, state) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(state.itemActionError!),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      },
       buildWhen: (p, c) =>
           p.selectedOrder != c.selectedOrder ||
           p.ordersLoading != c.ordersLoading ||
-          p.orderError != c.orderError,
+          p.orderError != c.orderError ||
+          p.itemActioning != c.itemActioning,
       builder: (context, state) {
         return Scaffold(
           backgroundColor: AppColors.pageBackground,
@@ -85,6 +100,8 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
       padding: const EdgeInsets.all(16),
       children: [
         _OrderSummaryCard(order: order),
+        const SizedBox(height: 12),
+        _ContactCounterpartButton(order: order, isOwner: isOwner),
         const SizedBox(height: 16),
         Text(
           l.products,
@@ -94,7 +111,11 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
               color: AppColors.textPrimary),
         ),
         const SizedBox(height: 8),
-        ...order.items.map((item) => _OrderItemTile(item: item, isOwner: isOwner)),
+        ...order.items.map((item) => _OrderItemTile(
+              item: item,
+              isOwner: isOwner,
+              actioning: state.itemActioning,
+            )),
       ],
     );
   }
@@ -263,11 +284,79 @@ class _OrderSummaryCard extends StatelessWidget {
   }
 }
 
+/// Lets either side reach the other in the app's own chat at any point in
+/// the order lifecycle — not just from the confirm-receipt step — since the
+/// awaiting-handoff notification now deep-links straight to this page
+/// instead of chat (it has its own required action), so the chat entry
+/// point needs to live here too.
+class _ContactCounterpartButton extends StatelessWidget {
+  final OrderModel order;
+  final bool isOwner;
+
+  const _ContactCounterpartButton({required this.order, required this.isOwner});
+
+  @override
+  Widget build(BuildContext context) {
+    final int? receiverId;
+    final String partnerNickname;
+    if (isOwner) {
+      receiverId = order.customerId;
+      partnerNickname = order.customerName?.isNotEmpty == true
+          ? order.customerName!
+          : (order.customerUsername ?? '');
+    } else {
+      final firstItem = order.items.isNotEmpty ? order.items.first : null;
+      receiverId = firstItem?.sellerId;
+      partnerNickname = firstItem?.sellerNickname ?? '';
+    }
+    if (receiverId == null || receiverId == 0) return const SizedBox.shrink();
+
+    return SizedBox(
+      width: double.infinity,
+      height: 46,
+      child: OutlinedButton.icon(
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => BlocProvider(
+              create: (_) => sl<ChatBloc>()
+                ..add(
+                  ChatStarted(profileType: isOwner ? 'Seller' : 'Customer'),
+                ),
+              child: ChatRoomPage(
+                receiverProfileId: receiverId!,
+                partnerNickname: partnerNickname,
+              ),
+            ),
+          ),
+        ),
+        icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
+        label: Text(
+          localizedText(ar: 'تواصل عبر الدردشة', en: 'Contact via chat'),
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.primary,
+          side: const BorderSide(color: AppColors.primary),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _OrderItemTile extends StatelessWidget {
   final OrderItemModel item;
   final bool isOwner;
+  final bool actioning;
 
-  const _OrderItemTile({required this.item, this.isOwner = false});
+  const _OrderItemTile({
+    required this.item,
+    this.isOwner = false,
+    this.actioning = false,
+  });
 
   Color _itemStatusColor(String status) {
     switch (status) {
@@ -447,6 +536,59 @@ class _OrderItemTile extends StatelessWidget {
               color: AppColors.blue,
               text: l.paymentUnderReview,
             ),
+          ] else if (item.isReadyForHandoff) ...[
+            const SizedBox(height: 10),
+            _StatusHint(
+              icon: Icons.local_shipping_outlined,
+              color: AppColors.primary,
+              text: localizedText(
+                ar: 'الطائر مدفوع وبانتظار التسليم. تواصل مع البائع عبر '
+                    'الدردشة لتنسيق الاستلام، ثم اضغط على "تأكيد الاستلام" '
+                    'بعد استلامه فعلياً لنقل الملكية إليك.',
+                en: 'The bird is paid for and awaiting handoff. Contact '
+                    'the seller in chat to arrange collection, then tap '
+                    '"Confirm Receipt" once you actually have it to '
+                    'transfer ownership to you.',
+              ),
+            ),
+            if (!isOwner && item.paymentRequestId != null) ...[
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: actioning
+                      ? null
+                      : () => context.read<CartBloc>().add(
+                            OrderItemConfirmReceiptRequested(
+                              item.paymentRequestId!,
+                            ),
+                          ),
+                  icon: actioning
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2, color: Colors.white),
+                        )
+                      : const Icon(Icons.check_circle_outline_rounded,
+                          color: Colors.white, size: 16),
+                  label: Text(
+                    localizedText(ar: 'تأكيد الاستلام', en: 'Confirm Receipt'),
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8)),
+                    elevation: 0,
+                  ),
+                ),
+              ),
+            ],
           ] else if (item.status == 'completed') ...[
             const SizedBox(height: 10),
             _StatusHint(

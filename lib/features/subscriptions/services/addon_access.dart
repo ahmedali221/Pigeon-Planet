@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/di/injection.dart';
 import '../../../core/widgets/addon_required_dialog.dart';
+import '../../pedigrees/model/datasources/pedigrees_remote_datasource.dart';
 import '../model/add_on_model.dart';
 import '../model/datasources/subscriptions_remote_datasource.dart';
 import '../view/pages/request_addon_page.dart';
@@ -75,7 +76,11 @@ Future<bool> ensureAddonAccess(
 /// rejection. Bird quota is a base subscription-tier field (not an
 /// add-on), so on exhaustion this always routes to the subscription
 /// builder rather than [RequestAddonPage]. Returns true when quota (or an
-/// unlimited tier) is available.
+/// unlimited tier) is available — OR when an active free-upload credit
+/// (Lucky Wheel / welcome-prize / points-prize win) covers it, re-checked
+/// live server-side via `hasBirdUploadAccess()` (mirrors the AI-scan gate's
+/// `hasAiScanAccess()` pattern) so a credit claimed seconds ago is honored
+/// immediately instead of showing a false paywall.
 Future<bool> ensureBirdQuotaAccess(BuildContext context) async {
   final datasource = sl<SubscriptionsRemoteDataSource>();
   final active = await datasource.fetchActiveSubscription();
@@ -85,6 +90,16 @@ Future<bool> ensureBirdQuotaAccess(BuildContext context) async {
       (active.hasUnlimitedBirdQuota || (active.remainingBirdQuota ?? 0) > 0)) {
     return true;
   }
+
+  try {
+    if (await sl<PedigreesRemoteDataSource>().hasBirdUploadAccess()) {
+      return true;
+    }
+  } catch (_) {
+    // Network/parsing hiccup while checking — fall through to the normal
+    // paywall prompt; the backend still enforces the real gate on create.
+  }
+  if (!context.mounted) return false;
 
   AddonRequiredDialog.show(
     context,

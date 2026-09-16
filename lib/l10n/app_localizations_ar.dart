@@ -378,6 +378,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noDiscountOptionLabel => 'بدون خصم';
 
   @override
+  String get discountGrantsPersonalHint =>
+      'هذه مكافآت شخصية خاصة بحسابك (من عجلة الحظ أو السحوبات أو الجوائز)، وليست خصمًا حدده البائع لهذا العنصر. كل مكافأة تُستخدم لمرة واحدة فقط.';
+
+  @override
   String discountOfferValueOff(String value) {
     return 'خصم $value';
   }
@@ -860,6 +864,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ratingSubmittedSuccess => 'تم الإرسال بنجاح';
 
   @override
+  String get rateDealTitle => 'قيّم الصفقة';
+
+  @override
+  String get dealCompletedRateHint => 'الصفقة اكتملت ✅ شاركنا رأيك في تجربتك';
+
+  @override
   String get ratingLabel => 'تقييم';
 
   @override
@@ -1028,6 +1038,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get unknown => 'مجهول';
+
+  @override
+  String get myCurrentBidLabel => 'مزايدتك الحالية';
+
+  @override
+  String get myPreviousBidsLabel => 'مزايداتك السابقة';
 
   @override
   String get highestBid => 'أعلى مزايدة';
@@ -2223,11 +2239,45 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tierVipRange => '5,000+ نقطة';
 
   @override
-  String get redeemableOffersSection => 'استبدل نقاطك بقسيمة';
+  String get redeemableOffersSection => 'جوائز النقاط';
 
   @override
-  String get noRedeemableOffers =>
-      'لا توجد عروض قابلة للاستبدال بالنقاط حالياً';
+  String get pointsPrizeSectionEmpty =>
+      'لا توجد جوائز متاحة للاستبدال بالنقاط حالياً';
+
+  @override
+  String pointsPrizeConfirmMessage(Object cost) {
+    return 'سيتم خصم $cost نقطة من رصيدك للحصول على هذه الجائزة.';
+  }
+
+  @override
+  String get pointsPrizeSuccessTitle => 'تم الحصول على الجائزة!';
+
+  @override
+  String pointsPrizeNewBalance(Object balance) {
+    return 'الرصيد الجديد: $balance نقطة';
+  }
+
+  @override
+  String pointsPrizeRemainingLeft(Object count) {
+    return 'متبقٍ $count';
+  }
+
+  @override
+  String get pointsPrizeUsageBadge =>
+      'ستُضاف شارة جديدة إلى ملفك الشخصي فور الاستبدال.';
+
+  @override
+  String get pointsPrizeUsageDiscount =>
+      'ستحصل على قسيمة خصم جاهزة للاستخدام في عملية الشراء القادمة.';
+
+  @override
+  String get pointsPrizeUsageFreeScan =>
+      'ستحصل على رصيد مسح نسب مجاني — لن تُخصم عملية المسح القادمة من باقتك.';
+
+  @override
+  String get pointsPrizeUsageFreeUpload =>
+      'ستحصل على رصيد إضافة طائر يدوي مجاني — لن تُخصم الإضافة القادمة من باقتك.';
 
   @override
   String redeemDiscountVoucherCta(Object cost) {
@@ -2247,24 +2297,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String redeemOfferSuccess(Object cost) {
     return 'تم استبدال $cost نقطة بنجاح';
-  }
-
-  @override
-  String get redeemSuccessDialogTitle => 'تم استبدال القسيمة!';
-
-  @override
-  String redeemSuccessDialogVoucherAdded(Object title) {
-    return 'تمت إضافة \"$title\" إلى حسابك وهي جاهزة للاستخدام.';
-  }
-
-  @override
-  String redeemSuccessDialogExpiresOn(Object date) {
-    return 'صالحة حتى $date';
-  }
-
-  @override
-  String redeemSuccessDialogNewBalance(Object balance) {
-    return 'الرصيد الجديد: $balance نقطة';
   }
 
   @override
@@ -3486,10 +3518,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'تمت إضافة قسيمة خصم إلى حسابك. استخدمها في عملية الشراء القادمة.';
 
   @override
-  String get prizeUsageCashbackOffer =>
-      'تمت إضافة كاش باك إلى محفظتك. استخدمه في طلباتك القادمة أو حوّله إلى عملات PP.';
-
-  @override
   String get prizeUsageBadge =>
       'تمت إضافة شارة جديدة إلى ملفك الشخصي. ستظهر لجميع المستخدمين على المنصة.';
 
@@ -4504,6 +4532,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get whatsappAction => 'واتساب';
+
+  @override
+  String get contactViaWhatsapp => 'تواصل عبر واتساب';
 
   @override
   String get sendToTeam => 'إرسال للفريق';
@@ -7303,6 +7334,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا يوجد مزايدون آخرون على هذا العنصر حالياً';
 
   @override
+  String get challengeReceivedBanner =>
+      'تم تحديك من مزايد آخر! قدّم عرضاً أقوى قبل انتهاء الوقت.';
+
+  @override
   String get pickRivalButton => 'اختر خصماً';
 
   @override
@@ -7317,6 +7352,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pickRivalNoRivals => 'لا يوجد مزايدون آخرون على هذا العنصر حالياً';
+
+  @override
+  String get pickRivalChooseTab => 'اختيار خصم';
+
+  @override
+  String get pickRivalMyPickTab => 'خصمي الحالي';
+
+  @override
+  String pickRivalCurrentLabel(Object name) {
+    return 'خصمك الحالي: $name';
+  }
+
+  @override
+  String get pickRivalNonePickedYet => 'لم تختر خصماً بعد على هذا العنصر';
+
+  @override
+  String get pickRivalChangeHint => 'افتح تبويب \"اختيار خصم\" لتغيير اختيارك';
 
   @override
   String get roomPrivacyTitle => 'خصوصية المزاد';

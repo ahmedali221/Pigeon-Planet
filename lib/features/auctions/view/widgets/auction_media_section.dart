@@ -240,23 +240,6 @@ class _AuctionMediaSectionState extends State<AuctionMediaSection> {
                                 size: 22,
                               ),
                             ),
-                          Positioned(
-                            bottom: 0,
-                            left: 0,
-                            right: 0,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 2),
-                              color: Colors.black.withValues(alpha: 0.55),
-                              child: Text(
-                                item.label,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 7,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                            ),
-                          ),
                         ],
                       ),
                     ),

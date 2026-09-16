@@ -49,6 +49,7 @@ import '../../features/subscriptions/viewmodel/my_subscription_bloc.dart';
 import '../../features/subscriptions/viewmodel/backups_bloc.dart';
 import '../../features/point_purchases/model/datasources/point_purchases_remote_datasource.dart';
 import '../../features/point_purchases/viewmodel/point_purchases_bloc.dart';
+import '../../features/auction_boosts/model/datasources/auction_boosts_remote_datasource.dart';
 import '../../features/seller_products/model/datasources/seller_products_datasource.dart';
 import '../../features/seller_products/model/datasources/real_seller_products_datasource.dart';
 import '../../features/seller_products/model/seller_products_repository.dart';
@@ -326,6 +327,9 @@ void setupDependencies() {
     () => RealPointPurchasesRemoteDataSource(sl()),
   );
   sl.registerFactory(() => PointPurchasesBloc(datasource: sl()));
+  sl.registerLazySingleton<AuctionBoostsRemoteDataSource>(
+    () => RealAuctionBoostsRemoteDataSource(sl()),
+  );
   sl.registerLazySingleton<ActivityRemoteDataSource>(
     () => RealActivityRemoteDataSource(sl()),
   );
@@ -529,5 +533,7 @@ void setupDependencies() {
   sl.registerLazySingleton<AdvertiseRepository>(
     () => AdvertiseRepositoryImpl(sl()),
   );
-  sl.registerFactory(() => AdvertiseCubit(repository: sl()));
+  sl.registerFactory(
+    () => AdvertiseCubit(repository: sl(), supportRepository: sl()),
+  );
 }

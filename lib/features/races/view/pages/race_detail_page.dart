@@ -4,9 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/constants/app_colors.dart';
+import '../../../../../core/di/injection.dart';
+import '../../../../../core/utils/file_bytes_exporter.dart';
 import '../../../../../core/utils/repaint_boundary_exporter.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../model/race_model.dart';
+import '../../model/race_results_pdf_builder.dart';
+import '../../model/races_repository.dart';
 import '../../viewmodel/races_bloc.dart';
 import '../widgets/race_results_table.dart';
 
@@ -25,6 +29,7 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
   final _repaintKey = GlobalKey();
   bool _saving = false;
   bool _sharing = false;
+  bool _pdfBusy = false;
 
   @override
   void initState() {
@@ -95,6 +100,109 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
     }
   }
 
+  // Results shown on screen are paginated (loaded incrementally as the user
+  // scrolls) — a PDF export must include the full result set regardless of
+  // how much has been loaded into view so far.
+  Future<List<RaceResultModel>> _fetchAllResults() async {
+    final repository = sl<RacesRepository>();
+    final all = <RaceResultModel>[];
+    var page = 1;
+    while (true) {
+      final result = await repository.getRaceResults(
+        widget.raceId,
+        page: page,
+      );
+      var hasMore = false;
+      result.fold((_) => hasMore = false, (p) {
+        all.addAll(p.results);
+        hasMore = p.hasMore;
+      });
+      if (!hasMore) break;
+      page++;
+    }
+    return all;
+  }
+
+  Future<void> _downloadPdf({required bool share}) async {
+    if (_pdfBusy) return;
+    final race = context.read<RacesBloc>().state.selectedRace;
+    if (race == null) return;
+    setState(() => _pdfBusy = true);
+    try {
+      final results = await _fetchAllResults();
+      final bytes = await RaceResultsPdfBuilder.build(
+        race: race,
+        results: results,
+        generatedAt: DateTime.now(),
+      );
+      if (!mounted) return;
+
+      if (share) {
+        await FileBytesExporter.share(
+          bytes,
+          fileName: 'race_${widget.raceId}',
+          extension: 'pdf',
+          mimeType: 'application/pdf',
+        );
+      } else {
+        await FileBytesExporter.saveToAppDir(
+          bytes,
+          subDir: 'pigeon_races_pdf',
+          fileName: 'race_${widget.raceId}_${DateTime.now().millisecondsSinceEpoch}',
+          extension: 'pdf',
+        );
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context).migratedText198),
+            backgroundColor: Colors.green,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).migratedText199)),
+      );
+    } finally {
+      if (mounted) setState(() => _pdfBusy = false);
+    }
+  }
+
+  Future<void> _showPdfOptions() async {
+    final l10n = AppLocalizations.of(context);
+    await showModalBottomSheet<void>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Icon(Icons.download_rounded, color: AppColors.primary),
+              title: Text(l10n.tnzylKswra),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _downloadPdf(share: false);
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.share_rounded, color: AppColors.primary),
+              title: Text(l10n.share),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _downloadPdf(share: true);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -111,6 +219,23 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
           return Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              FloatingActionButton(
+                heroTag: 'race_detail_pdf',
+                onPressed: _pdfBusy ? null : _showPdfOptions,
+                backgroundColor: Colors.white,
+                foregroundColor: AppColors.primary,
+                child: _pdfBusy
+                    ? SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          color: AppColors.primary,
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : Icon(Icons.picture_as_pdf_rounded),
+              ),
+              SizedBox(width: 12),
               FloatingActionButton(
                 heroTag: 'race_detail_share',
                 onPressed: _sharing ? null : _shareAsImage,

@@ -5,11 +5,15 @@ import 'package:image_picker/image_picker.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/di/injection.dart';
 import '../../../../core/services/cloudinary_service.dart';
 import '../../../../core/services/permission_service.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../core/widgets/ppw_button.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../pedigrees/model/pedigree_bird_model.dart';
+import '../../../pedigrees/model/pedigree_birds_repository.dart';
+import '../../../pedigrees/view/widgets/pedigree_parent_field.dart';
 import '../../../pigeon_id/view/pages/zajel_scanner_page.dart';
 import '../../../pigeon_id/view/widgets/video_source_sheet.dart';
 import '../../model/auction_bird_draft.dart';
@@ -53,6 +57,15 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
   String _gender = 'male';
   final List<AuctionBirdRaceRecordDraft> _raceRecords = [];
 
+  // Squab Pair info (spec type 4) — age + parent data, optional on every
+  // bird type, shown "if available" per spec rather than gated to one type.
+  DateTime? _birthDate;
+  int? _fatherId;
+  String _fatherLabel = '';
+  int? _motherId;
+  String _motherLabel = '';
+  late final _pedigreeRepo = sl<PedigreeBirdsRepository>();
+
   final _picker = ImagePicker();
   final List<File> _localImageFiles = [];
   final List<String> _existingImageUrls = [];
@@ -89,6 +102,36 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
     );
     _existingImageUrls.addAll(initial.mediaUrls);
     _existingVideoUrl = initial.videoUrl;
+    _birthDate = initial.birthDate;
+    _fatherId = initial.father?.id;
+    _fatherLabel = initial.father?.label ?? '';
+    _motherId = initial.mother?.id;
+    _motherLabel = initial.mother?.label ?? '';
+  }
+
+  Future<List<PedigreeBirdModel>> _searchParents(
+    String query, {
+    required String sex,
+  }) async {
+    final res = await _pedigreeRepo.listAllBirds(
+      filters: {
+        if (query.trim().isNotEmpty) 'search': query.trim(),
+        'sex': sex,
+        'ordering': '-created',
+      },
+    );
+    return res.fold((_) => <PedigreeBirdModel>[], (birds) => birds);
+  }
+
+  Future<void> _pickBirthDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _birthDate ?? now,
+      firstDate: DateTime(now.year - 10),
+      lastDate: now,
+    );
+    if (picked != null) setState(() => _birthDate = picked);
   }
 
   @override
@@ -275,6 +318,9 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
           raceRecords: List.from(_raceRecords),
           localImageFiles: List.from(_localImageFiles),
           localVideoPath: _videoLocalPath,
+          birthDate: _birthDate,
+          fatherId: _fatherId,
+          motherId: _motherId,
         ),
       );
       return;
@@ -310,6 +356,11 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
       'race_records': _raceRecords.map((r) => r.toJson()).toList(),
       'media_urls': mediaUrls,
       if (videoUrl != null && videoUrl.isNotEmpty) 'video_url': videoUrl,
+      'birth_date': _birthDate == null
+          ? null
+          : '${_birthDate!.year.toString().padLeft(4, '0')}-${_birthDate!.month.toString().padLeft(2, '0')}-${_birthDate!.day.toString().padLeft(2, '0')}',
+      'father': _fatherId,
+      'mother': _motherId,
     });
   }
 
@@ -458,6 +509,99 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
                 ],
               ),
             ],
+
+            const SizedBox(height: 16),
+            _SectionCard(
+              title: localizedText(
+                ar: 'العمر والنسب (اختياري)',
+                en: 'Age & Parentage (optional)',
+              ),
+              children: [
+                _FieldLabel(
+                  localizedText(ar: 'تاريخ الميلاد', en: 'Birth date'),
+                ),
+                InkWell(
+                  onTap: _pickBirthDate,
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    height: 48,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(
+                      color: AppColors.inputBg,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.cake_outlined,
+                          size: 18,
+                          color: _birthDate != null
+                              ? AppColors.primary
+                              : AppColors.textHint,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            _birthDate == null
+                                ? localizedText(
+                                    ar: 'اختر تاريخ الميلاد',
+                                    en: 'Select birth date',
+                                  )
+                                : '${_birthDate!.year.toString().padLeft(4, '0')}-${_birthDate!.month.toString().padLeft(2, '0')}-${_birthDate!.day.toString().padLeft(2, '0')}',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: _birthDate != null
+                                  ? AppColors.textPrimary
+                                  : AppColors.textHint,
+                            ),
+                          ),
+                        ),
+                        if (_birthDate != null)
+                          IconButton(
+                            icon: const Icon(Icons.close, size: 18),
+                            color: AppColors.textSecondary,
+                            onPressed: () =>
+                                setState(() => _birthDate = null),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                PedigreeParentField(
+                  label: AppLocalizations.of(context).pedigreeFatherLabel,
+                  sex: 'male',
+                  selectedId: _fatherId,
+                  selectedLabel: _fatherLabel,
+                  onSearch: (query) => _searchParents(query, sex: 'male'),
+                  onSelected: (b) => setState(() {
+                    _fatherId = b.id;
+                    _fatherLabel = b.ringNumber;
+                  }),
+                  onCleared: () => setState(() {
+                    _fatherId = null;
+                    _fatherLabel = '';
+                  }),
+                ),
+                const SizedBox(height: 14),
+                PedigreeParentField(
+                  label: AppLocalizations.of(context).pedigreeMotherLabel,
+                  sex: 'female',
+                  selectedId: _motherId,
+                  selectedLabel: _motherLabel,
+                  onSearch: (query) => _searchParents(query, sex: 'female'),
+                  onSelected: (b) => setState(() {
+                    _motherId = b.id;
+                    _motherLabel = b.ringNumber;
+                  }),
+                  onCleared: () => setState(() {
+                    _motherId = null;
+                    _motherLabel = '';
+                  }),
+                ),
+              ],
+            ),
 
             const SizedBox(height: 16),
 

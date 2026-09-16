@@ -16,6 +16,7 @@ import '../../../../core/widgets/price_text.dart';
 import '../../../auth/viewmodel/auth_bloc.dart';
 import '../../../chat/view/pages/chat_room_page.dart';
 import '../../../chat/viewmodel/chat_bloc.dart';
+import '../../../payments/model/payments_repository.dart';
 import '../../../payments/view/pages/payments_page.dart';
 import '../../../promotions/view/widgets/promotion_grant_picker.dart';
 import '../../model/auction_item_model.dart';
@@ -200,8 +201,34 @@ class _AuctionWonView extends StatelessWidget {
     }
 
     if (item.isSold) {
-      // مشروط: sold بعد اعتماد الدفع النهائي = اكتمل البيع ونُقلت الملكية
-      if (item.isConditional && item.depositPaidAt != null) {
+      // Payment approved but ownership hasn't moved yet — it waits for the
+      // buyer to confirm they physically received the bird (spec §3.9).
+      if (item.isPaymentApproved && !item.isReceiptConfirmed) {
+        return [
+          _InfoBanner(
+            icon: Icons.local_shipping_outlined,
+            color: AppColors.primary,
+            title: localizedText(
+              ar: 'بانتظار تأكيد الاستلام',
+              en: 'Awaiting your receipt confirmation',
+            ),
+            body: localizedText(
+              ar: 'تمت الموافقة على الدفع. تواصل مع البائع عبر الدردشة '
+                  'لتنسيق الاستلام، ثم اضغط "تأكيد الاستلام" بمجرد استلام '
+                  'الطائر فعلياً لنقل الملكية إليك.',
+              en: 'Payment was approved. Contact the seller in chat to '
+                  'arrange collection, then tap "Confirm Receipt" once you '
+                  'actually have the bird to transfer ownership to you.',
+            ),
+          ),
+          const SizedBox(height: 12),
+          _ConfirmReceiptButton(item: item),
+          const SizedBox(height: 12),
+          _ViewPaymentsButton(itemId: item.id),
+        ];
+      }
+      // اكتمل البيع فعلياً: الدفع معتمد وتم تأكيد الاستلام ونُقلت الملكية
+      if (item.isPaymentApproved && item.isReceiptConfirmed) {
         return [
           _InfoBanner(
             icon: Icons.emoji_events_rounded,
@@ -213,7 +240,7 @@ class _AuctionWonView extends StatelessWidget {
           _ViewPaymentsButton(itemId: item.id),
         ];
       }
-      // فوري: بانتظار الدفع الكامل أو مراجعة البائع
+      // بانتظار الدفع الكامل أو مراجعة البائع
       return [
         if (item.finalPaymentDueAt != null) ...[
           _FinalDeadlineCard(deadline: item.finalPaymentDueAt!),
@@ -1273,6 +1300,16 @@ class _PayButton extends StatelessWidget {
                   selectedGrantId: selectedGrantId,
                   onSelected: (id) => setState(() => selectedGrantId = id),
                   currency: item.currency,
+                  isEligible: (grant) => grant.isEligibleFor(
+                    currency: item.currency,
+                    amount: amount,
+                  ),
+                  // If this auction's post-raffle draw won the buyer a
+                  // discount, suggest it by default here — they can still
+                  // swap it for another grant or pay without one.
+                  preferredGrantMatcher: (grant) =>
+                      grant.sourceType == 'auction_raffle_prize' &&
+                      grant.sourceId == item.auctionId.toString(),
                 ),
                 const PaymentProcessStepsCard(),
               ],
@@ -1341,6 +1378,75 @@ class _PayButton extends StatelessWidget {
           backgroundColor: item.winnerPaymentRequestId != null
               ? AppColors.primary
               : AppColors.blue,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          elevation: 0,
+        ),
+      ),
+    );
+  }
+}
+
+class _ConfirmReceiptButton extends StatefulWidget {
+  final AuctionItemModel item;
+  const _ConfirmReceiptButton({required this.item});
+
+  @override
+  State<_ConfirmReceiptButton> createState() => _ConfirmReceiptButtonState();
+}
+
+class _ConfirmReceiptButtonState extends State<_ConfirmReceiptButton> {
+  bool _submitting = false;
+
+  Future<void> _confirm() async {
+    final requestId = widget.item.winnerPaymentRequestId;
+    if (requestId == null) return;
+    setState(() => _submitting = true);
+    final result = await sl<PaymentsRepository>().confirmReceipt(requestId);
+    if (!mounted) return;
+    setState(() => _submitting = false);
+    result.fold(
+      (f) => ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(f.message), backgroundColor: AppColors.error),
+      ),
+      (_) => context.read<AuctionWinsBloc>().add(
+        AuctionWinLoadRequested(widget.item.id),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      height: 50,
+      child: ElevatedButton.icon(
+        onPressed: _submitting ? null : _confirm,
+        icon: _submitting
+            ? const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white,
+                ),
+              )
+            : const Icon(
+                Icons.check_circle_outline_rounded,
+                color: Colors.white,
+                size: 18,
+              ),
+        label: Text(
+          localizedText(ar: 'تأكيد الاستلام', en: 'Confirm Receipt'),
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 15,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.primary,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),

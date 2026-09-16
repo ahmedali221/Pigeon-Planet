@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../viewmodel/home_bloc.dart';
 import '../widgets/home_hero_banner.dart';
+import '../widgets/home_lazy_section.dart';
 import '../widgets/home_section_skeletons.dart';
 import '../widgets/home_seller_dashboard_section.dart';
 import '../widgets/home_seller_market_auctions_section.dart';
@@ -51,31 +53,63 @@ class SellerHomeBody extends StatelessWidget {
         ),
         const SizedBox(height: 20),
 
-        // Seller's own auctions
-        HomeSellerMarketAuctionsSection(
-          auctions: myAuctions,
-          isLoading: homeState.sellerPrivateLoading,
-        ),
-        const SizedBox(height: 20),
-
-        // Seller's own listed birds
-        HomeStoreBirdsSection(
-          birds: homeState.myBirds,
-          isLoading: homeState.sellerPrivateLoading,
-          isSellerView: true,
-          onViewAll: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => SellerMyBirdsPage()),
+        // Seller's own auctions + listed birds — share one fetch
+        // (sellerPrivateLoading), so one lazy trigger for both instead of
+        // firing the same load twice if they scroll into view together.
+        HomeLazySection(
+          visibilityKey: 'home_seller_private',
+          placeholder: Column(
+            children: [
+              HomeSellerMarketAuctionsSection(
+                auctions: const [],
+                isLoading: true,
+              ),
+              const SizedBox(height: 20),
+              const HomeStoreBirdsSection(
+                birds: [],
+                isLoading: true,
+                isSellerView: true,
+              ),
+            ],
+          ),
+          onVisible: () => context.read<HomeBloc>().add(
+            const HomeSectionRequested(
+              HomeSection.sellerPrivate,
+              isSeller: true,
+            ),
+          ),
+          builder: (_) => Column(
+            children: [
+              HomeSellerMarketAuctionsSection(
+                auctions: myAuctions,
+                isLoading: homeState.sellerPrivateLoading,
+              ),
+              const SizedBox(height: 20),
+              HomeStoreBirdsSection(
+                birds: homeState.myBirds,
+                isLoading: homeState.sellerPrivateLoading,
+                isSellerView: true,
+                onViewAll: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => SellerMyBirdsPage()),
+                ),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 20),
 
-        // Seller's non-bird products — keyed by the active room so
-        // switching rooms tears down and recreates its internal bloc
-        // (SellerProductsBloc lives in a BlocProvider created inside this
-        // widget, independent of HomeBloc's own refresh cycle, so nothing
-        // else tells it to refetch when the active room changes).
-        HomeSellerMarketProductsSection(key: ValueKey(activeProfileId)),
+        // Seller's non-bird products — lazy (this widget owns its own bloc
+        // and fetches at construction time, so it isn't built at all until
+        // visible). Keyed by the active room so switching rooms tears down
+        // and recreates its internal bloc (nothing else tells it to
+        // refetch when the active room changes).
+        HomeLazySection(
+          visibilityKey: 'home_seller_products_$activeProfileId',
+          placeholder: const HomeSellerProductsSkeleton(),
+          builder: (_) =>
+              HomeSellerMarketProductsSection(key: ValueKey(activeProfileId)),
+        ),
         const SizedBox(height: 20),
 
         // Error banner

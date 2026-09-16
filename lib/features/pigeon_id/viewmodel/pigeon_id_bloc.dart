@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../shared/widgets/payment_methods_editor.dart';
 import '../model/pigeon_model.dart';
 import '../model/pigeon_repository.dart';
 
@@ -39,6 +40,7 @@ class PigeonIdBloc extends Bloc<PigeonIdEvent, PigeonIdState> {
     on<PigeonIdDeleteRequested>(_onDeleteRequested);
     on<PigeonIdStatusChanged>(_onStatusChanged);
     on<PigeonIdMarketListedChanged>(_onMarketListedChanged);
+    on<PigeonIdPaymentMethodsChanged>(_onPaymentMethodsChanged);
   }
 
   void _onRingNumberChanged(
@@ -115,6 +117,11 @@ class PigeonIdBloc extends Bloc<PigeonIdEvent, PigeonIdState> {
     emit(state.copyWith(isMarketListed: event.value));
   }
 
+  void _onPaymentMethodsChanged(
+      PigeonIdPaymentMethodsChanged event, Emitter<PigeonIdState> emit) {
+    emit(state.copyWith(paymentMethods: event.value));
+  }
+
   Future<void> _onSubmitted(
       PigeonIdSubmitted event, Emitter<PigeonIdState> emit) async {
     if (!state.isReadyToSubmit) return;
@@ -129,6 +136,7 @@ class PigeonIdBloc extends Bloc<PigeonIdEvent, PigeonIdState> {
       approximatePrice: double.tryParse(state.approximatePrice),
       description: state.description,
       isMarketListed: state.isMarketListed,
+      paymentMethods: nonEmptyPaymentMethods(state.paymentMethods),
       status: state.birdStatus,
       photoPaths: state.photoPaths,
       videoPath: state.videoPath,
@@ -186,6 +194,7 @@ class PigeonIdBloc extends Bloc<PigeonIdEvent, PigeonIdState> {
           : '',
       birdStatus: p.status,
       isMarketListed: p.isMarketListed,
+      paymentMethods: p.paymentMethods,
       savedBird: p,
     ));
   }

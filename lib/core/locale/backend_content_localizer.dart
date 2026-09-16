@@ -367,7 +367,6 @@ class BackendContentLocalizer {
             ? (arabic ? 'عملات PP' : 'PP Coins')
             : (arabic ? '$pointsAmount عملة PP' : '$pointsAmount PP Coins'),
       'discount_offer' => arabic ? 'عرض خصم' : 'Discount offer',
-      'cashback_offer' => arabic ? 'عرض كاش باك' : 'Cashback offer',
       'badge' => badgeName(badgeType: badgeType ?? '', backendValue: ''),
       'free_pedigree_upload' => arabic ? 'رفع نسب مجاني' : 'Free pedigree upload',
       'free_pedigree_scan' => arabic ? 'مسح نسب مجاني' : 'Free pedigree scan',
@@ -395,10 +394,6 @@ class BackendContentLocalizer {
         arabic
             ? 'اربح عرض خصم يمكنك استخدامه في المنصة.'
             : 'Win a discount offer to use on the platform.',
-      'cashback_offer' =>
-        arabic
-            ? 'اربح عرض كاش باك يضاف إلى حسابك.'
-            : 'Win a cashback offer for your account.',
       'badge' =>
         arabic
             ? 'اربح شارة جديدة تظهر في ملفك الشخصي.'

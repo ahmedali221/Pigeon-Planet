@@ -9,12 +9,20 @@ import '../../auctions/view/pages/auction_item_detail_page.dart';
 import '../../auctions/view/pages/auction_won_page.dart';
 import '../../auctions/viewmodel/auctions_bloc.dart';
 import '../../auth/viewmodel/auth_bloc.dart';
+import '../../cart/view/pages/order_detail_page.dart';
+import '../../cart/viewmodel/cart_bloc.dart';
 import '../../chat/view/pages/chat_room_page.dart';
 import '../../chat/viewmodel/chat_bloc.dart';
+import '../../complaints/view/pages/complaint_detail_page.dart';
+import '../../complaints/viewmodel/complaints_bloc.dart';
+import '../../complaints/viewmodel/complaints_event.dart';
+import '../../complaints/viewmodel/complaints_state.dart';
 import '../../feed/viewmodel/feed_bloc.dart';
 import '../../loyalty/view/widgets/welcome_prize_sheet.dart';
 import '../../payments/view/pages/payments_page.dart';
 import '../../pedigrees/view/pages/my_birds_page.dart';
+import '../../ratings/view/pages/rate_party_page.dart';
+import '../../ratings/view/widgets/ratings_section.dart';
 import '../../subscriptions/view/pages/my_subscription_page.dart';
 import '../../transfers/view/pages/loft_addition_requests_page.dart';
 import '../model/notification_model.dart';
@@ -106,6 +114,54 @@ class NotificationRouter {
         );
         return true;
 
+      // ── طلب دفع مُعتمد لكن بانتظار تأكيد الاستلام: المشتري لسه عنده إجراء
+      //    مطلوب داخل التطبيق (تأكيد الاستلام) فيفتح صفحة الطلب/الفوز نفسها
+      //    مباشرة، مش الدردشة (بخلاف paymentRequestApproved تحت) ─────────
+      case NotificationType.paymentAwaitingHandoff:
+        final requestType = notification.metadata['request_type'] as String?;
+        if (requestType == 'auction') {
+          final itemId =
+              (notification.metadata['auction_item_id'] as num?)?.toInt();
+          if (itemId == null) return false;
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => AuctionWonPage(itemId: itemId)),
+          );
+          return true;
+        }
+        final orderId = (notification.metadata['order_id'] as num?)?.toInt();
+        if (orderId == null) return false;
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => BlocProvider.value(
+              value: sl<CartBloc>(),
+              child: OrderDetailPage(orderId: orderId),
+            ),
+          ),
+        );
+        return true;
+
+      // ── الصفقة اكتملت فعلياً (بعد تأكيد الاستلام): فتح شاشة تقييم الطرف
+      //    الآخر في هذه الصفقة تحديداً ────────────────────────────────────
+      case NotificationType.dealCompletedRatingAvailable:
+        final actor = notification.actorProfile;
+        if (actor == null) return false;
+        final targetType = actor.type == 'seller'
+            ? RatingTargetType.seller
+            : RatingTargetType.customer;
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => RatePartyPage(
+              targetType: targetType,
+              targetId: actor.id,
+              partnerName: actor.nickname ?? '',
+            ),
+          ),
+        );
+        return true;
+
       // ── طلب دفع مُعتمد: فتح الدردشة مع الطرف الآخر مباشرة للتنسيق ───────
       case NotificationType.paymentRequestApproved:
         final actor = notification.actorProfile;
@@ -189,6 +245,20 @@ class NotificationRouter {
         );
         return true;
 
+      // ── تحديث حالة الشكوى (قيد المراجعة/حل/رفض/إعادة فتح): فتح الشكوى نفسها
+      //    لعرض تعليق الإدارة مباشرة ─────────────────────────────────────
+      case NotificationType.complaintStatusUpdated:
+      case NotificationType.complaintCreated:
+        final complaintId = objectId;
+        if (complaintId == null) return false;
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => _ComplaintLoaderPage(complaintId: complaintId),
+          ),
+        );
+        return true;
+
       // ── تغيّر صلاحية الوصول لقالب شهادة أو قوالب الاشتراك ─────────────────
       case NotificationType.pedigreeTemplateAccessGranted:
       case NotificationType.pedigreeTemplateAccessRevoked:
@@ -221,6 +291,84 @@ class NotificationRouter {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => _AuctionItemLoaderPage(itemId: itemId)),
+    );
+  }
+}
+
+/// يحمّل الشكوى بمعرفها ثم يفتح صفحة تفاصيلها — يُستخدم للوصول العميق من
+/// إشعار "تحديث حالة الشكوى" حيث لا يتوفر سوى معرّف الشكوى.
+class _ComplaintLoaderPage extends StatelessWidget {
+  final int complaintId;
+  const _ComplaintLoaderPage({required this.complaintId});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) =>
+          sl<ComplaintsBloc>()..add(ComplaintDetailRequested(complaintId)),
+      child: BlocConsumer<ComplaintsBloc, ComplaintsState>(
+        listenWhen: (p, c) => p.status != c.status,
+        listener: (context, state) {},
+        builder: (context, state) {
+          if (state.status == ComplaintsStatus.error) {
+            final l = AppLocalizations.of(context);
+            return Scaffold(
+              backgroundColor: AppColors.pageBackground,
+              appBar: AppBar(
+                backgroundColor: AppColors.primary,
+                iconTheme: const IconThemeData(color: Colors.white),
+              ),
+              body: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.error_outline,
+                        size: 48,
+                        color: AppColors.error,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        state.errorMessage ?? l.errorOccurred,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      ElevatedButton(
+                        onPressed: () => context
+                            .read<ComplaintsBloc>()
+                            .add(ComplaintDetailRequested(complaintId)),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white,
+                        ),
+                        child: Text(l.retry),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }
+
+          final complaint = state.selectedComplaint;
+          if (complaint == null || complaint.id != complaintId) {
+            return Scaffold(
+              backgroundColor: AppColors.pageBackground,
+              body: const Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
+              ),
+            );
+          }
+
+          return ComplaintDetailPage(initialComplaint: complaint);
+        },
+      ),
     );
   }
 }

@@ -28,7 +28,6 @@ class AppValidators {
     return (value) {
       if (value == null || value.trim().isEmpty) return l.fieldRequiredError;
       if (value.length < 8) return l.passwordTooShortError;
-      if (RegExp(r'^\d+$').hasMatch(value)) return l.passwordAllNumericError;
       return null;
     };
   }
@@ -40,7 +39,7 @@ class AppValidators {
     final l = AppLocalizations.of(context);
     return (value) {
       if (value == null || value.trim().isEmpty) return l.fieldRequiredError;
-      if (value != getOriginal()) return l.passwordsDoNotMatchError;
+      if (value.trim() != getOriginal().trim()) return l.passwordsDoNotMatchError;
       return null;
     };
   }

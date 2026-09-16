@@ -16,6 +16,8 @@ class PromotionGrantPicker extends StatefulWidget {
     required this.selectedGrantId,
     required this.onSelected,
     this.currency,
+    this.isEligible,
+    this.preferredGrantMatcher,
   });
 
   final int? selectedGrantId;
@@ -26,12 +28,26 @@ class PromotionGrantPicker extends StatefulWidget {
   /// re-validates eligibility regardless.
   final String? currency;
 
+  /// Optional full eligibility check (currency, minimum order price,
+  /// target scope) against the purchase being made — see
+  /// [UserPromotionGrantModel.isEligibleFor]. When omitted, only [currency]
+  /// filtering (if set) applies.
+  final bool Function(UserPromotionGrantModel grant)? isEligible;
+
+  /// Optional match for the grant that should come pre-selected the first
+  /// time eligible grants load (e.g. the discount just won from this
+  /// auction's post-raffle prize) — the user can still change or clear the
+  /// selection afterwards. Only applied once per picker instance, and only
+  /// when nothing is already selected.
+  final bool Function(UserPromotionGrantModel grant)? preferredGrantMatcher;
+
   @override
   State<PromotionGrantPicker> createState() => _PromotionGrantPickerState();
 }
 
 class _PromotionGrantPickerState extends State<PromotionGrantPicker> {
   late final Future<List<UserPromotionGrantModel>> _future;
+  bool _autoSelectAttempted = false;
 
   @override
   void initState() {
@@ -44,7 +60,8 @@ class _PromotionGrantPickerState extends State<PromotionGrantPicker> {
                 g.isActive &&
                 (widget.currency == null ||
                     g.discountCurrency == null ||
-                    g.discountCurrency == widget.currency),
+                    g.discountCurrency == widget.currency) &&
+                (widget.isEligible?.call(g) ?? true),
           )
           .toList(),
     );
@@ -57,7 +74,32 @@ class _PromotionGrantPickerState extends State<PromotionGrantPicker> {
       future: _future,
       builder: (context, snap) {
         final grants = snap.data ?? const [];
-        if (snap.connectionState != ConnectionState.done || grants.isEmpty) {
+        if (snap.connectionState != ConnectionState.done) {
+          return const SizedBox.shrink();
+        }
+        // A previously selected grant may have been consumed elsewhere
+        // (another purchase, another device) while this dialog was open.
+        // Drop the stale selection instead of letting the user resubmit it.
+        if (widget.selectedGrantId != null &&
+            !grants.any((g) => g.id == widget.selectedGrantId)) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) widget.onSelected(null);
+          });
+        }
+        if (!_autoSelectAttempted &&
+            widget.selectedGrantId == null &&
+            widget.preferredGrantMatcher != null) {
+          _autoSelectAttempted = true;
+          final preferred = grants
+              .where(widget.preferredGrantMatcher!)
+              .firstOrNull;
+          if (preferred != null) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) widget.onSelected(preferred.id);
+            });
+          }
+        }
+        if (grants.isEmpty) {
           return const SizedBox.shrink();
         }
         return Container(
@@ -77,6 +119,14 @@ class _PromotionGrantPickerState extends State<PromotionGrantPicker> {
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                l.discountGrantsPersonalHint,
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: AppColors.textSecondary,
                 ),
               ),
               const SizedBox(height: 8),

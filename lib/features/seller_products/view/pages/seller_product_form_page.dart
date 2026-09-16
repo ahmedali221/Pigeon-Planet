@@ -8,6 +8,7 @@ import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
 import '../../../../../core/services/permission_service.dart';
 import '../../../../../core/services/cloudinary_service.dart';
+import '../../../../shared/widgets/payment_methods_editor.dart';
 import '../../../subscription/model/datasources/subscription_packages_remote_datasource.dart';
 import '../../../subscription/model/subscription_package_model.dart';
 import '../../../subscription/view/pages/packages_page.dart';
@@ -39,6 +40,7 @@ class _SellerProductFormPageState extends State<SellerProductFormPage> {
   String _selectedCategory = 'accessories';
   bool _isMarketListed = true;
   String _selectedStatus = 'available';
+  Map<String, String> _paymentMethods = {};
 
   // Images: local paths (new picks) + existing URLs (edit mode)
   final List<String> _imagePaths = [];
@@ -64,6 +66,7 @@ class _SellerProductFormPageState extends State<SellerProductFormPage> {
       _isMarketListed = p.isMarketListed;
       _selectedStatus = p.status;
       _imagePaths.addAll(p.imageUrls);
+      _paymentMethods = Map<String, String>.from(p.paymentMethods);
     }
     if (!widget.isEdit) {
       _activePackagesFuture = sl<SubscriptionPackagesRemoteDataSource>()
@@ -310,6 +313,17 @@ class _SellerProductFormPageState extends State<SellerProductFormPage> {
                     ),
                     SizedBox(height: 20),
 
+                    // ── Payment methods ─────────────────────────────────────
+                    _SectionLabel(localizedText(
+                        ar: 'طرق الدفع المتاحة للشراء',
+                        en: 'Payment methods for buyers')),
+                    SizedBox(height: 8),
+                    PaymentMethodsEditor(
+                      value: _paymentMethods,
+                      onChanged: (v) => setState(() => _paymentMethods = v),
+                    ),
+                    SizedBox(height: 20),
+
                     // ── Package selector (create only) ────────────────────
                     if (!widget.isEdit) ...[
                       _SectionLabel(AppLocalizations.of(context).packageLabel2),
@@ -423,6 +437,7 @@ class _SellerProductFormPageState extends State<SellerProductFormPage> {
           isMarketListed: _isMarketListed,
           status: _selectedStatus,
           imageUrls: imageUrls,
+          paymentMethods: nonEmptyPaymentMethods(_paymentMethods),
         ),
       ));
     } else {
@@ -436,6 +451,7 @@ class _SellerProductFormPageState extends State<SellerProductFormPage> {
           isMarketListed: _isMarketListed,
           imageUrls: imageUrls,
           sellerPackageId: _selectedPackageId,
+          paymentMethods: nonEmptyPaymentMethods(_paymentMethods),
         ),
       ));
     }

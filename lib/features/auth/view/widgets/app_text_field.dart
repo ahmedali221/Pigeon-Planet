@@ -14,6 +14,8 @@ class AppTextField extends StatelessWidget {
   final bool enabled;
   final int maxLines;
   final void Function(String)? onChanged;
+  final bool autocorrect;
+  final bool enableSuggestions;
 
   const AppTextField({
     super.key,
@@ -29,6 +31,8 @@ class AppTextField extends StatelessWidget {
     this.enabled = true,
     this.maxLines = 1,
     this.onChanged,
+    this.autocorrect = true,
+    this.enableSuggestions = true,
   });
 
   @override
@@ -53,6 +57,8 @@ class AppTextField extends StatelessWidget {
           enabled: enabled,
           maxLines: maxLines,
           onChanged: onChanged,
+          autocorrect: autocorrect,
+          enableSuggestions: enableSuggestions,
           textAlign: TextAlign.start,
           decoration: InputDecoration(
             hintText: hint,
@@ -99,6 +105,8 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
       controller: widget.controller,
       validator: widget.validator,
       obscureText: _obscure,
+      autocorrect: false,
+      enableSuggestions: false,
       suffixIcon: IconButton(
         icon: Icon(
           _obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,

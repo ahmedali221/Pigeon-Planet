@@ -55,6 +55,8 @@ class PaymentRequestModel {
   final DateTime? approvedAt;
   final DateTime? rejectedAt;
   final String? paymentProofUrl;
+  final String? paymentMethod;
+  final Map<String, String> assetPaymentMethods;
   // Deposit context for conditional-auction balance payments: `amount` above
   // is already the balance owed, these explain the split against the full bid.
   final double? winningBid;
@@ -84,6 +86,8 @@ class PaymentRequestModel {
     this.approvedAt,
     this.rejectedAt,
     this.paymentProofUrl,
+    this.paymentMethod,
+    this.assetPaymentMethods = const {},
     this.winningBid,
     this.depositTierDays,
     this.depositAmount,
@@ -158,6 +162,12 @@ class PaymentRequestModel {
       approvedAt: DateTime.tryParse(json['approved_at'] as String? ?? ''),
       rejectedAt: DateTime.tryParse(json['rejected_at'] as String? ?? ''),
       paymentProofUrl: json['payment_proof'] as String?,
+      paymentMethod: (json['payment_method'] as String?)?.isEmpty == true
+          ? null
+          : json['payment_method'] as String?,
+      assetPaymentMethods: (asset?['payment_methods'] as Map<String, dynamic>?)
+              ?.map((k, v) => MapEntry(k, v.toString())) ??
+          const {},
       winningBid: json['winning_bid'] != null
           ? double.tryParse(json['winning_bid'].toString())
           : null,

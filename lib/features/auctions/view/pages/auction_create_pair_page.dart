@@ -269,6 +269,9 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
         if (_bird1UploadedVideoUrl != null &&
             _bird1UploadedVideoUrl!.isNotEmpty)
           'video_url': _bird1UploadedVideoUrl,
+        if (_bird1!.birthDateIso != null) 'birth_date': _bird1!.birthDateIso,
+        if (_bird1!.fatherId != null) 'father': _bird1!.fatherId,
+        if (_bird1!.motherId != null) 'mother': _bird1!.motherId,
       }),
     );
   }
@@ -288,6 +291,9 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
         if (_bird2UploadedVideoUrl != null &&
             _bird2UploadedVideoUrl!.isNotEmpty)
           'video_url': _bird2UploadedVideoUrl,
+        if (_bird2!.birthDateIso != null) 'birth_date': _bird2!.birthDateIso,
+        if (_bird2!.fatherId != null) 'father': _bird2!.fatherId,
+        if (_bird2!.motherId != null) 'mother': _bird2!.motherId,
       }),
     );
   }

@@ -67,3 +67,38 @@ class SellerCommentSubmitted extends RatingsEvent {
   @override
   List<Object?> get props => [sellerId, text];
 }
+
+class CustomerRatingsLoadRequested extends RatingsEvent {
+  final int customerId;
+  const CustomerRatingsLoadRequested(this.customerId);
+  @override
+  List<Object?> get props => [customerId];
+}
+
+class CustomerRatingsLoadMoreRequested extends RatingsEvent {
+  final int customerId;
+  const CustomerRatingsLoadMoreRequested(this.customerId);
+  @override
+  List<Object?> get props => [customerId];
+}
+
+class CustomerRatingSubmitted extends RatingsEvent {
+  final int customerId;
+  final int stars;
+  final String? commentText;
+  const CustomerRatingSubmitted({
+    required this.customerId,
+    required this.stars,
+    this.commentText,
+  });
+  @override
+  List<Object?> get props => [customerId, stars, commentText];
+}
+
+class CustomerCommentSubmitted extends RatingsEvent {
+  final int customerId;
+  final String text;
+  const CustomerCommentSubmitted({required this.customerId, required this.text});
+  @override
+  List<Object?> get props => [customerId, text];
+}

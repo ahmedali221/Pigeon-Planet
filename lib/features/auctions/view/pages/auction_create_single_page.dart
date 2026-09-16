@@ -223,6 +223,9 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
           'approximate_price': draft.approximatePrice,
         'media_urls': mediaUrls,
         if (videoUrl != null && videoUrl.isNotEmpty) 'video_url': videoUrl,
+        if (draft.birthDateIso != null) 'birth_date': draft.birthDateIso,
+        if (draft.fatherId != null) 'father': draft.fatherId,
+        if (draft.motherId != null) 'mother': draft.motherId,
       }),
     );
   }

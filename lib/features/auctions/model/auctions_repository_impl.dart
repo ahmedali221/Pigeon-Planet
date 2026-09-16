@@ -26,8 +26,10 @@ class AuctionsRepositoryImpl implements AuctionsRepository {
       _wrap(() => _dataSource.getAuctions(page: page));
 
   @override
-  Future<Either<Failure, List<AuctionModel>>> getActiveAuctions() =>
-      _wrap(() => _dataSource.getActiveAuctions());
+  Future<Either<Failure, List<AuctionModel>>> getActiveAuctions({
+    int maxPages = 20,
+  }) =>
+      _wrap(() => _dataSource.getActiveAuctions(maxPages: maxPages));
 
   @override
   Future<Either<Failure, List<AuctionModel>>> getRoomAuctions({
@@ -36,8 +38,10 @@ class AuctionsRepositoryImpl implements AuctionsRepository {
   }) => _wrap(() => _dataSource.getRoomAuctions(ownerId: ownerId, status: status));
 
   @override
-  Future<Either<Failure, List<AuctionModel>>> getUpcomingAuctions() =>
-      _wrap(() => _dataSource.getUpcomingAuctions());
+  Future<Either<Failure, List<AuctionModel>>> getUpcomingAuctions({
+    int maxPages = 20,
+  }) =>
+      _wrap(() => _dataSource.getUpcomingAuctions(maxPages: maxPages));
 
   @override
   Future<Either<Failure, List<AuctionModel>>> getEndingSoon({int minutes = 60}) =>

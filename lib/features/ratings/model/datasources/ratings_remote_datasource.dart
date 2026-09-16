@@ -27,4 +27,15 @@ abstract class RatingsRemoteDataSource {
     required int sellerId,
     required String text,
   });
+  Future<RatingPageResult> getCustomerRatings(int customerId, {int page = 1});
+  Future<void> createCustomerRating({
+    required int customerId,
+    required int stars,
+    String? commentText,
+  });
+  Future<CommentPageResult> getCustomerComments(int customerId, {int page = 1});
+  Future<void> createCustomerComment({
+    required int customerId,
+    required String text,
+  });
 }

@@ -32,12 +32,14 @@ class MarketPaymentCreateRequested extends PaymentsEvent {
   final int orderItemId;
   final String? buyerNote;
   final PlatformFile? proofFile;
+  final String? paymentMethod;
 
   const MarketPaymentCreateRequested(this.orderItemId,
-      {this.buyerNote, this.proofFile});
+      {this.buyerNote, this.proofFile, this.paymentMethod});
 
   @override
-  List<Object?> get props => [orderItemId, buyerNote, proofFile?.path];
+  List<Object?> get props =>
+      [orderItemId, buyerNote, proofFile?.path, paymentMethod];
 }
 
 class PaymentBuyerNoteUpdateRequested extends PaymentsEvent {

@@ -42,13 +42,15 @@ class RealAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
   }
 
   /// The lifecycle endpoints (active/upcoming) back entire page sections, so
-  /// they must return the full set — walk every page instead of just the
-  /// first. Capped as a runaway guard (20 pages × 20 items = 400 auctions).
+  /// by default they must return the full set — walk every page instead of
+  /// just the first. Capped as a runaway guard (20 pages × 20 items = 400
+  /// auctions). Callers that only need a teaser (e.g. Home) pass a smaller
+  /// [maxPages] to avoid pulling the full marketplace on every load.
   Future<List<AuctionModel>> _fetchAllPages(
     String path, {
     Map<String, dynamic>? queryParameters,
+    int maxPages = 20,
   }) async {
-    const maxPages = 20;
     final all = <AuctionModel>[];
     for (var page = 1; page <= maxPages; page++) {
       final response = await _dio.get(
@@ -72,8 +74,8 @@ class RealAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
   }
 
   @override
-  Future<List<AuctionModel>> getActiveAuctions() =>
-      _fetchAllPages(ApiConstants.auctionsActive);
+  Future<List<AuctionModel>> getActiveAuctions({int maxPages = 20}) =>
+      _fetchAllPages(ApiConstants.auctionsActive, maxPages: maxPages);
 
   @override
   Future<List<AuctionModel>> getRoomAuctions({
@@ -85,8 +87,8 @@ class RealAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
   );
 
   @override
-  Future<List<AuctionModel>> getUpcomingAuctions() =>
-      _fetchAllPages(ApiConstants.auctionsUpcoming);
+  Future<List<AuctionModel>> getUpcomingAuctions({int maxPages = 20}) =>
+      _fetchAllPages(ApiConstants.auctionsUpcoming, maxPages: maxPages);
 
   @override
   Future<List<AuctionModel>> getEndingSoon({int minutes = 60}) async {

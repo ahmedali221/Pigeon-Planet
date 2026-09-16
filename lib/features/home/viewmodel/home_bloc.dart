@@ -45,6 +45,12 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   // in flight) can race and have its stale results overwrite fresher ones.
   int _loadGeneration = 0;
 
+  // Sections whose data has been requested at least once this session (via
+  // HomeLazySection scrolling into view). Persists across refreshes so a
+  // pull-to-refresh knows which lazy sections are actually on screen and
+  // worth re-fetching — sections never scrolled to stay deferred.
+  final Set<HomeSection> _requestedSections = {};
+
   HomeBloc({
     required AuctionsRepository auctionsRepository,
     required SellerHomeRemoteDataSource sellerHomeRemote,
@@ -61,6 +67,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
        super(const HomeState()) {
     on<HomeStarted>(_onStarted);
     on<HomeRefreshRequested>(_onStarted);
+    on<HomePointsRefreshRequested>(_onPointsRefresh);
+    on<HomeSectionRequested>(_onSectionRequested);
     on<_NotificationsUpdated>(_onNotificationsUpdated);
     on<_ActivationUpdated>(_onActivationUpdated);
     _notificationsSub = _notificationsCubit.stream.listen(
@@ -99,41 +107,91 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     // bloc would otherwise notice approval happened mid-session.
     _activationCubit.refresh();
 
-    // Immediately render the page with skeletons in every section.
+    // Only show a section's skeleton when it has no data yet (first load).
+    // A refresh (pull-to-refresh, or one of the several minor UI actions
+    // that dispatch HomeRefreshRequested) keeps existing content on screen
+    // and swaps it in place once fresh data arrives — flipping every flag
+    // back to true unconditionally used to flash every section blank on
+    // each refresh, which for the video-backed announcement banner meant
+    // tearing down and recreating its player on every single refresh.
     emit(
       state.copyWith(
         status: HomeStatus.loading,
         clearError: true,
-        activeAuctionsLoading: true,
-        endingSoonLoading: true,
-        comingSoonLoading: true,
-        sellersLoading: true,
-        announcementsLoading: true,
-        summaryLoading: true,
-        sellerPrivateLoading: isSeller,
-        featuredBirdsLoading: true,
+        // Active/ending-soon/upcoming auctions, breeders, and featured
+        // birds are CustomerHomeBody-only sections — SellerHomeBody never
+        // renders them, so a seller never needs these loading either.
+        activeAuctionsLoading: !isSeller && state.activeAuctions.isEmpty,
+        endingSoonLoading: !isSeller && state.endingSoonAuctions.isEmpty,
+        comingSoonLoading: !isSeller && state.comingSoonAuctions.isEmpty,
+        sellersLoading: !isSeller && state.sellers.isEmpty,
+        announcementsLoading: state.announcements.isEmpty,
+        summaryLoading:
+            state.sellerSummary == null && state.customerSummary == null,
+        sellerPrivateLoading:
+            isSeller && state.myBirds.isEmpty && state.myAuctions.isEmpty,
+        featuredBirdsLoading: !isSeller && state.featuredBirds.isEmpty,
         isProfilePending: _activationCubit.state,
       ),
     );
 
-    // Fire all independent sections in parallel — each emits as soon as it resolves.
-    await Future.wait([
-      _loadActiveAuctions(emit, isCurrent),
-      _loadEndingSoon(emit, isCurrent),
-      _loadComingSoon(emit, isCurrent),
-      _loadSellers(emit, isCurrent),
+    // Announcements (hero banner) and summary (points/dashboard) are the
+    // only things above the fold on both homepages — always fetch them.
+    // Every other section is lazy (see HomeLazySection): its data isn't
+    // fetched at all until the user scrolls it into view. On a refresh,
+    // re-fetch whichever lazy sections have already been scrolled to at
+    // least once — sections never visited stay deferred.
+    final sectionLoaders = <Future<void>>[
       _loadAnnouncements(emit, isCurrent),
       _loadSummary(emit, isSeller, isCurrent),
-      _loadFeaturedBirds(emit, isCurrent),
-    ]);
-
-    // Seller-only private data (sequential by design — birds before auctions).
-    if (isSeller && isCurrent()) {
-      await _loadSellerPrivate(emit, isSeller, isCurrent);
-    }
+      for (final section in _requestedSections)
+        _fetchSection(section, emit, isSeller, isCurrent),
+    ];
+    await Future.wait(sectionLoaders);
 
     if (isCurrent()) {
       emit(state.copyWith(status: HomeStatus.loaded));
+    }
+  }
+
+  Future<void> _onPointsRefresh(
+    HomePointsRefreshRequested event,
+    Emitter<HomeState> emit,
+  ) async {
+    final generation = ++_loadGeneration;
+    bool isCurrent() => generation == _loadGeneration;
+    await _loadSummary(emit, event.isSeller, isCurrent);
+  }
+
+  Future<void> _onSectionRequested(
+    HomeSectionRequested event,
+    Emitter<HomeState> emit,
+  ) async {
+    _requestedSections.add(event.section);
+    final generation = _loadGeneration;
+    bool isCurrent() => generation == _loadGeneration;
+    await _fetchSection(event.section, emit, event.isSeller, isCurrent);
+  }
+
+  Future<void> _fetchSection(
+    HomeSection section,
+    Emitter<HomeState> emit,
+    bool isSeller,
+    bool Function() isCurrent,
+  ) {
+    switch (section) {
+      case HomeSection.activeAuctions:
+        return _loadActiveAuctions(emit, isCurrent);
+      case HomeSection.endingSoon:
+        return _loadEndingSoon(emit, isCurrent);
+      case HomeSection.comingSoon:
+        return _loadComingSoon(emit, isCurrent);
+      case HomeSection.breeders:
+        return _loadSellers(emit, isCurrent);
+      case HomeSection.featuredBirds:
+        return _loadFeaturedBirds(emit, isCurrent);
+      case HomeSection.sellerPrivate:
+        return _loadSellerPrivate(emit, isSeller, isCurrent);
     }
   }
 
@@ -154,7 +212,9 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     bool Function() isCurrent,
   ) async {
     String? errorMsg;
-    final result = await _auctionsRepository.getActiveAuctions();
+    // Home only renders a teaser carousel, not the full marketplace list —
+    // capping to page 1 avoids the datasource's default 20-page walk.
+    final result = await _auctionsRepository.getActiveAuctions(maxPages: 1);
     final auctions = result.fold((failure) {
       errorMsg = failure.toString();
       return <AuctionModel>[];
@@ -186,7 +246,9 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     Emitter<HomeState> emit,
     bool Function() isCurrent,
   ) async {
-    final result = await _auctionsRepository.getUpcomingAuctions();
+    // Same reasoning as active auctions above — Home's "coming soon" is a
+    // teaser, not the full upcoming list.
+    final result = await _auctionsRepository.getUpcomingAuctions(maxPages: 1);
     final auctions = result.fold((_) => <AuctionModel>[], (list) => list);
     if (!isCurrent()) return;
     emit(
@@ -299,18 +361,21 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     bool isSeller,
     bool Function() isCurrent,
   ) async {
-    final birdsResult = await _auctionsRepository.getSellerBirds(
-      mineOnly: true,
-    );
+    // Fired concurrently — birds and auctions don't depend on each other,
+    // only the emission order below (birds first) is preserved so the
+    // metrics count updates as soon as possible.
+    final birdsFuture = _auctionsRepository.getSellerBirds(mineOnly: true);
+    final auctionsFuture = _auctionsRepository.getMyAuctions();
+
+    final birdsResult = await birdsFuture;
     final myBirds = birdsResult.fold(
       (_) => <BirdSummaryModel>[],
       (list) => list,
     );
     if (!isCurrent()) return;
-    // Emit birds immediately so the metrics count updates as soon as possible.
     emit(state.copyWith(myBirds: myBirds));
 
-    final auctionsResult = await _auctionsRepository.getMyAuctions();
+    final auctionsResult = await auctionsFuture;
     final myAuctions = auctionsResult.fold(
       (_) => <AuctionModel>[],
       (list) => list,

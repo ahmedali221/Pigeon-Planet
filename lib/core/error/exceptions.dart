@@ -26,18 +26,18 @@ class ApiException implements Exception {
 }
 
 class UnauthorizedException extends ApiException {
-  const UnauthorizedException(String message, [String? messageEn])
-      : super(message, messageEn: messageEn, statusCode: 401);
+  const UnauthorizedException(String super.message, [String? messageEn])
+      : super(messageEn: messageEn, statusCode: 401);
 }
 
 class ForbiddenException extends ApiException {
-  const ForbiddenException(String message, [String? messageEn])
-      : super(message, messageEn: messageEn, statusCode: 403);
+  const ForbiddenException(String super.message, [String? messageEn])
+      : super(messageEn: messageEn, statusCode: 403);
 }
 
 class NotFoundException extends ApiException {
-  const NotFoundException(String message, [String? messageEn])
-      : super(message, messageEn: messageEn, statusCode: 404);
+  const NotFoundException(String super.message, [String? messageEn])
+      : super(messageEn: messageEn, statusCode: 404);
 }
 
 class ValidationException extends ApiException {
@@ -48,13 +48,13 @@ class ValidationException extends ApiException {
 }
 
 class ServerException extends ApiException {
-  const ServerException(String message, [String? messageEn])
-      : super(message, messageEn: messageEn, statusCode: 500);
+  const ServerException(String super.message, [String? messageEn])
+      : super(messageEn: messageEn, statusCode: 500);
 }
 
 class NetworkException extends ApiException {
   const NetworkException([
-    String message = 'تحقق من اتصالك بالإنترنت',
+    String super.message = 'تحقق من اتصالك بالإنترنت',
     String messageEn = 'Check your internet connection',
-  ]) : super(message, messageEn: messageEn, statusCode: null);
+  ]) : super(messageEn: messageEn, statusCode: null);
 }

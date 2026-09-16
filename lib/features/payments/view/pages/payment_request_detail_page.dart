@@ -5,6 +5,8 @@ import 'package:intl/intl.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
+import '../../../../core/locale/localized_text.dart';
+import '../../../../core/utils/auction_labels.dart';
 import '../../../../core/widgets/price_text.dart';
 import '../../../auth/viewmodel/auth_bloc.dart';
 import '../../../complaints/view/pages/complaint_create_page.dart';
@@ -430,6 +432,18 @@ class _DetailsCard extends StatelessWidget {
               icon: Icons.receipt_outlined,
               label: AppLocalizations.of(context).item2,
               value: '#${request.orderItemId}',
+            ),
+            Divider(height: 1, indent: 16, endIndent: 16),
+          ],
+          if (request.paymentMethod != null &&
+              request.paymentMethod!.isNotEmpty) ...[
+            _Row(
+              icon: Icons.account_balance_wallet_outlined,
+              label: localizedText(ar: 'طريقة الدفع', en: 'Payment method'),
+              value: paymentMethodLabel(
+                request.paymentMethod!,
+                AppLocalizations.of(context),
+              ),
             ),
             Divider(height: 1, indent: 16, endIndent: 16),
           ],

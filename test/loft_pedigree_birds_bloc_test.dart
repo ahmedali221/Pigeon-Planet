@@ -16,9 +16,9 @@ class _FakePedigreeBirdsRepository implements PedigreeBirdsRepository {
   Failure? saveFailure;
   Failure? deleteFailure;
   Map<String, dynamic>? lastListFilters;
-  int nextId;
+  int nextId = 100;
 
-  _FakePedigreeBirdsRepository({List<PedigreeBirdModel>? birds, this.nextId = 100})
+  _FakePedigreeBirdsRepository({List<PedigreeBirdModel>? birds})
       : birds = birds ?? [];
 
   @override

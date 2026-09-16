@@ -9,13 +9,16 @@ import '../../model/ratings_repository.dart';
 import '../../viewmodel/ratings_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
-enum RatingTargetType { asset, seller }
+enum RatingTargetType { asset, seller, customer }
 
 class RatingsSection extends StatelessWidget {
   final RatingTargetType targetType;
   final int targetId;
 
-  /// Pass true only for customer profiles — guards the "Rate" button.
+  /// Guards the "Rate" button. Pass true only for the profile type allowed
+  /// to rate this target: customer profiles for [RatingTargetType.asset]/
+  /// [RatingTargetType.seller], seller profiles for
+  /// [RatingTargetType.customer] (the reverse "rate the buyer" direction).
   final bool canRate;
 
   const RatingsSection({
@@ -30,10 +33,13 @@ class RatingsSection extends StatelessWidget {
     return BlocProvider(
       create: (_) {
         final bloc = RatingsBloc(repository: sl<RatingsRepository>());
-        if (targetType == RatingTargetType.asset) {
-          bloc.add(AssetRatingsLoadRequested(targetId));
-        } else {
-          bloc.add(SellerRatingsLoadRequested(targetId));
+        switch (targetType) {
+          case RatingTargetType.asset:
+            bloc.add(AssetRatingsLoadRequested(targetId));
+          case RatingTargetType.seller:
+            bloc.add(SellerRatingsLoadRequested(targetId));
+          case RatingTargetType.customer:
+            bloc.add(CustomerRatingsLoadRequested(targetId));
         }
         return bloc;
       },
@@ -146,14 +152,19 @@ class _RatingsSectionBody extends StatelessWidget {
                 _LoadMoreButton(
                   loading: state.loadingMore,
                   onTap: () {
-                    if (targetType == RatingTargetType.asset) {
-                      context
-                          .read<RatingsBloc>()
-                          .add(AssetRatingsLoadMoreRequested(targetId));
-                    } else {
-                      context
-                          .read<RatingsBloc>()
-                          .add(SellerRatingsLoadMoreRequested(targetId));
+                    switch (targetType) {
+                      case RatingTargetType.asset:
+                        context
+                            .read<RatingsBloc>()
+                            .add(AssetRatingsLoadMoreRequested(targetId));
+                      case RatingTargetType.seller:
+                        context
+                            .read<RatingsBloc>()
+                            .add(SellerRatingsLoadMoreRequested(targetId));
+                      case RatingTargetType.customer:
+                        context
+                            .read<RatingsBloc>()
+                            .add(CustomerRatingsLoadMoreRequested(targetId));
                     }
                   },
                 ),
@@ -410,22 +421,27 @@ class _RatingBottomSheetState extends State<_RatingBottomSheet> {
 
   void _submit(BuildContext context) {
     if (_stars == 0) return;
-    if (widget.targetType == RatingTargetType.asset) {
-      context.read<RatingsBloc>().add(AssetRatingSubmitted(
-            assetId: widget.targetId,
-            stars: _stars,
-            commentText: _commentCtrl.text.trim().isEmpty
-                ? null
-                : _commentCtrl.text.trim(),
-          ));
-    } else {
-      context.read<RatingsBloc>().add(SellerRatingSubmitted(
-            sellerId: widget.targetId,
-            stars: _stars,
-            commentText: _commentCtrl.text.trim().isEmpty
-                ? null
-                : _commentCtrl.text.trim(),
-          ));
+    final commentText =
+        _commentCtrl.text.trim().isEmpty ? null : _commentCtrl.text.trim();
+    switch (widget.targetType) {
+      case RatingTargetType.asset:
+        context.read<RatingsBloc>().add(AssetRatingSubmitted(
+              assetId: widget.targetId,
+              stars: _stars,
+              commentText: commentText,
+            ));
+      case RatingTargetType.seller:
+        context.read<RatingsBloc>().add(SellerRatingSubmitted(
+              sellerId: widget.targetId,
+              stars: _stars,
+              commentText: commentText,
+            ));
+      case RatingTargetType.customer:
+        context.read<RatingsBloc>().add(CustomerRatingSubmitted(
+              customerId: widget.targetId,
+              stars: _stars,
+              commentText: commentText,
+            ));
     }
   }
 
@@ -527,14 +543,19 @@ class _CommentBottomSheetState extends State<_CommentBottomSheet> {
   void _submit(BuildContext context) {
     final text = _ctrl.text.trim();
     if (text.isEmpty) return;
-    if (widget.targetType == RatingTargetType.asset) {
-      context.read<RatingsBloc>().add(
-            AssetCommentSubmitted(assetId: widget.targetId, text: text),
-          );
-    } else {
-      context.read<RatingsBloc>().add(
-            SellerCommentSubmitted(sellerId: widget.targetId, text: text),
-          );
+    switch (widget.targetType) {
+      case RatingTargetType.asset:
+        context.read<RatingsBloc>().add(
+              AssetCommentSubmitted(assetId: widget.targetId, text: text),
+            );
+      case RatingTargetType.seller:
+        context.read<RatingsBloc>().add(
+              SellerCommentSubmitted(sellerId: widget.targetId, text: text),
+            );
+      case RatingTargetType.customer:
+        context.read<RatingsBloc>().add(
+              CustomerCommentSubmitted(customerId: widget.targetId, text: text),
+            );
     }
   }
 

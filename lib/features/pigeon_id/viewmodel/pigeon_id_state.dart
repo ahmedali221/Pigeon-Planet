@@ -29,6 +29,7 @@ class PigeonIdState extends Equatable {
   final String colour;
   final String birdStatus;
   final bool isMarketListed;
+  final Map<String, String> paymentMethods;
   final PigeonModel? savedBird;
 
   const PigeonIdState({
@@ -48,6 +49,7 @@ class PigeonIdState extends Equatable {
     this.colour = '',
     this.birdStatus = 'available',
     this.isMarketListed = true,
+    this.paymentMethods = const {},
     this.savedBird,
   });
 
@@ -79,6 +81,7 @@ class PigeonIdState extends Equatable {
     String? colour,
     String? birdStatus,
     bool? isMarketListed,
+    Map<String, String>? paymentMethods,
     PigeonModel? savedBird,
   }) =>
       PigeonIdState(
@@ -98,6 +101,7 @@ class PigeonIdState extends Equatable {
         colour: colour ?? this.colour,
         birdStatus: birdStatus ?? this.birdStatus,
         isMarketListed: isMarketListed ?? this.isMarketListed,
+        paymentMethods: paymentMethods ?? this.paymentMethods,
         savedBird: savedBird ?? this.savedBird,
       );
 
@@ -119,6 +123,7 @@ class PigeonIdState extends Equatable {
         colour,
         birdStatus,
         isMarketListed,
+        paymentMethods,
         savedBird,
       ];
 }

@@ -107,6 +107,7 @@ class RealRacesRemoteDataSource implements RacesRemoteDataSource {
     String? birdRingNumber,
     String? competitorName,
     int? raceId,
+    String? raceType,
     String? clubName,
     String? country,
     String? seasonYear,
@@ -126,6 +127,7 @@ class RealRacesRemoteDataSource implements RacesRemoteDataSource {
       if (competitorName != null && competitorName.isNotEmpty)
         'competitor_name': competitorName,
       'race_id': ?raceId,
+      if (raceType != null && raceType.isNotEmpty) 'race_type': raceType,
       if (clubName != null && clubName.isNotEmpty) 'club_name': clubName,
       if (country != null && country.isNotEmpty) 'country': country,
       if (seasonYear != null && seasonYear.isNotEmpty)

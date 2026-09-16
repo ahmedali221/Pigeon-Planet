@@ -117,6 +117,7 @@ class PaymentsBloc extends Bloc<PaymentsEvent, PaymentsState> {
       event.orderItemId,
       buyerNote: event.buyerNote,
       proofFile: event.proofFile,
+      paymentMethod: event.paymentMethod,
     );
     result.fold(
       (f) => emit(state.copyWith(isCreating: false, createError: f.message)),
