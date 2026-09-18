@@ -5,10 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/locale/localized_text.dart';
 import '../../../../core/widgets/file_source_sheet.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../core/widgets/price_text.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/payment_method_selector.dart';
 import '../../../market/model/product_model.dart';
 import '../../viewmodel/cart_bloc.dart';
 import 'order_confirmation_page.dart';
@@ -26,6 +28,7 @@ class BuyNowPage extends StatefulWidget {
 class _BuyNowPageState extends State<BuyNowPage> {
   bool _addingToCart = false;
   PlatformFile? _proofFile;
+  String? _selectedPaymentMethod;
   final _noteController = TextEditingController();
 
   @override
@@ -80,6 +83,7 @@ class _BuyNowPageState extends State<BuyNowPage> {
                 buyerNote: _noteController.text.trim().isEmpty
                     ? null
                     : _noteController.text.trim(),
+                paymentMethod: _selectedPaymentMethod,
               ));
           return;
         }
@@ -117,7 +121,10 @@ class _BuyNowPageState extends State<BuyNowPage> {
               state.status == CartStatus.checkingOut;
           final total = widget.product.price * widget.quantity;
           final l = AppLocalizations.of(context);
-          final canOrder = _proofFile != null && !isBusy;
+          final hasPaymentMethods = widget.product.paymentMethods.isNotEmpty;
+          final canOrder = _proofFile != null &&
+              !isBusy &&
+              (!hasPaymentMethods || _selectedPaymentMethod != null);
 
           return Scaffold(
             backgroundColor: AppColors.pageBackground,
@@ -137,6 +144,13 @@ class _BuyNowPageState extends State<BuyNowPage> {
                         ),
                         const SizedBox(height: 12),
                         _SellerCard(product: widget.product),
+                        const SizedBox(height: 12),
+                        _BuyNowPaymentMethodCard(
+                          methods: widget.product.paymentMethods,
+                          selected: _selectedPaymentMethod,
+                          onSelected: (v) =>
+                              setState(() => _selectedPaymentMethod = v),
+                        ),
                         const SizedBox(height: 12),
                         _BuyNowProofSection(
                           proofFile: _proofFile,
@@ -333,6 +347,57 @@ class _SellerCard extends StatelessWidget {
               color: AppColors.textSecondary,
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BuyNowPaymentMethodCard extends StatelessWidget {
+  final Map<String, String> methods;
+  final String? selected;
+  final ValueChanged<String> onSelected;
+
+  const _BuyNowPaymentMethodCard({
+    required this.methods,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            localizedText(ar: 'اختر طريقة الدفع', en: 'Choose a payment method'),
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 10),
+          if (methods.isEmpty)
+            Text(
+              AppLocalizations.of(context).sellerHasNoPaymentMethod,
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+              ),
+            )
+          else
+            PaymentMethodSelector(
+              methods: methods,
+              selected: selected,
+              onSelected: onSelected,
+            ),
         ],
       ),
     );

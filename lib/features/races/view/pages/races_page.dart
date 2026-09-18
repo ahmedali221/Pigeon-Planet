@@ -5,11 +5,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
 import '../../../../../core/utils/repaint_boundary_exporter.dart';
+import '../../../../../core/widgets/export_logo_header.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../../home/view/widgets/welcome_tape_bar.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../../core/utils/file_bytes_exporter.dart';
 import '../../model/race_model.dart';
+import '../../model/race_results_pdf_builder.dart';
 import '../../viewmodel/races_bloc.dart';
+import '../widgets/export_format_sheet.dart';
 import 'race_detail_page.dart';
 
 class RacesPage extends StatelessWidget {
@@ -362,7 +366,7 @@ class _OlrFilterTabState extends State<_OlrFilterTab> {
 
 // ── Unified scroll layout ─────────────────────────────────────────────────────
 
-class _FilterScrollLayout extends StatelessWidget {
+class _FilterScrollLayout extends StatefulWidget {
   final List<Widget> filterChildren;
   final VoidCallback onSearch;
 
@@ -370,6 +374,86 @@ class _FilterScrollLayout extends StatelessWidget {
     required this.filterChildren,
     required this.onSearch,
   });
+
+  @override
+  State<_FilterScrollLayout> createState() => _FilterScrollLayoutState();
+}
+
+class _FilterScrollLayoutState extends State<_FilterScrollLayout> {
+  bool _selectionMode = false;
+  Set<int> _selectedIds = {};
+  bool _bulkBusy = false;
+
+  void _toggleSelectionMode() {
+    setState(() {
+      _selectionMode = !_selectionMode;
+      _selectedIds = {};
+    });
+  }
+
+  void _toggleSelected(int id) {
+    setState(() {
+      if (_selectedIds.contains(id)) {
+        _selectedIds.remove(id);
+      } else {
+        _selectedIds.add(id);
+      }
+    });
+  }
+
+  void _selectAll(List<RaceResultModel> results) {
+    setState(() => _selectedIds = results.map((r) => r.id).toSet());
+  }
+
+  Future<void> _downloadSelected(
+    RacesState state,
+    List<RaceResultModel> results,
+  ) async {
+    if (_bulkBusy) return;
+    final selected =
+        results.where((r) => _selectedIds.contains(r.id)).toList();
+    if (selected.isEmpty) return;
+    final l10n = AppLocalizations.of(context);
+    setState(() => _bulkBusy = true);
+    try {
+      final bytes = await RaceResultsPdfBuilder.build(
+        raceType: state.raceType == RaceType.club ? 'CLUB' : 'OLR',
+        title: l10n.raceResults,
+        includeRaceColumn: true,
+        results: selected,
+        generatedAt: DateTime.now(),
+      );
+      if (!mounted) return;
+      final saved = await FileBytesExporter.saveAs(
+        bytes,
+        suggestedFileName:
+            'race_results_selected_${DateTime.now().millisecondsSinceEpoch}',
+        extension: 'pdf',
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(saved ? l10n.saveSuccess : l10n.saveCancelled),
+          backgroundColor: saved ? Colors.green : null,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      if (saved) {
+        setState(() {
+          _selectionMode = false;
+          _selectedIds = {};
+        });
+      }
+    } catch (e, st) {
+      debugPrint('Bulk export failed: $e\n$st');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.saveFailed)),
+      );
+    } finally {
+      if (mounted) setState(() => _bulkBusy = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -386,31 +470,53 @@ class _FilterScrollLayout extends StatelessWidget {
               prev.resultSearchHasMore != curr.resultSearchHasMore ||
               prev.resultSearchLoadingMore != curr.resultSearchLoadingMore,
           builder: (context, state) {
-            return CustomScrollView(
-              slivers: [
-                SliverToBoxAdapter(
-                  child: Container(
-                    margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.06),
-                          blurRadius: 10,
-                          offset: const Offset(0, 3),
+            final showSelectionBar = _selectionMode &&
+                state.status == RacesStatus.loaded &&
+                state.globalSearchResults.isNotEmpty;
+            return Stack(
+              children: [
+                CustomScrollView(
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: Container(
+                        margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.06),
+                              blurRadius: 10,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
                         ),
-                      ],
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: widget.filterChildren,
+                        ),
+                      ),
                     ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: filterChildren,
+                    ..._buildResultSlivers(context, state, l10n),
+                  ],
+                ),
+                if (showSelectionBar)
+                  Positioned(
+                    left: 16,
+                    right: 16,
+                    bottom: 16,
+                    child: _BulkDownloadBar(
+                      selectedCount: _selectedIds.length,
+                      busy: _bulkBusy,
+                      onDownload: () => _downloadSelected(
+                        state,
+                        state.globalSearchResults,
+                      ),
+                      onCancel: _toggleSelectionMode,
                     ),
                   ),
-                ),
-                ..._buildResultSlivers(context, state, l10n),
               ],
             );
           },
@@ -435,7 +541,7 @@ class _FilterScrollLayout extends StatelessWidget {
         fillWith(
           _ErrorView(
             message: state.errorMessage ?? l10n.errorOccurred,
-            onRetry: onSearch,
+            onRetry: widget.onSearch,
           ),
         ),
       ];
@@ -451,10 +557,47 @@ class _FilterScrollLayout extends StatelessWidget {
     final hasFooter =
         state.resultSearchHasMore || state.resultSearchLoadingMore;
     final count = results.length + (hasFooter ? 1 : 0);
+    final raceType = state.raceType == RaceType.club ? 'CLUB' : 'OLR';
 
     return [
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: _toggleSelectionMode,
+              icon: Icon(
+                _selectionMode ? Icons.close_rounded : Icons.checklist_rounded,
+                size: 18,
+              ),
+              label: Text(
+                _selectionMode ? l10n.cancelSelection : l10n.selectResults,
+              ),
+            ),
+          ),
+        ),
+      ),
+      if (_selectionMode)
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () => _selectAll(results),
+                child: Text(l10n.selectAllResults),
+              ),
+            ),
+          ),
+        ),
       SliverPadding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          4,
+          16,
+          _selectionMode ? 88 : 24,
+        ),
         sliver: SliverList.separated(
           itemCount: count,
           separatorBuilder: (_, i) => const SizedBox(height: 8),
@@ -471,6 +614,10 @@ class _FilterScrollLayout extends StatelessWidget {
             final result = results[i];
             return _ResultRow(
               result: result,
+              raceType: raceType,
+              selectionMode: _selectionMode,
+              selected: _selectedIds.contains(result.id),
+              onToggleSelected: () => _toggleSelected(result.id),
               onTap: result.raceId != null
                   ? () => Navigator.push(
                       context,
@@ -487,6 +634,67 @@ class _FilterScrollLayout extends StatelessWidget {
         ),
       ),
     ];
+  }
+}
+
+class _BulkDownloadBar extends StatelessWidget {
+  final int selectedCount;
+  final bool busy;
+  final VoidCallback onDownload;
+  final VoidCallback onCancel;
+
+  const _BulkDownloadBar({
+    required this.selectedCount,
+    required this.busy,
+    required this.onDownload,
+    required this.onCancel,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Material(
+      elevation: 6,
+      borderRadius: BorderRadius.circular(14),
+      color: Colors.white,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Row(
+          children: [
+            IconButton(
+              onPressed: busy ? null : onCancel,
+              icon: const Icon(Icons.close_rounded),
+              color: AppColors.textSecondary,
+            ),
+            Expanded(
+              child: ElevatedButton.icon(
+                onPressed: (busy || selectedCount == 0) ? null : onDownload,
+                icon: busy
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(Icons.picture_as_pdf_rounded, size: 18),
+                label: Text(l10n.downloadSelectedCount(selectedCount)),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -812,9 +1020,20 @@ class _ActionButtons extends StatelessWidget {
 
 class _ResultRow extends StatefulWidget {
   final RaceResultModel result;
+  final String raceType;
+  final bool selectionMode;
+  final bool selected;
+  final VoidCallback? onToggleSelected;
   final VoidCallback? onTap;
 
-  const _ResultRow({required this.result, this.onTap});
+  const _ResultRow({
+    required this.result,
+    required this.raceType,
+    this.selectionMode = false,
+    this.selected = false,
+    this.onToggleSelected,
+    this.onTap,
+  });
 
   @override
   State<_ResultRow> createState() => _ResultRowState();
@@ -823,6 +1042,7 @@ class _ResultRow extends StatefulWidget {
 class _ResultRowState extends State<_ResultRow> {
   final _repaintKey = GlobalKey();
   bool _busy = false;
+  bool _showExportBranding = false;
 
   RaceResultModel get result => widget.result;
   VoidCallback? get onTap => widget.onTap;
@@ -831,7 +1051,10 @@ class _ResultRowState extends State<_ResultRow> {
       'race_result_${result.raceId ?? result.competitorName.hashCode}';
 
   Future<Uint8List?> _captureOrShowError() async {
+    setState(() => _showExportBranding = true);
+    await WidgetsBinding.instance.endOfFrame;
     final bytes = await RepaintBoundaryExporter.capture(_repaintKey);
+    if (mounted) setState(() => _showExportBranding = false);
     if (bytes == null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context).migratedText199)),
@@ -842,28 +1065,47 @@ class _ResultRowState extends State<_ResultRow> {
 
   Future<void> _save() async {
     if (_busy) return;
+    final format = await showExportFormatSheet(context);
+    if (format == null || !mounted) return;
     setState(() => _busy = true);
     try {
-      final bytes = await _captureOrShowError();
-      if (bytes == null || !mounted) return;
+      final Uint8List bytes;
+      final String extension;
+      if (format == ExportFormat.image) {
+        final captured = await _captureOrShowError();
+        if (captured == null || !mounted) return;
+        bytes = captured;
+        extension = 'png';
+      } else {
+        bytes = await RaceResultsPdfBuilder.build(
+          raceType: widget.raceType,
+          title: result.competitorName,
+          results: [result],
+          generatedAt: DateTime.now(),
+        );
+        extension = 'pdf';
+      }
+      if (!mounted) return;
       final timestamp = DateTime.now().millisecondsSinceEpoch;
-      await RepaintBoundaryExporter.saveToAppDir(
+      final saved = await FileBytesExporter.saveAs(
         bytes,
-        subDir: 'pigeon_race_results',
-        fileName: '${_fileNameBase}_$timestamp',
+        suggestedFileName: '${_fileNameBase}_$timestamp',
+        extension: extension,
       );
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(AppLocalizations.of(context).migratedText198),
-          backgroundColor: Colors.green,
+          content: Text(saved ? l10n.saveSuccess : l10n.saveCancelled),
+          backgroundColor: saved ? Colors.green : null,
           behavior: SnackBarBehavior.floating,
         ),
       );
-    } catch (_) {
+    } catch (e, st) {
+      debugPrint('Result export failed: $e\n$st');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).migratedText199)),
+        SnackBar(content: Text(AppLocalizations.of(context).saveFailed)),
       );
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -891,7 +1133,7 @@ class _ResultRowState extends State<_ResultRow> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return GestureDetector(
-      onTap: onTap,
+      onTap: widget.selectionMode ? widget.onToggleSelected : onTap,
       child: RepaintBoundary(
         key: _repaintKey,
         child: Container(
@@ -909,6 +1151,11 @@ class _ResultRowState extends State<_ResultRow> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (_showExportBranding)
+              const Padding(
+                padding: EdgeInsets.fromLTRB(12, 10, 12, 0),
+                child: ExportLogoHeader(),
+              ),
             // ── Header: rank + name + country ───────────────────────
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -920,6 +1167,14 @@ class _ResultRowState extends State<_ResultRow> {
               ),
               child: Row(
                 children: [
+                  if (widget.selectionMode) ...[
+                    Checkbox(
+                      value: widget.selected,
+                      activeColor: AppColors.primary,
+                      onChanged: (_) => widget.onToggleSelected?.call(),
+                    ),
+                    const SizedBox(width: 2),
+                  ],
                   _RankBadge(rank: result.rank),
                   const SizedBox(width: 10),
                   Expanded(
@@ -973,31 +1228,34 @@ class _ResultRowState extends State<_ResultRow> {
                       ),
                     ),
                   ],
-                  _busy
-                      ? const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 8),
-                          child: SizedBox(
-                            width: 14,
-                            height: 14,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
-                        )
-                      : Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _RowActionIcon(
-                              icon: Icons.share_rounded,
-                              tooltip: l10n.share,
-                              onTap: _share,
-                            ),
-                            _RowActionIcon(
-                              icon: Icons.download_rounded,
-                              tooltip: l10n.save3,
-                              onTap: _save,
-                            ),
-                          ],
+                  if (widget.selectionMode)
+                    const SizedBox.shrink()
+                  else if (_busy)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 8),
+                      child: SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    )
+                  else
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _RowActionIcon(
+                          icon: Icons.share_rounded,
+                          tooltip: l10n.share,
+                          onTap: _share,
                         ),
-                  if (onTap != null) ...[
+                        _RowActionIcon(
+                          icon: Icons.download_rounded,
+                          tooltip: l10n.save3,
+                          onTap: _save,
+                        ),
+                      ],
+                    ),
+                  if (!widget.selectionMode && onTap != null) ...[
                     const SizedBox(width: 4),
                     Icon(
                       Icons.chevron_left_rounded,

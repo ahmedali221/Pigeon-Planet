@@ -365,7 +365,8 @@ class _FormStepState extends State<_FormStep> {
   final _clubNameCtrl = TextEditingController();
   final _descCtrl = TextEditingController();
 
-  AppCountry? _selectedCountry;
+  final AppCountry _selectedCountry =
+      AppCountries.all.firstWhere((c) => c.code == 'EG');
   String? _selectedGovernorate;
 
   String? _imagePath;
@@ -513,7 +514,7 @@ class _FormStepState extends State<_FormStep> {
             phone: _phoneCtrl.text.trim(),
             whatsappNumber: _whatsappCtrl.text.trim(),
             email: _emailCtrl.text.trim(),
-            country: _selectedCountry?.name ?? '',
+            country: _selectedCountry.name,
             clubName: _clubNameCtrl.text.trim(),
             description: _descCtrl.text.trim(),
             governorate: _selectedGovernorate!,
@@ -590,10 +591,7 @@ class _FormStepState extends State<_FormStep> {
 
               const SizedBox(height: 12),
 
-              _CountryDropdown(
-                value: _selectedCountry,
-                onChanged: (v) => setState(() => _selectedCountry = v),
-              ),
+              _CountryDropdown(value: _selectedCountry),
 
               const SizedBox(height: 12),
 
@@ -727,10 +725,9 @@ class _FormField extends StatelessWidget {
 }
 
 class _CountryDropdown extends StatelessWidget {
-  final AppCountry? value;
-  final ValueChanged<AppCountry?> onChanged;
+  final AppCountry value;
 
-  const _CountryDropdown({required this.value, required this.onChanged});
+  const _CountryDropdown({required this.value});
 
   @override
   Widget build(BuildContext context) {
@@ -759,20 +756,17 @@ class _CountryDropdown extends StatelessWidget {
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       ),
-      hint: Text(
-        AppLocalizations.of(context).migratedText085,
-        style: TextStyle(color: AppColors.textHint, fontSize: 14),
-      ),
-      items: AppCountries.all
-          .map((c) => DropdownMenuItem(
-                value: c,
-                child: Text(
-                  '${c.flag}  ${c.name}',
-                  textDirection: TextDirection.rtl,
-                ),
-              ))
-          .toList(),
-      onChanged: onChanged,
+      items: [
+        DropdownMenuItem(
+          value: value,
+          child: Text(
+            '${value.flag}  ${value.name}',
+            textDirection: TextDirection.rtl,
+          ),
+        ),
+      ],
+      // Locked to Egypt: agent territories are always Egyptian governorates.
+      onChanged: null,
     );
   }
 }

@@ -661,9 +661,6 @@ class _PrizeLegend extends StatelessWidget {
       );
     }
 
-    final totalWeight =
-        prizes.where((p) => p.isEnabled).fold(0, (sum, p) => sum + p.weight);
-
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
@@ -681,12 +678,9 @@ class _PrizeLegend extends StatelessWidget {
             ),
           ),
           ...prizes.map((prize) {
-            final pct = totalWeight > 0 && prize.isEnabled
-                ? (prize.weight / totalWeight * 100).toStringAsFixed(1)
-                : '0.0';
             return Padding(
               padding: EdgeInsets.only(bottom: 10 * s),
-              child: _PrizeRow(prize: prize, pct: pct),
+              child: _PrizeRow(prize: prize),
             );
           }),
         ],
@@ -697,14 +691,12 @@ class _PrizeLegend extends StatelessWidget {
 
 class _PrizeRow extends StatelessWidget {
   final WheelPrizeModel prize;
-  final String pct;
 
-  const _PrizeRow({required this.prize, required this.pct});
+  const _PrizeRow({required this.prize});
 
   @override
   Widget build(BuildContext context) {
     final s = (MediaQuery.sizeOf(context).height / 812).clamp(0.75, 1.0);
-    final sw = MediaQuery.sizeOf(context).width;
     final active = prize.isEnabled;
 
     return Container(
@@ -764,38 +756,6 @@ class _PrizeRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],
-              ],
-            ),
-          ),
-          // Probability bar + percentage
-          SizedBox(
-            width: sw * 0.2,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  '$pct%',
-                  style: TextStyle(
-                    fontSize: 11 * s,
-                    fontWeight: FontWeight.bold,
-                    color: active ? prize.color : AppColors.textHint,
-                    fontFamily: 'monospace',
-                  ),
-                ),
-                SizedBox(height: 3 * s),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(2),
-                  child: LinearProgressIndicator(
-                    value: active && pct != '0.0'
-                        ? double.parse(pct) / 100
-                        : 0,
-                    backgroundColor: Colors.grey.shade100,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      active ? prize.color : Colors.grey.shade300,
-                    ),
-                    minHeight: 4 * s,
-                  ),
-                ),
               ],
             ),
           ),

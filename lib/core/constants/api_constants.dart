@@ -216,6 +216,8 @@ class ApiConstants {
 
   // ── Point Purchases (buy points with cash) ───────────────────────────────
   static const String pointPackages = '/loyalty/point-packages/';
+  static const String pointPurchasePaymentMethods =
+      '/loyalty/point-purchase-payment-methods/';
   static const String pointPurchaseRequests =
       '/loyalty/point-purchase-requests/';
 

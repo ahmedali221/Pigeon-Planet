@@ -315,7 +315,9 @@ class FakeRacesRepository implements RacesRepository {
       throw UnimplementedError();
 
   @override
-  Future<Either<Failure, RaceFilterOptions>> getFilterOptions() =>
+  Future<Either<Failure, RaceFilterOptions>> getFilterOptions({
+    String? raceType,
+  }) =>
       throw UnimplementedError();
 }
 

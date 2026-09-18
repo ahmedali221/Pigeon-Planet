@@ -57,8 +57,25 @@ class RacesBloc extends Bloc<RacesEvent, RacesState> {
       resultSearchCurrentPage: 1,
       resultSearchHasMore: false,
       resultSearchLoadingMore: false,
+      // Dropdown options must be re-fetched scoped to the newly active
+      // type — otherwise the OLR tab would keep showing the CLUB tab's
+      // aggregated options (or vice versa) since they were only ever
+      // fetched once, on first load, for whatever tab was active then.
+      filterOptions: RaceFilterOptions.empty,
+      filterOptionsStatus: RacesFilterOptionsStatus.loading,
       clearError: true,
     ));
+    final result = await _repository.getFilterOptions(
+      raceType: _raceTypeParam(event.raceType),
+    );
+    result.fold(
+      (f) => emit(state.copyWith(
+          filterOptionsStatus: RacesFilterOptionsStatus.error)),
+      (options) => emit(state.copyWith(
+        filterOptions: options,
+        filterOptionsStatus: RacesFilterOptionsStatus.loaded,
+      )),
+    );
   }
 
   Future<void> _onFilterOptionsRequested(
@@ -70,7 +87,9 @@ class RacesBloc extends Bloc<RacesEvent, RacesState> {
       return;
     }
     emit(state.copyWith(filterOptionsStatus: RacesFilterOptionsStatus.loading));
-    final result = await _repository.getFilterOptions();
+    final result = await _repository.getFilterOptions(
+      raceType: _raceTypeParam(state.raceType),
+    );
     result.fold(
       (f) => emit(state.copyWith(
           filterOptionsStatus: RacesFilterOptionsStatus.error)),
@@ -80,6 +99,9 @@ class RacesBloc extends Bloc<RacesEvent, RacesState> {
       )),
     );
   }
+
+  String _raceTypeParam(RaceType raceType) =>
+      raceType == RaceType.club ? 'CLUB' : 'OLR';
 
   Future<void> _onFilterSearch(
     RacesFilterSearchRequested event,

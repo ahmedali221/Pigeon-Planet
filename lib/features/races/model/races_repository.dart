@@ -31,5 +31,7 @@ abstract class RacesRepository {
     String? resultSeason,
     int page,
   });
-  Future<Either<Failure, RaceFilterOptions>> getFilterOptions();
+  Future<Either<Failure, RaceFilterOptions>> getFilterOptions({
+    String? raceType,
+  });
 }

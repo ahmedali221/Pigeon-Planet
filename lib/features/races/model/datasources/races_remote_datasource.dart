@@ -26,5 +26,8 @@ abstract class RacesRemoteDataSource {
     String? resultSeason,
     int page,
   });
-  Future<RaceFilterOptions> getFilterOptions();
+  // Scopes dropdown options to one race type — always sent by the CLUB/OLR
+  // filter tabs so each tab's dropdowns are aggregated only from races of
+  // that same type (mirrors the race_type scoping on searchResults above).
+  Future<RaceFilterOptions> getFilterOptions({String? raceType});
 }

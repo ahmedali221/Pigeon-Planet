@@ -43,13 +43,16 @@ class CartCheckoutRequested extends CartEvent {
   final PlatformFile? proofFile;
   final String? buyerNote;
   final int? promotionGrantId;
+  final String? paymentMethod;
   const CartCheckoutRequested({
     this.proofFile,
     this.buyerNote,
     this.promotionGrantId,
+    this.paymentMethod,
   });
   @override
-  List<Object?> get props => [proofFile?.path, buyerNote, promotionGrantId];
+  List<Object?> get props =>
+      [proofFile?.path, buyerNote, promotionGrantId, paymentMethod];
 }
 
 class OrdersLoadRequested extends CartEvent {

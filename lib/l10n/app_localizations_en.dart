@@ -1352,6 +1352,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get thisBirdIsYours => 'This bird is yours';
 
   @override
+  String get thisProductIsYours => 'This product is yours';
+
+  @override
+  String get sellerHasNoPaymentMethod =>
+      'The seller hasn\'t set up a payment method yet';
+
+  @override
   String get buyNowLimitedOffer => '🛒 Buy Now - Limited Time Offer!';
 
   @override
@@ -6419,6 +6426,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tnzylKswra => 'Download as image';
+
+  @override
+  String get exportAsPdf => 'Download as PDF';
+
+  @override
+  String get chooseExportFormat => 'Choose download format';
+
+  @override
+  String get saveSuccess => 'Saved successfully';
+
+  @override
+  String get saveFailed => 'Couldn\'t save';
+
+  @override
+  String get saveCancelled => 'Save cancelled';
+
+  @override
+  String get selectResults => 'Select';
+
+  @override
+  String get cancelSelection => 'Cancel selection';
+
+  @override
+  String downloadSelectedCount(int count) {
+    return 'Download selected ($count)';
+  }
+
+  @override
+  String get selectAllResults => 'Select all';
 
   @override
   String get nqlAlmlkya => 'Transfer of ownership';

@@ -2,13 +2,20 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/locale/localized_text.dart';
 import '../../../../core/widgets/file_source_sheet.dart';
+import '../../../../shared/widgets/payment_method_selector.dart';
 import 'package:pigeon_planet/l10n/app_localizations.dart';
 
 class PointPurchaseProofSheet extends StatefulWidget {
-  final void Function(PlatformFile? file) onConfirm;
+  final Map<String, String> paymentMethods;
+  final void Function(PlatformFile? file, String? paymentMethod) onConfirm;
 
-  const PointPurchaseProofSheet({super.key, required this.onConfirm});
+  const PointPurchaseProofSheet({
+    super.key,
+    required this.paymentMethods,
+    required this.onConfirm,
+  });
 
   @override
   State<PointPurchaseProofSheet> createState() =>
@@ -17,6 +24,7 @@ class PointPurchaseProofSheet extends StatefulWidget {
 
 class _PointPurchaseProofSheetState extends State<PointPurchaseProofSheet> {
   PlatformFile? _file;
+  String? _selectedMethod;
 
   Future<void> _pick() async {
     final file = await FileSourceSheet.show(
@@ -25,6 +33,10 @@ class _PointPurchaseProofSheetState extends State<PointPurchaseProofSheet> {
     );
     if (file != null) setState(() => _file = file);
   }
+
+  bool get _canConfirm =>
+      _file != null &&
+      (widget.paymentMethods.isEmpty || _selectedMethod != null);
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +60,37 @@ class _PointPurchaseProofSheetState extends State<PointPurchaseProofSheet> {
                 color: AppColors.border,
                 borderRadius: BorderRadius.circular(2),
               ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  localizedText(ar: 'اختر طريقة الدفع', en: 'Choose a payment method'),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                if (widget.paymentMethods.isEmpty)
+                  Text(
+                    localizedText(
+                      ar: 'لم يتم تحديد طرق دفع بعد، يرجى التواصل مع الدعم.',
+                      en: 'No payment methods configured yet — please contact support.',
+                    ),
+                    style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                  )
+                else
+                  PaymentMethodSelector(
+                    methods: widget.paymentMethods,
+                    selected: _selectedMethod,
+                    onSelected: (v) => setState(() => _selectedMethod = v),
+                  ),
+              ],
             ),
           ),
           const SizedBox(height: 20),
@@ -93,7 +136,9 @@ class _PointPurchaseProofSheetState extends State<PointPurchaseProofSheet> {
             width: double.infinity,
             height: 48,
             child: ElevatedButton(
-              onPressed: _file == null ? null : () => widget.onConfirm(_file),
+              onPressed: _canConfirm
+                  ? () => widget.onConfirm(_file, _selectedMethod)
+                  : null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,

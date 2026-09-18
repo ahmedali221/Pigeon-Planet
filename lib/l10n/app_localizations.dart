@@ -2636,6 +2636,18 @@ abstract class AppLocalizations {
   /// **'هذا الطائر ملكك'**
   String get thisBirdIsYours;
 
+  /// Button label shown to the owner instead of buy now/add to cart on a market product
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا المنتج ملكك'**
+  String get thisProductIsYours;
+
+  /// Shown to buyer instead of the payment method selector when the seller hasn't configured any payment methods
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يقم البائع بتحديد طريقة دفع بعد'**
+  String get sellerHasNoPaymentMethod;
+
   /// Buy now button label with limited offer note
   ///
   /// In ar, this message translates to:
@@ -11869,6 +11881,60 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تنزيل كصورة'**
   String get tnzylKswra;
+
+  /// No description provided for @exportAsPdf.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل PDF'**
+  String get exportAsPdf;
+
+  /// No description provided for @chooseExportFormat.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر صيغة التنزيل'**
+  String get chooseExportFormat;
+
+  /// No description provided for @saveSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الحفظ بنجاح'**
+  String get saveSuccess;
+
+  /// No description provided for @saveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر الحفظ'**
+  String get saveFailed;
+
+  /// No description provided for @saveCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إلغاء عملية الحفظ'**
+  String get saveCancelled;
+
+  /// No description provided for @selectResults.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد'**
+  String get selectResults;
+
+  /// No description provided for @cancelSelection.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء التحديد'**
+  String get cancelSelection;
+
+  /// No description provided for @downloadSelectedCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحميل المحدد ({count})'**
+  String downloadSelectedCount(int count);
+
+  /// No description provided for @selectAllResults.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد الكل'**
+  String get selectAllResults;
 
   /// No description provided for @nqlAlmlkya.
   ///

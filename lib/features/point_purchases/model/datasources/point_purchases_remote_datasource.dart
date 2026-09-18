@@ -8,11 +8,13 @@ import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 abstract class PointPurchasesRemoteDataSource {
   Future<List<PointPackageModel>> fetchPackages();
+  Future<Map<String, String>> fetchPaymentMethods();
   Future<List<PointPurchaseRequestModel>> fetchMyRequests();
   Future<void> requestPurchase(
     int packageId, {
     required PlatformFile proofFile,
     String? buyerNote,
+    String? paymentMethod,
   });
 }
 
@@ -39,6 +41,17 @@ class RealPointPurchasesRemoteDataSource
   }
 
   @override
+  Future<Map<String, String>> fetchPaymentMethods() async {
+    final response = await _dio.get(ApiConstants.pointPurchasePaymentMethods);
+    final data = response.data;
+    final methods = data is Map ? data['payment_methods'] : null;
+    if (methods is Map) {
+      return methods.map((k, v) => MapEntry(k.toString(), v.toString()));
+    }
+    return const {};
+  }
+
+  @override
   Future<List<PointPurchaseRequestModel>> fetchMyRequests() async {
     final response = await _dio.get(ApiConstants.pointPurchaseRequests);
     return _asList(response.data)
@@ -55,6 +68,7 @@ class RealPointPurchasesRemoteDataSource
     int packageId, {
     required PlatformFile proofFile,
     String? buyerNote,
+    String? paymentMethod,
   }) async {
     if (proofFile.path == null) {
       throw Exception(
@@ -81,6 +95,8 @@ class RealPointPurchasesRemoteDataSource
       data: {
         'package_id': packageId,
         'payment_proof': proofUrl,
+        if (paymentMethod != null && paymentMethod.isNotEmpty)
+          'payment_method': paymentMethod,
         if (buyerNote != null && buyerNote.isNotEmpty) 'buyer_note': buyerNote,
       },
     );

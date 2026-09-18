@@ -7,6 +7,7 @@ import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
 import '../../../../../core/utils/file_bytes_exporter.dart';
 import '../../../../../core/utils/repaint_boundary_exporter.dart';
+import '../../../../../core/widgets/export_logo_header.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../model/race_model.dart';
 import '../../model/race_results_pdf_builder.dart';
@@ -30,6 +31,7 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
   bool _saving = false;
   bool _sharing = false;
   bool _pdfBusy = false;
+  bool _showExportBranding = false;
 
   @override
   void initState() {
@@ -38,7 +40,10 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
   }
 
   Future<Uint8List?> _captureOrShowError() async {
+    setState(() => _showExportBranding = true);
+    await WidgetsBinding.instance.endOfFrame;
     final bytes = await RepaintBoundaryExporter.capture(_repaintKey);
+    if (mounted) setState(() => _showExportBranding = false);
     if (bytes == null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context).migratedText199)),
@@ -54,25 +59,25 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
       final bytes = await _captureOrShowError();
       if (bytes == null || !mounted) return;
 
-      final timestamp = DateTime.now().millisecondsSinceEpoch;
-      await RepaintBoundaryExporter.saveToAppDir(
+      final saved = await FileBytesExporter.saveAs(
         bytes,
-        subDir: 'pigeon_races',
-        fileName: 'race_${widget.raceId}_$timestamp',
+        suggestedFileName: 'race_${widget.raceId}_${DateTime.now().millisecondsSinceEpoch}',
+        extension: 'png',
       );
 
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(AppLocalizations.of(context).migratedText198),
-          backgroundColor: Colors.green,
+          content: Text(saved ? l10n.saveSuccess : l10n.saveCancelled),
+          backgroundColor: saved ? Colors.green : null,
           behavior: SnackBarBehavior.floating,
         ),
       );
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).migratedText199)),
+        SnackBar(content: Text(AppLocalizations.of(context).saveFailed)),
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -145,17 +150,17 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
           mimeType: 'application/pdf',
         );
       } else {
-        await FileBytesExporter.saveToAppDir(
+        final saved = await FileBytesExporter.saveAs(
           bytes,
-          subDir: 'pigeon_races_pdf',
-          fileName: 'race_${widget.raceId}_${DateTime.now().millisecondsSinceEpoch}',
+          suggestedFileName: 'race_${widget.raceId}_${DateTime.now().millisecondsSinceEpoch}',
           extension: 'pdf',
         );
         if (!mounted) return;
+        final l10n = AppLocalizations.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context).migratedText198),
-            backgroundColor: Colors.green,
+            content: Text(saved ? l10n.saveSuccess : l10n.saveCancelled),
+            backgroundColor: saved ? Colors.green : null,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -163,7 +168,7 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).migratedText199)),
+        SnackBar(content: Text(AppLocalizations.of(context).saveFailed)),
       );
     } finally {
       if (mounted) setState(() => _pdfBusy = false);
@@ -183,7 +188,7 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
           children: [
             ListTile(
               leading: Icon(Icons.download_rounded, color: AppColors.primary),
-              title: Text(l10n.tnzylKswra),
+              title: Text(l10n.exportAsPdf),
               onTap: () {
                 Navigator.pop(sheetContext);
                 _downloadPdf(share: false);
@@ -294,7 +299,11 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
           }
           return RepaintBoundary(
             key: _repaintKey,
-            child: _RaceDetailBody(race: race, state: state),
+            child: _RaceDetailBody(
+              race: race,
+              state: state,
+              showExportBranding: _showExportBranding,
+            ),
           );
         },
       ),
@@ -305,8 +314,13 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
 class _RaceDetailBody extends StatelessWidget {
   final RaceModel race;
   final RacesState state;
+  final bool showExportBranding;
 
-  const _RaceDetailBody({required this.race, required this.state});
+  const _RaceDetailBody({
+    required this.race,
+    required this.state,
+    this.showExportBranding = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -316,6 +330,7 @@ class _RaceDetailBody extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (showExportBranding) const ExportLogoHeader(),
           _RaceInfoCard(race: race),
           SizedBox(height: 20),
           Text(

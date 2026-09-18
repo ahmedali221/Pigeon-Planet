@@ -85,15 +85,13 @@ class _PaymentProofPageState extends State<PaymentProofPage> {
                       children: [
                         _ItemSummaryCard(item: widget.item),
                         const SizedBox(height: 16),
-                        if (widget.item.assetPaymentMethods.isNotEmpty) ...[
-                          _PaymentMethodCard(
-                            methods: widget.item.assetPaymentMethods,
-                            selected: _selectedPaymentMethod,
-                            onSelected: (v) =>
-                                setState(() => _selectedPaymentMethod = v),
-                          ),
-                          const SizedBox(height: 16),
-                        ],
+                        _PaymentMethodCard(
+                          methods: widget.item.assetPaymentMethods,
+                          selected: _selectedPaymentMethod,
+                          onSelected: (v) =>
+                              setState(() => _selectedPaymentMethod = v),
+                        ),
+                        const SizedBox(height: 16),
                         _ProofPickerCard(
                           proofFile: _proofFile,
                           onPick: _pickImage,
@@ -273,11 +271,20 @@ class _PaymentMethodCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          PaymentMethodSelector(
-            methods: methods,
-            selected: selected,
-            onSelected: onSelected,
-          ),
+          if (methods.isEmpty)
+            Text(
+              AppLocalizations.of(context).sellerHasNoPaymentMethod,
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+              ),
+            )
+          else
+            PaymentMethodSelector(
+              methods: methods,
+              selected: selected,
+              onSelected: onSelected,
+            ),
         ],
       ),
     );

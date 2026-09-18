@@ -26,11 +26,12 @@ class MarketProductCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.primary.withValues(alpha: 0.12)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.06),
-              blurRadius: 8,
-              offset: Offset(0, 2),
+              color: AppColors.primary.withValues(alpha: 0.08),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
             ),
           ],
         ),
@@ -175,48 +176,57 @@ class MarketProductCard extends StatelessWidget {
               padding: EdgeInsets.fromLTRB(10, 6, 10, 10),
               child: Row(
                 // RTL: price first (rightmost), cart button last (leftmost)
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   // price — start (right in RTL)
-                  product.price > 0
-                      ? DualPriceText(
-                          product.price,
-                          product.currency,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.primary,
-                          ),
-                        )
-                      : Text(
-                          '—',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                  // cart button — end (left in RTL)
-                  GestureDetector(
-                    onTap: () {
-                      final assetId = int.tryParse(product.id);
-                      if (assetId == null) return;
-                      context.read<CartBloc>().add(CartItemAdded(assetId, 1));
-                    },
-                    child: Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.shopping_cart_outlined,
-                        color: Colors.white,
-                        size: 16,
-                      ),
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: product.price > 0
+                          ? DualPriceText(
+                              product.price,
+                              product.currency,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.primary,
+                              ),
+                            )
+                          : const Text(
+                              '—',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.primary,
+                              ),
+                            ),
                     ),
                   ),
+                  const SizedBox(width: 8),
+                  // cart button — end (left in RTL); hidden for own listings
+                  if (!product.isOwner)
+                    GestureDetector(
+                      onTap: () {
+                        final assetId = int.tryParse(product.id);
+                        if (assetId == null) return;
+                        context.read<CartBloc>().add(
+                          CartItemAdded(assetId, 1),
+                        );
+                      },
+                      child: Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.shopping_cart_outlined,
+                          color: Colors.white,
+                          size: 16,
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),

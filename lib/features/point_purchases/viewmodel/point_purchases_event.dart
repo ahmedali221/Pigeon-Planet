@@ -8,10 +8,12 @@ class PointPurchaseSubmitted extends PointPurchasesEvent {
   final int packageId;
   final PlatformFile proofFile;
   final String? buyerNote;
+  final String? paymentMethod;
 
   PointPurchaseSubmitted(
     this.packageId, {
     required this.proofFile,
     this.buyerNote,
+    this.paymentMethod,
   });
 }

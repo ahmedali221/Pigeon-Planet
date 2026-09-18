@@ -621,12 +621,14 @@ class _AuctionsHeader extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          _HeaderBtn(
-            icon: Icons.gavel_rounded,
-            tooltip: AppLocalizations.of(context).myBids2,
-            onTap: onMyBids,
-          ),
+          if (!isSeller) ...[
+            const SizedBox(width: 8),
+            _HeaderBtn(
+              icon: Icons.gavel_rounded,
+              tooltip: AppLocalizations.of(context).myBids2,
+              onTap: onMyBids,
+            ),
+          ],
           const SizedBox(width: 8),
           _HeaderBtn(
             icon: Icons.refresh_rounded,

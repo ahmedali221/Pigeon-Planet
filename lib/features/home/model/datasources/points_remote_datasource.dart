@@ -1,5 +1,6 @@
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/locale/backend_content_localizer.dart';
+import '../../../../core/locale/localized_text.dart';
 import '../../../../core/network/dio_client.dart';
 
 class PointTransactionModel {
@@ -350,8 +351,10 @@ class BadgePurchaseRequestModel {
 
 class PointsEarnRuleModel {
   final int id;
-  final String title;
-  final String description;
+  final String _title;
+  final String _description;
+  final String titleEn;
+  final String descriptionEn;
   final int points;
   final String audience;
   final String iconKey;
@@ -360,20 +363,35 @@ class PointsEarnRuleModel {
 
   const PointsEarnRuleModel({
     required this.id,
-    required this.title,
-    required this.description,
+    required String title,
+    required String description,
+    this.titleEn = '',
+    this.descriptionEn = '',
     required this.points,
     required this.audience,
     required this.iconKey,
     required this.colorKey,
     required this.displayOrder,
-  });
+  }) : _title = title,
+       _description = description;
+
+  String get title => localizedText(
+    ar: _title,
+    en: titleEn.isNotEmpty ? titleEn : _title,
+  );
+
+  String get description => localizedText(
+    ar: _description,
+    en: descriptionEn.isNotEmpty ? descriptionEn : _description,
+  );
 
   factory PointsEarnRuleModel.fromJson(Map<String, dynamic> json) {
     return PointsEarnRuleModel(
       id: (json['id'] as num?)?.toInt() ?? 0,
       title: json['title'] as String? ?? '',
       description: json['description'] as String? ?? '',
+      titleEn: json['title_en'] as String? ?? '',
+      descriptionEn: json['description_en'] as String? ?? '',
       points: (json['points'] as num?)?.toInt() ?? 0,
       audience: json['audience'] as String? ?? 'both',
       iconKey: json['icon_key'] as String? ?? 'star',

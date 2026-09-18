@@ -89,9 +89,11 @@ class _HomeHeroBannerState extends State<HomeHeroBanner> {
                               ),
                       ),
                       Positioned.fill(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.08),
+                        child: IgnorePointer(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.08),
+                            ),
                           ),
                         ),
                       ),
@@ -99,16 +101,18 @@ class _HomeHeroBannerState extends State<HomeHeroBanner> {
                         bottom: 0,
                         left: 0,
                         right: 0,
-                        child: Container(
-                          height: 90,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.bottomCenter,
-                              end: Alignment.topCenter,
-                              colors: [
-                                Colors.black.withValues(alpha: 0.55),
-                                Colors.transparent,
-                              ],
+                        child: IgnorePointer(
+                          child: Container(
+                            height: 90,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.bottomCenter,
+                                end: Alignment.topCenter,
+                                colors: [
+                                  Colors.black.withValues(alpha: 0.55),
+                                  Colors.transparent,
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -116,30 +120,32 @@ class _HomeHeroBannerState extends State<HomeHeroBanner> {
                       Positioned(
                         bottom: 14,
                         right: 16,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text(
-                              banner['label'] as String,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                shadows: [
-                                  Shadow(color: Colors.black45, blurRadius: 4),
-                                ],
+                        child: IgnorePointer(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                banner['label'] as String,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  shadows: [
+                                    Shadow(color: Colors.black45, blurRadius: 4),
+                                  ],
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              banner['sub'] as String,
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.9),
-                                fontSize: 12,
+                              const SizedBox(height: 2),
+                              Text(
+                                banner['sub'] as String,
+                                style: TextStyle(
+                                  color: Colors.white.withValues(alpha: 0.9),
+                                  fontSize: 12,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ],
@@ -187,6 +193,8 @@ class _HeroBannerVideo extends StatefulWidget {
 
 class _HeroBannerVideoState extends State<_HeroBannerVideo> {
   VideoPlayerController? _controller;
+  bool _isInitializing = false;
+  bool _playWhenReady = false;
 
   @override
   void initState() {
@@ -201,27 +209,48 @@ class _HeroBannerVideoState extends State<_HeroBannerVideo> {
       _init();
     } else if (!widget.isActive && _controller != null) {
       _controller?.pause();
-    } else if (widget.isActive && _controller != null) {
-      _controller?.play();
     }
   }
 
-  Future<void> _init() async {
-    if (widget.url.isEmpty) return;
+  Future<void> _init({bool playWhenReady = false}) async {
+    if (widget.url.isEmpty || _isInitializing) return;
+    _isInitializing = true;
+    _playWhenReady = _playWhenReady || playWhenReady;
     final ctrl = VideoPlayerController.networkUrl(Uri.parse(widget.url));
     try {
       await ctrl.initialize();
       ctrl.setLooping(true);
-      ctrl.setVolume(0);
-      ctrl.play();
+      if (_playWhenReady && widget.isActive) {
+        await ctrl.play();
+      }
       if (mounted) {
-        setState(() => _controller = ctrl);
+        setState(() {
+          _controller = ctrl;
+          _isInitializing = false;
+          _playWhenReady = false;
+        });
       } else {
         ctrl.dispose();
       }
     } catch (_) {
       ctrl.dispose();
+      if (mounted) setState(() => _isInitializing = false);
     }
+  }
+
+  Future<void> _togglePlayback() async {
+    final ctrl = _controller;
+    if (ctrl == null) {
+      await _init(playWhenReady: true);
+      return;
+    }
+
+    if (ctrl.value.isPlaying) {
+      await ctrl.pause();
+    } else {
+      await ctrl.play();
+    }
+    if (mounted) setState(() {});
   }
 
   @override
@@ -236,13 +265,38 @@ class _HeroBannerVideoState extends State<_HeroBannerVideo> {
     if (ctrl == null || !ctrl.value.isInitialized) {
       return Container(color: widget.fallbackColor);
     }
-    return FittedBox(
-      fit: BoxFit.cover,
-      clipBehavior: Clip.hardEdge,
-      child: SizedBox(
-        width: ctrl.value.size.width,
-        height: ctrl.value.size.height,
-        child: VideoPlayer(ctrl),
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _togglePlayback,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          FittedBox(
+            fit: BoxFit.cover,
+            clipBehavior: Clip.hardEdge,
+            child: SizedBox(
+              width: ctrl.value.size.width,
+              height: ctrl.value.size.height,
+              child: VideoPlayer(ctrl),
+            ),
+          ),
+          if (!ctrl.value.isPlaying)
+            Center(
+              child: Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.55),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.play_arrow_rounded,
+                  color: Colors.white,
+                  size: 34,
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

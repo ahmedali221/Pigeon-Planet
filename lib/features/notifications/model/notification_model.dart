@@ -268,18 +268,18 @@ class NotificationModel {
       final m = secs ~/ 60;
       return m == 1
           ? localizedText(ar: 'منذ دقيقة', en: '1 minute ago')
-          : 'منذ $m دقيقة';
+          : localizedText(ar: 'منذ $m دقيقة', en: '$m minutes ago');
     }
     if (secs < 86400) {
       final h = secs ~/ 3600;
       return h == 1
           ? localizedText(ar: 'منذ ساعة', en: 'An hour ago')
-          : 'منذ $h ساعة';
+          : localizedText(ar: 'منذ $h ساعة', en: '$h hours ago');
     }
     final d = secs ~/ 86400;
     return d == 1
         ? localizedText(ar: 'منذ يوم', en: '1 day ago')
-        : 'منذ $d يوم';
+        : localizedText(ar: 'منذ $d يوم', en: '$d days ago');
   }
 
   factory NotificationModel.fromJson(Map<String, dynamic> json) {

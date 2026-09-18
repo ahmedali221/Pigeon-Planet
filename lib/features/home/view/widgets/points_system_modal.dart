@@ -211,7 +211,7 @@ class _ModalHeader extends StatelessWidget {
         children: [
           // drag handle
           Container(
-            margin: EdgeInsets.only(top: 10, bottom: 4),
+            margin: EdgeInsets.only(top: 8, bottom: 2),
             width: 36,
             height: 4,
             decoration: BoxDecoration(
@@ -220,13 +220,13 @@ class _ModalHeader extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
+            padding: EdgeInsets.fromLTRB(16, 6, 16, 0),
             child: Row(
               children: [
                 // coin icon (rightmost)
                 Container(
-                  width: 44,
-                  height: 44,
+                  width: 36,
+                  height: 36,
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.2),
                     shape: BoxShape.circle,
@@ -234,40 +234,30 @@ class _ModalHeader extends StatelessWidget {
                   child: Icon(
                     Icons.monetization_on_rounded,
                     color: Colors.white,
-                    size: 26,
+                    size: 20,
                   ),
                 ),
-                SizedBox(width: 12),
+                SizedBox(width: 10),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        AppLocalizations.of(context).pointsSystemTitle,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      SizedBox(height: 2),
-                      Text(
-                        AppLocalizations.of(context).pointsSystemSubtitle,
-                        style: TextStyle(color: Colors.white70, fontSize: 12),
-                      ),
-                    ],
+                  child: Text(
+                    AppLocalizations.of(context).pointsSystemTitle,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 GestureDetector(
                   onTap: () => Navigator.pop(context),
                   child: Container(
-                    width: 32,
-                    height: 32,
+                    width: 28,
+                    height: 28,
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.2),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(Icons.close, color: Colors.white, size: 17),
+                    child: Icon(Icons.close, color: Colors.white, size: 15),
                   ),
                 ),
               ],
@@ -276,11 +266,11 @@ class _ModalHeader extends StatelessWidget {
 
           // user-type badge
           Padding(
-            padding: EdgeInsets.fromLTRB(16, 10, 16, 0),
+            padding: EdgeInsets.fromLTRB(16, 6, 16, 0),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                 decoration: BoxDecoration(
                   color: isSeller
                       ? AppColors.orange.withValues(alpha: 0.25)
@@ -321,10 +311,10 @@ class _ModalHeader extends StatelessWidget {
 
           // current balance chip
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Container(
               width: double.infinity,
-              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(12),
@@ -335,7 +325,7 @@ class _ModalHeader extends StatelessWidget {
                   Icon(
                     Icons.account_balance_wallet_rounded,
                     color: Colors.white70,
-                    size: 18,
+                    size: 16,
                   ),
                   SizedBox(width: 8),
                   Text(
@@ -347,7 +337,7 @@ class _ModalHeader extends StatelessWidget {
                     AppLocalizations.of(context).pointsAmount(pointsBalance),
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 16,
+                      fontSize: 15,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -355,7 +345,7 @@ class _ModalHeader extends StatelessWidget {
                   Icon(
                     Icons.monetization_on_rounded,
                     color: AppColors.orange,
-                    size: 18,
+                    size: 16,
                   ),
                 ],
               ),
@@ -379,15 +369,16 @@ class _ModalHeader extends StatelessWidget {
               dividerColor: Colors.transparent,
               labelColor: AppColors.primary,
               unselectedLabelColor: Colors.white70,
-              labelStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-              unselectedLabelStyle: TextStyle(fontSize: 14),
+              labelStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+              unselectedLabelStyle: TextStyle(fontSize: 13),
+              labelPadding: EdgeInsets.symmetric(vertical: 4),
               tabs: [
                 Tab(text: AppLocalizations.of(context).pointsTabLabel),
                 Tab(text: AppLocalizations.of(context).rewardsTabLabel),
               ],
             ),
           ),
-          SizedBox(height: 12),
+          SizedBox(height: 8),
         ],
       ),
     );
@@ -404,7 +395,7 @@ class _BuyPointsButton extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
-      margin: EdgeInsets.fromLTRB(16, 10, 16, 0),
+      margin: EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: Material(
         color: AppColors.success,
         borderRadius: BorderRadius.circular(14),
@@ -412,7 +403,7 @@ class _BuyPointsButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           onTap: onTap,
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             child: Row(
               children: [
                 Icon(Icons.add_card_rounded, color: Colors.white, size: 20),
@@ -460,8 +451,8 @@ class _BalanceBreakdown extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      margin: EdgeInsets.fromLTRB(16, 12, 16, 0),
-      padding: EdgeInsets.all(12),
+      margin: EdgeInsets.fromLTRB(16, 8, 16, 0),
+      padding: EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -476,7 +467,7 @@ class _BalanceBreakdown extends StatelessWidget {
             color: AppColors.primary,
             isStrong: true,
           ),
-          Divider(height: 18),
+          Divider(height: 14),
           _BalanceRow(
             icon: Icons.card_giftcard_rounded,
             label: AppLocalizations.of(context).loyaltyPoints,
@@ -484,7 +475,7 @@ class _BalanceBreakdown extends StatelessWidget {
             color: AppColors.orange,
           ),
           if (packagePoints > 0) ...[
-            SizedBox(height: 8),
+            SizedBox(height: 6),
             _BalanceRow(
               icon: Icons.inventory_2_rounded,
               label: AppLocalizations.of(context).packagePoints,
@@ -518,13 +509,13 @@ class _BalanceRow extends StatelessWidget {
     return Row(
       children: [
         Container(
-          width: 34,
-          height: 34,
+          width: 30,
+          height: 30,
           decoration: BoxDecoration(
             color: color.withValues(alpha: 0.1),
             shape: BoxShape.circle,
           ),
-          child: Icon(icon, color: color, size: 18),
+          child: Icon(icon, color: color, size: 16),
         ),
         SizedBox(width: 10),
         Expanded(

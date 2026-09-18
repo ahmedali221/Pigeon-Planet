@@ -103,9 +103,11 @@ class RacesRepositoryImpl implements RacesRepository {
   }
 
   @override
-  Future<Either<Failure, RaceFilterOptions>> getFilterOptions() async {
+  Future<Either<Failure, RaceFilterOptions>> getFilterOptions({
+    String? raceType,
+  }) async {
     try {
-      final options = await _dataSource.getFilterOptions();
+      final options = await _dataSource.getFilterOptions(raceType: raceType);
       return Right(options);
     } on ApiException catch (e) {
       return Left(_map(e));

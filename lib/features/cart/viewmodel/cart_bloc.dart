@@ -131,6 +131,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
               item.id,
               buyerNote: event.buyerNote,
               proofFile: event.proofFile,
+              paymentMethod: event.paymentMethod,
             );
           }
         }

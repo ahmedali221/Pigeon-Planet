@@ -44,15 +44,19 @@ class ProductDetailPage extends StatelessWidget {
                   _ProductHeader(product: product),
                   SizedBox(height: 12),
 
-                  // ── Description ────────────────────────────────────────────
-                  _ProductDescription(product: product),
-                  SizedBox(height: 12),
-
                   // ── Seller ─────────────────────────────────────────────────
                   if (product.displaySellerName.isNotEmpty)
                     _SellerSection(product: product),
                   if (product.displaySellerName.isNotEmpty)
                     SizedBox(height: 12),
+
+                  _ProductDescription(product: product),
+                  SizedBox(height: 12),
+
+                  // ── Benefits ───────────────────────────────────────────────
+                  if (product.benefits.isNotEmpty)
+                    _ProductBenefits(benefits: product.benefits),
+                  SizedBox(height: 12),
 
                   if (assetId != null) ...[
                     _ProductRatingsSection(
@@ -61,13 +65,6 @@ class ProductDetailPage extends StatelessWidget {
                     ),
                     SizedBox(height: 12),
                   ],
-
-                  // ── Benefits ───────────────────────────────────────────────
-                  if (product.benefits.isNotEmpty)
-                    _ProductBenefits(benefits: product.benefits),
-                  SizedBox(height: 12),
-
-                  SizedBox(height: 12),
 
                   // ── Quantity ───────────────────────────────────────────────
                   _QuantityRow(
@@ -99,7 +96,7 @@ class _ProductImage extends StatelessWidget {
     return Stack(
       children: [
         SizedBox(
-          height: MediaQuery.sizeOf(context).width * 0.65,
+          height: MediaQuery.sizeOf(context).width * 0.72,
           width: double.infinity,
           child: product.thumbnailUrl != null
               ? Image.network(
@@ -227,25 +224,6 @@ class _ProductHeader extends StatelessWidget {
                   color: AppColors.textSecondary,
                 ),
               ),
-              if (product.displaySellerName.isNotEmpty) ...[
-                SizedBox(width: 12),
-                Text('·',
-                    style: TextStyle(color: AppColors.textHint)),
-                SizedBox(width: 12),
-                Icon(Icons.storefront_rounded,
-                    size: 14, color: AppColors.textHint),
-                SizedBox(width: 4),
-                Flexible(
-                  child: Text(
-                    product.displaySellerName,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: AppColors.textSecondary,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
             ],
           ),
         ],
@@ -299,43 +277,42 @@ class _SellerSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.white,
-      padding: EdgeInsets.fromLTRB(16, 14, 16, 14),
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.pageBackground,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.border),
+      ),
       child: Row(
         children: [
-          Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              color: AppColors.primaryLight,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(
-              Icons.storefront_rounded,
-              color: AppColors.primary,
-              size: 22,
-            ),
+          const CircleAvatar(
+            radius: 20,
+            backgroundColor: AppColors.blue,
+            child: Icon(Icons.person_outline_rounded, color: Colors.white),
           ),
-          SizedBox(width: 12),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   AppLocalizations.of(context).sellerLabel,
-                  style: TextStyle(
-                    fontSize: 12,
+                  style: const TextStyle(
+                    fontSize: 11,
                     color: AppColors.textSecondary,
                   ),
                 ),
-                SizedBox(height: 2),
+                const SizedBox(height: 2),
                 Text(
                   product.displaySellerName,
-                  style: TextStyle(
-                    fontSize: 15,
+                  style: const TextStyle(
+                    fontSize: 16,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
@@ -583,6 +560,37 @@ class _ActionButtonsState extends State<_ActionButtons> {
         builder: (context, cartState) {
           final isBusy =
               _isAddingToCart || cartState.status == CartStatus.mutating;
+          final isOwner =
+              context.select((MarketBloc b) => b.state.selectedProduct?.isOwner) ??
+                  false;
+          if (isOwner) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton(
+                  onPressed: null,
+                  style: ElevatedButton.styleFrom(
+                    disabledBackgroundColor:
+                        AppColors.textHint.withValues(alpha: 0.3),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    elevation: 0,
+                  ),
+                  child: Text(
+                    AppLocalizations.of(context).thisProductIsYours,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(

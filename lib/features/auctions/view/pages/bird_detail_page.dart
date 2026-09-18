@@ -363,7 +363,14 @@ class _BirdPriceSectionState extends State<_BirdPriceSection> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.orange.withValues(alpha: 0.5)),
+            border: Border.all(color: AppColors.orange.withValues(alpha: 0.7)),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.orange.withValues(alpha: 0.10),
+                blurRadius: 14,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
           child: Column(
             children: [
@@ -371,7 +378,7 @@ class _BirdPriceSectionState extends State<_BirdPriceSection> {
                 width: double.infinity,
                 padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
                 decoration: BoxDecoration(
-                  color: AppColors.orange.withValues(alpha: 0.08),
+                  color: AppColors.orangeLight,
                   borderRadius: const BorderRadius.vertical(
                     top: Radius.circular(13),
                   ),
@@ -380,9 +387,10 @@ class _BirdPriceSectionState extends State<_BirdPriceSection> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -403,14 +411,18 @@ class _BirdPriceSectionState extends State<_BirdPriceSection> {
                           ],
                         ),
                         const SizedBox(height: 6),
-                        _BirdPriceDisplay(
-                          amount: widget.data['discountedPrice'] as num,
-                          currency: widget.data['currency'] as String,
-                          isOwner: widget.isOwner,
-                          style: const TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.w900,
-                            color: AppColors.orange,
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: _BirdPriceDisplay(
+                            amount: widget.data['discountedPrice'] as num,
+                            currency: widget.data['currency'] as String,
+                            isOwner: widget.isOwner,
+                            style: const TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w900,
+                              color: AppColors.orange,
+                            ),
                           ),
                         ),
                         Row(
@@ -428,7 +440,8 @@ class _BirdPriceSectionState extends State<_BirdPriceSection> {
                             ),
                           ],
                         ),
-                      ],
+                        ],
+                      ),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(

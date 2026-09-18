@@ -310,72 +310,34 @@ class _StatsBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        children: [
-          Expanded(
-            child: Container(
-              padding: EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 6,
-                  ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  Text('🚚', style: TextStyle(fontSize: 24)),
-                  SizedBox(height: 4),
-                  Text(
-                    AppLocalizations.of(context).homeDelivery,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                ],
+      child: Container(
+        width: double.infinity,
+        padding: EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 6),
+          ],
+        ),
+        child: Column(
+          children: [
+            Text('📦', style: TextStyle(fontSize: 24)),
+            SizedBox(height: 4),
+            Text(
+              '$totalProducts',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
               ),
             ),
-          ),
-          SizedBox(width: 12),
-          Expanded(
-            child: Container(
-              padding: EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 6,
-                  ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  Text('📦', style: TextStyle(fontSize: 24)),
-                  SizedBox(height: 4),
-                  Text(
-                    '$totalProducts',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  Text(
-                    AppLocalizations.of(context).availableProduct,
-                    style: TextStyle(fontSize: 12, color: AppColors.primary),
-                  ),
-                ],
-              ),
+            Text(
+              AppLocalizations.of(context).availableProduct,
+              style: TextStyle(fontSize: 12, color: AppColors.primary),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

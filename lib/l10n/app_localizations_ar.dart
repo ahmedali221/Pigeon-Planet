@@ -1340,6 +1340,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get thisBirdIsYours => 'هذا الطائر ملكك';
 
   @override
+  String get thisProductIsYours => 'هذا المنتج ملكك';
+
+  @override
+  String get sellerHasNoPaymentMethod => 'لم يقم البائع بتحديد طريقة دفع بعد';
+
+  @override
   String get buyNowLimitedOffer => '🛒 اشتري الآن - عرض لفترة محدودة!';
 
   @override
@@ -6334,6 +6340,35 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tnzylKswra => 'تنزيل كصورة';
+
+  @override
+  String get exportAsPdf => 'تنزيل PDF';
+
+  @override
+  String get chooseExportFormat => 'اختر صيغة التنزيل';
+
+  @override
+  String get saveSuccess => 'تم الحفظ بنجاح';
+
+  @override
+  String get saveFailed => 'تعذر الحفظ';
+
+  @override
+  String get saveCancelled => 'تم إلغاء عملية الحفظ';
+
+  @override
+  String get selectResults => 'تحديد';
+
+  @override
+  String get cancelSelection => 'إلغاء التحديد';
+
+  @override
+  String downloadSelectedCount(int count) {
+    return 'تحميل المحدد ($count)';
+  }
+
+  @override
+  String get selectAllResults => 'تحديد الكل';
 
   @override
   String get nqlAlmlkya => 'نقل الملكية';

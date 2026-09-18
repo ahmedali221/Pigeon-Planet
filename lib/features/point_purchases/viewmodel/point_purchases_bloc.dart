@@ -24,10 +24,12 @@ class PointPurchasesBloc
     emit(state.copyWith(status: PointPurchasesStatus.loading));
     try {
       List<PointPackageModel>? packages;
+      Map<String, String>? paymentMethods;
       List<PointPurchaseRequestModel>? pendingRequests;
 
       await Future.wait([
         _datasource.fetchPackages().then((v) => packages = v),
+        _datasource.fetchPaymentMethods().then((v) => paymentMethods = v),
         _datasource.fetchMyRequests().then((v) => pendingRequests = v
             .where((r) => r.status == 'pending')
             .toList()),
@@ -36,6 +38,7 @@ class PointPurchasesBloc
       emit(state.copyWith(
         status: PointPurchasesStatus.loaded,
         packages: packages ?? [],
+        paymentMethods: paymentMethods ?? {},
         pendingRequests: pendingRequests ?? [],
       ));
     } catch (e) {
@@ -60,6 +63,7 @@ class PointPurchasesBloc
         event.packageId,
         proofFile: event.proofFile,
         buyerNote: event.buyerNote,
+        paymentMethod: event.paymentMethod,
       );
       final pendingRequests = await _datasource
           .fetchMyRequests()

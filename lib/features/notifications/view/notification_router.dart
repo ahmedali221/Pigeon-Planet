@@ -22,6 +22,7 @@ import '../../loyalty/view/widgets/welcome_prize_sheet.dart';
 import '../../payments/view/pages/payments_page.dart';
 import '../../pedigrees/view/pages/my_birds_page.dart';
 import '../../ratings/view/pages/rate_party_page.dart';
+import '../../ratings/view/pages/rate_product_page.dart';
 import '../../ratings/view/widgets/ratings_section.dart';
 import '../../subscriptions/view/pages/my_subscription_page.dart';
 import '../../transfers/view/pages/loft_addition_requests_page.dart';
@@ -144,9 +145,30 @@ class NotificationRouter {
 
       // ── الصفقة اكتملت فعلياً (بعد تأكيد الاستلام): فتح شاشة تقييم الطرف
       //    الآخر في هذه الصفقة تحديداً ────────────────────────────────────
+      //    للمشتري في صفقة سوق: يفتح تقييم المنتج نفسه مباشرة بدل تقييم
+      //    البائع (بخلاف المزادات التي لا يوجد بها "أصل" مستقل لتقييمه).
       case NotificationType.dealCompletedRatingAvailable:
         final actor = notification.actorProfile;
         if (actor == null) return false;
+        final requestType = notification.metadata['request_type'] as String?;
+        final isBuyerSide = actor.type == 'seller';
+        if (requestType == 'market' && isBuyerSide) {
+          final assetId = (notification.metadata['asset_id'] as num?)?.toInt();
+          if (assetId != null) {
+            final productName =
+                notification.metadata['asset_title'] as String? ?? '';
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => RateProductPage(
+                  assetId: assetId,
+                  productName: productName,
+                ),
+              ),
+            );
+            return true;
+          }
+        }
         final targetType = actor.type == 'seller'
             ? RatingTargetType.seller
             : RatingTargetType.customer;

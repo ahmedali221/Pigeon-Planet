@@ -29,11 +29,13 @@ class ProductModel {
 
   final String? sellerNickname;
   final String? saleChannel;
+  final bool isOwner;
+  final Map<String, String> paymentMethods;
 
   bool get isAvailable => status == 'available';
   bool get isSold => status == 'sold';
   bool get isInactive => status == 'inactive';
-  bool get isPlatformProduct => saleChannel == 'PLATFORM';
+  bool get isPlatformProduct => saleChannel?.toUpperCase() == 'PLATFORM';
   String get displaySellerName => isPlatformProduct
       ? localizedText(ar: 'متجر بيجن بلانيت', en: 'Big Planet Store')
       : (sellerNickname ?? '');
@@ -60,6 +62,8 @@ class ProductModel {
     this.colour = '',
     this.sellerNickname,
     this.saleChannel,
+    this.isOwner = false,
+    this.paymentMethods = const {},
   });
 
   factory ProductModel.fromJson(Map<String, dynamic> json, String categoryId) {
@@ -79,11 +83,16 @@ class ProductModel {
                 (imagesList.isNotEmpty ? imagesList.first : null))?['media_url']
             as String?;
 
-    // seller_nickname: direct field on non-bird assets, nested on birds
+    // seller_nickname: direct field on non-bird assets, nested on birds.
+    // Fallback fields cover the remaining asset serializers, so buyers can
+    // always identify the product owner when that data is available.
     final sellerNode = json['seller'];
     final sellerNickname = sellerNode is Map<String, dynamic>
-        ? sellerNode['nickname'] as String?
-        : json['seller_nickname'] as String?;
+        ? (sellerNode['nickname'] as String? ??
+            sellerNode['username'] as String? ??
+            sellerNode['loft_name'] as String?)
+        : (json['seller_nickname'] as String? ??
+            json['owner_nickname'] as String?);
 
     return ProductModel(
       id: id,
@@ -106,6 +115,10 @@ class ProductModel {
       colour: json['colour'] as String? ?? '',
       sellerNickname: sellerNickname,
       saleChannel: json['sale_channel'] as String?,
+      isOwner: json['is_owner'] as bool? ?? false,
+      paymentMethods: (json['payment_methods'] as Map<String, dynamic>?)
+              ?.map((k, v) => MapEntry(k, v.toString())) ??
+          const {},
     );
   }
 
@@ -137,5 +150,7 @@ class ProductModel {
     colour: colour,
     sellerNickname: sellerNickname ?? this.sellerNickname,
     saleChannel: saleChannel ?? this.saleChannel,
+    isOwner: isOwner,
+    paymentMethods: paymentMethods,
   );
 }

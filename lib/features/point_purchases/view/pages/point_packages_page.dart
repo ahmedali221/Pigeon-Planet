@@ -42,8 +42,10 @@ class _PointPackagesViewState extends State<_PointPackagesView> {
     BuildContext context,
     PointPurchasesBloc bloc,
     int packageId,
+    Map<String, String> paymentMethods,
   ) async {
     PlatformFile? pickedFile;
+    String? pickedMethod;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -52,14 +54,20 @@ class _PointPackagesViewState extends State<_PointPackagesView> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (_) => PointPurchaseProofSheet(
-        onConfirm: (file) {
+        paymentMethods: paymentMethods,
+        onConfirm: (file, method) {
           pickedFile = file;
+          pickedMethod = method;
           Navigator.of(context).pop();
         },
       ),
     );
     if (!context.mounted || pickedFile == null) return;
-    bloc.add(PointPurchaseSubmitted(packageId, proofFile: pickedFile!));
+    bloc.add(PointPurchaseSubmitted(
+      packageId,
+      proofFile: pickedFile!,
+      paymentMethod: pickedMethod,
+    ));
   }
 
   void _showSnackBar(BuildContext context, String message, Color color) {
@@ -185,7 +193,8 @@ class _PointPackagesViewState extends State<_PointPackagesView> {
               priceEgp: pkg.price,
               isLoading: isRequesting,
               onBuy: _selectedIndex == i
-                  ? () => _handleBuy(context, bloc, pkg.id)
+                  ? () => _handleBuy(
+                      context, bloc, pkg.id, state.paymentMethods)
                   : null,
             ),
           );
