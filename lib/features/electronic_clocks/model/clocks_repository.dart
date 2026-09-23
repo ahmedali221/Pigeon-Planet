@@ -14,6 +14,7 @@ abstract class ClocksRepository {
     required int clockId,
     required int quantity,
     String note,
+    int? promotionGrantId,
   });
   Future<Either<Failure, ClockOrderModel>> submitPaymentProof({
     required int orderId,

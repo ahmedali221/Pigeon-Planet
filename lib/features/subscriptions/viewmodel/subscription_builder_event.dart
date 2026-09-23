@@ -34,7 +34,8 @@ class BuilderQuoteRequested extends SubscriptionBuilderEvent {}
 /// plan (activates instantly, no proof needed); otherwise it is required.
 class BuilderSubmitRequested extends SubscriptionBuilderEvent {
   final PlatformFile? proofFile;
-  BuilderSubmitRequested({this.proofFile});
+  final int? promotionGrantId;
+  BuilderSubmitRequested({this.proofFile, this.promotionGrantId});
 }
 
 /// Clears a previous submit result/error so a page can be revisited cleanly.

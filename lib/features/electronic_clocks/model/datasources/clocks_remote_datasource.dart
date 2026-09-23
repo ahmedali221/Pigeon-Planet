@@ -9,6 +9,7 @@ abstract class ClocksRemoteDataSource {
     required int clockId,
     required int quantity,
     String note,
+    int? promotionGrantId,
   });
   Future<ClockOrderModel> submitPaymentProof({
     required int orderId,

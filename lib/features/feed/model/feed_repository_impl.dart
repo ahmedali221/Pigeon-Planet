@@ -8,6 +8,7 @@ import 'feed_auction_item_model.dart';
 import 'feed_repository.dart';
 import 'seller_block_model.dart';
 import 'seller_follow_model.dart';
+import 'seller_follower_model.dart';
 import 'seller_package_follow_model.dart';
 
 export 'datasources/feed_remote_datasource.dart' show SellerListResult;
@@ -170,6 +171,34 @@ class FeedRepositoryImpl implements FeedRepository {
   Future<Either<Failure, List<SellerModel>>> getSellerRooms(int userId) async {
     try {
       return Right(await _dataSource.getSellerRooms(userId));
+    } on ApiException catch (e) {
+      return Left(_map(e));
+    } catch (_) {
+      return const Left(ServerFailure());
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<SellerFollowerModel>>> getSellerFollowers(
+    int sellerId,
+  ) async {
+    try {
+      return Right(await _dataSource.getSellerFollowers(sellerId));
+    } on ApiException catch (e) {
+      return Left(_map(e));
+    } catch (_) {
+      return const Left(ServerFailure());
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> removeSellerFollower(
+    int sellerId,
+    int followerId,
+  ) async {
+    try {
+      await _dataSource.removeSellerFollower(sellerId, followerId);
+      return const Right(null);
     } on ApiException catch (e) {
       return Left(_map(e));
     } catch (_) {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
+import '../../../../core/error/error_message_resolver.dart';
 import '../../../../core/services/cloudinary_service.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -47,6 +48,7 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
 
   final _startingPriceCtrl = TextEditingController();
   final _minBidCtrl = TextEditingController(text: '1.00');
+  final _descCtrl = TextEditingController();
   final _tagsCtrl = TextEditingController();
   final _autoExtendMinutesCtrl = TextEditingController();
   final _silentReservePriceCtrl = TextEditingController();
@@ -65,6 +67,7 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
     _auctionsBloc.close();
     _startingPriceCtrl.dispose();
     _minBidCtrl.dispose();
+    _descCtrl.dispose();
     _tagsCtrl.dispose();
     _autoExtendMinutesCtrl.dispose();
     _silentReservePriceCtrl.dispose();
@@ -74,7 +77,9 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
   Future<void> _pickBird() async {
     final result = await Navigator.push<AuctionBirdDraft?>(
       context,
-      MaterialPageRoute(builder: (_) => const AuctionBirdFormPage()),
+      MaterialPageRoute(
+        builder: (_) => AuctionBirdFormPage(initialDraft: _birdDraft),
+      ),
     );
     if (result != null) setState(() => _birdDraft = result);
   }
@@ -98,6 +103,12 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
 
   bool _validateStep2() {
     if (!(_formKey2.currentState?.validate() ?? false)) return false;
+    if (_descCtrl.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).yrjaIdkhalAlwsf2)),
+      );
+      return false;
+    }
     final now = DateTime.now();
     if (_startTime == null || _endTime == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -184,50 +195,78 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
     final draft = _birdDraft!;
     setState(() => _isSubmitting = true);
 
-    final ring = draft.ringNumber.isEmpty ? 'bird' : draft.ringNumber;
+    try {
+      final ring = draft.ringNumber.isEmpty ? 'bird' : draft.ringNumber;
 
-    final List<String> mediaUrls = [];
-    for (final file in draft.localImageFiles) {
-      final url = await CloudinaryService.uploadImage(file.path, ring);
-      if (url != null) mediaUrls.add(url);
-    }
-    if (!mounted) return;
+      final List<String> mediaUrls = [];
+      for (final file in draft.localImageFiles) {
+        final url = await CloudinaryService.uploadImage(file.path, ring);
+        if (url != null) mediaUrls.add(url);
+      }
+      if (!mounted) return;
 
-    if (mediaUrls.isEmpty) {
+      if (mediaUrls.isEmpty) {
+        setState(() => _isSubmitting = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context).migratedText023),
+          ),
+        );
+        return;
+      }
+
+      // The backend rejects bird creation without a Zajel video, so a failed
+      // upload here must stop the flow with a clear message instead of
+      // silently omitting `video_url` and letting the API round-trip fail.
+      String? videoUrl;
+      if (draft.localVideoPath != null) {
+        videoUrl = await CloudinaryService.uploadVideo(
+          draft.localVideoPath!,
+          ring,
+        );
+        if (!mounted) return;
+        if (videoUrl == null || videoUrl.isEmpty) {
+          setState(() => _isSubmitting = false);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(AppLocalizations.of(context).migratedText001),
+            ),
+          );
+          return;
+        }
+      }
+
+      _waitingForBird = true;
+      _auctionsBloc.add(
+        AuctionBirdCreateRequested({
+          'name': draft.name,
+          'ring_number': draft.ringNumber,
+          'gender': draft.gender,
+          'colour': draft.colour,
+          'breed': draft.breed,
+          'notes': draft.notes,
+          if (draft.approximatePrice.isNotEmpty)
+            'approximate_price': draft.approximatePrice,
+          'media_urls': mediaUrls,
+          if (videoUrl != null && videoUrl.isNotEmpty) 'video_url': videoUrl,
+          if (draft.birthDateIso != null) 'birth_date': draft.birthDateIso,
+          if (draft.fatherId != null) 'father': draft.fatherId,
+          if (draft.motherId != null) 'mother': draft.motherId,
+        }),
+      );
+    } catch (e) {
+      // Defensive: CloudinaryService already swallows its own upload errors
+      // and returns null, but this still guards against any other
+      // unexpected failure in the flow leaving the button stuck spinning.
+      if (!mounted) return;
       setState(() => _isSubmitting = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).migratedText023)),
+        SnackBar(
+          content: Text(resolveErrorMessage(e)),
+          backgroundColor: Colors.red,
+        ),
       );
-      return;
     }
-
-    String? videoUrl;
-    if (draft.localVideoPath != null) {
-      videoUrl = await CloudinaryService.uploadVideo(
-        draft.localVideoPath!,
-        ring,
-      );
-      if (!mounted) return;
-    }
-
-    _waitingForBird = true;
-    _auctionsBloc.add(
-      AuctionBirdCreateRequested({
-        'name': draft.name,
-        'ring_number': draft.ringNumber,
-        'gender': draft.gender,
-        'colour': draft.colour,
-        'breed': draft.breed,
-        'notes': draft.notes,
-        if (draft.approximatePrice.isNotEmpty)
-          'approximate_price': draft.approximatePrice,
-        'media_urls': mediaUrls,
-        if (videoUrl != null && videoUrl.isNotEmpty) 'video_url': videoUrl,
-        if (draft.birthDateIso != null) 'birth_date': draft.birthDateIso,
-        if (draft.fatherId != null) 'father': draft.fatherId,
-        if (draft.motherId != null) 'mother': draft.motherId,
-      }),
-    );
   }
 
   @override
@@ -251,7 +290,7 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
               AuctionCreateRequested(
                 AuctionCreatePayload(
                   title: '${_birdDraft!.name} - ${_birdDraft!.ringNumber}',
-                  description: _birdDraft!.notes,
+                  description: _descCtrl.text.trim(),
                   auctionType: 'single',
                   startTime: _startTime!.toUtc().toIso8601String(),
                   endTime: _endTime!.toUtc().toIso8601String(),
@@ -432,6 +471,21 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
       child: Column(
         children: [
           AcSectionCard(
+            title: AppLocalizations.of(context).auction17,
+            trailing: null,
+            children: [
+              AcFieldLabel(AppLocalizations.of(context).description),
+              AcTextInput(
+                controller: _descCtrl,
+                hint: AppLocalizations.of(context).auctionDescHint,
+                maxLines: 3,
+                validator: (v) => v == null || v.trim().isEmpty
+                    ? AppLocalizations.of(context).yrjaIdkhalAlwsf2
+                    : null,
+              ),
+            ],
+          ),
+          AcSectionCard(
             title: AppLocalizations.of(context).altwqyt4,
             trailing: null,
             children: [
@@ -518,7 +572,7 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
                 AcTextInput(
                   controller: _silentReservePriceCtrl,
                   hint: '0.00',
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   validator: (v) {
                     if (v == null || v.trim().isEmpty) return null;
                     final reserve = double.tryParse(v.trim());

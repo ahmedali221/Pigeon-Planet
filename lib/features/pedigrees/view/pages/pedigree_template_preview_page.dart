@@ -67,9 +67,7 @@ class _PedigreeTemplatePreviewPageState
 
   @override
   Widget build(BuildContext context) {
-    final title = widget.template.title.isNotEmpty
-        ? widget.template.title
-        : widget.template.reportName;
+    final title = widget.template.displayTitle;
     return Scaffold(
       backgroundColor: AppColors.pageBackground,
       appBar: PPWAppBar(title: title, showCartAction: false),

@@ -22,7 +22,12 @@ import '../widgets/race_record_widgets.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class AuctionBirdFormPage extends StatefulWidget {
-  const AuctionBirdFormPage({super.key, this.showRacingFields = false, this.initial});
+  const AuctionBirdFormPage({
+    super.key,
+    this.showRacingFields = false,
+    this.initial,
+    this.initialDraft,
+  }) : assert(initial == null || initialDraft == null);
 
   /// Shows the classification + past-race-record fields — only meaningful
   /// for birds entered into a Racing/One Loft Race auction.
@@ -33,6 +38,11 @@ class AuctionBirdFormPage extends StatefulWidget {
   /// added media, and pops the PATCH payload (a `Map`) instead of an
   /// [AuctionBirdDraft].
   final AuctionBirdModel? initial;
+
+  /// A not-yet-saved bird being edited while the seller creates an auction.
+  /// Keeping this separate from [initial] means the form still returns a draft
+  /// and does not upload or PATCH anything when the seller taps "Change".
+  final AuctionBirdDraft? initialDraft;
 
   bool get isEdit => initial != null;
 
@@ -80,6 +90,28 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
   @override
   void initState() {
     super.initState();
+    final draft = widget.initialDraft;
+    if (draft != null) {
+      _nameCtrl.text = draft.name;
+      _ringCtrl.text = draft.ringNumber;
+      _colourCtrl.text = draft.colour;
+      _breedCtrl.text = draft.breed;
+      _notesCtrl.text = draft.notes;
+      _approxPriceCtrl.text = draft.approximatePrice;
+      _gender = draft.gender;
+      _classification = draft.classification.isEmpty
+          ? null
+          : draft.classification;
+      _raceRecords.addAll(draft.raceRecords);
+      _localImageFiles.addAll(draft.localImageFiles);
+      _birthDate = draft.birthDate;
+      _fatherId = draft.fatherId;
+      _motherId = draft.motherId;
+      if (draft.localVideoPath != null) {
+        _handleVideoRecorded(draft.localVideoPath!);
+      }
+      return;
+    }
     final initial = widget.initial;
     if (initial == null) return;
     _nameCtrl.text = initial.name;
@@ -726,6 +758,18 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
                 const SizedBox(height: 6),
                 Text(
                   localizedText(
+                    ar: 'الحد الأقصى $_maxImages صور لكل حمامة.',
+                    en: 'Maximum $_maxImages photos per bird.',
+                  ),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  localizedText(
                     ar: 'يفضّل إضافة صورة شهادة البديجري (النسب) وأي صور أخرى توضّح الطائر بشكل أفضل.',
                     en: 'It’s best to also add a photo of the pedigree certificate and any other photos that show the bird more clearly.',
                   ),
@@ -742,6 +786,20 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
             _SectionCard(
               title: AppLocalizations.of(context).fydywAlzajlMtlwb,
               children: [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Text(
+                    localizedText(
+                      ar: 'فيديو واحد فقط، لتوثيق الحمامة بدون تعديل.',
+                      en: 'One video only, showing the bird unedited.',
+                    ),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ),
                 if (_videoLocalPath != null) ...[
                   if (_videoInitialized && _videoCtrl != null)
                     _VideoPreview(

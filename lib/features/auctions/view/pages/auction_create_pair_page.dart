@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
+import '../../../../core/error/error_message_resolver.dart';
 import '../../../../core/services/cloudinary_service.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../model/auction_bird_draft.dart';
@@ -210,70 +211,93 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
       _createdBirdIds.clear();
     });
 
-    // Upload bird 1 media
-    final ring1 = _bird1!.ringNumber.isEmpty ? 'bird1' : _bird1!.ringNumber;
-    final urls1 = <String>[];
-    for (final f in _bird1!.localImageFiles) {
-      final url = await CloudinaryService.uploadImage(f.path, ring1);
-      if (url != null) urls1.add(url);
-    }
-    if (!mounted) return;
-    if (urls1.isEmpty) {
-      setState(() => _isSubmitting = false);
-      _showError(AppLocalizations.of(context).fshlRfaSwrAltayrAlawl);
-      return;
-    }
-    _bird1UploadedUrls = urls1;
-    if (_bird1!.localVideoPath != null) {
-      _bird1UploadedVideoUrl = await CloudinaryService.uploadVideo(
-        _bird1!.localVideoPath!,
-        ring1,
-      );
+    try {
+      // Upload bird 1 media
+      final ring1 = _bird1!.ringNumber.isEmpty ? 'bird1' : _bird1!.ringNumber;
+      final urls1 = <String>[];
+      for (final f in _bird1!.localImageFiles) {
+        final url = await CloudinaryService.uploadImage(f.path, ring1);
+        if (url != null) urls1.add(url);
+      }
       if (!mounted) return;
-    }
+      if (urls1.isEmpty) {
+        setState(() => _isSubmitting = false);
+        _showError(AppLocalizations.of(context).fshlRfaSwrAltayrAlawl);
+        return;
+      }
+      _bird1UploadedUrls = urls1;
+      if (_bird1!.localVideoPath != null) {
+        _bird1UploadedVideoUrl = await CloudinaryService.uploadVideo(
+          _bird1!.localVideoPath!,
+          ring1,
+        );
+        if (!mounted) return;
+        // The backend rejects bird creation without a Zajel video, so a
+        // failed upload here must stop the flow instead of silently
+        // omitting `video_url` and letting the API round-trip fail.
+        if (_bird1UploadedVideoUrl == null || _bird1UploadedVideoUrl!.isEmpty) {
+          setState(() => _isSubmitting = false);
+          _showError(AppLocalizations.of(context).migratedText001);
+          return;
+        }
+      }
 
-    // Upload bird 2 media
-    final ring2 = _bird2!.ringNumber.isEmpty ? 'bird2' : _bird2!.ringNumber;
-    final urls2 = <String>[];
-    for (final f in _bird2!.localImageFiles) {
-      final url = await CloudinaryService.uploadImage(f.path, ring2);
-      if (url != null) urls2.add(url);
-    }
-    if (!mounted) return;
-    if (urls2.isEmpty) {
-      setState(() => _isSubmitting = false);
-      _showError(AppLocalizations.of(context).fshlRfaSwrAltayrAlthany);
-      return;
-    }
-    _bird2UploadedUrls = urls2;
-    if (_bird2!.localVideoPath != null) {
-      _bird2UploadedVideoUrl = await CloudinaryService.uploadVideo(
-        _bird2!.localVideoPath!,
-        ring2,
-      );
+      // Upload bird 2 media
+      final ring2 = _bird2!.ringNumber.isEmpty ? 'bird2' : _bird2!.ringNumber;
+      final urls2 = <String>[];
+      for (final f in _bird2!.localImageFiles) {
+        final url = await CloudinaryService.uploadImage(f.path, ring2);
+        if (url != null) urls2.add(url);
+      }
       if (!mounted) return;
-    }
+      if (urls2.isEmpty) {
+        setState(() => _isSubmitting = false);
+        _showError(AppLocalizations.of(context).fshlRfaSwrAltayrAlthany);
+        return;
+      }
+      _bird2UploadedUrls = urls2;
+      if (_bird2!.localVideoPath != null) {
+        _bird2UploadedVideoUrl = await CloudinaryService.uploadVideo(
+          _bird2!.localVideoPath!,
+          ring2,
+        );
+        if (!mounted) return;
+        if (_bird2UploadedVideoUrl == null || _bird2UploadedVideoUrl!.isEmpty) {
+          setState(() => _isSubmitting = false);
+          _showError(AppLocalizations.of(context).migratedText001);
+          return;
+        }
+      }
 
-    // Create bird 1 via BLoC — bird 2 + auction follow in the listener
-    _auctionsBloc.add(
-      AuctionBirdCreateRequested({
-        'name': _bird1!.name,
-        'ring_number': _bird1!.ringNumber,
-        'gender': _bird1!.gender,
-        'colour': _bird1!.colour,
-        'breed': _bird1!.breed,
-        'notes': _bird1!.notes,
-        if (_bird1!.approximatePrice.isNotEmpty)
-          'approximate_price': _bird1!.approximatePrice,
-        'media_urls': _bird1UploadedUrls,
-        if (_bird1UploadedVideoUrl != null &&
-            _bird1UploadedVideoUrl!.isNotEmpty)
-          'video_url': _bird1UploadedVideoUrl,
-        if (_bird1!.birthDateIso != null) 'birth_date': _bird1!.birthDateIso,
-        if (_bird1!.fatherId != null) 'father': _bird1!.fatherId,
-        if (_bird1!.motherId != null) 'mother': _bird1!.motherId,
-      }),
-    );
+      // Create bird 1 via BLoC — bird 2 + auction follow in the listener
+      _auctionsBloc.add(
+        AuctionBirdCreateRequested({
+          'name': _bird1!.name,
+          'ring_number': _bird1!.ringNumber,
+          'gender': _bird1!.gender,
+          'colour': _bird1!.colour,
+          'breed': _bird1!.breed,
+          'notes': _bird1!.notes,
+          if (_bird1!.approximatePrice.isNotEmpty)
+            'approximate_price': _bird1!.approximatePrice,
+          'media_urls': _bird1UploadedUrls,
+          if (_bird1UploadedVideoUrl != null &&
+              _bird1UploadedVideoUrl!.isNotEmpty)
+            'video_url': _bird1UploadedVideoUrl,
+          if (_bird1!.birthDateIso != null)
+            'birth_date': _bird1!.birthDateIso,
+          if (_bird1!.fatherId != null) 'father': _bird1!.fatherId,
+          if (_bird1!.motherId != null) 'mother': _bird1!.motherId,
+        }),
+      );
+    } catch (e) {
+      // Defensive: CloudinaryService already swallows its own upload errors
+      // and returns null, but this still guards against any other
+      // unexpected failure in the flow leaving the button stuck spinning.
+      if (!mounted) return;
+      setState(() => _isSubmitting = false);
+      _showError(resolveErrorMessage(e));
+    }
   }
 
   void _createBird2InBloc() {
@@ -346,7 +370,9 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
   Future<void> _pickBird1() async {
     final result = await Navigator.push<AuctionBirdDraft?>(
       context,
-      MaterialPageRoute(builder: (_) => const AuctionBirdFormPage()),
+      MaterialPageRoute(
+        builder: (_) => AuctionBirdFormPage(initialDraft: _bird1),
+      ),
     );
     if (result != null) setState(() => _bird1 = result);
   }
@@ -354,7 +380,9 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
   Future<void> _pickBird2() async {
     final result = await Navigator.push<AuctionBirdDraft?>(
       context,
-      MaterialPageRoute(builder: (_) => const AuctionBirdFormPage()),
+      MaterialPageRoute(
+        builder: (_) => AuctionBirdFormPage(initialDraft: _bird2),
+      ),
     );
     if (result != null) setState(() => _bird2 = result);
   }

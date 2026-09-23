@@ -120,12 +120,10 @@ class _PedigreeTemplatePickerView extends StatelessWidget {
                   state.loadError ??
                   localizedText(
                     ar: 'تعذر تحميل قائمة القوالب من مزود الخدمة حالياً.',
-                    en:
-                        'Unable to load the template catalog from the provider right now.',
+                    en: 'Unable to load the template catalog from the provider right now.',
                   ),
-              onRetry: () => context
-                  .read<PedigreeCertificateCubit>()
-                  .loadTemplates(
+              onRetry: () =>
+                  context.read<PedigreeCertificateCubit>().loadTemplates(
                     subjectBirdId: subjectBirdId,
                     generationDepth: generationDepth,
                     owner: pedigreeOwnerPayload(owner),
@@ -227,7 +225,10 @@ class _GenerationsInfoBanner extends StatelessWidget {
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(fontSize: 12, color: AppColors.textPrimary),
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.textPrimary,
+              ),
             ),
           ),
         ],
@@ -264,7 +265,10 @@ class _NoSubscriptionBanner extends StatelessWidget {
                 ar: 'اشترك لتتمكن من توليد شهادات النسب.',
                 en: 'Subscribe to generate pedigree certificates.',
               ),
-              style: const TextStyle(fontSize: 12, color: AppColors.textPrimary),
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.textPrimary,
+              ),
             ),
           ),
           TextButton(
@@ -368,7 +372,7 @@ class _TemplateListTileState extends State<_TemplateListTile> {
   Widget build(BuildContext context) {
     final template = widget.template;
     final allowed = widget.allowed;
-    final title = template.title.isNotEmpty ? template.title : template.reportName;
+    final title = template.displayTitle;
     return Material(
       color: Colors.white,
       borderRadius: BorderRadius.circular(14),
@@ -376,7 +380,9 @@ class _TemplateListTileState extends State<_TemplateListTile> {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: allowed ? AppColors.primary.withValues(alpha: 0.3) : AppColors.border,
+            color: allowed
+                ? AppColors.primary.withValues(alpha: 0.3)
+                : AppColors.border,
           ),
         ),
         clipBehavior: Clip.antiAlias,
@@ -394,7 +400,9 @@ class _TemplateListTileState extends State<_TemplateListTile> {
                 child: Row(
                   children: [
                     Icon(
-                      allowed ? Icons.check_circle_rounded : Icons.lock_outline_rounded,
+                      allowed
+                          ? Icons.check_circle_rounded
+                          : Icons.lock_outline_rounded,
                       color: allowed ? AppColors.primary : AppColors.textHint,
                       size: 22,
                     ),
@@ -410,7 +418,9 @@ class _TemplateListTileState extends State<_TemplateListTile> {
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
-                              color: allowed ? AppColors.textPrimary : AppColors.textSecondary,
+                              color: allowed
+                                  ? AppColors.textPrimary
+                                  : AppColors.textSecondary,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -435,7 +445,10 @@ class _TemplateListTileState extends State<_TemplateListTile> {
                           if (!allowed) ...[
                             const SizedBox(height: 3),
                             Text(
-                              localizedText(ar: 'يتطلب اشتراكاً', en: 'Requires subscription'),
+                              localizedText(
+                                ar: 'يتطلب اشتراكاً',
+                                en: 'Requires subscription',
+                              ),
                               style: const TextStyle(
                                 fontSize: 11,
                                 color: AppColors.orange,
@@ -511,7 +524,10 @@ class _InlineTemplatePreview extends StatelessWidget {
                       ar: 'معاينة ببياناتك الحقيقية حسب الأجيال المختارة',
                       en: 'Preview with your real data at the chosen generations',
                     ),
-              style: const TextStyle(fontSize: 12, color: AppColors.textPrimary),
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.textPrimary,
+              ),
             ),
           ),
           Expanded(child: Builder(builder: _buildBody)),
@@ -532,12 +548,19 @@ class _InlineTemplatePreview extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline_rounded, size: 40, color: AppColors.error),
+              const Icon(
+                Icons.error_outline_rounded,
+                size: 40,
+                color: AppColors.error,
+              ),
               const SizedBox(height: 10),
               Text(
                 state.error!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 13,
+                ),
               ),
               const SizedBox(height: 14),
               OutlinedButton.icon(
@@ -600,7 +623,10 @@ class _EmptyView extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 14,
+              ),
             ),
             const SizedBox(height: 20),
             ElevatedButton.icon(

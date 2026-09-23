@@ -1,9 +1,14 @@
+import '../../../core/locale/locale_service.dart';
+
 /// One entry from the external FastReport catalog (`GET /pedigrees/templates/`,
 /// proxied verbatim by PPW). `pedigreeType` is a numeric string and doubles
 /// as the `pdf_id` sent to `/pedigrees/generate/` and checked against a
 /// subscription's `selected_template_ids` — this shape is owned by the
 /// provider, not PPW, so every field is read defensively.
 class PedigreeReportTemplate {
+  static final RegExp _arabicText = RegExp(r'[\u0600-\u06FF]');
+  static final RegExp _number = RegExp(r'\d+');
+
   final int pdfId;
   final String reportName;
   final String title;
@@ -43,6 +48,23 @@ class PedigreeReportTemplate {
     );
   }
 
+  /// The report catalog currently returns some template titles only in Arabic,
+  /// even when its request is made with `Accept-Language: en`. Keep the
+  /// provider title for Arabic, but give English users a stable readable label.
+  String get displayTitle {
+    final providerTitle = title.isNotEmpty ? title : reportName;
+    if (providerTitle.isEmpty ||
+        LocaleService.isArabic ||
+        !_arabicText.hasMatch(providerTitle)) {
+      return providerTitle;
+    }
+
+    final templateNumber = _number.firstMatch(providerTitle)?.group(0);
+    return templateNumber == null
+        ? 'Pedigree Template'
+        : 'Pedigree Template $templateNumber';
+  }
+
   /// Parses the raw `{"count": N, "reports": [...]}` envelope returned by
   /// the proxy into a flat, usable list (skipping any entry with no valid
   /// [pdfId], defensively, since this is external data).
@@ -52,7 +74,9 @@ class PedigreeReportTemplate {
     if (reports is! List) return const [];
     return reports
         .whereType<Map>()
-        .map((e) => PedigreeReportTemplate.fromJson(Map<String, dynamic>.from(e)))
+        .map(
+          (e) => PedigreeReportTemplate.fromJson(Map<String, dynamic>.from(e)),
+        )
         .where((t) => t.pdfId > 0)
         .toList();
   }

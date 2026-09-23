@@ -53,6 +53,7 @@ class RealClocksRemoteDataSource implements ClocksRemoteDataSource {
     required int clockId,
     required int quantity,
     String note = '',
+    int? promotionGrantId,
   }) async {
     final response = await _dio.post(
       ApiConstants.clockOrders,
@@ -60,6 +61,7 @@ class RealClocksRemoteDataSource implements ClocksRemoteDataSource {
         'clock': clockId,
         'quantity': quantity,
         if (note.isNotEmpty) 'buyer_note': note,
+        'promotion_grant_id': ?promotionGrantId,
       },
     );
     return ClockOrderModel.fromJson(response.data as Map<String, dynamic>);

@@ -15,6 +15,7 @@ abstract class PointPurchasesRemoteDataSource {
     required PlatformFile proofFile,
     String? buyerNote,
     String? paymentMethod,
+    int? promotionGrantId,
   });
 }
 
@@ -69,6 +70,7 @@ class RealPointPurchasesRemoteDataSource
     required PlatformFile proofFile,
     String? buyerNote,
     String? paymentMethod,
+    int? promotionGrantId,
   }) async {
     if (proofFile.path == null) {
       throw Exception(
@@ -98,6 +100,7 @@ class RealPointPurchasesRemoteDataSource
         if (paymentMethod != null && paymentMethod.isNotEmpty)
           'payment_method': paymentMethod,
         if (buyerNote != null && buyerNote.isNotEmpty) 'buyer_note': buyerNote,
+        'promotion_grant_id': ?promotionGrantId,
       },
     );
   }

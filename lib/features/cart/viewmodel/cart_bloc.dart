@@ -116,9 +116,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   Future<void> _onCheckoutRequested(
       CartCheckoutRequested event, Emitter<CartState> emit) async {
     emit(state.copyWith(status: CartStatus.checkingOut));
-    final result = await _repository.checkout(
-      promotionGrantId: event.promotionGrantId,
-    );
+    final result = await _repository.checkout();
     await result.fold(
       (f) async => emit(state.copyWith(
           status: CartStatus.error, errorMessage: f.message)),

@@ -90,6 +90,7 @@ class ClocksBloc extends Bloc<ClocksEvent, ClocksState> {
       clockId: event.clockId,
       quantity: event.quantity,
       note: event.note,
+      promotionGrantId: event.promotionGrantId,
     );
     result.fold(
       (failure) => emit(state.copyWith(

@@ -11,11 +11,10 @@ abstract class CartRepository {
   Future<Either<Failure, CartModel>> updateItem(int itemId, int quantity);
   Future<Either<Failure, void>> removeItem(int itemId);
   Future<Either<Failure, void>> clearCart();
-  Future<Either<Failure, OrderModel>> checkout({int? promotionGrantId});
+  Future<Either<Failure, OrderModel>> checkout();
   Future<Either<Failure, OrderModel>> createOrderFromItems(
-    List<({int assetId, int quantity})> items, {
-    int? promotionGrantId,
-  });
+    List<({int assetId, int quantity})> items,
+  );
   Future<Either<Failure, OrderPageResult>> getOrders({
     String? status,
     int page = 1,

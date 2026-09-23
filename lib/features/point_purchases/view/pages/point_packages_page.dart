@@ -46,6 +46,7 @@ class _PointPackagesViewState extends State<_PointPackagesView> {
   ) async {
     PlatformFile? pickedFile;
     String? pickedMethod;
+    int? pickedGrantId;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -55,9 +56,10 @@ class _PointPackagesViewState extends State<_PointPackagesView> {
       ),
       builder: (_) => PointPurchaseProofSheet(
         paymentMethods: paymentMethods,
-        onConfirm: (file, method) {
+        onConfirm: (file, method, promotionGrantId) {
           pickedFile = file;
           pickedMethod = method;
+          pickedGrantId = promotionGrantId;
           Navigator.of(context).pop();
         },
       ),
@@ -67,6 +69,7 @@ class _PointPackagesViewState extends State<_PointPackagesView> {
       packageId,
       proofFile: pickedFile!,
       paymentMethod: pickedMethod,
+      promotionGrantId: pickedGrantId,
     ));
   }
 

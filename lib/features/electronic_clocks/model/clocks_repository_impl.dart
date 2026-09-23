@@ -67,10 +67,15 @@ class ClocksRepositoryImpl implements ClocksRepository {
     required int clockId,
     required int quantity,
     String note = '',
+    int? promotionGrantId,
   }) async {
     try {
       return Right(await _dataSource.placeOrder(
-          clockId: clockId, quantity: quantity, note: note));
+        clockId: clockId,
+        quantity: quantity,
+        note: note,
+        promotionGrantId: promotionGrantId,
+      ));
     } catch (e) {
       return Left(_handleError(e));
     }

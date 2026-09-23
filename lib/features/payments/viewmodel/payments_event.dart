@@ -14,18 +14,15 @@ class AuctionPaymentCreateRequested extends PaymentsEvent {
   final int auctionItemId;
   final String? buyerNote;
   final PlatformFile? proofFile;
-  final int? promotionGrantId;
 
   const AuctionPaymentCreateRequested(
     this.auctionItemId, {
     this.buyerNote,
     this.proofFile,
-    this.promotionGrantId,
   });
 
   @override
-  List<Object?> get props =>
-      [auctionItemId, buyerNote, proofFile?.path, promotionGrantId];
+  List<Object?> get props => [auctionItemId, buyerNote, proofFile?.path];
 }
 
 class MarketPaymentCreateRequested extends PaymentsEvent {

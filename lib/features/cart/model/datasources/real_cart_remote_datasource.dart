@@ -59,19 +59,15 @@ class RealCartRemoteDataSource implements CartRemoteDataSource {
   }
 
   @override
-  Future<OrderModel> checkout({int? promotionGrantId}) async {
-    final response = await _dio.post(
-      ApiConstants.checkout,
-      data: {'promotion_grant_id': ?promotionGrantId},
-    );
+  Future<OrderModel> checkout() async {
+    final response = await _dio.post(ApiConstants.checkout);
     return OrderModel.fromJson(response.data as Map<String, dynamic>);
   }
 
   @override
   Future<OrderModel> createOrderFromItems(
-    List<({int assetId, int quantity})> items, {
-    int? promotionGrantId,
-  }) async {
+    List<({int assetId, int quantity})> items,
+  ) async {
     final response = await _dio.post(ApiConstants.orders, data: {
       'items': items
           .map((item) => {
@@ -79,7 +75,6 @@ class RealCartRemoteDataSource implements CartRemoteDataSource {
                 'quantity': item.quantity,
               })
           .toList(),
-      'promotion_grant_id': ?promotionGrantId,
     });
     return OrderModel.fromJson(response.data as Map<String, dynamic>);
   }

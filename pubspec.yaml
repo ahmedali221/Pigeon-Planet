@@ -88,6 +88,7 @@ dependencies:
   # Save certificate images to the device gallery
   gal: ^2.3.3
   connectivity_plus: ^7.3.1
+  country_state_picker: ^0.1.2
 
   # Full-spectrum color palette picker (pedigree PDF style customization)
   flutter_colorpicker: ^1.1.0

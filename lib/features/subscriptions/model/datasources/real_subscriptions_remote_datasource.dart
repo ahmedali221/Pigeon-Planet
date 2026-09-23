@@ -114,6 +114,7 @@ class RealSubscriptionsRemoteDataSource
     required List<int> addonIds,
     required List<int> templateIds,
     PlatformFile? proofFile,
+    int? promotionGrantId,
   }) async {
     String? proofUrl;
     if (proofFile != null && proofFile.path != null) {
@@ -135,6 +136,7 @@ class RealSubscriptionsRemoteDataSource
         'addon_ids': addonIds,
         'template_ids': templateIds,
         'payment_proof': ?proofUrl,
+        'promotion_grant_id': ?promotionGrantId,
       },
     );
     return SubscriptionModel.fromJson(

@@ -410,8 +410,7 @@ class _FilterScrollLayoutState extends State<_FilterScrollLayout> {
     List<RaceResultModel> results,
   ) async {
     if (_bulkBusy) return;
-    final selected =
-        results.where((r) => _selectedIds.contains(r.id)).toList();
+    final selected = results.where((r) => _selectedIds.contains(r.id)).toList();
     if (selected.isEmpty) return;
     final l10n = AppLocalizations.of(context);
     setState(() => _bulkBusy = true);
@@ -447,9 +446,9 @@ class _FilterScrollLayoutState extends State<_FilterScrollLayout> {
     } catch (e, st) {
       debugPrint('Bulk export failed: $e\n$st');
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.saveFailed)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.saveFailed)));
     } finally {
       if (mounted) setState(() => _bulkBusy = false);
     }
@@ -470,7 +469,8 @@ class _FilterScrollLayoutState extends State<_FilterScrollLayout> {
               prev.resultSearchHasMore != curr.resultSearchHasMore ||
               prev.resultSearchLoadingMore != curr.resultSearchLoadingMore,
           builder: (context, state) {
-            final showSelectionBar = _selectionMode &&
+            final showSelectionBar =
+                _selectionMode &&
                 state.status == RacesStatus.loaded &&
                 state.globalSearchResults.isNotEmpty;
             return Stack(
@@ -510,10 +510,8 @@ class _FilterScrollLayoutState extends State<_FilterScrollLayout> {
                     child: _BulkDownloadBar(
                       selectedCount: _selectedIds.length,
                       busy: _bulkBusy,
-                      onDownload: () => _downloadSelected(
-                        state,
-                        state.globalSearchResults,
-                      ),
+                      onDownload: () =>
+                          _downloadSelected(state, state.globalSearchResults),
                       onCancel: _toggleSelectionMode,
                     ),
                   ),
@@ -592,12 +590,7 @@ class _FilterScrollLayoutState extends State<_FilterScrollLayout> {
           ),
         ),
       SliverPadding(
-        padding: EdgeInsets.fromLTRB(
-          16,
-          4,
-          16,
-          _selectionMode ? 88 : 24,
-        ),
+        padding: EdgeInsets.fromLTRB(16, 4, 16, _selectionMode ? 88 : 24),
         sliver: SliverList.separated(
           itemCount: count,
           separatorBuilder: (_, i) => const SizedBox(height: 8),
@@ -812,18 +805,25 @@ class _AutocompleteField extends StatelessWidget {
           borderRadius: BorderRadius.circular(10),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: 200),
-            child: ListView.builder(
-              padding: EdgeInsets.zero,
-              shrinkWrap: true,
-              itemCount: opts.length,
-              itemBuilder: (_, i) {
-                final opt = opts.elementAt(i);
-                return ListTile(
-                  dense: true,
-                  title: Text(opt, style: const TextStyle(fontSize: 13)),
-                  onTap: () => onSelected(opt),
-                );
-              },
+            child: Scrollbar(
+              child: ListView.builder(
+                // Do not inherit the page's PrimaryScrollController. This lets
+                // the open menu consume vertical drags independently, while
+                // the race-results page stays scrollable outside the menu.
+                primary: false,
+                physics: const ClampingScrollPhysics(),
+                padding: EdgeInsets.zero,
+                shrinkWrap: true,
+                itemCount: opts.length,
+                itemBuilder: (_, i) {
+                  final opt = opts.elementAt(i);
+                  return ListTile(
+                    dense: true,
+                    title: Text(opt, style: const TextStyle(fontSize: 13)),
+                    onTap: () => onSelected(opt),
+                  );
+                },
+              ),
             ),
           ),
         ),
@@ -1137,184 +1137,166 @@ class _ResultRowState extends State<_ResultRow> {
       child: RepaintBoundary(
         key: _repaintKey,
         child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (_showExportBranding)
-              const Padding(
-                padding: EdgeInsets.fromLTRB(12, 10, 12, 0),
-                child: ExportLogoHeader(),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.05),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
               ),
-            // ── Header: rank + name + country ───────────────────────
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.06),
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(12),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (_showExportBranding)
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(12, 10, 12, 0),
+                  child: ExportLogoHeader(),
                 ),
-              ),
-              child: Row(
-                children: [
-                  if (widget.selectionMode) ...[
-                    Checkbox(
-                      value: widget.selected,
-                      activeColor: AppColors.primary,
-                      onChanged: (_) => widget.onToggleSelected?.call(),
-                    ),
-                    const SizedBox(width: 2),
-                  ],
-                  _RankBadge(rank: result.rank),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          result.competitorName,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                            color: AppColors.textPrimary,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        if (result.clubName != null ||
-                            result.pointName != null ||
-                            result.raceSeasonYear != null) ...[
-                          const SizedBox(height: 2),
+              // ── Header: rank + name + country ───────────────────────
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.06),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(12),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    if (widget.selectionMode) ...[
+                      Checkbox(
+                        value: widget.selected,
+                        activeColor: AppColors.primary,
+                        onChanged: (_) => widget.onToggleSelected?.call(),
+                      ),
+                      const SizedBox(width: 2),
+                    ],
+                    _RankBadge(rank: result.rank),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           Text(
-                            [
-                              if (result.clubName != null &&
-                                  result.clubName!.isNotEmpty)
-                                result.clubName!,
-                              if (result.pointName != null &&
-                                  result.pointName!.isNotEmpty)
-                                result.pointName!,
-                              if (result.raceSeasonYear != null)
-                                '${result.raceSeasonYear}',
-                            ].join(' · '),
+                            result.competitorName,
                             style: const TextStyle(
-                              fontSize: 12,
-                              color: AppColors.textSecondary,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                              color: AppColors.textPrimary,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
+                          if (result.clubName != null ||
+                              result.pointName != null ||
+                              result.raceSeasonYear != null) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              [
+                                if (result.clubName != null &&
+                                    result.clubName!.isNotEmpty)
+                                  result.clubName!,
+                                if (result.pointName != null &&
+                                    result.pointName!.isNotEmpty)
+                                  result.pointName!,
+                                if (result.raceSeasonYear != null)
+                                  '${result.raceSeasonYear}',
+                              ].join(' · '),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: AppColors.textSecondary,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
                         ],
-                      ],
-                    ),
-                  ),
-                  if (result.country != null && result.country!.isNotEmpty) ...[
-                    const SizedBox(width: 8),
-                    Text(
-                      result.country!,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primary,
                       ),
                     ),
-                  ],
-                  if (widget.selectionMode)
-                    const SizedBox.shrink()
-                  else if (_busy)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 8),
-                      child: SizedBox(
-                        width: 14,
-                        height: 14,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                    if (result.country != null &&
+                        result.country!.isNotEmpty) ...[
+                      const SizedBox(width: 8),
+                      Text(
+                        result.country!,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primary,
+                        ),
                       ),
-                    )
-                  else
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _RowActionIcon(
-                          icon: Icons.share_rounded,
-                          tooltip: l10n.share,
-                          onTap: _share,
+                    ],
+                    if (widget.selectionMode)
+                      const SizedBox.shrink()
+                    else if (_busy)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 8),
+                        child: SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(strokeWidth: 2),
                         ),
-                        _RowActionIcon(
-                          icon: Icons.download_rounded,
-                          tooltip: l10n.save3,
-                          onTap: _save,
-                        ),
-                      ],
-                    ),
-                  if (!widget.selectionMode && onTap != null) ...[
-                    const SizedBox(width: 4),
-                    Icon(
-                      Icons.chevron_left_rounded,
-                      size: 16,
-                      color: AppColors.textSecondary,
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            // ── Station row ─────────────────────────────────────────
-            if (result.raceStationName != null &&
-                result.raceStationName!.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.train_rounded,
-                      size: 14,
-                      color: AppColors.textSecondary,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      result.raceStationName!,
-                      style: const TextStyle(
-                        fontSize: 12,
+                      )
+                    else
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _RowActionIcon(
+                            icon: Icons.share_rounded,
+                            tooltip: l10n.share,
+                            onTap: _share,
+                          ),
+                          _RowActionIcon(
+                            icon: Icons.download_rounded,
+                            tooltip: l10n.save3,
+                            onTap: _save,
+                          ),
+                        ],
+                      ),
+                    if (!widget.selectionMode && onTap != null) ...[
+                      const SizedBox(width: 4),
+                      Icon(
+                        Icons.chevron_left_rounded,
+                        size: 16,
                         color: AppColors.textSecondary,
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),
-            // ── Bird ring ────────────────────────────────────────────
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.flutter_dash_rounded,
-                    size: 14,
-                    color: AppColors.textSecondary,
+              // ── Station row ─────────────────────────────────────────
+              if (result.raceStationName != null &&
+                  result.raceStationName!.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
                   ),
-                  const SizedBox(width: 6),
-                  Text(
-                    l10n.ringLabel(result.birdRingNumber),
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textSecondary,
-                    ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.train_rounded,
+                        size: 14,
+                        color: AppColors.textSecondary,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        result.raceStationName!,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ),
-            // ── Arrival datetime ─────────────────────────────────────
-            if (result.arrivalDatetime.isNotEmpty)
+                ),
+              // ── Bird ring ────────────────────────────────────────────
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
@@ -1323,13 +1305,13 @@ class _ResultRowState extends State<_ResultRow> {
                 child: Row(
                   children: [
                     Icon(
-                      Icons.access_time_rounded,
+                      Icons.flutter_dash_rounded,
                       size: 14,
                       color: AppColors.textSecondary,
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      '${l10n.arrivalDateTimeLabel}: ${result.arrivalDatetime}',
+                      l10n.ringLabel(result.birdRingNumber),
                       style: const TextStyle(
                         fontSize: 12,
                         color: AppColors.textSecondary,
@@ -1338,119 +1320,144 @@ class _ResultRowState extends State<_ResultRow> {
                   ],
                 ),
               ),
-            const Divider(height: 1, indent: 12, endIndent: 12),
-            // ── Metrics grid ─────────────────────────────────────────
-            Padding(
-              padding: const EdgeInsets.all(10),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  _MetricChip(
-                    label: l10n.speedUnit,
-                    value: result.speed.toStringAsFixed(2),
-                    icon: Icons.speed_rounded,
-                    highlight: true,
+              // ── Arrival datetime ─────────────────────────────────────
+              if (result.arrivalDatetime.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 4,
                   ),
-                  if (result.distanceKm != null)
-                    _MetricChip(
-                      label: l10n.distanceKmUnit,
-                      value: result.distanceKm!.toStringAsFixed(2),
-                      icon: Icons.straighten_rounded,
-                    ),
-                  if (result.points != null)
-                    _MetricChip(
-                      label: l10n.racePointsLabel,
-                      value: '${result.points}',
-                      icon: Icons.stars_rounded,
-                    ),
-                  if (result.timeDifference != null &&
-                      result.timeDifference!.isNotEmpty)
-                    _MetricChip(
-                      label: l10n.timeDifferenceLabel,
-                      value: result.timeDifference!,
-                      icon: Icons.timer_outlined,
-                    ),
-                  if (result.stationName != null &&
-                      result.stationName!.isNotEmpty)
-                    _MetricChip(
-                      label: l10n.olrStationNameLabel,
-                      value: result.stationName!,
-                      icon: Icons.train_rounded,
-                    ),
-                  if (result.season != null)
-                    _MetricChip(
-                      label: l10n.olrSeasonLabel,
-                      value: '${result.season}',
-                      icon: Icons.calendar_today_rounded,
-                    ),
-                  if (result.returningBirdsCount != null)
-                    _MetricChip(
-                      label: l10n.returningBirdsCountLabel,
-                      value: '${result.returningBirdsCount}',
-                      icon: Icons.groups_rounded,
-                    ),
-                  if (result.participatingBirdsCount != null)
-                    _MetricChip(
-                      label: l10n.participatingBirdsCountLabel,
-                      value: '${result.participatingBirdsCount}',
-                      icon: Icons.groups_2_rounded,
-                    ),
-                  if (result.totalBirds != null)
-                    _MetricChip(
-                      label: l10n.totalBirdsLabel,
-                      value: '${result.totalBirds}',
-                      icon: Icons.flutter_dash_rounded,
-                    ),
-                  if (result.basketNumber != null)
-                    _MetricChip(
-                      label: l10n.baskLabel,
-                      value: '${result.basketNumber}',
-                      icon: Icons.inventory_2_rounded,
-                    ),
-                ],
-              ),
-            ),
-            // ── Result lines ─────────────────────────────────────────
-            if ((result.resultLines1 != null &&
-                    result.resultLines1!.isNotEmpty) ||
-                (result.resultLines2 != null &&
-                    result.resultLines2!.isNotEmpty)) ...[
-              const Divider(height: 1, indent: 12, endIndent: 12),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                child: Row(
-                  children: [
-                    if (result.resultLines1 != null &&
-                        result.resultLines1!.isNotEmpty)
-                      Expanded(
-                        child: _TimeLine(
-                          label: l10n.resultLine1Label,
-                          value: result.resultLines1!,
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.access_time_rounded,
+                        size: 14,
+                        color: AppColors.textSecondary,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        '${l10n.arrivalDateTimeLabel}: ${result.arrivalDatetime}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
                         ),
                       ),
-                    if (result.resultLines1 != null &&
-                        result.resultLines1!.isNotEmpty &&
-                        result.resultLines2 != null &&
-                        result.resultLines2!.isNotEmpty)
-                      const SizedBox(width: 12),
-                    if (result.resultLines2 != null &&
-                        result.resultLines2!.isNotEmpty)
-                      Expanded(
-                        child: _TimeLine(
-                          label: l10n.resultLine2Label,
-                          value: result.resultLines2!,
-                        ),
+                    ],
+                  ),
+                ),
+              const Divider(height: 1, indent: 12, endIndent: 12),
+              // ── Metrics grid ─────────────────────────────────────────
+              Padding(
+                padding: const EdgeInsets.all(10),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _MetricChip(
+                      label: l10n.speedUnit,
+                      value: result.speed.toStringAsFixed(2),
+                      icon: Icons.speed_rounded,
+                      highlight: true,
+                    ),
+                    if (result.distanceKm != null)
+                      _MetricChip(
+                        label: l10n.distanceKmUnit,
+                        value: result.distanceKm!.toStringAsFixed(2),
+                        icon: Icons.straighten_rounded,
+                      ),
+                    if (result.points != null)
+                      _MetricChip(
+                        label: l10n.racePointsLabel,
+                        value: '${result.points}',
+                        icon: Icons.stars_rounded,
+                      ),
+                    if (result.timeDifference != null &&
+                        result.timeDifference!.isNotEmpty)
+                      _MetricChip(
+                        label: l10n.timeDifferenceLabel,
+                        value: result.timeDifference!,
+                        icon: Icons.timer_outlined,
+                      ),
+                    if (result.stationName != null &&
+                        result.stationName!.isNotEmpty)
+                      _MetricChip(
+                        label: l10n.olrStationNameLabel,
+                        value: result.stationName!,
+                        icon: Icons.train_rounded,
+                      ),
+                    if (result.season != null)
+                      _MetricChip(
+                        label: l10n.olrSeasonLabel,
+                        value: '${result.season}',
+                        icon: Icons.calendar_today_rounded,
+                      ),
+                    if (result.returningBirdsCount != null)
+                      _MetricChip(
+                        label: l10n.returningBirdsCountLabel,
+                        value: '${result.returningBirdsCount}',
+                        icon: Icons.groups_rounded,
+                      ),
+                    if (result.participatingBirdsCount != null)
+                      _MetricChip(
+                        label: l10n.participatingBirdsCountLabel,
+                        value: '${result.participatingBirdsCount}',
+                        icon: Icons.groups_2_rounded,
+                      ),
+                    if (result.totalBirds != null)
+                      _MetricChip(
+                        label: l10n.totalBirdsLabel,
+                        value: '${result.totalBirds}',
+                        icon: Icons.flutter_dash_rounded,
+                      ),
+                    if (result.basketNumber != null)
+                      _MetricChip(
+                        label: l10n.baskLabel,
+                        value: '${result.basketNumber}',
+                        icon: Icons.inventory_2_rounded,
                       ),
                   ],
                 ),
               ),
+              // ── Result lines ─────────────────────────────────────────
+              if ((result.resultLines1 != null &&
+                      result.resultLines1!.isNotEmpty) ||
+                  (result.resultLines2 != null &&
+                      result.resultLines2!.isNotEmpty)) ...[
+                const Divider(height: 1, indent: 12, endIndent: 12),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  child: Row(
+                    children: [
+                      if (result.resultLines1 != null &&
+                          result.resultLines1!.isNotEmpty)
+                        Expanded(
+                          child: _TimeLine(
+                            label: l10n.resultLine1Label,
+                            value: result.resultLines1!,
+                          ),
+                        ),
+                      if (result.resultLines1 != null &&
+                          result.resultLines1!.isNotEmpty &&
+                          result.resultLines2 != null &&
+                          result.resultLines2!.isNotEmpty)
+                        const SizedBox(width: 12),
+                      if (result.resultLines2 != null &&
+                          result.resultLines2!.isNotEmpty)
+                        Expanded(
+                          child: _TimeLine(
+                            label: l10n.resultLine2Label,
+                            value: result.resultLines2!,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             ],
-          ],
-        ),
+          ),
         ),
       ),
     );

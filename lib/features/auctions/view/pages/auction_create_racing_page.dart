@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
+import '../../../../core/error/error_message_resolver.dart';
 import '../../../../core/services/cloudinary_service.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../../races/model/race_model.dart';
@@ -235,38 +236,56 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
   Future<void> _submit() async {
     setState(() => _isSubmitting = true);
 
-    // Upload media for each bird
-    for (final entry in _birds) {
-      final ring = entry.draft.ringNumber.isEmpty
-          ? 'bird'
-          : entry.draft.ringNumber;
-      final List<String> urls = [];
-      for (final file in entry.draft.localImageFiles) {
-        final url = await CloudinaryService.uploadImage(file.path, ring);
-        if (url != null) urls.add(url);
-      }
-      if (!mounted) return;
-      if (urls.isEmpty) {
-        setState(() => _isSubmitting = false);
-        _showError(
-          AppLocalizations.of(context).fshlRfaSwrTayr2(entry.draft.name),
-        );
-        return;
-      }
-      entry.uploadedMediaUrls = urls;
-
-      if (entry.draft.localVideoPath != null) {
-        entry.uploadedVideoUrl = await CloudinaryService.uploadVideo(
-          entry.draft.localVideoPath!,
-          ring,
-        );
+    try {
+      // Upload media for each bird
+      for (final entry in _birds) {
+        final ring = entry.draft.ringNumber.isEmpty
+            ? 'bird'
+            : entry.draft.ringNumber;
+        final List<String> urls = [];
+        for (final file in entry.draft.localImageFiles) {
+          final url = await CloudinaryService.uploadImage(file.path, ring);
+          if (url != null) urls.add(url);
+        }
         if (!mounted) return;
-      }
-    }
+        if (urls.isEmpty) {
+          setState(() => _isSubmitting = false);
+          _showError(
+            AppLocalizations.of(context).fshlRfaSwrTayr2(entry.draft.name),
+          );
+          return;
+        }
+        entry.uploadedMediaUrls = urls;
 
-    // All uploads done — start sequential bird creation
-    _createdBirdIds.clear();
-    _createNextBird();
+        if (entry.draft.localVideoPath != null) {
+          entry.uploadedVideoUrl = await CloudinaryService.uploadVideo(
+            entry.draft.localVideoPath!,
+            ring,
+          );
+          if (!mounted) return;
+          // The backend rejects bird creation without a Zajel video, so a
+          // failed upload here must stop the flow instead of silently
+          // omitting `video_url` and letting the API round-trip fail.
+          if (entry.uploadedVideoUrl == null ||
+              entry.uploadedVideoUrl!.isEmpty) {
+            setState(() => _isSubmitting = false);
+            _showError(AppLocalizations.of(context).migratedText001);
+            return;
+          }
+        }
+      }
+
+      // All uploads done — start sequential bird creation
+      _createdBirdIds.clear();
+      _createNextBird();
+    } catch (e) {
+      // Defensive: CloudinaryService already swallows its own upload errors
+      // and returns null, but this still guards against any other
+      // unexpected failure in the flow leaving the button stuck spinning.
+      if (!mounted) return;
+      setState(() => _isSubmitting = false);
+      _showError(resolveErrorMessage(e));
+    }
   }
 
   void _createNextBird() {

@@ -64,6 +64,7 @@ class PointPurchasesBloc
         proofFile: event.proofFile,
         buyerNote: event.buyerNote,
         paymentMethod: event.paymentMethod,
+        promotionGrantId: event.promotionGrantId,
       );
       final pendingRequests = await _datasource
           .fetchMyRequests()

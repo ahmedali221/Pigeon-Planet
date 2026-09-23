@@ -6,9 +6,9 @@ import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 
 class CloudinaryService {
-  static const _cloudName = 'deilfrlsh';
-  static const _apiKey = '455345892847152';
-  static const _apiSecret = 'H0bL742IolyiaaL1N-PJLDO2BJg';
+  static const _cloudName = 'qweeefbl';
+  static const _apiKey = '986293741623148';
+  static const _apiSecret = 'B_k4sd2ciJMzxTTg4p68KpBqoGA';
   static const _baseFolder = 'pigeon-planet/birds';
 
   static String _sign(Map<String, String> params) {

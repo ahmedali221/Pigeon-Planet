@@ -2589,6 +2589,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get followers => 'متابع';
 
   @override
+  String get manageFollowers => 'إدارة المتابعين';
+
+  @override
+  String get noFollowersYet => 'لا يوجد متابعون بعد';
+
+  @override
+  String get removeFollower => 'إزالة متابع';
+
+  @override
+  String removeFollowerConfirm(String username) {
+    return 'هل تريد إزالة $username من متابعي غرفتك؟';
+  }
+
+  @override
+  String get remove => 'إزالة';
+
+  @override
   String get bidsLabel => 'مزايدة';
 
   @override
@@ -3449,6 +3466,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rooms => 'الغرف';
+
+  @override
+  String get sellersNavLabel => 'البائعين';
 
   @override
   String get alntayj => 'النتائج';
@@ -5252,7 +5272,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'العميل يجب أن يدفع هذا العربون ويحصل على موافقتك قبل أن يتمكن من المزايدة على هذ…';
 
   @override
-  String get pairType5 => 'مزاد زوجي';
+  String get pairType5 => 'مزاد الزوج';
 
   @override
   String get altayrAlawl2 => 'الطائر الأول';
@@ -5474,12 +5494,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String no63(Object percent, Object days) {
-    return 'ادفع عربون $percent% الآن، ثم الباقي خلال $days يوم عند الفوز';
+    return 'عند الفوز: ادفع عربون $percent% خلال 60 دقيقة، ثم الباقي خلال $days يوم';
   }
 
   @override
   String get no64 =>
-      'ادفع عربوناً الآن، ثم الباقي خلال المدة التي حددها البائع عند الفوز';
+      'عند الفوز: ادفع العربون خلال 60 دقيقة، ثم الباقي خلال المدة التي حددها البائع';
 
   @override
   String get mzaydaAadya => 'مزايدة عادية';
@@ -5512,7 +5532,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'طيور متعددة في مزاد واحد — كل طائر له سعر ومزايدات مستقلة';
 
   @override
-  String get pairType6 => 'مزاد زوجي';
+  String get pairType6 => 'مزاد الزوج';
 
   @override
   String get tayranBsarWahdMshtrkThkran =>
@@ -6466,7 +6486,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get conditionalAuctionExplanation =>
-      'عند المزايدة يمكنك الاختيار بين مزايدة عادية (سداد كامل خلال 48 ساعة عند الفوز) أو مزايدة مشروطة بعربون (سداد عربون خلال 60 دقيقة لحجز الطير، ثم الباقي خلال المدة الآتية).';
+      'لا توجد أي دفعة أثناء المزايدة. في المزاد المشروط يمكنك الاختيار بين مزايدة عادية (سداد كامل خلال 48 ساعة بعد الفوز) أو مزايدة مشروطة بعربون (سداد العربون خلال 60 دقيقة بعد الفوز لحجز الطير، ثم الباقي خلال المدة التي حددها البائع).';
 
   @override
   String auctionNumberLabel(Object id) {
@@ -7734,4 +7754,16 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get loftManagerSeparatePackageNote =>
       'باقة Loft Manager منفصلة عن باقة البائع';
+
+  @override
+  String get drawerHotlineLabel => 'خط الساخن';
+
+  @override
+  String get drawerFollowUsTitle => 'تابعنا';
+
+  @override
+  String get facebookLabel => 'فيسبوك';
+
+  @override
+  String get instagramLabel => 'إنستجرام';
 }

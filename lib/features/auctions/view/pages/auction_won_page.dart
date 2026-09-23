@@ -18,7 +18,6 @@ import '../../../chat/view/pages/chat_room_page.dart';
 import '../../../chat/viewmodel/chat_bloc.dart';
 import '../../../payments/model/payments_repository.dart';
 import '../../../payments/view/pages/payments_page.dart';
-import '../../../promotions/view/widgets/promotion_grant_picker.dart';
 import '../../model/auction_item_model.dart';
 import '../../model/deposit_proof_model.dart';
 import '../../viewmodel/auction_wins_bloc.dart';
@@ -1245,7 +1244,6 @@ class _PayButton extends StatelessWidget {
 
     String note = '';
     PlatformFile? proofFile;
-    int? selectedGrantId;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
@@ -1296,21 +1294,6 @@ class _PayButton extends StatelessWidget {
                   maxLines: 2,
                 ),
                 const SizedBox(height: 12),
-                PromotionGrantPicker(
-                  selectedGrantId: selectedGrantId,
-                  onSelected: (id) => setState(() => selectedGrantId = id),
-                  currency: item.currency,
-                  isEligible: (grant) => grant.isEligibleFor(
-                    currency: item.currency,
-                    amount: amount,
-                  ),
-                  // If this auction's post-raffle draw won the buyer a
-                  // discount, suggest it by default here — they can still
-                  // swap it for another grant or pay without one.
-                  preferredGrantMatcher: (grant) =>
-                      grant.sourceType == 'auction_raffle_prize' &&
-                      grant.sourceId == item.auctionId.toString(),
-                ),
                 const PaymentProcessStepsCard(),
               ],
             ),
@@ -1345,7 +1328,6 @@ class _PayButton extends StatelessWidget {
             pendingAuctionItemId: item.id,
             pendingBuyerNote: note.trim().isEmpty ? null : note.trim(),
             pendingProofFile: proofFile,
-            pendingPromotionGrantId: selectedGrantId,
           ),
         ),
       );

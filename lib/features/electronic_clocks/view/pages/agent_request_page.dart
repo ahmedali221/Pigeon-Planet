@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_countries.dart';
+import 'package:country_state_picker/country_state_picker.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/services/cloudinary_service.dart';
 import '../../../../core/services/permission_service.dart';
@@ -86,8 +86,7 @@ class _AgentRequestViewState extends State<_AgentRequestView> {
         } else if (state.submitStatus == AgentRequestSubmitStatus.error) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content:
-                  Text(state.errorMessage ?? l.tryAgainError),
+              content: Text(state.errorMessage ?? l.tryAgainError),
               backgroundColor: Colors.red,
               behavior: SnackBarBehavior.floating,
             ),
@@ -101,12 +100,16 @@ class _AgentRequestViewState extends State<_AgentRequestView> {
           elevation: 0,
           centerTitle: true,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                color: AppColors.textPrimary),
+            icon: const Icon(
+              Icons.arrow_back_ios_new_rounded,
+              color: AppColors.textPrimary,
+            ),
             onPressed: _goBack,
           ),
           title: Text(
-            _step == 0 ? AppLocalizations.of(context).shrwtAltwkyl : AppLocalizations.of(context).tlbTwkyl,
+            _step == 0
+                ? AppLocalizations.of(context).shrwtAltwkyl
+                : AppLocalizations.of(context).tlbTwkyl,
             style: const TextStyle(
               color: AppColors.textPrimary,
               fontWeight: FontWeight.bold,
@@ -157,12 +160,16 @@ class _ConditionsStep extends StatelessWidget {
                       color: AppColors.primary.withValues(alpha: 0.06),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                          color: AppColors.primary.withValues(alpha: 0.2)),
+                        color: AppColors.primary.withValues(alpha: 0.2),
+                      ),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.info_outline_rounded,
-                            color: AppColors.primary, size: 22),
+                        const Icon(
+                          Icons.info_outline_rounded,
+                          color: AppColors.primary,
+                          size: 22,
+                        ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
@@ -184,9 +191,9 @@ class _ConditionsStep extends StatelessWidget {
                     const _EmptyConditionsNote()
                   else
                     ...state.conditions.asMap().entries.map(
-                          (e) => _ConditionItem(
-                              index: e.key + 1, condition: e.value),
-                        ),
+                      (e) =>
+                          _ConditionItem(index: e.key + 1, condition: e.value),
+                    ),
 
                   const SizedBox(height: 20),
 
@@ -216,7 +223,9 @@ class _ConditionsStep extends StatelessWidget {
                     child: Text(
                       AppLocalizations.of(context).migratedText079,
                       style: TextStyle(
-                          fontSize: 15, fontWeight: FontWeight.bold),
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
@@ -295,7 +304,10 @@ class _EmptyConditionsNote extends StatelessWidget {
       child: Text(
         l.migratedText080,
         style: TextStyle(
-            fontSize: 14, color: AppColors.textSecondary, height: 1.5),
+          fontSize: 14,
+          color: AppColors.textSecondary,
+          height: 1.5,
+        ),
         textAlign: TextAlign.center,
       ),
     );
@@ -322,7 +334,11 @@ class _ConsentCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.gavel_rounded, color: Colors.orange.shade700, size: 18),
+              Icon(
+                Icons.gavel_rounded,
+                color: Colors.orange.shade700,
+                size: 18,
+              ),
               const SizedBox(width: 8),
               Text(
                 l.migratedText081,
@@ -338,7 +354,10 @@ class _ConsentCard extends StatelessWidget {
           Text(
             text,
             style: const TextStyle(
-                fontSize: 13, color: AppColors.textPrimary, height: 1.7),
+              fontSize: 13,
+              color: AppColors.textPrimary,
+              height: 1.7,
+            ),
           ),
         ],
       ),
@@ -365,8 +384,7 @@ class _FormStepState extends State<_FormStep> {
   final _clubNameCtrl = TextEditingController();
   final _descCtrl = TextEditingController();
 
-  final AppCountry _selectedCountry =
-      AppCountries.all.firstWhere((c) => c.code == 'EG');
+  String? _selectedCountry;
   String? _selectedGovernorate;
 
   String? _imagePath;
@@ -421,8 +439,7 @@ class _FormStepState extends State<_FormStep> {
     final granted = await _ensurePermissionFor(source);
     if (!granted || !mounted) return;
     final picker = ImagePicker();
-    final picked =
-        await picker.pickImage(source: source, imageQuality: 90);
+    final picked = await picker.pickImage(source: source, imageQuality: 90);
     if (picked == null) return;
 
     setState(() {
@@ -463,14 +480,16 @@ class _FormStepState extends State<_FormStep> {
               ListTile(
                 leading: const Icon(Icons.camera_alt_rounded),
                 title: Text(AppLocalizations.of(context).takePhoto),
-                onTap: () =>
-                    Navigator.of(context).pop(ImageSource.camera),
+                onTap: () => Navigator.of(context).pop(ImageSource.camera),
               ),
             ListTile(
               leading: const Icon(Icons.photo_library_rounded),
-              title: Text(isDocument ? AppLocalizations.of(context).akhtyarMlf : AppLocalizations.of(context).chooseFromGallery),
-              onTap: () =>
-                  Navigator.of(context).pop(ImageSource.gallery),
+              title: Text(
+                isDocument
+                    ? AppLocalizations.of(context).akhtyarMlf
+                    : AppLocalizations.of(context).chooseFromGallery,
+              ),
+              onTap: () => Navigator.of(context).pop(ImageSource.gallery),
             ),
           ],
         ),
@@ -489,47 +508,56 @@ class _FormStepState extends State<_FormStep> {
   }
 
   void _submit() {
+    if (_selectedCountry == null || _selectedGovernorate == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).fieldRequiredError),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
     if (!_formKey.currentState!.validate()) return;
     if (_imageUrl == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(AppLocalizations.of(context).migratedText083),
-            behavior: SnackBarBehavior.floating),
+          content: Text(AppLocalizations.of(context).migratedText083),
+          behavior: SnackBarBehavior.floating,
+        ),
       );
       return;
     }
     if (_docUrl == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(AppLocalizations.of(context).migratedText084),
-            behavior: SnackBarBehavior.floating),
+          content: Text(AppLocalizations.of(context).migratedText084),
+          behavior: SnackBarBehavior.floating,
+        ),
       );
       return;
     }
 
     context.read<AgentRequestBloc>().add(
-          AgentRequestSubmitted(
-            name: _nameCtrl.text.trim(),
-            imageUrl: _imageUrl!,
-            phone: _phoneCtrl.text.trim(),
-            whatsappNumber: _whatsappCtrl.text.trim(),
-            email: _emailCtrl.text.trim(),
-            country: _selectedCountry.name,
-            clubName: _clubNameCtrl.text.trim(),
-            description: _descCtrl.text.trim(),
-            governorate: _selectedGovernorate!,
-            documentUrl: _docUrl!,
-          ),
-        );
+      AgentRequestSubmitted(
+        name: _nameCtrl.text.trim(),
+        imageUrl: _imageUrl!,
+        phone: _phoneCtrl.text.trim(),
+        whatsappNumber: _whatsappCtrl.text.trim(),
+        email: _emailCtrl.text.trim(),
+        country: _selectedCountry!,
+        clubName: _clubNameCtrl.text.trim(),
+        description: _descCtrl.text.trim(),
+        governorate: _selectedGovernorate!,
+        documentUrl: _docUrl!,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return BlocBuilder<AgentRequestBloc, AgentRequestState>(
-      buildWhen: (p, c) =>
-          p.submitStatus != c.submitStatus ||
-          p.governorates != c.governorates,
+      buildWhen: (p, c) => p.submitStatus != c.submitStatus,
       builder: (context, state) {
         final submitting =
             state.submitStatus == AgentRequestSubmitStatus.loading;
@@ -591,24 +619,30 @@ class _FormStepState extends State<_FormStep> {
 
               const SizedBox(height: 12),
 
-              _CountryDropdown(value: _selectedCountry),
-
-              const SizedBox(height: 12),
-
               _FormField(
                 controller: _clubNameCtrl,
                 label: AppLocalizations.of(context).asmAlnadyAltabaLh,
-                hint: AppLocalizations.of(context).mthalJmayaAlabtalAlmhtrfynBasywt,
+                hint: AppLocalizations.of(
+                  context,
+                ).mthalJmayaAlabtalAlmhtrfynBasywt,
                 icon: Icons.groups_outlined,
               ),
 
               const SizedBox(height: 12),
 
-              // Governorate dropdown
-              _GovernorateDropdown(
-                governorates: state.governorates,
-                value: _selectedGovernorate,
-                onChanged: (v) => setState(() => _selectedGovernorate = v),
+              // Cascading country → state/region pickers with bundled data.
+              CountryStatePicker(
+                onCountryChanged: (country) => setState(() {
+                  _selectedCountry = country;
+                  _selectedGovernorate = null;
+                }),
+                onStateChanged: (governorate) =>
+                    setState(() => _selectedGovernorate = governorate),
+                countryLabel: Text(l.aljnsyaAldwla),
+                stateLabel: Text(l.almhafza),
+                countryHintText: l.akhtrDwltk,
+                stateHintText: l.akhtrAlmhafza,
+                noStateFoundText: l.no76,
               ),
 
               const SizedBox(height: 12),
@@ -650,12 +684,16 @@ class _FormStepState extends State<_FormStep> {
                           width: 22,
                           height: 22,
                           child: CircularProgressIndicator(
-                              strokeWidth: 2, color: Colors.white),
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
                         )
                       : Text(
                           l.submitRequestBtn,
                           style: TextStyle(
-                              fontSize: 15, fontWeight: FontWeight.bold),
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                 ),
               ),
@@ -666,8 +704,9 @@ class _FormStepState extends State<_FormStep> {
     );
   }
 
-  String? _required(String? v) =>
-      (v == null || v.trim().isEmpty) ? AppLocalizations.of(context).fieldRequiredError : null;
+  String? _required(String? v) => (v == null || v.trim().isEmpty)
+      ? AppLocalizations.of(context).fieldRequiredError
+      : null;
 }
 
 // ── Form widgets ──────────────────────────────────────────────────────────────
@@ -714,110 +753,13 @@ class _FormField extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide:
-              const BorderSide(color: AppColors.primary, width: 1.5),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
         ),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 14,
+        ),
       ),
-    );
-  }
-}
-
-class _CountryDropdown extends StatelessWidget {
-  final AppCountry value;
-
-  const _CountryDropdown({required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    return DropdownButtonFormField<AppCountry>(
-      initialValue: value,
-      isExpanded: true,
-      decoration: InputDecoration(
-        labelText: AppLocalizations.of(context).aljnsyaAldwla,
-        prefixIcon: const Icon(Icons.flag_outlined,
-            color: AppColors.textSecondary, size: 20),
-        filled: true,
-        fillColor: Colors.white,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide:
-              const BorderSide(color: AppColors.primary, width: 1.5),
-        ),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      ),
-      items: [
-        DropdownMenuItem(
-          value: value,
-          child: Text(
-            '${value.flag}  ${value.name}',
-            textDirection: TextDirection.rtl,
-          ),
-        ),
-      ],
-      // Locked to Egypt: agent territories are always Egyptian governorates.
-      onChanged: null,
-    );
-  }
-}
-
-class _GovernorateDropdown extends StatelessWidget {
-  final List<AvailableGovernorate> governorates;
-  final String? value;
-  final ValueChanged<String?> onChanged;
-
-  const _GovernorateDropdown({
-    required this.governorates,
-    required this.value,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return DropdownButtonFormField<String>(
-      initialValue: value,
-      isExpanded: true,
-      decoration: InputDecoration(
-        labelText: AppLocalizations.of(context).almhafza,
-        prefixIcon: const Icon(Icons.location_on_outlined,
-            color: AppColors.textSecondary, size: 20),
-        filled: true,
-        fillColor: Colors.white,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide:
-              const BorderSide(color: AppColors.primary, width: 1.5),
-        ),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      ),
-      hint: Text(
-        governorates.isEmpty ? AppLocalizations.of(context).no76 : AppLocalizations.of(context).akhtrAlmhafza,
-        style: const TextStyle(color: AppColors.textHint, fontSize: 14),
-      ),
-      items: governorates
-          .map((g) => DropdownMenuItem(value: g.value, child: Text(g.label)))
-          .toList(),
-      onChanged: governorates.isEmpty ? null : onChanged,
-      validator: (v) => v == null ? AppLocalizations.of(context).yrjaAkhtyarAlmhafza : null,
     );
   }
 }
@@ -848,9 +790,7 @@ class _ImagePickerTile extends StatelessWidget {
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isUploaded
-                ? Colors.green.shade300
-                : AppColors.border,
+            color: isUploaded ? Colors.green.shade300 : AppColors.border,
           ),
         ),
         child: Row(
@@ -870,8 +810,11 @@ class _ImagePickerTile extends StatelessWidget {
                     : null,
               ),
               child: imagePath == null
-                  ? const Icon(Icons.person_add_alt_1_rounded,
-                      color: AppColors.textHint, size: 28)
+                  ? const Icon(
+                      Icons.person_add_alt_1_rounded,
+                      color: AppColors.textHint,
+                      size: 28,
+                    )
                   : null,
             ),
             const SizedBox(width: 14),
@@ -889,27 +832,39 @@ class _ImagePickerTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   if (isUploading)
-                    Text(l.jaryAlrfa,
-                        style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textSecondary))
+                    Text(
+                      l.jaryAlrfa,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    )
                   else if (isUploaded)
                     Row(
                       children: [
-                        Icon(Icons.check_circle_rounded,
-                            size: 14, color: Colors.green.shade600),
+                        Icon(
+                          Icons.check_circle_rounded,
+                          size: 14,
+                          color: Colors.green.shade600,
+                        ),
                         const SizedBox(width: 4),
-                        Text(l.migratedText086,
-                            style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.green.shade600)),
+                        Text(
+                          l.migratedText086,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.green.shade600,
+                          ),
+                        ),
                       ],
                     )
                   else
-                    Text(l.migratedText087,
-                        style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textSecondary)),
+                    Text(
+                      l.migratedText087,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -918,11 +873,16 @@ class _ImagePickerTile extends StatelessWidget {
                 width: 20,
                 height: 20,
                 child: CircularProgressIndicator(
-                    strokeWidth: 2, color: AppColors.primary),
+                  strokeWidth: 2,
+                  color: AppColors.primary,
+                ),
               )
             else
-              const Icon(Icons.camera_alt_outlined,
-                  color: AppColors.textSecondary, size: 20),
+              const Icon(
+                Icons.camera_alt_outlined,
+                color: AppColors.textSecondary,
+                size: 20,
+              ),
           ],
         ),
       ),
@@ -954,9 +914,7 @@ class _DocumentPickerTile extends StatelessWidget {
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isUploaded
-                ? Colors.green.shade300
-                : AppColors.border,
+            color: isUploaded ? Colors.green.shade300 : AppColors.border,
           ),
         ),
         child: Row(
@@ -972,9 +930,7 @@ class _DocumentPickerTile extends StatelessWidget {
                 isUploaded
                     ? Icons.task_alt_rounded
                     : Icons.file_upload_outlined,
-                color: isUploaded
-                    ? Colors.green.shade600
-                    : AppColors.primary,
+                color: isUploaded ? Colors.green.shade600 : AppColors.primary,
                 size: 26,
               ),
             ),
@@ -993,27 +949,39 @@ class _DocumentPickerTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   if (isUploading)
-                    Text(l.jaryAlrfa,
-                        style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textSecondary))
+                    Text(
+                      l.jaryAlrfa,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    )
                   else if (isUploaded)
                     Row(
                       children: [
-                        Icon(Icons.check_circle_rounded,
-                            size: 14, color: Colors.green.shade600),
+                        Icon(
+                          Icons.check_circle_rounded,
+                          size: 14,
+                          color: Colors.green.shade600,
+                        ),
                         const SizedBox(width: 4),
-                        Text(l.migratedText086,
-                            style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.green.shade600)),
+                        Text(
+                          l.migratedText086,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.green.shade600,
+                          ),
+                        ),
                       ],
                     )
                   else
-                    Text(l.migratedText089,
-                        style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textSecondary)),
+                    Text(
+                      l.migratedText089,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -1022,11 +990,16 @@ class _DocumentPickerTile extends StatelessWidget {
                 width: 20,
                 height: 20,
                 child: CircularProgressIndicator(
-                    strokeWidth: 2, color: AppColors.primary),
+                  strokeWidth: 2,
+                  color: AppColors.primary,
+                ),
               )
             else
-              const Icon(Icons.upload_rounded,
-                  color: AppColors.textSecondary, size: 22),
+              const Icon(
+                Icons.upload_rounded,
+                color: AppColors.textSecondary,
+                size: 22,
+              ),
           ],
         ),
       ),

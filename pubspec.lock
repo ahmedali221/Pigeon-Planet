@@ -177,6 +177,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.1.0"
+  country_state_picker:
+    dependency: "direct main"
+    description:
+      name: country_state_picker
+      sha256: "8530ffa6e3576e7b719663e4e43e562cfbe227760f25d6390a66ca66dc4a51f4"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.2"
   cross_file:
     dependency: transitive
     description:

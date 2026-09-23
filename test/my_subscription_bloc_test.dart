@@ -106,6 +106,7 @@ class _FakeSubscriptionsDataSource implements SubscriptionsRemoteDataSource {
     required List<int> addonIds,
     required List<int> templateIds,
     PlatformFile? proofFile,
+    int? promotionGrantId,
   }) => throw UnimplementedError();
   @override
   Future<List<BackupSnapshotModel>> fetchBackups() => throw UnimplementedError();

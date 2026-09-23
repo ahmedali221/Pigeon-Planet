@@ -64,7 +64,7 @@ class HomeBottomNavBar extends StatelessWidget {
       ),
       _NavItem(
         icon: Icons.meeting_room_rounded,
-        label: l.rooms,
+        label: l.sellersNavLabel,
         branchIndex: 3,
       ),
       _NavItem(

@@ -19,7 +19,6 @@ class PaymentsPage extends StatelessWidget {
   final int? pendingOrderItemId;
   final String? pendingBuyerNote;
   final PlatformFile? pendingProofFile;
-  final int? pendingPromotionGrantId;
 
   const PaymentsPage({
     super.key,
@@ -27,7 +26,6 @@ class PaymentsPage extends StatelessWidget {
     this.pendingOrderItemId,
     this.pendingBuyerNote,
     this.pendingProofFile,
-    this.pendingPromotionGrantId,
   });
 
   @override
@@ -41,7 +39,6 @@ class PaymentsPage extends StatelessWidget {
               pendingAuctionItemId!,
               buyerNote: pendingBuyerNote,
               proofFile: pendingProofFile,
-              promotionGrantId: pendingPromotionGrantId,
             ),
           );
         } else if (pendingOrderItemId != null) {

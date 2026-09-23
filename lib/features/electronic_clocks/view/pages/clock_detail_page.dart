@@ -11,6 +11,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/services/cloudinary_service.dart';
 import '../../../../core/services/permission_service.dart';
+import '../../../promotions/view/widgets/promotion_grant_picker.dart';
 import '../../model/electronic_clock_model.dart';
 import '../../viewmodel/clocks_bloc.dart';
 import 'package:pigeon_planet/l10n/app_localizations.dart';
@@ -604,6 +605,7 @@ class _OrderSheet extends StatefulWidget {
 
 class _OrderSheetState extends State<_OrderSheet> {
   int _quantity = 1;
+  int? _selectedGrantId;
   final _noteController = TextEditingController();
 
   @override
@@ -738,7 +740,18 @@ class _OrderSheetState extends State<_OrderSheet> {
                 ),
                 style: const TextStyle(fontSize: 13),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 12),
+              PromotionGrantPicker(
+                selectedGrantId: _selectedGrantId,
+                onSelected: (id) => setState(() => _selectedGrantId = id),
+                // ElectronicClock carries no currency of its own — only
+                // currency-unscoped grants (offer.currency == null) apply.
+                isEligible: (grant) =>
+                    grant.discountCurrency == null &&
+                    (grant.discountMinimumOrderPrice == null ||
+                        _total >= grant.discountMinimumOrderPrice!),
+              ),
+              const SizedBox(height: 8),
 
               SizedBox(
                 width: double.infinity,
@@ -750,6 +763,7 @@ class _OrderSheetState extends State<_OrderSheet> {
                                 clockId: widget.clock.id,
                                 quantity: _quantity,
                                 note: _noteController.text.trim(),
+                                promotionGrantId: _selectedGrantId,
                               ));
                         },
                   style: FilledButton.styleFrom(

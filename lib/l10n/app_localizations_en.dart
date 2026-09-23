@@ -2612,6 +2612,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get followers => 'Followers';
 
   @override
+  String get manageFollowers => 'Manage followers';
+
+  @override
+  String get noFollowersYet => 'No followers yet';
+
+  @override
+  String get removeFollower => 'Remove follower';
+
+  @override
+  String removeFollowerConfirm(String username) {
+    return 'Remove $username from your room\'s followers?';
+  }
+
+  @override
+  String get remove => 'Remove';
+
+  @override
   String get bidsLabel => 'Bids';
 
   @override
@@ -3481,6 +3498,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rooms => 'Rooms';
+
+  @override
+  String get sellersNavLabel => 'Sellers';
 
   @override
   String get alntayj => 'Results';
@@ -5308,7 +5328,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The customer must pay this deposit and obtain your approval before he can bid on this…';
 
   @override
-  String get pairType5 => 'My husband\'s auction';
+  String get pairType5 => 'Pair auction';
 
   @override
   String get altayrAlawl2 => 'The first bird';
@@ -5540,12 +5560,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String no63(Object percent, Object days) {
-    return 'Pay your $percent% deposit now, then the rest within $days day when you win';
+    return 'If you win: pay your $percent% deposit within 60 minutes, then the balance within $days day(s)';
   }
 
   @override
   String get no64 =>
-      'Pay a deposit now, then the rest within the period specified by the seller upon winning';
+      'If you win: pay the deposit within 60 minutes, then the balance within the period set by the seller';
 
   @override
   String get mzaydaAadya => 'Regular bidding';
@@ -5579,7 +5599,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Multiple birds in one auction — each bird has an independent price and bids';
 
   @override
-  String get pairType6 => 'My husband\'s auction';
+  String get pairType6 => 'Pair auction';
 
   @override
   String get tayranBsarWahdMshtrkThkran =>
@@ -6552,7 +6572,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get conditionalAuctionExplanation =>
-      'When bidding, you can choose between a standard bid (full payment within 48 hours after winning) or a deposit-based conditional bid (pay the deposit within 60 minutes to reserve the bird, then pay the balance within the stated period).';
+      'No payment is required while bidding. In a conditional auction, choose either a standard bid (full payment within 48 hours after winning) or a deposit-based conditional bid (pay the deposit within 60 minutes after winning to reserve the bird, then pay the balance within the period set by the seller).';
 
   @override
   String auctionNumberLabel(Object id) {
@@ -7851,4 +7871,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get loftManagerSeparatePackageNote =>
       'The Loft Manager package is separate from the seller package';
+
+  @override
+  String get drawerHotlineLabel => 'Hotline';
+
+  @override
+  String get drawerFollowUsTitle => 'Follow us';
+
+  @override
+  String get facebookLabel => 'Facebook';
+
+  @override
+  String get instagramLabel => 'Instagram';
 }

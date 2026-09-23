@@ -189,7 +189,9 @@ class _PointsInfoPageState extends State<PointsInfoPage> {
                 subtitle: l10n.redeemPackageWithPointsBannerSubtitle,
                 onTap: () => Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => PackagesPage()),
+                  MaterialPageRoute(
+                    builder: (_) => PackagesPage(pointsOnly: true),
+                  ),
                 ),
               ),
               const SizedBox(height: 24),

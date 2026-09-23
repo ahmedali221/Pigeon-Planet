@@ -15,6 +15,7 @@ import '../../../../features/cart/viewmodel/cart_bloc.dart';
 import '../../../../features/chat/view/pages/chat_room_page.dart';
 import '../../../../features/chat/viewmodel/chat_bloc.dart';
 import '../../../../features/feed/model/feed_repository.dart';
+import '../../../../features/feed/view/pages/seller_followers_page.dart';
 import '../../../../features/feed/viewmodel/feed_bloc.dart';
 import '../../../../features/market/model/product_model.dart';
 import '../../../../features/market/view/pages/product_detail_page.dart';
@@ -48,76 +49,132 @@ class BreederProfilePage extends StatelessWidget {
                 onPressed: () => Navigator.of(context).maybePop(),
               ),
               actions: [
-                BlocBuilder<FeedBloc, FeedState>(
-                  buildWhen: (p, c) =>
-                      p.blockedProfileIds.contains(seller.id) !=
-                      c.blockedProfileIds.contains(seller.id),
-                  builder: (context, state) {
-                    final isBlocked = state.blockedProfileIds.contains(
-                      seller.id,
-                    );
-                    return PopupMenuButton<String>(
-                      icon: Icon(Icons.more_vert_rounded, color: Colors.white),
-                      onSelected: (value) {
-                        if (value == 'block') {
-                          context.read<FeedBloc>().add(
-                            FeedBlockRequested(seller.id),
-                          );
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                AppLocalizations.of(
-                                  context,
-                                ).sellerBlockedSuccess,
-                              ),
-                              behavior: SnackBarBehavior.floating,
-                            ),
-                          );
-                        } else if (value == 'unblock') {
-                          context.read<FeedBloc>().add(
-                            FeedUnblockRequested(seller.id),
-                          );
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                AppLocalizations.of(
-                                  context,
-                                ).sellerUnblockedSuccess,
-                              ),
-                              behavior: SnackBarBehavior.floating,
-                            ),
-                          );
-                        }
-                      },
-                      itemBuilder: (_) => [
-                        PopupMenuItem(
-                          value: isBlocked ? 'unblock' : 'block',
-                          child: Row(
-                            children: [
-                              Icon(
-                                isBlocked
-                                    ? Icons.lock_open_rounded
-                                    : Icons.block_rounded,
-                                size: 18,
-                                color: isBlocked
-                                    ? AppColors.primary
-                                    : AppColors.error,
-                              ),
-                              SizedBox(width: 8),
-                              Text(
-                                isBlocked
-                                    ? AppLocalizations.of(context).unblockSeller
-                                    : AppLocalizations.of(context).blockSeller,
-                                style: TextStyle(
-                                  color: isBlocked
-                                      ? AppColors.primary
-                                      : AppColors.error,
-                                ),
-                              ),
-                            ],
-                          ),
+                Builder(
+                  builder: (context) {
+                    final authState = context.read<AuthBloc>().state;
+                    final isOwnRoom =
+                        authState is AuthSuccess &&
+                        authState.user.isSeller &&
+                        authState.user.profileId == seller.id;
+
+                    if (isOwnRoom) {
+                      return PopupMenuButton<String>(
+                        icon: Icon(
+                          Icons.more_vert_rounded,
+                          color: Colors.white,
                         ),
-                      ],
+                        onSelected: (value) {
+                          if (value == 'followers') {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    SellerFollowersPage(sellerId: seller.id),
+                              ),
+                            );
+                          }
+                        },
+                        itemBuilder: (_) => [
+                          PopupMenuItem(
+                            value: 'followers',
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.people_alt_outlined,
+                                  size: 18,
+                                  color: AppColors.primary,
+                                ),
+                                SizedBox(width: 8),
+                                Text(
+                                  AppLocalizations.of(context).manageFollowers,
+                                  style: TextStyle(color: AppColors.primary),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      );
+                    }
+
+                    return BlocBuilder<FeedBloc, FeedState>(
+                      buildWhen: (p, c) =>
+                          p.blockedProfileIds.contains(seller.id) !=
+                          c.blockedProfileIds.contains(seller.id),
+                      builder: (context, state) {
+                        final isBlocked = state.blockedProfileIds.contains(
+                          seller.id,
+                        );
+                        return PopupMenuButton<String>(
+                          icon: Icon(
+                            Icons.more_vert_rounded,
+                            color: Colors.white,
+                          ),
+                          onSelected: (value) {
+                            if (value == 'block') {
+                              context.read<FeedBloc>().add(
+                                FeedBlockRequested(seller.id),
+                              );
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    AppLocalizations.of(
+                                      context,
+                                    ).sellerBlockedSuccess,
+                                  ),
+                                  behavior: SnackBarBehavior.floating,
+                                ),
+                              );
+                            } else if (value == 'unblock') {
+                              context.read<FeedBloc>().add(
+                                FeedUnblockRequested(seller.id),
+                              );
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    AppLocalizations.of(
+                                      context,
+                                    ).sellerUnblockedSuccess,
+                                  ),
+                                  behavior: SnackBarBehavior.floating,
+                                ),
+                              );
+                            }
+                          },
+                          itemBuilder: (_) => [
+                            PopupMenuItem(
+                              value: isBlocked ? 'unblock' : 'block',
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    isBlocked
+                                        ? Icons.lock_open_rounded
+                                        : Icons.block_rounded,
+                                    size: 18,
+                                    color: isBlocked
+                                        ? AppColors.primary
+                                        : AppColors.error,
+                                  ),
+                                  SizedBox(width: 8),
+                                  Text(
+                                    isBlocked
+                                        ? AppLocalizations.of(
+                                            context,
+                                          ).unblockSeller
+                                        : AppLocalizations.of(
+                                            context,
+                                          ).blockSeller,
+                                    style: TextStyle(
+                                      color: isBlocked
+                                          ? AppColors.primary
+                                          : AppColors.error,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        );
+                      },
                     );
                   },
                 ),

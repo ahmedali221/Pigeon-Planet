@@ -53,6 +53,7 @@ abstract class SubscriptionsRemoteDataSource {
     required List<int> addonIds,
     required List<int> templateIds,
     PlatformFile? proofFile,
+    int? promotionGrantId,
   });
 
   /// Cancels a still-pending own subscription request.

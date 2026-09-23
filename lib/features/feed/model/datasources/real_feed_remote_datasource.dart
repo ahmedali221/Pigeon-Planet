@@ -5,6 +5,7 @@ import '../../../home/model/seller_model.dart';
 import '../feed_auction_item_model.dart';
 import '../seller_block_model.dart';
 import '../seller_follow_model.dart';
+import '../seller_follower_model.dart';
 import '../seller_package_follow_model.dart';
 import 'feed_remote_datasource.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
@@ -250,6 +251,47 @@ class RealFeedRemoteDataSource implements FeedRemoteDataSource {
         localizedText(
           ar: 'فشل تحميل غرف البائع الأخرى',
           en: 'Failed to load the seller\'s other rooms',
+        ),
+      );
+    }
+  }
+
+  @override
+  Future<List<SellerFollowerModel>> getSellerFollowers(int sellerId) async {
+    try {
+      final response = await _dio.get(ApiConstants.sellerFollowers(sellerId));
+      final data = response.data;
+      final list = data is List
+          ? data
+          : (data is Map ? (data['results'] as List? ?? []) : []);
+      return list
+          .map(
+            (e) => SellerFollowerModel.fromJson(e as Map<String, dynamic>),
+          )
+          .toList();
+    } on ApiException {
+      rethrow;
+    } catch (e) {
+      throw ApiException(
+        localizedText(
+          ar: 'فشل تحميل قائمة المتابعين',
+          en: 'Failed to load followers list',
+        ),
+      );
+    }
+  }
+
+  @override
+  Future<void> removeSellerFollower(int sellerId, int followerId) async {
+    try {
+      await _dio.delete(ApiConstants.removeSellerFollower(sellerId, followerId));
+    } on ApiException {
+      rethrow;
+    } catch (e) {
+      throw ApiException(
+        localizedText(
+          ar: 'فشل في إزالة المتابع',
+          en: 'Failed to remove follower',
         ),
       );
     }

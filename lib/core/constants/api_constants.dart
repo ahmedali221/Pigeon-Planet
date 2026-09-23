@@ -1,7 +1,7 @@
 class ApiConstants {
   ApiConstants._();
 
-  // static const String baseUrl = 'http://10.0.2.2:8000/api'; // Android emulator
+  // static const String baseUrl = 'http://10.0.2.2:8000/api'; // TEMP: local demo
   // static const String baseUrl = 'http://192.168.1.36:8000/api';   // real device (same Wi-Fi)
   // static const String baseUrl = 'http://127.0.0.1:8000/api';
   // static const String baseUrl = 'https://ppw-api.vercel.app/api';
@@ -250,6 +250,10 @@ class ApiConstants {
   // Unblock uses the opposite profile's id, not the block record id
   static String unblock(int profileId) =>
       '/feed/blocks/customer-seller/$profileId/';
+  static String sellerFollowers(int sellerId) =>
+      '/feed/sellers/$sellerId/followers/';
+  static String removeSellerFollower(int sellerId, int followerId) =>
+      '/feed/sellers/$sellerId/followers/$followerId/';
 
   // ── Pedigrees ─────────────────────────────────────────────────────────────
   static const String pedigreeDocuments = '/pedigrees/documents/';

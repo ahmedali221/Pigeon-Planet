@@ -6,6 +6,7 @@ import 'datasources/feed_remote_datasource.dart';
 import 'feed_auction_item_model.dart';
 import 'seller_block_model.dart';
 import 'seller_follow_model.dart';
+import 'seller_follower_model.dart';
 import 'seller_package_follow_model.dart';
 
 abstract class FeedRepository {
@@ -22,4 +23,11 @@ abstract class FeedRepository {
   Future<Either<Failure, FeedAuctionResult>> getAuctionFeed({String? cursor});
   Future<Either<Failure, SellerListResult>> getSellersList(int page);
   Future<Either<Failure, List<SellerModel>>> getSellerRooms(int userId);
+  Future<Either<Failure, List<SellerFollowerModel>>> getSellerFollowers(
+    int sellerId,
+  );
+  Future<Either<Failure, void>> removeSellerFollower(
+    int sellerId,
+    int followerId,
+  );
 }

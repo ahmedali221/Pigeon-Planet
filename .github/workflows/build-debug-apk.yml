@@ -1,9 +1,12 @@
-name: Build Debug APK → Google Drive
+name: Build Debug APK → GitHub Release
 
 on:
   push:
     branches:
       - '**'
+
+permissions:
+  contents: write
 
 jobs:
   build-apk:
@@ -59,31 +62,27 @@ jobs:
           path: build/app/outputs/flutter-apk/app-debug.apk
           retention-days: 7
 
-      # ── Upload to Google Drive via rclone + service account ─────────────────
-      - name: Install rclone
-        run: curl https://rclone.org/install.sh | sudo bash
-
-      - name: Configure rclone
+      # ── Publish to a rolling "debug-latest" GitHub Release ───────────────────
+      # Tag is fixed (not versioned) so there is always one stable download
+      # link. --clobber overwrites the existing asset + release notes each run.
+      - name: Publish debug APK to GitHub Release
         env:
-          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
-        run: |
-          mkdir -p ~/.config/rclone
-          # Write service-account JSON from secret
-          printf '%s' '${{ secrets.GDRIVE_CREDENTIALS }}' > /tmp/sa.json
-          # Write rclone config — root_folder_id targets your shared folder
-          printf '[gdrive]\ntype = drive\nscope = drive\nservice_account_file = /tmp/sa.json\nroot_folder_id = %s\n' \
-            "$GDRIVE_FOLDER_ID" > ~/.config/rclone/rclone.conf
-
-      # Fixed filename, not versioned: service accounts have zero Drive storage
-      # quota, so creating a brand-new file every run always fails with
-      # storageQuotaExceeded. Updating an existing file's content is billed to
-      # the file's real owner, not the service account, so it succeeds — but
-      # that only works if a file with this exact name already exists in the
-      # folder (create it once, manually, as yourself).
-      - name: Upload APK to Google Drive
+          GH_TOKEN: ${{ github.token }}
         run: |
           APK_SRC="build/app/outputs/flutter-apk/app-debug.apk"
-          APK_DST="pigeon-planet-latest-debug.apk"
-          rclone copyto "$APK_SRC" "gdrive:/$APK_DST" \
-            --drive-chunk-size 128M \
-            -v
+          RELEASE_APK="${{ steps.meta.outputs.apk_name }}"
+          cp "$APK_SRC" "$RELEASE_APK"
+
+          if gh release view debug-latest --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload debug-latest "$RELEASE_APK" \
+              --repo "${{ github.repository }}" --clobber
+            gh release edit debug-latest --repo "${{ github.repository }}" \
+              --title "Debug build ${{ steps.version.outputs.full }}" \
+              --notes "Latest debug APK, auto-built from commit ${{ github.sha }} on ${{ github.ref_name }}."
+          else
+            gh release create debug-latest "$RELEASE_APK" \
+              --repo "${{ github.repository }}" \
+              --title "Debug build ${{ steps.version.outputs.full }}" \
+              --notes "Latest debug APK, auto-built from commit ${{ github.sha }} on ${{ github.ref_name }}." \
+              --prerelease
+          fi

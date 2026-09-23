@@ -4886,6 +4886,36 @@ abstract class AppLocalizations {
   /// **'متابع'**
   String get followers;
 
+  /// No description provided for @manageFollowers.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة المتابعين'**
+  String get manageFollowers;
+
+  /// No description provided for @noFollowersYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد متابعون بعد'**
+  String get noFollowersYet;
+
+  /// No description provided for @removeFollower.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة متابع'**
+  String get removeFollower;
+
+  /// No description provided for @removeFollowerConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تريد إزالة {username} من متابعي غرفتك؟'**
+  String removeFollowerConfirm(String username);
+
+  /// No description provided for @remove.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة'**
+  String get remove;
+
   /// No description provided for @bidsLabel.
   ///
   /// In ar, this message translates to:
@@ -6463,6 +6493,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الغرف'**
   String get rooms;
+
+  /// No description provided for @sellersNavLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'البائعين'**
+  String get sellersNavLabel;
 
   /// No description provided for @alntayj.
   ///
@@ -9863,7 +9899,7 @@ abstract class AppLocalizations {
   /// No description provided for @pairType5.
   ///
   /// In ar, this message translates to:
-  /// **'مزاد زوجي'**
+  /// **'مزاد الزوج'**
   String get pairType5;
 
   /// No description provided for @altayrAlawl2.
@@ -10283,13 +10319,13 @@ abstract class AppLocalizations {
   /// No description provided for @no63.
   ///
   /// In ar, this message translates to:
-  /// **'ادفع عربون {percent}% الآن، ثم الباقي خلال {days} يوم عند الفوز'**
+  /// **'عند الفوز: ادفع عربون {percent}% خلال 60 دقيقة، ثم الباقي خلال {days} يوم'**
   String no63(Object percent, Object days);
 
   /// No description provided for @no64.
   ///
   /// In ar, this message translates to:
-  /// **'ادفع عربوناً الآن، ثم الباقي خلال المدة التي حددها البائع عند الفوز'**
+  /// **'عند الفوز: ادفع العربون خلال 60 دقيقة، ثم الباقي خلال المدة التي حددها البائع'**
   String get no64;
 
   /// No description provided for @mzaydaAadya.
@@ -10349,7 +10385,7 @@ abstract class AppLocalizations {
   /// No description provided for @pairType6.
   ///
   /// In ar, this message translates to:
-  /// **'مزاد زوجي'**
+  /// **'مزاد الزوج'**
   String get pairType6;
 
   /// No description provided for @tayranBsarWahdMshtrkThkran.
@@ -12089,7 +12125,7 @@ abstract class AppLocalizations {
   /// No description provided for @conditionalAuctionExplanation.
   ///
   /// In ar, this message translates to:
-  /// **'عند المزايدة يمكنك الاختيار بين مزايدة عادية (سداد كامل خلال 48 ساعة عند الفوز) أو مزايدة مشروطة بعربون (سداد عربون خلال 60 دقيقة لحجز الطير، ثم الباقي خلال المدة الآتية).'**
+  /// **'لا توجد أي دفعة أثناء المزايدة. في المزاد المشروط يمكنك الاختيار بين مزايدة عادية (سداد كامل خلال 48 ساعة بعد الفوز) أو مزايدة مشروطة بعربون (سداد العربون خلال 60 دقيقة بعد الفوز لحجز الطير، ثم الباقي خلال المدة التي حددها البائع).'**
   String get conditionalAuctionExplanation;
 
   /// No description provided for @auctionNumberLabel.
@@ -14467,6 +14503,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'باقة Loft Manager منفصلة عن باقة البائع'**
   String get loftManagerSeparatePackageNote;
+
+  /// Label before the hotline phone number in the drawer footer
+  ///
+  /// In ar, this message translates to:
+  /// **'خط الساخن'**
+  String get drawerHotlineLabel;
+
+  /// Heading above the social media links in the drawer footer
+  ///
+  /// In ar, this message translates to:
+  /// **'تابعنا'**
+  String get drawerFollowUsTitle;
+
+  /// Facebook social link label
+  ///
+  /// In ar, this message translates to:
+  /// **'فيسبوك'**
+  String get facebookLabel;
+
+  /// Instagram social link label
+  ///
+  /// In ar, this message translates to:
+  /// **'إنستجرام'**
+  String get instagramLabel;
 }
 
 class _AppLocalizationsDelegate

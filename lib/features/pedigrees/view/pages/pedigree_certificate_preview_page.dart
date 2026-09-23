@@ -49,9 +49,7 @@ class PedigreeCertificatePreviewPage extends StatelessWidget {
       supportedGenerations: template.generations,
       owner: pedigreeOwnerPayload(owner),
       customization: pedigreeCustomizationPayload(birdImageUrl),
-      templateName: template.title.isNotEmpty
-          ? template.title
-          : template.reportName,
+      templateName: template.displayTitle,
       styleValues: styleValues,
     );
   }
@@ -108,11 +106,7 @@ class _PreviewView extends StatelessWidget {
     await _showSavedConfirmation(context);
   }
 
-  Future<void> _share(
-    BuildContext context,
-    Uint8List bytes,
-    String fileName,
-  ) {
+  Future<void> _share(BuildContext context, Uint8List bytes, String fileName) {
     return PedigreeDownloadSheet.showShare(
       context,
       bytes: bytes,
@@ -189,7 +183,7 @@ class _PreviewView extends StatelessWidget {
         return Scaffold(
           backgroundColor: AppColors.pageBackground,
           appBar: PPWAppBar(
-            title: template.title.isNotEmpty ? template.title : template.reportName,
+            title: template.displayTitle,
             showCartAction: false,
           ),
           body: _buildBody(context, state, bytes, fileName),
@@ -263,7 +257,10 @@ class _ErrorView extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 14,
+              ),
             ),
             const SizedBox(height: 20),
             Row(
@@ -283,7 +280,10 @@ class _ErrorView extends StatelessWidget {
                     minimumSize: Size.zero,
                   ),
                   child: Text(
-                    localizedText(ar: 'إدارة الاشتراك', en: 'Manage subscription'),
+                    localizedText(
+                      ar: 'إدارة الاشتراك',
+                      en: 'Manage subscription',
+                    ),
                   ),
                 ),
               ],

@@ -11,11 +11,10 @@ abstract class CartRemoteDataSource {
   Future<CartModel> updateItem(int itemId, int quantity);
   Future<void> removeItem(int itemId);
   Future<void> clearCart();
-  Future<OrderModel> checkout({int? promotionGrantId});
+  Future<OrderModel> checkout();
   Future<OrderModel> createOrderFromItems(
-    List<({int assetId, int quantity})> items, {
-    int? promotionGrantId,
-  });
+    List<({int assetId, int quantity})> items,
+  );
   Future<OrderPageResult> getOrders({String? status, int page = 1});
   Future<OrderModel> getOrderDetail(int id);
   Future<OrderItemPageResult> getSellerOrderItems({int page = 1});

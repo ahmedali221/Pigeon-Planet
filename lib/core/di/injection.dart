@@ -113,6 +113,7 @@ import '../../features/feed/model/datasources/real_feed_remote_datasource.dart';
 import '../../features/feed/model/feed_repository.dart';
 import '../../features/feed/model/feed_repository_impl.dart';
 import '../../features/feed/viewmodel/feed_bloc.dart';
+import '../../features/feed/viewmodel/seller_followers_bloc.dart';
 import '../../features/promotions/model/datasources/promotions_remote_datasource.dart';
 import '../../features/promotions/model/datasources/real_promotions_remote_datasource.dart';
 import '../../features/promotions/model/promotions_repository.dart';
@@ -427,6 +428,7 @@ void setupDependencies() {
   );
   sl.registerLazySingleton<FeedRepository>(() => FeedRepositoryImpl(sl()));
   sl.registerFactory(() => FeedBloc(repository: sl()));
+  sl.registerFactory(() => SellerFollowersBloc(repository: sl()));
 
   // ── Promotions ────────────────────────────────────────────────────────────
   sl.registerLazySingleton<PromotionsRemoteDataSource>(

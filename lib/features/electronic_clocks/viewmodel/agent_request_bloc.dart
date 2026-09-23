@@ -44,9 +44,17 @@ class AgentRequestSubmitted extends AgentRequestEvent {
 
   @override
   List<Object?> get props => [
-        name, imageUrl, phone, whatsappNumber, email,
-        country, clubName, description, governorate, documentUrl,
-      ];
+    name,
+    imageUrl,
+    phone,
+    whatsappNumber,
+    email,
+    country,
+    clubName,
+    description,
+    governorate,
+    documentUrl,
+  ];
 }
 
 class MyAgentRequestsLoaded extends AgentRequestEvent {
@@ -59,7 +67,6 @@ enum AgentRequestSubmitStatus { idle, loading, success, error }
 
 class AgentRequestState extends Equatable {
   final List<AgentConditionModel> conditions;
-  final List<AvailableGovernorate> governorates;
   final bool loadingInit;
 
   final AgentRequestSubmitStatus submitStatus;
@@ -69,7 +76,6 @@ class AgentRequestState extends Equatable {
 
   const AgentRequestState({
     this.conditions = const [],
-    this.governorates = const [],
     this.loadingInit = false,
     this.submitStatus = AgentRequestSubmitStatus.idle,
     this.myRequests = const [],
@@ -79,29 +85,30 @@ class AgentRequestState extends Equatable {
 
   AgentRequestState copyWith({
     List<AgentConditionModel>? conditions,
-    List<AvailableGovernorate>? governorates,
     bool? loadingInit,
     AgentRequestSubmitStatus? submitStatus,
     List<AgentRequestModel>? myRequests,
     bool? myRequestsLoading,
     String? errorMessage,
     bool clearError = false,
-  }) =>
-      AgentRequestState(
-        conditions: conditions ?? this.conditions,
-        governorates: governorates ?? this.governorates,
-        loadingInit: loadingInit ?? this.loadingInit,
-        submitStatus: submitStatus ?? this.submitStatus,
-        myRequests: myRequests ?? this.myRequests,
-        myRequestsLoading: myRequestsLoading ?? this.myRequestsLoading,
-        errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
-      );
+  }) => AgentRequestState(
+    conditions: conditions ?? this.conditions,
+    loadingInit: loadingInit ?? this.loadingInit,
+    submitStatus: submitStatus ?? this.submitStatus,
+    myRequests: myRequests ?? this.myRequests,
+    myRequestsLoading: myRequestsLoading ?? this.myRequestsLoading,
+    errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+  );
 
   @override
   List<Object?> get props => [
-        conditions, governorates, loadingInit,
-        submitStatus, myRequests, myRequestsLoading, errorMessage,
-      ];
+    conditions,
+    loadingInit,
+    submitStatus,
+    myRequests,
+    myRequestsLoading,
+    errorMessage,
+  ];
 }
 
 // ── Bloc ──────────────────────────────────────────────────────────────────────
@@ -121,23 +128,30 @@ class AgentRequestBloc extends Bloc<AgentRequestEvent, AgentRequestState> {
   ) async {
     emit(state.copyWith(loadingInit: true, clearError: true));
     final condResult = await _repository.getAgentConditions();
-    final govResult = await _repository.getAvailableGovernorates();
-    emit(state.copyWith(
-      loadingInit: false,
-      conditions: condResult.fold((_) => state.conditions, (v) => v),
-      governorates: govResult.fold((_) => state.governorates, (v) => v),
-      errorMessage: condResult.isLeft() ? localizedText(ar: 'تعذّر تحميل البيانات', en: 'Unable to load data') : null,
-    ));
+    emit(
+      state.copyWith(
+        loadingInit: false,
+        conditions: condResult.fold((_) => state.conditions, (v) => v),
+        errorMessage: condResult.isLeft()
+            ? localizedText(
+                ar: 'تعذّر تحميل البيانات',
+                en: 'Unable to load data',
+              )
+            : null,
+      ),
+    );
   }
 
   Future<void> _onSubmitted(
     AgentRequestSubmitted event,
     Emitter<AgentRequestState> emit,
   ) async {
-    emit(state.copyWith(
-      submitStatus: AgentRequestSubmitStatus.loading,
-      clearError: true,
-    ));
+    emit(
+      state.copyWith(
+        submitStatus: AgentRequestSubmitStatus.loading,
+        clearError: true,
+      ),
+    );
     final result = await _repository.submitAgentRequest(
       name: event.name,
       imageUrl: event.imageUrl,
@@ -151,13 +165,14 @@ class AgentRequestBloc extends Bloc<AgentRequestEvent, AgentRequestState> {
       documentUrl: event.documentUrl,
     );
     result.fold(
-      (failure) => emit(state.copyWith(
-        submitStatus: AgentRequestSubmitStatus.error,
-        errorMessage: failure.message,
-      )),
-      (_) => emit(state.copyWith(
-        submitStatus: AgentRequestSubmitStatus.success,
-      )),
+      (failure) => emit(
+        state.copyWith(
+          submitStatus: AgentRequestSubmitStatus.error,
+          errorMessage: failure.message,
+        ),
+      ),
+      (_) =>
+          emit(state.copyWith(submitStatus: AgentRequestSubmitStatus.success)),
     );
   }
 
@@ -169,10 +184,8 @@ class AgentRequestBloc extends Bloc<AgentRequestEvent, AgentRequestState> {
     final result = await _repository.getMyAgentRequests();
     result.fold(
       (_) => emit(state.copyWith(myRequestsLoading: false)),
-      (requests) => emit(state.copyWith(
-        myRequestsLoading: false,
-        myRequests: requests,
-      )),
+      (requests) =>
+          emit(state.copyWith(myRequestsLoading: false, myRequests: requests)),
     );
   }
 }

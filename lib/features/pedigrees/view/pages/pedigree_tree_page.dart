@@ -56,7 +56,8 @@ class _PedigreeTreePageState extends State<PedigreeTreePage> {
   // local state, since the cards need a `BlocProvider` above them anyway.
   PedigreeReportTemplate? _pendingTemplate;
   int? _pendingGeneration;
-  final PedigreeCertificateCubit _certificateCubit = sl<PedigreeCertificateCubit>();
+  final PedigreeCertificateCubit _certificateCubit =
+      sl<PedigreeCertificateCubit>();
 
   @override
   void initState() {
@@ -299,10 +300,10 @@ class _PedigreeTreePageState extends State<PedigreeTreePage> {
                       // when the system font-scale setting is increased.
                       const spacing = 8.0;
                       const minChipWidth = 96.0;
-                      final columns = (constraints.maxWidth /
-                              (minChipWidth + spacing))
-                          .floor()
-                          .clamp(2, 4);
+                      final columns =
+                          (constraints.maxWidth / (minChipWidth + spacing))
+                              .floor()
+                              .clamp(2, 4);
                       final chipWidth =
                           (constraints.maxWidth - spacing * (columns - 1)) /
                           columns;
@@ -437,59 +438,57 @@ class _PedigreeTreePageState extends State<PedigreeTreePage> {
           child: BlocProvider.value(
             value: _certificateCubit,
             child: Scaffold(
-          backgroundColor: AppColors.pageBackground,
-          appBar: PPWAppBar(
-            title: l.pedigreeViewTreeButton,
-            actions: [
-              if (tree != null && tree.nodes['']?.birdId != null)
-                IconButton(
-                  icon: const Icon(Icons.history_rounded),
-                  tooltip: localizedText(
-                    ar: 'الشهادات التي تم إنشاؤها',
-                    en: 'Generated certificates',
-                  ),
-                  onPressed: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => PedigreeGeneratedCertificatesPage(
-                        birdId: tree!.nodes['']!.birdId!,
+              backgroundColor: AppColors.pageBackground,
+              appBar: PPWAppBar(
+                title: l.pedigreeViewTreeButton,
+                actions: [
+                  if (tree != null && tree.nodes['']?.birdId != null)
+                    IconButton(
+                      icon: const Icon(Icons.history_rounded),
+                      tooltip: localizedText(
+                        ar: 'الشهادات التي تم إنشاؤها',
+                        en: 'Generated certificates',
+                      ),
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => PedigreeGeneratedCertificatesPage(
+                            birdId: tree!.nodes['']!.birdId!,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-            ],
-          ),
-          body: tree == null
-              ? (state.status == PedigreeTreeStatus.initial ||
-                        state.status == PedigreeTreeStatus.loading)
-                    ? const _LoadingTreeState()
-                    : const _EmptyTreeState()
-              : _TreeBody(
-                  tree: tree,
-                  treeKey: treeKey,
-                  isReadOnly: widget.isReadOnly,
-                  cubit: cubit,
-                  repaintKey: _repaintKey,
-                  reviewingTemplate: _pendingTemplate,
-                  reviewingGeneration: _pendingGeneration,
-                  certificateCubit: _certificateCubit,
-                ),
-          bottomNavigationBar: tree == null
-              ? null
-              : _pendingTemplate != null
-              ? _CertificateReviewBar(
-                  templateTitle: _pendingTemplate!.title.isNotEmpty
-                      ? _pendingTemplate!.title
-                      : _pendingTemplate!.reportName,
-                  loading: _preparingExport,
-                  onCancel: _cancelCertificateReview,
-                  onContinue: () => _continueToPreview(tree!),
-                )
-              : _SaveExportBar(
-                  label: l.save,
-                  loading: _preparingExport,
-                  onPressed: () => _showExportSheet(tree!),
-                ),
+                ],
+              ),
+              body: tree == null
+                  ? (state.status == PedigreeTreeStatus.initial ||
+                            state.status == PedigreeTreeStatus.loading)
+                        ? const _LoadingTreeState()
+                        : const _EmptyTreeState()
+                  : _TreeBody(
+                      tree: tree,
+                      treeKey: treeKey,
+                      isReadOnly: widget.isReadOnly,
+                      cubit: cubit,
+                      repaintKey: _repaintKey,
+                      reviewingTemplate: _pendingTemplate,
+                      reviewingGeneration: _pendingGeneration,
+                      certificateCubit: _certificateCubit,
+                    ),
+              bottomNavigationBar: tree == null
+                  ? null
+                  : _pendingTemplate != null
+                  ? _CertificateReviewBar(
+                      templateTitle: _pendingTemplate!.displayTitle,
+                      loading: _preparingExport,
+                      onCancel: _cancelCertificateReview,
+                      onContinue: () => _continueToPreview(tree!),
+                    )
+                  : _SaveExportBar(
+                      label: l.save,
+                      loading: _preparingExport,
+                      onPressed: () => _showExportSheet(tree!),
+                    ),
             ),
           ),
         );
@@ -544,7 +543,8 @@ class _CertificateReviewBar extends StatelessWidget {
                 Expanded(
                   child: Text(
                     localizedText(
-                      ar: 'مراجعة القالب "$templateTitle" — اضغط على أي طائر '
+                      ar:
+                          'مراجعة القالب "$templateTitle" — اضغط على أي طائر '
                           'لتعديل بياناته، أو أيقونة الألوان 🎨 لتخصيصه، '
                           'قبل المتابعة',
                       en:
@@ -567,9 +567,7 @@ class _CertificateReviewBar extends StatelessWidget {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: loading ? null : onCancel,
-                    child: Text(
-                      localizedText(ar: 'إلغاء', en: 'Cancel'),
-                    ),
+                    child: Text(localizedText(ar: 'إلغاء', en: 'Cancel')),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -645,7 +643,10 @@ class _SaveExportBar extends StatelessWidget {
                   ),
                 )
               : const Icon(Icons.download_rounded),
-          label: Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
+          label: Text(
+            label,
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
         ),
       ),
     );
@@ -785,7 +786,10 @@ class _TreeBody extends StatelessWidget {
             child: ColoredBox(
               color: AppColors.pageBackground,
               child: reviewing
-                  ? BlocBuilder<PedigreeCertificateCubit, PedigreeCertificateState>(
+                  ? BlocBuilder<
+                      PedigreeCertificateCubit,
+                      PedigreeCertificateState
+                    >(
                       bloc: certificateCubit,
                       builder: (context, styleState) => PedigreeTreeCanvas(
                         nodes: nodes,
@@ -867,25 +871,32 @@ class _TreeBody extends StatelessWidget {
     // versa.
     final headerBackgroundColor =
         colorFor(ringPart?.field.keyFor(PedigreeStyleRole.backColor)) ??
-            colorFor(ringPart?.field.keyFor(PedigreeStyleRole.boxBackColor));
-    final headerBorderColor = colorFor(ringPart?.field.keyFor(PedigreeStyleRole.borderColor));
+        colorFor(ringPart?.field.keyFor(PedigreeStyleRole.boxBackColor));
+    final headerBorderColor = colorFor(
+      ringPart?.field.keyFor(PedigreeStyleRole.borderColor),
+    );
     final bodyBackgroundColor =
         colorFor(namePart?.field.keyFor(PedigreeStyleRole.boxBackColor)) ??
-            colorFor(namePart?.field.keyFor(PedigreeStyleRole.backColor)) ??
-            colorFor(descriptionPart?.field.keyFor(PedigreeStyleRole.boxBackColor)) ??
-            colorFor(descriptionPart?.field.keyFor(PedigreeStyleRole.backColor));
+        colorFor(namePart?.field.keyFor(PedigreeStyleRole.backColor)) ??
+        colorFor(
+          descriptionPart?.field.keyFor(PedigreeStyleRole.boxBackColor),
+        ) ??
+        colorFor(descriptionPart?.field.keyFor(PedigreeStyleRole.backColor));
     final bodyBorderColor =
         colorFor(namePart?.field.keyFor(PedigreeStyleRole.borderColor)) ??
-            colorFor(descriptionPart?.field.keyFor(PedigreeStyleRole.borderColor));
-    final ringTextColor = colorFor(ringPart?.field.keyFor(PedigreeStyleRole.textColor));
-    final nameTextColor = colorFor(namePart?.field.keyFor(PedigreeStyleRole.textColor));
-    final descriptionTextColor =
-        colorFor(descriptionPart?.field.keyFor(PedigreeStyleRole.textColor));
-    final hasCustomStyle = [
-      ringPart,
-      namePart,
-      descriptionPart,
-    ].any((part) => part != null && _partHasValue(part, styleState.styleValues));
+        colorFor(descriptionPart?.field.keyFor(PedigreeStyleRole.borderColor));
+    final ringTextColor = colorFor(
+      ringPart?.field.keyFor(PedigreeStyleRole.textColor),
+    );
+    final nameTextColor = colorFor(
+      namePart?.field.keyFor(PedigreeStyleRole.textColor),
+    );
+    final descriptionTextColor = colorFor(
+      descriptionPart?.field.keyFor(PedigreeStyleRole.textColor),
+    );
+    final hasCustomStyle = [ringPart, namePart, descriptionPart].any(
+      (part) => part != null && _partHasValue(part, styleState.styleValues),
+    );
 
     final node = tree.nodes[position];
     final cardTitle = node?.ringNumber.trim().isNotEmpty == true
@@ -915,11 +926,11 @@ class _TreeBody extends StatelessWidget {
       // style values key off the tree *position*, not the bird record.
       onEditStyle: (node?.ringNumber.trim().isNotEmpty ?? false)
           ? () => showPedigreeCardStyleSheet(
-                context,
-                cubit: certificateCubit,
-                position: position,
-                cardTitle: cardTitle,
-              )
+              context,
+              cubit: certificateCubit,
+              position: position,
+              cardTitle: cardTitle,
+            )
           : null,
     );
   }

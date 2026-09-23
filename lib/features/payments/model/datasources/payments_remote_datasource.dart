@@ -8,7 +8,6 @@ abstract class PaymentsRemoteDataSource {
     int auctionItemId, {
     String? buyerNote,
     PlatformFile? proofFile,
-    int? promotionGrantId,
   });
   Future<PaymentRequestModel> createMarketPaymentRequest(
     int orderItemId, {

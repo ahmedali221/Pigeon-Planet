@@ -1,6 +1,7 @@
 import '../../../home/model/seller_model.dart';
 import '../seller_block_model.dart';
 import '../seller_follow_model.dart';
+import '../seller_follower_model.dart';
 import '../seller_package_follow_model.dart';
 import '../feed_auction_item_model.dart';
 
@@ -30,4 +31,6 @@ abstract class FeedRemoteDataSource {
   Future<FeedAuctionResult> getAuctionFeed({String? cursor});
   Future<SellerListResult> getSellersList(int page);
   Future<List<SellerModel>> getSellerRooms(int userId);
+  Future<List<SellerFollowerModel>> getSellerFollowers(int sellerId);
+  Future<void> removeSellerFollower(int sellerId, int followerId);
 }

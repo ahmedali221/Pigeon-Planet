@@ -1,3 +1,74 @@
+// One raw clocking (timed arrival) for a bird. A RaceResult normally has
+// exactly one, but carries more than one when the same ring number was
+// recorded at more than one checkpoint in the same race — the backend
+// merges those into a single RaceResultModel instead of rejecting the
+// import, keeping every clocking here.
+class RaceClockingModel {
+  final String? competitorName;
+  final String? birdRingNumber;
+  final double? distanceKm;
+  final double? speed;
+  final String? arrivalDatetime;
+  final int? basketNumber;
+  final String? country;
+  final String? clubName;
+  final int? points;
+  final String? resultLines1;
+  final String? resultLines2;
+  final String? pointName;
+  final String? stationName;
+  final int? season;
+  final String? timeDifference;
+  final int? returningBirdsCount;
+  final int? participatingBirdsCount;
+
+  const RaceClockingModel({
+    this.competitorName,
+    this.birdRingNumber,
+    this.distanceKm,
+    this.speed,
+    this.arrivalDatetime,
+    this.basketNumber,
+    this.country,
+    this.clubName,
+    this.points,
+    this.resultLines1,
+    this.resultLines2,
+    this.pointName,
+    this.stationName,
+    this.season,
+    this.timeDifference,
+    this.returningBirdsCount,
+    this.participatingBirdsCount,
+  });
+
+  factory RaceClockingModel.fromJson(Map<String, dynamic> json) {
+    return RaceClockingModel(
+      competitorName: json['competitor_name'] as String?,
+      birdRingNumber: json['bird_ring_number'] as String?,
+      distanceKm: json['distance_km'] != null
+          ? double.tryParse(json['distance_km'].toString())
+          : null,
+      speed: json['speed'] != null
+          ? double.tryParse(json['speed'].toString())
+          : null,
+      arrivalDatetime: json['arrival_datetime'] as String?,
+      basketNumber: json['basket_number'] as int?,
+      country: json['country'] as String?,
+      clubName: json['club_name'] as String?,
+      points: json['points'] as int?,
+      resultLines1: json['result_lines_1'] as String?,
+      resultLines2: json['result_lines_2'] as String?,
+      pointName: json['point_name'] as String?,
+      stationName: json['station_name'] as String?,
+      season: json['season'] as int?,
+      timeDifference: json['time_difference'] as String?,
+      returningBirdsCount: json['returning_birds_count'] as int?,
+      participatingBirdsCount: json['participating_birds_count'] as int?,
+    );
+  }
+}
+
 class RaceResultModel {
   final int id;
   final int? raceId;
@@ -28,6 +99,9 @@ class RaceResultModel {
   final String? timeDifference;
   final int? returningBirdsCount;
   final int? participatingBirdsCount;
+  // Every clocking recorded for this bird in this race — length 1 in the
+  // common case, >1 when the same ring number was submitted more than once.
+  final List<RaceClockingModel> clockings;
   final DateTime? created;
   final DateTime? modified;
   final DateTime? createdAt;
@@ -58,6 +132,7 @@ class RaceResultModel {
     this.timeDifference,
     this.returningBirdsCount,
     this.participatingBirdsCount,
+    this.clockings = const [],
     this.created,
     this.modified,
     this.createdAt,
@@ -93,6 +168,9 @@ class RaceResultModel {
       timeDifference: json['time_difference'] as String?,
       returningBirdsCount: json['returning_birds_count'] as int?,
       participatingBirdsCount: json['participating_birds_count'] as int?,
+      clockings: (json['clockings'] as List<dynamic>? ?? [])
+          .map((e) => RaceClockingModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
       created: DateTime.tryParse(json['created'] as String? ?? ''),
       modified: DateTime.tryParse(json['modified'] as String? ?? ''),
       createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),

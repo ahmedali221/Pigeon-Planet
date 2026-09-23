@@ -5,11 +5,13 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/locale/localized_text.dart';
 import '../../../../core/widgets/file_source_sheet.dart';
 import '../../../../shared/widgets/payment_method_selector.dart';
+import '../../../promotions/view/widgets/promotion_grant_picker.dart';
 import 'package:pigeon_planet/l10n/app_localizations.dart';
 
 class PointPurchaseProofSheet extends StatefulWidget {
   final Map<String, String> paymentMethods;
-  final void Function(PlatformFile? file, String? paymentMethod) onConfirm;
+  final void Function(PlatformFile? file, String? paymentMethod, int? promotionGrantId)
+  onConfirm;
 
   const PointPurchaseProofSheet({
     super.key,
@@ -25,6 +27,7 @@ class PointPurchaseProofSheet extends StatefulWidget {
 class _PointPurchaseProofSheetState extends State<PointPurchaseProofSheet> {
   PlatformFile? _file;
   String? _selectedMethod;
+  int? _selectedGrantId;
 
   Future<void> _pick() async {
     final file = await FileSourceSheet.show(
@@ -94,6 +97,10 @@ class _PointPurchaseProofSheetState extends State<PointPurchaseProofSheet> {
             ),
           ),
           const SizedBox(height: 20),
+          PromotionGrantPicker(
+            selectedGrantId: _selectedGrantId,
+            onSelected: (id) => setState(() => _selectedGrantId = id),
+          ),
           Text(
             l.paymentProofTitle,
             style: TextStyle(
@@ -137,7 +144,11 @@ class _PointPurchaseProofSheetState extends State<PointPurchaseProofSheet> {
             height: 48,
             child: ElevatedButton(
               onPressed: _canConfirm
-                  ? () => widget.onConfirm(_file, _selectedMethod)
+                  ? () => widget.onConfirm(
+                      _file,
+                      _selectedMethod,
+                      _selectedGrantId,
+                    )
                   : null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,

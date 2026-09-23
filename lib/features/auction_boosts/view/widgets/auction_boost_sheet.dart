@@ -6,7 +6,7 @@ import 'package:pigeon_planet/core/constants/app_colors.dart';
 import 'package:pigeon_planet/core/di/injection.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 import 'package:pigeon_planet/core/widgets/file_source_sheet.dart';
-import 'package:pigeon_planet/features/promotions/view/widgets/promotion_grant_picker.dart';
+import 'package:pigeon_planet/core/widgets/price_text.dart';
 import '../../model/auction_boost_models.dart';
 import '../../viewmodel/auction_boost_bloc.dart';
 import '../../viewmodel/auction_boost_event.dart';
@@ -14,8 +14,9 @@ import '../../viewmodel/auction_boost_state.dart';
 
 /// Lets a seller buy a limited-duration "boost" for one of their own active
 /// auctions — spec §6.1. Mirrors the point-purchases proof-of-payment flow:
-/// pick a plan, optionally apply an active discount grant (e.g. the welcome
-/// prize), attach a payment proof, submit for manager review.
+/// pick a plan, attach a payment proof, submit for manager review. Discount
+/// grants are not redeemable here — Boost is a paid app-sold service to the
+/// seller, the same "service provider" surface as market checkout.
 Future<void> showAuctionBoostSheet(
   BuildContext context, {
   required int auctionId,
@@ -44,7 +45,6 @@ class _AuctionBoostSheetContent extends StatefulWidget {
 class _AuctionBoostSheetContentState
     extends State<_AuctionBoostSheetContent> {
   int? _selectedPlanId;
-  int? _selectedGrantId;
   PlatformFile? _proofFile;
 
   Future<void> _pickProof() async {
@@ -62,7 +62,6 @@ class _AuctionBoostSheetContentState
             auctionId: widget.auctionId,
             planId: _selectedPlanId!,
             proofFile: _proofFile!,
-            promotionGrantId: _selectedGrantId,
           ),
         );
   }
@@ -188,11 +187,6 @@ class _AuctionBoostSheetContentState
                         ),
                       ),
                     const SizedBox(height: 8),
-                    PromotionGrantPicker(
-                      selectedGrantId: _selectedGrantId,
-                      onSelected: (id) =>
-                          setState(() => _selectedGrantId = id),
-                    ),
                     OutlinedButton.icon(
                       onPressed: _pickProof,
                       icon: const Icon(Icons.attach_file_rounded, size: 18),
@@ -327,7 +321,7 @@ class _PlanTile extends StatelessWidget {
               ),
             ),
             Text(
-              plan.price,
+              context.priceString(double.tryParse(plan.price) ?? 0),
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,

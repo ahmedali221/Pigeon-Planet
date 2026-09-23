@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
@@ -66,39 +67,53 @@ class HomeDrawer extends StatelessWidget {
             sellerNickname: sellerNickname,
           ),
           Expanded(
-            child: ListView(
-              padding: EdgeInsets.symmetric(vertical: 8),
-              children: [
-                _NotificationsTile(
-                  unreadCount: unreadCount,
-                  isSeller: isSeller,
+            child: Theme(
+              data: Theme.of(context).copyWith(
+                listTileTheme: const ListTileThemeData(
+                  dense: true,
+                  titleTextStyle: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
-                if (!isPending) _ConversationsTile(isSeller: isSeller),
-                if (isSeller && !isPending) _PackageTile(),
-                if (isSeller && !isPending) _MySponsorsTile(),
-                if (isSeller && !isPending) _TransferOwnershipTile(),
-                if (!isPending) const _ScanBirdQrTile(),
-                if (!isPending) const _LoftAdditionRequestsTile(),
-                if (isSeller && !isPending) _RoomsControlTile(),
-                if (!isPending) _BadgesTile(isSeller: isSeller),
-                const _SupportTile(),
-                if (isPending) const _ComplaintsTile(),
-                if (isSeller && !isPending) const _SellerTermsTile(),
-                const _AdvertiseTile(),
-                if (isSeller && !isPending) _SellerOrdersTile(),
-                if (isSeller && !isPending) _SellerPaymentsTile(),
-                if (!isSeller && !isPending) _CustomerOwnershipTile(),
-                if (!isSeller && !isPending) const _CustomerPointsHistoryTile(),
-                if (!isSeller && !isPending) _CartTile(),
-                if (!isSeller && !isPending) _OrdersTile(),
-                if (!isSeller && !isPending) _CustomerPaymentsTile(),
-                _LanguageTile(),
-              ],
+              ),
+              child: ListView(
+                padding: EdgeInsets.symmetric(vertical: 8),
+                children: [
+                  _NotificationsTile(
+                    unreadCount: unreadCount,
+                    isSeller: isSeller,
+                  ),
+                  if (!isPending) _ConversationsTile(isSeller: isSeller),
+                  if (isSeller && !isPending) _PackageTile(),
+                  if (isSeller && !isPending) _MySponsorsTile(),
+                  if (isSeller && !isPending) _TransferOwnershipTile(),
+                  if (!isPending) const _ScanBirdQrTile(),
+                  if (!isPending) const _LoftAdditionRequestsTile(),
+                  if (isSeller && !isPending) _RoomsControlTile(),
+                  if (!isPending) _BadgesTile(isSeller: isSeller),
+                  const _SupportTile(),
+                  if (isPending) const _ComplaintsTile(),
+                  if (isSeller && !isPending) const _SellerTermsTile(),
+                  const _AdvertiseTile(),
+                  if (isSeller && !isPending) _SellerOrdersTile(),
+                  if (isSeller && !isPending) _SellerPaymentsTile(),
+                  if (!isSeller && !isPending) _CustomerOwnershipTile(),
+                  if (!isSeller && !isPending)
+                    const _CustomerPointsHistoryTile(),
+                  if (!isSeller && !isPending) _CartTile(),
+                  if (!isSeller && !isPending) _OrdersTile(),
+                  if (!isSeller && !isPending) _CustomerPaymentsTile(),
+                  _LanguageTile(),
+                ],
+              ),
             ),
           ),
           Divider(height: 1),
           _LogoutTile(),
-          SizedBox(height: 16),
+          const _DrawerFooter(),
+          SizedBox(height: 12),
         ],
       ),
     );
@@ -823,6 +838,120 @@ class _LogoutTile extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Hotline + social links shown at the very bottom of the drawer.
+class _DrawerFooter extends StatelessWidget {
+  const _DrawerFooter();
+
+  static const _hotlineNumber = '01211267777';
+  // WhatsApp requires an international number without the leading local zero.
+  static const _whatsAppUrl = 'https://wa.me/201211267777';
+  static const _facebookUrl =
+      'https://www.facebook.com/profile.php?id=61576881787806';
+  static const _instagramUrl = 'https://www.instagram.com/pigeonplanet.eg';
+
+  Future<void> _launch(String url) async {
+    final uri = Uri.parse(url);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          InkWell(
+            onTap: () => _launch(_whatsAppUrl),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.phone_in_talk_rounded,
+                  size: 15,
+                  color: AppColors.primary,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  '${l.drawerHotlineLabel}: $_hotlineNumber',
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Text(
+                l.drawerFollowUsTitle,
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              const Spacer(),
+              _SocialLinkButton(
+                icon: Icons.facebook_rounded,
+                label: l.facebookLabel,
+                onTap: () => _launch(_facebookUrl),
+              ),
+              const SizedBox(width: 14),
+              _SocialLinkButton(
+                icon: Icons.camera_alt_rounded,
+                label: l.instagramLabel,
+                onTap: () => _launch(_instagramUrl),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SocialLinkButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _SocialLinkButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: onTap,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: AppColors.primary),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              color: AppColors.primary,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -15,20 +15,24 @@ import '../widgets/package_card.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 class PackagesPage extends StatelessWidget {
-  const PackagesPage({super.key});
+  final bool pointsOnly;
+
+  const PackagesPage({super.key, this.pointsOnly = false});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => PackagesBloc(datasource: sl())
         ..add(PackagesLoadRequested()),
-      child: _PackagesView(),
+      child: _PackagesView(pointsOnly: pointsOnly),
     );
   }
 }
 
 class _PackagesView extends StatefulWidget {
-  const _PackagesView();
+  final bool pointsOnly;
+
+  const _PackagesView({required this.pointsOnly});
 
   @override
   State<_PackagesView> createState() => _PackagesViewState();
@@ -216,7 +220,9 @@ class _PackagesViewState extends State<_PackagesView> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  AppLocalizations.of(context).migratedText222,
+                  widget.pointsOnly
+                      ? AppLocalizations.of(context).redeemPackageWithPointsBannerTitle
+                      : AppLocalizations.of(context).migratedText222,
                   style: TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 18,
@@ -224,7 +230,9 @@ class _PackagesViewState extends State<_PackagesView> {
                   ),
                 ),
                 Text(
-                  AppLocalizations.of(context).migratedText223,
+                  widget.pointsOnly
+                      ? AppLocalizations.of(context).redeemPackageWithPointsBannerSubtitle
+                      : AppLocalizations.of(context).migratedText223,
                   style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 12,
@@ -265,7 +273,11 @@ class _PackagesViewState extends State<_PackagesView> {
     PackagesBloc bloc,
     bool isRequesting,
   ) {
-    if (state.packages.isEmpty) {
+    final packages = widget.pointsOnly
+        ? state.packages.where((p) => p.isRedeemableWithPoints).toList()
+        : state.packages;
+
+    if (packages.isEmpty) {
       return Center(
         child: Text(
           AppLocalizations.of(context).migratedText224,
@@ -312,13 +324,13 @@ class _PackagesViewState extends State<_PackagesView> {
         ],
 
         // Package cards
-        ...state.packages.asMap().entries.map((entry) {
+        ...packages.asMap().entries.map((entry) {
           final i = entry.key;
           final pkg = entry.value;
           final s = _style(pkg);
           return Padding(
             padding: EdgeInsets.only(
-              bottom: i < state.packages.length - 1 ? 14 : 0,
+              bottom: i < packages.length - 1 ? 14 : 0,
             ),
             child: PlanCard(
               index: i,

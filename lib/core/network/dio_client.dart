@@ -210,6 +210,14 @@ class DioClient {
         normalized == ApiConstants.registerSeller;
   }
 
+  static bool _looksLikeHtml(String data) {
+    final start = data.trimLeft();
+    return start.startsWith('<!DOCTYPE') ||
+        start.startsWith('<!doctype') ||
+        start.startsWith('<html') ||
+        start.startsWith('<HTML');
+  }
+
   DioException _mapError(DioException error) {
     final status = error.response?.statusCode;
     final data = error.response?.data;
@@ -243,7 +251,10 @@ class DioClient {
         }
         if (parts.isNotEmpty) message = parts.join('\n');
       }
-    } else if (data is String && data.isNotEmpty) {
+    } else if (data is String && data.isNotEmpty && !_looksLikeHtml(data)) {
+      // A plain-text body is usually a real backend message; an HTML body
+      // (Django/nginx error page on a 500/502/504) is never something a
+      // user should see raw, so it falls through to the generic message.
       message = data;
     }
 

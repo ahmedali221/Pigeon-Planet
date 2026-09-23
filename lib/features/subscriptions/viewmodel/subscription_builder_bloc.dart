@@ -203,6 +203,7 @@ class SubscriptionBuilderBloc
         addonIds: state.selectedAddonIds.toList(),
         templateIds: state.selectedTemplateIds.toList(),
         proofFile: event.proofFile,
+        promotionGrantId: event.promotionGrantId,
       );
       emit(state.copyWith(submitting: false, createdSubscription: created));
     } catch (e) {

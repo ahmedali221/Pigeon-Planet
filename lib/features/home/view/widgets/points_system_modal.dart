@@ -119,63 +119,62 @@ class _ModalBodyState extends State<_ModalBody>
             color: AppColors.pageBackground,
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
-          child: Column(
-            children: [
-              // ── Header ──────────────────────────────────────────────────────
-              _ModalHeader(
-                tabController: _tab,
-                pointsBalance: balance,
-                isSeller: widget.isSeller,
-              ),
-
-              _BalanceBreakdown(
-                totalBalance: balance,
-                loyaltyBalance: data?.loyaltyBalance,
-                packageBalance: data?.packageBalance,
-              ),
-
-              _BuyPointsButton(
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const PointPackagesPage()),
-                ),
-              ),
-
-              if (snapshot.hasError)
-                _InlineNotice(
-                  icon: Icons.info_outline_rounded,
-                  text: AppLocalizations.of(context).pointsLoyaltyLoadError,
+          child: SingleChildScrollView(
+            controller: widget.scrollController,
+            child: Column(
+              children: [
+                // ── Header ────────────────────────────────────────────────────
+                _ModalHeader(
+                  tabController: _tab,
+                  pointsBalance: balance,
+                  isSeller: widget.isSeller,
                 ),
 
-              // ── Tab views ───────────────────────────────────────────────────
-              Expanded(
-                child: TabBarView(
-                  controller: _tab,
-                  children: [
-                    _PointsTab(
-                      isLoading: isLoading,
-                      transactions: data?.transactions ?? [],
-                      earnRules: data?.earnRules ?? [],
-                      isSeller: widget.isSeller,
-                      pointsBalance: balance,
-                      scrollController: widget.scrollController,
+                _BalanceBreakdown(
+                  totalBalance: balance,
+                  loyaltyBalance: data?.loyaltyBalance,
+                  packageBalance: data?.packageBalance,
+                ),
+
+                _BuyPointsButton(
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const PointPackagesPage(),
                     ),
-                    _RewardsTab(
-                      isLoading: isLoading,
-                      badges: data?.badges ?? [],
-                      catalog: data?.catalog ?? [],
-                      badgeRequests: data?.badgeRequests ?? [],
-                      isSeller: widget.isSeller,
-                      pointsBalance: balance,
-                      scrollController: widget.scrollController,
-                      onBalanceChanged: (next) =>
-                          setState(() => _balanceOverride = next),
-                      onBadgePurchased: _reloadSnapshot,
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            ],
+
+                if (snapshot.hasError)
+                  _InlineNotice(
+                    icon: Icons.info_outline_rounded,
+                    text: AppLocalizations.of(context).pointsLoyaltyLoadError,
+                  ),
+
+                SizedBox(height: 8),
+
+                // ── Tab content ─────────────────────────────────────────────
+                _tab.index == 0
+                    ? _PointsTab(
+                        isLoading: isLoading,
+                        transactions: data?.transactions ?? [],
+                        earnRules: data?.earnRules ?? [],
+                        isSeller: widget.isSeller,
+                        pointsBalance: balance,
+                      )
+                    : _RewardsTab(
+                        isLoading: isLoading,
+                        badges: data?.badges ?? [],
+                        catalog: data?.catalog ?? [],
+                        badgeRequests: data?.badgeRequests ?? [],
+                        isSeller: widget.isSeller,
+                        pointsBalance: balance,
+                        onBalanceChanged: (next) =>
+                            setState(() => _balanceOverride = next),
+                        onBadgePurchased: _reloadSnapshot,
+                      ),
+              ],
+            ),
           ),
         );
       },
@@ -547,7 +546,6 @@ class _PointsTab extends StatelessWidget {
   final List<PointsEarnRuleModel> earnRules;
   final bool isSeller;
   final int pointsBalance;
-  final ScrollController scrollController;
 
   const _PointsTab({
     required this.isLoading,
@@ -555,16 +553,16 @@ class _PointsTab extends StatelessWidget {
     required this.earnRules,
     required this.isSeller,
     required this.pointsBalance,
-    required this.scrollController,
   });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return ListView(
-      controller: scrollController,
+    return Padding(
       padding: EdgeInsets.all(16),
-      children: [
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
         // ── Full-page nav banner ────────────────────────────────────────
         _ModalNavBanner(
           icon: Icons.monetization_on_rounded,
@@ -650,7 +648,8 @@ class _PointsTab extends StatelessWidget {
           ),
         ),
         SizedBox(height: 16),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -750,7 +749,6 @@ class _RewardsTab extends StatelessWidget {
   final int pointsBalance;
   final ValueChanged<int>? onBalanceChanged;
   final VoidCallback onBadgePurchased;
-  final ScrollController scrollController;
 
   const _RewardsTab({
     required this.isLoading,
@@ -761,7 +759,6 @@ class _RewardsTab extends StatelessWidget {
     required this.pointsBalance,
     this.onBalanceChanged,
     required this.onBadgePurchased,
-    required this.scrollController,
   });
 
   BadgePurchaseRequestModel? _pendingFor(String badgeType) {
@@ -800,10 +797,11 @@ class _RewardsTab extends StatelessWidget {
             );
           }
         },
-        child: ListView(
-          controller: scrollController,
+        child: Padding(
           padding: EdgeInsets.all(16),
-          children: [
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
             _SectionTitle(
               icon: '•',
               label: l10n.myBadgesSection,
@@ -884,7 +882,9 @@ class _RewardsTab extends StatelessWidget {
                 subtitle: l10n.redeemPackageWithPointsBannerSubtitle,
                 onTap: () => Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => PackagesPage()),
+                  MaterialPageRoute(
+                    builder: (_) => PackagesPage(pointsOnly: true),
+                  ),
                 ),
               ),
               SizedBox(height: 20),
@@ -899,7 +899,8 @@ class _RewardsTab extends StatelessWidget {
             MembershipLevelCard(isSeller: isSeller),
 
             SizedBox(height: 16),
-          ],
+            ],
+          ),
         ),
       ),
     );

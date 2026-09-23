@@ -125,8 +125,12 @@ class UserPromotionGrantModel extends Equatable {
     if (discountValueType == 'percentage') {
       return '${discountValue!.toStringAsFixed(0)}%';
     }
-    return '${discountValue!.toStringAsFixed(2)} ${discountCurrency ?? ''}'
-        .trim();
+    final value = discountValue!;
+    final isWhole = value == value.roundToDouble();
+    final formatted = isWhole
+        ? value.toStringAsFixed(0)
+        : value.toStringAsFixed(2);
+    return '$formatted ${discountCurrency ?? ''}'.trim();
   }
 
   String get displayTitle {
