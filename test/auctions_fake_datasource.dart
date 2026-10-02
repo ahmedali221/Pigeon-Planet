@@ -13,7 +13,6 @@ import 'package:pigeon_planet/features/auctions/model/auction_comment_model.dart
 import 'package:pigeon_planet/features/auctions/model/auction_create_payload.dart';
 import 'package:pigeon_planet/features/auctions/model/auction_item_model.dart';
 import 'package:pigeon_planet/features/auctions/model/auction_model.dart';
-import 'package:pigeon_planet/features/auctions/model/auction_raffle_win_model.dart';
 import 'package:pigeon_planet/features/auctions/model/bid_model.dart';
 import 'package:pigeon_planet/features/auctions/model/bird_summary_model.dart';
 import 'package:pigeon_planet/features/auctions/model/datasources/auctions_remote_datasource.dart';
@@ -40,7 +39,6 @@ class FakeAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
   List<BidModel> itemBids = const [];
   AuctionModel? createdAuction;
   Object? createAuctionError;
-  AuctionRaffleWinModel? raffleWin;
   List<SellerTermModel> sellerTerms = const [];
   SellerTermModel? createdTerm;
   List<AuctionBirdModel> auctionBirds = const [];
@@ -60,7 +58,6 @@ class FakeAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
   int? lastChallengeTargetBidId;
   int pickRivalCallCount = 0;
   int? lastRivalTargetBidId;
-  int fulfillRaffleCallCount = 0;
   int approveDepositCallCount = 0;
   int? lastApprovedProofId;
   int rejectDepositCallCount = 0;
@@ -103,12 +100,6 @@ class FakeAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
   Future<void> closeAuction(int id) async {
     closeAuctionCallCount++;
     lastClosedAuctionId = id;
-  }
-
-  @override
-  Future<AuctionRaffleWinModel> fulfillRaffle(int auctionId) async {
-    fulfillRaffleCallCount++;
-    return raffleWin!;
   }
 
   @override

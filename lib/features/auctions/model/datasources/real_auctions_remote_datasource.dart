@@ -11,7 +11,6 @@ import '../auction_comment_model.dart';
 import '../auction_item_model.dart';
 import '../auction_model.dart';
 import '../auction_create_payload.dart';
-import '../auction_raffle_win_model.dart';
 import '../bid_model.dart';
 import '../bird_summary_model.dart';
 import '../seller_term_model.dart';
@@ -197,17 +196,6 @@ class RealAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
   @override
   Future<void> closeAuction(int id) async {
     await _dio.post(ApiConstants.auctionClose(id), data: {});
-  }
-
-  @override
-  Future<AuctionRaffleWinModel> fulfillRaffle(int auctionId) async {
-    final response = await _dio.post(
-      ApiConstants.auctionFulfillRaffle(auctionId),
-      data: {},
-    );
-    return AuctionRaffleWinModel.fromJson(
-      response.data as Map<String, dynamic>,
-    );
   }
 
   @override

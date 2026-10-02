@@ -67,7 +67,11 @@ class SellerHomeSummary extends Equatable {
   final bool profileActivated;
 
   // ── Package ──────────────────────────────────────────────────────────────
-  final String? subscriptionTier;
+  // Raw bilingual pair, kept unresolved so [packageLabel] can pick the
+  // current locale at render time instead of baking in whatever locale was
+  // active when this summary was fetched (see [packageLabel]).
+  final String? packageNameAr;
+  final String? packageNameEn;
   final int? pointsBalance;
   final int remainingAuctionQuota;
   final int remainingMarketQuota;
@@ -114,7 +118,8 @@ class SellerHomeSummary extends Equatable {
     required this.balance,
     required this.currency,
     required this.profileActivated,
-    this.subscriptionTier,
+    this.packageNameAr,
+    this.packageNameEn,
     this.pointsBalance,
     this.remainingAuctionQuota = 0,
     this.remainingMarketQuota = 0,
@@ -169,7 +174,8 @@ class SellerHomeSummary extends Equatable {
       currency: j['currency'] as String? ?? '',
       profileActivated: j['profile_activated'] as bool? ?? true,
       // Package
-      subscriptionTier: activePkg?['name'] as String?,
+      packageNameAr: activePkg?['name'] as String?,
+      packageNameEn: (activePkg?['name_en'] as String?)?.trim(),
       pointsBalance: (activePkg?['remaining_points'] as num?)?.toInt(),
       remainingAuctionQuota:
           (pkg['remaining_auction_quota'] as num?)?.toInt() ?? 0,
@@ -215,9 +221,14 @@ class SellerHomeSummary extends Equatable {
     );
   }
 
-  String get packageLabel => subscriptionTier?.trim().isNotEmpty == true
-      ? subscriptionTier!
-      : localizedText(ar: 'بدون باقة', en: 'Without package');
+  String get packageLabel {
+    final ar = packageNameAr?.trim();
+    if (ar == null || ar.isEmpty) {
+      return localizedText(ar: 'بدون باقة', en: 'Without package');
+    }
+    final en = packageNameEn;
+    return localizedText(ar: ar, en: (en != null && en.isNotEmpty) ? en : ar);
+  }
 
   String get balanceDisplay {
     final b = balance.trim();
@@ -235,7 +246,8 @@ class SellerHomeSummary extends Equatable {
     balance,
     currency,
     profileActivated,
-    subscriptionTier,
+    packageNameAr,
+    packageNameEn,
     pointsBalance,
     remainingAuctionQuota,
     remainingMarketQuota,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
+import '../../../../core/locale/localized_text.dart';
 import '../../model/pedigree_bird_model.dart';
 import '../../model/pedigree_birds_repository.dart';
 import '../../model/pedigree_tree_model.dart';
@@ -54,13 +55,27 @@ Future<void> openPedigreeTreeNode({
       ? 'female'
       : null;
 
+  final childPosition = position.substring(0, position.length - 1);
+  final childRing = cubit.state.trees[treeKey]?.nodes[childPosition]?.ringNumber;
+  final slotLabel = PedigreeNode.positionLabel(position);
+  final title = (childRing != null && childRing.isNotEmpty)
+      ? localizedText(
+          ar: 'تسجيل $slotLabel — $childRing',
+          en: 'Register $slotLabel — $childRing',
+        )
+      : localizedText(
+          ar: 'تسجيل $slotLabel',
+          en: 'Register $slotLabel',
+        );
+
   await Navigator.push(
     context,
     MaterialPageRoute(
       builder: (_) => PedigreeBirdFormPage(
         initialSex: sexHint,
+        titleOverride: title,
+        hideParentSection: true,
         onSaved: (created) async {
-          final childPosition = position.substring(0, position.length - 1);
           final childBirdId =
               cubit.state.trees[treeKey]?.nodes[childPosition]?.birdId;
           if (childBirdId != null) {

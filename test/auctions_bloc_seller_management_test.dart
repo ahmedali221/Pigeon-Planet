@@ -1,12 +1,10 @@
 // Seller-side auction management flows through AuctionsBloc: my-auctions
-// filter, cancel, close (with in-place item refresh), post-auction raffle
-// fulfillment, Bidder Duel challenge, and Admin/Rival target picks. Also
-// covers seller terms create.
+// filter, cancel, close (with in-place item refresh), Bidder Duel
+// challenge, and Admin/Rival target picks. Also covers seller terms create.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pigeon_planet/features/auctions/model/auction_bird_model.dart';
 import 'package:pigeon_planet/features/auctions/model/auction_item_model.dart';
 import 'package:pigeon_planet/features/auctions/model/auction_model.dart';
-import 'package:pigeon_planet/features/auctions/model/auction_raffle_win_model.dart';
 import 'package:pigeon_planet/features/auctions/model/auctions_repository_impl.dart';
 import 'package:pigeon_planet/features/auctions/model/seller_term_model.dart';
 import 'package:pigeon_planet/features/auctions/viewmodel/auctions_bloc.dart';
@@ -108,27 +106,6 @@ void main() {
     expect(fake.lastClosedAuctionId, 1);
     expect(bloc.state.selectedItemDetail!.isSold, isTrue);
     expect(bloc.state.selectedItemDetail!.winnerUsername, 'buyer_x');
-
-    await bloc.close();
-  });
-
-  test('AuctionRaffleFulfillRequested stores the fulfilled raffle win', () async {
-    final win = AuctionRaffleWinModel(
-      id: 9,
-      prizeType: 'free_shipping',
-      created: DateTime.parse('2026-09-06T10:00:00Z'),
-      fulfilledAt: DateTime.parse('2026-09-06T11:00:00Z'),
-    );
-    final fake = FakeAuctionsRemoteDataSource()..raffleWin = win;
-    final bloc = _buildBloc(fake);
-
-    bloc.add(const AuctionRaffleFulfillRequested(1));
-    await bloc.stream.firstWhere((s) => s.fulfilledRaffleWin != null);
-
-    expect(fake.fulfillRaffleCallCount, 1);
-    expect(bloc.state.fulfilledRaffleWin!.id, 9);
-    expect(bloc.state.fulfilledRaffleWin!.needsManualFulfillment, isFalse);
-    expect(bloc.state.isFulfillingRaffle, isFalse);
 
     await bloc.close();
   });

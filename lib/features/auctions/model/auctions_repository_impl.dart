@@ -9,7 +9,6 @@ import 'auction_comment_model.dart';
 import 'auction_item_model.dart';
 import 'auction_model.dart';
 import 'auction_create_payload.dart';
-import 'auction_raffle_win_model.dart';
 import 'auctions_repository.dart';
 import 'bid_model.dart';
 import 'bird_summary_model.dart';
@@ -90,10 +89,6 @@ class AuctionsRepositoryImpl implements AuctionsRepository {
   @override
   Future<Either<Failure, void>> closeAuction(int id) =>
       _wrap(() => _dataSource.closeAuction(id));
-
-  @override
-  Future<Either<Failure, AuctionRaffleWinModel>> fulfillRaffle(int auctionId) =>
-      _wrap(() => _dataSource.fulfillRaffle(auctionId));
 
   @override
   Future<Either<Failure, AuctionModel>> updateAuction(

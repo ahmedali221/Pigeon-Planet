@@ -33,7 +33,7 @@ void main() {
           'target_amount': '500.00',
           'target_prize_type': 'discount',
           'raffle_enabled': true,
-          'raffle_prize_type': 'free_shipping',
+          'raffle_prize_type': 'discount_next_auction',
           ...overrides,
         };
 
@@ -53,7 +53,7 @@ void main() {
       expect(auction.targetAmount, 500.0);
       expect(auction.targetPrizeType, 'discount');
       expect(auction.raffleEnabled, isTrue);
-      expect(auction.rafflePrizeType, 'free_shipping');
+      expect(auction.rafflePrizeType, 'discount_next_auction');
     });
 
     test('current_price null is preserved as null, not coerced to 0', () {
@@ -95,7 +95,7 @@ void main() {
       final auction = AuctionModel.fromJson(baseJson(overrides: {
         'raffle_win': {
           'id': 5,
-          'prize_type': 'free_shipping',
+          'prize_type': 'discount_next_auction',
           'winner_username': 'buyer_1',
           'created': '2026-09-06T10:00:00Z',
         },
@@ -278,7 +278,7 @@ void main() {
         startTime: '2026-09-10T10:00:00Z',
         endTime: '2026-09-11T10:00:00Z',
         minBidIncrement: '5.00',
-        rafflePrizeType: 'free_shipping', // stale/leftover value, should be dropped
+        rafflePrizeType: 'discount_next_auction', // stale/leftover value, should be dropped
         items: [regularItem()],
       );
 

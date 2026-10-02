@@ -8,7 +8,6 @@ import 'auction_comment_model.dart';
 import 'auction_item_model.dart';
 import 'auction_model.dart';
 import 'auction_create_payload.dart';
-import 'auction_raffle_win_model.dart';
 import 'bid_model.dart';
 import 'bird_summary_model.dart';
 import 'datasources/auctions_remote_datasource.dart';
@@ -55,7 +54,6 @@ abstract class AuctionsRepository {
     required DateTime endTime,
   });
   Future<Either<Failure, void>> deleteAuction(int id);
-  Future<Either<Failure, AuctionRaffleWinModel>> fulfillRaffle(int auctionId);
   Future<Either<Failure, BidPageResult>> getMyBids({int page = 1});
   Future<Either<Failure, List<BirdSummaryModel>>> getSellerBirds({
     bool mineOnly = false,

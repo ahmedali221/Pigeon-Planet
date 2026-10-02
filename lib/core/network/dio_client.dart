@@ -251,6 +251,15 @@ class DioClient {
         }
         if (parts.isNotEmpty) message = parts.join('\n');
       }
+    } else if (data is List && data.isNotEmpty) {
+      // DRF's ValidationError coerces a plain string detail into a
+      // single-element list before serializing (e.g. `raise
+      // ValidationError("msg")` → body `["msg"]`), not a Map — this is the
+      // most common raise shape across the backend, so without this branch
+      // every one of those real, specific messages silently fell through to
+      // the generic fallback below.
+      final parts = data.map((e) => e.toString()).where((e) => e.isNotEmpty);
+      if (parts.isNotEmpty) message = parts.join('\n');
     } else if (data is String && data.isNotEmpty && !_looksLikeHtml(data)) {
       // A plain-text body is usually a real backend message; an HTML body
       // (Django/nginx error page on a 500/502/504) is never something a

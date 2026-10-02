@@ -348,10 +348,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rafflePrizeTypeLabel => 'نوع الجائزة';
 
   @override
-  String get rafflePrizeFreeShipping => 'شحن مجاني';
-
-  @override
-  String get rafflePrizeDiscountNextAuction => 'خصم 10% على أول مزاد قادم';
+  String get rafflePrizeDiscountNextAuction =>
+      'خصم 10% على مشتريات التطبيق فقط';
 
   @override
   String get rafflePrizeCashbackLastWin => 'استرجاع 10% من آخر مزاد فاز به';
@@ -394,12 +392,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get raffleWinnerLabel => 'الفائز';
-
-  @override
-  String get raffleFulfillButton => 'تأكيد تنفيذ الجائزة';
-
-  @override
-  String get raffleFulfilledLabel => 'تم التنفيذ';
 
   @override
   String get details => 'التفاصيل';
@@ -1837,6 +1829,33 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auctionSettings => 'إعدادات المزاد';
 
   @override
+  String get additionalFeaturesTitle => 'ميزات إضافية';
+
+  @override
+  String get auctionModeNormalTitle => 'مزاد عادي';
+
+  @override
+  String get auctionModeNormalDesc =>
+      'مزايدة مفتوحة، وسداد القيمة كاملة خلال 48 ساعة بعد الفوز.';
+
+  @override
+  String get auctionModeConditionalTitle => 'مزاد مشروط';
+
+  @override
+  String get auctionModeConditionalDesc =>
+      'عند المزايدة يمكنك الاختيار بين مزايدة عادية (سداد كامل خلال 48 ساعة عند الفوز) أو مزايدة مشروطة بعربون (سداد عربون خلال 60 دقيقة لحجز الطير، ثم الباقي خلال المدة الآتية).';
+
+  @override
+  String get auctionModeSilentTitle => 'مزاد صامت';
+
+  @override
+  String get auctionModeSilentDesc =>
+      'لا يرى المزايدون السعر الحالي أو عروض الآخرين — يُعلن الفائز فقط عند انتهاء المزاد.';
+
+  @override
+  String get auctionModeRequiredError => 'يرجى اختيار نوع المزاد';
+
+  @override
   String get autoExtend => 'تمديد تلقائي';
 
   @override
@@ -2275,7 +2294,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pointsPrizeUsageDiscount =>
-      'ستحصل على قسيمة خصم جاهزة للاستخدام في عملية الشراء القادمة.';
+      'ستحصل على قسيمة خصم جاهزة للاستخدام في مشتريات التطبيق فقط.';
 
   @override
   String get pointsPrizeUsageFreeScan =>
@@ -3477,7 +3496,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get alsaaa => 'الساعة';
 
   @override
-  String get brnamjAlwft => 'PP';
+  String get brnamjAlwft => 'الساعة الإلكترونية';
 
   @override
   String get brnamjAlloft => 'LOFT M';
@@ -3541,7 +3560,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get prizeUsageDiscountOffer =>
-      'تمت إضافة قسيمة خصم إلى حسابك. استخدمها في عملية الشراء القادمة.';
+      'تمت إضافة قسيمة خصم إلى حسابك. استخدمها في مشتريات التطبيق فقط.';
 
   @override
   String get prizeUsageBadge =>

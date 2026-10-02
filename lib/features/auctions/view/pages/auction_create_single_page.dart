@@ -33,6 +33,8 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
   DateTime? _endTime;
   bool _autoExtend = false;
   bool _isConditional = false;
+  // Seller must explicitly pick a mode — no radio is preselected.
+  bool _modeChosen = false;
   bool _followersOnly = false;
   Map<String, String> _paymentMethods = {};
   Set<int> _depositTiers = {};
@@ -103,6 +105,14 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
 
   bool _validateStep2() {
     if (!(_formKey2.currentState?.validate() ?? false)) return false;
+    if (!_modeChosen) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).auctionModeRequiredError),
+        ),
+      );
+      return false;
+    }
     if (_descCtrl.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context).yrjaIdkhalAlwsf2)),
@@ -554,16 +564,17 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
             title: AppLocalizations.of(context).auctionSettings,
             trailing: null,
             children: [
-              AcToggleRow(
-                label: AppLocalizations.of(context).silentAuctionToggleLabel,
-                subtitle: AppLocalizations.of(context).silentAuctionToggleDesc,
-                value: _isSilentAuction,
-                onChanged: (v) => setState(() {
-                  _isSilentAuction = v;
-                  if (v) {
-                    _autoExtend = false;
-                    _isConditional = false;
-                  }
+              AcAuctionModeSelector(
+                value: !_modeChosen
+                    ? null
+                    : (_isSilentAuction
+                        ? 'silent'
+                        : (_isConditional ? 'conditional' : 'normal')),
+                onChanged: (mode) => setState(() {
+                  _modeChosen = true;
+                  _isSilentAuction = mode == 'silent';
+                  _isConditional = mode == 'conditional';
+                  if (_isSilentAuction) _autoExtend = false;
                 }),
               ),
               if (_isSilentAuction) ...[
@@ -584,7 +595,12 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
                   },
                 ),
               ],
-              const Divider(height: 28),
+            ],
+          ),
+          AcSectionCard(
+            title: AppLocalizations.of(context).additionalFeaturesTitle,
+            trailing: null,
+            children: [
               AcToggleRow(
                 label: AppLocalizations.of(context).raffleToggleLabel,
                 subtitle: AppLocalizations.of(context).raffleToggleDesc,
@@ -645,16 +661,7 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
             title: AppLocalizations.of(context).auction26,
             trailing: null,
             children: [
-              AcToggleRow(
-                label: AppLocalizations.of(context).auction27,
-                subtitle: AppLocalizations.of(context).no62,
-                value: _isConditional,
-                onChanged: _isSilentAuction
-                    ? null
-                    : (v) => setState(() => _isConditional = v),
-              ),
               if (_isConditional) ...[
-                const SizedBox(height: 12),
                 AcDepositTiersSelector(
                   selected: _depositTiers,
                   onChanged: (tiers) => setState(() => _depositTiers = tiers),
@@ -666,7 +673,6 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
                       setState(() => _failurePolicy = policy),
                 ),
               ] else ...[
-                const SizedBox(height: 12),
                 Text(
                   AppLocalizations.of(context).migratedText008,
                   style: TextStyle(

@@ -349,10 +349,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rafflePrizeTypeLabel => 'Prize Type';
 
   @override
-  String get rafflePrizeFreeShipping => 'Free shipping';
-
-  @override
-  String get rafflePrizeDiscountNextAuction => '10% off your next auction';
+  String get rafflePrizeDiscountNextAuction => '10% off app purchases only';
 
   @override
   String get rafflePrizeCashbackLastWin =>
@@ -396,12 +393,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get raffleWinnerLabel => 'Winner';
-
-  @override
-  String get raffleFulfillButton => 'Confirm prize fulfilled';
-
-  @override
-  String get raffleFulfilledLabel => 'Fulfilled';
 
   @override
   String get details => 'Details';
@@ -1853,6 +1844,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auctionSettings => 'Auction Settings';
 
   @override
+  String get additionalFeaturesTitle => 'Additional Features';
+
+  @override
+  String get auctionModeNormalTitle => 'Regular Auction';
+
+  @override
+  String get auctionModeNormalDesc =>
+      'Open bidding, full payment within 48 hours after winning.';
+
+  @override
+  String get auctionModeConditionalTitle => 'Conditional Auction';
+
+  @override
+  String get auctionModeConditionalDesc =>
+      'When bidding, you can choose between a normal bid (full payment within 48 hours upon winning) or a conditional bid with a deposit (deposit paid within 60 minutes to reserve the bird, then the rest within the following period).';
+
+  @override
+  String get auctionModeSilentTitle => 'Silent Auction';
+
+  @override
+  String get auctionModeSilentDesc =>
+      'Bidders can\'t see the current price or other offers — only the winner is announced when the auction ends.';
+
+  @override
+  String get auctionModeRequiredError => 'Please select an auction type';
+
+  @override
   String get autoExtend => 'Auto Extend';
 
   @override
@@ -2296,7 +2314,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pointsPrizeUsageDiscount =>
-      'You\'ll get a discount voucher ready to use on your next purchase.';
+      'You\'ll get a discount voucher ready to use on app purchases only.';
 
   @override
   String get pointsPrizeUsageFreeScan =>
@@ -3509,7 +3527,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alsaaa => 'Timer';
 
   @override
-  String get brnamjAlwft => 'Loft Program';
+  String get brnamjAlwft => 'Electronic Clock';
 
   @override
   String get brnamjAlloft => 'LOFT M';
@@ -3574,7 +3592,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prizeUsageDiscountOffer =>
-      'A discount voucher has been added to your account. Apply it on your next purchase.';
+      'A discount voucher has been added to your account. Apply it on app purchases only.';
 
   @override
   String get prizeUsageBadge =>

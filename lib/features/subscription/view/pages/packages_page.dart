@@ -85,8 +85,8 @@ class _PackagesViewState extends State<_PackagesView> {
 
   List<String> _features(PackageModel p) {
     final lines = <String>[];
-    if (p.description.isNotEmpty) {
-      for (final line in p.description.split(RegExp(r'[\r\n]+'))) {
+    if (p.localizedDescription.isNotEmpty) {
+      for (final line in p.localizedDescription.split(RegExp(r'[\r\n]+'))) {
         final t = line.trim();
         if (t.isNotEmpty) lines.add(t);
       }
@@ -336,7 +336,7 @@ class _PackagesViewState extends State<_PackagesView> {
               index: i,
               selectedIndex: _selectedIndex,
               onTap: () => setState(() => _selectedIndex = i),
-              name: pkg.name,
+              name: pkg.localizedName,
               priceEgp: double.tryParse(pkg.price) ?? 0,
               period: _periodStr(pkg.activationPeriodDays),
               color: s.color,
@@ -699,7 +699,10 @@ class _ActivePackageBanner extends StatelessWidget {
               SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  localizedText(ar: 'باقتك الحالية: ${active.package.name}', en: 'Your current package: ${active.package.name}'),
+                  localizedText(
+                    ar: 'باقتك الحالية: ${active.package.localizedName}',
+                    en: 'Your current package: ${active.package.localizedName}',
+                  ),
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 15,

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
+import '../../../../core/locale/localized_text.dart';
 import '../../model/pedigree_bird_model.dart';
 import '../../model/pedigree_birds_repository.dart';
 import '../pages/pedigree_bird_form_page.dart';
@@ -46,7 +47,7 @@ class PedigreeParentField extends StatelessWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (_) => _BirdSearchSheet(onSearch: onSearch, sex: sex),
+      builder: (_) => _BirdSearchSheet(onSearch: onSearch, sex: sex, label: label),
     );
     if (picked != null) onSelected(picked);
   }
@@ -152,8 +153,13 @@ class PedigreeParentField extends StatelessWidget {
 class _BirdSearchSheet extends StatefulWidget {
   final Future<List<PedigreeBirdModel>> Function(String query) onSearch;
   final String sex;
+  final String label;
 
-  const _BirdSearchSheet({required this.onSearch, required this.sex});
+  const _BirdSearchSheet({
+    required this.onSearch,
+    required this.sex,
+    required this.label,
+  });
 
   @override
   State<_BirdSearchSheet> createState() => _BirdSearchSheetState();
@@ -195,8 +201,15 @@ class _BirdSearchSheetState extends State<_BirdSearchSheet> {
     final created = await Navigator.push<PedigreeBirdModel>(
       context,
       MaterialPageRoute(
-        builder: (_) =>
-            PedigreeBirdFormPage(initialSex: widget.sex, onSaved: (_) async {}),
+        builder: (_) => PedigreeBirdFormPage(
+          initialSex: widget.sex,
+          titleOverride: localizedText(
+            ar: 'تسجيل ${widget.label}',
+            en: 'Register ${widget.label}',
+          ),
+          hideParentSection: true,
+          onSaved: (_) async {},
+        ),
       ),
     );
     if (created != null && mounted) Navigator.pop(context, created);

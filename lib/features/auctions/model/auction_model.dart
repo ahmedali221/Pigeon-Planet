@@ -57,7 +57,7 @@ class AuctionModel {
   /// السحب الإلكتروني بعد المزاد (spec §3.5) — opt-in, locked after creation.
   final bool raffleEnabled;
   final String
-  rafflePrizeType; // '' | 'free_shipping' | 'discount_next_auction'
+  rafflePrizeType; // '' | 'discount_next_auction'
   final AuctionRaffleWinModel? raffleWin;
 
   const AuctionModel({

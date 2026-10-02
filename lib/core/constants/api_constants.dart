@@ -95,7 +95,6 @@ class ApiConstants {
   static String auctionCancel(int id) => '/auctions/$id/cancel/';
   static String auctionClose(int id) => '/auctions/$id/close/';
   static String auctionReactivate(int id) => '/auctions/$id/reactivate/';
-  static String auctionFulfillRaffle(int id) => '/auctions/$id/fulfill_raffle/';
   // Items are fetched via query param — no nested /<id>/items/ endpoint exists
   static const String auctionItems = '/auctions/items/';
   static String auctionItemDetail(int id) => '/auctions/items/$id/';

@@ -788,7 +788,7 @@ class _ProductPackageSelector extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        p.package.name,
+                        p.package.localizedName,
                         style: TextStyle(
                             color: AppColors.primary,
                             fontSize: 13,
@@ -844,7 +844,7 @@ class _ProductPackageSelector extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              p.package.name,
+                              p.package.localizedName,
                               style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,

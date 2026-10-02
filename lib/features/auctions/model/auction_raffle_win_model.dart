@@ -1,7 +1,7 @@
 /// السحب الإلكتروني بعد المزاد (Post-Auction Raffle) result.
 class AuctionRaffleWinModel {
   final int id;
-  final String prizeType; // 'free_shipping' | 'discount_next_auction'
+  final String prizeType; // 'discount_next_auction'
   // 'cashback_last_win' deliberately removed — see
   // apps.auctions.models.AuctionRafflePrizeType (backend). `cashbackAmount`
   // below stays for backward display compat with any pre-existing rows.
@@ -9,7 +9,6 @@ class AuctionRaffleWinModel {
   final String? winnerUsername;
   final double? cashbackAmount;
   final String? discountGrantStatus;
-  final DateTime? fulfilledAt;
   final DateTime created;
 
   const AuctionRaffleWinModel({
@@ -19,12 +18,8 @@ class AuctionRaffleWinModel {
     this.winnerUsername,
     this.cashbackAmount,
     this.discountGrantStatus,
-    this.fulfilledAt,
     required this.created,
   });
-
-  bool get needsManualFulfillment =>
-      prizeType == 'free_shipping' && fulfilledAt == null;
 
   factory AuctionRaffleWinModel.fromJson(Map<String, dynamic> json) {
     return AuctionRaffleWinModel(
@@ -36,9 +31,6 @@ class AuctionRaffleWinModel {
           ? double.tryParse(json['cashback_amount'].toString())
           : null,
       discountGrantStatus: json['discount_grant_status'] as String?,
-      fulfilledAt: json['fulfilled_at'] != null
-          ? DateTime.tryParse(json['fulfilled_at'].toString())
-          : null,
       created: DateTime.tryParse(json['created']?.toString() ?? '') ?? DateTime.now(),
     );
   }

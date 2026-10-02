@@ -40,9 +40,6 @@ class AuctionsState extends Equatable {
   /// Set once after a successful seller "end auction now" — the page
   /// listener uses this single transition to show the success snackbar.
   final bool closeSucceeded;
-  final bool isFulfillingRaffle;
-  final String? fulfillRaffleError;
-  final AuctionRaffleWinModel? fulfilledRaffleWin;
   final bool isUpdating;
   final String? updateError;
   final bool isDeleting;
@@ -105,9 +102,6 @@ class AuctionsState extends Equatable {
     this.isClosing = false,
     this.closeError,
     this.closeSucceeded = false,
-    this.isFulfillingRaffle = false,
-    this.fulfillRaffleError,
-    this.fulfilledRaffleWin,
     this.isUpdating = false,
     this.updateError,
     this.isDeleting = false,
@@ -178,10 +172,6 @@ class AuctionsState extends Equatable {
     String? closeError,
     bool clearCloseError = false,
     bool? closeSucceeded,
-    bool? isFulfillingRaffle,
-    String? fulfillRaffleError,
-    bool clearFulfillRaffleError = false,
-    AuctionRaffleWinModel? fulfilledRaffleWin,
     bool? isUpdating,
     String? updateError,
     bool clearUpdateError = false,
@@ -254,11 +244,6 @@ class AuctionsState extends Equatable {
         isClosing: isClosing ?? this.isClosing,
         closeError: clearCloseError ? null : (closeError ?? this.closeError),
         closeSucceeded: closeSucceeded ?? this.closeSucceeded,
-        isFulfillingRaffle: isFulfillingRaffle ?? this.isFulfillingRaffle,
-        fulfillRaffleError: clearFulfillRaffleError
-            ? null
-            : (fulfillRaffleError ?? this.fulfillRaffleError),
-        fulfilledRaffleWin: fulfilledRaffleWin ?? this.fulfilledRaffleWin,
         isUpdating: isUpdating ?? this.isUpdating,
         updateError: clearUpdateError ? null : (updateError ?? this.updateError),
         isDeleting: isDeleting ?? this.isDeleting,
@@ -322,9 +307,6 @@ class AuctionsState extends Equatable {
         isClosing,
         closeError,
         closeSucceeded,
-        isFulfillingRaffle,
-        fulfillRaffleError,
-        fulfilledRaffleWin?.id,
         isUpdating,
         updateError,
         isDeleting,

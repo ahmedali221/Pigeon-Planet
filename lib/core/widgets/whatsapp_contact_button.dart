@@ -26,9 +26,9 @@ class WhatsAppContactButton extends StatelessWidget {
         ? ''
         : '?text=${Uri.encodeComponent(message)}';
     final uri = Uri.parse('https://wa.me/$digits$query');
-    if (await canLaunchUrl(uri)) {
+    try {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
+    } catch (_) {}
   }
 
   @override

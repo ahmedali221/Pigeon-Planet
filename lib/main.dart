@@ -33,9 +33,15 @@ void main() async {
   setupDependencies();
   await LocaleService.init();
   sl<AppLifecycleService>().start();
-  await LocalNotificationService.initialize();
-  await PermissionService.requestStartupPermissions();
-  await LocalNotificationService.requestPermission();
+  // Device-tray notifications and native OS permission prompts have no web
+  // implementation here (no service-worker registered for
+  // awesome_notifications in web/index.html) — awaiting them unguarded hangs
+  // main() forever on web, since runApp() below never gets a chance to run.
+  if (!kIsWeb) {
+    await LocalNotificationService.initialize();
+    await PermissionService.requestStartupPermissions();
+    await LocalNotificationService.requestPermission();
+  }
 
   // Redirect to auth when a 401 is received from any API call. Explains the
   // logout instead of silently dropping the user back on the login screen.

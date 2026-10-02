@@ -854,10 +854,14 @@ class _DrawerFooter extends StatelessWidget {
   static const _instagramUrl = 'https://www.instagram.com/pigeonplanet.eg';
 
   Future<void> _launch(String url) async {
-    final uri = Uri.parse(url);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
+    // canLaunchUrl queries package visibility (PackageManager), which is
+    // locked down on Android 11+ unless the scheme is declared in
+    // AndroidManifest's <queries>. launchUrl itself doesn't need that
+    // declaration to start the activity, so call it directly instead of
+    // gating on canLaunchUrl (which was silently returning false here).
+    try {
+      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    } catch (_) {}
   }
 
   @override
@@ -869,7 +873,7 @@ class _DrawerFooter extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           InkWell(
-            onTap: () => _launch(_whatsAppUrl),
+            onTap: () => _launch('tel:$_hotlineNumber'),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -902,6 +906,12 @@ class _DrawerFooter extends StatelessWidget {
                 ),
               ),
               const Spacer(),
+              _SocialLinkButton(
+                icon: Icons.chat_rounded,
+                label: l.whatsapp,
+                onTap: () => _launch(_whatsAppUrl),
+              ),
+              const SizedBox(width: 14),
               _SocialLinkButton(
                 icon: Icons.facebook_rounded,
                 label: l.facebookLabel,

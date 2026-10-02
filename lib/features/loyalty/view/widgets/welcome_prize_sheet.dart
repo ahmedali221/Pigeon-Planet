@@ -27,12 +27,26 @@ class WelcomePrizeSheet extends StatelessWidget {
     );
   }
 
+  // Same mapping as the Lucky Wheel's SpinResultSheet, which grants the
+  // exact same prize_type values — so the welcome prize reads consistently
+  // with the wheel prize instead of just repeating the generic notification
+  // text with no indication of what the prize actually does.
+  String? _usageHint(AppLocalizations l, String prizeType) => switch (prizeType) {
+        'pp_coins' => l.prizeUsagePpCoins,
+        'discount_offer' => l.prizeUsageDiscountOffer,
+        'badge' => l.prizeUsageBadge,
+        'free_pedigree_upload' => l.prizeUsageFreePedigreeUpload,
+        'free_pedigree_scan' => l.prizeUsageFreePedigreeScan,
+        _ => null,
+      };
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final prizeType = notification.metadata['prize_type'] as String? ?? '';
     final color = prizeColorFor(prizeType);
     final emoji = prizeEmojiFor(prizeType);
+    final usageHint = _usageHint(l, prizeType);
 
     return SafeArea(
       child: Padding(
@@ -78,6 +92,31 @@ class WelcomePrizeSheet extends StatelessWidget {
                   fontSize: 14,
                   color: AppColors.textSecondary,
                   height: 1.5,
+                ),
+              ),
+            ],
+            if (usageHint != null) ...[
+              const SizedBox(height: 14),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.07),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: color.withValues(alpha: 0.25)),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.info_outline_rounded, size: 16, color: color),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        usageHint,
+                        style: TextStyle(fontSize: 13, color: color, height: 1.5),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

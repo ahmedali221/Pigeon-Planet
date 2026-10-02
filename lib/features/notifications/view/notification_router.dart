@@ -39,7 +39,10 @@ class NotificationRouter {
   const NotificationRouter._();
 
   /// Returns true when the notification opened a screen.
-  static bool open(BuildContext context, NotificationModel notification) {
+  static Future<bool> open(
+    BuildContext context,
+    NotificationModel notification,
+  ) async {
     final type = notification.type;
     final objectId = notification.objectId;
     final isSeller = _isSeller(context);
@@ -152,6 +155,15 @@ class NotificationRouter {
         if (actor == null) return false;
         final requestType = notification.metadata['request_type'] as String?;
         final isBuyerSide = actor.type == 'seller';
+        // The rating/create endpoints are gated by the currently active
+        // profile, not by who the notification was addressed to. A dual-role
+        // account open on the wrong tab (e.g. Seller tab while a buyer-side
+        // rating notification arrives) gets a 403 on submit even though the
+        // deal is real — switch to the matching profile first.
+        if (!await _ensureActiveProfile(context, needsCustomer: isBuyerSide)) {
+          return false;
+        }
+        if (!context.mounted) return false;
         if (requestType == 'market' && isBuyerSide) {
           final assetId = (notification.metadata['asset_id'] as num?)?.toInt();
           if (assetId != null) {
@@ -307,6 +319,35 @@ class NotificationRouter {
     if (state is AuthSwitchingProfile) return state.user.isSeller;
     if (state is AuthProfileSwitchFailure) return state.user.isSeller;
     return false;
+  }
+
+  /// Makes sure the active profile matches the side the backend will check
+  /// (customer when [needsCustomer], seller otherwise), switching it first
+  /// when it doesn't. Returns false if the switch fails or the widget was
+  /// unmounted while waiting.
+  static Future<bool> _ensureActiveProfile(
+    BuildContext context, {
+    required bool needsCustomer,
+  }) async {
+    final authBloc = context.read<AuthBloc>();
+    final currentUser = authStateUser(authBloc.state);
+    if (currentUser == null) return false;
+    if (needsCustomer ? currentUser.isCustomer : currentUser.isSeller) {
+      return true;
+    }
+
+    final nextState = authBloc.stream.firstWhere(
+      (s) => s is AuthSuccess || s is AuthProfileSwitchFailure,
+    );
+    authBloc.add(
+      needsCustomer
+          ? const AuthSwitchProfileRequested(newProfile: 'Customer')
+          : const AuthBecomeSellerRequested(),
+    );
+    final result = await nextState;
+    if (!context.mounted) return false;
+    return result is AuthSuccess &&
+        (needsCustomer ? result.user.isCustomer : result.user.isSeller);
   }
 
   static void _openItemDetail(BuildContext context, int itemId) {

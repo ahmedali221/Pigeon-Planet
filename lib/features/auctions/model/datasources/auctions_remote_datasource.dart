@@ -6,7 +6,6 @@ import '../auction_comment_model.dart';
 import '../auction_item_model.dart';
 import '../auction_model.dart';
 import '../auction_create_payload.dart';
-import '../auction_raffle_win_model.dart';
 import '../bid_model.dart';
 import '../bird_summary_model.dart';
 import '../deposit_proof_model.dart';
@@ -57,7 +56,6 @@ abstract class AuctionsRemoteDataSource {
     required DateTime endTime,
   });
   Future<void> deleteAuction(int id);
-  Future<AuctionRaffleWinModel> fulfillRaffle(int auctionId);
   Future<BidPageResult> getMyBids({int page = 1});
   Future<List<BirdSummaryModel>> getSellerBirds({
     bool mineOnly = false,

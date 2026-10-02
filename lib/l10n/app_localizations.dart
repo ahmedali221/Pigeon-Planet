@@ -752,16 +752,10 @@ abstract class AppLocalizations {
   /// **'نوع الجائزة'**
   String get rafflePrizeTypeLabel;
 
-  /// No description provided for @rafflePrizeFreeShipping.
-  ///
-  /// In ar, this message translates to:
-  /// **'شحن مجاني'**
-  String get rafflePrizeFreeShipping;
-
   /// No description provided for @rafflePrizeDiscountNextAuction.
   ///
   /// In ar, this message translates to:
-  /// **'خصم 10% على أول مزاد قادم'**
+  /// **'خصم 10% على مشتريات التطبيق فقط'**
   String get rafflePrizeDiscountNextAuction;
 
   /// No description provided for @rafflePrizeCashbackLastWin.
@@ -835,18 +829,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الفائز'**
   String get raffleWinnerLabel;
-
-  /// No description provided for @raffleFulfillButton.
-  ///
-  /// In ar, this message translates to:
-  /// **'تأكيد تنفيذ الجائزة'**
-  String get raffleFulfillButton;
-
-  /// No description provided for @raffleFulfilledLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'تم التنفيذ'**
-  String get raffleFulfilledLabel;
 
   /// No description provided for @details.
   ///
@@ -3560,6 +3542,54 @@ abstract class AppLocalizations {
   /// **'إعدادات المزاد'**
   String get auctionSettings;
 
+  /// No description provided for @additionalFeaturesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ميزات إضافية'**
+  String get additionalFeaturesTitle;
+
+  /// No description provided for @auctionModeNormalTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزاد عادي'**
+  String get auctionModeNormalTitle;
+
+  /// No description provided for @auctionModeNormalDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزايدة مفتوحة، وسداد القيمة كاملة خلال 48 ساعة بعد الفوز.'**
+  String get auctionModeNormalDesc;
+
+  /// No description provided for @auctionModeConditionalTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزاد مشروط'**
+  String get auctionModeConditionalTitle;
+
+  /// No description provided for @auctionModeConditionalDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند المزايدة يمكنك الاختيار بين مزايدة عادية (سداد كامل خلال 48 ساعة عند الفوز) أو مزايدة مشروطة بعربون (سداد عربون خلال 60 دقيقة لحجز الطير، ثم الباقي خلال المدة الآتية).'**
+  String get auctionModeConditionalDesc;
+
+  /// No description provided for @auctionModeSilentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزاد صامت'**
+  String get auctionModeSilentTitle;
+
+  /// No description provided for @auctionModeSilentDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يرى المزايدون السعر الحالي أو عروض الآخرين — يُعلن الفائز فقط عند انتهاء المزاد.'**
+  String get auctionModeSilentDesc;
+
+  /// No description provided for @auctionModeRequiredError.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى اختيار نوع المزاد'**
+  String get auctionModeRequiredError;
+
   /// No description provided for @autoExtend.
   ///
   /// In ar, this message translates to:
@@ -4337,7 +4367,7 @@ abstract class AppLocalizations {
   /// No description provided for @pointsPrizeUsageDiscount.
   ///
   /// In ar, this message translates to:
-  /// **'ستحصل على قسيمة خصم جاهزة للاستخدام في عملية الشراء القادمة.'**
+  /// **'ستحصل على قسيمة خصم جاهزة للاستخدام في مشتريات التطبيق فقط.'**
   String get pointsPrizeUsageDiscount;
 
   /// No description provided for @pointsPrizeUsageFreeScan.
@@ -6515,7 +6545,7 @@ abstract class AppLocalizations {
   /// No description provided for @brnamjAlwft.
   ///
   /// In ar, this message translates to:
-  /// **'PP'**
+  /// **'الساعة الإلكترونية'**
   String get brnamjAlwft;
 
   /// No description provided for @brnamjAlloft.
@@ -6629,7 +6659,7 @@ abstract class AppLocalizations {
   /// No description provided for @prizeUsageDiscountOffer.
   ///
   /// In ar, this message translates to:
-  /// **'تمت إضافة قسيمة خصم إلى حسابك. استخدمها في عملية الشراء القادمة.'**
+  /// **'تمت إضافة قسيمة خصم إلى حسابك. استخدمها في مشتريات التطبيق فقط.'**
   String get prizeUsageDiscountOffer;
 
   /// No description provided for @prizeUsageBadge.

@@ -11,7 +11,6 @@ import '../model/auction_bird_model.dart';
 import '../model/auction_create_payload.dart';
 import '../model/auction_item_model.dart';
 import '../model/auction_model.dart';
-import '../model/auction_raffle_win_model.dart';
 import '../model/auctions_repository.dart';
 import '../model/bid_model.dart';
 import '../model/bird_summary_model.dart';
@@ -53,7 +52,6 @@ class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
     on<AuctionItemBidsPollTick>(_onItemBidsPollTick);
     on<AuctionCancelRequested>(_onCancelRequested);
     on<AuctionCloseRequested>(_onCloseRequested);
-    on<AuctionRaffleFulfillRequested>(_onRaffleFulfillRequested);
     on<AuctionUpdateRequested>(_onUpdateRequested);
     on<AuctionReactivateRequested>(_onReactivateRequested);
     on<AuctionDeleteRequested>(_onDeleteRequested);
@@ -618,27 +616,6 @@ class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
           ));
         }
       },
-    );
-  }
-
-  Future<void> _onRaffleFulfillRequested(
-    AuctionRaffleFulfillRequested event,
-    Emitter<AuctionsState> emit,
-  ) async {
-    emit(state.copyWith(
-      isFulfillingRaffle: true,
-      clearFulfillRaffleError: true,
-    ));
-    final result = await _repository.fulfillRaffle(event.auctionId);
-    result.fold(
-      (f) => emit(state.copyWith(
-        isFulfillingRaffle: false,
-        fulfillRaffleError: f.message,
-      )),
-      (raffleWin) => emit(state.copyWith(
-        isFulfillingRaffle: false,
-        fulfilledRaffleWin: raffleWin,
-      )),
     );
   }
 

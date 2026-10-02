@@ -61,6 +61,8 @@ class _AuctionCreateMultiPageState extends State<AuctionCreateMultiPage> {
   final List<_BirdEntry> _birds = [];
   bool _autoExtend = false;
   bool _isConditional = false;
+  // Seller must explicitly pick a mode — no radio is preselected.
+  bool _modeChosen = false;
   bool _followersOnly = false;
   Map<String, String> _paymentMethods = {};
   Set<int> _depositTiers = {};
@@ -174,6 +176,10 @@ class _AuctionCreateMultiPageState extends State<AuctionCreateMultiPage> {
   }
 
   bool _validateStep3() {
+    if (!_modeChosen) {
+      _showError(AppLocalizations.of(context).auctionModeRequiredError);
+      return false;
+    }
     if (_autoExtend) {
       final minutes = int.tryParse(_autoExtendCtrl.text.trim()) ?? 0;
       if (minutes < 3 || minutes > 5) {
@@ -703,16 +709,17 @@ class _AuctionCreateMultiPageState extends State<AuctionCreateMultiPage> {
         AcSectionCard(
           title: AppLocalizations.of(context).auctionSettings,
           children: [
-            AcToggleRow(
-              label: AppLocalizations.of(context).silentAuctionToggleLabel,
-              subtitle: AppLocalizations.of(context).silentAuctionToggleDesc,
-              value: _isSilentAuction,
-              onChanged: (v) => setState(() {
-                _isSilentAuction = v;
-                if (v) {
-                  _autoExtend = false;
-                  _isConditional = false;
-                }
+            AcAuctionModeSelector(
+              value: !_modeChosen
+                  ? null
+                  : (_isSilentAuction
+                      ? 'silent'
+                      : (_isConditional ? 'conditional' : 'normal')),
+              onChanged: (mode) => setState(() {
+                _modeChosen = true;
+                _isSilentAuction = mode == 'silent';
+                _isConditional = mode == 'conditional';
+                if (_isSilentAuction) _autoExtend = false;
               }),
             ),
             if (_isSilentAuction && _birds.isNotEmpty) ...[
@@ -760,7 +767,12 @@ class _AuctionCreateMultiPageState extends State<AuctionCreateMultiPage> {
                 ),
               ),
             ],
-            const Divider(height: 28),
+          ],
+        ),
+        const SizedBox(height: 16),
+        AcSectionCard(
+          title: AppLocalizations.of(context).additionalFeaturesTitle,
+          children: [
             AcToggleRow(
               label: AppLocalizations.of(context).raffleToggleLabel,
               subtitle: AppLocalizations.of(context).raffleToggleDesc,
@@ -816,16 +828,7 @@ class _AuctionCreateMultiPageState extends State<AuctionCreateMultiPage> {
         AcSectionCard(
           title: AppLocalizations.of(context).shrwtAldfa,
           children: [
-            AcToggleRow(
-              label: AppLocalizations.of(context).auction14,
-              subtitle: AppLocalizations.of(context).auction15,
-              value: _isConditional,
-              onChanged: _isSilentAuction
-                  ? null
-                  : (v) => setState(() => _isConditional = v),
-            ),
             if (_isConditional) ...[
-              const SizedBox(height: 12),
               AcDepositTiersSelector(
                 selected: _depositTiers,
                 onChanged: (tiers) => setState(() => _depositTiers = tiers),
@@ -836,7 +839,6 @@ class _AuctionCreateMultiPageState extends State<AuctionCreateMultiPage> {
                 onChanged: (policy) => setState(() => _failurePolicy = policy),
               ),
             ] else ...[
-              const SizedBox(height: 12),
               Text(
                 AppLocalizations.of(context).migratedText008,
                 style: TextStyle(fontSize: 12, color: AppColors.textSecondary),

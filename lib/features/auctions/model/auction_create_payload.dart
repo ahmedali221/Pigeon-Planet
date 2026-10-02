@@ -44,7 +44,7 @@ class AuctionCreatePayload {
 
   /// السحب الإلكتروني بعد المزاد (spec §3.5) — opt-in, locked after creation.
   final bool raffleEnabled;
-  final String? rafflePrizeType; // 'free_shipping' | 'discount_next_auction'
+  final String? rafflePrizeType; // 'discount_next_auction'
   final bool isConditional;
   final Map<String, String> paymentMethods;
   final String? depositDeadline;

@@ -211,16 +211,6 @@ class AuctionCloseRequested extends AuctionsEvent {
   List<Object?> get props => [auctionId, itemId, birdId];
 }
 
-/// Seller (owner) or manager confirms a raffle prize was honored manually
-/// — only meaningful for `free_shipping`, which has no automated delivery.
-class AuctionRaffleFulfillRequested extends AuctionsEvent {
-  final int auctionId;
-  const AuctionRaffleFulfillRequested(this.auctionId);
-
-  @override
-  List<Object?> get props => [auctionId];
-}
-
 class AuctionUpdateRequested extends AuctionsEvent {
   final int auctionId;
   final String? title;

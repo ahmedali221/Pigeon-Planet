@@ -34,8 +34,11 @@ class AuctionChatSection extends StatefulWidget {
   State<AuctionChatSection> createState() => _AuctionChatSectionState();
 }
 
-class _AuctionChatSectionState extends State<AuctionChatSection> {
+class _AuctionChatSectionState extends State<AuctionChatSection>
+    with WidgetsBindingObserver {
   final _controller = TextEditingController();
+  final _composerFocusNode = FocusNode();
+  final _composerKey = GlobalKey();
   final List<AuctionCommentModel> _comments = [];
   bool _loadingComments = false;
   bool _submittingComment = false;
@@ -47,6 +50,7 @@ class _AuctionChatSectionState extends State<AuctionChatSection> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadComments();
     _socketSub = widget.socketService.messages.listen(_onSocketMessage);
   }
@@ -72,9 +76,31 @@ class _AuctionChatSectionState extends State<AuctionChatSection> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _socketSub?.cancel();
+    _composerFocusNode.dispose();
     _controller.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeMetrics() {
+    if (!mounted) return;
+
+    final view = View.of(context);
+    if (view.viewInsets.bottom <= 0 || !_composerFocusNode.hasFocus) return;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final composerContext = _composerKey.currentContext;
+      if (!mounted || !_composerFocusNode.hasFocus || composerContext == null) {
+        return;
+      }
+      Scrollable.ensureVisible(
+        composerContext,
+        alignment: 0.5,
+        duration: Duration.zero,
+      );
+    });
   }
 
   bool get _isCustomer {
@@ -94,9 +120,10 @@ class _AuctionChatSectionState extends State<AuctionChatSection> {
   }
 
   bool get _canComment {
-    final isClosed = widget.auction.isEnded ||
-                     widget.auction.status == 'cancelled' ||
-                     widget.auction.status == 'closed';
+    final isClosed =
+        widget.auction.isEnded ||
+        widget.auction.status == 'cancelled' ||
+        widget.auction.status == 'closed';
     return !isClosed;
   }
 
@@ -105,7 +132,9 @@ class _AuctionChatSectionState extends State<AuctionChatSection> {
       _loadingComments = true;
       _commentError = null;
     });
-    final result = await sl<AuctionsRepository>().getItemComments(widget.itemId);
+    final result = await sl<AuctionsRepository>().getItemComments(
+      widget.itemId,
+    );
     if (!mounted) return;
     result.fold(
       (failure) => setState(() {
@@ -183,7 +212,10 @@ class _AuctionChatSectionState extends State<AuctionChatSection> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(l.delete, style: const TextStyle(color: AppColors.error)),
+            child: Text(
+              l.delete,
+              style: const TextStyle(color: AppColors.error),
+            ),
           ),
         ],
       ),
@@ -214,8 +246,8 @@ class _AuctionChatSectionState extends State<AuctionChatSection> {
       context,
       MaterialPageRoute(
         builder: (_) => BlocProvider(
-          create: (_) => sl<ChatBloc>()
-            ..add(const ChatStarted(profileType: 'Customer')),
+          create: (_) =>
+              sl<ChatBloc>()..add(const ChatStarted(profileType: 'Customer')),
           child: ChatRoomPage(
             receiverProfileId: sellerId,
             partnerNickname: sellerNickname,
@@ -228,9 +260,8 @@ class _AuctionChatSectionState extends State<AuctionChatSection> {
   @override
   Widget build(BuildContext context) {
     final sellerId = widget.auction.sellerId;
-    final canContactSeller = sellerId != null &&
-        !widget.auction.isOwner &&
-        _isCustomer;
+    final canContactSeller =
+        sellerId != null && !widget.auction.isOwner && _isCustomer;
 
     final auctionClosed = !_canComment;
 
@@ -253,8 +284,11 @@ class _AuctionChatSectionState extends State<AuctionChatSection> {
                   color: AppColors.primaryLight,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.forum_outlined,
-                    size: 18, color: AppColors.primary),
+                child: const Icon(
+                  Icons.forum_outlined,
+                  size: 18,
+                  color: AppColors.primary,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -293,29 +327,29 @@ class _AuctionChatSectionState extends State<AuctionChatSection> {
                   p.blockedProfileIds.contains(sellerId) !=
                       c.blockedProfileIds.contains(sellerId),
               builder: (context, feedState) {
-                final isFollowing =
-                    feedState.followedSellerIds.contains(sellerId);
-                final isBlocked =
-                    feedState.blockedProfileIds.contains(sellerId);
+                final isFollowing = feedState.followedSellerIds.contains(
+                  sellerId,
+                );
+                final isBlocked = feedState.blockedProfileIds.contains(
+                  sellerId,
+                );
                 return _SellerContactRow(
                   isFollowing: isFollowing,
                   isBlocked: isBlocked,
                   sellerName: widget.auction.sellerNickname,
-                  onFollow: () =>
-                      context
-                          .read<FeedBloc>()
-                          .add(FeedFollowRequested(sellerId)),
-                  onUnfollow: () =>
-                      context
-                          .read<FeedBloc>()
-                          .add(FeedUnfollowRequested(sellerId)),
+                  onFollow: () => context.read<FeedBloc>().add(
+                    FeedFollowRequested(sellerId),
+                  ),
+                  onUnfollow: () => context.read<FeedBloc>().add(
+                    FeedUnfollowRequested(sellerId),
+                  ),
                   onMessage: isFollowing && !isBlocked
                       ? () => _openChat(
-                            sellerId,
-                            widget.auction.sellerNickname.isNotEmpty
-                                ? widget.auction.sellerNickname
-                                : 'Seller',
-                          )
+                          sellerId,
+                          widget.auction.sellerNickname.isNotEmpty
+                              ? widget.auction.sellerNickname
+                              : 'Seller',
+                        )
                       : null,
                 );
               },
@@ -328,7 +362,9 @@ class _AuctionChatSectionState extends State<AuctionChatSection> {
               decoration: BoxDecoration(
                 color: AppColors.error.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
+                border: Border.all(
+                  color: AppColors.error.withValues(alpha: 0.3),
+                ),
               ),
               child: Row(
                 children: [
@@ -349,18 +385,18 @@ class _AuctionChatSectionState extends State<AuctionChatSection> {
             )
           else if (_isCustomer || _isSeller) ...[
             if (_replyingTo != null) ...[
-              _ReplyBanner(
-                comment: _replyingTo!,
-                onCancel: _cancelReply,
-              ),
+              _ReplyBanner(comment: _replyingTo!, onCancel: _cancelReply),
               const SizedBox(height: 8),
             ],
             Row(
+              key: _composerKey,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: TextField(
                     controller: _controller,
+                    focusNode: _composerFocusNode,
+                    scrollPadding: const EdgeInsets.only(bottom: 120),
                     enabled: _canComment,
                     minLines: 1,
                     maxLines: 3,
@@ -401,7 +437,9 @@ class _AuctionChatSectionState extends State<AuctionChatSection> {
                         : _addComment,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
-                      disabledBackgroundColor: AppColors.border.withValues(alpha: 0.4),
+                      disabledBackgroundColor: AppColors.border.withValues(
+                        alpha: 0.4,
+                      ),
                       foregroundColor: Colors.white,
                       elevation: 0,
                       padding: EdgeInsets.zero,
@@ -430,10 +468,7 @@ class _AuctionChatSectionState extends State<AuctionChatSection> {
           if (_commentError != null) ...[
             Text(
               _commentError!,
-              style: const TextStyle(
-                color: AppColors.error,
-                fontSize: 12,
-              ),
+              style: const TextStyle(color: AppColors.error, fontSize: 12),
             ),
             const SizedBox(height: 8),
           ],
@@ -460,15 +495,17 @@ class _AuctionChatSectionState extends State<AuctionChatSection> {
               ),
             )
           else
-            ..._comments.map((comment) => _CommentTile(
-                  comment: comment,
-                  canDelete: comment.isMine || widget.auction.isOwner,
-                  isDeleting: _deletingCommentId == comment.id,
-                  onDelete: () => _confirmDeleteComment(comment),
-                  onReply: _canComment && (_isCustomer || _isSeller)
-                      ? () => _startReply(comment)
-                      : null,
-                )),
+            ..._comments.map(
+              (comment) => _CommentTile(
+                comment: comment,
+                canDelete: comment.isMine || widget.auction.isOwner,
+                isDeleting: _deletingCommentId == comment.id,
+                onDelete: () => _confirmDeleteComment(comment),
+                onReply: _canComment && (_isCustomer || _isSeller)
+                    ? () => _startReply(comment)
+                    : null,
+              ),
+            ),
         ],
       ),
     );
@@ -533,8 +570,9 @@ class _SellerContactRow extends StatelessWidget {
                       ? AppColors.primary
                       : AppColors.primary.withValues(alpha: 0.4),
                   foregroundColor: Colors.white,
-                  disabledBackgroundColor:
-                      AppColors.primary.withValues(alpha: 0.4),
+                  disabledBackgroundColor: AppColors.primary.withValues(
+                    alpha: 0.4,
+                  ),
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
@@ -631,8 +669,8 @@ class _CommentTile extends StatelessWidget {
                             comment.isMine
                                 ? l.youLabel
                                 : (comment.senderNickname.isNotEmpty
-                                    ? comment.senderNickname
-                                    : comment.senderType),
+                                      ? comment.senderNickname
+                                      : comment.senderType),
                             style: const TextStyle(
                               color: AppColors.textPrimary,
                               fontSize: 13,
@@ -705,8 +743,11 @@ class _CommentTile extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.reply_rounded,
-                        size: 14, color: AppColors.primary),
+                    const Icon(
+                      Icons.reply_rounded,
+                      size: 14,
+                      color: AppColors.primary,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       l.replyAction,
@@ -755,7 +796,10 @@ class _QuotePreview extends StatelessWidget {
         color: AppColors.pageBackground,
         borderRadius: BorderRadius.circular(8),
         border: BorderDirectional(
-          start: BorderSide(color: AppColors.primary.withValues(alpha: 0.6), width: 3),
+          start: BorderSide(
+            color: AppColors.primary.withValues(alpha: 0.6),
+            width: 3,
+          ),
         ),
       ),
       child: Column(
@@ -800,8 +844,8 @@ class _ReplyBanner extends StatelessWidget {
     final name = comment.isMine
         ? l.youLabel
         : (comment.senderNickname.isNotEmpty
-            ? comment.senderNickname
-            : comment.senderType);
+              ? comment.senderNickname
+              : comment.senderType);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(

@@ -123,6 +123,7 @@ class TrustSummaryInsights {
 class PackageSummaryInsights {
   final int? activePackageId;
   final String? activePackageName;
+  final String? activePackageNameEn;
   final int? activePackageRemainingPoints;
   final int? remainingAuctionQuota;
   final int? remainingMarketQuota;
@@ -133,6 +134,7 @@ class PackageSummaryInsights {
   const PackageSummaryInsights({
     required this.activePackageId,
     required this.activePackageName,
+    this.activePackageNameEn,
     required this.activePackageRemainingPoints,
     required this.remainingAuctionQuota,
     required this.remainingMarketQuota,
@@ -147,16 +149,19 @@ class PackageSummaryInsights {
     final activePackageJson = json['active_package'];
     int? packageId;
     String? packageName;
+    String? packageNameEn;
     int? packageRemainingPoints;
     if (activePackageJson is Map<String, dynamic>) {
       packageId = (activePackageJson['id'] as num?)?.toInt();
       packageName = activePackageJson['name'] as String?;
+      packageNameEn = (activePackageJson['name_en'] as String?)?.trim();
       packageRemainingPoints =
           (activePackageJson['remaining_points'] as num?)?.toInt();
     }
     return PackageSummaryInsights(
       activePackageId: packageId,
       activePackageName: packageName,
+      activePackageNameEn: packageNameEn,
       activePackageRemainingPoints: packageRemainingPoints,
       remainingAuctionQuota:
           (json['remaining_auction_quota'] as num?)?.toInt(),
@@ -171,16 +176,20 @@ class PackageSummaryInsights {
   }
 
   String get displayName {
-    if (activePackageName == null || activePackageName!.isEmpty) {
+    final ar = activePackageName;
+    if (ar == null || ar.isEmpty) {
       return localizedText(ar: 'بدون باقة', en: 'Without package');
     }
-    return switch (activePackageName!) {
+    final legacyTier = switch (ar) {
       'bronze' => localizedText(ar: 'برونزي', en: 'Bronze'),
       'silver' => localizedText(ar: 'فضي', en: 'silver'),
       'gold' => localizedText(ar: 'ذهبي', en: 'golden'),
       'platinum' => localizedText(ar: 'بلاتيني', en: 'Platinum'),
-      _ => activePackageName!,
+      _ => null,
     };
+    if (legacyTier != null) return legacyTier;
+    final en = activePackageNameEn;
+    return localizedText(ar: ar, en: (en != null && en.isNotEmpty) ? en : ar);
   }
 }
 

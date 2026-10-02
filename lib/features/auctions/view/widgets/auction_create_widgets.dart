@@ -488,6 +488,122 @@ class AcToggleRow extends StatelessWidget {
   }
 }
 
+// ── Auction mode selector (عادي / مشروط / صامت) ───────────────────────────────
+// Single entry point for the three mutually-exclusive auction modes, shown
+// first in the settings step so the seller picks the type before touching
+// any other option. Maps to the existing isConditional/isSilentAuction bools.
+
+class AcAuctionModeSelector extends StatelessWidget {
+  const AcAuctionModeSelector({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
+
+  /// One of 'normal', 'conditional', 'silent' — null means the seller hasn't
+  /// picked one yet, so no radio is shown selected.
+  final String? value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _AcAuctionModeOption(
+          title: l.auctionModeNormalTitle,
+          subtitle: l.auctionModeNormalDesc,
+          selected: value == 'normal',
+          onTap: () => onChanged('normal'),
+        ),
+        const SizedBox(height: 8),
+        _AcAuctionModeOption(
+          title: l.auctionModeConditionalTitle,
+          subtitle: l.auctionModeConditionalDesc,
+          selected: value == 'conditional',
+          onTap: () => onChanged('conditional'),
+        ),
+        const SizedBox(height: 8),
+        _AcAuctionModeOption(
+          title: l.auctionModeSilentTitle,
+          subtitle: l.auctionModeSilentDesc,
+          selected: value == 'silent',
+          onTap: () => onChanged('silent'),
+        ),
+      ],
+    );
+  }
+}
+
+class _AcAuctionModeOption extends StatelessWidget {
+  const _AcAuctionModeOption({
+    required this.title,
+    required this.subtitle,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.primaryLight : Colors.white,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: selected ? AppColors.primary : AppColors.border,
+          ),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              selected
+                  ? Icons.radio_button_checked_rounded
+                  : Icons.radio_button_off_rounded,
+              size: 20,
+              color: selected ? AppColors.primary : AppColors.textSecondary,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 // ── Raffle prize selector (السحب الإلكتروني بعد المزاد, spec §3.5) ────────────
 
 class AcRafflePrizeSelector extends StatelessWidget {
@@ -507,7 +623,6 @@ class AcRafflePrizeSelector extends StatelessWidget {
     // through the internal balance ledger, which has no real payout
     // mechanism (no in-app payment gateway).
     final options = [
-      ('free_shipping', l.rafflePrizeFreeShipping, Icons.local_shipping_outlined),
       ('discount_next_auction', l.rafflePrizeDiscountNextAuction, Icons.sell_outlined),
     ];
     return Column(
@@ -1324,7 +1439,7 @@ class _AcPackageSelectorState extends State<AcPackageSelector> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        p.package.name,
+                        p.package.localizedName,
                         style: const TextStyle(
                           color: AppColors.primary,
                           fontSize: 13,
@@ -1387,7 +1502,7 @@ class _AcPackageSelectorState extends State<AcPackageSelector> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              p.package.name,
+                              p.package.localizedName,
                               style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,

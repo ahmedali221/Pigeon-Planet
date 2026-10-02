@@ -48,11 +48,25 @@ class PedigreeBirdFormPage extends StatefulWidget {
   final String? initialSex;
   final Future<void> Function(PedigreeBirdModel bird)? onSaved;
 
+  /// Overrides the default "Add/Edit bird" app-bar title. Used by ancestor
+  /// registration flows to say exactly whose father/mother this form is for,
+  /// so the user doesn't mistake it for starting a brand-new bird over.
+  final String? titleOverride;
+
+  /// Hides this form's own Father/Mother pickers. Used when this form is
+  /// already registering one ancestor slot (father/mother/grandparent) — the
+  /// nested pickers otherwise look like the same "register parents" prompt
+  /// firing again and bury the fact that the ORIGINAL bird still has an
+  /// unregistered slot waiting back on the tree.
+  final bool hideParentSection;
+
   const PedigreeBirdFormPage({
     super.key,
     this.initial,
     this.initialSex,
     this.onSaved,
+    this.titleOverride,
+    this.hideParentSection = false,
   });
 
   bool get isEdit => initial != null;
@@ -452,7 +466,9 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
     return Scaffold(
       backgroundColor: AppColors.pageBackground,
       appBar: PPWAppBar(
-        title: widget.isEdit ? l.pedigreeEditBirdTitle : l.pedigreeAddBirdTitle,
+        title:
+            widget.titleOverride ??
+            (widget.isEdit ? l.pedigreeEditBirdTitle : l.pedigreeAddBirdTitle),
         showCartAction: false,
       ),
       body: ListView(
@@ -609,50 +625,52 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          PedigreeFormCard(
-            children: [
-              PedigreeParentField(
-                label: l.pedigreeFatherLabel,
-                sex: 'male',
-                selectedId: _fatherId,
-                selectedLabel: _fatherLabel,
-                onSearch: (query) => _searchBirds(query, sex: 'male'),
-                onSelected: (b) => setState(() {
-                  _fatherId = b.id;
-                  _fatherLabel = b.ringNumber;
-                }),
-                onCleared: () => setState(() {
-                  _fatherId = null;
-                  _fatherLabel = '';
-                }),
-              ),
-              const SizedBox(height: 14),
-              PedigreeParentField(
-                label: l.pedigreeMotherLabel,
-                sex: 'female',
-                selectedId: _motherId,
-                selectedLabel: _motherLabel,
-                onSearch: (query) => _searchBirds(query, sex: 'female'),
-                onSelected: (b) => setState(() {
-                  _motherId = b.id;
-                  _motherLabel = b.ringNumber;
-                }),
-                onCleared: () => setState(() {
-                  _motherId = null;
-                  _motherLabel = '';
-                }),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                l.pedigreeParentInheritHint,
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: AppColors.textSecondary,
+          if (!widget.hideParentSection) ...[
+            const SizedBox(height: 12),
+            PedigreeFormCard(
+              children: [
+                PedigreeParentField(
+                  label: l.pedigreeFatherLabel,
+                  sex: 'male',
+                  selectedId: _fatherId,
+                  selectedLabel: _fatherLabel,
+                  onSearch: (query) => _searchBirds(query, sex: 'male'),
+                  onSelected: (b) => setState(() {
+                    _fatherId = b.id;
+                    _fatherLabel = b.ringNumber;
+                  }),
+                  onCleared: () => setState(() {
+                    _fatherId = null;
+                    _fatherLabel = '';
+                  }),
                 ),
-              ),
-            ],
-          ),
+                const SizedBox(height: 14),
+                PedigreeParentField(
+                  label: l.pedigreeMotherLabel,
+                  sex: 'female',
+                  selectedId: _motherId,
+                  selectedLabel: _motherLabel,
+                  onSearch: (query) => _searchBirds(query, sex: 'female'),
+                  onSelected: (b) => setState(() {
+                    _motherId = b.id;
+                    _motherLabel = b.ringNumber;
+                  }),
+                  onCleared: () => setState(() {
+                    _motherId = null;
+                    _motherLabel = '';
+                  }),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  l.pedigreeParentInheritHint,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: 12),
           PedigreeFormCard(
             children: [

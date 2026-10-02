@@ -112,7 +112,7 @@ void main() {
         ..createdAuction = _auction(
           id: 3,
           raffleEnabled: true,
-          rafflePrizeType: 'free_shipping',
+          rafflePrizeType: 'discount_next_auction',
         );
       final bloc = _buildBloc(fake);
 
@@ -124,7 +124,7 @@ void main() {
         endTime: '2026-09-11T10:00:00Z',
         minBidIncrement: '5.00',
         raffleEnabled: true,
-        rafflePrizeType: 'free_shipping',
+        rafflePrizeType: 'discount_next_auction',
         items: const [
           AuctionItemInput(birdId: 12, startingPrice: '80.00'),
         ],
@@ -134,9 +134,9 @@ void main() {
       await bloc.stream.firstWhere((s) => s.createdAuction != null);
 
       expect(fake.lastCreatePayload!.raffleEnabled, isTrue);
-      expect(fake.lastCreatePayload!.rafflePrizeType, 'free_shipping');
+      expect(fake.lastCreatePayload!.rafflePrizeType, 'discount_next_auction');
       expect(bloc.state.createdAuction!.raffleEnabled, isTrue);
-      expect(bloc.state.createdAuction!.rafflePrizeType, 'free_shipping');
+      expect(bloc.state.createdAuction!.rafflePrizeType, 'discount_next_auction');
 
       await bloc.close();
     });

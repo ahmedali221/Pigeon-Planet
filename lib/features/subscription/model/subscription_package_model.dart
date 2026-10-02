@@ -1,7 +1,11 @@
+import '../../../core/locale/localized_text.dart';
+
 class PackageModel {
   final int id;
   final String name;
+  final String nameEn;
   final String description;
+  final String descriptionEn;
   final int points;
   final String price;
   final int activationPeriodDays;
@@ -13,7 +17,9 @@ class PackageModel {
   const PackageModel({
     required this.id,
     required this.name,
+    this.nameEn = '',
     required this.description,
+    this.descriptionEn = '',
     required this.points,
     required this.price,
     required this.activationPeriodDays,
@@ -25,10 +31,19 @@ class PackageModel {
 
   bool get isRedeemableWithPoints => (pointCost ?? 0) > 0;
 
+  /// `name`/`description` are the canonical Arabic values; `nameEn`/
+  /// `descriptionEn` are optional English overrides set from the dashboard.
+  String get localizedName => localizedText(ar: name, en: nameEn.isNotEmpty ? nameEn : name);
+
+  String get localizedDescription =>
+      localizedText(ar: description, en: descriptionEn.isNotEmpty ? descriptionEn : description);
+
   factory PackageModel.fromJson(Map<String, dynamic> j) => PackageModel(
         id: (j['id'] as num?)?.toInt() ?? 0,
         name: j['name'] as String? ?? '',
+        nameEn: (j['name_en'] as String?)?.trim() ?? '',
         description: (j['description'] as String?)?.trim() ?? '',
+        descriptionEn: (j['description_en'] as String?)?.trim() ?? '',
         points: (j['points'] as num?)?.toInt() ?? 0,
         price: j['price']?.toString() ?? '0',
         activationPeriodDays: (j['activation_period_days'] as num?)?.toInt() ?? 0,
@@ -66,8 +81,12 @@ class ActiveSellerPackageModel {
         expiresAt: j['expires_at'] != null
             ? DateTime.tryParse(j['expires_at'] as String)
             : null,
-        auctionCost: (j['auction_cost'] as num?)?.toInt() ?? 0,
-        productCost: (j['product_cost'] as num?)?.toInt() ?? 0,
+        auctionCost: (j['auction_cost'] as num?)?.toInt() ??
+            ((j['package'] as Map?)?['auction_cost'] as num?)?.toInt() ??
+            0,
+        productCost: (j['product_cost'] as num?)?.toInt() ??
+            ((j['package'] as Map?)?['product_cost'] as num?)?.toInt() ??
+            0,
       );
 
   bool get hasEnoughForAuction => remainingPoints >= auctionCost;
@@ -76,7 +95,11 @@ class ActiveSellerPackageModel {
 
 class PendingSellerPackageModel {
   final int id;
-  final String packageName;
+  // Raw bilingual pair, kept unresolved so [packageName] can pick the
+  // current locale at access time instead of baking in whatever locale was
+  // active when this model was parsed.
+  final String packageNameAr;
+  final String packageNameEn;
   final String status;
   final String createdAt;
   final String? paymentProofUrl;
@@ -84,20 +107,29 @@ class PendingSellerPackageModel {
 
   const PendingSellerPackageModel({
     required this.id,
-    required this.packageName,
+    required this.packageNameAr,
+    this.packageNameEn = '',
     required this.status,
     required this.createdAt,
     this.paymentProofUrl,
     this.paidWithPoints = false,
   });
 
-  factory PendingSellerPackageModel.fromJson(Map<String, dynamic> j) =>
-      PendingSellerPackageModel(
-        id: (j['id'] as num?)?.toInt() ?? 0,
-        packageName: (j['package'] as Map?)?['name'] as String? ?? '',
-        status: j['status'] as String? ?? '',
-        createdAt: j['created'] as String? ?? j['created_at'] as String? ?? '',
-        paymentProofUrl: j['payment_proof'] as String?,
-        paidWithPoints: j['paid_with_points'] as bool? ?? false,
-      );
+  String get packageName => localizedText(
+    ar: packageNameAr,
+    en: packageNameEn.isNotEmpty ? packageNameEn : packageNameAr,
+  );
+
+  factory PendingSellerPackageModel.fromJson(Map<String, dynamic> j) {
+    final package = j['package'] as Map?;
+    return PendingSellerPackageModel(
+      id: (j['id'] as num?)?.toInt() ?? 0,
+      packageNameAr: package?['name'] as String? ?? '',
+      packageNameEn: (package?['name_en'] as String?)?.trim() ?? '',
+      status: j['status'] as String? ?? '',
+      createdAt: j['created'] as String? ?? j['created_at'] as String? ?? '',
+      paymentProofUrl: j['payment_proof'] as String?,
+      paidWithPoints: j['paid_with_points'] as bool? ?? false,
+    );
+  }
 }
