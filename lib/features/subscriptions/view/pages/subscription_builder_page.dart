@@ -294,7 +294,7 @@ class _SubscriptionBuilderViewState extends State<_SubscriptionBuilderView> {
               onTap: () => context.read<SubscriptionBuilderBloc>().add(
                 BuilderDurationSelected(plan.id),
               ),
-              name: plan.name,
+              name: plan.localizedName,
               priceEgp: plan.priceValue,
               currency: plan.currency,
               period: _periodStr(l, plan.durationDays),
@@ -356,7 +356,7 @@ class _SubscriptionBuilderViewState extends State<_SubscriptionBuilderView> {
               onTap: () => context.read<SubscriptionBuilderBloc>().add(
                 BuilderTierSelected(tier.id),
               ),
-              name: tier.name,
+              name: tier.localizedName,
               priceEgp: tier.priceValue,
               currency: tier.currency,
               period: _periodStr(l, state.selectedDurationPlan?.durationDays ?? 30),
@@ -482,8 +482,8 @@ class _SubscriptionBuilderViewState extends State<_SubscriptionBuilderView> {
             padding: const EdgeInsets.only(bottom: 12),
             child: AddOnToggleTile(
               icon: _addonIcon(addon.code),
-              name: addon.name,
-              description: addon.description,
+              name: addon.localizedName,
+              description: addon.localizedDescription,
               price: addon.priceValue,
               currency: addon.currency,
               selected: selected,

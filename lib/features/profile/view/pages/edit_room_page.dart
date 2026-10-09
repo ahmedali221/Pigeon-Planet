@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/constants/app_colors.dart';
+import '../../../../../core/constants/app_countries.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../model/profile_model.dart';
 import '../../viewmodel/profile_bloc.dart';
@@ -32,7 +33,7 @@ class _EditRoomPageState extends State<EditRoomPage> {
         TextEditingController(text: widget.room.description ?? '');
     _selectedCountry = widget.room.country.isNotEmpty
         ? widget.room.country
-        : ProfileModel.countryCodes.first;
+        : AppCountries.all.first.code;
     _selectedCurrency = widget.room.currency.isNotEmpty
         ? widget.room.currency
         : ProfileModel.countryCurrency[_selectedCountry] ?? '';
@@ -126,13 +127,11 @@ class _EditRoomPageState extends State<EditRoomPage> {
                   DropdownButtonFormField<String>(
                     initialValue: _selectedCountry,
                     decoration: _inputDecor(''),
-                    items: ProfileModel.countryCodes
-                        .map((code) => DropdownMenuItem(
-                              value: code,
+                    items: AppCountries.all
+                        .map((c) => DropdownMenuItem(
+                              value: c.code,
                               child: Text(
-                                ProfileModel.countryCurrency.containsKey(code)
-                                    ? '$code — ${ProfileModel.countryCurrency[code]}'
-                                    : code,
+                                '${c.flag} ${c.displayName} (${c.code})',
                                 style: const TextStyle(fontSize: 14),
                               ),
                             ))
@@ -142,7 +141,8 @@ class _EditRoomPageState extends State<EditRoomPage> {
                       setState(() {
                         _selectedCountry = val;
                         _selectedCurrency =
-                            ProfileModel.countryCurrency[val] ?? '';
+                            ProfileModel.countryCurrency[val] ??
+                            _selectedCurrency;
                       });
                     },
                   ),

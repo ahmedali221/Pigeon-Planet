@@ -9,6 +9,7 @@ import '../../../../core/widgets/price_text.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
+import '../../../promotions/model/user_promotion_grant_model.dart';
 import '../../../promotions/view/widgets/promotion_grant_picker.dart';
 import '../../viewmodel/subscription_builder_bloc.dart';
 import '../../viewmodel/subscription_builder_event.dart';
@@ -30,6 +31,7 @@ class SubscriptionPaymentPage extends StatefulWidget {
 class _SubscriptionPaymentPageState extends State<SubscriptionPaymentPage> {
   PlatformFile? _file;
   int? _selectedGrantId;
+  UserPromotionGrantModel? _selectedGrant;
 
   Future<void> _pick() async {
     final file = await FileSourceSheet.show(
@@ -99,9 +101,15 @@ class _SubscriptionPaymentPageState extends State<SubscriptionPaymentPage> {
         },
         builder: (context, state) {
           final quote = state.quote;
-          final totalAmounts = quote != null
+          final grossAmounts = quote != null
               ? [CurrencyAmount(currency: quote.currency, amount: quote.totalPriceValue)]
               : state.runningTotalAmounts;
+          final discountedAmount = (quote != null && _selectedGrant != null)
+              ? _selectedGrant!.finalAmountAfter(quote.totalPriceValue)
+              : null;
+          final totalAmounts = (quote != null && discountedAmount != null)
+              ? [CurrencyAmount(currency: quote.currency, amount: discountedAmount)]
+              : grossAmounts;
           return Column(
             children: [
               Expanded(
@@ -115,24 +123,64 @@ class _SubscriptionPaymentPageState extends State<SubscriptionPaymentPage> {
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(color: AppColors.border),
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            localizedText(ar: 'المبلغ المطلوب', en: 'Amount due'),
-                            style: const TextStyle(
-                              fontSize: 14,
-                              color: AppColors.textSecondary,
-                            ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                localizedText(
+                                  ar: discountedAmount != null ? 'السعر الأصلي' : 'المبلغ المطلوب',
+                                  en: discountedAmount != null ? 'Original price' : 'Amount due',
+                                ),
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                              CurrencyGroupedTotal(
+                                grossAmounts,
+                                style: TextStyle(
+                                  fontSize: discountedAmount != null ? 14 : 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: discountedAmount != null
+                                      ? AppColors.textSecondary
+                                      : AppColors.primary,
+                                  decoration: discountedAmount != null
+                                      ? TextDecoration.lineThrough
+                                      : null,
+                                ),
+                              ),
+                            ],
                           ),
-                          CurrencyGroupedTotal(
-                            totalAmounts,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.primary,
+                          if (discountedAmount != null) ...[
+                            const SizedBox(height: 8),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  localizedText(
+                                    ar: 'المبلغ المطلوب بعد الخصم',
+                                    en: 'Amount due after discount',
+                                  ),
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                                CurrencyGroupedTotal(
+                                  totalAmounts,
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.success,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
+                          ],
                         ],
                       ),
                     ),
@@ -143,6 +191,8 @@ class _SubscriptionPaymentPageState extends State<SubscriptionPaymentPage> {
                         selectedGrantId: _selectedGrantId,
                         onSelected: (id) =>
                             setState(() => _selectedGrantId = id),
+                        onGrantResolved: (grant) =>
+                            setState(() => _selectedGrant = grant),
                         currency: quote.currency,
                         isEligible: (grant) => grant.isEligibleFor(
                           currency: quote.currency,

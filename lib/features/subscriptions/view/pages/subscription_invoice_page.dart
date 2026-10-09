@@ -6,6 +6,7 @@ import '../../../../core/currency/currency_amount.dart';
 import '../../../../core/widgets/price_text.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../viewmodel/subscription_builder_bloc.dart';
 import '../../viewmodel/subscription_builder_event.dart';
 import '../../viewmodel/subscription_builder_state.dart';
@@ -93,10 +94,7 @@ class _SubscriptionInvoicePageState extends State<SubscriptionInvoicePage> {
           if (state.createdSubscription != null) {
             _showSnackBar(
               context,
-              localizedText(
-                ar: 'تم تفعيل تجربتك المجانية بنجاح',
-                en: 'Your free trial has been activated',
-              ),
+              AppLocalizations.of(context).no29,
               AppColors.success,
             );
             _goToMySubscription(context);
@@ -146,26 +144,26 @@ class _SubscriptionInvoicePageState extends State<SubscriptionInvoicePage> {
                           ),
                           const SizedBox(height: 14),
                           _InvoiceLine(
-                            label: duration.name,
+                            label: duration.localizedName,
                             price: quote?.durationPriceValue ?? duration.priceValue,
                             currency: quote?.currency ?? duration.currency,
                           ),
                           _InvoiceLine(
-                            label: tier.name,
+                            label: tier.localizedName,
                             price: quote?.tierPriceValue ?? tier.priceValue,
                             currency: quote?.currency ?? tier.currency,
                           ),
                           if (quote != null)
                             for (final line in quote.addonLines)
                               _InvoiceLine(
-                                label: line.name,
+                                label: line.localizedName,
                                 price: line.priceValue,
                                 currency: quote.currency,
                               )
                           else
                             for (final addon in state.selectedAddons)
                               _InvoiceLine(
-                                label: addon.name,
+                                label: addon.localizedName,
                                 price: addon.priceValue,
                                 currency: addon.currency,
                               ),

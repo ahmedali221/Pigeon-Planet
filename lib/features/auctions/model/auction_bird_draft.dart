@@ -34,6 +34,11 @@ class AuctionBirdDraft {
   final List<AuctionBirdRaceRecordDraft> raceRecords;
   final List<File> localImageFiles;
   final String? localVideoPath;
+  // Already-hosted media carried over when the bird was picked from the
+  // seller's existing birds instead of entered from scratch — these are
+  // kept as-is (never re-uploaded), only newly added local files are.
+  final List<String> existingImageUrls;
+  final String? existingVideoUrl;
   // Squab Pair info (spec type 4) — age + parent data, shown when available.
   final DateTime? birthDate;
   final int? fatherId;
@@ -51,6 +56,8 @@ class AuctionBirdDraft {
     this.raceRecords = const [],
     required this.localImageFiles,
     this.localVideoPath,
+    this.existingImageUrls = const [],
+    this.existingVideoUrl,
     this.birthDate,
     this.fatherId,
     this.motherId,

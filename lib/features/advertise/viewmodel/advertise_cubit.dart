@@ -26,15 +26,9 @@ class AdvertiseCubit extends Cubit<AdvertiseState> {
     );
   }
 
-  Future<void> submitInquiry({
-    required String title,
-    required String description,
-  }) async {
+  Future<void> submitInquiry({required String description}) async {
     emit(state.copyWith(status: AdvertiseStatus.submitting, clearError: true));
-    final result = await _repository.submitInquiry(
-      title: title,
-      description: description,
-    );
+    final result = await _repository.submitInquiry(description: description);
     result.fold(
       (failure) => emit(
         state.copyWith(

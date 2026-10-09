@@ -8,8 +8,8 @@ import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../model/auction_bird_draft.dart';
 import '../../model/auction_create_payload.dart';
 import '../../viewmodel/auctions_bloc.dart';
+import '../widgets/auction_bird_source_picker.dart';
 import '../widgets/auction_create_widgets.dart';
-import 'auction_bird_form_page.dart';
 import 'package:pigeon_planet/l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 
@@ -239,7 +239,7 @@ class _AuctionCreateMultiPageState extends State<AuctionCreateMultiPage> {
         final ring = entry.draft.ringNumber.isEmpty
             ? 'bird'
             : entry.draft.ringNumber;
-        final List<String> urls = [];
+        final List<String> urls = [...entry.draft.existingImageUrls];
         for (final file in entry.draft.localImageFiles) {
           final url = await CloudinaryService.uploadImage(file.path, ring);
           if (url != null) urls.add(url);
@@ -253,6 +253,7 @@ class _AuctionCreateMultiPageState extends State<AuctionCreateMultiPage> {
           return;
         }
         entry.uploadedMediaUrls = urls;
+        entry.uploadedVideoUrl = entry.draft.existingVideoUrl;
 
         if (entry.draft.localVideoPath != null) {
           entry.uploadedVideoUrl = await CloudinaryService.uploadVideo(
@@ -339,10 +340,7 @@ class _AuctionCreateMultiPageState extends State<AuctionCreateMultiPage> {
   }
 
   Future<void> _addBird() async {
-    final result = await Navigator.push<AuctionBirdDraft?>(
-      context,
-      MaterialPageRoute(builder: (_) => const AuctionBirdFormPage()),
-    );
+    final result = await pickAuctionBird(context, bloc: _auctionsBloc);
     if (result != null) {
       setState(() => _birds.add(_BirdEntry(draft: result)));
     }

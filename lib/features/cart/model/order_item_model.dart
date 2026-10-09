@@ -64,6 +64,7 @@ class OrderItemModel extends Equatable {
   bool get hasCashbackEarned => cashbackEarnedAmount > 0;
   bool get hasCashbackRedeemed => cashbackRedeemedAmount > 0;
   bool get isReadyForHandoff => status == 'ready_handoff';
+  bool get isBird => assetCategory == 'bird';
 
   factory OrderItemModel.fromJson(Map<String, dynamic> json) {
     // Backend sends two shapes depending on the endpoint:

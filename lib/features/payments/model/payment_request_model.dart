@@ -48,6 +48,7 @@ class PaymentRequestModel {
   final String assetTitle;
   final String assetCategory;
   final int? buyerProfileId;
+  final String? buyerName;
   final String? buyerPhone;
   final int? sellerProfileId;
   final DateTime created;
@@ -79,6 +80,7 @@ class PaymentRequestModel {
     this.assetTitle = '',
     this.assetCategory = '',
     this.buyerProfileId,
+    this.buyerName,
     this.buyerPhone,
     this.sellerProfileId,
     required this.created,
@@ -155,6 +157,7 @@ class PaymentRequestModel {
       assetTitle: asset?['title'] as String? ?? '',
       assetCategory: asset?['category'] as String? ?? '',
       buyerProfileId: buyer?['id'] as int?,
+      buyerName: buyer?['name'] as String?,
       buyerPhone: buyer?['phone'] as String?,
       sellerProfileId: seller?['id'] as int?,
       created: DateTime.parse(json['created'] as String),
@@ -207,6 +210,7 @@ class PaymentRequestModel {
     assetTitle: assetTitle,
     assetCategory: assetCategory,
     buyerProfileId: buyerProfileId,
+    buyerName: buyerName,
     buyerPhone: buyerPhone,
     sellerProfileId: sellerProfileId,
     created: created,

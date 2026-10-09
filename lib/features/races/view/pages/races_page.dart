@@ -112,19 +112,18 @@ class _ClubFilterTab extends StatefulWidget {
 
 class _ClubFilterTabState extends State<_ClubFilterTab> {
   final _rankCtrl = TextEditingController();
-  final _competitorCtrl = TextEditingController();
   final _birdCtrl = TextEditingController();
   // Autocomplete-driven fields (no TextEditingController needed)
   String _country = '';
   String _club = '';
   String _station = '';
+  String _competitorName = '';
   String _selectedYear = '';
   int _resetKey = 0;
 
   @override
   void dispose() {
     _rankCtrl.dispose();
-    _competitorCtrl.dispose();
     _birdCtrl.dispose();
     super.dispose();
   }
@@ -135,7 +134,7 @@ class _ClubFilterTabState extends State<_ClubFilterTab> {
         rank: _rankCtrl.text.trim(),
         country: _country,
         clubName: _club,
-        competitorName: _competitorCtrl.text.trim(),
+        competitorName: _competitorName,
         seasonYear: _selectedYear,
         stationName: _station,
         birdNumber: _birdCtrl.text.trim(),
@@ -145,12 +144,12 @@ class _ClubFilterTabState extends State<_ClubFilterTab> {
 
   void _clear() {
     _rankCtrl.clear();
-    _competitorCtrl.clear();
     _birdCtrl.clear();
     setState(() {
       _country = '';
       _club = '';
       _station = '';
+      _competitorName = '';
       _selectedYear = '';
       _resetKey++;
     });
@@ -197,10 +196,13 @@ class _ClubFilterTabState extends State<_ClubFilterTab> {
               onChanged: (v) => _club = v,
             ),
             const SizedBox(height: 10),
-            _FilterField(
-              controller: _competitorCtrl,
+            _AutocompleteField(
+              key: ValueKey('competitor_club_$_resetKey'),
               label: l10n.competitorNameLabel,
               icon: Icons.person_rounded,
+              options: opts.competitorNames,
+              isLoading: loading,
+              onChanged: (v) => _competitorName = v,
             ),
             const SizedBox(height: 10),
             _SeasonDropdownField(
@@ -244,18 +246,17 @@ class _OlrFilterTab extends StatefulWidget {
 
 class _OlrFilterTabState extends State<_OlrFilterTab> {
   final _rankCtrl = TextEditingController();
-  final _competitorCtrl = TextEditingController();
   final _birdCtrl = TextEditingController();
   String _pointName = '';
   String _resultStationName = '';
   String _resultSeason = '';
+  String _competitorName = '';
   String _selectedYear = '';
   int _resetKey = 0;
 
   @override
   void dispose() {
     _rankCtrl.dispose();
-    _competitorCtrl.dispose();
     _birdCtrl.dispose();
     super.dispose();
   }
@@ -267,7 +268,7 @@ class _OlrFilterTabState extends State<_OlrFilterTab> {
         pointName: _pointName,
         resultStationName: _resultStationName,
         resultSeason: _resultSeason,
-        competitorName: _competitorCtrl.text.trim(),
+        competitorName: _competitorName,
         seasonYear: _selectedYear,
         birdNumber: _birdCtrl.text.trim(),
       ),
@@ -276,12 +277,12 @@ class _OlrFilterTabState extends State<_OlrFilterTab> {
 
   void _clear() {
     _rankCtrl.clear();
-    _competitorCtrl.clear();
     _birdCtrl.clear();
     setState(() {
       _pointName = '';
       _resultStationName = '';
       _resultSeason = '';
+      _competitorName = '';
       _selectedYear = '';
       _resetKey++;
     });
@@ -328,10 +329,13 @@ class _OlrFilterTabState extends State<_OlrFilterTab> {
               onChanged: (v) => _resultStationName = v,
             ),
             const SizedBox(height: 10),
-            _FilterField(
-              controller: _competitorCtrl,
+            _AutocompleteField(
+              key: ValueKey('competitor_olr_$_resetKey'),
               label: l10n.competitorNameLabel,
               icon: Icons.person_rounded,
+              options: opts.competitorNames,
+              isLoading: loading,
+              onChanged: (v) => _competitorName = v,
             ),
             const SizedBox(height: 10),
             _SeasonDropdownField(
@@ -787,7 +791,7 @@ class _AutocompleteField extends StatelessWidget {
       optionsBuilder: (value) {
         final q = value.text.toLowerCase().trim();
         if (q.isEmpty) return options;
-        return options.where((o) => o.toLowerCase().contains(q));
+        return options.where((o) => o.toLowerCase().startsWith(q));
       },
       onSelected: onChanged,
       fieldViewBuilder: (ctx, ctrl, focusNode, _) => TextField(

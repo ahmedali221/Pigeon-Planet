@@ -9,8 +9,8 @@ import '../../../../l10n/app_localizations.dart';
 import '../../model/auction_bird_draft.dart';
 import '../../model/auction_create_payload.dart';
 import '../../viewmodel/auctions_bloc.dart';
+import '../widgets/auction_bird_source_picker.dart';
 import '../widgets/auction_create_widgets.dart';
-import 'auction_bird_form_page.dart';
 
 class AuctionCreateSinglePage extends StatefulWidget {
   const AuctionCreateSinglePage({super.key});
@@ -77,11 +77,10 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
   }
 
   Future<void> _pickBird() async {
-    final result = await Navigator.push<AuctionBirdDraft?>(
+    final result = await pickAuctionBird(
       context,
-      MaterialPageRoute(
-        builder: (_) => AuctionBirdFormPage(initialDraft: _birdDraft),
-      ),
+      bloc: _auctionsBloc,
+      initialDraft: _birdDraft,
     );
     if (result != null) setState(() => _birdDraft = result);
   }
@@ -208,7 +207,9 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
     try {
       final ring = draft.ringNumber.isEmpty ? 'bird' : draft.ringNumber;
 
-      final List<String> mediaUrls = [];
+      final List<String> mediaUrls = List<String>.from(
+        draft.existingImageUrls,
+      );
       for (final file in draft.localImageFiles) {
         final url = await CloudinaryService.uploadImage(file.path, ring);
         if (url != null) mediaUrls.add(url);
@@ -228,7 +229,7 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
       // The backend rejects bird creation without a Zajel video, so a failed
       // upload here must stop the flow with a clear message instead of
       // silently omitting `video_url` and letting the API round-trip fail.
-      String? videoUrl;
+      String? videoUrl = draft.existingVideoUrl;
       if (draft.localVideoPath != null) {
         videoUrl = await CloudinaryService.uploadVideo(
           draft.localVideoPath!,

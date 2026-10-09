@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'package:video_player/video_player.dart';
@@ -27,8 +29,63 @@ class AuctionMediaSection extends StatefulWidget {
 }
 
 class _AuctionMediaSectionState extends State<AuctionMediaSection> {
+  static const Duration _autoAdvanceDelay = Duration(seconds: 4);
+  static const Duration _pageAnimDuration = Duration(milliseconds: 350);
+
   VideoPlayerController? _controller;
   bool _videoLoading = false;
+  late final PageController _pageController;
+  Timer? _autoTimer;
+
+  int get _rawImageCount =>
+      widget.imageUrls.length > 4 ? 4 : widget.imageUrls.length;
+
+  int get _itemsCount {
+    final count = _rawImageCount + (widget.videoUrl != null ? 1 : 0);
+    return count == 0 ? 1 : count;
+  }
+
+  int get _videoIndexRaw => widget.videoUrl != null ? _rawImageCount : -1;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController(
+      initialPage: widget.currentImage.clamp(0, _itemsCount - 1),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) => _scheduleAutoAdvance());
+  }
+
+  void _syncPageController() {
+    if (!_pageController.hasClients) return;
+    final target = widget.currentImage.clamp(0, _itemsCount - 1);
+    final current = _pageController.page?.round() ?? target;
+    if (current != target) {
+      _pageController.animateToPage(
+        target,
+        duration: _pageAnimDuration,
+        curve: Curves.easeOut,
+      );
+    }
+  }
+
+  void _scheduleAutoAdvance() {
+    _autoTimer?.cancel();
+    if (_itemsCount <= 1 || widget.currentImage == _videoIndexRaw) return;
+    _autoTimer = Timer(_autoAdvanceDelay, _advance);
+  }
+
+  void _advance() {
+    if (!mounted) return;
+    widget.onPageChanged((widget.currentImage + 1) % _itemsCount);
+  }
+
+  void _onManualPageChanged(int index) {
+    if (index != widget.currentImage) {
+      widget.onPageChanged(index);
+    }
+    _scheduleAutoAdvance();
+  }
 
   List<_MediaItem> _buildItems(AppLocalizations l) {
     final photoLabels = [
@@ -77,10 +134,16 @@ class _AuctionMediaSectionState extends State<AuctionMediaSection> {
     if (!_isOnVideoTab(items) && _controller != null) {
       _stopVideo();
     }
+    if (old.currentImage != widget.currentImage) {
+      _syncPageController();
+      _scheduleAutoAdvance();
+    }
   }
 
   @override
   void dispose() {
+    _autoTimer?.cancel();
+    _pageController.dispose();
     _stopVideo();
     super.dispose();
   }
@@ -124,7 +187,6 @@ class _AuctionMediaSectionState extends State<AuctionMediaSection> {
     final l = AppLocalizations.of(context);
     final items = _buildItems(l);
     final safeIndex = widget.currentImage.clamp(0, items.length - 1);
-    final current = items[safeIndex];
 
     return Container(
       color: Colors.white,
@@ -136,9 +198,17 @@ class _AuctionMediaSectionState extends State<AuctionMediaSection> {
               SizedBox(
                 height: 260,
                 width: double.infinity,
-                child: current.isVideo
-                    ? _buildVideoView(current.url, l)
-                    : _BirdImage(url: current.url),
+                child: PageView.builder(
+                  controller: _pageController,
+                  itemCount: items.length,
+                  onPageChanged: _onManualPageChanged,
+                  itemBuilder: (context, i) {
+                    final item = items[i];
+                    return item.isVideo
+                        ? _buildVideoView(item.url, l)
+                        : _BirdImage(url: item.url);
+                  },
+                ),
               ),
               // share + favorite — top left (end in RTL)
               Positioned(

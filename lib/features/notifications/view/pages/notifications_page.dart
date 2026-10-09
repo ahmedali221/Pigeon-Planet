@@ -452,6 +452,21 @@ class _NotificationIcon extends StatelessWidget {
         Color(0xFFFFF3E0),
         Color(0xFFE65100),
       ),
+      NotificationType.adRequestCreated => (
+        Icons.campaign_rounded,
+        Color(0xFFF3E8FF),
+        Color(0xFF7E22CE),
+      ),
+      NotificationType.adRequestStatusUpdated => (
+        Icons.campaign_rounded,
+        Color(0xFFF3E8FF),
+        Color(0xFF7E22CE),
+      ),
+      NotificationType.adRequestMessageReceived => (
+        Icons.forum_rounded,
+        Color(0xFFF3E8FF),
+        Color(0xFF7E22CE),
+      ),
       NotificationType.cashbackEarned => (
         Icons.savings_rounded,
         Color(0xFFE8F5E9),
@@ -692,6 +707,11 @@ class _NotificationIcon extends StatelessWidget {
         Icons.description_outlined,
         AppColors.blueLight,
         AppColors.blue,
+      ),
+      NotificationType.sellerFollowed => (
+        Icons.person_add_alt_1_rounded,
+        AppColors.primaryLight,
+        AppColors.primary,
       ),
       NotificationType.unknown => (
         Icons.notifications_rounded,

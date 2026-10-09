@@ -8,8 +8,8 @@ import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../model/auction_bird_draft.dart';
 import '../../model/auction_create_payload.dart';
 import '../../viewmodel/auctions_bloc.dart';
+import '../widgets/auction_bird_source_picker.dart';
 import '../widgets/auction_create_widgets.dart';
-import 'auction_bird_form_page.dart';
 import 'package:pigeon_planet/l10n/app_localizations.dart';
 
 class AuctionCreatePairPage extends StatefulWidget {
@@ -220,7 +220,7 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
     try {
       // Upload bird 1 media
       final ring1 = _bird1!.ringNumber.isEmpty ? 'bird1' : _bird1!.ringNumber;
-      final urls1 = <String>[];
+      final urls1 = <String>[..._bird1!.existingImageUrls];
       for (final f in _bird1!.localImageFiles) {
         final url = await CloudinaryService.uploadImage(f.path, ring1);
         if (url != null) urls1.add(url);
@@ -232,6 +232,7 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
         return;
       }
       _bird1UploadedUrls = urls1;
+      _bird1UploadedVideoUrl = _bird1!.existingVideoUrl;
       if (_bird1!.localVideoPath != null) {
         _bird1UploadedVideoUrl = await CloudinaryService.uploadVideo(
           _bird1!.localVideoPath!,
@@ -250,7 +251,7 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
 
       // Upload bird 2 media
       final ring2 = _bird2!.ringNumber.isEmpty ? 'bird2' : _bird2!.ringNumber;
-      final urls2 = <String>[];
+      final urls2 = <String>[..._bird2!.existingImageUrls];
       for (final f in _bird2!.localImageFiles) {
         final url = await CloudinaryService.uploadImage(f.path, ring2);
         if (url != null) urls2.add(url);
@@ -262,6 +263,7 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
         return;
       }
       _bird2UploadedUrls = urls2;
+      _bird2UploadedVideoUrl = _bird2!.existingVideoUrl;
       if (_bird2!.localVideoPath != null) {
         _bird2UploadedVideoUrl = await CloudinaryService.uploadVideo(
           _bird2!.localVideoPath!,
@@ -374,21 +376,19 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
   }
 
   Future<void> _pickBird1() async {
-    final result = await Navigator.push<AuctionBirdDraft?>(
+    final result = await pickAuctionBird(
       context,
-      MaterialPageRoute(
-        builder: (_) => AuctionBirdFormPage(initialDraft: _bird1),
-      ),
+      bloc: _auctionsBloc,
+      initialDraft: _bird1,
     );
     if (result != null) setState(() => _bird1 = result);
   }
 
   Future<void> _pickBird2() async {
-    final result = await Navigator.push<AuctionBirdDraft?>(
+    final result = await pickAuctionBird(
       context,
-      MaterialPageRoute(
-        builder: (_) => AuctionBirdFormPage(initialDraft: _bird2),
-      ),
+      bloc: _auctionsBloc,
+      initialDraft: _bird2,
     );
     if (result != null) setState(() => _bird2 = result);
   }

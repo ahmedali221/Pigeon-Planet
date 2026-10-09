@@ -80,7 +80,7 @@ class RealAuthRemoteDataSource implements AuthRemoteDataSource {
       ),
     );
     await _tokenStorage.saveCustomerMeta(country: country, currency: currency);
-    return login(phoneNumber: phoneNumber, password: password);
+    return _loginAfterRegister(phoneNumber: phoneNumber, password: password);
   }
 
   @override
@@ -116,7 +116,28 @@ class RealAuthRemoteDataSource implements AuthRemoteDataSource {
         },
       },
     );
-    return login(phoneNumber: phoneNumber, password: password);
+    return _loginAfterRegister(phoneNumber: phoneNumber, password: password);
+  }
+
+  /// Logs in right after a successful register POST (the account is already
+  /// committed server-side at this point). A failure here is a transient
+  /// hiccup on this *second*, separate request — not a failed registration —
+  /// so it gets one retry before giving up, and the final failure says so
+  /// explicitly instead of surfacing as a generic registration error.
+  Future<UserModel> _loginAfterRegister({
+    required String phoneNumber,
+    required String password,
+  }) async {
+    try {
+      return await login(phoneNumber: phoneNumber, password: password);
+    } catch (_) {
+      await Future.delayed(const Duration(seconds: 1));
+      try {
+        return await login(phoneNumber: phoneNumber, password: password);
+      } catch (_) {
+        throw const RegisteredButAutoLoginFailedException();
+      }
+    }
   }
 
   Future<Map<String, dynamic>> _buildRegisterBody({

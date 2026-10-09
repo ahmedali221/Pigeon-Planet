@@ -541,15 +541,25 @@ class _OrderItemTile extends StatelessWidget {
             _StatusHint(
               icon: Icons.local_shipping_outlined,
               color: AppColors.primary,
-              text: localizedText(
-                ar: 'الطائر مدفوع وبانتظار التسليم. تواصل مع البائع عبر '
-                    'الدردشة لتنسيق الاستلام، ثم اضغط على "تأكيد الاستلام" '
-                    'بعد استلامه فعلياً لنقل الملكية إليك.',
-                en: 'The bird is paid for and awaiting handoff. Contact '
-                    'the seller in chat to arrange collection, then tap '
-                    '"Confirm Receipt" once you actually have it to '
-                    'transfer ownership to you.',
-              ),
+              text: item.isBird
+                  ? localizedText(
+                      ar: 'الطائر مدفوع وبانتظار التسليم. تواصل مع البائع '
+                          'عبر الدردشة لتنسيق الاستلام، ثم اضغط على "تأكيد '
+                          'الاستلام" بعد استلامه فعلياً لنقل الملكية إليك.',
+                      en: 'The bird is paid for and awaiting handoff. '
+                          'Contact the seller in chat to arrange '
+                          'collection, then tap "Confirm Receipt" once you '
+                          'actually have it to transfer ownership to you.',
+                    )
+                  : localizedText(
+                      ar: 'المنتج مدفوع وبانتظار التسليم. تواصل مع البائع '
+                          'عبر الدردشة لتنسيق الاستلام، ثم اضغط على "تأكيد '
+                          'الاستلام" بعد استلامه فعلياً.',
+                      en: 'The product is paid for and awaiting handoff. '
+                          'Contact the seller in chat to arrange '
+                          'collection, then tap "Confirm Receipt" once you '
+                          'actually have it.',
+                    ),
             ),
             if (!isOwner && item.paymentRequestId != null) ...[
               const SizedBox(height: 10),

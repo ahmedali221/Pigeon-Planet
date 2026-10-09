@@ -331,8 +331,8 @@ class _OtherProfilePackageNotice extends StatelessWidget {
               children: [
                 Text(
                   localizedText(
-                    ar: 'لديك بالفعل باقة (${status.pedigreeTierName ?? ''}) لكن على حساب $otherRoleName الخاص بك.',
-                    en: 'You already have a package (${status.pedigreeTierName ?? ''}), but on your $otherRoleName account.',
+                    ar: 'لديك بالفعل باقة (${status.localizedPedigreeTierName ?? ''}) لكن على حساب $otherRoleName الخاص بك.',
+                    en: 'You already have a package (${status.localizedPedigreeTierName ?? ''}), but on your $otherRoleName account.',
                   ),
                   style: const TextStyle(
                     fontSize: 13,
@@ -416,8 +416,8 @@ class _ActiveSubscriptionCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   localizedText(
-                    ar: 'باقتك الحالية: ${active.pedigreeTier.name}',
-                    en: 'Your active tier: ${active.pedigreeTier.name}',
+                    ar: 'باقتك الحالية: ${active.pedigreeTier.localizedName}',
+                    en: 'Your active tier: ${active.pedigreeTier.localizedName}',
                   ),
                   style: const TextStyle(
                     color: Colors.white,
@@ -568,7 +568,7 @@ class _ActiveSubscriptionCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
-                        addon.name,
+                        addon.localizedName,
                         style: const TextStyle(color: Colors.white, fontSize: 11),
                       ),
                     ),
@@ -648,7 +648,7 @@ class _PendingSubscriptionBanner extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${pending.pedigreeTier.name} • ${pending.durationPlan.name}',
+                      '${pending.pedigreeTier.localizedName} • ${pending.durationPlan.localizedName}',
                       style: const TextStyle(
                         fontSize: 11,
                         color: AppColors.textSecondary,

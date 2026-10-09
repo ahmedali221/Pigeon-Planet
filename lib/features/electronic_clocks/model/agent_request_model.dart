@@ -66,6 +66,7 @@ class AgentRequestModel {
   bool get isPending => status == 'pending';
   bool get isApproved => status == 'approved';
   bool get isRejected => status == 'rejected';
+  bool get isRevoked => status == 'revoked';
 
   factory AgentRequestModel.fromJson(Map<String, dynamic> json) =>
       AgentRequestModel(

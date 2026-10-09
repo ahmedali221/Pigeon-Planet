@@ -4,6 +4,7 @@
 // merges those into a single RaceResultModel instead of rejecting the
 // import, keeping every clocking here.
 class RaceClockingModel {
+  final int? rank;
   final String? competitorName;
   final String? birdRingNumber;
   final double? distanceKm;
@@ -23,6 +24,7 @@ class RaceClockingModel {
   final int? participatingBirdsCount;
 
   const RaceClockingModel({
+    this.rank,
     this.competitorName,
     this.birdRingNumber,
     this.distanceKm,
@@ -44,6 +46,7 @@ class RaceClockingModel {
 
   factory RaceClockingModel.fromJson(Map<String, dynamic> json) {
     return RaceClockingModel(
+      rank: json['rank'] as int?,
       competitorName: json['competitor_name'] as String?,
       birdRingNumber: json['bird_ring_number'] as String?,
       distanceKm: json['distance_km'] != null
@@ -75,6 +78,10 @@ class RaceResultModel {
   final String? raceTitle;
   final int? raceSeasonYear;
   final String? raceStationName;
+  // The server's own standing for this bird. When the import file carried
+  // its own rank/المركز column, this IS that literal value (kept verbatim,
+  // never recomputed) — only entries with no such column fall back to the
+  // speed-derived order. See bulk_create_race_results on the backend.
   final int rank;
   final String competitorName;
   final String birdRingNumber;
@@ -268,6 +275,7 @@ class RaceFilterOptions {
   final List<String> countries;
   final List<String> clubNames;
   final List<String> pointNames;
+  final List<String> competitorNames;
   // OLR-only: per-result station/season (a single OLR race/upload can span
   // several stations and legs), distinct from the race-level lists above.
   final List<String> resultStationNames;
@@ -279,6 +287,7 @@ class RaceFilterOptions {
     required this.countries,
     required this.clubNames,
     required this.pointNames,
+    this.competitorNames = const [],
     this.resultStationNames = const [],
     this.resultSeasons = const [],
   });
@@ -300,6 +309,9 @@ class RaceFilterOptions {
         pointNames: (json['point_names'] as List<dynamic>? ?? [])
             .map((e) => e as String)
             .toList(),
+        competitorNames: (json['competitor_names'] as List<dynamic>? ?? [])
+            .map((e) => e as String)
+            .toList(),
         resultStationNames:
             (json['result_station_names'] as List<dynamic>? ?? [])
                 .map((e) => e as String)
@@ -315,6 +327,7 @@ class RaceFilterOptions {
     countries: [],
     clubNames: [],
     pointNames: [],
+    competitorNames: [],
     resultStationNames: [],
     resultSeasons: [],
   );

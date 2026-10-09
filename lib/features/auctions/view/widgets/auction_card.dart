@@ -277,7 +277,7 @@ class _AuctionCardState extends State<AuctionCard> {
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    l.sponsored,
+                    l.presentedBy,
                     style: const TextStyle(
                       fontSize: 10,
                       color: AppColors.textSecondary,

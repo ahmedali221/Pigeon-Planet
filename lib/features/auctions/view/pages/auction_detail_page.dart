@@ -221,7 +221,7 @@ class _AuctionOverviewView extends StatelessWidget {
                             color: Colors.white,
                           ),
                           tooltip: localizedText(
-                            ar: 'إبراز المزاد',
+                            ar: 'صدارة المزاد',
                             en: 'Boost Auction',
                           ),
                           onPressed: () => showAuctionBoostSheet(

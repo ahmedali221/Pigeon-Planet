@@ -120,6 +120,25 @@ class UserPromotionGrantModel extends Equatable {
     }
   }
 
+  /// Client-side preview of the discount amount against [grossAmount],
+  /// mirroring the backend's authoritative `DiscountOfferService.
+  /// calculate_discount` math exactly (percentage-of-amount or fixed,
+  /// capped at the amount, rounded to 2dp) — for display only; the
+  /// backend always recomputes and charges from its own numbers.
+  double discountAmountFor(double grossAmount) {
+    if (discountValue == null) return 0;
+    final raw = discountValueType == 'percentage'
+        ? grossAmount * discountValue! / 100
+        : discountValue!.clamp(0, grossAmount);
+    return (raw * 100).round() / 100;
+  }
+
+  /// `grossAmount` minus [discountAmountFor], never negative.
+  double finalAmountAfter(double grossAmount) {
+    final after = grossAmount - discountAmountFor(grossAmount);
+    return after < 0 ? 0 : after;
+  }
+
   String? get discountValueLabel {
     if (discountValue == null) return null;
     if (discountValueType == 'percentage') {

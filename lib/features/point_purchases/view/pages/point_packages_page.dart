@@ -42,6 +42,7 @@ class _PointPackagesViewState extends State<_PointPackagesView> {
     BuildContext context,
     PointPurchasesBloc bloc,
     int packageId,
+    double priceEgp,
     Map<String, String> paymentMethods,
   ) async {
     PlatformFile? pickedFile;
@@ -55,6 +56,7 @@ class _PointPackagesViewState extends State<_PointPackagesView> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (_) => PointPurchaseProofSheet(
+        priceEgp: priceEgp,
         paymentMethods: paymentMethods,
         onConfirm: (file, method, promotionGrantId) {
           pickedFile = file;
@@ -196,8 +198,8 @@ class _PointPackagesViewState extends State<_PointPackagesView> {
               priceEgp: pkg.price,
               isLoading: isRequesting,
               onBuy: _selectedIndex == i
-                  ? () => _handleBuy(
-                      context, bloc, pkg.id, state.paymentMethods)
+                  ? () => _handleBuy(context, bloc, pkg.id,
+                      double.tryParse(pkg.price) ?? 0, state.paymentMethods)
                   : null,
             ),
           );

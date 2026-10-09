@@ -27,7 +27,11 @@ class AuctionBirdFormPage extends StatefulWidget {
     this.showRacingFields = false,
     this.initial,
     this.initialDraft,
-  }) : assert(initial == null || initialDraft == null);
+    this.initialBirdSummary,
+  }) : assert(
+         initial == null || (initialDraft == null && initialBirdSummary == null),
+       ),
+       assert(initialDraft == null || initialBirdSummary == null);
 
   /// Shows the classification + past-race-record fields — only meaningful
   /// for birds entered into a Racing/One Loft Race auction.
@@ -43,6 +47,13 @@ class AuctionBirdFormPage extends StatefulWidget {
   /// Keeping this separate from [initial] means the form still returns a draft
   /// and does not upload or PATCH anything when the seller taps "Change".
   final AuctionBirdDraft? initialDraft;
+
+  /// Prefills the form from a bird the seller already listed in a past
+  /// auction, picked via the "choose from my birds" flow — every field
+  /// (including race records and parents) carries over so nothing is
+  /// re-entered or re-uploaded. Still pops a draft (not a PATCH payload)
+  /// like [initialDraft].
+  final AuctionBirdModel? initialBirdSummary;
 
   bool get isEdit => initial != null;
 
@@ -107,9 +118,42 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
       _birthDate = draft.birthDate;
       _fatherId = draft.fatherId;
       _motherId = draft.motherId;
+      _existingImageUrls.addAll(draft.existingImageUrls);
+      _existingVideoUrl = draft.existingVideoUrl;
       if (draft.localVideoPath != null) {
         _handleVideoRecorded(draft.localVideoPath!);
       }
+      return;
+    }
+    final summary = widget.initialBirdSummary;
+    if (summary != null) {
+      _nameCtrl.text = summary.name;
+      _ringCtrl.text = summary.ringNumber;
+      _colourCtrl.text = summary.colour;
+      _breedCtrl.text = summary.breed;
+      _notesCtrl.text = summary.notes;
+      _gender = summary.gender.isEmpty ? 'unspecified' : summary.gender;
+      _approxPriceCtrl.text = summary.approximatePrice ?? '';
+      _classification = summary.classification.isEmpty
+          ? null
+          : summary.classification;
+      _raceRecords.addAll(
+        summary.raceRecords.map(
+          (r) => AuctionBirdRaceRecordDraft(
+            raceName: r.raceName,
+            raceDate: r.raceDate,
+            distanceKm: r.distanceKm,
+            rank: r.rank,
+          ),
+        ),
+      );
+      _existingImageUrls.addAll(summary.mediaUrls);
+      _existingVideoUrl = summary.videoUrl;
+      _birthDate = summary.birthDate;
+      _fatherId = summary.father?.id;
+      _fatherLabel = summary.father?.label ?? '';
+      _motherId = summary.mother?.id;
+      _motherLabel = summary.mother?.label ?? '';
       return;
     }
     final initial = widget.initial;
@@ -350,6 +394,8 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
           raceRecords: List.from(_raceRecords),
           localImageFiles: List.from(_localImageFiles),
           localVideoPath: _videoLocalPath,
+          existingImageUrls: List.from(_existingImageUrls),
+          existingVideoUrl: _existingVideoUrl,
           birthDate: _birthDate,
           fatherId: _fatherId,
           motherId: _motherId,

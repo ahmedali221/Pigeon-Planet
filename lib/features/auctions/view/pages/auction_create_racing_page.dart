@@ -12,8 +12,8 @@ import '../../../races/view/widgets/race_rank_badge.dart';
 import '../../model/auction_bird_draft.dart';
 import '../../model/auction_create_payload.dart';
 import '../../viewmodel/auctions_bloc.dart';
+import '../widgets/auction_bird_source_picker.dart';
 import '../widgets/auction_create_widgets.dart';
-import 'auction_bird_form_page.dart';
 import 'package:pigeon_planet/l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 
@@ -248,7 +248,7 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
         final ring = entry.draft.ringNumber.isEmpty
             ? 'bird'
             : entry.draft.ringNumber;
-        final List<String> urls = [];
+        final List<String> urls = [...entry.draft.existingImageUrls];
         for (final file in entry.draft.localImageFiles) {
           final url = await CloudinaryService.uploadImage(file.path, ring);
           if (url != null) urls.add(url);
@@ -262,6 +262,7 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
           return;
         }
         entry.uploadedMediaUrls = urls;
+        entry.uploadedVideoUrl = entry.draft.existingVideoUrl;
 
         if (entry.draft.localVideoPath != null) {
           entry.uploadedVideoUrl = await CloudinaryService.uploadVideo(
@@ -354,11 +355,10 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
   }
 
   Future<void> _addBird() async {
-    final result = await Navigator.push<AuctionBirdDraft?>(
+    final result = await pickAuctionBird(
       context,
-      MaterialPageRoute(
-        builder: (_) => const AuctionBirdFormPage(showRacingFields: true),
-      ),
+      bloc: _auctionsBloc,
+      showRacingFields: true,
     );
     if (result == null) return;
     final entry = _BirdEntry(draft: result);

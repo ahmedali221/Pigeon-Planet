@@ -1,3 +1,4 @@
+import '../../../core/locale/localized_text.dart';
 import 'duration_plan_model.dart';
 import 'pedigree_tier_model.dart';
 
@@ -7,21 +8,29 @@ class AddOnLineModel {
   final int id;
   final String code;
   final String name;
+  final String nameEn;
   final String price;
 
   const AddOnLineModel({
     required this.id,
     required this.code,
     required this.name,
+    this.nameEn = '',
     required this.price,
   });
 
   double get priceValue => double.tryParse(price) ?? 0;
 
+  /// `name` is the canonical Arabic value; `nameEn` is an optional English
+  /// override set from the dashboard.
+  String get localizedName =>
+      localizedText(ar: name, en: nameEn.isNotEmpty ? nameEn : name);
+
   factory AddOnLineModel.fromJson(Map<String, dynamic> j) => AddOnLineModel(
     id: (j['id'] as num?)?.toInt() ?? 0,
     code: j['code'] as String? ?? '',
     name: j['name'] as String? ?? '',
+    nameEn: (j['name_en'] as String?)?.trim() ?? '',
     price: j['price']?.toString() ?? '0',
   );
 }

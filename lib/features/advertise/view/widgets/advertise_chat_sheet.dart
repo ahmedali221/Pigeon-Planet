@@ -51,17 +51,14 @@ class _AdvertiseChatSheetState extends State<_AdvertiseChatSheet> {
     (icon: '✏️', text: l10n.advertiseChatOpt6),
   ];
 
-  void _send(BuildContext context, AppLocalizations l10n) {
+  void _send(BuildContext context) {
     final message = _messageCtrl.text.trim();
     if (_pick == null && message.isEmpty) return;
     final description = [
       ?_pick,
       if (message.isNotEmpty) message,
     ].join('\n');
-    context.read<AdvertiseCubit>().submitInquiry(
-      title: l10n.advertiseChatInquiryTitle,
-      description: description,
-    );
+    context.read<AdvertiseCubit>().submitInquiry(description: description);
   }
 
   @override
@@ -218,7 +215,7 @@ class _AdvertiseChatSheetState extends State<_AdvertiseChatSheet> {
                               SizedBox(
                                 width: double.infinity,
                                 child: ElevatedButton.icon(
-                                  onPressed: submitting ? null : () => _send(context, l10n),
+                                  onPressed: submitting ? null : () => _send(context),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: AppColors.advertiseGreen,
                                     foregroundColor: Colors.white,

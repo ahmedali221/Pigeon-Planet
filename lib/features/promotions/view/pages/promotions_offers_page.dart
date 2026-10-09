@@ -77,6 +77,12 @@ class _PromotionsOffersView extends StatelessWidget {
                 ),
                 SliverPadding(
                   padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  sliver: SliverToBoxAdapter(
+                    child: _GrantsScopeBanner(),
+                  ),
+                ),
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
                   sliver: SliverList(
                     delegate: SliverChildBuilderDelegate(
                       (context, i) {
@@ -165,6 +171,34 @@ class _SectionHeader extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _GrantsScopeBanner extends StatelessWidget {
+  const _GrantsScopeBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppColors.primaryLight,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.info_outline_rounded, color: AppColors.primary, size: 16),
+          SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              AppLocalizations.of(context).discountGrantsPersonalHint,
+              style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+            ),
+          ),
+        ],
       ),
     );
   }

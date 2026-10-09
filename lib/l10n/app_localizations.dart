@@ -803,7 +803,7 @@ abstract class AppLocalizations {
   /// No description provided for @discountGrantsPersonalHint.
   ///
   /// In ar, this message translates to:
-  /// **'هذه مكافآت شخصية خاصة بحسابك (من عجلة الحظ أو السحوبات أو الجوائز)، وليست خصمًا حدده البائع لهذا العنصر. كل مكافأة تُستخدم لمرة واحدة فقط.'**
+  /// **'هذه مكافآت شخصية خاصة بحسابك (من عجلة الحظ أو السحوبات أو الجوائز)، وليست خصمًا حدده البائع لهذا العنصر. تُستخدم فقط على: الساعة الإلكترونية - الباقات والاشتراكات. لا يمكن استخدامها في السوق أو المزادات أو أي عملية شراء أخرى. كل مكافأة تُستخدم لمرة واحدة فقط.'**
   String get discountGrantsPersonalHint;
 
   /// No description provided for @discountOfferValueOff.
@@ -973,6 +973,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'برعاية'**
   String get sponsored;
+
+  /// No description provided for @presentedBy.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدم من'**
+  String get presentedBy;
 
   /// No description provided for @mySponsors.
   ///
@@ -2303,7 +2309,7 @@ abstract class AppLocalizations {
   /// No description provided for @speedUnit.
   ///
   /// In ar, this message translates to:
-  /// **'م/ث'**
+  /// **'م/د'**
   String get speedUnit;
 
   /// No description provided for @distanceKmUnit.
@@ -2435,7 +2441,7 @@ abstract class AppLocalizations {
   /// Password persistent helper text clarifying required format
   ///
   /// In ar, this message translates to:
-  /// **'8 أحرف على الأقل، ولا يمكن أن تكون أرقامًا فقط'**
+  /// **'• 8 أحرف على الأقل\n• ليست أرقامًا فقط\n• غير مطابقة لاسم المستخدم'**
   String get passwordHelper;
 
   /// No description provided for @confirmPasswordHint.
@@ -6797,7 +6803,7 @@ abstract class AppLocalizations {
   /// No description provided for @buyer2.
   ///
   /// In ar, this message translates to:
-  /// **'رقم المشتري'**
+  /// **'اسم المشتري'**
   String get buyer2;
 
   /// No description provided for @auction10.
@@ -8857,6 +8863,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'كلمتا المرور غير متطابقتين'**
   String get passwordsDoNotMatchError;
+
+  /// No description provided for @passwordSameAsUsernameError.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور لا يمكن أن تطابق اسم المستخدم أو تحتويه'**
+  String get passwordSameAsUsernameError;
 
   /// No description provided for @invalidPhoneError.
   ///
@@ -14486,6 +14498,84 @@ abstract class AppLocalizations {
   /// **'طلب إعلان'**
   String get advertiseChatInquiryTitle;
 
+  /// No description provided for @advertiseMockupPromoBanner.
+  ///
+  /// In ar, this message translates to:
+  /// **'🏆 خصم خاص على مستلزمات سباقات الحمام — اطلب الآن'**
+  String get advertiseMockupPromoBanner;
+
+  /// No description provided for @advertiseMockupAdLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعلان'**
+  String get advertiseMockupAdLabel;
+
+  /// No description provided for @advertiseMockupYourAdHere.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعلانك هنا'**
+  String get advertiseMockupYourAdHere;
+
+  /// No description provided for @advertiseMockupActiveAuctions.
+  ///
+  /// In ar, this message translates to:
+  /// **'🏆 المزادات النشطة'**
+  String get advertiseMockupActiveAuctions;
+
+  /// No description provided for @advertiseMockupSupplementTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكملات الطيور الاحترافية'**
+  String get advertiseMockupSupplementTitle;
+
+  /// No description provided for @advertiseMockupSupplementSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'أفضل المنتجات لسباقاتك'**
+  String get advertiseMockupSupplementSub;
+
+  /// No description provided for @advertiseMockupProducts.
+  ///
+  /// In ar, this message translates to:
+  /// **'🛒 المنتجات'**
+  String get advertiseMockupProducts;
+
+  /// No description provided for @advertiseMockupMedicineTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدوية البيت الجوالة الصح'**
+  String get advertiseMockupMedicineTitle;
+
+  /// No description provided for @advertiseMockupMedicineSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوفر الآن في التطبيق'**
+  String get advertiseMockupMedicineSub;
+
+  /// No description provided for @advertiseMockupStationTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'محطة الطيور الاحترافية'**
+  String get advertiseMockupStationTitle;
+
+  /// No description provided for @advertiseMockupStationSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل ما تحتاجه لسباقاتك في مكان واحد'**
+  String get advertiseMockupStationSub;
+
+  /// No description provided for @advertiseMockupPrice1.
+  ///
+  /// In ar, this message translates to:
+  /// **'2,500 ج.م'**
+  String get advertiseMockupPrice1;
+
+  /// No description provided for @advertiseMockupPrice2.
+  ///
+  /// In ar, this message translates to:
+  /// **'4,800 ج.م'**
+  String get advertiseMockupPrice2;
+
   /// Title of the info card clarifying what a seller package covers
   ///
   /// In ar, this message translates to:
@@ -14557,6 +14647,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إنستجرام'**
   String get instagramLabel;
+
+  /// No description provided for @chooseExportScope.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر نطاق التصدير'**
+  String get chooseExportScope;
+
+  /// No description provided for @exportScopeTopTen.
+  ///
+  /// In ar, this message translates to:
+  /// **'أفضل 10 فقط'**
+  String get exportScopeTopTen;
+
+  /// No description provided for @exportScopeCurrentTable.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجدول الحالي'**
+  String get exportScopeCurrentTable;
 }
 
 class _AppLocalizationsDelegate

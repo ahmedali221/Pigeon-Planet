@@ -80,7 +80,7 @@ class _AuctionBoostSheetContentState
             SnackBar(
               content: Text(
                 localizedText(
-                  ar: 'تم إرسال طلب إبراز المزاد، بانتظار مراجعة الإدارة',
+                  ar: 'تم إرسال طلب صدارة المزاد، بانتظار مراجعة الإدارة',
                   en: 'Boost request submitted — pending admin review',
                 ),
               ),
@@ -136,7 +136,7 @@ class _AuctionBoostSheetContentState
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        localizedText(ar: 'إبراز المزاد', en: 'Boost Auction'),
+                        localizedText(ar: 'صدارة المزاد', en: 'Boost Auction'),
                         style: const TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.bold,
@@ -148,8 +148,8 @@ class _AuctionBoostSheetContentState
                   const SizedBox(height: 6),
                   Text(
                     localizedText(
-                      ar: 'اجعل مزادك يظهر أولاً في نتائج البحث لفترة محددة.',
-                      en: 'Make your auction appear first in listings for a limited time.',
+                      ar: 'خلي مزادك في المقدمة واحصل على ظهور أقوى أمام المشترين',
+                      en: 'Put your auction in front and get stronger exposure to buyers',
                     ),
                     style: const TextStyle(
                       fontSize: 12,
@@ -177,7 +177,7 @@ class _AuctionBoostSheetContentState
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         child: Text(
                           localizedText(
-                            ar: 'لا توجد باقات إبراز متاحة حالياً.',
+                            ar: 'لا توجد باقات صدارة متاحة حالياً.',
                             en: 'No boost plans are available right now.',
                           ),
                           style: const TextStyle(
@@ -355,7 +355,7 @@ class _PendingBanner extends StatelessWidget {
           Expanded(
             child: Text(
               localizedText(
-                ar: 'لديك طلب إبراز معلّق لهذا المزاد بانتظار مراجعة الإدارة.',
+                ar: 'لديك طلب صدارة معلّق لهذا المزاد بانتظار مراجعة الإدارة.',
                 en: 'You already have a pending boost request for this auction.',
               ),
               style: const TextStyle(

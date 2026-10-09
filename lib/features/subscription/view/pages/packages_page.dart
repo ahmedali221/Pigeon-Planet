@@ -6,10 +6,13 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/file_source_sheet.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
+import '../../../../core/widgets/price_text.dart';
 import '../../model/subscription_package_model.dart';
 import '../../viewmodel/packages_bloc.dart';
 import '../../viewmodel/packages_event.dart';
 import '../../viewmodel/packages_state.dart';
+import '../../../promotions/model/user_promotion_grant_model.dart';
+import '../../../promotions/view/widgets/promotion_grant_picker.dart';
 import '../widgets/package_card.dart';
 
 import '../../../../l10n/app_localizations.dart';
@@ -107,7 +110,7 @@ class _PackagesViewState extends State<_PackagesView> {
     PackageModel package,
   ) async {
     if (!package.isRedeemableWithPoints) {
-      await _showProofSheet(context, bloc, package.id);
+      await _showProofSheet(context, bloc, package);
       return;
     }
 
@@ -142,16 +145,17 @@ class _PackagesViewState extends State<_PackagesView> {
     if (usePoints) {
       bloc.add(PackageRequestSubmitted(package.id, usePoints: true));
     } else {
-      await _showProofSheet(context, bloc, package.id);
+      await _showProofSheet(context, bloc, package);
     }
   }
 
   Future<void> _showProofSheet(
     BuildContext context,
     PackagesBloc bloc,
-    int packageId,
+    PackageModel package,
   ) async {
     PlatformFile? pickedFile;
+    int? pickedGrantId;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -160,15 +164,22 @@ class _PackagesViewState extends State<_PackagesView> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (_) => _ProofPickerSheet(
-        packageId: packageId,
-        onConfirm: (file) {
+        package: package,
+        onConfirm: (file, grantId) {
           pickedFile = file;
+          pickedGrantId = grantId;
           Navigator.of(context).pop();
         },
       ),
     );
     if (!context.mounted) return;
-    bloc.add(PackageRequestSubmitted(packageId, proofFile: pickedFile));
+    bloc.add(
+      PackageRequestSubmitted(
+        package.id,
+        proofFile: pickedFile,
+        promotionGrantId: pickedGrantId,
+      ),
+    );
   }
 
   void _showSnackBar(BuildContext context, String message, Color color) {
@@ -840,10 +851,10 @@ class _Chip extends StatelessWidget {
 // ── Proof picker bottom sheet ─────────────────────────────────────────────────
 
 class _ProofPickerSheet extends StatefulWidget {
-  final int packageId;
-  final void Function(PlatformFile? file) onConfirm;
+  final PackageModel package;
+  final void Function(PlatformFile? file, int? promotionGrantId) onConfirm;
 
-  const _ProofPickerSheet({required this.packageId, required this.onConfirm});
+  const _ProofPickerSheet({required this.package, required this.onConfirm});
 
   @override
   State<_ProofPickerSheet> createState() => _ProofPickerSheetState();
@@ -851,6 +862,8 @@ class _ProofPickerSheet extends StatefulWidget {
 
 class _ProofPickerSheetState extends State<_ProofPickerSheet> {
   PlatformFile? _file;
+  int? _selectedGrantId;
+  UserPromotionGrantModel? _selectedGrant;
 
   Future<void> _pick() async {
     final file = await FileSourceSheet.show(
@@ -862,6 +875,8 @@ class _ProofPickerSheetState extends State<_ProofPickerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final grossAmount = double.tryParse(widget.package.price) ?? 0;
+    final discountedAmount = _selectedGrant?.finalAmountAfter(grossAmount);
     return Padding(
       padding: EdgeInsets.fromLTRB(
         20,
@@ -884,6 +899,57 @@ class _ProofPickerSheetState extends State<_ProofPickerSheet> {
             ),
           ),
           SizedBox(height: 20),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppColors.pageBackground,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      localizedText(
+                        ar: discountedAmount != null ? 'السعر الأصلي' : 'المبلغ المطلوب',
+                        en: discountedAmount != null ? 'Original price' : 'Amount due',
+                      ),
+                      style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                    ),
+                    PriceText(
+                      grossAmount,
+                      style: TextStyle(
+                        fontSize: discountedAmount != null ? 13 : 17,
+                        fontWeight: FontWeight.bold,
+                        color: discountedAmount != null ? AppColors.textSecondary : AppColors.primary,
+                        decoration: discountedAmount != null ? TextDecoration.lineThrough : null,
+                      ),
+                    ),
+                  ],
+                ),
+                if (discountedAmount != null) ...[
+                  const SizedBox(height: 6),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        localizedText(ar: 'المبلغ بعد الخصم', en: 'Amount after discount'),
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                      ),
+                      PriceText(
+                        discountedAmount,
+                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: AppColors.success),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+          SizedBox(height: 16),
           Text(
             AppLocalizations.of(context).paymentProofTitle,
             style: TextStyle(
@@ -898,6 +964,18 @@ class _ProofPickerSheetState extends State<_ProofPickerSheet> {
             style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
           ),
           SizedBox(height: 20),
+          PromotionGrantPicker(
+            selectedGrantId: _selectedGrantId,
+            onSelected: (id) => setState(() => _selectedGrantId = id),
+            onGrantResolved: (grant) => setState(() => _selectedGrant = grant),
+            // `Package` carries no currency of its own — only
+            // currency-unscoped grants (offer.currency == null) apply.
+            isEligible: (grant) =>
+                grant.discountCurrency == null &&
+                (grant.discountMinimumOrderPrice == null ||
+                    grossAmount >= grant.discountMinimumOrderPrice!),
+          ),
+          SizedBox(height: 8),
           OutlinedButton.icon(
             onPressed: _pick,
             icon: Icon(Icons.attach_file_rounded, size: 18),
@@ -926,7 +1004,7 @@ class _ProofPickerSheetState extends State<_ProofPickerSheet> {
             width: double.infinity,
             height: 48,
             child: ElevatedButton(
-              onPressed: () => widget.onConfirm(_file),
+              onPressed: () => widget.onConfirm(_file, _selectedGrantId),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,

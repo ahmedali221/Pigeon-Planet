@@ -10,6 +10,7 @@ import 'package:pigeon_planet/core/error/failures.dart';
 import 'package:pigeon_planet/core/currency/currency_cubit.dart';
 import 'package:pigeon_planet/core/currency/exchange_rates_repository.dart';
 import 'package:pigeon_planet/core/network/token_storage.dart';
+import 'package:pigeon_planet/core/widgets/responsive_media_query.dart';
 import 'package:pigeon_planet/features/auctions/model/auction_bird_model.dart';
 import 'package:pigeon_planet/features/auctions/model/auction_item_model.dart';
 import 'package:pigeon_planet/features/auctions/model/auction_model.dart';
@@ -181,6 +182,7 @@ void main() {
             BlocProvider<CurrencyCubit>.value(value: currencyCubit),
           ],
           child: MaterialApp(
+            builder: (context, child) => ResponsiveMediaQuery(child: child!),
             locale: const Locale('ar'),
             supportedLocales: AppLocalizations.supportedLocales,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -221,9 +223,10 @@ void main() {
         ),
       );
       expect(initialAmountField.decoration?.errorText, isNull);
+      final bidButtonBeforeKeyboard = tester.getRect(find.text('زايد الآن'));
 
       // Simulate the keyboard opening over several resize frames.
-      for (final inset in [200.0, 360.0, 480.0, 600.0]) {
+      for (final inset in [200.0, 360.0, 600.0, 900.0]) {
         tester.view.viewInsets = FakeViewPadding(bottom: inset);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 60));
@@ -258,6 +261,21 @@ void main() {
             'area above the keyboard ($visibleBottom) — hidden behind it',
       );
 
+      // The surface must cover the inset area while the keyboard animates in;
+      // transparent padding here exposes the dark modal barrier as a gap.
+      final sheetSurface = find.ancestor(
+        of: fieldFinder,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Container &&
+              widget.decoration is BoxDecoration &&
+              (widget.decoration! as BoxDecoration).borderRadius ==
+                  const BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+      );
+      expect(sheetSurface, findsOneWidget);
+      expect(tester.getRect(sheetSurface).bottom, closeTo(screenHeight, 1));
+
       final cancelButtonRect = tester.getRect(find.text('إلغاء'));
       expect(cancelButtonRect.top, greaterThanOrEqualTo(0));
       expect(
@@ -272,6 +290,52 @@ void main() {
       final bidButtonRect = tester.getRect(find.text('زايد الآن'));
       expect(bidButtonRect.top, greaterThanOrEqualTo(0));
       expect(bidButtonRect.bottom, lessThanOrEqualTo(visibleBottom + 1));
+
+      // Hiding the keyboard while the sheet remains open must reclaim its
+      // full height through the same MediaQuery wrapper used by main.dart.
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getRect(find.text('زايد الآن')).bottom,
+        closeTo(bidButtonBeforeKeyboard.bottom, 1),
+      );
+
+      // On a taller phone the action row should sit close to the keyboard,
+      // without a large empty strip below it.
+      tester.view.physicalSize = const Size(860, 1912);
+      await tester.pumpAndSettle();
+      final tallBidButtonBeforeKeyboard = tester
+          .getRect(find.text('زايد الآن'))
+          .bottom;
+      // Some Android windows shrink from 956 to 680 logical pixels while
+      // also reporting a 276-pixel keyboard inset.
+      tester.view.physicalSize = const Size(860, 1360);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 552);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final keyboardTop = 956.0 - 276.0;
+      final gapBelowActions =
+          keyboardTop - tester.getRect(find.text('زايد الآن')).bottom;
+      expect(gapBelowActions, greaterThanOrEqualTo(0));
+      expect(gapBelowActions, lessThan(48));
+      final amountFieldTop = tester.getRect(fieldFinder).top;
+      final bidChips = find.byWidgetPredicate(
+        (widget) =>
+            widget is ListView && widget.scrollDirection == Axis.horizontal,
+      );
+      expect(bidChips, findsOneWidget);
+      expect(tester.getRect(bidChips).bottom, lessThan(amountFieldTop));
+      expect(tester.getRect(find.text('مزايدة عادية')).top, greaterThan(0));
+      tester.view.physicalSize = const Size(860, 1912);
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      expect(
+        tester.getRect(find.text('زايد الآن')).bottom,
+        closeTo(tallBidButtonBeforeKeyboard, 1),
+      );
+      tester.view.physicalSize = const Size(780, 1600);
+      await tester.pumpAndSettle();
 
       // Closing the sheet while the amount field owns focus must dismiss the
       // keyboard; once its inset clears, the page fills the screen again.
@@ -290,13 +354,16 @@ void main() {
       // path as the Cancel button.
       await tester.tap(find.text('Open bid sheet'));
       await tester.pumpAndSettle();
-      tester.view.viewInsets = const FakeViewPadding(bottom: 600);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 900);
       await tester.pumpAndSettle();
       await tester.tapAt(const Offset(5, 5));
-      await tester.pumpAndSettle();
-      expect(tester.testTextInput.isVisible, isFalse);
+      // Let keyboard metrics change during the route's dismissal animation.
+      tester.view.viewInsets = const FakeViewPadding(bottom: 450);
+      await tester.pump();
       tester.view.resetViewInsets();
       await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(tester.testTextInput.isVisible, isFalse);
       expect(find.text('تقديم مزايدة'), findsNothing);
 
       // Tear down the tree so timers created inside (e.g. the end-countdown

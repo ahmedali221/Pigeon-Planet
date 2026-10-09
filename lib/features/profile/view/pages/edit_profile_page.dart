@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../../core/constants/app_colors.dart';
+import '../../../../../core/constants/app_countries.dart';
 import '../../../../../core/currency/currency_catalog.dart';
 import '../../../../../core/currency/currency_cubit.dart';
 import '../../../../../core/services/permission_service.dart';
@@ -44,7 +45,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
     _cityCtrl = TextEditingController(text: profile.city ?? '');
     _selectedCountry = profile.country.isNotEmpty
         ? profile.country
-        : ProfileModel.countryCodes.first;
+        : AppCountries.all.first.code;
     _selectedCurrency = profile.currency.isNotEmpty
         ? profile.currency
         : ProfileModel.countryCurrency[_selectedCountry] ?? '';
@@ -387,11 +388,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       hint: AppLocalizations.of(context).akhtrDwltk,
                       icon: Icons.flag_outlined,
                     ),
-                    items: ProfileModel.countryCodes.map((code) {
-                      final name = _countryNameFor(context, code);
+                    items: AppCountries.all.map((c) {
                       return DropdownMenuItem(
-                        value: code,
-                        child: Text('$name ($code)'),
+                        value: c.code,
+                        child: Text('${c.flag} ${c.displayName} (${c.code})'),
                       );
                     }).toList(),
                     onChanged: isBusy
@@ -650,27 +650,3 @@ class _LoftNameEditHint extends StatelessWidget {
   }
 }
 
-String _countryNameFor(BuildContext context, String code) {
-  final names = {
-    'EG': AppLocalizations.of(context).msr,
-    'SA': AppLocalizations.of(context).alsawdya,
-    'AE': AppLocalizations.of(context).alimarat,
-    'KW': AppLocalizations.of(context).alkwyt,
-    'QA': AppLocalizations.of(context).qtr,
-    'BH': AppLocalizations.of(context).albhryn,
-    'OM': AppLocalizations.of(context).aman,
-    'JO': AppLocalizations.of(context).alardn,
-    'IQ': AppLocalizations.of(context).alaraq,
-    'LB': AppLocalizations.of(context).lbnan,
-    'SY': AppLocalizations.of(context).swrya,
-    'PS': AppLocalizations.of(context).flstyn,
-    'YE': AppLocalizations.of(context).alymn,
-    'MA': AppLocalizations.of(context).almghrb,
-    'TN': AppLocalizations.of(context).twns,
-    'DZ': AppLocalizations.of(context).aljzayr,
-    'LY': AppLocalizations.of(context).lybya,
-    'SD': AppLocalizations.of(context).alswdan,
-    'TR': AppLocalizations.of(context).trkya,
-  };
-  return names[code] ?? code;
-}

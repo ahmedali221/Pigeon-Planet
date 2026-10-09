@@ -378,7 +378,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get discountGrantsPersonalHint =>
-      'These are your own personal rewards (from the Lucky Wheel, raffles, or prizes) — not a discount set by the seller for this item. Each reward can only be used once.';
+      'These are your own personal rewards (from the Lucky Wheel, raffles, or prizes) — not a discount set by the seller for this item. Usable only on: Electronic Clock orders, or Packages & Subscriptions. Not usable on market, auctions, or any other purchase. Each reward can only be used once.';
 
   @override
   String discountOfferValueOff(String value) {
@@ -468,6 +468,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sponsored => 'Sponsored';
+
+  @override
+  String get presentedBy => 'Presented by';
 
   @override
   String get mySponsors => 'My Sponsors';
@@ -1172,7 +1175,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chooseSeason => 'Choose Season';
 
   @override
-  String get speedUnit => 'm/s';
+  String get speedUnit => 'm/min';
 
   @override
   String get distanceKmUnit => 'km';
@@ -1239,7 +1242,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordHint => 'At least 8 characters, letters and numbers';
 
   @override
-  String get passwordHelper => 'At least 8 characters. Can\'t be numbers only';
+  String get passwordHelper =>
+      '• At least 8 characters\n• Not numbers only\n• Can\'t match your username';
 
   @override
   String get confirmPasswordHint => 'Re-enter your password to confirm';
@@ -3671,7 +3675,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alfya => 'Category';
 
   @override
-  String get buyer2 => 'Buyer number';
+  String get buyer2 => 'Buyer name';
 
   @override
   String get auction10 => 'Auction lot number';
@@ -4767,6 +4771,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get passwordsDoNotMatchError => 'Passwords do not match';
+
+  @override
+  String get passwordSameAsUsernameError =>
+      'Password cannot be the same as or contain your username';
 
   @override
   String get invalidPhoneError => 'Invalid phone number';
@@ -7865,6 +7873,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get advertiseChatInquiryTitle => 'Advertising inquiry';
 
   @override
+  String get advertiseMockupPromoBanner =>
+      '🏆 Special discount on pigeon racing supplies — order now';
+
+  @override
+  String get advertiseMockupAdLabel => 'Ad';
+
+  @override
+  String get advertiseMockupYourAdHere => 'Your ad here';
+
+  @override
+  String get advertiseMockupActiveAuctions => '🏆 Active Auctions';
+
+  @override
+  String get advertiseMockupSupplementTitle => 'Professional bird supplements';
+
+  @override
+  String get advertiseMockupSupplementSub => 'Best products for your races';
+
+  @override
+  String get advertiseMockupProducts => '🛒 Products';
+
+  @override
+  String get advertiseMockupMedicineTitle => 'Correct loft medicine';
+
+  @override
+  String get advertiseMockupMedicineSub => 'Now available in the app';
+
+  @override
+  String get advertiseMockupStationTitle => 'Professional bird station';
+
+  @override
+  String get advertiseMockupStationSub =>
+      'Everything you need for your races in one place';
+
+  @override
+  String get advertiseMockupPrice1 => '2,500 EGP';
+
+  @override
+  String get advertiseMockupPrice2 => '4,800 EGP';
+
+  @override
   String get packageScopeTitle => 'Package scope';
 
   @override
@@ -7901,4 +7950,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get instagramLabel => 'Instagram';
+
+  @override
+  String get chooseExportScope => 'Choose export scope';
+
+  @override
+  String get exportScopeTopTen => 'Top 10 only';
+
+  @override
+  String get exportScopeCurrentTable => 'Current table';
 }

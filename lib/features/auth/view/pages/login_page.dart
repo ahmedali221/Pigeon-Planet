@@ -24,18 +24,23 @@ class _DemoAccount {
   final String role;
 }
 
+// Each of these 3 accounts has both a Seller room and a Customer profile,
+// plus an active account-wide discount grant (so the "My Offers" page and
+// every app-controlled purchase picker show a real discount regardless of
+// which role button is tapped) — seeded directly on server3, not via
+// seed_full (that account range squats real QA-test data on this box).
 List<_DemoAccount> _demoAccounts(AppLocalizations l) => [
-  _DemoAccount(label: l.egpigeonsPigeons(l.buyerRole), phone: '+201000000001', role: 'customer'),
+  _DemoAccount(label: l.egpigeonsPigeons(l.buyerRole), phone: '+201000000011', role: 'customer'),
   _DemoAccount(label: l.gulfWings(l.buyerRole), phone: '+201000000002', role: 'customer'),
   _DemoAccount(label: l.dohaPigeons(l.buyerRole), phone: '+201000000005', role: 'customer'),
-  _DemoAccount(label: l.egpigeonsPigeons2(l.sellerRole), phone: '+201000000001', role: 'seller'),
+  _DemoAccount(label: l.egpigeonsPigeons2(l.sellerRole), phone: '+201000000011', role: 'seller'),
   _DemoAccount(label: l.gulfWings2(l.sellerRole), phone: '+201000000002', role: 'seller'),
   _DemoAccount(label: l.dohaPigeons2(l.sellerRole), phone: '+201000000005', role: 'seller'),
 ];
 
 class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
-  final _phoneCtrl = TextEditingController(text: '+201000000001');
+  final _phoneCtrl = TextEditingController(text: '+201000000011');
   final _passwordCtrl = TextEditingController(text: 'Test@1234');
 
   void _fillDemo(_DemoAccount account) {

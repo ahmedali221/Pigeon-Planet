@@ -402,19 +402,19 @@ class _DetailsCard extends StatelessWidget {
               value: request.categoryLabel,
             ),
           ],
-          if (request.buyerProfileId != null) ...[
+          if (request.buyerName != null && request.buyerName!.isNotEmpty) ...[
             Divider(height: 1, indent: 16, endIndent: 16),
             _Row(
               icon: Icons.person_outline_rounded,
               label: AppLocalizations.of(context).buyer2,
-              value: '#${request.buyerProfileId}',
+              value: request.buyerName!,
             ),
           ],
           if (request.buyerPhone != null && request.buyerPhone!.isNotEmpty) ...[
             Divider(height: 1, indent: 16, endIndent: 16),
             _Row(
               icon: Icons.phone_outlined,
-              label: AppLocalizations.of(context).buyer2,
+              label: localizedText(ar: 'رقم الهاتف', en: 'Phone'),
               value: request.buyerPhone!,
             ),
           ],

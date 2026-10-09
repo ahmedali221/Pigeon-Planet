@@ -106,7 +106,7 @@ class _RequestAddonPageState extends State<RequestAddonPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        widget.addOn.name,
+                        widget.addOn.localizedName,
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -116,7 +116,7 @@ class _RequestAddonPageState extends State<RequestAddonPage> {
                       if (widget.addOn.description.isNotEmpty) ...[
                         const SizedBox(height: 4),
                         Text(
-                          widget.addOn.description,
+                          widget.addOn.localizedDescription,
                           style: const TextStyle(
                             fontSize: 12,
                             color: AppColors.textSecondary,

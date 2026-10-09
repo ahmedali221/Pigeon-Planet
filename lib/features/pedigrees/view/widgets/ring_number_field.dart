@@ -221,7 +221,7 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
               .where(
                 (c) =>
                     c.code.toLowerCase().contains(q) ||
-                    c.nameAr.toLowerCase().contains(q),
+                    c.displayName.toLowerCase().contains(q),
               )
               .toList();
 
@@ -270,7 +270,7 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
                       style: const TextStyle(fontSize: 22),
                     ),
                     title: Text(
-                      c.nameAr,
+                      c.displayName,
                       style: const TextStyle(fontSize: 14),
                       textAlign: TextAlign.start,
                     ),

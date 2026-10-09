@@ -25,6 +25,7 @@ import 'core/services/app_lifecycle_service.dart';
 import 'core/services/local_notification_service.dart';
 import 'core/services/permission_service.dart';
 import 'core/widgets/app_error_handler.dart';
+import 'core/widgets/responsive_media_query.dart';
 import 'core/locale/localized_text.dart';
 
 void main() async {
@@ -69,7 +70,10 @@ void main() async {
       // in-app language toggle a no-op for every AppLocalizations string.
       enabled:
           !kReleaseMode &&
-          (kIsWeb || Platform.isWindows || Platform.isMacOS || Platform.isLinux),
+          (kIsWeb ||
+              Platform.isWindows ||
+              Platform.isMacOS ||
+              Platform.isLinux),
       builder: (context) => const PigeonPlanetApp(),
     ),
   );
@@ -115,39 +119,12 @@ class PigeonPlanetApp extends StatelessWidget {
               GlobalCupertinoLocalizations.delegate,
             ],
             routerConfig: AppRouter.router,
-            // Scale all text relative to the 390-dp design baseline.
-            // A base factor of 0.90 keeps fonts compact; the screen-width
-            // ratio makes them responsive; the system scale respects
-            // accessibility settings.
-            builder: (context, child) {
-              // Narrow dependency on purpose: MediaQuery.of(context) would
-              // rebuild this whole subtree (every route/dialog in the
-              // Overlay included) on ANY MediaQueryData change, e.g. the
-              // keyboard showing/hiding. That previously tore down dialogs
-              // mid-dismiss (disposed TextEditingController used by a
-              // still-rebuilding TextField) and corrupted this MediaQuery's
-              // own dependent tracking. sizeOf/textScalerOf only rebuild
-              // when those specific aspects actually change.
-              final size = MediaQuery.sizeOf(context);
-              final systemScale = MediaQuery.textScalerOf(context).scale(1.0);
-              final screenScale = (size.width / 390.0).clamp(0.82, 1.18);
-              const baseReduction = 0.90;
-              final combined = (systemScale * screenScale * baseReduction)
-                  .clamp(0.70, 1.25);
-              // Read the ambient data without MediaQuery.of(context) here —
-              // that call would re-subscribe to every MediaQueryData field
-              // (defeating the narrow sizeOf/textScalerOf reads above).
-              final ambientData = context
-                  .getInheritedWidgetOfExactType<MediaQuery>()!
-                  .data;
-              final scaled = MediaQuery(
-                data: ambientData.copyWith(
-                  textScaler: TextScaler.linear(combined),
-                ),
-                child: child!,
-              );
-              return DevicePreview.appBuilder(context, scaled);
-            },
+            // Keep the Navigator child stable while the inner MediaQuery
+            // forwards keyboard metrics and applies the app's text scale.
+            builder: (context, child) => DevicePreview.appBuilder(
+              context,
+              ResponsiveMediaQuery(child: child!),
+            ),
           );
         },
       ),

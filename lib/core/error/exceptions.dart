@@ -52,6 +52,19 @@ class ServerException extends ApiException {
       : super(messageEn: messageEn, statusCode: 500);
 }
 
+/// Thrown only by the register→auto-login flow: the registration POST
+/// already committed the account server-side, and just the follow-up
+/// login call failed (after a retry). Carries its own message so the UI
+/// never shows a plain "error" for an account that actually exists.
+class RegisteredButAutoLoginFailedException extends ApiException {
+  const RegisteredButAutoLoginFailedException()
+      : super(
+          'تم إنشاء حسابك بنجاح، برجاء تسجيل الدخول يدوياً',
+          messageEn:
+              'Your account was created successfully. Please log in manually.',
+        );
+}
+
 class NetworkException extends ApiException {
   const NetworkException([
     String super.message = 'تحقق من اتصالك بالإنترنت',

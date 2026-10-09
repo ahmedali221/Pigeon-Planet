@@ -41,7 +41,9 @@ class RaceResultsTable extends StatelessWidget {
               SizedBox(
                 width: 36,
                 child: Text(
-                  l.rankLabel,
+                  _isOlr
+                      ? localizedText(ar: 'ترتيب الطير', en: 'Bird Rank')
+                      : l.rankLabel,
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
@@ -54,7 +56,9 @@ class RaceResultsTable extends StatelessWidget {
               Expanded(
                 flex: 3,
                 child: Text(
-                  l.migratedText201,
+                  _isOlr
+                      ? localizedText(ar: 'اسم صاحب الطير / دبلة الطير', en: 'Loft Owner / Ring')
+                      : l.migratedText201,
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
@@ -67,7 +71,7 @@ class RaceResultsTable extends StatelessWidget {
                 flex: 2,
                 child: Text(
                   _isOlr
-                      ? localizedText(ar: 'الفارق الزمني', en: 'Time diff')
+                      ? localizedText(ar: 'الوقت المسغرق', en: 'Time diff')
                       : l.migratedText202,
                   style: TextStyle(
                     color: Colors.white,
@@ -156,8 +160,8 @@ class RaceResultsTable extends StatelessWidget {
                       children: [
                         Text(
                           localizedText(
-                              ar: '${r.speed.toStringAsFixed(2)} م/ث',
-                              en: '${r.speed.toStringAsFixed(2)} m/s'),
+                              ar: '${r.speed.toStringAsFixed(2)} م/د',
+                              en: '${r.speed.toStringAsFixed(2)} m/min'),
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
@@ -232,10 +236,10 @@ class RaceResultsTable extends StatelessWidget {
   String? _olrMetaLine(RaceResultModel r) {
     final parts = <String>[];
     if (r.pointName?.isNotEmpty == true) {
-      parts.add(localizedText(ar: 'النقطة: ${r.pointName}', en: 'Point: ${r.pointName}'));
+      parts.add(localizedText(ar: 'إسم النقطة: ${r.pointName}', en: 'Point: ${r.pointName}'));
     }
     if (r.stationName?.isNotEmpty == true) {
-      parts.add(localizedText(ar: 'المحطة: ${r.stationName}', en: 'Station: ${r.stationName}'));
+      parts.add(localizedText(ar: 'إسم المحطة: ${r.stationName}', en: 'Station: ${r.stationName}'));
     }
     if (r.season != null) {
       parts.add(localizedText(ar: 'الموسم: ${r.season}', en: 'Season: ${r.season}'));
@@ -302,7 +306,7 @@ class _ClockingsList extends StatelessWidget {
                     if (isOlr && c.stationName?.isNotEmpty == true)
                       Text(
                         localizedText(
-                            ar: 'المحطة: ${c.stationName}',
+                            ar: 'إسم المحطة: ${c.stationName}',
                             en: 'Station: ${c.stationName}'),
                         style: const TextStyle(
                           fontSize: 11,

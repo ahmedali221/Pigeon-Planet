@@ -1,7 +1,7 @@
 class ApiConstants {
   ApiConstants._();
 
-  // static const String baseUrl = 'http://10.0.2.2:8000/api'; // TEMP: local demo
+  //   static const String baseUrl = 'http://10.0.2.2:8000/api'; // TEMP: local demo
   // static const String baseUrl = 'http://192.168.1.36:8000/api';   // real device (same Wi-Fi)
   // static const String baseUrl = 'http://127.0.0.1:8000/api';
   // static const String baseUrl = 'https://ppw-api.vercel.app/api';
@@ -200,6 +200,11 @@ class ApiConstants {
   static String cancelComplaint(int id) => '/complaints/$id/cancel/';
   static String reopenComplaint(int id) => '/complaints/$id/reopen/';
 
+  // ── Advertising ───────────────────────────────────────────────────────────
+  static const String adRequests = '/advertising/';
+  static String adRequestDetail(int id) => '/advertising/$id/';
+  static String adRequestMessages(int id) => '/advertising/$id/messages/';
+
   // ── Support ───────────────────────────────────────────────────────────────
   static const String supportContact = '/support/contact/';
   static const String supportMessages = '/support/messages/';
@@ -291,8 +296,7 @@ class ApiConstants {
   static const String subscriptionOtherProfileStatus =
       '/subscriptions/my-subscriptions/other-profile-status/';
   static const String subscriptionBackups = '/subscriptions/backups/';
-  static const String subscriptionExportExcel =
-      '/subscriptions/export/excel/';
+  static const String subscriptionExportExcel = '/subscriptions/export/excel/';
   static const String subscriptionAddOnRequests =
       '/subscriptions/my-subscription/addon-requests/';
 

@@ -377,7 +377,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get discountGrantsPersonalHint =>
-      'هذه مكافآت شخصية خاصة بحسابك (من عجلة الحظ أو السحوبات أو الجوائز)، وليست خصمًا حدده البائع لهذا العنصر. كل مكافأة تُستخدم لمرة واحدة فقط.';
+      'هذه مكافآت شخصية خاصة بحسابك (من عجلة الحظ أو السحوبات أو الجوائز)، وليست خصمًا حدده البائع لهذا العنصر. تُستخدم فقط على: الساعة الإلكترونية - الباقات والاشتراكات. لا يمكن استخدامها في السوق أو المزادات أو أي عملية شراء أخرى. كل مكافأة تُستخدم لمرة واحدة فقط.';
 
   @override
   String discountOfferValueOff(String value) {
@@ -467,6 +467,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sponsored => 'برعاية';
+
+  @override
+  String get presentedBy => 'مقدم من';
 
   @override
   String get mySponsors => 'رعاتي';
@@ -1161,7 +1164,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chooseSeason => 'اختر السيزون';
 
   @override
-  String get speedUnit => 'م/ث';
+  String get speedUnit => 'م/د';
 
   @override
   String get distanceKmUnit => 'كم';
@@ -1228,7 +1231,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get passwordHint => '8 أحرف على الأقل، أرقام وحروف';
 
   @override
-  String get passwordHelper => '8 أحرف على الأقل، ولا يمكن أن تكون أرقامًا فقط';
+  String get passwordHelper =>
+      '• 8 أحرف على الأقل\n• ليست أرقامًا فقط\n• غير مطابقة لاسم المستخدم';
 
   @override
   String get confirmPasswordHint => 'أعد كتابة كلمة المرور للتأكيد';
@@ -3638,7 +3642,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get alfya => 'الفئة';
 
   @override
-  String get buyer2 => 'رقم المشتري';
+  String get buyer2 => 'اسم المشتري';
 
   @override
   String get auction10 => 'رقم قطعة المزاد';
@@ -4730,6 +4734,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get passwordsDoNotMatchError => 'كلمتا المرور غير متطابقتين';
+
+  @override
+  String get passwordSameAsUsernameError =>
+      'كلمة المرور لا يمكن أن تطابق اسم المستخدم أو تحتويه';
 
   @override
   String get invalidPhoneError => 'رقم الهاتف غير صحيح';
@@ -7749,6 +7757,46 @@ class AppLocalizationsAr extends AppLocalizations {
   String get advertiseChatInquiryTitle => 'طلب إعلان';
 
   @override
+  String get advertiseMockupPromoBanner =>
+      '🏆 خصم خاص على مستلزمات سباقات الحمام — اطلب الآن';
+
+  @override
+  String get advertiseMockupAdLabel => 'إعلان';
+
+  @override
+  String get advertiseMockupYourAdHere => 'إعلانك هنا';
+
+  @override
+  String get advertiseMockupActiveAuctions => '🏆 المزادات النشطة';
+
+  @override
+  String get advertiseMockupSupplementTitle => 'مكملات الطيور الاحترافية';
+
+  @override
+  String get advertiseMockupSupplementSub => 'أفضل المنتجات لسباقاتك';
+
+  @override
+  String get advertiseMockupProducts => '🛒 المنتجات';
+
+  @override
+  String get advertiseMockupMedicineTitle => 'أدوية البيت الجوالة الصح';
+
+  @override
+  String get advertiseMockupMedicineSub => 'متوفر الآن في التطبيق';
+
+  @override
+  String get advertiseMockupStationTitle => 'محطة الطيور الاحترافية';
+
+  @override
+  String get advertiseMockupStationSub => 'كل ما تحتاجه لسباقاتك في مكان واحد';
+
+  @override
+  String get advertiseMockupPrice1 => '2,500 ج.م';
+
+  @override
+  String get advertiseMockupPrice2 => '4,800 ج.م';
+
+  @override
   String get packageScopeTitle => 'نطاق الباقة';
 
   @override
@@ -7785,4 +7833,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get instagramLabel => 'إنستجرام';
+
+  @override
+  String get chooseExportScope => 'اختر نطاق التصدير';
+
+  @override
+  String get exportScopeTopTen => 'أفضل 10 فقط';
+
+  @override
+  String get exportScopeCurrentTable => 'الجدول الحالي';
 }

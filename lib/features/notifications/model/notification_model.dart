@@ -68,6 +68,10 @@ enum NotificationType {
   pedigreeTemplateAccessGranted,
   pedigreeTemplateAccessRevoked,
   subscriptionTemplatesUpdated,
+  sellerFollowed,
+  adRequestCreated,
+  adRequestStatusUpdated,
+  adRequestMessageReceived,
   unknown,
 }
 
@@ -148,6 +152,12 @@ class NotificationModel {
         return NotificationType.complaintCreated;
       case 'complaint_status_updated':
         return NotificationType.complaintStatusUpdated;
+      case 'ad_request_created':
+        return NotificationType.adRequestCreated;
+      case 'ad_request_status_updated':
+        return NotificationType.adRequestStatusUpdated;
+      case 'ad_request_message_received':
+        return NotificationType.adRequestMessageReceived;
       case 'cashback_earned':
         return NotificationType.cashbackEarned;
       case 'badge_awarded':
@@ -254,6 +264,8 @@ class NotificationModel {
         return NotificationType.pedigreeTemplateAccessRevoked;
       case 'subscription_templates_updated':
         return NotificationType.subscriptionTemplatesUpdated;
+      case 'seller_followed':
+        return NotificationType.sellerFollowed;
       default:
         return NotificationType.unknown;
     }

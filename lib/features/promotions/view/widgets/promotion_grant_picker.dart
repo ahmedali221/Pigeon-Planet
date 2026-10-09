@@ -18,10 +18,16 @@ class PromotionGrantPicker extends StatefulWidget {
     this.currency,
     this.isEligible,
     this.preferredGrantMatcher,
+    this.onGrantResolved,
   });
 
   final int? selectedGrantId;
   final ValueChanged<int?> onSelected;
+
+  /// Fired alongside [onSelected] with the full grant object (or null) —
+  /// lets the caller read the offer's value/type to show a live
+  /// price-after-discount preview without re-fetching the grants list.
+  final ValueChanged<UserPromotionGrantModel?>? onGrantResolved;
 
   /// When set, grants whose offer is scoped to a different currency are
   /// hidden — a lightweight client-side pre-filter; the backend always
@@ -83,7 +89,9 @@ class _PromotionGrantPickerState extends State<PromotionGrantPicker> {
         if (widget.selectedGrantId != null &&
             !grants.any((g) => g.id == widget.selectedGrantId)) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) widget.onSelected(null);
+            if (!mounted) return;
+            widget.onSelected(null);
+            widget.onGrantResolved?.call(null);
           });
         }
         if (!_autoSelectAttempted &&
@@ -95,7 +103,9 @@ class _PromotionGrantPickerState extends State<PromotionGrantPicker> {
               .firstOrNull;
           if (preferred != null) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) widget.onSelected(preferred.id);
+              if (!mounted) return;
+              widget.onSelected(preferred.id);
+              widget.onGrantResolved?.call(preferred);
             });
           }
         }
@@ -133,7 +143,10 @@ class _PromotionGrantPickerState extends State<PromotionGrantPicker> {
               _OptionTile(
                 label: l.noDiscountOptionLabel,
                 selected: widget.selectedGrantId == null,
-                onTap: () => widget.onSelected(null),
+                onTap: () {
+                  widget.onSelected(null);
+                  widget.onGrantResolved?.call(null);
+                },
               ),
               for (final g in grants)
                 _OptionTile(
@@ -141,7 +154,10 @@ class _PromotionGrantPickerState extends State<PromotionGrantPicker> {
                       ? l.discountOfferValueOff(g.discountValueLabel!)
                       : g.displayTitle,
                   selected: widget.selectedGrantId == g.id,
-                  onTap: () => widget.onSelected(g.id),
+                  onTap: () {
+                    widget.onSelected(g.id);
+                    widget.onGrantResolved?.call(g);
+                  },
                 ),
             ],
           ),

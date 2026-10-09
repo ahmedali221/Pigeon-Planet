@@ -13,6 +13,7 @@ abstract class SubscriptionPackagesRemoteDataSource {
     int packageId, {
     PlatformFile? proofFile,
     bool usePoints = false,
+    int? promotionGrantId,
   });
   Future<PendingSellerPackageModel?> fetchPendingPackage();
   Future<void> cancelPackage(int id);
@@ -69,6 +70,7 @@ class RealSubscriptionPackagesRemoteDataSource
     int packageId, {
     PlatformFile? proofFile,
     bool usePoints = false,
+    int? promotionGrantId,
   }) async {
     if (usePoints) {
       await _dio.post(
@@ -92,7 +94,11 @@ class RealSubscriptionPackagesRemoteDataSource
     }
     await _dio.post(
       ApiConstants.mySellerPackages,
-      data: {'package_id': packageId, 'payment_proof': proofUrl},
+      data: {
+        'package_id': packageId,
+        'payment_proof': proofUrl,
+        if (promotionGrantId != null) 'promotion_grant_id': promotionGrantId,
+      },
     );
   }
 

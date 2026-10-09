@@ -11,6 +11,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/services/cloudinary_service.dart';
 import '../../../../core/services/permission_service.dart';
+import '../../../promotions/model/user_promotion_grant_model.dart';
 import '../../../promotions/view/widgets/promotion_grant_picker.dart';
 import '../../model/electronic_clock_model.dart';
 import '../../viewmodel/clocks_bloc.dart';
@@ -606,6 +607,7 @@ class _OrderSheet extends StatefulWidget {
 class _OrderSheetState extends State<_OrderSheet> {
   int _quantity = 1;
   int? _selectedGrantId;
+  UserPromotionGrantModel? _selectedGrant;
   final _noteController = TextEditingController();
 
   @override
@@ -615,6 +617,8 @@ class _OrderSheetState extends State<_OrderSheet> {
   }
 
   double get _total => widget.clock.price * _quantity;
+
+  double? get _discountedTotal => _selectedGrant?.finalAmountAfter(_total);
 
   @override
   Widget build(BuildContext context) {
@@ -694,12 +698,28 @@ class _OrderSheetState extends State<_OrderSheet> {
                                 fontSize: 11, color: AppColors.textHint)),
                         PriceText(
                           _total,
-                          style: const TextStyle(
-                            fontSize: 18,
+                          style: TextStyle(
+                            fontSize: _discountedTotal != null ? 13 : 18,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.primary,
+                            color: _discountedTotal != null
+                                ? AppColors.textSecondary
+                                : AppColors.primary,
+                            decoration: _discountedTotal != null
+                                ? TextDecoration.lineThrough
+                                : null,
                           ),
                         ),
+                        if (_discountedTotal != null) ...[
+                          const SizedBox(height: 2),
+                          PriceText(
+                            _discountedTotal!,
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.success,
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -744,6 +764,7 @@ class _OrderSheetState extends State<_OrderSheet> {
               PromotionGrantPicker(
                 selectedGrantId: _selectedGrantId,
                 onSelected: (id) => setState(() => _selectedGrantId = id),
+                onGrantResolved: (grant) => setState(() => _selectedGrant = grant),
                 // ElectronicClock carries no currency of its own — only
                 // currency-unscoped grants (offer.currency == null) apply.
                 isEligible: (grant) =>

@@ -81,6 +81,7 @@ class PackagesBloc extends Bloc<PackagesEvent, PackagesState> {
         event.packageId,
         proofFile: event.proofFile,
         usePoints: event.usePoints,
+        promotionGrantId: event.promotionGrantId,
       );
       final pendingPackage = await _datasource.fetchPendingPackage();
       emit(state.copyWith(

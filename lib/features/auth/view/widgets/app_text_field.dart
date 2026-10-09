@@ -63,6 +63,7 @@ class AppTextField extends StatelessWidget {
           decoration: InputDecoration(
             hintText: hint,
             helperText: helperText,
+            helperMaxLines: helperText == null ? null : 5,
             suffixIcon: suffixIcon,
             prefixIcon: prefixIcon,
           ),

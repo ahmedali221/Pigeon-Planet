@@ -99,10 +99,8 @@ class CurrencyState extends Equatable {
     final symbol = isArabic ? info.symbolAr : info.symbolEn;
     final rounded = double.parse(amount.toStringAsFixed(info.decimalDigits));
     final isWhole = rounded == rounded.roundToDouble();
-    final number = NumberFormat.decimalPatternDigits(
-      locale: 'en',
-      decimalDigits: isWhole ? 0 : info.decimalDigits,
-    ).format(rounded);
+    final pattern = isWhole ? '0' : '0.${'0' * info.decimalDigits}';
+    final number = NumberFormat(pattern, 'en').format(rounded);
     return isArabic ? '$number $symbol' : '$symbol$number';
   }
 

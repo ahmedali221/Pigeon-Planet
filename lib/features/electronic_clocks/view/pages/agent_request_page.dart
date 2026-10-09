@@ -5,12 +5,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import 'package:country_state_picker/country_state_picker.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/services/cloudinary_service.dart';
 import '../../../../core/services/permission_service.dart';
 import '../../model/agent_request_model.dart';
 import '../../viewmodel/agent_request_bloc.dart';
+import '../widgets/localized_country_state_picker.dart';
 import 'package:pigeon_planet/l10n/app_localizations.dart';
 
 // ── Entry point ───────────────────────────────────────────────────────────────
@@ -631,7 +631,7 @@ class _FormStepState extends State<_FormStep> {
               const SizedBox(height: 12),
 
               // Cascading country → state/region pickers with bundled data.
-              CountryStatePicker(
+              LocalizedCountryStatePicker(
                 onCountryChanged: (country) => setState(() {
                   _selectedCountry = country;
                   _selectedGovernorate = null;

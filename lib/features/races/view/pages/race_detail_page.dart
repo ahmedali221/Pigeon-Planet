@@ -7,13 +7,14 @@ import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
 import '../../../../../core/utils/file_bytes_exporter.dart';
 import '../../../../../core/utils/repaint_boundary_exporter.dart';
-import '../../../../../core/widgets/export_logo_header.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../model/race_model.dart';
 import '../../model/race_results_pdf_builder.dart';
 import '../../model/races_repository.dart';
 import '../../viewmodel/races_bloc.dart';
+import '../widgets/race_results_export_view.dart';
 import '../widgets/race_results_table.dart';
+import 'race_results_pdf_preview_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
 
@@ -26,12 +27,17 @@ class RaceDetailPage extends StatefulWidget {
   State<RaceDetailPage> createState() => _RaceDetailPageState();
 }
 
+enum _ExportScope { topTen, all }
+
 class _RaceDetailPageState extends State<RaceDetailPage> {
   final _repaintKey = GlobalKey();
   bool _saving = false;
   bool _sharing = false;
   bool _pdfBusy = false;
-  bool _showExportBranding = false;
+  // Swaps the captured RepaintBoundary subtree to RaceResultsExportView for
+  // one frame — the image export renders that dedicated export layout
+  // (matches the PDF) instead of a screenshot of the normal browsing page.
+  bool _exportSnapshot = false;
 
   @override
   void initState() {
@@ -40,10 +46,10 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
   }
 
   Future<Uint8List?> _captureOrShowError() async {
-    setState(() => _showExportBranding = true);
+    setState(() => _exportSnapshot = true);
     await WidgetsBinding.instance.endOfFrame;
     final bytes = await RepaintBoundaryExporter.capture(_repaintKey);
-    if (mounted) setState(() => _showExportBranding = false);
+    if (mounted) setState(() => _exportSnapshot = false);
     if (bytes == null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context).migratedText199)),
@@ -128,43 +134,34 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
     return all;
   }
 
-  Future<void> _downloadPdf({required bool share}) async {
+  // Generation always lands on a preview page before anything is saved or
+  // shared — the user reviews the rendered PDF first, then picks save/share
+  // from there, instead of committing to a file blind.
+  Future<void> _generatePdfAndPreview(_ExportScope scope) async {
     if (_pdfBusy) return;
     final race = context.read<RacesBloc>().state.selectedRace;
     if (race == null) return;
     setState(() => _pdfBusy = true);
     try {
-      final results = await _fetchAllResults();
+      final allResults = await _fetchAllResults();
+      final results = scope == _ExportScope.topTen
+          ? allResults.take(10).toList()
+          : allResults;
       final bytes = await RaceResultsPdfBuilder.build(
         race: race,
         results: results,
         generatedAt: DateTime.now(),
       );
       if (!mounted) return;
-
-      if (share) {
-        await FileBytesExporter.share(
-          bytes,
-          fileName: 'race_${widget.raceId}',
-          extension: 'pdf',
-          mimeType: 'application/pdf',
-        );
-      } else {
-        final saved = await FileBytesExporter.saveAs(
-          bytes,
-          suggestedFileName: 'race_${widget.raceId}_${DateTime.now().millisecondsSinceEpoch}',
-          extension: 'pdf',
-        );
-        if (!mounted) return;
-        final l10n = AppLocalizations.of(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(saved ? l10n.saveSuccess : l10n.saveCancelled),
-            backgroundColor: saved ? Colors.green : null,
-            behavior: SnackBarBehavior.floating,
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => RaceResultsPdfPreviewPage(
+            bytes: bytes,
+            fileName: 'race_${widget.raceId}_${DateTime.now().millisecondsSinceEpoch}',
           ),
-        );
-      }
+        ),
+      );
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -175,9 +172,9 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
     }
   }
 
-  Future<void> _showPdfOptions() async {
+  Future<void> _showExportScopeSheet() async {
     final l10n = AppLocalizations.of(context);
-    await showModalBottomSheet<void>(
+    final scope = await showModalBottomSheet<_ExportScope>(
       context: context,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -186,26 +183,36 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ListTile(
-              leading: Icon(Icons.download_rounded, color: AppColors.primary),
-              title: Text(l10n.exportAsPdf),
-              onTap: () {
-                Navigator.pop(sheetContext);
-                _downloadPdf(share: false);
-              },
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                  l10n.chooseExportScope,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
             ),
             ListTile(
-              leading: Icon(Icons.share_rounded, color: AppColors.primary),
-              title: Text(l10n.share),
-              onTap: () {
-                Navigator.pop(sheetContext);
-                _downloadPdf(share: true);
-              },
+              leading: Icon(Icons.emoji_events_rounded, color: AppColors.primary),
+              title: Text(l10n.exportScopeTopTen),
+              onTap: () => Navigator.pop(sheetContext, _ExportScope.topTen),
+            ),
+            ListTile(
+              leading: Icon(Icons.table_rows_rounded, color: AppColors.primary),
+              title: Text(l10n.exportScopeCurrentTable),
+              onTap: () => Navigator.pop(sheetContext, _ExportScope.all),
             ),
           ],
         ),
       ),
     );
+    if (scope == null || !mounted) return;
+    await _generatePdfAndPreview(scope);
   }
 
   @override
@@ -226,7 +233,7 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
             children: [
               FloatingActionButton(
                 heroTag: 'race_detail_pdf',
-                onPressed: _pdfBusy ? null : _showPdfOptions,
+                onPressed: _pdfBusy ? null : _showExportScopeSheet,
                 backgroundColor: Colors.white,
                 foregroundColor: AppColors.primary,
                 child: _pdfBusy
@@ -299,11 +306,13 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
           }
           return RepaintBoundary(
             key: _repaintKey,
-            child: _RaceDetailBody(
-              race: race,
-              state: state,
-              showExportBranding: _showExportBranding,
-            ),
+            child: _exportSnapshot
+                ? RaceResultsExportView(
+                    race: race,
+                    results: state.detailResults,
+                    generatedAt: DateTime.now(),
+                  )
+                : _RaceDetailBody(race: race, state: state),
           );
         },
       ),
@@ -314,12 +323,10 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
 class _RaceDetailBody extends StatelessWidget {
   final RaceModel race;
   final RacesState state;
-  final bool showExportBranding;
 
   const _RaceDetailBody({
     required this.race,
     required this.state,
-    this.showExportBranding = false,
   });
 
   @override
@@ -330,7 +337,6 @@ class _RaceDetailBody extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (showExportBranding) const ExportLogoHeader(),
           _RaceInfoCard(race: race),
           SizedBox(height: 20),
           Text(

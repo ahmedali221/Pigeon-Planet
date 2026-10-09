@@ -54,6 +54,7 @@ class _BidSheet extends StatefulWidget {
 class _BidSheetState extends State<_BidSheet> {
   late final TextEditingController _ctrl;
   final _amountFocusNode = FocusNode();
+  double _maxViewportHeight = 0;
   String? _validationError;
 
   /// Per-bid payment-mode choice. Only relevant (and required) when the
@@ -275,10 +276,21 @@ class _BidSheetState extends State<_BidSheet> {
     ];
 
     final mediaQuery = MediaQuery.of(context);
-    final bottomInset = mediaQuery.viewInsets.bottom;
+    final viewportHeight = mediaQuery.size.height;
+    _maxViewportHeight = math.max(_maxViewportHeight, viewportHeight);
+    final keyboardInset = mediaQuery.viewInsets.bottom;
+    // Android can shrink the window and report a keyboard inset at the same
+    // time. Only move the sheet by the part not already removed by the resize.
+    final bottomInset = math.max(
+      0.0,
+      keyboardInset - (_maxViewportHeight - viewportHeight),
+    );
     final maxSheetHeight = math.max(
       0.0,
-      mediaQuery.size.height * 0.9 - bottomInset,
+      math.min(
+        _maxViewportHeight * 0.9,
+        viewportHeight - bottomInset - mediaQuery.padding.top,
+      ),
     );
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {

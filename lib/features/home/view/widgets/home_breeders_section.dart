@@ -381,7 +381,7 @@ class _BreederCard extends StatelessWidget {
                   ),
                 ),
 
-                Spacer(),
+                SizedBox(height: 14),
 
                 // ── Follow button ─────────────────────────────────────────────
                 Padding(

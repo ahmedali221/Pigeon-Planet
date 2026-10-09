@@ -52,6 +52,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthLoginRequested event,
     Emitter<AuthState> emit,
   ) async {
+    // Bloc's default event transformer runs same-type events concurrently,
+    // so a double-tap before the button's `isLoading` rebuild lands can
+    // dispatch this event twice and fire two overlapping network calls.
+    // Guard on the bloc's own state (set synchronously below) rather than
+    // relying on widget rebuild timing.
+    if (state is AuthLoading) return;
     emit(const AuthLoading());
     final result = await _repository.login(
       phoneNumber: event.phoneNumber,
@@ -67,6 +73,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthRegisterPersonalRequested event,
     Emitter<AuthState> emit,
   ) async {
+    if (state is AuthLoading) return;
     emit(const AuthLoading());
     final result = await _repository.registerPersonal(
       phoneNumber: event.phoneNumber,
@@ -86,6 +93,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthRegisterProviderRequested event,
     Emitter<AuthState> emit,
   ) async {
+    if (state is AuthLoading) return;
     emit(const AuthLoading());
     final result = await _repository.registerProvider(
       phoneNumber: event.phoneNumber,

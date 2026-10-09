@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
 import 'advertise_images.dart';
 
 /// Miniature "phone screenshot" previews shown inside each ad-placement
@@ -137,6 +138,7 @@ class MockupBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return _MockupCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -191,11 +193,11 @@ class MockupBanner extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        '🏆 خصم خاص على مستلزمات سباقات الحمام — اطلب الآن',
+                        l10n.advertiseMockupPromoBanner,
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
+                        style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -205,7 +207,7 @@ class MockupBanner extends StatelessWidget {
                         border: Border.all(color: _green),
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: const Text('إعلان', style: TextStyle(color: _green, fontSize: 7)),
+                      child: Text(l10n.advertiseMockupAdLabel, style: const TextStyle(color: _green, fontSize: 7)),
                     ),
                   ],
                 ),
@@ -216,10 +218,10 @@ class MockupBanner extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: const [
-                Text('إعلانك هنا', style: TextStyle(color: _green, fontSize: 8, fontWeight: FontWeight.bold)),
-                SizedBox(width: 4),
-                _PulseDot(color: _green, size: 6),
+              children: [
+                Text(l10n.advertiseMockupYourAdHere, style: const TextStyle(color: _green, fontSize: 8, fontWeight: FontWeight.bold)),
+                const SizedBox(width: 4),
+                const _PulseDot(color: _green, size: 6),
               ],
             ),
           ),
@@ -273,6 +275,7 @@ class MockupAuctions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return _MockupCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -281,16 +284,16 @@ class MockupAuctions extends StatelessWidget {
           Container(
             color: _green,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: const Text(
-              '🏆 المزادات النشطة',
-              style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+            child: Text(
+              l10n.advertiseMockupActiveAuctions,
+              style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
             ),
           ),
           Padding(
             padding: const EdgeInsets.all(8),
             child: Column(
               children: [
-                _AuctionRow(image: kAdvertisePigeonImage, price: '2,500 ج.م', time: '02:14:33'),
+                _AuctionRow(image: kAdvertisePigeonImage, price: l10n.advertiseMockupPrice1, time: '02:14:33'),
                 const SizedBox(height: 6),
                 _ringWrap(
                   radius: BorderRadius.circular(12),
@@ -303,18 +306,18 @@ class MockupAuctions extends StatelessWidget {
                         ),
                         child: Row(
                           children: [
-                            const Expanded(
+                            Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'مكملات الطيور الاحترافية',
-                                    style: TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w900),
+                                    l10n.advertiseMockupSupplementTitle,
+                                    style: const TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w900),
                                   ),
-                                  SizedBox(height: 2),
+                                  const SizedBox(height: 2),
                                   Text(
-                                    'أفضل المنتجات لسباقاتك',
-                                    style: TextStyle(color: Color(0xCCFFFFFF), fontSize: 7),
+                                    l10n.advertiseMockupSupplementSub,
+                                    style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 7),
                                   ),
                                 ],
                               ),
@@ -337,16 +340,16 @@ class MockupAuctions extends StatelessWidget {
                         color: const Color(0xFFFFFBEB),
                         padding: const EdgeInsets.symmetric(vertical: 2),
                         alignment: Alignment.center,
-                        child: const Text(
-                          'إعلانك هنا',
-                          style: TextStyle(color: Color(0xFFD97706), fontSize: 6, fontWeight: FontWeight.bold),
+                        child: Text(
+                          l10n.advertiseMockupYourAdHere,
+                          style: const TextStyle(color: Color(0xFFD97706), fontSize: 6, fontWeight: FontWeight.bold),
                         ),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 6),
-                _AuctionRow(image: kAdvertiseFlockImage, price: '4,800 ج.م', time: '05:42:11'),
+                _AuctionRow(image: kAdvertiseFlockImage, price: l10n.advertiseMockupPrice2, time: '05:42:11'),
               ],
             ),
           ),
@@ -404,6 +407,7 @@ class MockupStore extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return _MockupCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -412,9 +416,9 @@ class MockupStore extends StatelessWidget {
           Container(
             color: _green,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: const Text(
-              '🛒 المنتجات',
-              style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+            child: Text(
+              l10n.advertiseMockupProducts,
+              style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
             ),
           ),
           Padding(
@@ -467,18 +471,18 @@ class MockupStore extends StatelessWidget {
                           children: [
                             const Text('💊', style: TextStyle(fontSize: 22)),
                             const SizedBox(width: 8),
-                            const Expanded(
+                            Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'أدوية البيت الجوالة الصح',
-                                    style: TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w900),
+                                    l10n.advertiseMockupMedicineTitle,
+                                    style: const TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w900),
                                   ),
-                                  SizedBox(height: 2),
+                                  const SizedBox(height: 2),
                                   Text(
-                                    'متوفر الآن في التطبيق',
-                                    style: TextStyle(color: Color(0xFFE9D5FF), fontSize: 7),
+                                    l10n.advertiseMockupMedicineSub,
+                                    style: const TextStyle(color: Color(0xFFE9D5FF), fontSize: 7),
                                   ),
                                 ],
                               ),
@@ -491,9 +495,9 @@ class MockupStore extends StatelessWidget {
                         color: const Color(0xFFFAF5FF),
                         padding: const EdgeInsets.symmetric(vertical: 2),
                         alignment: Alignment.center,
-                        child: const Text(
-                          'إعلانك هنا',
-                          style: TextStyle(color: Color(0xFF9333EA), fontSize: 6, fontWeight: FontWeight.bold),
+                        child: Text(
+                          l10n.advertiseMockupYourAdHere,
+                          style: const TextStyle(color: Color(0xFF9333EA), fontSize: 6, fontWeight: FontWeight.bold),
                         ),
                       ),
                     ],
@@ -513,6 +517,7 @@ class MockupHome extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return _MockupCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -566,20 +571,20 @@ class MockupHome extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const Positioned(
+                    Positioned(
                       bottom: 6,
                       right: 6,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Text(
-                            'محطة الطيور الاحترافية',
-                            style: TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w900),
+                            l10n.advertiseMockupStationTitle,
+                            style: const TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w900),
                           ),
-                          SizedBox(height: 2),
+                          const SizedBox(height: 2),
                           Text(
-                            'كل ما تحتاجه لسباقاتك في مكان واحد',
-                            style: TextStyle(color: Color(0xB3FFFFFF), fontSize: 6),
+                            l10n.advertiseMockupStationSub,
+                            style: const TextStyle(color: Color(0xB3FFFFFF), fontSize: 6),
                           ),
                         ],
                       ),
@@ -593,9 +598,9 @@ class MockupHome extends StatelessWidget {
                           color: _green,
                           borderRadius: BorderRadius.circular(4),
                         ),
-                        child: const Text(
-                          'إعلانك هنا',
-                          style: TextStyle(color: Colors.white, fontSize: 6, fontWeight: FontWeight.bold),
+                        child: Text(
+                          l10n.advertiseMockupYourAdHere,
+                          style: const TextStyle(color: Colors.white, fontSize: 6, fontWeight: FontWeight.bold),
                         ),
                       ),
                     ),

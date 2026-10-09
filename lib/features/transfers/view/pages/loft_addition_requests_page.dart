@@ -58,6 +58,7 @@ class _LoftAdditionRequestsViewState extends State<_LoftAdditionRequestsView>
 
   void _onTabChanged() {
     if (_tabController.indexIsChanging) return;
+    setState(() {});
     context.read<LoftAdditionRequestsBloc>().add(
       LoftAdditionRequestsLoadRequested(
         role: _tabController.index == 0 ? 'incoming' : 'sent',

@@ -173,7 +173,10 @@ class _RegisterPersonalPageState extends State<RegisterPersonalPage> {
                       hint: l.passwordHint,
                       helperText: l.passwordHelper,
                       controller: _passwordCtrl,
-                      validator: AppValidators.password(context),
+                      validator: AppValidators.password(
+                        context,
+                        getUsername: () => _usernameCtrl.text,
+                      ),
                     ),
 
                     const SizedBox(height: 16),

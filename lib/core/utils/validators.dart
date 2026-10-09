@@ -23,11 +23,24 @@ class AppValidators {
     };
   }
 
-  static String? Function(String?) password(BuildContext context) {
+  static String? Function(String?) password(
+    BuildContext context, {
+    String Function()? getUsername,
+  }) {
     final l = AppLocalizations.of(context);
     return (value) {
       if (value == null || value.trim().isEmpty) return l.fieldRequiredError;
-      if (value.length < 8) return l.passwordTooShortError;
+      final v = value.trim();
+      if (v.length < 8) return l.passwordTooShortError;
+      if (RegExp(r'^\d+$').hasMatch(v)) return l.passwordAllNumericError;
+      final username = getUsername?.call().trim() ?? '';
+      if (username.isNotEmpty) {
+        final a = v.toLowerCase();
+        final b = username.toLowerCase();
+        if (a == b || a.contains(b) || b.contains(a)) {
+          return l.passwordSameAsUsernameError;
+        }
+      }
       return null;
     };
   }
@@ -62,7 +75,9 @@ class AppValidators {
       final v = value.trim();
       if (v.length < 3) return l.usernameTooShortError;
       if (v.length > 150) return l.usernameTooLongError;
-      if (!RegExp(r'^[\w.@+\-]+$').hasMatch(v)) return l.usernameInvalidCharsError;
+      if (!RegExp(r'^[\p{L}\p{N}_.@+\-]+$', unicode: true).hasMatch(v)) {
+        return l.usernameInvalidCharsError;
+      }
       return null;
     };
   }

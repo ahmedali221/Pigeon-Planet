@@ -4,17 +4,21 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/locale/localized_text.dart';
 import '../../../../core/widgets/file_source_sheet.dart';
+import '../../../../core/widgets/price_text.dart';
 import '../../../../shared/widgets/payment_method_selector.dart';
+import '../../../promotions/model/user_promotion_grant_model.dart';
 import '../../../promotions/view/widgets/promotion_grant_picker.dart';
 import 'package:pigeon_planet/l10n/app_localizations.dart';
 
 class PointPurchaseProofSheet extends StatefulWidget {
+  final double priceEgp;
   final Map<String, String> paymentMethods;
   final void Function(PlatformFile? file, String? paymentMethod, int? promotionGrantId)
   onConfirm;
 
   const PointPurchaseProofSheet({
     super.key,
+    required this.priceEgp,
     required this.paymentMethods,
     required this.onConfirm,
   });
@@ -28,6 +32,7 @@ class _PointPurchaseProofSheetState extends State<PointPurchaseProofSheet> {
   PlatformFile? _file;
   String? _selectedMethod;
   int? _selectedGrantId;
+  UserPromotionGrantModel? _selectedGrant;
 
   Future<void> _pick() async {
     final file = await FileSourceSheet.show(
@@ -44,6 +49,7 @@ class _PointPurchaseProofSheetState extends State<PointPurchaseProofSheet> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final discountedAmount = _selectedGrant?.finalAmountAfter(widget.priceEgp);
     return Padding(
       padding: EdgeInsets.fromLTRB(
         20,
@@ -66,6 +72,57 @@ class _PointPurchaseProofSheetState extends State<PointPurchaseProofSheet> {
             ),
           ),
           const SizedBox(height: 20),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppColors.pageBackground,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      localizedText(
+                        ar: discountedAmount != null ? 'السعر الأصلي' : 'المبلغ المطلوب',
+                        en: discountedAmount != null ? 'Original price' : 'Amount due',
+                      ),
+                      style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                    ),
+                    PriceText(
+                      widget.priceEgp,
+                      style: TextStyle(
+                        fontSize: discountedAmount != null ? 13 : 17,
+                        fontWeight: FontWeight.bold,
+                        color: discountedAmount != null ? AppColors.textSecondary : AppColors.primary,
+                        decoration: discountedAmount != null ? TextDecoration.lineThrough : null,
+                      ),
+                    ),
+                  ],
+                ),
+                if (discountedAmount != null) ...[
+                  const SizedBox(height: 6),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        localizedText(ar: 'المبلغ بعد الخصم', en: 'Amount after discount'),
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                      ),
+                      PriceText(
+                        discountedAmount,
+                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: AppColors.success),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
           SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,6 +157,10 @@ class _PointPurchaseProofSheetState extends State<PointPurchaseProofSheet> {
           PromotionGrantPicker(
             selectedGrantId: _selectedGrantId,
             onSelected: (id) => setState(() => _selectedGrantId = id),
+            onGrantResolved: (grant) => setState(() => _selectedGrant = grant),
+            isEligible: (grant) =>
+                grant.discountMinimumOrderPrice == null ||
+                widget.priceEgp >= grant.discountMinimumOrderPrice!,
           ),
           Text(
             l.paymentProofTitle,

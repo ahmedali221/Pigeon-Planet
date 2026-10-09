@@ -39,9 +39,10 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
   ) async {
     emit(state.copyWith(sellerId: event.sellerId, loading: true, clearError: true));
 
+    // Backend already scopes a room's public auction list to active-or-sold
+    // (excludes cancelled/closed/ended-unsold) — no status param needed.
     final auctionsFuture = _auctionsRepository.getRoomAuctions(
       ownerId: event.sellerId,
-      status: 'active',
     );
     final birdsFuture = _marketRepository.getProducts(
       'birds',

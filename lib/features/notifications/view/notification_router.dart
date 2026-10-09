@@ -13,6 +13,7 @@ import '../../cart/view/pages/order_detail_page.dart';
 import '../../cart/viewmodel/cart_bloc.dart';
 import '../../chat/view/pages/chat_room_page.dart';
 import '../../chat/viewmodel/chat_bloc.dart';
+import '../../advertise/view/pages/ad_request_detail_page.dart';
 import '../../complaints/view/pages/complaint_detail_page.dart';
 import '../../complaints/viewmodel/complaints_bloc.dart';
 import '../../complaints/viewmodel/complaints_event.dart';
@@ -289,6 +290,26 @@ class NotificationRouter {
           context,
           MaterialPageRoute(
             builder: (_) => _ComplaintLoaderPage(complaintId: complaintId),
+          ),
+        );
+        return true;
+
+      // ── طلب إعلان: حالة "قيد الانتظار/قيد المراجعة" إشعار ثابت بدون فتح شيء،
+      //    لا يوجد رد بعد ليُعرض. فتح التفاصيل فقط عند وجود رد فعلي (تم الرد/
+      //    مرفوض) أو رسالة جديدة من الإدارة ─────────────────────────────────
+      case NotificationType.adRequestCreated:
+      case NotificationType.adRequestStatusUpdated:
+      case NotificationType.adRequestMessageReceived:
+        final adRequestId = objectId;
+        if (adRequestId == null) return false;
+        if (type == NotificationType.adRequestStatusUpdated) {
+          final status = notification.metadata['status'] as String?;
+          if (status == 'pending' || status == 'in_review') return false;
+        }
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => AdRequestDetailPage(adRequestId: adRequestId),
           ),
         );
         return true;
