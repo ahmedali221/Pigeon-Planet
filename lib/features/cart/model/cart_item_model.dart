@@ -10,6 +10,7 @@ class CartItemModel extends Equatable {
   final double unitPrice;
   final String currency;
   final double total;
+  final int availableCount;
   final DateTime? created;
   final DateTime? modified;
 
@@ -23,6 +24,7 @@ class CartItemModel extends Equatable {
     required this.unitPrice,
     required this.currency,
     required this.total,
+    required this.availableCount,
     this.created,
     this.modified,
   });
@@ -37,6 +39,7 @@ class CartItemModel extends Equatable {
     unitPrice: double.tryParse(json['unit_price']?.toString() ?? '') ?? 0.0,
     currency: json['currency'] as String,
     total: double.tryParse(json['total']?.toString() ?? '') ?? 0.0,
+    availableCount: json['available_count'] as int? ?? 0,
     created: DateTime.tryParse(json['created'] as String? ?? ''),
     modified: DateTime.tryParse(json['modified'] as String? ?? ''),
   );
@@ -52,6 +55,7 @@ class CartItemModel extends Equatable {
     unitPrice,
     currency,
     total,
+    availableCount,
     created,
     modified,
   ];

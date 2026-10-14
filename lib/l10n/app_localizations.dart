@@ -2600,6 +2600,12 @@ abstract class AppLocalizations {
   /// **'توفير {amount} ج.م'**
   String savingsAmount(String amount);
 
+  /// No description provided for @switchedToLoft.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التبديل إلى {name}'**
+  String switchedToLoft(String name);
+
   /// No description provided for @discountPercent.
   ///
   /// In ar, this message translates to:
@@ -14665,6 +14671,132 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الجدول الحالي'**
   String get exportScopeCurrentTable;
+
+  /// Market category: pigeon supplies
+  ///
+  /// In ar, this message translates to:
+  /// **'مستلزمات الحمام'**
+  String get marketCategorySupplies;
+
+  /// Market category: accessories
+  ///
+  /// In ar, this message translates to:
+  /// **'إكسسوارات'**
+  String get marketCategoryAccessories;
+
+  /// Market category: nutritional supplements
+  ///
+  /// In ar, this message translates to:
+  /// **'المكملات الغذائية'**
+  String get marketCategorySupplements;
+
+  /// Market category: feed and grains
+  ///
+  /// In ar, this message translates to:
+  /// **'الأعلاف والحبوب'**
+  String get marketCategoryFeeds;
+
+  /// Market category: pigeons for sale
+  ///
+  /// In ar, this message translates to:
+  /// **'حمام للبيع'**
+  String get marketCategoryBirdsForSale;
+
+  /// Seller product category badge: birds
+  ///
+  /// In ar, this message translates to:
+  /// **'طيور'**
+  String get sellerCategoryBirds;
+
+  /// Seller product category badge: supplies
+  ///
+  /// In ar, this message translates to:
+  /// **'مستلزمات'**
+  String get sellerCategorySupplies;
+
+  /// Seller product status badge: sold
+  ///
+  /// In ar, this message translates to:
+  /// **'مباع'**
+  String get sellerStatusSold;
+
+  /// Display name shown as the seller for products sold directly by the platform rather than an individual seller
+  ///
+  /// In ar, this message translates to:
+  /// **'متجر بيجن بلانيت'**
+  String get pigeonPlanetStoreLabel;
+
+  /// Section label in the seller product form for configuring accepted payment methods
+  ///
+  /// In ar, this message translates to:
+  /// **'طرق الدفع المتاحة للشراء'**
+  String get paymentMethodsForBuyersLabel;
+
+  /// Seller package points balance shown on the add/edit product form
+  ///
+  /// In ar, this message translates to:
+  /// **'{remaining} نقطة متبقية · تكلفة المنتج: {cost} نقطة'**
+  String packageRemainingPointsInfo(int remaining, int cost);
+
+  /// Home seller-products section: how many products are shown out of the total
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض {shown} من {total} منتج'**
+  String showingProductsCount(int shown, int total);
+
+  /// Home seller-products section: button to view all products with total count
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض جميع المنتجات ({count})'**
+  String showAllProductsCount(int count);
+
+  /// Confirmation dialog body when a seller deletes one of their products
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تريد حذف \"{title}\"؟'**
+  String deleteProductConfirm(String title);
+
+  /// Tab label on a breeder/seller profile page listing their other rooms
+  ///
+  /// In ar, this message translates to:
+  /// **'الغرف الأخرى'**
+  String get otherRoomsTab;
+
+  /// Profile page stat column label: count of active products
+  ///
+  /// In ar, this message translates to:
+  /// **'منتجات نشطة'**
+  String get activeProductsStatLabel;
+
+  /// Profile page stat column label: count of active birds
+  ///
+  /// In ar, this message translates to:
+  /// **'حمام نشط'**
+  String get activeBirdsStatLabel;
+
+  /// Profile page section title above the active-birds breakdown card
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الحمام النشط'**
+  String get activeBirdsBreakdownTitle;
+
+  /// Profile page stat column label: total bird count
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الحمام'**
+  String get totalBirdsStatLabel;
+
+  /// Profile page stat column label: birds listed on the market
+  ///
+  /// In ar, this message translates to:
+  /// **'حمام السوق'**
+  String get marketBirdsStatLabel;
+
+  /// Profile page stat column label: birds listed in auctions
+  ///
+  /// In ar, this message translates to:
+  /// **'حمام المزادات'**
+  String get auctionBirdsStatLabel;
 }
 
 class _AppLocalizationsDelegate

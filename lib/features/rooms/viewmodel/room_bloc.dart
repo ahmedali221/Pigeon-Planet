@@ -39,8 +39,12 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
   ) async {
     emit(state.copyWith(sellerId: event.sellerId, loading: true, clearError: true));
 
-    // Backend already scopes a room's public auction list to active-or-sold
-    // (excludes cancelled/closed/ended-unsold) — no status param needed.
+    // Backend scopes a room's public auction list to active-or-sold (excludes
+    // cancelled/closed/ended-unsold) — no status param needed. Sold-but-ended
+    // auctions are included as a trust signal, but this tab is literally
+    // labelled "Active Auctions" (see BreederProfilePage's stat + tab), so
+    // only auction.isActive rows belong here — matches the home feed card's
+    // active_auctions_count definition (status=active AND end_time in future).
     final auctionsFuture = _auctionsRepository.getRoomAuctions(
       ownerId: event.sellerId,
     );
@@ -61,7 +65,10 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
 
     if (state.sellerId != event.sellerId) return;
 
-    final activeAuctions = auctionsResult.getOrElse(() => const []);
+    final activeAuctions = auctionsResult
+        .getOrElse(() => const [])
+        .where((a) => a.isActive)
+        .toList();
     final fixedPriceBirds = birdsResult.getOrElse(() => const []);
     final products = <ProductModel>[
       for (final result in productsResults) ...result.getOrElse(() => const []),

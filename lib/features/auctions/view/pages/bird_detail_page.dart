@@ -43,19 +43,6 @@ class _BirdDetailPageState extends State<BirdDetailPage> {
   bool _isFavorite = false;
   bool _isDeleting = false;
 
-  String _fmt(double v) {
-    if (v == 0) return '0';
-    final s = v.toStringAsFixed(0);
-    final buf = StringBuffer();
-    int count = 0;
-    for (int i = s.length - 1; i >= 0; i--) {
-      if (count > 0 && count % 3 == 0) buf.write(',');
-      buf.write(s[i]);
-      count++;
-    }
-    return buf.toString().split('').reversed.join();
-  }
-
   Map<String, dynamic> _buildData(BuildContext context) {
     final l = AppLocalizations.of(context);
     final bird = widget.bird;
@@ -70,11 +57,8 @@ class _BirdDetailPageState extends State<BirdDetailPage> {
       'hasCertifiedPedigree': true,
       'hasDNA': true,
       'hasHealthGuarantee': true,
-      'originalPrice': _fmt(bird.price),
-      'discountedPrice': bird.price,
+      'price': bird.price,
       'currency': bird.currency,
-      'discountPercent': 0,
-      'savings': '0',
       'liveViewers': 0,
       'todayRequests': 0,
       // Ratings/reviews are intentionally hidden for now.
@@ -383,89 +367,40 @@ class _BirdPriceSectionState extends State<_BirdPriceSection> {
                     top: Radius.circular(13),
                   ),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.local_offer_rounded,
-                              size: 14,
-                              color: AppColors.orange,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              l.specialPrice,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.orange,
-                              ),
-                            ),
-                          ],
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.local_offer_rounded,
+                          size: 14,
+                          color: AppColors.orange,
                         ),
-                        const SizedBox(height: 6),
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.centerStart,
-                          child: _BirdPriceDisplay(
-                            amount: widget.data['discountedPrice'] as num,
-                            currency: widget.data['currency'] as String,
-                            isOwner: widget.isOwner,
-                            style: const TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.w900,
-                              color: AppColors.orange,
-                            ),
+                        const SizedBox(width: 4),
+                        Text(
+                          l.price,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.orange,
                           ),
                         ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Text('🔥', style: TextStyle(fontSize: 12)),
-                            const SizedBox(width: 4),
-                            Text(
-                              l.savingsAmount(widget.data['savings']),
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: AppColors.orange,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                        ],
-                      ),
+                      ],
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.orange,
-                        borderRadius: BorderRadius.circular(8),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.orange.withValues(alpha: 0.35),
-                            blurRadius: 8,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: Text(
-                        l.discountPercent(widget.data['discountPercent']),
-                        textAlign: TextAlign.center,
+                    const SizedBox(height: 6),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: _BirdPriceDisplay(
+                        amount: widget.data['price'] as num,
+                        currency: widget.data['currency'] as String,
+                        isOwner: widget.isOwner,
                         style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w900,
+                          color: AppColors.orange,
                         ),
                       ),
                     ),

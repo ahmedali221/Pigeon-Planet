@@ -455,14 +455,16 @@ class _BirdCard extends StatelessWidget {
                             color: AppColors.textSecondary,
                           ),
                         ),
-                        DualPriceText(
-                          bird.approximatePrice!,
-                          bird.currency,
-                          isOwner: isOwner,
-                          style: const TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textSecondary,
+                        Flexible(
+                          child: DualPriceText(
+                            bird.approximatePrice!,
+                            bird.currency,
+                            isOwner: isOwner,
+                            style: const TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textSecondary,
+                            ),
                           ),
                         ),
                       ],

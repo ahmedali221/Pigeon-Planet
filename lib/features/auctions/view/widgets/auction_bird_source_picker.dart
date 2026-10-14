@@ -96,7 +96,7 @@ class _BirdSourceSheet extends StatelessWidget {
             _SourceOption(
               icon: Icons.flutter_dash,
               title: localizedText(
-                ar: 'اختيار من حماماتي المضافة',
+                ar: 'اختيار من طيوري المضافة',
                 en: 'Choose from my added birds',
               ),
               subtitle: localizedText(

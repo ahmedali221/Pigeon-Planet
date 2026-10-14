@@ -4,6 +4,7 @@ import 'package:shimmer/shimmer.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../cart/viewmodel/cart_bloc.dart';
 import '../../viewmodel/market_bloc.dart';
+import '../widgets/market_category_tile.dart';
 import '../widgets/market_product_card.dart';
 import 'product_detail_page.dart';
 
@@ -49,8 +50,9 @@ class ProductsPage extends StatelessWidget {
             BlocBuilder<MarketBloc, MarketState>(
               buildWhen: (p, c) => p.selectedCategory != c.selectedCategory,
               builder: (context, state) => _ProductsHeader(
-                title: state.selectedCategory?.name ??
-                    AppLocalizations.of(context).products,
+                title: state.selectedCategory != null
+                    ? marketCategoryName(context, state.selectedCategory!)
+                    : AppLocalizations.of(context).products,
               ),
             ),
 

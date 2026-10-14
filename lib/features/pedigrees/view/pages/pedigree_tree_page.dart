@@ -131,15 +131,19 @@ class _PedigreeTreePageState extends State<PedigreeTreePage> {
         ? countryName
         : (countryName.isEmpty ? city : '$countryName - $city');
 
+    final resolvedPhone = valueOrEmpty(profile?.phoneNumber).isNotEmpty
+        ? profile!.phoneNumber!.trim()
+        : authUser.phoneNumber.trim();
+
     return CertificateOwner(
       name: resolvedName,
-      phone: valueOrEmpty(profile?.phoneNumber).isNotEmpty
-          ? profile!.phoneNumber!.trim()
-          : authUser.phoneNumber.trim(),
+      phone: resolvedPhone,
       country: countryAndCity,
       address: valueOrEmpty(profile?.address),
       loftName: valueOrEmpty(profile?.loftName),
       email: valueOrEmpty(profile?.email),
+      // WhatsApp isn't a separate profile field — reuse the same number.
+      whatsapp: resolvedPhone,
     );
   }
 

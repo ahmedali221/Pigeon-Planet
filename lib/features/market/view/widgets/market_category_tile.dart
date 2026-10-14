@@ -4,6 +4,29 @@ import '../../model/category_model.dart';
 
 import '../../../../l10n/app_localizations.dart';
 
+/// Resolves the buyer-facing display name for a market category through
+/// [AppLocalizations] so it updates immediately when the app language is
+/// switched. [CategoryModel.name] is kept only as a defensive fallback for
+/// ids this doesn't recognize (e.g. a category added on the backend before
+/// the app ships a translation for it).
+String marketCategoryName(BuildContext context, CategoryModel category) {
+  final l = AppLocalizations.of(context);
+  switch (category.id) {
+    case 'supplies':
+      return l.marketCategorySupplies;
+    case 'accessories':
+      return l.marketCategoryAccessories;
+    case 'supplements':
+      return l.marketCategorySupplements;
+    case 'feeds':
+      return l.marketCategoryFeeds;
+    case 'birds':
+      return l.marketCategoryBirdsForSale;
+    default:
+      return category.name;
+  }
+}
+
 class MarketCategoryTile extends StatelessWidget {
   final CategoryModel category;
   final VoidCallback onTap;
@@ -51,7 +74,7 @@ class MarketCategoryTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  category.name,
+                  marketCategoryName(context, category),
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,

@@ -221,11 +221,12 @@ class SellerHomeSummary extends Equatable {
     );
   }
 
-  String get packageLabel {
+  /// Null when the seller has no package at all — callers fall back to the
+  /// `noPackage` localized string (see e.g. home_seller_metrics_section.dart)
+  /// instead of this model hardcoding its own copy of that message.
+  String? get packageLabel {
     final ar = packageNameAr?.trim();
-    if (ar == null || ar.isEmpty) {
-      return localizedText(ar: 'بدون باقة', en: 'Without package');
-    }
+    if (ar == null || ar.isEmpty) return null;
     final en = packageNameEn;
     return localizedText(ar: ar, en: (en != null && en.isNotEmpty) ? en : ar);
   }

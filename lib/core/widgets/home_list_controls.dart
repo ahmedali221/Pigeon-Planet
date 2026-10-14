@@ -384,7 +384,7 @@ class HomeResponsiveGrid extends StatelessWidget {
               for (int r = 0; r < rows; r++) ...[
                 if (r > 0) const SizedBox(height: 10),
                 if (cols == 1)
-                  itemBuilder(ctx, r)
+                  IntrinsicHeight(child: itemBuilder(ctx, r))
                 else
                   IntrinsicHeight(
                     child: Row(

@@ -45,9 +45,9 @@ class ProductDetailPage extends StatelessWidget {
                   SizedBox(height: 12),
 
                   // ── Seller ─────────────────────────────────────────────────
-                  if (product.displaySellerName.isNotEmpty)
+                  if (product.hasDisplayableSeller)
                     _SellerSection(product: product),
-                  if (product.displaySellerName.isNotEmpty)
+                  if (product.hasDisplayableSeller)
                     SizedBox(height: 12),
 
                   _ProductDescription(product: product),
@@ -276,6 +276,9 @@ class _SellerSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sellerName = product.isPlatformProduct
+        ? AppLocalizations.of(context).pigeonPlanetStoreLabel
+        : (product.sellerNickname ?? '');
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -305,7 +308,7 @@ class _SellerSection extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  product.displaySellerName,
+                  sellerName,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:palette_generator/palette_generator.dart';
 import 'package:video_player/video_player.dart';
 import '../../../../../core/constants/app_colors.dart';
 
@@ -15,12 +16,16 @@ class HomeHeroBanner extends StatefulWidget {
 class _HomeHeroBannerState extends State<HomeHeroBanner> {
   int _currentPage = 0;
   final _pageController = PageController();
-  late Timer _timer;
+  late final Timer _timer;
+  bool _videoPlaying = false;
 
   @override
   void initState() {
     super.initState();
     _timer = Timer.periodic(const Duration(seconds: 4), (_) {
+      // A playing video drives its own advance via [_advanceToNext] once it
+      // finishes — the periodic tick must not cut it off mid-playback.
+      if (_videoPlaying) return;
       if (widget.banners.isEmpty || !_pageController.hasClients) return;
       final next = (_currentPage + 1) % widget.banners.length;
       _pageController.animateToPage(
@@ -29,6 +34,16 @@ class _HomeHeroBannerState extends State<HomeHeroBanner> {
         curve: Curves.easeInOut,
       );
     });
+  }
+
+  void _advanceToNext() {
+    if (widget.banners.isEmpty || !_pageController.hasClients) return;
+    final next = (_currentPage + 1) % widget.banners.length;
+    _pageController.animateToPage(
+      next,
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeInOut,
+    );
   }
 
   @override
@@ -79,6 +94,9 @@ class _HomeHeroBannerState extends State<HomeHeroBanner> {
                                 url: imageUrl,
                                 isActive: i == _currentPage,
                                 fallbackColor: Color(banner['color'] as int),
+                                onPlayingChanged: (playing) =>
+                                    setState(() => _videoPlaying = playing),
+                                onEnded: _advanceToNext,
                               )
                             : Image.network(
                                 imageUrl,
@@ -121,30 +139,13 @@ class _HomeHeroBannerState extends State<HomeHeroBanner> {
                         bottom: 14,
                         right: 16,
                         child: IgnorePointer(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Text(
-                                banner['label'] as String,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  shadows: [
-                                    Shadow(color: Colors.black45, blurRadius: 4),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                banner['sub'] as String,
-                                style: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.9),
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
+                          child: _BannerTextOverlay(
+                            // Brightness sampling only makes sense for a
+                            // static image; video banners keep the original
+                            // fixed white text.
+                            imageUrl: isVideo ? '' : imageUrl,
+                            label: banner['label'] as String,
+                            sub: banner['sub'] as String,
                           ),
                         ),
                       ),
@@ -176,15 +177,168 @@ class _HomeHeroBannerState extends State<HomeHeroBanner> {
   }
 }
 
+/// Renders the banner's title/subtitle in a color that contrasts with the
+/// banner image behind it, instead of a fixed white.
+///
+/// The image's average brightness is sampled once per image URL via
+/// [PaletteGenerator] and cached in-memory for the lifetime of the app, so
+/// paging through banners or rebuilding this widget never re-triggers the
+/// sampling for an image already measured. While a newly-seen image is still
+/// being sampled, the text falls back to the original white style (safe
+/// default on the common case of a photo banner), then cross-fades into the
+/// resolved color once ready.
+class _BannerTextOverlay extends StatefulWidget {
+  final String imageUrl;
+  final String label;
+  final String sub;
+
+  const _BannerTextOverlay({
+    required this.imageUrl,
+    required this.label,
+    required this.sub,
+  });
+
+  @override
+  State<_BannerTextOverlay> createState() => _BannerTextOverlayState();
+}
+
+class _BannerTextOverlayState extends State<_BannerTextOverlay> {
+  /// imageUrl -> "is the banner image bright enough to need dark text".
+  /// Shared across every instance of this widget (static), so switching
+  /// tabs or scrolling the banner never re-samples an image we've already
+  /// measured.
+  static final Map<String, bool> _brightBackgroundCache = {};
+
+  // Luminance is 0.0 (black) .. 1.0 (white); above this the background
+  // reads as "light", so it needs dark text instead of white.
+  static const double _brightnessThreshold = 0.5;
+
+  // Null while sampling is pending (or was never applicable, e.g. video
+  // banners) — the build() method treats that the same as "dark
+  // background" so the banner keeps today's white text until proven
+  // otherwise.
+  bool? _isBrightBackground;
+
+  @override
+  void initState() {
+    super.initState();
+    _isBrightBackground = _brightBackgroundCache[widget.imageUrl];
+    if (_isBrightBackground == null && widget.imageUrl.isNotEmpty) {
+      _measureBrightness(widget.imageUrl);
+    }
+  }
+
+  @override
+  void didUpdateWidget(_BannerTextOverlay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.imageUrl == widget.imageUrl) return;
+
+    final cached = _brightBackgroundCache[widget.imageUrl];
+    if (cached != null) {
+      setState(() => _isBrightBackground = cached);
+    } else {
+      setState(() => _isBrightBackground = null);
+      if (widget.imageUrl.isNotEmpty) _measureBrightness(widget.imageUrl);
+    }
+  }
+
+  Future<void> _measureBrightness(String url) async {
+    try {
+      final palette = await PaletteGenerator.fromImageProvider(
+        NetworkImage(url),
+        // No filters: the default filter drops near-white/near-black
+        // swatches, which is right for picking an accent color but would
+        // throw off a brightness read on exactly the images that matter
+        // most here (near-white or near-black banners).
+        filters: const <PaletteFilter>[],
+      );
+      final isBright = _averageLuminance(palette) > _brightnessThreshold;
+      _brightBackgroundCache[url] = isBright;
+      if (mounted && widget.imageUrl == url) {
+        setState(() => _isBrightBackground = isBright);
+      }
+    } catch (_) {
+      // Network hiccup or a non-image URL slipped through: leave the cache
+      // unset (so a later rebuild can retry) and keep the default white
+      // text rather than failing the banner.
+    }
+  }
+
+  /// Population-weighted average luminance across the sampled palette, as a
+  /// stand-in for the image's overall brightness.
+  double _averageLuminance(PaletteGenerator palette) {
+    final swatches = palette.paletteColors;
+    if (swatches.isEmpty) return 0; // unknown -> assume dark, keep white text
+
+    final totalPopulation = swatches.fold<int>(0, (sum, c) => sum + c.population);
+    if (totalPopulation <= 0) {
+      final sum = swatches.fold<double>(0, (s, c) => s + c.color.computeLuminance());
+      return sum / swatches.length;
+    }
+
+    final weightedSum = swatches.fold<double>(
+      0,
+      (sum, c) => sum + c.color.computeLuminance() * c.population,
+    );
+    return weightedSum / totalPopulation;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isBright = _isBrightBackground ?? false;
+    final textColor = isBright ? AppColors.textPrimary : Colors.white;
+    // White text sits on a photo and needs a dark shadow to stay legible;
+    // dark text sits on a light/bright banner and needs a light shadow
+    // instead, which also helps on the medium-brightness images right
+    // around the threshold.
+    final shadow = Shadow(
+      color: isBright ? Colors.white70 : Colors.black45,
+      blurRadius: 4,
+    );
+
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 350),
+      child: Column(
+        key: ValueKey<bool>(isBright),
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Text(
+            widget.label,
+            style: TextStyle(
+              color: textColor,
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              shadows: [shadow],
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            widget.sub,
+            style: TextStyle(
+              color: textColor.withValues(alpha: 0.9),
+              fontSize: 12,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _HeroBannerVideo extends StatefulWidget {
   final String url;
   final bool isActive;
   final Color fallbackColor;
+  final ValueChanged<bool>? onPlayingChanged;
+  final VoidCallback? onEnded;
 
   const _HeroBannerVideo({
     required this.url,
     required this.isActive,
     required this.fallbackColor,
+    this.onPlayingChanged,
+    this.onEnded,
   });
 
   @override
@@ -195,6 +349,7 @@ class _HeroBannerVideoState extends State<_HeroBannerVideo> {
   VideoPlayerController? _controller;
   bool _isInitializing = false;
   bool _playWhenReady = false;
+  bool _endedNotified = false;
 
   @override
   void initState() {
@@ -209,6 +364,7 @@ class _HeroBannerVideoState extends State<_HeroBannerVideo> {
       _init();
     } else if (!widget.isActive && _controller != null) {
       _controller?.pause();
+      widget.onPlayingChanged?.call(false);
     }
   }
 
@@ -219,9 +375,13 @@ class _HeroBannerVideoState extends State<_HeroBannerVideo> {
     final ctrl = VideoPlayerController.networkUrl(Uri.parse(widget.url));
     try {
       await ctrl.initialize();
-      ctrl.setLooping(true);
+      // Looping would never let the auto-advance resume — the swipe
+      // carousel needs an actual end to detect and move on from.
+      ctrl.setLooping(false);
+      ctrl.addListener(_onTick);
       if (_playWhenReady && widget.isActive) {
         await ctrl.play();
+        widget.onPlayingChanged?.call(true);
       }
       if (mounted) {
         setState(() {
@@ -238,6 +398,20 @@ class _HeroBannerVideoState extends State<_HeroBannerVideo> {
     }
   }
 
+  void _onTick() {
+    final ctrl = _controller;
+    if (ctrl == null || !ctrl.value.isInitialized) return;
+    final v = ctrl.value;
+    final atEnd = !v.isPlaying &&
+        v.duration > Duration.zero &&
+        v.position >= v.duration;
+    if (atEnd && !_endedNotified) {
+      _endedNotified = true;
+      widget.onPlayingChanged?.call(false);
+      widget.onEnded?.call();
+    }
+  }
+
   Future<void> _togglePlayback() async {
     final ctrl = _controller;
     if (ctrl == null) {
@@ -247,14 +421,21 @@ class _HeroBannerVideoState extends State<_HeroBannerVideo> {
 
     if (ctrl.value.isPlaying) {
       await ctrl.pause();
+      widget.onPlayingChanged?.call(false);
     } else {
+      if (ctrl.value.position >= ctrl.value.duration) {
+        await ctrl.seekTo(Duration.zero);
+      }
+      _endedNotified = false;
       await ctrl.play();
+      widget.onPlayingChanged?.call(true);
     }
     if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
+    _controller?.removeListener(_onTick);
     _controller?.dispose();
     super.dispose();
   }

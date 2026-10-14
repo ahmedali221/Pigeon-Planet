@@ -710,7 +710,7 @@ class _RoomContentTabs extends StatelessWidget {
       if (otherRoomsCount > 0)
         (
           RoomContentTab.otherRooms,
-          localizedText(ar: 'الغرف الأخرى', en: 'Other rooms'),
+          AppLocalizations.of(context).otherRoomsTab,
         ),
     ];
     return BlocBuilder<RoomBloc, RoomState>(

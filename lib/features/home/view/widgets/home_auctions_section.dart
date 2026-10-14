@@ -32,7 +32,7 @@ class _HomeAuctionsSectionState extends State<HomeAuctionsSection> {
 
   String _query = '';
   bool _searchOpen = false;
-  bool _isHorizontal = false;
+  bool _isHorizontal = true;
   int _displayCount = 6;
   final _searchCtrl = TextEditingController();
 

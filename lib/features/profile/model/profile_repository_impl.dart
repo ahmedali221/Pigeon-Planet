@@ -33,6 +33,10 @@ class ProfileRepositoryImpl implements ProfileRepository {
       _wrap(() => _dataSource.fetchAllSellerProfiles());
 
   @override
+  Future<Either<Failure, List<ProfileModel>>> fetchAllLoftAccounts() =>
+      _wrap(() => _dataSource.fetchAllLoftAccounts());
+
+  @override
   Future<Either<Failure, void>> createRoom({
     required String nickname,
     required String country,

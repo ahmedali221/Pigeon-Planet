@@ -265,9 +265,16 @@ class _ClocksTabContentState extends State<_ClocksTabContent> {
 
               // ── Count label ────────────────────────────────────────────────────
               HomeResultsCountLabel(
-                text: AppLocalizations.of(
-                  context,
-                ).view4(filtered.length, state.clocks.length),
+                text: () {
+                  final shown = _isHorizontal
+                      ? filtered.length
+                      : (filtered.length > _displayCount
+                            ? _displayCount
+                            : filtered.length);
+                  return AppLocalizations.of(
+                    context,
+                  ).view4(shown, state.clocks.length);
+                }(),
               ),
 
               const SizedBox(height: 10),

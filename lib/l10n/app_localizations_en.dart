@@ -1329,6 +1329,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String switchedToLoft(String name) {
+    return 'Switched to $name';
+  }
+
+  @override
   String discountPercent(Object percent) {
     return 'Discount $percent%';
   }
@@ -4202,7 +4207,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get add4 => 'Add a new product';
 
   @override
-  String get iksswarat => 'accessories';
+  String get iksswarat => 'Accessories';
 
   @override
   String get no24 => 'Feed and grains';
@@ -4211,7 +4216,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get no25 => 'Nutritional supplements';
 
   @override
-  String get mtah => 'available';
+  String get mtah => 'Available';
 
   @override
   String get mbaa => 'Sold out';
@@ -4223,10 +4228,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorOccurred7 => 'An error occurred';
 
   @override
-  String get all3 => 'everyone';
+  String get all3 => 'All';
 
   @override
-  String get iksswarat2 => 'accessories';
+  String get iksswarat2 => 'Accessories';
 
   @override
   String get no26 => 'Supplements';
@@ -7959,4 +7964,75 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportScopeCurrentTable => 'Current table';
+
+  @override
+  String get marketCategorySupplies => 'Pigeon supplies';
+
+  @override
+  String get marketCategoryAccessories => 'Accessories';
+
+  @override
+  String get marketCategorySupplements => 'Nutritional supplements';
+
+  @override
+  String get marketCategoryFeeds => 'Feed and grains';
+
+  @override
+  String get marketCategoryBirdsForSale => 'Pigeons for sale';
+
+  @override
+  String get sellerCategoryBirds => 'Birds';
+
+  @override
+  String get sellerCategorySupplies => 'Supplies';
+
+  @override
+  String get sellerStatusSold => 'Sold';
+
+  @override
+  String get pigeonPlanetStoreLabel => 'Pigeon Planet Store';
+
+  @override
+  String get paymentMethodsForBuyersLabel => 'Payment methods for buyers';
+
+  @override
+  String packageRemainingPointsInfo(int remaining, int cost) {
+    return '$remaining point remaining · Product cost: $cost point';
+  }
+
+  @override
+  String showingProductsCount(int shown, int total) {
+    return 'Showing $shown of $total products';
+  }
+
+  @override
+  String showAllProductsCount(int count) {
+    return 'Show all products ($count)';
+  }
+
+  @override
+  String deleteProductConfirm(String title) {
+    return 'Do you want to delete \"$title\"?';
+  }
+
+  @override
+  String get otherRoomsTab => 'Other rooms';
+
+  @override
+  String get activeProductsStatLabel => 'Active Products';
+
+  @override
+  String get activeBirdsStatLabel => 'Active Birds';
+
+  @override
+  String get activeBirdsBreakdownTitle => 'Active Birds Breakdown';
+
+  @override
+  String get totalBirdsStatLabel => 'Total Birds';
+
+  @override
+  String get marketBirdsStatLabel => 'Market Birds';
+
+  @override
+  String get auctionBirdsStatLabel => 'Auction Birds';
 }

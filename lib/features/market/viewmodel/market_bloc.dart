@@ -287,6 +287,10 @@ class MarketBloc extends Bloc<MarketEvent, MarketState> {
     MarketQuantityIncreased event,
     Emitter<MarketState> emit,
   ) {
+    final availableCount = state.selectedProduct?.count;
+    if (availableCount != null && state.quantity >= availableCount) {
+      return;
+    }
     emit(state.copyWith(quantity: state.quantity + 1));
   }
 

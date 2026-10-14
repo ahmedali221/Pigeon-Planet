@@ -17,7 +17,6 @@ import '../../model/seller_product_payload.dart';
 import '../../viewmodel/seller_products_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
-import 'package:pigeon_planet/core/locale/localized_text.dart';
 class SellerProductFormPage extends StatefulWidget {
   final SellerProductModel? product;
 
@@ -314,9 +313,8 @@ class _SellerProductFormPageState extends State<SellerProductFormPage> {
                     SizedBox(height: 20),
 
                     // ── Payment methods ─────────────────────────────────────
-                    _SectionLabel(localizedText(
-                        ar: 'طرق الدفع المتاحة للشراء',
-                        en: 'Payment methods for buyers')),
+                    _SectionLabel(
+                        AppLocalizations.of(context).paymentMethodsForBuyersLabel),
                     SizedBox(height: 8),
                     PaymentMethodsEditor(
                       value: _paymentMethods,
@@ -795,7 +793,9 @@ class _ProductPackageSelector extends StatelessWidget {
                             fontWeight: FontWeight.w600),
                       ),
                       Text(
-                        localizedText(ar: '${p.remainingPoints} نقطة متبقية · تكلفة المنتج: ${p.productCost} نقطة', en: '${p.remainingPoints} point remaining · Product cost: ${p.productCost} point'),
+                        AppLocalizations.of(context)
+                            .packageRemainingPointsInfo(
+                                p.remainingPoints, p.productCost),
                         style: TextStyle(
                             color: AppColors.primary.withValues(alpha: 0.8),
                             fontSize: 11),
@@ -851,7 +851,9 @@ class _ProductPackageSelector extends StatelessWidget {
                                   color: AppColors.textPrimary),
                             ),
                             Text(
-                              localizedText(ar: '${p.remainingPoints} نقطة متبقية · تكلفة المنتج: ${p.productCost} نقطة', en: '${p.remainingPoints} point remaining · Product cost: ${p.productCost} point'),
+                              AppLocalizations.of(context)
+                                  .packageRemainingPointsInfo(
+                                      p.remainingPoints, p.productCost),
                               style: TextStyle(
                                   fontSize: 11,
                                   color: AppColors.textSecondary),

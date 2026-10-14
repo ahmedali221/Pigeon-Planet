@@ -35,7 +35,7 @@ class _HomeComingSoonSectionState extends State<HomeComingSoonSection> {
   String _selectedType = '';
   String _query = '';
   bool _searchOpen = false;
-  bool _isHorizontal = false;
+  bool _isHorizontal = true;
   bool _initialized = false;
   int _displayCount = 6;
   final _searchCtrl = TextEditingController();

@@ -8,7 +8,6 @@ import '../../../seller_products/view/widgets/seller_product_card.dart';
 import '../../../seller_products/viewmodel/seller_products_bloc.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/price_text.dart';
-import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class HomeSellerMarketProductsSection extends StatelessWidget {
   const HomeSellerMarketProductsSection({super.key});
@@ -138,7 +137,7 @@ class _ProductsSectionBodyState extends State<_ProductsSectionBody> {
                 children: [
                   Expanded(
                     child: Text(
-                      localizedText(ar: 'عرض ${filtered.length} من ${allNonBirds.length} منتج', en: 'Show ${filtered.length} from ${allNonBirds.length} product'),
+                      l.showingProductsCount(filtered.length, allNonBirds.length),
                       style: const TextStyle(
                         fontSize: 12,
                         color: AppColors.textSecondary,
@@ -316,7 +315,7 @@ class _ProductsSectionBodyState extends State<_ProductsSectionBody> {
                     onPressed: () => _navigateToAll(context),
                     icon: const Icon(Icons.shopping_bag_rounded, size: 18),
                     label: Text(
-                      localizedText(ar: 'عرض جميع المنتجات (${allNonBirds.length})', en: 'Show all products (${allNonBirds.length})'),
+                      l.showAllProductsCount(allNonBirds.length),
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
@@ -423,7 +422,7 @@ class _ProductPreviewCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
-                        product.categoryDisplayName,
+                        sellerCategoryName(context, product.category),
                         style: TextStyle(
                           fontSize: 9,
                           color: catColor,

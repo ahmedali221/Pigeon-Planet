@@ -13,6 +13,9 @@ class FavoritesRepositoryImpl implements FavoritesRepository {
   FavoritesRepositoryImpl(this._dataSource);
 
   Failure _handleError(Object e) {
+    if (e is NetworkException) return NetworkFailure(e.message);
+    if (e is UnauthorizedException) return UnauthorizedFailure(e.message);
+    if (e is ApiException) return ServerFailure(e.message);
     if (e is DioException) {
       final inner = e.error;
       if (inner is NetworkException) return NetworkFailure(inner.message);

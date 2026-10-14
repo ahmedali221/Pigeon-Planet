@@ -26,7 +26,6 @@ import '../../../notifications/view/pages/notifications_page.dart';
 import '../../../ratings/view/widgets/ratings_section.dart';
 
 import '../../../../l10n/app_localizations.dart';
-import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class ProfilePage extends StatelessWidget {
   final int unreadNotificationCount;
@@ -489,10 +488,7 @@ class _ProfileNameSection extends StatelessWidget {
                 }),
                 SizedBox(width: 6),
                 Text(
-                  localizedText(
-                    ar: '($ratingCount تقييم)',
-                    en: '($ratingCount evaluation)',
-                  ),
+                  AppLocalizations.of(context).reviewsCount(ratingCount),
                   style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 13,
@@ -837,7 +833,7 @@ class _ListingStatsCard extends StatelessWidget {
               child: _ListingStatColumn(
                 icon: Icons.gavel_rounded,
                 value: profile.activeAuctionsCount,
-                label: localizedText(ar: 'مزادات نشطة', en: 'Active Auctions'),
+                label: AppLocalizations.of(context).activeAuctions,
               ),
             ),
             VerticalDivider(width: 1, thickness: 1),
@@ -845,7 +841,7 @@ class _ListingStatsCard extends StatelessWidget {
               child: _ListingStatColumn(
                 icon: Icons.storefront_outlined,
                 value: profile.activeProductsCount,
-                label: localizedText(ar: 'منتجات نشطة', en: 'Active Products'),
+                label: AppLocalizations.of(context).activeProductsStatLabel,
               ),
             ),
             VerticalDivider(width: 1, thickness: 1),
@@ -853,7 +849,7 @@ class _ListingStatsCard extends StatelessWidget {
               child: _ListingStatColumn(
                 icon: Icons.emoji_nature_outlined,
                 value: profile.activeBirdsCount,
-                label: localizedText(ar: 'حمام نشط', en: 'Active Birds'),
+                label: AppLocalizations.of(context).activeBirdsStatLabel,
               ),
             ),
           ],
@@ -923,10 +919,7 @@ class _ActiveBirdsBreakdownCard extends StatelessWidget {
           Row(
             children: [
               Text(
-                localizedText(
-                  ar: 'تفاصيل الحمام النشط',
-                  en: 'Active Birds Breakdown',
-                ),
+                AppLocalizations.of(context).activeBirdsBreakdownTitle,
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
@@ -950,7 +943,7 @@ class _ActiveBirdsBreakdownCard extends StatelessWidget {
                   child: _ListingStatColumn(
                     icon: Icons.emoji_nature_outlined,
                     value: profile.activeBirdsCount,
-                    label: localizedText(ar: 'إجمالي الحمام', en: 'Total Birds'),
+                    label: AppLocalizations.of(context).totalBirdsStatLabel,
                   ),
                 ),
                 VerticalDivider(width: 1, thickness: 1),
@@ -958,7 +951,7 @@ class _ActiveBirdsBreakdownCard extends StatelessWidget {
                   child: _ListingStatColumn(
                     icon: Icons.storefront_outlined,
                     value: profile.activeMarketBirdsCount,
-                    label: localizedText(ar: 'حمام السوق', en: 'Market Birds'),
+                    label: AppLocalizations.of(context).marketBirdsStatLabel,
                   ),
                 ),
                 VerticalDivider(width: 1, thickness: 1),
@@ -966,7 +959,7 @@ class _ActiveBirdsBreakdownCard extends StatelessWidget {
                   child: _ListingStatColumn(
                     icon: Icons.gavel_rounded,
                     value: profile.activeAuctionBirdsCount,
-                    label: localizedText(ar: 'حمام المزادات', en: 'Auction Birds'),
+                    label: AppLocalizations.of(context).auctionBirdsStatLabel,
                   ),
                 ),
               ],

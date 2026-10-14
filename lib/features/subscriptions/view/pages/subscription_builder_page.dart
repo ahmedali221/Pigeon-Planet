@@ -128,6 +128,10 @@ class _SubscriptionBuilderViewState extends State<_SubscriptionBuilderView> {
               ar: 'حتى ${tier.birdQuota ?? 0} طيور (يدوي أو سحب ذكي)',
               en: 'Up to ${tier.birdQuota ?? 0} birds (manual or smart-scan)',
             ),
+      localizedText(
+        ar: '${tier.smartDrawQuota} شهادة سحب ذكي',
+        en: '${tier.smartDrawQuota} smart-draw certificates',
+      ),
     ];
   }
 
@@ -722,7 +726,15 @@ class _TemplateOptionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = template.title.isNotEmpty ? template.title : template.reportName;
+    // `displayTitle` (not the raw `title`/`reportName`) — the external
+    // FastReport catalog returns some template titles only in Arabic even
+    // under Accept-Language: en, and this getter already falls back to a
+    // stable "Pedigree Template N" label for those on an English device.
+    // Every sibling screen that lists these templates (picker, preview,
+    // tree page) uses it; this tile had drifted to its own raw-title logic,
+    // which is exactly why English users saw Arabic badge names here during
+    // package activation.
+    final title = template.displayTitle;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),

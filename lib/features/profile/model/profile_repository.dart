@@ -6,6 +6,7 @@ import 'profile_model.dart';
 abstract class ProfileRepository {
   Future<Either<Failure, ProfileModel>> getProfile(String profileType);
   Future<Either<Failure, List<ProfileModel>>> fetchAllSellerProfiles();
+  Future<Either<Failure, List<ProfileModel>>> fetchAllLoftAccounts();
   Future<Either<Failure, void>> createRoom({
     required String nickname,
     required String country,

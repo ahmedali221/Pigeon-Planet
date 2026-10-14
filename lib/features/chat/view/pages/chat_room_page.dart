@@ -115,6 +115,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
         return Scaffold(
           backgroundColor: AppColors.pageBackground,
           appBar: PPWAppBar(
+            showCartAction: false,
             titleWidget: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

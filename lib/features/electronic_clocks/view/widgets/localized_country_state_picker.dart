@@ -5,8 +5,10 @@ import 'package:country_state_picker/models/state.dart' as csp;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
+import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_countries.dart';
 import '../../../../core/locale/locale_service.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// Country + governorate picker for the agent-request form.
 ///
@@ -79,6 +81,28 @@ class _LocalizedCountryStatePickerState
     return AppCountries.byCode(country.iso2)?.name ?? country.name;
   }
 
+  Future<void> _pickCountry() async {
+    final picked = await showModalBottomSheet<csp.Country>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => _CountrySearchSheet(
+        countries: _countries,
+        displayNameFor: _displayNameFor,
+      ),
+    );
+    if (picked != null && mounted) {
+      setState(() {
+        _selectedCountry = picked;
+        _selectedGovernorate = null;
+      });
+      widget.onCountryChanged(picked.name);
+    }
+  }
+
   static final _decoration = InputDecoration(
     filled: true,
     contentPadding: const EdgeInsets.symmetric(vertical: 5, horizontal: 20),
@@ -100,38 +124,32 @@ class _LocalizedCountryStatePickerState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         widget.countryLabel ?? const SizedBox.shrink(),
-        DropdownButtonFormField<String>(
-          initialValue: _selectedCountry?.iso2,
-          decoration: _decoration,
-          isExpanded: true,
-          dropdownColor: Colors.grey.shade100,
-          elevation: 0,
-          hint: Text(widget.countryHintText ?? 'Choose Country'),
-          items: _countries
-              .map(
-                (country) => DropdownMenuItem(
-                  value: country.iso2,
-                  child: Row(
-                    children: [
-                      Text(country.emoji, style: const TextStyle(fontSize: 22)),
-                      const SizedBox(width: 10),
-                      Text(
-                        _displayNameFor(country),
-                        style: const TextStyle(color: Colors.black, fontSize: 16),
-                      ),
-                    ],
+        InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: _countries.isEmpty ? null : _pickCountry,
+          child: InputDecorator(
+            decoration: _decoration,
+            child: Row(
+              children: [
+                if (_selectedCountry != null) ...[
+                  Text(_selectedCountry!.emoji, style: const TextStyle(fontSize: 22)),
+                  const SizedBox(width: 10),
+                ],
+                Expanded(
+                  child: Text(
+                    _selectedCountry != null
+                        ? _displayNameFor(_selectedCountry!)
+                        : (widget.countryHintText ?? 'Choose Country'),
+                    style: TextStyle(
+                      color: _selectedCountry != null ? Colors.black : Colors.grey.shade600,
+                      fontSize: 16,
+                    ),
                   ),
                 ),
-              )
-              .toList(),
-          onChanged: (iso2) {
-            final country = _countries.firstWhere((c) => c.iso2 == iso2);
-            setState(() {
-              _selectedCountry = country;
-              _selectedGovernorate = null;
-            });
-            widget.onCountryChanged(country.name);
-          },
+                const Icon(Icons.arrow_drop_down),
+              ],
+            ),
+          ),
         ),
         const SizedBox(height: 10),
         widget.stateLabel ?? const SizedBox.shrink(),
@@ -161,6 +179,89 @@ class _LocalizedCountryStatePickerState
                 },
         ),
       ],
+    );
+  }
+}
+
+class _CountrySearchSheet extends StatefulWidget {
+  final List<csp.Country> countries;
+  final String Function(csp.Country) displayNameFor;
+
+  const _CountrySearchSheet({required this.countries, required this.displayNameFor});
+
+  @override
+  State<_CountrySearchSheet> createState() => _CountrySearchSheetState();
+}
+
+class _CountrySearchSheetState extends State<_CountrySearchSheet> {
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final q = _query.trim().toLowerCase();
+    final filtered = q.isEmpty
+        ? widget.countries
+        : widget.countries
+            .where((c) =>
+                widget.displayNameFor(c).toLowerCase().contains(q) ||
+                c.name.toLowerCase().contains(q) ||
+                c.iso2.toLowerCase().contains(q))
+            .toList();
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      child: SizedBox(
+        height: MediaQuery.of(context).size.height * 0.75,
+        child: Column(
+          children: [
+            const SizedBox(height: 10),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.border,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: TextField(
+                autofocus: true,
+                onChanged: (v) => setState(() => _query = v),
+                textAlign: TextAlign.start,
+                decoration: InputDecoration(
+                  hintText: l.search10,
+                  prefixIcon: const Icon(Icons.search),
+                  filled: true,
+                  fillColor: AppColors.inputBg,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: ListView.builder(
+                itemCount: filtered.length,
+                itemBuilder: (context, i) {
+                  final c = filtered[i];
+                  return ListTile(
+                    leading: Text(c.emoji, style: const TextStyle(fontSize: 22)),
+                    title: Text(
+                      widget.displayNameFor(c),
+                      style: const TextStyle(fontSize: 14),
+                      textAlign: TextAlign.start,
+                    ),
+                    onTap: () => Navigator.pop(context, c),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

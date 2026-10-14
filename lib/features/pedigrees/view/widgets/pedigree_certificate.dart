@@ -18,6 +18,9 @@ class CertificateOwner {
   final String address;
   final String? loftName;
   final String? email;
+  // No separate WhatsApp number in the profile — it's the same phone number,
+  // just sent under its own report parameter.
+  final String? whatsapp;
 
   const CertificateOwner({
     required this.name,
@@ -26,6 +29,7 @@ class CertificateOwner {
     required this.address,
     this.loftName,
     this.email,
+    this.whatsapp,
   });
 
   bool get hasAny =>
@@ -34,7 +38,8 @@ class CertificateOwner {
       country.isNotEmpty ||
       address.isNotEmpty ||
       loftName?.trim().isNotEmpty == true ||
-      email?.trim().isNotEmpty == true;
+      email?.trim().isNotEmpty == true ||
+      whatsapp?.trim().isNotEmpty == true;
 }
 
 /// Print-only certificate, dispatching to whichever visual [template] the

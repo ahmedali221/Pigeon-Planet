@@ -218,9 +218,29 @@ class DioClient {
         start.startsWith('<HTML');
   }
 
+  /// Calls that force `responseType: ResponseType.bytes` (PDF downloads)
+  /// skip Dio's normal body decoding on error responses too, so a JSON error
+  /// body like `{"detail": "..."}` arrives here as a raw UTF-8 `List<int>`
+  /// instead of a decoded `Map`/`String`. Decode it back before the
+  /// Map/List/String branches below, or each byte gets treated as its own
+  /// error message.
+  dynamic _decodeErrorBody(dynamic data) {
+    if (data is! List<int>) return data;
+    try {
+      final decoded = utf8.decode(data);
+      try {
+        return jsonDecode(decoded);
+      } on FormatException {
+        return decoded;
+      }
+    } catch (_) {
+      return data;
+    }
+  }
+
   DioException _mapError(DioException error) {
     final status = error.response?.statusCode;
-    final data = error.response?.data;
+    final data = _decodeErrorBody(error.response?.data);
 
     dev.log(
       'HTTP $status ${error.requestOptions.method} ${error.requestOptions.path}\n'

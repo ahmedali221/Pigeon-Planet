@@ -1,5 +1,3 @@
-import 'package:pigeon_planet/core/locale/localized_text.dart';
-
 class ProductModel {
   final String id;
   final String categoryId;
@@ -36,9 +34,14 @@ class ProductModel {
   bool get isSold => status == 'sold';
   bool get isInactive => status == 'inactive';
   bool get isPlatformProduct => saleChannel?.toUpperCase() == 'PLATFORM';
-  String get displaySellerName => isPlatformProduct
-      ? localizedText(ar: 'متجر بيجن بلانيت', en: 'Big Planet Store')
-      : (sellerNickname ?? '');
+
+  /// Whether there's a seller identity to show at all (platform store, or a
+  /// named seller). The actual display string is resolved by the view layer
+  /// via [AppLocalizations] so the "Pigeon Planet Store" label reacts to an
+  /// in-app language switch — see call sites in product_detail_page.dart and
+  /// buy_now_page.dart.
+  bool get hasDisplayableSeller =>
+      isPlatformProduct || (sellerNickname?.isNotEmpty ?? false);
 
   const ProductModel({
     required this.id,

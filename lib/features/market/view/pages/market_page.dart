@@ -103,7 +103,8 @@ class _MarketView extends StatelessWidget {
                           .where(
                             (c) =>
                                 c.id != 'birds' &&
-                                c.name.contains(state.searchQuery),
+                                marketCategoryName(context, c)
+                                    .contains(state.searchQuery),
                           )
                           .toList();
 

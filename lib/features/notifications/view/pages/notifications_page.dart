@@ -300,6 +300,19 @@ class _ErrorView extends StatelessWidget {
   }
 }
 
+// Turns NotificationModel.secondsAgo into localized copy through
+// AppLocalizations (reusing the same now/minutesAgo/hoursAgo/daysAgo keys
+// already used by the auctions bids/chat "time ago" labels) so it updates
+// immediately on a language switch, instead of the model hardcoding its own
+// Arabic/English strings.
+String _timeAgo(BuildContext context, int secondsAgo) {
+  final l = AppLocalizations.of(context);
+  if (secondsAgo < 60) return l.now;
+  if (secondsAgo < 3600) return l.minutesAgo(secondsAgo ~/ 60);
+  if (secondsAgo < 86400) return l.hoursAgo(secondsAgo ~/ 3600);
+  return l.daysAgo(secondsAgo ~/ 86400);
+}
+
 // ── Notification tile ─────────────────────────────────────────────────────────
 
 class _NotificationTile extends StatelessWidget {
@@ -348,7 +361,7 @@ class _NotificationTile extends StatelessWidget {
                     ],
                     SizedBox(height: 8),
                     Text(
-                      item.timeAgo,
+                      _timeAgo(context, item.secondsAgo),
                       style: TextStyle(fontSize: 11, color: AppColors.textHint),
                     ),
                   ],
@@ -590,7 +603,12 @@ class _NotificationIcon extends StatelessWidget {
       NotificationType.subscriptionRequestRejected => (
         Icons.block_rounded,
         const Color(0xFFFFEBEE),
-        const Color(0xFFE53935),
+        const Color(0xFFE53935)
+      ),
+      NotificationType.subscriptionExpiringSoon => (
+        Icons.timer_rounded,
+        const Color(0xFFFFF3E0),
+        const Color(0xFFE65100),
       ),
       NotificationType.clockPaymentRequestApproved => (
         Icons.verified_rounded,

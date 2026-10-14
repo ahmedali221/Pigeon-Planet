@@ -4,7 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
+import '../../../auth/viewmodel/auth_bloc.dart';
 import '../../../insights/viewmodel/loft_overview_cubit.dart';
+import '../../../profile/view/widgets/loft_account_switcher_bar.dart';
 import '../../../subscriptions/services/addon_access.dart';
 import '../../model/pedigree_bird_model.dart';
 import '../../model/pedigree_reference_data.dart';
@@ -21,14 +23,15 @@ import 'pedigrees_page.dart';
 import 'package:pigeon_planet/l10n/app_localizations.dart';
 
 /// Illustrative cover image shown on each category tile, keyed by
-/// [PedigreeOption.value] — falls back to a solid color background when a
-/// status has no matching artwork (e.g. active_olr/lost_olr).
+/// [PedigreeOption.value].
 const Map<String, String> _kCategoryImages = {
   'stock': 'assets/entrypage images/استوك.jpg',
   'flying': 'assets/entrypage images/طيران.jpg',
   'dead': 'assets/entrypage images/حمام ميت.png',
   'lost': 'assets/entrypage images/مفقود.jpeg',
   'sold': 'assets/entrypage images/مباع.jpg',
+  'active_olr': 'assets/entrypage images/نشط اولر.jpeg',
+  'lost_olr': 'assets/entrypage images/مفقود اولر.jpeg',
 };
 
 const String _kAllBirdsImage = 'assets/entrypage images/جميع الطيور.PNG';
@@ -74,9 +77,7 @@ class _MyBirdsPageState extends State<MyBirdsPage> {
     _bloc.add(const PedigreeBirdsRequested());
     final loftOverviewLoad = _loftOverviewCubit.load();
     await Future.wait([
-      _bloc.stream.firstWhere(
-        (s) => s.status != PedigreeBirdsStatus.loading,
-      ),
+      _bloc.stream.firstWhere((s) => s.status != PedigreeBirdsStatus.loading),
       loftOverviewLoad,
     ]);
   }
@@ -133,86 +134,98 @@ class _MyBirdsPageState extends State<MyBirdsPage> {
         BlocProvider.value(value: _bloc),
         BlocProvider.value(value: _loftOverviewCubit),
       ],
-      child: Scaffold(
-        backgroundColor: AppColors.pageBackground,
-        drawer: const LoftDrawer(),
-        appBar: PPWAppBar(
-          showCartAction: false,
-          actions: [
-            Builder(
-              builder: (ctx) => IconButton(
-                icon: const Icon(Icons.menu_rounded, color: Colors.white),
-                onPressed: () => Scaffold.of(ctx).openDrawer(),
-              ),
-            ),
-          ],
-        ),
-        bottomNavigationBar: _buildActionBar(l),
-        body: Column(
-          children: [
-            BlocBuilder<PedigreeBirdsBloc, PedigreeBirdsState>(
-              buildWhen: (previous, current) =>
-                  previous.birds.length != current.birds.length,
-              builder: (context, birdsState) {
-                return BlocBuilder<LoftOverviewCubit, LoftOverviewState>(
-                  builder: (context, overviewState) {
-                    final isPlatformStatsLoading =
-                        overviewState.status == LoftOverviewStatus.loading &&
-                        overviewState.overview == null;
-                    final hasPlatformStatsError =
-                        overviewState.status == LoftOverviewStatus.error &&
-                        overviewState.overview == null;
-                    return LoftOverviewStatsBar(
-                      subscribersCount:
-                          overviewState.overview?.subscribersCount ?? 0,
-                      totalBirdsCount:
-                          overviewState.overview?.totalBirdsCount ?? 0,
-                      isSubscribersLoading: isPlatformStatsLoading,
-                      isTotalBirdsLoading: isPlatformStatsLoading,
-                      hasError: hasPlatformStatsError,
-                      onRetry: hasPlatformStatsError
-                          ? () => _loftOverviewCubit.load()
-                          : null,
-                    );
-                  },
-                );
-              },
-            ),
-            Expanded(
-              child: RefreshIndicator(
-                color: AppColors.primary,
-                onRefresh: _onRefresh,
-                child: BlocBuilder<PedigreeBirdsBloc, PedigreeBirdsState>(
-                  builder: (context, state) {
-                    if (state.status == PedigreeBirdsStatus.loading &&
-                        state.birds.isEmpty) {
-                      return _PullToRefreshFallback(
-                        child: const Center(
-                          child: CircularProgressIndicator(),
-                        ),
-                      );
-                    }
-                    if (state.status == PedigreeBirdsStatus.error &&
-                        state.birds.isEmpty) {
-                      return _PullToRefreshFallback(
-                        child: _ErrorView(
-                          message: state.errorMessage,
-                          onRetry: _reload,
-                        ),
-                      );
-                    }
-                    // Category tiles always render, even with zero birds —
-                    // every count and gender badge just reads 0, rather than
-                    // hiding the whole grid behind a separate empty state.
-                    return _CategoryAnalyticsGrid(
-                      birds: state.birds,
-                      onCategoryTap: _openCategory,
-                    );
-                  },
+      // The Loft tab stays mounted across the switcher bar's account flip
+      // (see shell_scaffold.dart) — initState won't re-fire, so refetch
+      // explicitly once the new profile is active.
+      child: BlocListener<AuthBloc, AuthState>(
+        listenWhen: (prev, curr) =>
+            prev is AuthSwitchingProfile && curr is AuthSuccess,
+        listener: (_, _) {
+          _bloc.add(const PedigreeBirdsRequested());
+          _loftOverviewCubit.load();
+        },
+        child: Scaffold(
+          backgroundColor: AppColors.pageBackground,
+          drawer: const LoftDrawer(),
+          appBar: PPWAppBar(
+            showCartAction: false,
+            actions: [
+              Builder(
+                builder: (ctx) => IconButton(
+                  icon: const Icon(Icons.menu_rounded, color: Colors.white),
+                  onPressed: () => Scaffold.of(ctx).openDrawer(),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
+          bottomNavigationBar: _buildActionBar(l),
+          body: Column(
+            children: [
+              const LoftAccountSwitcherBar(),
+              BlocBuilder<PedigreeBirdsBloc, PedigreeBirdsState>(
+                buildWhen: (previous, current) =>
+                    previous.birds.length != current.birds.length,
+                builder: (context, birdsState) {
+                  return BlocBuilder<LoftOverviewCubit, LoftOverviewState>(
+                    builder: (context, overviewState) {
+                      final isPlatformStatsLoading =
+                          overviewState.status == LoftOverviewStatus.loading &&
+                          overviewState.overview == null;
+                      final hasPlatformStatsError =
+                          overviewState.status == LoftOverviewStatus.error &&
+                          overviewState.overview == null;
+                      return LoftOverviewStatsBar(
+                        subscribersCount:
+                            overviewState.overview?.subscribersCount ?? 0,
+                        totalBirdsCount:
+                            overviewState.overview?.totalBirdsCount ?? 0,
+                        isSubscribersLoading: isPlatformStatsLoading,
+                        isTotalBirdsLoading: isPlatformStatsLoading,
+                        hasError: hasPlatformStatsError,
+                        onRetry: hasPlatformStatsError
+                            ? () => _loftOverviewCubit.load()
+                            : null,
+                      );
+                    },
+                  );
+                },
+              ),
+              Expanded(
+                child: RefreshIndicator(
+                  color: AppColors.primary,
+                  onRefresh: _onRefresh,
+                  child: BlocBuilder<PedigreeBirdsBloc, PedigreeBirdsState>(
+                    builder: (context, state) {
+                      if (state.status == PedigreeBirdsStatus.loading &&
+                          state.birds.isEmpty) {
+                        return _PullToRefreshFallback(
+                          child: const Center(
+                            child: CircularProgressIndicator(),
+                          ),
+                        );
+                      }
+                      if (state.status == PedigreeBirdsStatus.error &&
+                          state.birds.isEmpty) {
+                        return _PullToRefreshFallback(
+                          child: _ErrorView(
+                            message: state.errorMessage,
+                            onRetry: _reload,
+                          ),
+                        );
+                      }
+                      // Category tiles always render, even with zero birds —
+                      // every count and gender badge just reads 0, rather than
+                      // hiding the whole grid behind a separate empty state.
+                      return _CategoryAnalyticsGrid(
+                        birds: state.birds,
+                        onCategoryTap: _openCategory,
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -400,9 +413,7 @@ class _PullToRefreshFallback extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) => ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        children: [
-          SizedBox(height: constraints.maxHeight, child: child),
-        ],
+        children: [SizedBox(height: constraints.maxHeight, child: child)],
       ),
     );
   }

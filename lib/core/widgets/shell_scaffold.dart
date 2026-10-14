@@ -19,6 +19,15 @@ class ShellScaffold extends StatefulWidget {
 
 class _ShellScaffoldState extends State<ShellScaffold> {
   static const _marketIndex = 2;
+
+  // Branch indices each role's bottom nav actually shows (mirrors
+  // HomeBottomNavBar's sellerItems/customerItems branchIndex lists). Loft
+  // (5) is shared by both roles — on a role flip (e.g. the Loft-page account
+  // switcher), the current tab stays put instead of bouncing to Home,
+  // because the tab itself is still valid for the new role.
+  static const _sellerBranchIndices = {0, 1, 4, 5, 6};
+  static const _customerBranchIndices = {0, 1, 2, 3, 4, 5, 6};
+
   late final _ShellBackController _backController;
 
   @override
@@ -70,7 +79,15 @@ class _ShellScaffoldState extends State<ShellScaffold> {
             final currSeller = curr is AuthSuccess && curr.user.isSeller;
             return prevSeller != currSeller;
           },
-          listener: (_, _) => _backController.goBranch(0),
+          listener: (_, curr) {
+            final isSeller = curr is AuthSuccess && curr.user.isSeller;
+            final allowed = isSeller
+                ? _sellerBranchIndices
+                : _customerBranchIndices;
+            if (!allowed.contains(widget.navigationShell.currentIndex)) {
+              _backController.goBranch(0);
+            }
+          },
           buildWhen: (prev, curr) {
             final prevSeller = prev is AuthSuccess && prev.user.isSeller;
             final currSeller = curr is AuthSuccess && curr.user.isSeller;

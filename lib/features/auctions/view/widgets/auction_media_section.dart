@@ -5,6 +5,7 @@ import '../../../../l10n/app_localizations.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../../../core/constants/app_colors.dart';
+import '../../../../../core/widgets/fullscreen_image_viewer.dart';
 
 class AuctionMediaSection extends StatefulWidget {
   final int currentImage;
@@ -175,6 +176,20 @@ class _AuctionMediaSectionState extends State<AuctionMediaSection> {
     _videoLoading = false;
   }
 
+  void _openFullscreen(BuildContext context, int itemIndex) {
+    final photoUrls = widget.imageUrls.take(_rawImageCount).toList();
+    if (photoUrls.isEmpty) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => FullscreenImageViewer(
+          imageUrls: photoUrls,
+          initialIndex: itemIndex.clamp(0, photoUrls.length - 1),
+        ),
+      ),
+    );
+  }
+
   void _togglePlayPause() {
     if (_controller == null) return;
     setState(() {
@@ -206,7 +221,10 @@ class _AuctionMediaSectionState extends State<AuctionMediaSection> {
                     final item = items[i];
                     return item.isVideo
                         ? _buildVideoView(item.url, l)
-                        : _BirdImage(url: item.url);
+                        : GestureDetector(
+                            onTap: () => _openFullscreen(context, i),
+                            child: _BirdImage(url: item.url),
+                          );
                   },
                 ),
               ),

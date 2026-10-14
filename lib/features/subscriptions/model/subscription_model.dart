@@ -54,6 +54,8 @@ class SubscriptionModel {
   final List<int> selectedTemplateIds;
   final int? birdQuotaTotal;
   final int? remainingBirdQuota;
+  final int? smartDrawQuotaTotal;
+  final int? remainingSmartDrawQuota;
   final String status;
   final bool activated;
   final DateTime? activatedAt;
@@ -81,6 +83,8 @@ class SubscriptionModel {
     required this.selectedTemplateIds,
     required this.birdQuotaTotal,
     required this.remainingBirdQuota,
+    required this.smartDrawQuotaTotal,
+    required this.remainingSmartDrawQuota,
     required this.status,
     required this.activated,
     required this.activatedAt,
@@ -107,6 +111,13 @@ class SubscriptionModel {
   /// client-side only for UI locking/upgrade prompts.
   bool get hasUnlimitedBirdQuota =>
       pedigreeUnlimited || remainingBirdQuota == null;
+
+  /// Whether generating another smart-draw certificate is still within this
+  /// subscription's quota. `smart_draw_quota` is always a fixed admin-set
+  /// number (never null/unlimited, by design — see backend
+  /// `PedigreeTierPlan.smart_draw_quota`), so this only reflects a credit
+  /// bypass or remaining count, not an unlimited tier.
+  bool get hasSmartDrawQuotaLeft => (remainingSmartDrawQuota ?? 0) > 0;
 
   /// Whether this subscription allows generating a certificate for
   /// [pdfId] — mirrors the backend's `require_pedigree_template` check, used
@@ -142,6 +153,9 @@ class SubscriptionModel {
           .toList(),
       birdQuotaTotal: (j['bird_quota_total'] as num?)?.toInt(),
       remainingBirdQuota: (j['remaining_bird_quota'] as num?)?.toInt(),
+      smartDrawQuotaTotal: (j['smart_draw_quota_total'] as num?)?.toInt(),
+      remainingSmartDrawQuota: (j['remaining_smart_draw_quota'] as num?)
+          ?.toInt(),
       status: j['status'] as String? ?? '',
       activated: j['activated'] as bool? ?? false,
       activatedAt: j['activated_at'] != null

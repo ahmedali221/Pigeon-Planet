@@ -6,7 +6,6 @@ import '../../viewmodel/seller_products_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/widgets/price_text.dart';
-import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 // ── Public color helper (used by page for section headers) ────────────────────
 
@@ -20,6 +19,44 @@ const Map<String, Color> kSellerCategoryColors = {
 
 Color sellerCategoryColor(String category) =>
     kSellerCategoryColors[category] ?? AppColors.primary;
+
+/// Resolves a seller product's category badge text through
+/// [AppLocalizations] (instead of [SellerProductModel.categoryDisplayName],
+/// which picks the string once from a static map and doesn't rebuild when
+/// the app language is switched) so the badge updates immediately on a
+/// locale change.
+String sellerCategoryName(BuildContext context, String category) {
+  final l = AppLocalizations.of(context);
+  switch (category) {
+    case 'birds':
+      return l.sellerCategoryBirds;
+    case 'supplies':
+      return l.sellerCategorySupplies;
+    case 'accessories':
+      return l.iksswarat2;
+    case 'feeds':
+      return l.no27;
+    case 'supplements':
+      return l.no26;
+    default:
+      return category;
+  }
+}
+
+/// Same reasoning as [sellerCategoryName], for the status badge.
+String sellerStatusName(BuildContext context, String status) {
+  final l = AppLocalizations.of(context);
+  switch (status) {
+    case 'available':
+      return l.mtah;
+    case 'sold':
+      return l.sellerStatusSold;
+    case 'inactive':
+      return l.active3;
+    default:
+      return status;
+  }
+}
 
 // ── Private helpers ───────────────────────────────────────────────────────────
 
@@ -91,7 +128,10 @@ class SellerProductCard extends StatelessWidget {
                 ),
                 SizedBox(width: 10),
                 Flexible(
-                  child: _Badge(label: product.categoryDisplayName, color: catColor),
+                  child: _Badge(
+                    label: sellerCategoryName(context, product.category),
+                    color: catColor,
+                  ),
                 ),
                 SizedBox(width: 8),
                 Expanded(
@@ -160,7 +200,9 @@ class SellerProductCard extends StatelessWidget {
                 if (product.isMarketListed) _MarketListedDot(),
                 SizedBox(width: 8),
                 _Badge(
-                    label: product.statusDisplayName, color: stColor, small: true),
+                    label: sellerStatusName(context, product.status),
+                    color: stColor,
+                    small: true),
               ],
             ),
           ),
@@ -175,7 +217,7 @@ class SellerProductCard extends StatelessWidget {
       context: context,
       builder: (_) => AlertDialog(
         title: Text(AppLocalizations.of(context).migratedText220),
-        content: Text(localizedText(ar: 'هل تريد حذف "${product.title}"؟', en: 'Do you want to delete "${product.title}"?')),
+        content: Text(AppLocalizations.of(context).deleteProductConfirm(product.title)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -264,14 +306,14 @@ class SellerProductGridCard extends StatelessWidget {
                     children: [
                       Flexible(
                         child: _Badge(
-                          label: product.categoryDisplayName,
+                          label: sellerCategoryName(context, product.category),
                           color: catColor,
                           small: true,
                         ),
                       ),
                       Spacer(),
                       _Badge(
-                        label: product.statusDisplayName,
+                        label: sellerStatusName(context, product.status),
                         color: stColor,
                         small: true,
                       ),
@@ -345,7 +387,7 @@ class SellerProductGridCard extends StatelessWidget {
       context: context,
       builder: (_) => AlertDialog(
         title: Text(AppLocalizations.of(context).migratedText220),
-        content: Text(localizedText(ar: 'هل تريد حذف "${product.title}"؟', en: 'Do you want to delete "${product.title}"?')),
+        content: Text(AppLocalizations.of(context).deleteProductConfirm(product.title)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),

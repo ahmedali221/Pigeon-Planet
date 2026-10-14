@@ -97,7 +97,7 @@ class RealSubscriptionPackagesRemoteDataSource
       data: {
         'package_id': packageId,
         'payment_proof': proofUrl,
-        if (promotionGrantId != null) 'promotion_grant_id': promotionGrantId,
+        'promotion_grant_id': ?promotionGrantId,
       },
     );
   }

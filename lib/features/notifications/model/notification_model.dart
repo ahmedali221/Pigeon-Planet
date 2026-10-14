@@ -1,5 +1,3 @@
-import 'package:pigeon_planet/core/locale/localized_text.dart';
-
 enum NotificationType {
   chatMessageReceived,
   paymentRequestCreated,
@@ -44,6 +42,7 @@ enum NotificationType {
   subscriptionRequestSubmitted,
   subscriptionRequestApproved,
   subscriptionRequestRejected,
+  subscriptionExpiringSoon,
   clockPaymentRequestApproved,
   clockPaymentRequestRejected,
   accountApproved,
@@ -216,6 +215,8 @@ class NotificationModel {
         return NotificationType.subscriptionRequestApproved;
       case 'subscription_request_rejected':
         return NotificationType.subscriptionRequestRejected;
+      case 'subscription_expiring_soon':
+        return NotificationType.subscriptionExpiringSoon;
       case 'clock_payment_request_approved':
         return NotificationType.clockPaymentRequestApproved;
       case 'clock_payment_request_rejected':
@@ -271,27 +272,15 @@ class NotificationModel {
     }
   }
 
-  String get timeAgo {
+  /// Seconds since [created], clamped to zero. The view layer turns this
+  /// into localized copy via [AppLocalizations] (see
+  /// notifications_page.dart's `_timeAgo`) instead of this model hardcoding
+  /// its own "X ago" strings — that bypassed AppLocalizations entirely, so
+  /// it never updated when the app language was switched.
+  int get secondsAgo {
     final now = DateTime.now().toUtc();
-    var secs = now.difference(created.toUtc()).inSeconds;
-    if (secs < 0) secs = 0;
-    if (secs < 60) return localizedText(ar: 'الآن', en: 'now');
-    if (secs < 3600) {
-      final m = secs ~/ 60;
-      return m == 1
-          ? localizedText(ar: 'منذ دقيقة', en: '1 minute ago')
-          : localizedText(ar: 'منذ $m دقيقة', en: '$m minutes ago');
-    }
-    if (secs < 86400) {
-      final h = secs ~/ 3600;
-      return h == 1
-          ? localizedText(ar: 'منذ ساعة', en: 'An hour ago')
-          : localizedText(ar: 'منذ $h ساعة', en: '$h hours ago');
-    }
-    final d = secs ~/ 86400;
-    return d == 1
-        ? localizedText(ar: 'منذ يوم', en: '1 day ago')
-        : localizedText(ar: 'منذ $d يوم', en: '$d days ago');
+    final secs = now.difference(created.toUtc()).inSeconds;
+    return secs < 0 ? 0 : secs;
   }
 
   factory NotificationModel.fromJson(Map<String, dynamic> json) {

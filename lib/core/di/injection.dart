@@ -34,6 +34,7 @@ import '../../features/profile/model/profile_repository_impl.dart';
 import '../../features/profile/viewmodel/profile_bloc.dart';
 import '../../features/profile/viewmodel/display_name_cubit.dart';
 import '../../features/profile/viewmodel/account_activation_cubit.dart';
+import '../../features/profile/viewmodel/loft_account_switcher_cubit.dart';
 import '../../features/activity/model/datasources/activity_remote_datasource.dart';
 import '../../features/home/model/datasources/points_remote_datasource.dart';
 import '../../features/home/model/datasources/real_seller_home_remote_datasource.dart';
@@ -263,6 +264,9 @@ void setupDependencies() {
   );
   sl.registerLazySingleton(
     () => AccountActivationCubit(repository: sl(), authBloc: sl()),
+  );
+  sl.registerLazySingleton(
+    () => LoftAccountSwitcherCubit(repository: sl(), authBloc: sl()),
   );
 
   // ── Currency ──────────────────────────────────────────────────────────────

@@ -313,6 +313,7 @@ class _CartItemCard extends StatelessWidget {
               // Quantity stepper — rightmost in RTL
               _QuantityStepper(
                 quantity: item.quantity,
+                maxQuantity: item.availableCount,
                 isBusy: isBusy,
                 onChanged: onQuantityChanged,
               ),
@@ -342,17 +343,20 @@ class _CartItemCard extends StatelessWidget {
 
 class _QuantityStepper extends StatelessWidget {
   final int quantity;
+  final int maxQuantity;
   final bool isBusy;
   final void Function(int) onChanged;
 
   const _QuantityStepper({
     required this.quantity,
+    required this.maxQuantity,
     required this.isBusy,
     required this.onChanged,
   });
 
   @override
   Widget build(BuildContext context) {
+    final atMax = maxQuantity > 0 && quantity >= maxQuantity;
     return Container(
       decoration: BoxDecoration(
         border: Border.all(color: AppColors.border),
@@ -378,7 +382,7 @@ class _QuantityStepper extends StatelessWidget {
           // Increase — leftmost in RTL
           _StepButton(
             icon: Icons.add,
-            onTap: isBusy ? null : () => onChanged(quantity + 1),
+            onTap: isBusy || atMax ? null : () => onChanged(quantity + 1),
           ),
         ],
       ),

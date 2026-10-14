@@ -10,7 +10,6 @@ import '../../viewmodel/seller_products_bloc.dart';
 import '../widgets/seller_product_card.dart';
 import 'seller_product_form_page.dart';
 import '../../../../l10n/app_localizations.dart';
-import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 const _kCategoryOrder = [
   'birds',
@@ -176,10 +175,7 @@ class _Header extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
-                localizedText(
-                  ar: '${state.products.length} منتج',
-                  en: '${state.products.length} Producer',
-                ),
+                l.productsCount(state.products.length),
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 12,
@@ -480,7 +476,7 @@ class _CategorySection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final catColor = sellerCategoryColor(category);
-    final catName = SellerProductModel.categoryNames[category] ?? category;
+    final catName = sellerCategoryName(context, category);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

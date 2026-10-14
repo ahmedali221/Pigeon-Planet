@@ -325,8 +325,10 @@ class _SellerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sellerName = product.displaySellerName;
-    if (sellerName.isEmpty) return const SizedBox.shrink();
+    if (!product.hasDisplayableSeller) return const SizedBox.shrink();
+    final sellerName = product.isPlatformProduct
+        ? AppLocalizations.of(context).pigeonPlanetStoreLabel
+        : (product.sellerNickname ?? '');
 
     return Container(
       padding: const EdgeInsets.all(16),

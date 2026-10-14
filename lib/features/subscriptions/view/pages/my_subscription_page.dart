@@ -538,6 +538,30 @@ class _ActiveSubscriptionCard extends StatelessWidget {
                 ),
               ],
             ),
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                localizedText(
+                  ar: 'شهادات السحب الذكي',
+                  en: 'Smart-draw certificates',
+                ),
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.85),
+                  fontSize: 13,
+                ),
+              ),
+              Text(
+                '${active.remainingSmartDrawQuota ?? 0} / ${active.smartDrawQuotaTotal ?? 0}',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
           if (active.expiresAt != null) ...[
             const SizedBox(height: 10),
             Text(

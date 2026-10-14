@@ -10,6 +10,7 @@ Map<String, dynamic>? pedigreeOwnerPayload(CertificateOwner? owner) {
     if (owner.loftName?.isNotEmpty ?? false) 'loft_name': owner.loftName,
     'phone': owner.phone,
     if (owner.email?.isNotEmpty ?? false) 'email': owner.email,
+    if (owner.whatsapp?.isNotEmpty ?? false) 'whatsapp': owner.whatsapp,
   };
 }
 

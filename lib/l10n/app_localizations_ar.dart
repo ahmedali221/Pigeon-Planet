@@ -1318,6 +1318,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String switchedToLoft(String name) {
+    return 'تم التبديل إلى $name';
+  }
+
+  @override
   String discountPercent(Object percent) {
     return 'خصم $percent%';
   }
@@ -7842,4 +7847,75 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get exportScopeCurrentTable => 'الجدول الحالي';
+
+  @override
+  String get marketCategorySupplies => 'مستلزمات الحمام';
+
+  @override
+  String get marketCategoryAccessories => 'إكسسوارات';
+
+  @override
+  String get marketCategorySupplements => 'المكملات الغذائية';
+
+  @override
+  String get marketCategoryFeeds => 'الأعلاف والحبوب';
+
+  @override
+  String get marketCategoryBirdsForSale => 'حمام للبيع';
+
+  @override
+  String get sellerCategoryBirds => 'طيور';
+
+  @override
+  String get sellerCategorySupplies => 'مستلزمات';
+
+  @override
+  String get sellerStatusSold => 'مباع';
+
+  @override
+  String get pigeonPlanetStoreLabel => 'متجر بيجن بلانيت';
+
+  @override
+  String get paymentMethodsForBuyersLabel => 'طرق الدفع المتاحة للشراء';
+
+  @override
+  String packageRemainingPointsInfo(int remaining, int cost) {
+    return '$remaining نقطة متبقية · تكلفة المنتج: $cost نقطة';
+  }
+
+  @override
+  String showingProductsCount(int shown, int total) {
+    return 'عرض $shown من $total منتج';
+  }
+
+  @override
+  String showAllProductsCount(int count) {
+    return 'عرض جميع المنتجات ($count)';
+  }
+
+  @override
+  String deleteProductConfirm(String title) {
+    return 'هل تريد حذف \"$title\"؟';
+  }
+
+  @override
+  String get otherRoomsTab => 'الغرف الأخرى';
+
+  @override
+  String get activeProductsStatLabel => 'منتجات نشطة';
+
+  @override
+  String get activeBirdsStatLabel => 'حمام نشط';
+
+  @override
+  String get activeBirdsBreakdownTitle => 'تفاصيل الحمام النشط';
+
+  @override
+  String get totalBirdsStatLabel => 'إجمالي الحمام';
+
+  @override
+  String get marketBirdsStatLabel => 'حمام السوق';
+
+  @override
+  String get auctionBirdsStatLabel => 'حمام المزادات';
 }

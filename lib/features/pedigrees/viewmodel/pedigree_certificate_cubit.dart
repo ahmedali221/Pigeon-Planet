@@ -440,8 +440,4 @@ class PedigreeCertificateCubit extends Cubit<PedigreeCertificateState> {
     }
     emit(state.copyWith(styleValues: next));
   }
-
-  void resetStyleValues() {
-    emit(state.copyWith(styleValues: const {}));
-  }
 }

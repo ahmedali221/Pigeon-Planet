@@ -23,6 +23,7 @@ class ClocksRepositoryImpl implements ClocksRepository {
   }
 
   Failure _handleError(Object e) {
+    if (e is ApiException) return _mapFailure(e);
     if (e is DioException) {
       final inner = e.error;
       if (inner is ApiException) return _mapFailure(inner);

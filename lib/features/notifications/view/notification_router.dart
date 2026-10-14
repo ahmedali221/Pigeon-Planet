@@ -234,9 +234,10 @@ class NotificationRouter {
         );
         return true;
 
-      // ── نتيجة طلب اشتراك النسب (تفعيل/إلغاء) ─────────────────────────────
+      // ── نتيجة طلب اشتراك النسب (تفعيل/إلغاء/اقتراب الانتهاء) ──────────────
       case NotificationType.subscriptionRequestApproved:
       case NotificationType.subscriptionRequestRejected:
+      case NotificationType.subscriptionExpiringSoon:
         Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => const MySubscriptionPage()),

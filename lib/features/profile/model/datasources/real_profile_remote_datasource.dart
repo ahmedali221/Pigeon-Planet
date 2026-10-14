@@ -64,6 +64,38 @@ class RealProfileRemoteDataSource implements ProfileRemoteDataSource {
   }
 
   @override
+  Future<List<ProfileModel>> fetchAllLoftAccounts() async {
+    // Customer profile(s) first, then every seller room — both endpoints
+    // are already scoped server-side to `user=request.user`, so this is
+    // just the union of two lists the account can already see, not a new
+    // cross-account query.
+    final results = await Future.wait([
+      _fetchProfileList(ApiConstants.myCustomers),
+      _fetchProfileList(ApiConstants.mySellers),
+    ]);
+    return [...results[0], ...results[1]];
+  }
+
+  /// Shared list-parsing for the mobile/customers and mobile/sellers list
+  /// endpoints — both return either a bare array or a paginated
+  /// `{"results": [...]}` envelope.
+  Future<List<ProfileModel>> _fetchProfileList(String endpoint) async {
+    final response = await _dio.get(endpoint);
+    final data = response.data;
+    final List list;
+    if (data is Map && data.containsKey('results')) {
+      list = data['results'] as List;
+    } else if (data is List) {
+      list = data;
+    } else {
+      return [];
+    }
+    return list
+        .map((e) => ProfileModel.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  @override
   Future<void> createRoom({
     required String nickname,
     required String country,
