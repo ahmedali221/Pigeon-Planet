@@ -738,14 +738,25 @@ class AuctionsBloc extends Bloc<AuctionsEvent, AuctionsState> {
     AuctionBirdCreateRequested event,
     Emitter<AuctionsState> emit,
   ) async {
-    emit(state.copyWith(isCreatingBird: true, clearBirdCreateError: true));
+    // Clear the previous result first: re-saving an existing bird (e.g. a
+    // retry after a failed auction create) returns the same id, and the
+    // create pages only react when `createdBird.id` changes — without this
+    // reset they wait forever.
+    emit(state.copyWith(
+      isCreatingBird: true,
+      clearBirdCreateError: true,
+      clearCreatedBird: true,
+    ));
     final result = await _repository.createAuctionBird(event.data);
     result.fold(
       (f) => emit(state.copyWith(isCreatingBird: false, birdCreateError: f.message)),
       (bird) => emit(state.copyWith(
         isCreatingBird: false,
         createdBird: bird,
-        auctionBirds: [...state.auctionBirds, bird],
+        auctionBirds: [
+          ...state.auctionBirds.where((b) => b.id != bird.id),
+          bird,
+        ],
       )),
     );
   }

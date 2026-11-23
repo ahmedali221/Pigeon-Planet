@@ -171,7 +171,12 @@ class _PaymentSupportCard extends StatelessWidget {
                 context,
                 MaterialPageRoute(
                   builder: (_) => SupportPage(
-                    initialMessage: l.paymentSupportPrefill(request.id),
+                    // Carry the real order number too, so support can find
+                    // the order by the same "#<id>" the dashboard searches.
+                    initialMessage: request.orderId == null
+                        ? l.paymentSupportPrefill(request.id)
+                        : '${l.paymentSupportPrefill(request.id)} '
+                            '${l.orderNumber(request.orderId!)}',
                   ),
                 ),
               ),
@@ -375,9 +380,22 @@ class _DetailsCard extends StatelessWidget {
         children: [
           _Row(
             icon: Icons.tag_rounded,
-            label: AppLocalizations.of(context).rqmAltlb,
+            // This is the PaymentRequest id, not the order number — label it
+            // as such so it isn't quoted to support as an order number.
+            label: localizedText(
+              ar: 'رقم طلب الدفع',
+              en: 'Payment request number',
+            ),
             value: '#${request.id}',
           ),
+          if (request.orderId != null) ...[
+            Divider(height: 1, indent: 16, endIndent: 16),
+            _Row(
+              icon: Icons.receipt_long_outlined,
+              label: AppLocalizations.of(context).rqmAltlb,
+              value: '#${request.orderId}',
+            ),
+          ],
           Divider(height: 1, indent: 16, endIndent: 16),
           _Row(
             icon: request.isAuction
@@ -432,6 +450,14 @@ class _DetailsCard extends StatelessWidget {
               icon: Icons.receipt_outlined,
               label: AppLocalizations.of(context).item2,
               value: '#${request.orderItemId}',
+            ),
+            Divider(height: 1, indent: 16, endIndent: 16),
+          ],
+          if (request.orderItemBreakdown != null) ...[
+            _Row(
+              icon: Icons.format_list_numbered_rounded,
+              label: localizedText(ar: 'الكمية', en: 'Quantity'),
+              value: '${request.orderItemBreakdown!.quantity}',
             ),
             Divider(height: 1, indent: 16, endIndent: 16),
           ],

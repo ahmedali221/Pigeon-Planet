@@ -18,10 +18,14 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
   final AuctionsRepository _auctionsRepository;
   final MarketRepository _marketRepository;
 
-  // 'supplies' is deliberately excluded — that asset type is forced to
-  // sale_channel=PLATFORM (see SupplyViewSet), so it's never owned by an
-  // individual seller room and would only ever return an empty list here.
-  static const _productAssetTypes = ['accessories', 'feeds', 'supplements'];
+  // Every non-bird category a seller can list from SellerProductsPage —
+  // supplies included (sellers own them with sale_channel=seller_market).
+  static const _productAssetTypes = [
+    'supplies',
+    'accessories',
+    'feeds',
+    'supplements',
+  ];
 
   RoomBloc({
     required AuctionsRepository auctionsRepository,

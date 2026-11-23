@@ -3,7 +3,11 @@ import '../race_model.dart';
 abstract class RacesRemoteDataSource {
   Future<RacePage> getRaces({int page, String? raceType, String? seasonYear, String? stationName});
   Future<RaceModel> getRaceDetail(int raceId);
-  Future<RaceResultPage> getRaceResults(int raceId, {int page});
+  Future<RaceResultPage> getRaceResults(
+    int raceId, {
+    int page,
+    String? competitorName,
+  });
   Future<RaceResultPage> searchResults({
     String? q,
     String? birdRingNumber,

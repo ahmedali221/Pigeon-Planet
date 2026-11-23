@@ -68,10 +68,23 @@ class AppValidators {
     };
   }
 
-  static String? Function(String?) username(BuildContext context) {
+  /// Local phone digits only (no "+", no dial code) — the signup phone
+  /// field holds just this part; the dial code comes from the country prefix.
+  static String? Function(String?) localPhoneDigits(BuildContext context) {
     final l = AppLocalizations.of(context);
     return (value) {
       if (value == null || value.trim().isEmpty) return l.fieldRequiredError;
+      final trimmed = value.trim();
+      if (!RegExp(r'^\d{4,13}$').hasMatch(trimmed)) return l.invalidPhoneError;
+      return null;
+    };
+  }
+
+  static String? Function(String?) username(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return (value) {
+      if (value == null || value.isEmpty) return l.fieldRequiredError;
+      if (RegExp(r'\s').hasMatch(value)) return l.usernameNoSpacesError;
       final v = value.trim();
       if (v.length < 3) return l.usernameTooShortError;
       if (v.length > 150) return l.usernameTooLongError;

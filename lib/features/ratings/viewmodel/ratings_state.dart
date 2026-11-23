@@ -11,6 +11,8 @@ class RatingsState extends Equatable {
   final bool submitSuccess;
   final String? error;
   final String? submitError;
+  final int? deletingCommentId;
+  final String? deleteError;
 
   const RatingsState({
     this.ratings = const [],
@@ -23,6 +25,8 @@ class RatingsState extends Equatable {
     this.submitSuccess = false,
     this.error,
     this.submitError,
+    this.deletingCommentId,
+    this.deleteError,
   });
 
   double get avgStars {
@@ -43,6 +47,10 @@ class RatingsState extends Equatable {
     bool clearError = false,
     String? submitError,
     bool clearSubmitError = false,
+    int? deletingCommentId,
+    bool clearDeletingCommentId = false,
+    String? deleteError,
+    bool clearDeleteError = false,
   }) =>
       RatingsState(
         ratings: ratings ?? this.ratings,
@@ -55,6 +63,10 @@ class RatingsState extends Equatable {
         submitSuccess: submitSuccess ?? this.submitSuccess,
         error: clearError ? null : (error ?? this.error),
         submitError: clearSubmitError ? null : (submitError ?? this.submitError),
+        deletingCommentId: clearDeletingCommentId
+            ? null
+            : (deletingCommentId ?? this.deletingCommentId),
+        deleteError: clearDeleteError ? null : (deleteError ?? this.deleteError),
       );
 
   @override
@@ -70,5 +82,7 @@ class RatingsState extends Equatable {
         submitSuccess,
         error,
         submitError,
+        deletingCommentId,
+        deleteError,
       ];
 }

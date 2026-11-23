@@ -14,6 +14,7 @@ abstract class RacesRepository {
   Future<Either<Failure, RaceResultPage>> getRaceResults(
     int raceId, {
     int page,
+    String? competitorName,
   });
   Future<Either<Failure, RaceResultPage>> searchResults({
     String? q,

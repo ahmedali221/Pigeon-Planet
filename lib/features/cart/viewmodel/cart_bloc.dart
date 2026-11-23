@@ -29,6 +29,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     on<CartItemRemoved>(_onItemRemoved);
     on<CartCleared>(_onCleared);
     on<CartCheckoutRequested>(_onCheckoutRequested);
+    on<BuyNowRequested>(_onBuyNowRequested);
+    on<SellerPaymentProofSubmitted>(_onSellerPaymentProofSubmitted);
     on<OrdersLoadRequested>(_onOrdersLoad);
     on<OrdersLoadMoreRequested>(_onOrdersLoadMore);
     on<OrderDetailRequested>(_onOrderDetail);
@@ -116,39 +118,99 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   Future<void> _onCheckoutRequested(
       CartCheckoutRequested event, Emitter<CartState> emit) async {
     emit(state.copyWith(status: CartStatus.checkingOut));
-    final result = await _repository.checkout();
+    final result = await _repository.checkout(itemIds: event.itemIds);
     await result.fold(
       (f) async => emit(state.copyWith(
           status: CartStatus.error, errorMessage: f.message)),
       (order) async {
-        // After checkout succeeds, auto-create payment requests for every item.
-        // Failures are silently swallowed — the order is already placed.
-        if (event.proofFile != null) {
-          for (final item in order.items) {
-            await _paymentsRepository.createMarketPaymentRequest(
-              item.id,
-              buyerNote: event.buyerNote,
-              proofFile: event.proofFile,
-              paymentMethod: event.paymentMethod,
-            );
-          }
-        }
+        // Payment proof is submitted next, per seller, on the confirmation
+        // page — reset any leftover state from a previous order.
         emit(state.copyWith(
             status: CartStatus.checkedOut,
             lastOrder: order,
-            checkoutProofFile: event.proofFile));
-        // Reload cart — backend created a new empty active cart on checkout
+            clearSellerProofState: true));
+        // Reload cart — a partial (per-seller) checkout leaves the other
+        // sellers' items in the cart; a full checkout leaves it empty.
         final cartResult = await _repository.getCart();
         cartResult.fold(
           (_) => null,
           (cart) => emit(state.copyWith(
-              status: CartStatus.checkedOut,
-              lastOrder: order,
-              checkoutProofFile: event.proofFile,
-              cart: cart)),
+              status: CartStatus.checkedOut, lastOrder: order, cart: cart)),
         );
       },
     );
+  }
+
+  Future<void> _onBuyNowRequested(
+      BuyNowRequested event, Emitter<CartState> emit) async {
+    emit(state.copyWith(status: CartStatus.checkingOut));
+    final result = await _repository.createOrderFromItems(
+      [(assetId: event.assetId, quantity: event.quantity)],
+      proofFile: event.proofFile,
+      paymentMethod: event.paymentMethod,
+      buyerNote: event.buyerNote,
+    );
+    result.fold(
+      (f) => emit(state.copyWith(
+          status: CartStatus.error, errorMessage: f.message)),
+      // Proof is already attached — mark the seller as paid so the
+      // confirmation page shows "proof submitted" instead of a picker.
+      (order) => emit(state.copyWith(
+            status: CartStatus.checkedOut,
+            lastOrder: order,
+            sellerProofSubmitting: const {},
+            sellerProofError: const {},
+            sellerProofSubmitted: {
+              for (final item in order.items) item.sellerId: true,
+            },
+          )),
+    );
+  }
+
+  /// Submits one payment proof against every order item belonging to
+  /// [event.sellerId], so each seller in a multi-seller order gets its own
+  /// proof instead of one upload being reused across unrelated sellers.
+  Future<void> _onSellerPaymentProofSubmitted(
+      SellerPaymentProofSubmitted event, Emitter<CartState> emit) async {
+    emit(state.copyWith(
+      sellerProofSubmitting: {
+        ...state.sellerProofSubmitting,
+        event.sellerId: true,
+      },
+      sellerProofError: {...state.sellerProofError, event.sellerId: null},
+    ));
+    for (final itemId in event.orderItemIds) {
+      final result = await _paymentsRepository.createMarketPaymentRequest(
+        itemId,
+        buyerNote: event.buyerNote,
+        proofFile: event.proofFile,
+        paymentMethod: event.paymentMethod,
+      );
+      final failure = result.fold((f) => f, (_) => null);
+      if (failure != null) {
+        emit(state.copyWith(
+          sellerProofSubmitting: {
+            ...state.sellerProofSubmitting,
+            event.sellerId: false,
+          },
+          sellerProofError: {
+            ...state.sellerProofError,
+            event.sellerId: failure.message,
+          },
+        ));
+        return;
+      }
+    }
+    emit(state.copyWith(
+      sellerProofSubmitting: {
+        ...state.sellerProofSubmitting,
+        event.sellerId: false,
+      },
+      sellerProofSubmitted: {
+        ...state.sellerProofSubmitted,
+        event.sellerId: true,
+      },
+    ));
   }
 
   Future<void> _onOrdersLoad(

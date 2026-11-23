@@ -27,7 +27,7 @@ class PointsInfoPage extends StatefulWidget {
 }
 
 class _PointsInfoPageState extends State<PointsInfoPage> {
-  late final Future<List<PointsEarnRuleModel>> _earnRulesFuture;
+  late Future<List<PointsEarnRuleModel>> _earnRulesFuture;
 
   @override
   void initState() {
@@ -166,6 +166,17 @@ class _PointsInfoPageState extends State<PointsInfoPage> {
                   );
                 }
                 final earns = pointsEarnEntriesFromRules(rules);
+                if (earns.isEmpty) {
+                  return _EmptyEarnRules(
+                    text: l10n.noEarnRulesYet,
+                    onRetry: snapshot.hasError
+                        ? () => setState(() {
+                              _earnRulesFuture = sl<PointsRemoteDataSource>()
+                                  .fetchEarnRules();
+                            })
+                        : null,
+                  );
+                }
                 return Column(
                   children: earns.map((e) => _EarnTile(item: e)).toList(),
                 );
@@ -204,6 +215,44 @@ class _PointsInfoPageState extends State<PointsInfoPage> {
             const SizedBox(height: 16),
           ],
         ),
+      ),
+    );
+  }
+}
+
+// ── Empty earn rules ───────────────────────────────────────────────────────────
+
+class _EmptyEarnRules extends StatelessWidget {
+  final String text;
+  final VoidCallback? onRetry;
+
+  const _EmptyEarnRules({required this.text, this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.info_outline_rounded, color: AppColors.textSecondary),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+            ),
+          ),
+          if (onRetry != null)
+            IconButton(
+              onPressed: onRetry,
+              icon: Icon(Icons.refresh_rounded, color: AppColors.primary),
+            ),
+        ],
       ),
     );
   }

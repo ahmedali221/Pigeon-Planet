@@ -47,7 +47,20 @@ class SellerHomeBody extends StatelessWidget {
           onViewAllStats: () => Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => SellerStatsPage(summary: homeState.sellerSummary),
+              // Rebind to the live HomeBloc instead of freezing
+              // homeState.sellerSummary at push time: a locale switch
+              // triggers an async re-fetch (see HomeBloc's
+              // LocaleService.notifier listener), and if that fetch hadn't
+              // landed yet when this route was pushed, the frozen summary
+              // kept showing backend-localized text (notification titles
+              // etc.) in the old language for the page's entire lifetime.
+              builder: (_) => BlocProvider.value(
+                value: context.read<HomeBloc>(),
+                child: BlocBuilder<HomeBloc, HomeState>(
+                  builder: (_, state) =>
+                      SellerStatsPage(summary: state.sellerSummary),
+                ),
+              ),
             ),
           ),
         ),

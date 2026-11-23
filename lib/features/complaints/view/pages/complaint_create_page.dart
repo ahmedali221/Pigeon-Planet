@@ -40,13 +40,25 @@ class _ComplaintCreateViewState extends State<_ComplaintCreateView> {
   late final TextEditingController _titleCtrl;
   late final TextEditingController _descriptionCtrl;
   late String _type;
+  bool _titleSeeded = false;
 
   @override
   void initState() {
     super.initState();
     _type = widget.paymentRequest.isRejected ? 'payment_rejected' : 'post_sale';
-    _titleCtrl = TextEditingController(text: _defaultTitle);
+    _titleCtrl = TextEditingController();
     _descriptionCtrl = TextEditingController();
+  }
+
+  // The default title is localized, and AppLocalizations.of(context) is an
+  // inherited-widget lookup — illegal in initState, so seed it here once.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_titleSeeded) {
+      _titleCtrl.text = _defaultTitle;
+      _titleSeeded = true;
+    }
   }
 
   @override

@@ -9,11 +9,13 @@ class PackageRequestSubmitted extends PackagesEvent {
   final PlatformFile? proofFile;
   final bool usePoints;
   final int? promotionGrantId;
+  final String? paymentMethod;
   PackageRequestSubmitted(
     this.packageId, {
     this.proofFile,
     this.usePoints = false,
     this.promotionGrantId,
+    this.paymentMethod,
   });
 }
 

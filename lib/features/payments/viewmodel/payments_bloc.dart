@@ -190,10 +190,16 @@ class PaymentsBloc extends Bloc<PaymentsEvent, PaymentsState> {
   PaymentRequestModel? _findActiveMarketRequest(
     List<PaymentRequestModel> requests,
     int orderItemId,
-  ) => _findActiveRequest(
-    requests,
-    (request) => request.orderItemId == orderItemId,
-  );
+  ) {
+    // Market rejections are final (order item cancelled), so only a pending
+    // request can be reused.
+    for (final request in requests) {
+      if (request.orderItemId == orderItemId && request.isPending) {
+        return request;
+      }
+    }
+    return null;
+  }
 
   PaymentRequestModel? _findActiveRequest(
     List<PaymentRequestModel> requests,

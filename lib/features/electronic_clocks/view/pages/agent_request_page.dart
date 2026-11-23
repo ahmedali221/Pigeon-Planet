@@ -11,7 +11,9 @@ import '../../../../core/services/permission_service.dart';
 import '../../model/agent_request_model.dart';
 import '../../viewmodel/agent_request_bloc.dart';
 import '../widgets/localized_country_state_picker.dart';
+import 'my_agent_requests_page.dart';
 import 'package:pigeon_planet/l10n/app_localizations.dart';
+import 'package:pigeon_planet/core/widgets/in_app_camera_page.dart';
 
 // ── Entry point ───────────────────────────────────────────────────────────────
 
@@ -117,12 +119,113 @@ class _AgentRequestViewState extends State<_AgentRequestView> {
             ),
           ),
         ),
-        body: PageView(
-          controller: _pageController,
-          physics: const NeverScrollableScrollPhysics(),
+        body: BlocBuilder<AgentRequestBloc, AgentRequestState>(
+          buildWhen: (p, c) =>
+              p.loadingInit != c.loadingInit || p.myRequests != c.myRequests,
+          builder: (context, state) {
+            final active = state.activeRequest;
+            // Only gate on the initial load — a successful submit pops
+            // the page, so it never flips to the status view mid-flow.
+            if (!state.loadingInit && active != null) {
+              return _AlreadyRequestedView(request: active);
+            }
+            return PageView(
+              controller: _pageController,
+              physics: const NeverScrollableScrollPhysics(),
+              children: [
+                _ConditionsStep(onAgree: _advanceToForm),
+                const _FormStep(),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+// ── Already requested / already agent ─────────────────────────────────────────
+
+class _AlreadyRequestedView extends StatelessWidget {
+  final AgentRequestModel request;
+
+  const _AlreadyRequestedView({required this.request});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final approved = request.isApproved;
+    final color = approved ? Colors.green.shade600 : Colors.orange.shade700;
+
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            _ConditionsStep(onAgree: _advanceToForm),
-            const _FormStep(),
+            Container(
+              width: 84,
+              height: 84,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                approved
+                    ? Icons.verified_rounded
+                    : Icons.hourglass_top_rounded,
+                color: color,
+                size: 42,
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              approved ? l.alreadyAgentTitle : l.agentRequestAlreadySentTitle,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              approved
+                  ? l.alreadyAgentMessage(request.governorate)
+                  : l.agentRequestAlreadySentMessage(request.governorate),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 14,
+                color: AppColors.textSecondary,
+                height: 1.6,
+              ),
+            ),
+            const SizedBox(height: 28),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: () => Navigator.of(context).pushReplacement(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const MyAgentRequestsPage(),
+                  ),
+                ),
+                icon: const Icon(Icons.fact_check_outlined, size: 18),
+                label: Text(
+                  l.myAgencyStatusEntryButton,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -194,13 +297,6 @@ class _ConditionsStep extends StatelessWidget {
                       (e) =>
                           _ConditionItem(index: e.key + 1, condition: e.value),
                     ),
-
-                  const SizedBox(height: 20),
-
-                  // Demo consent text
-                  _ConsentCard(
-                    text: AppLocalizations.of(context).agentConsentText,
-                  ),
                 ],
               ),
             ),
@@ -314,57 +410,6 @@ class _EmptyConditionsNote extends StatelessWidget {
   }
 }
 
-class _ConsentCard extends StatelessWidget {
-  final String text;
-
-  const _ConsentCard({required this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.orange.shade50,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.orange.shade200),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.gavel_rounded,
-                color: Colors.orange.shade700,
-                size: 18,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                l.migratedText081,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.orange.shade800,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            text,
-            style: const TextStyle(
-              fontSize: 13,
-              color: AppColors.textPrimary,
-              height: 1.7,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 // ── Step 2: Submission Form ───────────────────────────────────────────────────
 
 class _FormStep extends StatefulWidget {
@@ -409,11 +454,17 @@ class _FormStepState extends State<_FormStep> {
   Future<void> _pickImage() async {
     final source = await _showSourceDialog();
     if (source == null) return;
-    final granted = await _ensurePermissionFor(source);
-    if (!granted || !mounted) return;
-    final picker = ImagePicker();
-    final picked = await picker.pickImage(source: source, imageQuality: 85);
-    if (picked == null) return;
+    final XFile? pickedOrNull;
+    if (source == ImageSource.camera) {
+      if (!mounted) return;
+      pickedOrNull = await captureFromCamera(context);
+    } else {
+      final granted = await _ensurePermissionFor(source);
+      if (!granted || !mounted) return;
+      pickedOrNull = await ImagePicker().pickImage(source: source, imageQuality: 85);
+    }
+    if (pickedOrNull == null || !mounted) return;
+    final picked = pickedOrNull;
 
     setState(() {
       _imagePath = picked.path;
@@ -436,11 +487,17 @@ class _FormStepState extends State<_FormStep> {
   Future<void> _pickDocument() async {
     final source = await _showSourceDialog(isDocument: true);
     if (source == null) return;
-    final granted = await _ensurePermissionFor(source);
-    if (!granted || !mounted) return;
-    final picker = ImagePicker();
-    final picked = await picker.pickImage(source: source, imageQuality: 90);
-    if (picked == null) return;
+    final XFile? pickedOrNull;
+    if (source == ImageSource.camera) {
+      if (!mounted) return;
+      pickedOrNull = await captureFromCamera(context);
+    } else {
+      final granted = await _ensurePermissionFor(source);
+      if (!granted || !mounted) return;
+      pickedOrNull = await ImagePicker().pickImage(source: source, imageQuality: 90);
+    }
+    if (pickedOrNull == null || !mounted) return;
+    final picked = pickedOrNull;
 
     setState(() {
       _docPath = picked.path;

@@ -21,9 +21,11 @@ import '../../complaints/viewmodel/complaints_state.dart';
 import '../../feed/viewmodel/feed_bloc.dart';
 import '../../loyalty/view/widgets/welcome_prize_sheet.dart';
 import '../../payments/view/pages/payments_page.dart';
+import '../../home/view/pages/seller_my_birds_page.dart';
 import '../../pedigrees/view/pages/my_birds_page.dart';
 import '../../ratings/view/pages/rate_party_page.dart';
 import '../../ratings/view/pages/rate_product_page.dart';
+import '../../ratings/view/pages/received_rating_page.dart';
 import '../../ratings/view/widgets/ratings_section.dart';
 import '../../subscriptions/view/pages/my_subscription_page.dart';
 import '../../transfers/view/pages/loft_addition_requests_page.dart';
@@ -108,6 +110,7 @@ class NotificationRouter {
       // ── السحب الإلكتروني بعد المزاد: تفاصيل المزاد يعرض بطاقة النتيجة ────
       case NotificationType.auctionRaffleWon:
       case NotificationType.auctionRaffleDrawn:
+      case NotificationType.auctionRaffleLost:
         final auctionId =
             (notification.metadata['auction_id'] as num?)?.toInt() ?? objectId;
         if (auctionId == null) return false;
@@ -155,7 +158,10 @@ class NotificationRouter {
         final actor = notification.actorProfile;
         if (actor == null) return false;
         final requestType = notification.metadata['request_type'] as String?;
-        final isBuyerSide = actor.type == 'seller';
+        // Backend sends ProfileType values ("Seller"/"Customer") — compare
+        // case-insensitively, otherwise every tap looked seller-side and
+        // force-switched a buyer into their seller account.
+        final isBuyerSide = actor.type.toLowerCase() == 'seller';
         // The rating/create endpoints are gated by the currently active
         // profile, not by who the notification was addressed to. A dual-role
         // account open on the wrong tab (e.g. Seller tab while a buyer-side
@@ -182,7 +188,7 @@ class NotificationRouter {
             return true;
           }
         }
-        final targetType = actor.type == 'seller'
+        final targetType = isBuyerSide
             ? RatingTargetType.seller
             : RatingTargetType.customer;
         Navigator.push(
@@ -192,6 +198,33 @@ class NotificationRouter {
               targetType: targetType,
               targetId: actor.id,
               partnerName: actor.nickname ?? '',
+            ),
+          ),
+        );
+        return true;
+
+      // ── وصل تقييم جديد (على منتجي / عليّ كبائع / عليّ كمشتري): عرض التقييم
+      //    وتعليقه مع باقي تقييمات نفس الهدف — قراءة فقط ─────────────────
+      case NotificationType.ratingReceived:
+        final meta = notification.metadata;
+        final target = switch (meta['rating_target'] as String?) {
+          'asset' => RatingTargetType.asset,
+          'seller' => RatingTargetType.seller,
+          'customer' => RatingTargetType.customer,
+          _ => null,
+        };
+        final targetId = (meta['target_id'] as num?)?.toInt();
+        if (target == null || targetId == null) return false;
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => ReceivedRatingPage(
+              targetType: target,
+              targetId: targetId,
+              reviewerName: notification.actorProfile?.nickname ?? '',
+              stars: (meta['stars'] as num?)?.toInt() ?? 0,
+              comment: meta['comment'] as String? ?? '',
+              assetTitle: meta['asset_title'] as String?,
             ),
           ),
         );
@@ -278,6 +311,15 @@ class NotificationRouter {
         Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => const MyBirdsPage()),
+        );
+        return true;
+
+      // ── مراجعة الإدارة لطلب تعديل طائر معروض بسعر ثابت: فتح «طيوري» ──────
+      case NotificationType.birdEditRequestApproved:
+      case NotificationType.birdEditRequestRejected:
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const SellerMyBirdsPage()),
         );
         return true;
 

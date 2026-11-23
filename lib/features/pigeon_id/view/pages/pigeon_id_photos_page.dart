@@ -16,30 +16,28 @@ import 'zajel_scanner_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
+import 'package:pigeon_planet/core/widgets/in_app_camera_page.dart';
 class PigeonIdPhotosPage extends StatelessWidget {
-  const PigeonIdPhotosPage({super.key});
+  /// Edit mode: opened from the bird edit form; "done" returns to the form
+  /// instead of continuing to the video step.
+  final bool isEditMode;
+  const PigeonIdPhotosPage({super.key, this.isEditMode = false});
 
   Future<void> _pickPhoto(BuildContext context) async {
     final granted = await PermissionService.ensureGalleryPermission(context);
     if (!granted || !context.mounted) return;
     final picker = ImagePicker();
-    final picked = await picker.pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 85,
-    );
-    if (picked != null && context.mounted) {
-      context.read<PigeonIdBloc>().add(PigeonIdPhotoAdded(picked.path));
+    final picked = await picker.pickMultiImage(imageQuality: 85);
+    if (picked.isEmpty || !context.mounted) return;
+    final bloc = context.read<PigeonIdBloc>();
+    final remaining = 8 - bloc.state.photoPaths.length;
+    for (final xf in picked.take(remaining)) {
+      bloc.add(PigeonIdPhotoAdded(xf.path));
     }
   }
 
   Future<void> _takePhoto(BuildContext context) async {
-    final granted = await PermissionService.ensureCameraPermission(context);
-    if (!granted || !context.mounted) return;
-    final picker = ImagePicker();
-    final picked = await picker.pickImage(
-      source: ImageSource.camera,
-      imageQuality: 85,
-    );
+    final picked = await captureFromCamera(context);
     if (picked != null && context.mounted) {
       context.read<PigeonIdBloc>().add(PigeonIdPhotoAdded(picked.path));
     }
@@ -143,8 +141,9 @@ class PigeonIdPhotosPage extends StatelessWidget {
           ),
           body: Column(
             children: [
-              PigeonStepHeader(
-                  current: 2, total: 4, label: AppLocalizations.of(context).addPhotos),
+              if (!isEditMode)
+                PigeonStepHeader(
+                    current: 2, total: 4, label: AppLocalizations.of(context).addPhotos),
               Expanded(
                 child: SingleChildScrollView(
                   padding: EdgeInsets.all(20),
@@ -253,11 +252,17 @@ class PigeonIdPhotosPage extends StatelessWidget {
                 ),
               ),
 
-              PigeonNextButton(
-                label: AppLocalizations.of(context).next2,
-                enabled: state.canProceedToVideo,
-                onTap: () => _next(context),
-              ),
+              isEditMode
+                  ? PigeonNextButton(
+                      label: AppLocalizations.of(context).birdPhotosDone,
+                      enabled: state.canProceedToVideo,
+                      onTap: () => Navigator.pop(context),
+                    )
+                  : PigeonNextButton(
+                      label: AppLocalizations.of(context).next2,
+                      enabled: state.canProceedToVideo,
+                      onTap: () => _next(context),
+                    ),
             ],
           ),
         );

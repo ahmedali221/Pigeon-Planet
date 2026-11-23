@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:palette_generator/palette_generator.dart';
 import 'package:video_player/video_player.dart';
@@ -98,10 +99,10 @@ class _HomeHeroBannerState extends State<HomeHeroBanner> {
                                     setState(() => _videoPlaying = playing),
                                 onEnded: _advanceToNext,
                               )
-                            : Image.network(
-                                imageUrl,
+                            : CachedNetworkImage(
+                                imageUrl: imageUrl,
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, _, _) => Container(
+                                errorWidget: (_, _, _) => Container(
                                   color: Color(banner['color'] as int),
                                 ),
                               ),
@@ -235,9 +236,9 @@ class _BannerTextOverlayState extends State<_BannerTextOverlay> {
 
     final cached = _brightBackgroundCache[widget.imageUrl];
     if (cached != null) {
-      setState(() => _isBrightBackground = cached);
+      _isBrightBackground = cached;
     } else {
-      setState(() => _isBrightBackground = null);
+      _isBrightBackground = null;
       if (widget.imageUrl.isNotEmpty) _measureBrightness(widget.imageUrl);
     }
   }
@@ -245,7 +246,7 @@ class _BannerTextOverlayState extends State<_BannerTextOverlay> {
   Future<void> _measureBrightness(String url) async {
     try {
       final palette = await PaletteGenerator.fromImageProvider(
-        NetworkImage(url),
+        CachedNetworkImageProvider(url),
         // No filters: the default filter drops near-white/near-black
         // swatches, which is right for picking an accent color but would
         // throw off a brightness read on exactly the images that matter
@@ -364,7 +365,13 @@ class _HeroBannerVideoState extends State<_HeroBannerVideo> {
       _init();
     } else if (!widget.isActive && _controller != null) {
       _controller?.pause();
-      widget.onPlayingChanged?.call(false);
+      // didUpdateWidget runs synchronously while the framework is still
+      // updating the tree — notifying the parent here would call its
+      // setState mid-build ("setState() or markNeedsBuild() called during
+      // build"). Defer to the next frame instead.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onPlayingChanged?.call(false);
+      });
     }
   }
 

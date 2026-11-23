@@ -54,7 +54,12 @@ class RealClocksRemoteDataSource implements ClocksRemoteDataSource {
     required int quantity,
     String note = '',
     int? promotionGrantId,
+    int? paymentMethodId,
+    String? proofUrl,
+    String paymentNote = '',
   }) async {
+    // Order + chosen payment method + proof go in one atomic call, so an
+    // order is never created before the buyer picks how to pay.
     final response = await _dio.post(
       ApiConstants.clockOrders,
       data: {
@@ -62,6 +67,9 @@ class RealClocksRemoteDataSource implements ClocksRemoteDataSource {
         'quantity': quantity,
         if (note.isNotEmpty) 'buyer_note': note,
         'promotion_grant_id': ?promotionGrantId,
+        'payment_method': ?paymentMethodId,
+        'payment_proof': ?proofUrl,
+        if (paymentNote.isNotEmpty) 'payment_note': paymentNote,
       },
     );
     return ClockOrderModel.fromJson(response.data as Map<String, dynamic>);
@@ -142,5 +150,11 @@ class RealClocksRemoteDataSource implements ClocksRemoteDataSource {
   Future<List<AgentRequestModel>> getMyAgentRequests() async {
     final response = await _dio.get(ApiConstants.agentRequests);
     return _parseList(response.data, AgentRequestModel.fromJson);
+  }
+
+  @override
+  Future<AgentRequestModel> revokeAgentRequest(int id) async {
+    final response = await _dio.post(ApiConstants.agentRequestRevoke(id));
+    return AgentRequestModel.fromJson(response.data as Map<String, dynamic>);
   }
 }

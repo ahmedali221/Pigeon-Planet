@@ -18,6 +18,20 @@ class RatingsRepositoryImpl implements RatingsRepository {
       _wrap(() => _dataSource.getAssetRatings(assetId, page: page));
 
   @override
+  Future<Either<Failure, RatingPageResult>> getSellerProductRatings(
+    int sellerId, {
+    int page = 1,
+  }) =>
+      _wrap(() => _dataSource.getSellerProductRatings(sellerId, page: page));
+
+  @override
+  Future<Either<Failure, CommentPageResult>> getSellerProductComments(
+    int sellerId, {
+    int page = 1,
+  }) =>
+      _wrap(() => _dataSource.getSellerProductComments(sellerId, page: page));
+
+  @override
   Future<Either<Failure, void>> createAssetRating({
     required int assetId,
     required int stars,
@@ -63,6 +77,10 @@ class RatingsRepositoryImpl implements RatingsRepository {
       _wrapVoid(() => _dataSource.createAssetComment(assetId: assetId, text: text));
 
   @override
+  Future<Either<Failure, void>> deleteAssetComment(int commentId) =>
+      _wrapVoid(() => _dataSource.deleteAssetComment(commentId));
+
+  @override
   Future<Either<Failure, CommentPageResult>> getSellerComments(
     int sellerId, {
     int page = 1,
@@ -75,6 +93,10 @@ class RatingsRepositoryImpl implements RatingsRepository {
     required String text,
   }) =>
       _wrapVoid(() => _dataSource.createSellerComment(sellerId: sellerId, text: text));
+
+  @override
+  Future<Either<Failure, void>> deleteSellerComment(int commentId) =>
+      _wrapVoid(() => _dataSource.deleteSellerComment(commentId));
 
   @override
   Future<Either<Failure, RatingPageResult>> getCustomerRatings(

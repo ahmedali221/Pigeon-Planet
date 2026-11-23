@@ -91,14 +91,21 @@ class ClocksBloc extends Bloc<ClocksEvent, ClocksState> {
       quantity: event.quantity,
       note: event.note,
       promotionGrantId: event.promotionGrantId,
+      paymentMethodId: event.paymentMethodId,
+      proofUrl: event.proofUrl,
+      paymentNote: event.paymentNote,
     );
     result.fold(
       (failure) => emit(state.copyWith(
         orderStatus: ClockOrderStatus.error,
         errorMessage: failure.message,
       )),
+      // Proof sent with the order: it is already under review, same end
+      // state as a separate /pay/ call.
       (order) => emit(state.copyWith(
-        orderStatus: ClockOrderStatus.placed,
+        orderStatus: event.proofUrl != null
+            ? ClockOrderStatus.paid
+            : ClockOrderStatus.placed,
         currentOrder: order,
       )),
     );

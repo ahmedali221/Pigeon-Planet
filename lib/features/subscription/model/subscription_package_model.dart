@@ -104,6 +104,10 @@ class PendingSellerPackageModel {
   final String createdAt;
   final String? paymentProofUrl;
   final bool paidWithPoints;
+  // Package list price (EGP base) and the discount the seller's grant took
+  // off it at request time, so the banner can show what is actually due.
+  final double price;
+  final double discountAmount;
 
   const PendingSellerPackageModel({
     required this.id,
@@ -113,7 +117,16 @@ class PendingSellerPackageModel {
     required this.createdAt,
     this.paymentProofUrl,
     this.paidWithPoints = false,
+    this.price = 0,
+    this.discountAmount = 0,
   });
+
+  bool get hasDiscount => discountAmount > 0;
+
+  double get priceAfterDiscount {
+    final after = price - discountAmount;
+    return after < 0 ? 0 : after;
+  }
 
   String get packageName => localizedText(
     ar: packageNameAr,
@@ -130,6 +143,9 @@ class PendingSellerPackageModel {
       createdAt: j['created'] as String? ?? j['created_at'] as String? ?? '',
       paymentProofUrl: j['payment_proof'] as String?,
       paidWithPoints: j['paid_with_points'] as bool? ?? false,
+      price: double.tryParse(package?['price']?.toString() ?? '') ?? 0,
+      discountAmount:
+          double.tryParse(j['discount_amount']?.toString() ?? '') ?? 0,
     );
   }
 }

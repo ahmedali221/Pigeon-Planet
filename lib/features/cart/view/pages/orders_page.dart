@@ -285,15 +285,21 @@ class _OrderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return GestureDetector(
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => BlocProvider.value(
-            value: context.read<CartBloc>(),
-            child: OrderDetailPage(orderId: order.id),
+      onTap: () {
+        // Read the bloc now, not inside the route builder: the builder re-runs
+        // on every route rebuild (e.g. keyboard/MediaQuery change after the
+        // payment-proof page pops), by which time this tile may be gone.
+        final cartBloc = context.read<CartBloc>();
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => BlocProvider.value(
+              value: cartBloc,
+              child: OrderDetailPage(orderId: order.id),
+            ),
           ),
-        ),
-      ),
+        );
+      },
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,

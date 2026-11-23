@@ -14,6 +14,7 @@ abstract class SubscriptionPackagesRemoteDataSource {
     PlatformFile? proofFile,
     bool usePoints = false,
     int? promotionGrantId,
+    String? paymentMethod,
   });
   Future<PendingSellerPackageModel?> fetchPendingPackage();
   Future<void> cancelPackage(int id);
@@ -71,6 +72,7 @@ class RealSubscriptionPackagesRemoteDataSource
     PlatformFile? proofFile,
     bool usePoints = false,
     int? promotionGrantId,
+    String? paymentMethod,
   }) async {
     if (usePoints) {
       await _dio.post(
@@ -98,6 +100,7 @@ class RealSubscriptionPackagesRemoteDataSource
         'package_id': packageId,
         'payment_proof': proofUrl,
         'promotion_grant_id': ?promotionGrantId,
+        'payment_method': ?paymentMethod,
       },
     );
   }

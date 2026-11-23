@@ -66,9 +66,6 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
   final TextEditingController _descCtrl = TextEditingController();
   final TextEditingController _minBidCtrl = TextEditingController(text: '1.00');
   final TextEditingController _tagsCtrl = TextEditingController();
-  final TextEditingController _autoExtendCtrl = TextEditingController(
-    text: '5',
-  );
 
   String? _thumbnailUrl;
   DateTime? _startTime;
@@ -108,7 +105,6 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
     _descCtrl.dispose();
     _minBidCtrl.dispose();
     _tagsCtrl.dispose();
-    _autoExtendCtrl.dispose();
     for (final e in _birds) {
       e.dispose();
     }
@@ -188,13 +184,6 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
     if (!_modeChosen) {
       _showError(AppLocalizations.of(context).auctionModeRequiredError);
       return false;
-    }
-    if (_autoExtend) {
-      final minutes = int.tryParse(_autoExtendCtrl.text.trim()) ?? 0;
-      if (minutes < 3 || minutes > 5) {
-        _showError(AppLocalizations.of(context).almhlaYjbAnTkwnByn5);
-        return false;
-      }
     }
     if (_isConditional) {
       if (_depositTiers.isEmpty) {
@@ -276,7 +265,7 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
           if (entry.uploadedVideoUrl == null ||
               entry.uploadedVideoUrl!.isEmpty) {
             setState(() => _isSubmitting = false);
-            _showError(AppLocalizations.of(context).migratedText001);
+            _showError(AppLocalizations.of(context).migratedText235);
             return;
           }
         }
@@ -333,9 +322,6 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
       startTime: _startTime!.toUtc().toIso8601String(),
       endTime: _endTime!.toUtc().toIso8601String(),
       autoExtendEnabled: _autoExtend,
-      autoExtendMinutes: _autoExtend
-          ? int.tryParse(_autoExtendCtrl.text.trim())
-          : null,
       minBidIncrement: _minBidCtrl.text.trim(),
       biddingMode: _isSilentAuction ? 'silent' : 'open',
       raffleEnabled: _raffleEnabled,
@@ -417,7 +403,8 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
                   (i) => AuctionItemInput(
                     birdId: _createdBirdIds[i],
                     startingPrice: _birds[i].priceCtrl.text.trim(),
-                    silentReservePrice: _isSilentAuction &&
+                    silentReservePrice:
+                        _isSilentAuction &&
                             _birds[i].reserveCtrl.text.trim().isNotEmpty
                         ? _birds[i].reserveCtrl.text.trim()
                         : null,
@@ -747,8 +734,8 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
               value: !_modeChosen
                   ? null
                   : (_isSilentAuction
-                      ? 'silent'
-                      : (_isConditional ? 'conditional' : 'normal')),
+                        ? 'silent'
+                        : (_isConditional ? 'conditional' : 'normal')),
               onChanged: (mode) => setState(() {
                 _modeChosen = true;
                 _isSilentAuction = mode == 'silent';
@@ -758,7 +745,9 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
             ),
             if (_isSilentAuction && _birds.isNotEmpty) ...[
               const SizedBox(height: 12),
-              AcFieldLabel(AppLocalizations.of(context).silentReservePriceField),
+              AcFieldLabel(
+                AppLocalizations.of(context).silentReservePriceField,
+              ),
               const SizedBox(height: 6),
               ..._birds.map(
                 (entry) => Padding(
@@ -833,29 +822,14 @@ class _AuctionCreateRacingPageState extends State<AuctionCreateRacingPage> {
           children: [
             AcToggleRow(
               label: AppLocalizations.of(context).autoExtend,
-              subtitle: AppLocalizations.of(context).no59,
+              subtitle: _autoExtend
+                  ? AppLocalizations.of(context).autoExtendOnHint
+                  : AppLocalizations.of(context).autoExtendOffHint,
               value: _autoExtend,
               onChanged: _isSilentAuction
                   ? null
                   : (v) => setState(() => _autoExtend = v),
             ),
-            if (_autoExtend) ...[
-              const SizedBox(height: 12),
-              AcFieldLabel(AppLocalizations.of(context).mdaAltmdydBaldqayq3),
-              AcTextInput(
-                controller: _autoExtendCtrl,
-                hint: '5',
-                keyboardType: TextInputType.number,
-                validator: (v) {
-                  if (!_autoExtend) return null;
-                  final minutes = int.tryParse(v?.trim() ?? '') ?? 0;
-                  if (minutes < 3 || minutes > 5) {
-                    return AppLocalizations.of(context).almhlaYjbAnTkwnByn6;
-                  }
-                  return null;
-                },
-              ),
-            ],
           ],
         ),
         const SizedBox(height: 16),

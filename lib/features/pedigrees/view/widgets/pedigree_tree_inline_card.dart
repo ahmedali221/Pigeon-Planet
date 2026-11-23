@@ -7,6 +7,7 @@ import '../../model/pedigree_tree_model.dart';
 import '../../viewmodel/pedigree_tree_cubit.dart';
 import 'pedigree_inline_field.dart';
 import 'pedigree_node_actions.dart';
+import 'pedigree_tree_canvas.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 import 'package:pigeon_planet/l10n/app_localizations.dart';
 
@@ -34,7 +35,8 @@ class PedigreeInlineEditableTreeCard extends StatefulWidget {
   // ring/icons strip) and body (name + description) are styled fully
   // independently, matching how the style sheet already lets the ring field
   // and the name/description fields carry separate colors. [onEditStyle],
-  // when provided, adds a small palette button that opens that styling UI.
+  // when provided, adds a pulsing palette button that opens that styling UI
+  // (it receives this card's context so the UI can keep the card in view).
   final Color? styleHeaderBackgroundColor;
   final Color? styleHeaderBorderColor;
   final Color? styleBodyBackgroundColor;
@@ -43,7 +45,7 @@ class PedigreeInlineEditableTreeCard extends StatefulWidget {
   final Color? styleNameTextColor;
   final Color? styleDescriptionTextColor;
   final bool hasCustomStyle;
-  final VoidCallback? onEditStyle;
+  final Future<void> Function(BuildContext cardContext)? onEditStyle;
 
   const PedigreeInlineEditableTreeCard({
     super.key,
@@ -84,6 +86,20 @@ class _PedigreeInlineEditableTreeCardState
   _InlineField _editing = _InlineField.none;
   bool _saving = false;
   bool _deleting = false;
+  // True while this card's color sheet is open — highlights the card so it
+  // reads as "the one being styled" next to the sheet.
+  bool _styling = false;
+
+  Future<void> _openStyleEditor() async {
+    final onEditStyle = widget.onEditStyle;
+    if (onEditStyle == null || _styling) return;
+    setState(() => _styling = true);
+    try {
+      await onEditStyle(context);
+    } finally {
+      if (mounted) setState(() => _styling = false);
+    }
+  }
 
   @override
   void initState() {
@@ -332,7 +348,11 @@ class _PedigreeInlineEditableTreeCardState
       );
     }
 
-    final outerBorderColor = widget.selected ? AppColors.purple : AppColors.border;
+    final outerBorderColor = _styling
+        ? AppColors.primary
+        : widget.selected
+        ? AppColors.purple
+        : AppColors.border;
     final name = _nameCtrl.text.trim();
     final description = _descCtrl.text.trim();
     final nameStyle = TextStyle(
@@ -364,7 +384,11 @@ class _PedigreeInlineEditableTreeCardState
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: outerBorderColor,
-            width: widget.selected || widget.hasCustomStyle ? 2.2 : 1.2,
+            width: _styling
+                ? 2.8
+                : widget.selected || widget.hasCustomStyle
+                ? 2.2
+                : 1.2,
           ),
           boxShadow: [
             BoxShadow(
@@ -429,13 +453,13 @@ class _PedigreeInlineEditableTreeCardState
                     if (widget.node?.gender == 'male')
                       const Icon(
                         Icons.male_rounded,
-                        size: 12,
+                        size: 14,
                         color: AppColors.blue,
                       )
                     else if (widget.node?.gender == 'female')
                       const Icon(
                         Icons.female_rounded,
-                        size: 12,
+                        size: 14,
                         color: AppColors.purple,
                       ),
                     if ((widget.node?.photo?.trim().isNotEmpty ?? false))
@@ -443,25 +467,16 @@ class _PedigreeInlineEditableTreeCardState
                         padding: const EdgeInsetsDirectional.only(start: 4),
                         child: Icon(
                           Icons.photo_rounded,
-                          size: 12,
+                          size: 13,
                           color: genColor,
                         ),
                       ),
                     if (widget.onEditStyle != null)
-                      InkWell(
-                        onTap: widget.onEditStyle,
-                        child: Padding(
-                          padding: const EdgeInsetsDirectional.only(start: 4),
-                          child: Icon(
-                            widget.hasCustomStyle
-                                ? Icons.palette_rounded
-                                : Icons.palette_outlined,
-                            size: 12,
-                            color: widget.hasCustomStyle
-                                ? AppColors.primary
-                                : genColor.withValues(alpha: 0.7),
-                          ),
-                        ),
+                      _PulsingPaletteButton(
+                        active: widget.hasCustomStyle,
+                        editing: _styling,
+                        idleColor: genColor.withValues(alpha: 0.75),
+                        onTap: _openStyleEditor,
                       ),
                     if (_saving || _deleting)
                       const Padding(
@@ -482,7 +497,7 @@ class _PedigreeInlineEditableTreeCardState
                             ),
                             child: Icon(
                               Icons.delete_outline_rounded,
-                              size: 12,
+                              size: 14,
                               color: AppColors.error.withValues(alpha: 0.8),
                             ),
                           ),
@@ -496,7 +511,7 @@ class _PedigreeInlineEditableTreeCardState
                             ),
                             child: Icon(
                               Icons.open_in_full_rounded,
-                              size: 11,
+                              size: 13,
                               color: genColor.withValues(alpha: 0.7),
                             ),
                           ),
@@ -568,6 +583,95 @@ class _PedigreeInlineEditableTreeCardState
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The card header's color-customization button: a palette icon that gently
+/// breathes (scale 1.0 to 1.15) so the feature is noticed, without moving
+/// neighbouring icons — the scale is paint-only, layout stays fixed. Holds
+/// still while its sheet is open and whenever the OS asks for reduced motion.
+class _PulsingPaletteButton extends StatefulWidget {
+  final bool active;
+  final bool editing;
+  final Color idleColor;
+  final VoidCallback onTap;
+
+  const _PulsingPaletteButton({
+    required this.active,
+    required this.editing,
+    required this.idleColor,
+    required this.onTap,
+  });
+
+  @override
+  State<_PulsingPaletteButton> createState() => _PulsingPaletteButtonState();
+}
+
+class _PulsingPaletteButtonState extends State<_PulsingPaletteButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1100),
+  );
+  late final Animation<double> _scale = Tween<double>(
+    begin: 1.0,
+    end: 1.15,
+  ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncAnimation();
+  }
+
+  @override
+  void didUpdateWidget(covariant _PulsingPaletteButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.editing != widget.editing) _syncAnimation();
+  }
+
+  void _syncAnimation() {
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (reduceMotion || widget.editing) {
+      _controller.stop();
+      _controller.value = 0;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final highlighted = widget.active || widget.editing;
+    final label = localizedText(ar: 'تخصيص الألوان', en: 'Customize colors');
+    return Semantics(
+      button: true,
+      label: label,
+      child: Tooltip(
+        message: label,
+        child: InkResponse(
+          onTap: widget.onTap,
+          radius: 18,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.symmetric(horizontal: 8),
+            child: ScaleTransition(
+              scale: _scale,
+              child: Icon(
+                highlighted ? Icons.palette_rounded : Icons.palette_outlined,
+                size: pedigreeCardPaletteIconSize,
+                color: highlighted ? AppColors.primary : widget.idleColor,
+              ),
+            ),
           ),
         ),
       ),

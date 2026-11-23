@@ -68,9 +68,35 @@ abstract class PedigreesRemoteDataSource {
     required int generation,
   });
 
+  /// The bird's saved certificate card styles (`<field>_<Role>` → value).
+  Future<Map<String, String>> fetchBirdReportStyle(int birdId);
+
+  /// Replaces the bird's saved certificate card styles; `{}` clears them.
+  Future<Map<String, String>> saveBirdReportStyle(
+    int birdId,
+    Map<String, String> style,
+  );
+
+  /// Each bird's own card colors (`<part>_<Role>` → `#RRGGBB`), by bird id.
+  Future<Map<int, Map<String, String>>> fetchBirdCardStyles(List<int> birdIds);
+
+  /// Replaces one bird's own card colors; `{}` clears them.
+  Future<Map<String, String>> saveBirdCardStyle(
+    int birdId,
+    Map<String, String> style,
+  );
+
   /// History of successfully generated certificates (metadata only, no PDF
   /// bytes), optionally scoped to one bird.
   Future<List<PedigreeGeneratedCertificateModel>> fetchGeneratedCertificates({
     int? birdId,
+  });
+
+  /// Re-renders [birdId]'s certificate [certificateId] (or its most recent
+  /// one, if omitted) using the owner/style it was originally generated
+  /// with. Free — does not consume the subscription's smart-draw quota.
+  Future<Uint8List> replayCertificate({
+    required int birdId,
+    int? certificateId,
   });
 }

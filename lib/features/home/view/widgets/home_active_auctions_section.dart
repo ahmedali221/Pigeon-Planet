@@ -23,26 +23,16 @@ class HomeActiveAuctionsSection extends StatefulWidget {
 }
 
 class _HomeActiveAuctionsSectionState extends State<HomeActiveAuctionsSection> {
-  String _allTypes = '';
-
-  String _selectedType = '';
+  // null = "all types" selected — resolved to the localized label at build
+  // time so it always tracks the current locale instead of freezing on
+  // whichever language was active the first time this widget built.
+  String? _selectedType;
   String _query = '';
   bool _searchOpen = false;
-  bool _initialized = false;
   bool _isHorizontal = true;
   int _displayCount = 10;
   static const _countOptions = [4, 6, 8, 10, 12];
   final _searchCtrl = TextEditingController();
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (!_initialized) {
-      _allTypes = AppLocalizations.of(context).klAlanwaa;
-      _selectedType = _allTypes;
-      _initialized = true;
-    }
-  }
 
   @override
   void dispose() {
@@ -56,14 +46,13 @@ class _HomeActiveAuctionsSectionState extends State<HomeActiveAuctionsSection> {
       final t = (a['type'] as String?)?.trim();
       if (t != null && t.isNotEmpty) types.add(t);
     }
-    return [_allTypes, ...types];
+    return types.toList();
   }
 
   List<Map<String, dynamic>> get _filtered {
     final q = _query.trim().toLowerCase();
     return widget.auctions.where((a) {
-      if (_selectedType != _allTypes &&
-          (a['type'] as String?) != _selectedType) {
+      if (_selectedType != null && (a['type'] as String?) != _selectedType) {
         return false;
       }
       if (q.isNotEmpty) {
@@ -77,11 +66,11 @@ class _HomeActiveAuctionsSectionState extends State<HomeActiveAuctionsSection> {
 
   @override
   Widget build(BuildContext context) {
-    final options = _typeOptions;
-    if (!options.contains(_selectedType)) _selectedType = _allTypes;
-
     final filtered = _filtered;
     final l = AppLocalizations.of(context);
+    final allTypesLabel = l.klAlanwaa;
+    final dropdownOptions = [allTypesLabel, ..._typeOptions];
+    final dropdownValue = _selectedType ?? allTypesLabel;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,9 +96,11 @@ class _HomeActiveAuctionsSectionState extends State<HomeActiveAuctionsSection> {
             children: [
               Expanded(
                 child: HomeFilterDropdown(
-                  value: _selectedType,
-                  options: options,
-                  onChanged: (v) => setState(() => _selectedType = v),
+                  value: dropdownValue,
+                  options: dropdownOptions,
+                  onChanged: (v) => setState(
+                    () => _selectedType = v == allTypesLabel ? null : v,
+                  ),
                 ),
               ),
               const SizedBox(width: 8),

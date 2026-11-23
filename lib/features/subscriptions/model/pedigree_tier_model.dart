@@ -8,9 +8,10 @@ class PedigreeTierModel {
   final String name;
   final String nameEn;
   final int? templateLimit;
+  final bool isTemplateUnlimited;
   final int? birdQuota;
+  final bool isBirdUnlimited;
   final int smartDrawQuota;
-  final bool isUnlimited;
   final String price;
   final String currency;
   final int order;
@@ -24,9 +25,10 @@ class PedigreeTierModel {
     required this.name,
     this.nameEn = '',
     required this.templateLimit,
+    required this.isTemplateUnlimited,
     required this.birdQuota,
+    required this.isBirdUnlimited,
     required this.smartDrawQuota,
-    required this.isUnlimited,
     required this.price,
     required this.currency,
     required this.order,
@@ -49,9 +51,10 @@ class PedigreeTierModel {
         name: j['name'] as String? ?? '',
         nameEn: (j['name_en'] as String?)?.trim() ?? '',
         templateLimit: (j['template_limit'] as num?)?.toInt(),
+        isTemplateUnlimited: j['is_template_unlimited'] as bool? ?? false,
         birdQuota: (j['bird_quota'] as num?)?.toInt(),
+        isBirdUnlimited: j['is_bird_unlimited'] as bool? ?? false,
         smartDrawQuota: (j['smart_draw_quota'] as num?)?.toInt() ?? 0,
-        isUnlimited: j['is_unlimited'] as bool? ?? false,
         price: j['price']?.toString() ?? '0',
         currency: j['currency'] as String? ?? 'EGP',
         order: (j['order'] as num?)?.toInt() ?? 0,

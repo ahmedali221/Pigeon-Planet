@@ -1,12 +1,10 @@
-import 'dart:io';
-
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/currency/currency_amount.dart';
-import '../../../../core/widgets/file_source_sheet.dart';
+import '../../../../core/router/routes.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../core/widgets/price_text.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -21,22 +19,28 @@ class CartPage extends StatefulWidget {
   State<CartPage> createState() => _CartPageState();
 }
 
-class _CartPageState extends State<CartPage> {
-  PlatformFile? _proofFile;
-  final _noteController = TextEditingController();
-
-  @override
-  void dispose() {
-    _noteController.dispose();
-    super.dispose();
+/// Groups cart items by seller, preserving the order each seller first
+/// appears in — so items from the same seller render together and can be
+/// paid off with one payment proof instead of being mixed across sellers.
+List<List<CartItemModel>> _groupBySeller(List<CartItemModel> items) {
+  final grouped = <int, List<CartItemModel>>{};
+  for (final item in items) {
+    grouped.putIfAbsent(item.sellerId, () => []).add(item);
   }
+  return grouped.values.toList();
+}
 
-  Future<void> _pickProof() async {
-    final file = await FileSourceSheet.show(
-      context,
-      allowedExtensions: ['jpg', 'jpeg', 'png', 'webp'],
-    );
-    if (file != null) setState(() => _proofFile = file);
+class _CartPageState extends State<CartPage> {
+  // Seller whose group is being checked out, for that group's spinner.
+  int? _checkingOutSellerId;
+
+  void _checkoutGroup(List<CartItemModel> group) {
+    setState(() => _checkingOutSellerId = group.first.sellerId);
+    // Per-seller checkout: only this group's items become an order; the
+    // other sellers' items stay in the cart until the buyer pays for them.
+    context.read<CartBloc>().add(
+          CartCheckoutRequested(itemIds: group.map((i) => i.id).toList()),
+        );
   }
 
   @override
@@ -53,10 +57,7 @@ class _CartPageState extends State<CartPage> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => OrderConfirmationPage(
-                order: state.lastOrder!,
-                proofFile: state.checkoutProofFile,
-              ),
+              builder: (_) => OrderConfirmationPage(order: state.lastOrder!),
             ),
           );
         } else if (state.status == CartStatus.error) {
@@ -129,47 +130,45 @@ class _CartPageState extends State<CartPage> {
                   child: CircularProgressIndicator(color: AppColors.primary),
                 )
               : state.isEmpty
-              ? _EmptyCart(onBrowse: () => Navigator.pop(context))
+              ? _EmptyCart(
+                  onBrowse: () {
+                    // Cart is pushed on top of whichever tab opened it, so a
+                    // plain pop returns there. Unwind the stack, then switch
+                    // to the Market tab.
+                    final router = GoRouter.of(context);
+                    Navigator.of(context).popUntil((r) => r.isFirst);
+                    router.go(AppRoutes.market);
+                  },
+                )
               : Column(
                   children: [
                     Expanded(
-                      child: ListView.separated(
+                      child: ListView(
                         padding: const EdgeInsets.all(16),
-                        itemCount: state.cart!.items.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 12),
-                        itemBuilder: (context, index) {
-                          final item = state.cart!.items[index];
-                          return _CartItemCard(
-                            item: item,
-                            isBusy: isBusy,
-                            onRemove: () => context.read<CartBloc>().add(
-                              CartItemRemoved(item.id),
+                        children: [
+                          for (final group
+                              in _groupBySeller(state.cart!.items))
+                            _SellerCartGroup(
+                              sellerNickname: group.first.sellerNickname,
+                              items: group,
+                              isBusy: isBusy,
+                              isCheckingOut:
+                                  state.status == CartStatus.checkingOut &&
+                                  _checkingOutSellerId ==
+                                      group.first.sellerId,
+                              onCheckout: () => _checkoutGroup(group),
+                              onRemove: (itemId) => context
+                                  .read<CartBloc>()
+                                  .add(CartItemRemoved(itemId)),
+                              onQuantityChanged: (itemId, qty) => context
+                                  .read<CartBloc>()
+                                  .add(CartItemQuantityChanged(itemId, qty)),
                             ),
-                            onQuantityChanged: (qty) => context
-                                .read<CartBloc>()
-                                .add(CartItemQuantityChanged(item.id, qty)),
-                          );
-                        },
+                        ],
                       ),
                     ),
                     _CartFooter(
-                      cartItems: state.cart!.items,
                       subtotalByCurrency: state.cart!.subtotalByCurrency,
-                      isBusy: isBusy,
-                      isCheckingOut: state.status == CartStatus.checkingOut,
-                      proofFile: _proofFile,
-                      noteController: _noteController,
-                      onPickProof: _pickProof,
-                      onCheckout: () {
-                        context.read<CartBloc>().add(
-                          CartCheckoutRequested(
-                            proofFile: _proofFile,
-                            buyerNote: _noteController.text.trim().isEmpty
-                                ? null
-                                : _noteController.text.trim(),
-                          ),
-                        );
-                      },
                     ),
                   ],
                 ),
@@ -240,6 +239,142 @@ class _EmptyCart extends StatelessWidget {
   }
 }
 
+// ── Seller group ─────────────────────────────────────────────────────────────
+
+List<CurrencyAmount> _groupByCurrency(List<CartItemModel> items) {
+  final totals = <String, double>{};
+  for (final item in items) {
+    totals[item.currency] = (totals[item.currency] ?? 0) + item.total;
+  }
+  return totals.entries
+      .map((e) => CurrencyAmount(currency: e.key, amount: e.value))
+      .toList();
+}
+
+class _SellerCartGroup extends StatelessWidget {
+  final String sellerNickname;
+  final List<CartItemModel> items;
+  final bool isBusy;
+  final bool isCheckingOut;
+  final VoidCallback onCheckout;
+  final void Function(int itemId) onRemove;
+  final void Function(int itemId, int qty) onQuantityChanged;
+
+  const _SellerCartGroup({
+    required this.sellerNickname,
+    required this.items,
+    required this.isBusy,
+    required this.isCheckingOut,
+    required this.onCheckout,
+    required this.onRemove,
+    required this.onQuantityChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.storefront_rounded,
+                size: 16,
+                color: AppColors.textSecondary,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  l.sellerName(sellerNickname),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+              CurrencyGroupedTotal(
+                _groupByCurrency(items),
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.primary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          for (final item in items) ...[
+            _CartItemCard(
+              item: item,
+              isBusy: isBusy,
+              onRemove: () => onRemove(item.id),
+              onQuantityChanged: (qty) => onQuantityChanged(item.id, qty),
+            ),
+            const SizedBox(height: 12),
+          ],
+          _CheckoutButton(
+            enabled: !isBusy,
+            isCheckingOut: isCheckingOut,
+            onPressed: onCheckout,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CheckoutButton extends StatelessWidget {
+  final bool enabled;
+  final bool isCheckingOut;
+  final VoidCallback onPressed;
+
+  const _CheckoutButton({
+    required this.enabled,
+    required this.isCheckingOut,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton(
+        onPressed: enabled ? onPressed : null,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.4),
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+        child: isCheckingOut
+            ? const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: Colors.white,
+                ),
+              )
+            : Text(
+                l.placeOrderBtn,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+      ),
+    );
+  }
+}
+
 // ── Cart item card ───────────────────────────────────────────────────────────
 
 class _CartItemCard extends StatelessWidget {
@@ -298,14 +433,6 @@ class _CartItemCard extends StatelessWidget {
                 constraints: const BoxConstraints(),
               ),
             ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            item.sellerNickname,
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppColors.textSecondary,
-            ),
           ),
           const SizedBox(height: 12),
           Row(
@@ -415,30 +542,13 @@ class _StepButton extends StatelessWidget {
 // ── Footer ───────────────────────────────────────────────────────────────────
 
 class _CartFooter extends StatelessWidget {
-  final List<CartItemModel> cartItems;
   final List<CurrencyAmount> subtotalByCurrency;
-  final bool isBusy;
-  final bool isCheckingOut;
-  final PlatformFile? proofFile;
-  final TextEditingController noteController;
-  final VoidCallback onPickProof;
-  final VoidCallback onCheckout;
 
-  const _CartFooter({
-    required this.cartItems,
-    required this.subtotalByCurrency,
-    required this.isBusy,
-    required this.isCheckingOut,
-    required this.proofFile,
-    required this.noteController,
-    required this.onPickProof,
-    required this.onCheckout,
-  });
+  const _CartFooter({required this.subtotalByCurrency});
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final canCheckout = proofFile != null && !isBusy;
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       decoration: BoxDecoration(
@@ -454,32 +564,10 @@ class _CartFooter extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // ── Proof picker ──────────────────────────────────────────
-          _ProofPickerRow(
-            proofFile: proofFile,
-            isBusy: isBusy,
-            onPick: onPickProof,
-          ),
-          const SizedBox(height: 10),
-          // ── Note field ────────────────────────────────────────────
-          TextField(
-            controller: noteController,
-            maxLines: 2,
-            textAlign: TextAlign.start,
-            decoration: InputDecoration(
-              hintText: l.noteForBuyerHint,
-              isDense: true,
-              contentPadding: const EdgeInsets.all(10),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: AppColors.border),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: AppColors.border),
-              ),
-            ),
-            style: const TextStyle(fontSize: 13),
+          Text(
+            l.uploadProofPerSellerHint,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 12, color: AppColors.textHint),
           ),
           const SizedBox(height: 12),
           // ── Total row ─────────────────────────────────────────────
@@ -505,144 +593,7 @@ class _CartFooter extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 16),
-          // ── Checkout button ───────────────────────────────────────
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: canCheckout ? onCheckout : null,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                disabledBackgroundColor: AppColors.primary.withValues(
-                  alpha: 0.4,
-                ),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              child: isCheckingOut
-                  ? const SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.5,
-                        color: Colors.white,
-                      ),
-                    )
-                  : Text(
-                      l.completeOrder,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-            ),
-          ),
         ],
-      ),
-    );
-  }
-}
-
-class _ProofPickerRow extends StatelessWidget {
-  final PlatformFile? proofFile;
-  final bool isBusy;
-  final VoidCallback onPick;
-
-  const _ProofPickerRow({
-    required this.proofFile,
-    required this.isBusy,
-    required this.onPick,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    return GestureDetector(
-      onTap: isBusy ? null : onPick,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: proofFile != null
-              ? AppColors.primaryLight
-              : AppColors.pageBackground,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: proofFile != null ? AppColors.primary : AppColors.border,
-          ),
-        ),
-        child: Row(
-          children: [
-            // Icon — rightmost in RTL
-            Icon(
-              proofFile != null
-                  ? Icons.check_circle_rounded
-                  : Icons.attach_file_rounded,
-              size: 18,
-              color: proofFile != null
-                  ? AppColors.primary
-                  : AppColors.textSecondary,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l.paymentProofSheetTitle,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: proofFile != null
-                          ? AppColors.primary
-                          : AppColors.textPrimary,
-                    ),
-                  ),
-                  if (proofFile != null) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      proofFile!.name,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: AppColors.textSecondary,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ] else ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      l.proofRequiredHint,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: AppColors.textHint,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            // Preview thumbnail or change icon — leftmost in RTL
-            if (proofFile?.path != null) ...[
-              const SizedBox(width: 8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: Image.file(
-                  File(proofFile!.path!),
-                  width: 40,
-                  height: 40,
-                  fit: BoxFit.cover,
-                ),
-              ),
-            ] else ...[
-              const SizedBox(width: 8),
-              Icon(Icons.add_photo_alternate_outlined,
-                  size: 20, color: AppColors.primary),
-            ],
-          ],
-        ),
       ),
     );
   }

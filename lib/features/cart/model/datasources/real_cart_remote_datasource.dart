@@ -1,5 +1,10 @@
+import 'package:file_picker/file_picker.dart';
+
 import '../../../../core/constants/api_constants.dart';
+import '../../../../core/error/exceptions.dart';
+import '../../../../core/locale/localized_text.dart';
 import '../../../../core/network/dio_client.dart';
+import '../../../../core/services/cloudinary_service.dart';
 import '../cart_model.dart';
 import '../order_item_model.dart';
 import '../order_model.dart';
@@ -9,6 +14,22 @@ class RealCartRemoteDataSource implements CartRemoteDataSource {
   final DioClient _dio;
 
   const RealCartRemoteDataSource(this._dio);
+
+  Future<String> _uploadProof(PlatformFile file) async {
+    final url = file.path == null
+        ? null
+        : await CloudinaryService.uploadPaymentProof(file.path!);
+    if (url == null) {
+      throw ServerException(
+        localizedText(
+          ar: 'فشل رفع إثبات الدفع',
+          en: 'Failed to upload payment proof',
+        ),
+        'Failed to upload payment proof',
+      );
+    }
+    return url;
+  }
 
   ({List<T> items, bool hasMore}) _parsePage<T>(
     dynamic data,
@@ -59,15 +80,22 @@ class RealCartRemoteDataSource implements CartRemoteDataSource {
   }
 
   @override
-  Future<OrderModel> checkout() async {
-    final response = await _dio.post(ApiConstants.checkout);
+  Future<OrderModel> checkout({List<int>? itemIds}) async {
+    final response = await _dio.post(
+      ApiConstants.checkout,
+      data: itemIds == null ? null : {'item_ids': itemIds},
+    );
     return OrderModel.fromJson(response.data as Map<String, dynamic>);
   }
 
   @override
   Future<OrderModel> createOrderFromItems(
-    List<({int assetId, int quantity})> items,
-  ) async {
+    List<({int assetId, int quantity})> items, {
+    PlatformFile? proofFile,
+    String? paymentMethod,
+    String? buyerNote,
+  }) async {
+    final proofUrl = proofFile == null ? null : await _uploadProof(proofFile);
     final response = await _dio.post(ApiConstants.orders, data: {
       'items': items
           .map((item) => {
@@ -75,6 +103,10 @@ class RealCartRemoteDataSource implements CartRemoteDataSource {
                 'quantity': item.quantity,
               })
           .toList(),
+      'payment_proof': ?proofUrl,
+      if (paymentMethod != null && paymentMethod.isNotEmpty)
+        'payment_method': paymentMethod,
+      if (buyerNote != null && buyerNote.isNotEmpty) 'buyer_note': buyerNote,
     });
     return OrderModel.fromJson(response.data as Map<String, dynamic>);
   }

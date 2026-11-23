@@ -16,6 +16,7 @@ class AppTextField extends StatelessWidget {
   final void Function(String)? onChanged;
   final bool autocorrect;
   final bool enableSuggestions;
+  final AutovalidateMode? autovalidateMode;
 
   const AppTextField({
     super.key,
@@ -33,6 +34,7 @@ class AppTextField extends StatelessWidget {
     this.onChanged,
     this.autocorrect = true,
     this.enableSuggestions = true,
+    this.autovalidateMode,
   });
 
   @override
@@ -52,6 +54,7 @@ class AppTextField extends StatelessWidget {
         TextFormField(
           controller: controller,
           validator: validator,
+          autovalidateMode: autovalidateMode,
           keyboardType: keyboardType,
           obscureText: obscureText,
           enabled: enabled,

@@ -18,15 +18,21 @@ abstract class RatingsRemoteDataSource {
     String? commentText,
   });
   Future<CommentPageResult> getAssetComments(int assetId, {int page = 1});
+  /// Ratings/comments left on ANY product owned by [sellerId] — the
+  /// seller's own "ratings on my products" view.
+  Future<RatingPageResult> getSellerProductRatings(int sellerId, {int page = 1});
+  Future<CommentPageResult> getSellerProductComments(int sellerId, {int page = 1});
   Future<void> createAssetComment({
     required int assetId,
     required String text,
   });
+  Future<void> deleteAssetComment(int commentId);
   Future<CommentPageResult> getSellerComments(int sellerId, {int page = 1});
   Future<void> createSellerComment({
     required int sellerId,
     required String text,
   });
+  Future<void> deleteSellerComment(int commentId);
   Future<RatingPageResult> getCustomerRatings(int customerId, {int page = 1});
   Future<void> createCustomerRating({
     required int customerId,

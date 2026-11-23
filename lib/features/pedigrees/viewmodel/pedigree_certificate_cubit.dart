@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../subscriptions/model/datasources/subscriptions_remote_datasource.dart';
 import '../../subscriptions/model/subscription_model.dart';
+import '../model/pedigree_card_style_fields.dart';
 import '../model/pedigree_report_template.dart';
 import '../model/pedigree_style_parameter.dart';
 import '../model/pedigrees_repository.dart';
@@ -156,6 +157,12 @@ class PedigreeCertificateState extends Equatable {
 class PedigreeCertificateCubit extends Cubit<PedigreeCertificateState> {
   final PedigreesRepository _pedigreesRepository;
   final SubscriptionsRemoteDataSource _subscriptionsDataSource;
+
+  // Subject bird of the loaded tree — owner of `report_style` for cards with
+  // no real bird.
+  int? _styleBirdId;
+  // Real bird shown at each tree position — owner of that card's colors.
+  Map<String, int> _birdIdsByPosition = const {};
 
   PedigreeCertificateCubit({
     required PedigreesRepository pedigreesRepository,
@@ -379,14 +386,20 @@ class PedigreeCertificateCubit extends Cubit<PedigreeCertificateState> {
   }
 
   /// Loads the provider's stylable color/shape parameters for one
-  /// shape/generation combo and resets any in-progress customization —
-  /// switching shape or generation invalidates previously-chosen keys since
-  /// a different combo can expose a different parameter set.
+  /// shape/generation combo, then the saved card colors as starting values:
+  /// every real bird in [birdIdsByPosition] brings its own colors (backend
+  /// `card_style`), so a bird colored once looks the same as father,
+  /// grandfather or subject in any tree. Cards with no real bird (scanned
+  /// ancestors) use the subject [birdId]'s per-position `report_style`.
   Future<void> loadStyleParameters({
     required int shape,
     required int generation,
+    int? birdId,
+    Map<String, int> birdIdsByPosition = const {},
     Map<String, String> initialValues = const {},
   }) async {
+    _styleBirdId = birdId;
+    _birdIdsByPosition = birdIdsByPosition;
     emit(
       state.copyWith(
         styleCatalogLoading: true,
@@ -394,10 +407,37 @@ class PedigreeCertificateCubit extends Cubit<PedigreeCertificateState> {
         styleValues: initialValues,
       ),
     );
+    final reportStyleFuture = birdId == null
+        ? null
+        : _pedigreesRepository.fetchBirdReportStyle(birdId);
+    final cardStylesFuture = _pedigreesRepository.fetchBirdCardStyles(
+      birdIdsByPosition.values.toSet().toList(),
+    );
     final result = await _pedigreesRepository.fetchStyleParameters(
       shape: shape,
       generation: generation,
     );
+    // A failed read just starts from the template defaults — the user can
+    // still customize and save; it must not block the review.
+    final reportStyle = reportStyleFuture == null
+        ? const <String, String>{}
+        : (await reportStyleFuture).getOrElse(() => const {});
+    final cardStyles = (await cardStylesFuture).getOrElse(() => const {});
+    if (_styleBirdId == birdId) {
+      emit(
+        state.copyWith(
+          styleValues: {
+            ..._withoutBirdPositions(reportStyle),
+            for (final entry in birdIdsByPosition.entries)
+              ...PedigreeBirdCardStyleMapper.toPositionKeys(
+                entry.key,
+                cardStyles[entry.value] ?? const {},
+              ),
+            ...initialValues,
+          },
+        ),
+      );
+    }
     result.fold(
       (failure) => emit(
         state.copyWith(
@@ -410,6 +450,63 @@ class PedigreeCertificateCubit extends Cubit<PedigreeCertificateState> {
         state.copyWith(styleCatalogLoading: false, styleCatalog: catalog),
       ),
     );
+  }
+
+  /// Persists the colors of the card at [position]. A real bird saves them
+  /// as its own `card_style`, and every other card of the same bird in this
+  /// tree updates to match. A card with no real bird saves into the subject's
+  /// per-position `report_style`. Returns the failure message, or null.
+  Future<String?> saveStyleValues(String position) async {
+    final cardBirdId = _birdIdsByPosition[position];
+    if (cardBirdId != null) {
+      final cardStyle = PedigreeBirdCardStyleMapper.fromPositionKeys(
+        position,
+        state.styleValues,
+      );
+      final result = await _pedigreesRepository.saveBirdCardStyle(
+        cardBirdId,
+        cardStyle,
+      );
+      return result.fold((failure) => failure.message, (saved) {
+        _applyBirdCardStyle(cardBirdId, saved);
+        return null;
+      });
+    }
+    final subjectBirdId = _styleBirdId;
+    if (subjectBirdId == null) return null;
+    final result = await _pedigreesRepository.saveBirdReportStyle(
+      subjectBirdId,
+      _withoutBirdPositions(state.styleValues),
+    );
+    return result.fold((failure) => failure.message, (_) => null);
+  }
+
+  // Re-applies one bird's saved colors to every position it holds in the
+  // tree (a bird can appear twice, e.g. in line breeding).
+  void _applyBirdCardStyle(int birdId, Map<String, String> cardStyle) {
+    final next = {...state.styleValues};
+    _birdIdsByPosition.forEach((position, id) {
+      if (id != birdId) return;
+      next.removeWhere(
+        (key, _) =>
+            PedigreeBirdCardStyleMapper.positionKeys(position).contains(key),
+      );
+      next.addAll(PedigreeBirdCardStyleMapper.toPositionKeys(position, cardStyle));
+    });
+    emit(state.copyWith(styleValues: next));
+  }
+
+  // Keys of cards held by a real bird are owned by that bird's own
+  // `card_style`, never by the subject's per-position `report_style`.
+  Map<String, String> _withoutBirdPositions(Map<String, String> values) {
+    final birdKeys = {
+      for (final position in _birdIdsByPosition.keys)
+        ...PedigreeBirdCardStyleMapper.positionKeys(position),
+    };
+    return {
+      for (final entry in values.entries)
+        if (!birdKeys.contains(entry.key)) entry.key: entry.value,
+    };
   }
 
   /// Sets [key] to [value], or — if [value] is empty — removes it, which

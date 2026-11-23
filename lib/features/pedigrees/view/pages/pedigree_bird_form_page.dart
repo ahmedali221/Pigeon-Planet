@@ -94,7 +94,7 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
   String _ringColour = 'red';
   String _colour = 'unknown';
   String _sex = 'unknown';
-  String _status = 'stock';
+  String _status = 'ancestor';
   String? _birthday;
   String? _recordDate;
   int? _fatherId;
@@ -131,7 +131,7 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
       _sex = b.sex;
       _status = PedigreeRef.statuses.any((o) => o.value == b.status)
           ? b.status
-          : 'stock';
+          : 'ancestor';
       _birthday = b.birthday;
       _recordDate = b.recordDate;
       _fatherId = b.father;

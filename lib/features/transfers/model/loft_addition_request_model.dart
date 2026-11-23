@@ -31,17 +31,24 @@ class LoftRequestProfileModel {
   final String type;
   final String displayName;
 
+  /// Null when hidden by the backend (owner phone before approval).
+  final String? phone;
+
   const LoftRequestProfileModel({
     required this.id,
     required this.type,
     required this.displayName,
+    this.phone,
   });
+
+  bool get hasPhone => phone != null && phone!.isNotEmpty;
 
   factory LoftRequestProfileModel.fromJson(Map<String, dynamic> json) {
     return LoftRequestProfileModel(
       id: json['id'] as int,
       type: json['type'] as String? ?? '',
       displayName: json['display_name'] as String? ?? '',
+      phone: json['phone'] as String?,
     );
   }
 }
@@ -85,6 +92,10 @@ class LoftAdditionRequestModel {
   final LoftRequestProfileModel owner;
   final LoftAdditionRequestStatus status;
   final String ownerNote;
+
+  /// Backend-computed: true when the two parties form a customer/seller pair
+  /// (chat only supports customer<->seller conversations).
+  final bool canChat;
   final DateTime createdAt;
   final DateTime? decidedAt;
 
@@ -95,6 +106,7 @@ class LoftAdditionRequestModel {
     required this.owner,
     required this.status,
     required this.ownerNote,
+    this.canChat = false,
     required this.createdAt,
     this.decidedAt,
   });
@@ -113,6 +125,7 @@ class LoftAdditionRequestModel {
       ),
       status: LoftAdditionRequestStatus.fromApi(json['status'] as String?),
       ownerNote: json['owner_note'] as String? ?? '',
+      canChat: json['can_chat'] as bool? ?? false,
       createdAt: DateTime.parse(json['created'] as String),
       decidedAt: json['decided_at'] != null
           ? DateTime.tryParse(json['decided_at'] as String)

@@ -9,6 +9,7 @@ import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../../core/widgets/price_text.dart';
 import '../../../../../core/di/injection.dart';
 import '../../../../../core/services/permission_service.dart';
+import '../../../auth/viewmodel/auth_bloc.dart';
 import '../../../complaints/view/pages/complaints_page.dart';
 import '../../../payments/view/pages/payments_page.dart';
 import '../../../pedigrees/view/pages/pedigrees_page.dart';
@@ -55,6 +56,7 @@ class ProfilePage extends StatelessWidget {
           final newUrl = state.profile?.avatarUrl;
           if (newUrl != null && newUrl.isNotEmpty) {
             NetworkImage(newUrl).evict();
+            context.read<AuthBloc>().add(AuthAvatarUpdated(newUrl));
           }
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -162,6 +164,16 @@ class ProfilePage extends StatelessWidget {
                           _InfoCard(profile: profile),
                           SizedBox(height: 16),
                           _ProfileRatingsListCard(profile: profile),
+                          // Ratings buyers leave on the seller's products
+                          // land on the product, not the seller profile, so
+                          // without this the seller never saw them.
+                          if (profile.isSeller) ...[
+                            SizedBox(height: 16),
+                            _ProfileRatingsListCard(
+                              profile: profile,
+                              productsOnly: true,
+                            ),
+                          ],
                           SizedBox(height: 16),
                           if (!profile.isSeller &&
                               ((profile.levelDiscountPercent ?? 0) > 0 ||
@@ -776,7 +788,13 @@ class _RatingStatsCard extends StatelessWidget {
 
 class _ProfileRatingsListCard extends StatelessWidget {
   final ProfileModel profile;
-  const _ProfileRatingsListCard({required this.profile});
+
+  /// Ratings on every product this seller owns instead of on the profile.
+  final bool productsOnly;
+  const _ProfileRatingsListCard({
+    required this.profile,
+    this.productsOnly = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -797,11 +815,30 @@ class _ProfileRatingsListCard extends StatelessWidget {
       // logged-in user's own profile, and rating yourself makes no sense.
       // The seller-rates-buyer action lives on the order/auction detail
       // page instead, scoped to a specific completed transaction.
-      child: RatingsSection(
-        targetType: profile.isSeller
-            ? RatingTargetType.seller
-            : RatingTargetType.customer,
-        targetId: profile.id,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            productsOnly
+                ? AppLocalizations.of(context).myProductsRatingsTitle
+                : AppLocalizations.of(context).myRatingsTitle,
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 15,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          SizedBox(height: 8),
+          RatingsSection(
+            targetType: productsOnly
+                ? RatingTargetType.sellerProducts
+                : profile.isSeller
+                    ? RatingTargetType.seller
+                    : RatingTargetType.customer,
+            targetId: profile.id,
+            canComment: false,
+          ),
+        ],
       ),
     );
   }

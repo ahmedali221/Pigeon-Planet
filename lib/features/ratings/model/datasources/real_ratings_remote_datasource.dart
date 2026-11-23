@@ -37,6 +37,30 @@ class RealRatingsRemoteDataSource implements RatingsRemoteDataSource {
   }
 
   @override
+  Future<RatingPageResult> getSellerProductRatings(
+    int sellerId, {
+    int page = 1,
+  }) async {
+    final response = await _dio.get(
+      ApiConstants.assetRatings,
+      queryParameters: {'asset_owner_id': sellerId, 'page': page},
+    );
+    return _parsePage(response.data, RatingModel.fromJson);
+  }
+
+  @override
+  Future<CommentPageResult> getSellerProductComments(
+    int sellerId, {
+    int page = 1,
+  }) async {
+    final response = await _dio.get(
+      ApiConstants.assetComments,
+      queryParameters: {'asset_owner_id': sellerId, 'page': page},
+    );
+    return _parsePage(response.data, CommentModel.fromJson);
+  }
+
+  @override
   Future<void> createAssetRating({
     required int assetId,
     required int stars,
@@ -96,6 +120,11 @@ class RealRatingsRemoteDataSource implements RatingsRemoteDataSource {
   }
 
   @override
+  Future<void> deleteAssetComment(int commentId) async {
+    await _dio.delete(ApiConstants.assetCommentDetail(commentId));
+  }
+
+  @override
   Future<CommentPageResult> getSellerComments(int sellerId, {int page = 1}) async {
     final response = await _dio.get(
       ApiConstants.sellerComments,
@@ -113,6 +142,11 @@ class RealRatingsRemoteDataSource implements RatingsRemoteDataSource {
       'seller': {'id': sellerId},
       'text': text,
     });
+  }
+
+  @override
+  Future<void> deleteSellerComment(int commentId) async {
+    await _dio.delete(ApiConstants.sellerCommentDetail(commentId));
   }
 
   @override

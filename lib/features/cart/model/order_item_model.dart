@@ -87,7 +87,8 @@ class OrderItemModel extends Equatable {
       assetPrice: double.tryParse(asset?['price']?.toString() ?? ''),
       isMarketListed: asset?['is_market_listed'] as bool?,
       assetCount: asset?['count'] as int?,
-      assetPaymentMethods: (asset?['payment_methods'] as Map<String, dynamic>?)
+      assetPaymentMethods: ((asset?['payment_methods'] ??
+                  json['payment_methods']) as Map<String, dynamic>?)
               ?.map((k, v) => MapEntry(k, v.toString())) ??
           const {},
       sellerId: json['seller_id'] as int? ?? json['seller'] as int? ?? 0,
@@ -123,7 +124,22 @@ class OrderItemModel extends Equatable {
     );
   }
 
-  String get statusLabel {
+  String get statusLabel => statusLabelFor();
+
+  /// [isSeller] phrases the waiting states from the seller's side — the
+  /// seller IS the party being waited on, so "waiting for seller" reads wrong.
+  String statusLabelFor({bool isSeller = false}) {
+    if (isSeller) {
+      switch (status) {
+        case 'pending_seller':
+          return localizedText(ar: 'بانتظار موافقتك', en: 'Awaiting your approval');
+        case 'awaiting_payment_review':
+          return localizedText(
+            ar: 'بانتظار مراجعتك للدفع',
+            en: 'Awaiting your payment review',
+          );
+      }
+    }
     switch (status) {
       case 'approved':
         return localizedText(ar: 'تمت الموافقة', en: 'Approved');

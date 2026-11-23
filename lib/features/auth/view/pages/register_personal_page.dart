@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_countries.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../core/widgets/ppw_button.dart';
@@ -11,6 +12,7 @@ import '../../../home/view/pages/home_page.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/avatar_picker_widget.dart';
 import '../widgets/country_city_picker.dart';
+import '../widgets/phone_number_field.dart';
 import '../widgets/register_header.dart';
 
 class RegisterPersonalPage extends StatefulWidget {
@@ -29,8 +31,29 @@ class _RegisterPersonalPageState extends State<RegisterPersonalPage> {
   final _confirmPasswordCtrl = TextEditingController();
 
   String _country = '';
+  AppCountry? _phoneCountry;
   String? _avatarPath;
   bool _agreedToTerms = false;
+
+  void _onAddressCountryChanged(String countryCode, String city) {
+    final country = AppCountries.all.firstWhere(
+      (c) => c.code == countryCode,
+      orElse: () => AppCountries.all.first,
+    );
+    final oldCountry = _country;
+    setState(() {
+      _country = countryCode;
+      // Keep the phone prefix linked to the address country unless the
+      // user has already manually picked a different one for the phone.
+      if (_phoneCountry == null || _phoneCountry!.code == oldCountry) {
+        _phoneCountry = country;
+      }
+    });
+  }
+
+  void _onPhoneCountryChanged(AppCountry country) {
+    setState(() => _phoneCountry = country);
+  }
 
   @override
   void dispose() {
@@ -49,6 +72,10 @@ class _RegisterPersonalPageState extends State<RegisterPersonalPage> {
       _showError(context, l.country);
       return;
     }
+    if (_phoneCountry == null || _phoneCountry!.code != _country) {
+      _showError(context, l.phoneCountryMismatchError);
+      return;
+    }
     if (!_agreedToTerms) {
       _showError(context, l.mustAgreeToTerms);
       return;
@@ -57,7 +84,7 @@ class _RegisterPersonalPageState extends State<RegisterPersonalPage> {
     context.read<AuthBloc>().add(
           AuthRegisterPersonalRequested(
             username: _usernameCtrl.text.trim(),
-            phoneNumber: _phoneCtrl.text.trim(),
+            phoneNumber: '${_phoneCountry!.dialCode}${_phoneCtrl.text.trim()}',
             password: _passwordCtrl.text.trim(),
             country: _country,
             loftName: _loftNameCtrl.text.trim(),
@@ -136,6 +163,7 @@ class _RegisterPersonalPageState extends State<RegisterPersonalPage> {
                       controller: _usernameCtrl,
                       keyboardType: TextInputType.text,
                       validator: AppValidators.username(context),
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
                     ),
 
                     const SizedBox(height: 16),
@@ -150,20 +178,17 @@ class _RegisterPersonalPageState extends State<RegisterPersonalPage> {
 
                     const SizedBox(height: 16),
 
-                    AppTextField(
-                      label: l.phoneNumber,
-                      hint: l.phoneHint,
-                      helperText: l.phoneHelper,
+                    PhoneNumberField(
                       controller: _phoneCtrl,
-                      keyboardType: TextInputType.phone,
-                      validator: AppValidators.phone(context),
+                      country: _phoneCountry,
+                      onCountryChanged: _onPhoneCountryChanged,
+                      validator: AppValidators.localPhoneDigits(context),
                     ),
 
                     const SizedBox(height: 16),
 
                     CountryCityPicker(
-                      onChanged: (country, _) =>
-                          setState(() => _country = country),
+                      onChanged: _onAddressCountryChanged,
                     ),
 
                     const SizedBox(height: 16),

@@ -5,6 +5,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/viewmodel/auth_bloc.dart';
+import '../../model/profile_model.dart';
 import '../../viewmodel/loft_account_switcher_cubit.dart';
 
 /// Current Loft name with prev/next chevrons, so an account linked to more
@@ -14,8 +15,9 @@ import '../../viewmodel/loft_account_switcher_cubit.dart';
 ///
 /// Visual pattern is copied from the only existing dual-arrow stepper in
 /// the app, the points-history pagination bar (`_PaginationBar` in
-/// points_history_page.dart): `chevron_right_rounded` steps back,
-/// `chevron_left_rounded` steps forward, in that code order flanking a
+/// points_history_page.dart), but with the chevrons swapped so each one
+/// points outward: `chevron_left_rounded` steps back,
+/// `chevron_right_rounded` steps forward, in that code order flanking a
 /// center label. Row children are left in that logical order — never
 /// wrapped in a manual `Directionality` — so the app's normal ambient RTL
 /// mirroring lands each arrow on its conventional side in both locales,
@@ -38,6 +40,17 @@ class LoftAccountSwitcherBar extends StatelessWidget {
 class _LoftAccountSwitcherBarView extends StatelessWidget {
   const _LoftAccountSwitcherBarView();
 
+  // The customer profile and a seller room often share the same loft name,
+  // so the role is appended — otherwise a switch looks like nothing changed.
+  static String _labelFor(BuildContext context, ProfileModel account) {
+    final l = AppLocalizations.of(context);
+    final name = (account.loftName?.trim().isNotEmpty ?? false)
+        ? account.loftName!.trim()
+        : account.displayName;
+    final role = account.isSeller ? l.sellerRole : l.buyerRole;
+    return '$name · $role';
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<LoftAccountSwitcherCubit, LoftSwitcherState>(
@@ -52,9 +65,7 @@ class _LoftAccountSwitcherBarView extends StatelessWidget {
       listener: (context, switcherState) {
         final account = switcherState.currentAccount;
         if (account == null) return;
-        final name = (account.loftName?.trim().isNotEmpty ?? false)
-            ? account.loftName!.trim()
-            : account.displayName;
+        final name = _labelFor(context, account);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AppLocalizations.of(context).switchedToLoft(name)),
@@ -70,9 +81,7 @@ class _LoftAccountSwitcherBarView extends StatelessWidget {
           // nor a Seller profile at all (e.g. managers — out of scope).
           return const SizedBox.shrink();
         }
-        final name = (current.loftName?.trim().isNotEmpty ?? false)
-            ? current.loftName!.trim()
-            : current.displayName;
+        final name = _labelFor(context, current);
 
         return BlocBuilder<AuthBloc, AuthState>(
           buildWhen: (p, c) => p.runtimeType != c.runtimeType,
@@ -93,7 +102,7 @@ class _LoftAccountSwitcherBarView extends StatelessWidget {
                 children: [
                   if (switcherState.canSwitch)
                     IconButton(
-                      icon: const Icon(Icons.chevron_right_rounded),
+                      icon: const Icon(Icons.chevron_left_rounded),
                       color: canStep ? AppColors.primary : AppColors.textHint,
                       onPressed: canStep ? cubit.previous : null,
                       padding: EdgeInsets.zero,
@@ -125,7 +134,7 @@ class _LoftAccountSwitcherBarView extends StatelessWidget {
                   ),
                   if (switcherState.canSwitch)
                     IconButton(
-                      icon: const Icon(Icons.chevron_left_rounded),
+                      icon: const Icon(Icons.chevron_right_rounded),
                       color: canStep ? AppColors.primary : AppColors.textHint,
                       onPressed: canStep ? cubit.next : null,
                       padding: EdgeInsets.zero,

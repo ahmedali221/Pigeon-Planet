@@ -92,10 +92,18 @@ class RealRacesRemoteDataSource implements RacesRemoteDataSource {
   }
 
   @override
-  Future<RaceResultPage> getRaceResults(int raceId, {int page = 1}) async {
+  Future<RaceResultPage> getRaceResults(
+    int raceId, {
+    int page = 1,
+    String? competitorName,
+  }) async {
     final response = await _dio.get(
       ApiConstants.raceResults(raceId),
-      queryParameters: {'page': page},
+      queryParameters: {
+        'page': page,
+        if (competitorName != null && competitorName.isNotEmpty)
+          'competitor_name_exact': competitorName,
+      },
     );
     final pageData = _parsePage(response.data, RaceResultModel.fromJson);
     return RaceResultPage(results: pageData.items, hasMore: pageData.hasMore);

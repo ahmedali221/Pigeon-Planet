@@ -97,7 +97,7 @@ class TimezoneCatalog {
     'GA': 'Africa/Libreville',
     'GM': 'Africa/Banjul',
     'GE': 'Asia/Tbilisi',
-    'DE': 'Europe/Berlin',
+    'DV': 'Europe/Berlin',
     'GH': 'Africa/Accra',
     'GI': 'Europe/Gibraltar',
     'GR': 'Europe/Athens',

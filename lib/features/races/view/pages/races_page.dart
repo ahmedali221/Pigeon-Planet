@@ -5,15 +5,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
 import '../../../../../core/utils/repaint_boundary_exporter.dart';
-import '../../../../../core/widgets/export_logo_header.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../../home/view/widgets/welcome_tape_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../../core/utils/file_bytes_exporter.dart';
 import '../../model/race_model.dart';
-import '../../model/race_results_pdf_builder.dart';
+import '../race_results_pdf_exporter.dart';
+import '../../model/races_repository.dart';
 import '../../viewmodel/races_bloc.dart';
 import '../widgets/export_format_sheet.dart';
+import '../widgets/race_results_export_view.dart';
 import 'race_detail_page.dart';
 
 class RacesPage extends StatelessWidget {
@@ -176,6 +177,7 @@ class _ClubFilterTabState extends State<_ClubFilterTab> {
               icon: Icons.emoji_events_rounded,
               keyboardType: TextInputType.number,
               digitsOnly: true,
+              onSubmitted: _search,
             ),
             const SizedBox(height: 10),
             _AutocompleteField(
@@ -185,6 +187,7 @@ class _ClubFilterTabState extends State<_ClubFilterTab> {
               options: opts.countries,
               isLoading: loading,
               onChanged: (v) => _country = v,
+              onSubmitted: _search,
             ),
             const SizedBox(height: 10),
             _AutocompleteField(
@@ -194,6 +197,7 @@ class _ClubFilterTabState extends State<_ClubFilterTab> {
               options: opts.clubNames,
               isLoading: loading,
               onChanged: (v) => _club = v,
+              onSubmitted: _search,
             ),
             const SizedBox(height: 10),
             _AutocompleteField(
@@ -203,6 +207,7 @@ class _ClubFilterTabState extends State<_ClubFilterTab> {
               options: opts.competitorNames,
               isLoading: loading,
               onChanged: (v) => _competitorName = v,
+              onSubmitted: _search,
             ),
             const SizedBox(height: 10),
             _SeasonDropdownField(
@@ -219,12 +224,14 @@ class _ClubFilterTabState extends State<_ClubFilterTab> {
               options: opts.stationNames,
               isLoading: loading,
               onChanged: (v) => _station = v,
+              onSubmitted: _search,
             ),
             const SizedBox(height: 10),
             _FilterField(
               controller: _birdCtrl,
               label: l10n.birdRingLabel,
               icon: Icons.flutter_dash_rounded,
+              onSubmitted: _search,
             ),
             const SizedBox(height: 14),
             _ActionButtons(onSearch: _search, onClear: _clear),
@@ -251,7 +258,6 @@ class _OlrFilterTabState extends State<_OlrFilterTab> {
   String _resultStationName = '';
   String _resultSeason = '';
   String _competitorName = '';
-  String _selectedYear = '';
   int _resetKey = 0;
 
   @override
@@ -269,7 +275,6 @@ class _OlrFilterTabState extends State<_OlrFilterTab> {
         resultStationName: _resultStationName,
         resultSeason: _resultSeason,
         competitorName: _competitorName,
-        seasonYear: _selectedYear,
         birdNumber: _birdCtrl.text.trim(),
       ),
     );
@@ -283,7 +288,6 @@ class _OlrFilterTabState extends State<_OlrFilterTab> {
       _resultStationName = '';
       _resultSeason = '';
       _competitorName = '';
-      _selectedYear = '';
       _resetKey++;
     });
     context.read<RacesBloc>().add(const RacesStarted());
@@ -303,14 +307,6 @@ class _OlrFilterTabState extends State<_OlrFilterTab> {
         return _FilterScrollLayout(
           onSearch: _search,
           filterChildren: [
-            _FilterField(
-              controller: _rankCtrl,
-              label: l10n.rankLabel,
-              icon: Icons.emoji_events_rounded,
-              keyboardType: TextInputType.number,
-              digitsOnly: true,
-            ),
-            const SizedBox(height: 10),
             _AutocompleteField(
               key: ValueKey('pointName_$_resetKey'),
               label: l10n.pointNameLabel,
@@ -318,6 +314,7 @@ class _OlrFilterTabState extends State<_OlrFilterTab> {
               options: opts.pointNames,
               isLoading: loading,
               onChanged: (v) => _pointName = v,
+              onSubmitted: _search,
             ),
             const SizedBox(height: 10),
             _AutocompleteField(
@@ -327,6 +324,7 @@ class _OlrFilterTabState extends State<_OlrFilterTab> {
               options: opts.resultStationNames,
               isLoading: loading,
               onChanged: (v) => _resultStationName = v,
+              onSubmitted: _search,
             ),
             const SizedBox(height: 10),
             _AutocompleteField(
@@ -336,15 +334,20 @@ class _OlrFilterTabState extends State<_OlrFilterTab> {
               options: opts.competitorNames,
               isLoading: loading,
               onChanged: (v) => _competitorName = v,
+              onSubmitted: _search,
             ),
             const SizedBox(height: 10),
-            _SeasonDropdownField(
-              key: ValueKey('season_olr_$_resetKey'),
-              selectedYear: _selectedYear,
-              availableYears: opts.seasonYears,
-              onPicked: (y) => setState(() => _selectedYear = y),
+            _FilterField(
+              controller: _rankCtrl,
+              label: l10n.rankLabel,
+              icon: Icons.emoji_events_rounded,
+              keyboardType: TextInputType.number,
+              digitsOnly: true,
+              onSubmitted: _search,
             ),
             const SizedBox(height: 10),
+            // Single season field: the backend's result_season filter
+            // matches the result's own season, else the race season_year.
             _AutocompleteField(
               key: ValueKey('resultSeason_$_resetKey'),
               label: l10n.olrSeasonLabel,
@@ -352,12 +355,14 @@ class _OlrFilterTabState extends State<_OlrFilterTab> {
               options: opts.resultSeasons.map((s) => '$s').toList(),
               isLoading: loading,
               onChanged: (v) => _resultSeason = v,
+              onSubmitted: _search,
             ),
             const SizedBox(height: 10),
             _FilterField(
               controller: _birdCtrl,
               label: l10n.birdRingLabel,
               icon: Icons.flutter_dash_rounded,
+              onSubmitted: _search,
             ),
             const SizedBox(height: 14),
             _ActionButtons(onSearch: _search, onClear: _clear),
@@ -375,6 +380,7 @@ class _FilterScrollLayout extends StatefulWidget {
   final VoidCallback onSearch;
 
   const _FilterScrollLayout({
+    super.key,
     required this.filterChildren,
     required this.onSearch,
   });
@@ -387,6 +393,37 @@ class _FilterScrollLayoutState extends State<_FilterScrollLayout> {
   bool _selectionMode = false;
   Set<int> _selectedIds = {};
   bool _bulkBusy = false;
+  bool _selectAllLoading = false;
+
+  final _scrollController = ScrollController();
+  final _filterCardKey = GlobalKey();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  // Pressing the filter button or Enter on a filter field should bring the
+  // results into view instead of leaving them below the fold under the
+  // filter card — scrolls just past the card's current height.
+  void scrollToResults() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) return;
+      final box =
+          _filterCardKey.currentContext?.findRenderObject() as RenderBox?;
+      if (box == null) return;
+      final target = box.size.height.clamp(
+        0.0,
+        _scrollController.position.maxScrollExtent,
+      );
+      _scrollController.animateTo(
+        target,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOut,
+      );
+    });
+  }
 
   void _toggleSelectionMode() {
     setState(() {
@@ -409,6 +446,89 @@ class _FilterScrollLayoutState extends State<_FilterScrollLayout> {
     setState(() => _selectedIds = results.map((r) => r.id).toSet());
   }
 
+  String? _nullable(String value) {
+    final trimmed = value.trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
+
+  // A result opened from a by-name search should show that person's rows in
+  // the race, not the whole race leaderboard.
+  String? _searchedCompetitor(RacesState state, RaceResultModel result) {
+    final name = result.competitorName.trim();
+    if (name.isEmpty) return null;
+    if (state.competitorNameFilter.trim().isNotEmpty) return name;
+    final query = (state.resultSearchQuery.isNotEmpty
+            ? state.resultSearchQuery
+            : state.searchQuery)
+        .trim()
+        .toLowerCase();
+    if (query.isNotEmpty && name.toLowerCase().contains(query)) return name;
+    return null;
+  }
+
+  // "Select all" on the filtered search means every result matching the
+  // current filter, not just whatever pagination has loaded into view so
+  // far — walks every remaining page itself, pushes the full set into bloc
+  // state (so it's visible/downloadable, not just selected invisibly), then
+  // selects it all.
+  Future<void> _selectAllFiltered(
+    RacesState state,
+    List<RaceResultModel> loaded,
+  ) async {
+    if (!state.resultSearchHasMore) {
+      _selectAll(loaded);
+      return;
+    }
+    setState(() => _selectAllLoading = true);
+    final repository = sl<RacesRepository>();
+    var all = loaded;
+    var page = state.resultSearchCurrentPage;
+    var hasMore = true;
+    while (hasMore) {
+      page += 1;
+      final result = await repository.searchResults(
+        raceType: state.raceType == RaceType.club ? 'CLUB' : 'OLR',
+        birdRingNumber: _nullable(state.birdNumberFilter),
+        clubName: _nullable(state.clubFilter),
+        country: _nullable(state.countryFilter),
+        seasonYear: _nullable(state.seasonYearFilter),
+        stationName: _nullable(state.stationNameFilter),
+        rank: _nullable(state.rankFilter),
+        pointName: _nullable(state.pointNameFilter),
+        competitorName: _nullable(state.competitorNameFilter),
+        resultStationName: _nullable(state.resultStationNameFilter),
+        resultSeason: _nullable(state.resultSeasonFilter),
+        page: page,
+      );
+      hasMore = result.fold((_) => false, (p) {
+        all = [...all, ...p.results];
+        return p.hasMore;
+      });
+    }
+    if (!mounted) return;
+    context.read<RacesBloc>().add(RacesGlobalResultsReplaced(all));
+    _selectAll(all);
+    setState(() => _selectAllLoading = false);
+  }
+
+  // Off-screen render at full height — every selected row lands in the
+  // image, not just what fits on one screen.
+  Future<Uint8List?> _captureBulkExport(
+    List<RaceResultModel> selected,
+    String raceType,
+  ) {
+    return RepaintBoundaryExporter.captureWidget(
+      RaceResultsExportView(
+        raceType: raceType,
+        title: AppLocalizations.of(context).raceResults,
+        includeRaceColumn: true,
+        results: selected,
+        generatedAt: DateTime.now(),
+      ),
+      context: context,
+    );
+  }
+
   Future<void> _downloadSelected(
     RacesState state,
     List<RaceResultModel> results,
@@ -416,22 +536,51 @@ class _FilterScrollLayoutState extends State<_FilterScrollLayout> {
     if (_bulkBusy) return;
     final selected = results.where((r) => _selectedIds.contains(r.id)).toList();
     if (selected.isEmpty) return;
+    // The whole filtered set (e.g. every result of a point) is a long sheet —
+    // as a PNG it pixelates once zoomed, so it always exports as a vector
+    // PDF. Image stays an option only for a partial selection.
+    final wholeSetSelected = selected.length > 1 &&
+        !state.resultSearchHasMore &&
+        selected.length == results.length;
+    final format = wholeSetSelected
+        ? ExportFormat.pdf
+        : await showExportFormatSheet(context);
+    if (format == null || !mounted) return;
     final l10n = AppLocalizations.of(context);
     setState(() => _bulkBusy = true);
     try {
-      final bytes = await RaceResultsPdfBuilder.build(
-        raceType: state.raceType == RaceType.club ? 'CLUB' : 'OLR',
-        title: l10n.raceResults,
-        includeRaceColumn: true,
-        results: selected,
-        generatedAt: DateTime.now(),
-      );
+      final raceType = state.raceType == RaceType.club ? 'CLUB' : 'OLR';
+      final Uint8List bytes;
+      final String extension;
+      if (format == ExportFormat.image) {
+        final captured = await _captureBulkExport(selected, raceType);
+        if (captured == null || !mounted) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(l10n.saveFailed)),
+            );
+          }
+          return;
+        }
+        bytes = captured;
+        extension = 'png';
+      } else {
+        bytes = await RaceResultsPdfExporter.build(
+          context: context,
+          raceType: raceType,
+          title: l10n.raceResults,
+          includeRaceColumn: true,
+          results: selected,
+          generatedAt: DateTime.now(),
+        );
+        extension = 'pdf';
+      }
       if (!mounted) return;
       final saved = await FileBytesExporter.saveAs(
         bytes,
         suggestedFileName:
             'race_results_selected_${DateTime.now().millisecondsSinceEpoch}',
-        extension: 'pdf',
+        extension: extension,
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -465,7 +614,20 @@ class _FilterScrollLayoutState extends State<_FilterScrollLayout> {
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 640),
-        child: BlocBuilder<RacesBloc, RacesState>(
+        child: BlocConsumer<RacesBloc, RacesState>(
+          // The scroll can only reach past the filter card once the result
+          // sliver has actually grown past it — scrolling the instant the
+          // button/Enter is pressed is a no-op, since the loading/prompt
+          // state is sized to exactly fill the remaining viewport (nothing
+          // to scroll into yet). So the trigger is the search *completing*
+          // (status flips to loaded/error), not the press itself.
+          listenWhen: (prev, curr) => prev.status != curr.status,
+          listener: (context, state) {
+            if (state.status == RacesStatus.loaded ||
+                state.status == RacesStatus.error) {
+              scrollToResults();
+            }
+          },
           buildWhen: (prev, curr) =>
               prev.status != curr.status ||
               prev.globalSearchResults != curr.globalSearchResults ||
@@ -480,9 +642,11 @@ class _FilterScrollLayoutState extends State<_FilterScrollLayout> {
             return Stack(
               children: [
                 CustomScrollView(
+                  controller: _scrollController,
                   slivers: [
                     SliverToBoxAdapter(
                       child: Container(
+                        key: _filterCardKey,
                         margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
@@ -586,9 +750,18 @@ class _FilterScrollLayoutState extends State<_FilterScrollLayout> {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
             child: Align(
               alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: () => _selectAll(results),
-                child: Text(l10n.selectAllResults),
+              child: TextButton.icon(
+                onPressed: _selectAllLoading
+                    ? null
+                    : () => _selectAllFiltered(state, results),
+                icon: _selectAllLoading
+                    ? const SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const SizedBox.shrink(),
+                label: Text(l10n.selectAllResults),
               ),
             ),
           ),
@@ -621,7 +794,10 @@ class _FilterScrollLayoutState extends State<_FilterScrollLayout> {
                       MaterialPageRoute(
                         builder: (_) => BlocProvider.value(
                           value: context.read<RacesBloc>(),
-                          child: RaceDetailPage(raceId: result.raceId!),
+                          child: RaceDetailPage(
+                            raceId: result.raceId!,
+                            competitorName: _searchedCompetitor(state, result),
+                          ),
                         ),
                       ),
                     )
@@ -703,6 +879,7 @@ class _FilterField extends StatelessWidget {
   final IconData icon;
   final TextInputType? keyboardType;
   final bool digitsOnly;
+  final VoidCallback? onSubmitted;
 
   const _FilterField({
     required this.controller,
@@ -710,6 +887,7 @@ class _FilterField extends StatelessWidget {
     required this.icon,
     this.keyboardType,
     this.digitsOnly = false,
+    this.onSubmitted,
   });
 
   @override
@@ -721,6 +899,8 @@ class _FilterField extends StatelessWidget {
           ? [FilteringTextInputFormatter.digitsOnly]
           : null,
       textAlign: TextAlign.start,
+      textInputAction: TextInputAction.search,
+      onSubmitted: onSubmitted == null ? null : (_) => onSubmitted!(),
       decoration: InputDecoration(
         labelText: label,
         prefixIcon: Icon(icon, size: 18, color: AppColors.textSecondary),
@@ -749,6 +929,7 @@ class _AutocompleteField extends StatelessWidget {
   final List<String> options;
   final ValueChanged<String> onChanged;
   final bool isLoading;
+  final VoidCallback? onSubmitted;
 
   const _AutocompleteField({
     super.key,
@@ -757,6 +938,7 @@ class _AutocompleteField extends StatelessWidget {
     required this.options,
     required this.onChanged,
     this.isLoading = false,
+    this.onSubmitted,
   });
 
   InputDecoration _decoration(BuildContext context) => InputDecoration(
@@ -794,13 +976,29 @@ class _AutocompleteField extends StatelessWidget {
         return options.where((o) => o.toLowerCase().startsWith(q));
       },
       onSelected: onChanged,
-      fieldViewBuilder: (ctx, ctrl, focusNode, _) => TextField(
+      fieldViewBuilder: (ctx, ctrl, focusNode, onFieldSubmitted) => TextField(
         controller: ctrl,
         focusNode: focusNode,
         enabled: !isLoading,
         textAlign: TextAlign.start,
+        textInputAction: TextInputAction.search,
         onChanged: onChanged,
+        onSubmitted: (_) {
+          onFieldSubmitted();
+          onSubmitted?.call();
+        },
         decoration: _decoration(ctx),
+        // RawAutocomplete hides the options overlay right after a selection
+        // and won't reopen it on refocus alone (only on a text change) — so
+        // tapping an already-filled field back in to pick a different value
+        // silently does nothing. Clearing it on tap forces the full list to
+        // reappear.
+        onTap: () {
+          if (ctrl.text.isNotEmpty) {
+            ctrl.clear();
+            onChanged('');
+          }
+        },
       ),
       optionsViewBuilder: (ctx, onSelected, opts) => Align(
         alignment: Alignment.topRight,
@@ -1044,9 +1242,7 @@ class _ResultRow extends StatefulWidget {
 }
 
 class _ResultRowState extends State<_ResultRow> {
-  final _repaintKey = GlobalKey();
   bool _busy = false;
-  bool _showExportBranding = false;
 
   RaceResultModel get result => widget.result;
   VoidCallback? get onTap => widget.onTap;
@@ -1054,11 +1250,18 @@ class _ResultRowState extends State<_ResultRow> {
   String get _fileNameBase =>
       'race_result_${result.raceId ?? result.competitorName.hashCode}';
 
+  // Same export sheet as the PDF (header, row, full detail block),
+  // rendered off-screen — not a screenshot of the on-screen card.
   Future<Uint8List?> _captureOrShowError() async {
-    setState(() => _showExportBranding = true);
-    await WidgetsBinding.instance.endOfFrame;
-    final bytes = await RepaintBoundaryExporter.capture(_repaintKey);
-    if (mounted) setState(() => _showExportBranding = false);
+    final bytes = await RepaintBoundaryExporter.captureWidget(
+      RaceResultsExportView(
+        raceType: widget.raceType,
+        title: result.competitorName,
+        results: [result],
+        generatedAt: DateTime.now(),
+      ),
+      context: context,
+    );
     if (bytes == null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context).migratedText199)),
@@ -1081,7 +1284,8 @@ class _ResultRowState extends State<_ResultRow> {
         bytes = captured;
         extension = 'png';
       } else {
-        bytes = await RaceResultsPdfBuilder.build(
+        bytes = await RaceResultsPdfExporter.build(
+          context: context,
           raceType: widget.raceType,
           title: result.competitorName,
           results: [result],
@@ -1139,7 +1343,6 @@ class _ResultRowState extends State<_ResultRow> {
     return GestureDetector(
       onTap: widget.selectionMode ? widget.onToggleSelected : onTap,
       child: RepaintBoundary(
-        key: _repaintKey,
         child: Container(
           decoration: BoxDecoration(
             color: Colors.white,
@@ -1155,11 +1358,6 @@ class _ResultRowState extends State<_ResultRow> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (_showExportBranding)
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(12, 10, 12, 0),
-                  child: ExportLogoHeader(),
-                ),
               // ── Header: rank + name + country ───────────────────────
               Container(
                 padding: const EdgeInsets.symmetric(

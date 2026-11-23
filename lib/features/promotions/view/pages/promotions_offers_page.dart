@@ -193,9 +193,23 @@ class _GrantsScopeBanner extends StatelessWidget {
           Icon(Icons.info_outline_rounded, color: AppColors.primary, size: 16),
           SizedBox(width: 8),
           Expanded(
-            child: Text(
-              AppLocalizations.of(context).discountGrantsPersonalHint,
-              style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  AppLocalizations.of(context).discountGrantsPersonalHint,
+                  style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  AppLocalizations.of(context).discountNonStackableNote,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

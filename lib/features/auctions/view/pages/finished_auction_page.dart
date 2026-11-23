@@ -12,6 +12,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../feed/viewmodel/feed_bloc.dart';
 import '../../../chat/view/pages/chat_room_page.dart';
 import '../../../chat/viewmodel/chat_bloc.dart';
+import '../../../ratings/view/widgets/ratings_section.dart';
 import '../../../support/view/widgets/support_lock_dialog.dart';
 import '../../model/auction_item_model.dart';
 import '../../model/auction_model.dart';
@@ -582,6 +583,32 @@ class _FinishedItemTile extends StatelessWidget {
                             ar: 'قم بالتواصل عبر الرسائل',
                             en: 'Contact via messages',
                           ),
+                          style: const TextStyle(fontSize: 11),
+                        ),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.primary,
+                          padding: EdgeInsets.zero,
+                          minimumSize: const Size(0, 28),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                      ),
+                    ],
+                    if (hasWinner &&
+                        auction.isOwner &&
+                        item.isPaymentApproved &&
+                        item.isReceiptConfirmed) ...[
+                      const SizedBox(height: 2),
+                      TextButton.icon(
+                        onPressed: () => showCustomerRatingSheet(
+                          context,
+                          customerId: item.winnerId!,
+                        ),
+                        icon: const Icon(
+                          Icons.star_outline_rounded,
+                          size: 16,
+                        ),
+                        label: Text(
+                          localizedText(ar: 'تقييم المشتري', en: 'Rate buyer'),
                           style: const TextStyle(fontSize: 11),
                         ),
                         style: TextButton.styleFrom(

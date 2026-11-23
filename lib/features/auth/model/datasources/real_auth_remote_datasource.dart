@@ -373,7 +373,7 @@ class RealAuthRemoteDataSource implements AuthRemoteDataSource {
     'US': 'USD',
     // Eurozone
     'AT': 'EUR', 'BE': 'EUR', 'CY': 'EUR', 'EE': 'EUR', 'FI': 'EUR',
-    'FR': 'EUR', 'DE': 'EUR', 'GR': 'EUR', 'IE': 'EUR', 'IT': 'EUR',
+    'FR': 'EUR', 'DV': 'EUR', 'GR': 'EUR', 'IE': 'EUR', 'IT': 'EUR',
     'LV': 'EUR', 'LT': 'EUR', 'LU': 'EUR', 'MT': 'EUR', 'NL': 'EUR',
     'PT': 'EUR', 'SK': 'EUR', 'SI': 'EUR', 'ES': 'EUR', 'AD': 'EUR',
     'MC': 'EUR', 'VA': 'EUR',

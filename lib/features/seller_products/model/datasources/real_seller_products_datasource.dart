@@ -59,21 +59,33 @@ class RealSellerProductsDataSource implements SellerProductsDataSource {
   }
 
   @override
-  Future<SellerProductsPageResult> getProducts({
+  Future<List<SellerProductModel>> getProducts({
     required int profileId,
     String? category,
-    int page = 1,
   }) async {
     final categories = category != null
         ? [category]
         : _categoryEndpoints.keys.toList();
+    final perCategory = await Future.wait(
+      categories
+          .where(_categoryEndpoints.containsKey)
+          .map((cat) => _getAllPages(cat, profileId)),
+    );
+    return [for (final items in perCategory) ...items];
+  }
+
+  /// Walks every page of one category. Each category is paged on its own:
+  /// sharing one page number across categories made the request 404 as soon
+  /// as any category ran out of pages, which hid the rest of the products.
+  Future<List<SellerProductModel>> _getAllPages(
+    String category,
+    int profileId,
+  ) async {
+    final endpoint = _categoryEndpoints[category]!;
     final results = <SellerProductModel>[];
-    bool hasMore = false;
+    var page = 1;
 
-    for (final cat in categories) {
-      final endpoint = _categoryEndpoints[cat];
-      if (endpoint == null) continue;
-
+    while (true) {
       final response = await _dio.get(
         endpoint,
         queryParameters: {'owner': profileId, 'page': page},
@@ -81,23 +93,26 @@ class RealSellerProductsDataSource implements SellerProductsDataSource {
 
       final data = response.data;
       List<dynamic> items;
+      var hasNext = false;
       if (data is Map && data.containsKey('results')) {
         items = data['results'] as List<dynamic>? ?? [];
-        if (data['next'] != null) hasMore = true;
+        hasNext = data['next'] != null;
       } else if (data is List) {
         items = data;
       } else {
-        continue;
+        break;
       }
 
       results.addAll(
         items.whereType<Map<String, dynamic>>().map(
-          (e) => SellerProductModel.fromJson(e, cat),
+          (e) => SellerProductModel.fromJson(e, category),
         ),
       );
+      if (!hasNext) break;
+      page++;
     }
 
-    return (products: results, hasMore: hasMore);
+    return results;
   }
 
   @override

@@ -27,8 +27,10 @@ import '../widgets/auction_bird_info_section.dart';
 import '../widgets/auction_chat_section.dart';
 import '../widgets/auction_description_section.dart';
 import '../widgets/auction_details_grid.dart';
+import '../widgets/auction_auto_extend_notice.dart';
 import '../widgets/auction_end_countdown_banner.dart';
 import '../widgets/auction_media_section.dart';
+import '../widgets/auction_terms_section.dart';
 // import '../widgets/auction_reviews_section.dart';
 // import '../widgets/auction_verification_row.dart';
 import '../../../races/model/race_model.dart';
@@ -877,6 +879,10 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
                         ),
                         if (canBid)
                           AuctionEndCountdownBanner(endTime: auction.endTime),
+                        if (!auctionEnded)
+                          AuctionAutoExtendNotice(
+                            enabled: auction.autoExtendEnabled,
+                          ),
                         if (canBid && item.myChallengesReceived.isNotEmpty)
                           _ChallengeReceivedBanner(
                             count: item.myChallengesReceived.length,
@@ -951,6 +957,13 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
                         AuctionDescriptionSection(
                           text: contentData['description'] as String,
                         ),
+                        if (item.bird.notes.trim().isNotEmpty)
+                          AuctionTermsSection(text: item.bird.notes.trim()),
+                        if (item.pairedBird != null &&
+                            item.pairedBird!.notes.trim().isNotEmpty)
+                          AuctionTermsSection(
+                            text: item.pairedBird!.notes.trim(),
+                          ),
                         if (auction.sellerTerms.isNotEmpty) ...[
                           const SizedBox(height: 12),
                           _SellerTermsCard(terms: auction.sellerTerms),
@@ -2216,8 +2229,6 @@ class _PairedBirdCardState extends State<_PairedBirdCard> {
                   _InfoRow(label: l.birdColour, value: bird.colour),
                 if (bird.breed.isNotEmpty)
                   _InfoRow(label: l.breed, value: bird.breed),
-                if (bird.notes.isNotEmpty)
-                  _InfoRow(label: l.notesTitle, value: bird.notes),
                 if (bird.ageLabel != null)
                   _InfoRow(
                     label: l.pedigreeBirthdayLabel,

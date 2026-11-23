@@ -64,7 +64,7 @@ class AuctionBirdFormPage extends StatefulWidget {
 class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
   // Must mirror AuctionBirdCreateSerializer.MIN_MEDIA_IMAGES / MAX_MEDIA_IMAGES.
   static const int _minImages = 1;
-  static const int _maxImages = 5;
+  static const int _maxImages = 4;
 
   final _formKey = GlobalKey<FormState>();
   final _nameCtrl = TextEditingController();
@@ -365,17 +365,11 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
         SnackBar(
           content: Text(
             localizedText(
-              ar: 'يجب إضافة $_minImages صور على الأقل',
-              en: 'You must add at least $_minImages images',
+              ar: 'يجب إضافة صورة واحدة على الأقل',
+              en: 'You must add at least one image',
             ),
           ),
         ),
-      );
-      return;
-    }
-    if (_videoLocalPath == null && _existingVideoUrl == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).migratedText001)),
       );
       return;
     }
@@ -466,9 +460,6 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
                 _Input(
                   controller: _nameCtrl,
                   hint: AppLocalizations.of(context).mthalSbyd,
-                  validator: (v) => v == null || v.trim().isEmpty
-                      ? AppLocalizations.of(context).mtlwb
-                      : null,
                 ),
                 const SizedBox(height: 12),
                 _FieldLabel(
@@ -517,10 +508,10 @@ class _AuctionBirdFormPageState extends State<AuctionBirdFormPage> {
                   keyboardType: TextInputType.number,
                 ),
                 const SizedBox(height: 12),
-                _FieldLabel(AppLocalizations.of(context).no21),
+                _FieldLabel(AppLocalizations.of(context).auctionTermsTitle),
                 _Input(
                   controller: _notesCtrl,
-                  hint: AppLocalizations.of(context).mwasfatIdafyaAnAltayr,
+                  hint: AppLocalizations.of(context).auctionTermsHint,
                   maxLines: 3,
                 ),
               ],

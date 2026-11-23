@@ -619,6 +619,11 @@ class _PointsTab extends StatelessWidget {
         SizedBox(height: 10),
         if (isLoading)
           _LoadingCard()
+        else if (earnRules.isEmpty)
+          _InlineNotice(
+            icon: Icons.info_outline_rounded,
+            text: AppLocalizations.of(context).noEarnRulesYet,
+          )
         else
           ...pointsEarnEntriesFromRules(
             earnRules,

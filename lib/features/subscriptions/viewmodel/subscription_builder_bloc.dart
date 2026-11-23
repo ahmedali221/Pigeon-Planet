@@ -98,7 +98,7 @@ class SubscriptionBuilderBloc
   ) {
     var selectedTemplateIds = state.selectedTemplateIds;
     final tier = state.pedigreeTiers.where((t) => t.id == event.pedigreeTierId);
-    if (tier.isNotEmpty && !tier.first.isUnlimited) {
+    if (tier.isNotEmpty && !tier.first.isTemplateUnlimited) {
       final limit = tier.first.templateLimit ?? 0;
       if (selectedTemplateIds.length > limit) {
         selectedTemplateIds = selectedTemplateIds.take(limit).toSet();
@@ -126,7 +126,7 @@ class SubscriptionBuilderBloc
       // cap, and the toggle is silently dropped instead of swapping.
       if (isTrial) updated.clear();
       final limit = isTrial ? 1 : tier?.templateLimit;
-      final unlimited = !isTrial && (tier?.isUnlimited ?? false);
+      final unlimited = !isTrial && (tier?.isTemplateUnlimited ?? false);
       if (unlimited || limit == null || updated.length < limit) {
         updated.add(event.pdfId);
       } else {
@@ -204,6 +204,7 @@ class SubscriptionBuilderBloc
         templateIds: state.selectedTemplateIds.toList(),
         proofFile: event.proofFile,
         promotionGrantId: event.promotionGrantId,
+        paymentMethod: event.paymentMethod,
       );
       emit(state.copyWith(submitting: false, createdSubscription: created));
     } catch (e) {

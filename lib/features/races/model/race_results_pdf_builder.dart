@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
-import 'package:pdf/src/pdf/font/arabic.dart' as pdf_arabic;
+import 'package:pdf/src/pdf/font/bidi_utils.dart' as pdf_bidi;
 import 'package:pdf/widgets.dart' as pw;
 
 import '../../../core/locale/locale_service.dart';
@@ -17,6 +17,8 @@ import 'race_model.dart';
 /// rather than a fixed mockup palette. Spacing still runs through [_px]
 /// (96dpi px * 0.75 = 72dpi pt) for a consistent, deliberately generous grid.
 class RaceResultsPdfBuilder {
+  static const int _rowsPerPage = 25;
+
   static double _px(double value) => value * 0.75;
 
   static final _speedFormat = NumberFormat('#,##0.000');
@@ -27,79 +29,42 @@ class RaceResultsPdfBuilder {
   static final _theme = PdfColor.fromInt(0xFF3DB54A);
   static final _themeDark = PdfColor.fromInt(0xFF2B8A3E);
   static final _textDark = PdfColor.fromInt(0xFF1C1C1C);
-  static final _textSecondary = PdfColor.fromInt(0xFF7A7A7A);
-  static final _borderGrey = PdfColor.fromInt(0xFFE5E5E5);
+  static final _textSecondary = PdfColor.fromInt(0xFF4A4A4A);
+  // Was 0xFFE5E5E5 — too close to white to register on an actual printed
+  // page (printers wash out faint greys further than screens do), which is
+  // why the column dividers read as missing/unclear once printed.
+  static final _borderGrey = PdfColor.fromInt(0xFFADADAD);
   static final _rowAltGrey = PdfColor.fromInt(0xFFF2F2F2);
   static final _badgeGold = PdfColor.fromHex('#f6cc42');
   static final _badgeSilver = PdfColor.fromHex('#d9dde0');
   static final _badgeBronze = PdfColor.fromHex('#c89b6b');
   static final _badgeDefault = PdfColor.fromHex('#f5f6f4');
 
-  // The `pdf` package only does real glyph-joining Arabic shaping when built
-  // with `--dart-define=use_arabic=true` (off app-wide), and even then it
-  // needs a font with Arabic Presentation Forms glyphs (U+FE70–FEFF) — the
-  // app's usual Mada font has none (checked its cmap directly), so this
-  // builder shapes Arabic runs itself via the package's own substitution
-  // table and renders with the bundled Amiri font, which does have full
-  // Presentation Forms coverage. Shaping is content-based (any string that
-  // contains Arabic codepoints), not locale-based — a competitor name, race
-  // title, station or note can be Arabic free text regardless of app locale.
-  // `arabic.convert()` already outputs each *run it's given* in final visual
-  // (LTR) glyph order, so shaped runs are rendered with TextDirection.ltr;
-  // running the package's rtl bidi pass on top of it again would reorder it
-  // twice.
+  // Arabic text is shaped and reordered here, not by the `pdf` package's
+  // own rtl Text path — the page is pinned to ltr (see the pageTheme note
+  // below) so the results grid isn't mirrored a second time. The package's
+  // bidi helper runs the full Unicode bidi algorithm (glyph joining + run
+  // reordering, paragraph direction from the first strong character), but
+  // hands back each line word-reversed because its rtl layout lays words
+  // out right-to-left; un-reversing the words gives one fully visual string
+  // that reads correctly when laid out ltr. (The older per-run
+  // `arabic.convert()` approach returned words in *logical* order, so every
+  // multi-word Arabic phrase — headers, names, club/point names — printed
+  // word-reversed, and mixed Arabic/number text kept LTR run order.)
+  // Rendered with the bundled Amiri font, which has full Arabic
+  // Presentation Forms coverage. Shaping is content-based, not
+  // locale-based — a name, title, station or ring can be Arabic free text
+  // regardless of app locale.
   static bool _hasArabic(String text) =>
       text.runes.any((r) => r >= 0x0600 && r <= 0x06FF);
 
-  // `pdf_arabic.convert()` word-reverses whatever it's handed — correct for
-  // a run that's entirely one script (it's how it turns logical Arabic into
-  // visual order), but it buffers every *non*-Arabic word it meets and only
-  // flushes that buffer in reverse once the run ends (its own `_parse` keeps
-  // a stack via `notArabicWords.insert(0, ...)`), so feeding it a mixed
-  // string — "label: value" with an Arabic label and a Latin/number value,
-  // the shape every bullet line in this file is built in — silently reverses
-  // the Latin/number side ("OLR International Pyramids" comes back
-  // "Pyramids International OLR"). Convert per same-script run instead: walk
-  // the text word by word, batch consecutive Arabic-containing words (plus
-  // the whitespace between them, so convert() still sees them as one phrase)
-  // into a single convert() call, and pass every non-Arabic word through
-  // untouched in its original position — so numbers, English station names,
-  // and free-text notes keep their logical order no matter what Arabic label
-  // they're stitched to.
-  static final _wordOrGap = RegExp(r'\S+|\s+');
-
   static String _shape(String text) {
     if (!_hasArabic(text)) return text;
-    final out = StringBuffer();
-    final run = StringBuffer();
-    String? pendingGap;
-
-    void flushRun() {
-      if (run.isEmpty) return;
-      out.write(pdf_arabic.convert(run.toString()));
-      run.clear();
-    }
-
-    for (final match in _wordOrGap.allMatches(text)) {
-      final token = match[0]!;
-      if (token.trim().isEmpty) {
-        pendingGap = token;
-        continue;
-      }
-      if (_hasArabic(token)) {
-        if (run.isNotEmpty && pendingGap != null) run.write(pendingGap);
-        if (run.isEmpty && pendingGap != null) out.write(pendingGap);
-        run.write(token);
-      } else {
-        flushRun();
-        if (pendingGap != null) out.write(pendingGap);
-        out.write(token);
-      }
-      pendingGap = null;
-    }
-    flushRun();
-    if (pendingGap != null) out.write(pendingGap);
-    return out.toString();
+    return pdf_bidi
+        .logicalToVisual(text)
+        .split('\n')
+        .map((line) => line.split(' ').reversed.join(' '))
+        .join('\n');
   }
 
   /// [race] supplies the header info block (title/station/total birds/etc.)
@@ -214,38 +179,45 @@ class RaceResultsPdfBuilder {
             textDirection: pw.TextDirection.ltr,
           ),
           pw.SizedBox(height: _px(8)),
-          pw.Wrap(
-            spacing: _px(10),
-            runSpacing: _px(2),
-            children: dir([
-              bulletLine(
-                '${localizedText(ar: "التاريخ/الوقت", en: "Date/Time")}: $generatedAtText',
-              ),
-              if (race != null) ...[
+          // Wrap flows its runs by ambient Directionality, so RTL is set on
+          // it directly instead of reversing the list with [dir] — a reversed
+          // list under ltr puts the *last* bullets on the first line once it
+          // wraps, which scrambled the info order on the printed sheet.
+          pw.Directionality(
+            textDirection: isRtl ? pw.TextDirection.rtl : pw.TextDirection.ltr,
+            child: pw.Wrap(
+              spacing: _px(10),
+              runSpacing: _px(2),
+              children: [
                 bulletLine(
-                  '${localizedText(ar: "المحطة", en: "Station")}: ${race.stationName}',
+                  '${localizedText(ar: "التاريخ/الوقت", en: "Date/Time")}: $generatedAtText',
                 ),
-                bulletLine(
-                  '${localizedText(ar: "إجمالى الطيور", en: "Total birds")}: ${race.totalBirds}',
-                ),
-                bulletLine(
-                  '${localizedText(ar: "المتسابقين", en: "Competitors")}: ${race.competitorsCount}',
-                ),
-                if (race.plannedDistanceKm != null)
+                if (race != null) ...[
                   bulletLine(
-                    '${localizedText(ar: "المسافة المخططة", en: "Planned distance")}: '
-                    '${race.plannedDistanceKm!.toStringAsFixed(3)} '
-                    '${localizedText(ar: "كم", en: "km")}',
+                    '${localizedText(ar: "المحطة", en: "Station")}: ${race.stationName}',
                   ),
-                if (race.weatherCondition.isNotEmpty)
                   bulletLine(
-                    '${localizedText(ar: "حالة الطقس", en: "Weather")}: ${race.weatherCondition}',
+                    '${localizedText(ar: "إجمالى الطيور", en: "Total birds")}: ${race.totalBirds}',
                   ),
-              ] else
-                bulletLine(
-                  '${localizedText(ar: "عدد النتائج", en: "Results count")}: ${results.length}',
-                ),
-            ]),
+                  bulletLine(
+                    '${localizedText(ar: "المتسابقين", en: "Competitors")}: ${race.competitorsCount}',
+                  ),
+                  if (race.plannedDistanceKm != null)
+                    bulletLine(
+                      '${localizedText(ar: "المسافة المخططة", en: "Planned distance")}: '
+                      '${race.plannedDistanceKm!.toStringAsFixed(3)} '
+                      '${localizedText(ar: "كم", en: "km")}',
+                    ),
+                  if (race.weatherCondition.isNotEmpty)
+                    bulletLine(
+                      '${localizedText(ar: "حالة الطقس", en: "Weather")}: ${race.weatherCondition}',
+                    ),
+                ] else
+                  bulletLine(
+                    '${localizedText(ar: "عدد النتائج", en: "Results count")}: ${results.length}',
+                  ),
+              ],
+            ),
           ),
           if (race != null && race.notes.isNotEmpty) ...[
             pw.SizedBox(height: _px(2)),
@@ -307,6 +279,10 @@ class RaceResultsPdfBuilder {
       ),
     );
 
+    // Club races identify a result by its club as much as by competitor —
+    // the on-screen card leads with it — so the sheet carries it too.
+    final includeClubColumn = (race?.raceType ?? raceType) == 'CLUB';
+    final clubColFlex = 900;
     final raceColFlex = includeRaceColumn ? 900 : 0;
     final nameColFlex = 1480;
     final ringColFlex = 1000;
@@ -316,7 +292,7 @@ class RaceResultsPdfBuilder {
     // in base (logical) order, so it still lands in the right gap once the
     // whole list is run through [dir] for RTL.
     pw.Widget vDivider(double height, {bool light = false}) => pw.Container(
-      width: 0.75,
+      width: 1,
       height: height,
       margin: pw.EdgeInsets.symmetric(horizontal: _px(2)),
       color: light ? PdfColor.fromInt(0xFF68C975) : _borderGrey,
@@ -357,9 +333,11 @@ class RaceResultsPdfBuilder {
               pw.SizedBox(
                 width: _px(88) - _px(10),
                 child: pw.Text(
-                  _shape(isOlr
-                      ? localizedText(ar: 'ترتيب الطير', en: 'Bird Rank')
-                      : localizedText(ar: 'المركز', en: 'Rank')),
+                  _shape(
+                    isOlr
+                        ? localizedText(ar: 'ترتيب الطير', en: 'Bird Rank')
+                        : localizedText(ar: 'المركز', en: 'Rank'),
+                  ),
                   textAlign: startTextAlign,
                   style: headerLabelStyle(),
                 ),
@@ -367,13 +345,27 @@ class RaceResultsPdfBuilder {
               pw.Expanded(
                 flex: nameColFlex,
                 child: pw.Text(
-                  _shape(isOlr
-                      ? localizedText(ar: 'اسم صاحب الطير', en: 'Loft Owner Name')
-                      : localizedText(ar: 'المتسابق', en: 'Competitor')),
+                  _shape(
+                    isOlr
+                        ? localizedText(
+                            ar: 'اسم صاحب الطير',
+                            en: 'Loft Owner Name',
+                          )
+                        : localizedText(ar: 'المتسابق', en: 'Competitor'),
+                  ),
                   textAlign: startTextAlign,
                   style: headerLabelStyle(),
                 ),
               ),
+              if (includeClubColumn)
+                pw.Expanded(
+                  flex: clubColFlex,
+                  child: pw.Text(
+                    _shape(localizedText(ar: 'النادي', en: 'Club')),
+                    textAlign: startTextAlign,
+                    style: headerLabelStyle(),
+                  ),
+                ),
               if (includeRaceColumn)
                 pw.Expanded(
                   flex: raceColFlex,
@@ -386,9 +378,11 @@ class RaceResultsPdfBuilder {
               pw.Expanded(
                 flex: ringColFlex,
                 child: pw.Text(
-                  _shape(isOlr
-                      ? localizedText(ar: 'دبلة الطير', en: 'Ring number')
-                      : localizedText(ar: 'رقم الطير', en: 'Ring number')),
+                  _shape(
+                    isOlr
+                        ? localizedText(ar: 'دبلة الطير', en: 'Ring number')
+                        : localizedText(ar: 'رقم الطير', en: 'Ring number'),
+                  ),
                   textAlign: startTextAlign,
                   style: headerLabelStyle(),
                 ),
@@ -458,6 +452,23 @@ class RaceResultsPdfBuilder {
                   ),
                 ),
               ),
+              if (includeClubColumn)
+                pw.Expanded(
+                  flex: clubColFlex,
+                  child: pw.Text(
+                    _shape(
+                      (r.clubName?.isNotEmpty ?? false) ? r.clubName! : '—',
+                    ),
+                    textAlign: startTextAlign,
+                    textDirection: pw.TextDirection.ltr,
+                    maxLines: 1,
+                    overflow: pw.TextOverflow.clip,
+                    style: pw.TextStyle(
+                      fontSize: _px(9),
+                      color: _textSecondary,
+                    ),
+                  ),
+                ),
               if (includeRaceColumn)
                 pw.Expanded(
                   flex: raceColFlex,
@@ -475,14 +486,14 @@ class RaceResultsPdfBuilder {
               pw.Expanded(
                 flex: ringColFlex,
                 child: pw.Text(
-                  r.birdRingNumber,
+                  _shape(r.birdRingNumber),
                   textAlign: startTextAlign,
                   maxLines: 1,
                   overflow: pw.TextOverflow.clip,
                   style: pw.TextStyle(
                     fontSize: _px(9.5),
-                    fontWeight: pw.FontWeight.normal,
-                    color: _textSecondary,
+                    fontWeight: pw.FontWeight.bold,
+                    color: _textDark,
                   ),
                 ),
               ),
@@ -504,6 +515,123 @@ class RaceResultsPdfBuilder {
               ),
             ], _px(20)),
           ),
+        ),
+      );
+    }
+
+    // A single picked-out result is exported as its own sheet — the image
+    // export of that same result is the full on-screen card (club, point,
+    // station, arrival, metrics, result lines), so the PDF lists the same
+    // fields under the row instead of only rank/name/ring/speed.
+    pw.Widget resultDetails(RaceResultModel r) {
+      String? text(String? v) => (v == null || v.trim().isEmpty) ? null : v;
+      final entries = <MapEntry<String, String>>[
+        for (final e in <MapEntry<String, String?>>[
+          MapEntry(localizedText(ar: 'النادي', en: 'Club'), text(r.clubName)),
+          MapEntry(localizedText(ar: 'النقطة', en: 'Point'), text(r.pointName)),
+          MapEntry(
+            localizedText(ar: 'سنة الموسم', en: 'Season year'),
+            r.raceSeasonYear?.toString(),
+          ),
+          MapEntry(localizedText(ar: 'الدولة', en: 'Country'), text(r.country)),
+          MapEntry(
+            localizedText(ar: 'المحطة', en: 'Station'),
+            text(r.raceStationName),
+          ),
+          MapEntry(
+            localizedText(ar: 'رقم الطير', en: 'Ring number'),
+            text(r.birdRingNumber),
+          ),
+          MapEntry(
+            localizedText(ar: 'تاريخ ووقت الوصول', en: 'Arrival Date & Time'),
+            text(r.arrivalDatetime),
+          ),
+          MapEntry(
+            localizedText(ar: 'السرعة', en: 'Speed'),
+            '${_speedFormat.format(r.speed)} ${localizedText(ar: "م/د", en: "m/min")}',
+          ),
+          MapEntry(
+            localizedText(ar: 'المسافة', en: 'Distance'),
+            r.distanceKm == null
+                ? null
+                : '${r.distanceKm!.toStringAsFixed(2)} ${localizedText(ar: "كم", en: "km")}',
+          ),
+          MapEntry(
+            localizedText(ar: 'النقاط', en: 'Points'),
+            r.points?.toString(),
+          ),
+          MapEntry(
+            localizedText(ar: 'فرق التوقيت', en: 'Time Diff'),
+            text(r.timeDifference),
+          ),
+          MapEntry(
+            localizedText(ar: 'اسم المحطة', en: 'Station Name'),
+            text(r.stationName),
+          ),
+          MapEntry(
+            localizedText(ar: 'السيزون', en: 'Season'),
+            r.season?.toString(),
+          ),
+          MapEntry(
+            localizedText(ar: 'عدد الطيور العائدة', en: 'Returning Birds'),
+            r.returningBirdsCount?.toString(),
+          ),
+          MapEntry(
+            localizedText(ar: 'الطيور المشاركة', en: 'Participating Birds'),
+            r.participatingBirdsCount?.toString(),
+          ),
+          MapEntry(
+            localizedText(ar: 'إجمالي عدد الطيور', en: 'Total Birds'),
+            r.totalBirds?.toString(),
+          ),
+          MapEntry('Bask', r.basketNumber?.toString()),
+          MapEntry(
+            localizedText(ar: 'النتيجة 1', en: 'Result 1'),
+            text(r.resultLines1),
+          ),
+          MapEntry(
+            localizedText(ar: 'النتيجة 2', en: 'Result 2'),
+            text(r.resultLines2),
+          ),
+        ])
+          if (e.value != null) MapEntry(e.key, e.value!),
+      ];
+
+      pw.Widget cell(String value, {bool bold = false}) => pw.Text(
+        _shape(value),
+        textAlign: startTextAlign,
+        textDirection: pw.TextDirection.ltr,
+        style: pw.TextStyle(
+          fontSize: _px(9.5),
+          fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
+          color: bold ? _textDark : _textSecondary,
+        ),
+      );
+
+      return pw.Container(
+        margin: pw.EdgeInsets.only(top: _px(10)),
+        color: PdfColors.white,
+        child: pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+          children: entries.asMap().entries.map((e) {
+            return pw.Container(
+              padding: edge(
+                start: _px(12),
+                end: _px(12),
+                top: _px(5),
+                bottom: _px(5),
+              ),
+              color: e.key.isEven ? PdfColors.white : _rowAltGrey,
+              child: pw.Row(
+                crossAxisAlignment: pw.CrossAxisAlignment.center,
+                children: dir([
+                  pw.SizedBox(width: _px(150), child: cell(e.value.key)),
+                  pw.SizedBox(width: _px(10)),
+                  pw.Expanded(child: cell(e.value.value, bold: true)),
+                ]),
+              ),
+            );
+          }).toList(),
         ),
       );
     }
@@ -593,19 +721,46 @@ class RaceResultsPdfBuilder {
             ),
           );
         },
-        build: (context) => [
-          pw.Padding(
-            padding: pw.EdgeInsets.symmetric(horizontal: _px(22)),
-            child: pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-              children: results
-                  .asMap()
-                  .entries
-                  .map((e) => resultRow(e.value, e.key))
-                  .toList(),
-            ),
-          ),
-        ],
+        build: (context) {
+          // Forces exactly [_rowsPerPage] rows on every page instead of
+          // letting MultiPage pack in however many happen to fit by height —
+          // a predictable, print-friendly page count for long filtered
+          // exports (bulk "export all" from the global results search can
+          // span hundreds of rows across many races).
+          final pages = <List<RaceResultModel>>[];
+          for (var i = 0; i < results.length; i += _rowsPerPage) {
+            pages.add(
+              results.sublist(
+                i,
+                i + _rowsPerPage > results.length
+                    ? results.length
+                    : i + _rowsPerPage,
+              ),
+            );
+          }
+          if (pages.isEmpty) pages.add(const []);
+
+          final children = <pw.Widget>[];
+          for (var p = 0; p < pages.length; p++) {
+            if (p > 0) children.add(pw.NewPage());
+            children.add(
+              pw.Padding(
+                padding: pw.EdgeInsets.symmetric(horizontal: _px(22)),
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+                  children: [
+                    ...pages[p].asMap().entries.map(
+                      (e) => resultRow(e.value, e.key),
+                    ),
+                    if (race == null && results.length == 1)
+                      resultDetails(results.single),
+                  ],
+                ),
+              ),
+            );
+          }
+          return children;
+        },
       ),
     );
 

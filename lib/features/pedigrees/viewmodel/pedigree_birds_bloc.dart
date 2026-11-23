@@ -8,10 +8,16 @@ import 'pedigree_birds_state.dart';
 /// (name / ring number / function) and create-update-delete.
 class PedigreeBirdsBloc extends Bloc<PedigreeBirdsEvent, PedigreeBirdsState> {
   final PedigreeBirdsRepository _repository;
+  // False when the owning page shows no bird list (the Loft page only uses
+  // this bloc to save from the add-bird form), so a save does not download
+  // every bird again.
+  final bool reloadListAfterSave;
 
-  PedigreeBirdsBloc({required PedigreeBirdsRepository repository})
-    : _repository = repository,
-      super(const PedigreeBirdsState()) {
+  PedigreeBirdsBloc({
+    required PedigreeBirdsRepository repository,
+    this.reloadListAfterSave = true,
+  }) : _repository = repository,
+       super(const PedigreeBirdsState()) {
     on<PedigreeBirdsRequested>(_onRequested);
     on<PedigreeBirdSaveRequested>(_onSave);
     on<PedigreeBirdDeleteRequested>(_onDelete);
@@ -36,10 +42,16 @@ class PedigreeBirdsBloc extends Bloc<PedigreeBirdsEvent, PedigreeBirdsState> {
     return map;
   }
 
+  // Bumped on every list request. A large loft takes many sequential pages,
+  // so a request started under the previous profile can finish after the
+  // one started for the new profile — only the latest request may emit.
+  int _requestGeneration = 0;
+
   Future<void> _onRequested(
     PedigreeBirdsRequested event,
     Emitter<PedigreeBirdsState> emit,
   ) async {
+    final generation = ++_requestGeneration;
     emit(
       state.copyWith(
         status: PedigreeBirdsStatus.loading,
@@ -62,6 +74,7 @@ class PedigreeBirdsBloc extends Bloc<PedigreeBirdsEvent, PedigreeBirdsState> {
         event.sex,
       ),
     );
+    if (generation != _requestGeneration) return;
     result.fold(
       (failure) => emit(
         state.copyWith(
@@ -92,6 +105,16 @@ class PedigreeBirdsBloc extends Bloc<PedigreeBirdsEvent, PedigreeBirdsState> {
         ),
       ),
       (savedBird) async {
+        if (!reloadListAfterSave) {
+          emit(
+            state.copyWith(
+              status: PedigreeBirdsStatus.loaded,
+              saveTick: state.saveTick + 1,
+              lastSavedBird: savedBird,
+            ),
+          );
+          return;
+        }
         // Reload with the current filters and signal success.
         final reload = await _repository.listAllBirds(
           filters: _filters(

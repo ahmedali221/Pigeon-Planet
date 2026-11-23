@@ -96,18 +96,6 @@
     "name_en": "Anguilla"
   },
   {
-    "code": "AQ",
-    "name_ar": "القارة القطبية الجنوبية",
-    "flag_emoji": "🇦🇶",
-    "flag": "https://flagcdn.com/aq.svg",
-    "flag_png": "https://flagcdn.com/w80/aq.png",
-    "ring_fields": [
-      "year",
-      "serial"
-    ],
-    "name_en": "Antarctica"
-  },
-  {
     "code": "AG",
     "name_ar": "أنتيغوا وباربودا",
     "flag_emoji": "🇦🇬",
@@ -960,7 +948,7 @@
     "name_en": "Georgia"
   },
   {
-    "code": "DE",
+    "code": "DV",
     "name_ar": "ألمانيا",
     "flag_emoji": "🇩🇪",
     "flag": "https://flagcdn.com/de.svg",

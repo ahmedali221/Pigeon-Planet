@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../cart/viewmodel/cart_bloc.dart';
 import '../../viewmodel/home_bloc.dart';
 import '../widgets/home_active_auctions_section.dart';
 import '../widgets/home_auctions_section.dart';
@@ -9,6 +10,7 @@ import '../widgets/home_hero_banner.dart';
 import '../widgets/home_lazy_section.dart';
 import '../widgets/home_section_skeletons.dart';
 import '../widgets/home_store_birds_section.dart';
+import 'fixed_price_birds_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
 
@@ -84,6 +86,15 @@ class CustomerHomeBody extends StatelessWidget {
           builder: (_) => HomeStoreBirdsSection(
             birds: homeState.featuredBirds,
             isLoading: homeState.featuredBirdsLoading,
+            onViewAll: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => BlocProvider.value(
+                  value: context.read<CartBloc>(),
+                  child: FixedPriceBirdsPage(birds: homeState.featuredBirds),
+                ),
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 20),

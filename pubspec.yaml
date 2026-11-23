@@ -1,7 +1,7 @@
 name: pigeon_planet
 description: "Pigeon Planet - منصة مزادات الحمام الزاجل"
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.0+3
 
 environment:
   sdk: ^3.10.4
@@ -97,6 +97,9 @@ dependencies:
   # Dominant-color extraction from banner images (auto light/dark text contrast)
   palette_generator: ^0.3.3+7
 
+  # Disk + memory cache for network images (banner carousel)
+  cached_network_image: ^3.4.1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -133,7 +136,9 @@ flutter:
     - assets/brand/new_logo.jpeg
     - assets/icon/logo.png
     - assets/data/pedigree_ring_countries.json
+    - assets/data/governorate_translations_ar.json
     - "assets/android logo.jpeg"
+    - assets/ancestors.jpeg
     - "assets/Loft M.svg"
     - "assets/PPS.svg"
     - "assets/Customer Badges/دول الاوسمه الخاصه بالمشتري/"

@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pigeon_planet/core/error/failures.dart';
+import 'package:pigeon_planet/features/pedigrees/model/pedigree_bird_counts_model.dart';
 import 'package:pigeon_planet/features/pedigrees/model/pedigree_bird_model.dart';
 import 'package:pigeon_planet/features/pedigrees/model/pedigree_birds_repository.dart';
 import 'package:pigeon_planet/features/pedigrees/model/pedigree_birthday_chain_validator.dart';
@@ -9,6 +10,10 @@ class _FakePedigreeBirdsRepository implements PedigreeBirdsRepository {
   final Map<int, PedigreeBirdModel> birdsById;
 
   _FakePedigreeBirdsRepository(this.birdsById);
+
+  @override
+  Future<Either<Failure, PedigreeBirdCountsModel>> getBirdCounts() async =>
+      throw UnimplementedError();
 
   @override
   Future<Either<Failure, PedigreeBirdModel>> getBird(int id) async {

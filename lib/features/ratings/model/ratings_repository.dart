@@ -22,6 +22,14 @@ abstract class RatingsRepository {
     required int stars,
     String? commentText,
   });
+  Future<Either<Failure, RatingPageResult>> getSellerProductRatings(
+    int sellerId, {
+    int page = 1,
+  });
+  Future<Either<Failure, CommentPageResult>> getSellerProductComments(
+    int sellerId, {
+    int page = 1,
+  });
   Future<Either<Failure, CommentPageResult>> getAssetComments(
     int assetId, {
     int page = 1,
@@ -30,6 +38,7 @@ abstract class RatingsRepository {
     required int assetId,
     required String text,
   });
+  Future<Either<Failure, void>> deleteAssetComment(int commentId);
   Future<Either<Failure, CommentPageResult>> getSellerComments(
     int sellerId, {
     int page = 1,
@@ -38,6 +47,7 @@ abstract class RatingsRepository {
     required int sellerId,
     required String text,
   });
+  Future<Either<Failure, void>> deleteSellerComment(int commentId);
   Future<Either<Failure, RatingPageResult>> getCustomerRatings(
     int customerId, {
     int page = 1,

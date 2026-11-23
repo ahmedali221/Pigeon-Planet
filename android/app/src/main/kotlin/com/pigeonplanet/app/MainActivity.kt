@@ -1,4 +1,4 @@
-package com.example.pigeon_planet
+package com.pigeonplanet.app
 
 import io.flutter.embedding.android.FlutterActivity
 

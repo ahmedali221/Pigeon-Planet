@@ -8,7 +8,6 @@ import '../../model/pedigree_document_model.dart';
 import '../../viewmodel/pedigree_box_mapper.dart';
 import '../../viewmodel/pedigree_tree_cubit.dart';
 import '../../viewmodel/pedigrees_bloc.dart';
-import '../../viewmodel/pedigrees_event.dart';
 import '../../viewmodel/pedigrees_state.dart';
 import '../widgets/pedigree_certificate_viewer.dart';
 import '../widgets/pedigree_tree_canvas.dart';
@@ -33,92 +32,19 @@ class PedigreeDetailPage extends StatefulWidget {
 }
 
 class _PedigreeDetailPageState extends State<PedigreeDetailPage> {
-  late final TextEditingController _ringCtrl;
-  late final TextEditingController _descCtrl;
 
-  @override
-  void initState() {
-    super.initState();
-    _ringCtrl = TextEditingController(
-      text:
-          widget.document.reviewedBirdRingNumber ??
-          widget.document.extractedBirdRingNumber ??
-          '',
-    );
-    _descCtrl = TextEditingController(
-      text:
-          widget.document.reviewedDescription ??
-          widget.document.extractedDescription ??
-          '',
-    );
-  }
-
-  @override
-  void dispose() {
-    _ringCtrl.dispose();
-    _descCtrl.dispose();
-    super.dispose();
-  }
-
-  // The simple ring+description review form (below) only ever persists the
-  // *subject* bird (`path: ''`) — every ancestor box shown in the "extracted
-  // OCR data" card above is display-only until it's actually confirmed/mapped
-  // through the full box-mapping review editor. So: check the real tree first
-  // — if ancestors already exist (a prior full review already ran), skip
-  // straight to the tree's own print flow (generation count → template →
-  // PDF) instead of re-asking the user to redo gender/box mapping they
-  // already finished once. Only fall back to the editor when the tree really
-  // is subject-only.
-  Future<void> _openTreeOrEditor(
-    BuildContext context,
-    PedigreeDocumentModel doc,
-  ) async {
+  // A reviewed document is already registered as real pedigree birds, and
+  // review happens once — so this always opens the saved tree (and its
+  // print flow), never the review editor again.
+  void _openTree(BuildContext context, PedigreeDocumentModel doc) {
     final treeKey = (doc.reviewedBirdRingNumber ?? '').trim();
-    final treeCubit = sl<PedigreeTreeCubit>();
-    await treeCubit.load();
-    final hasAncestors = (treeCubit.state.trees[treeKey]?.nodes.length ?? 0) > 1;
-    if (!context.mounted) return;
-
-    if (hasAncestors && treeKey.isNotEmpty) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => BlocProvider.value(
-            value: treeCubit,
-            child: PedigreeTreePage(treeKey: treeKey),
-          ),
-        ),
-      );
-      return;
-    }
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => BlocProvider.value(
-          value: context.read<PedigreesBloc>(),
-          child: PedigreeReviewEditorPage(document: doc),
+        builder: (_) => BlocProvider(
+          create: (_) => sl<PedigreeTreeCubit>(),
+          child: PedigreeTreePage(treeKey: treeKey),
         ),
-      ),
-    );
-  }
-
-  void _submit(BuildContext context, PedigreeDocumentModel doc) {
-    final ring = _ringCtrl.text.trim();
-    final desc = _descCtrl.text.trim();
-    if (ring.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context).enterRingNumber),
-          backgroundColor: AppColors.error,
-        ),
-      );
-      return;
-    }
-    context.read<PedigreesBloc>().add(
-      PedigreeReviewSubmitted(
-        documentId: doc.id,
-        ringNumber: ring,
-        description: desc,
       ),
     );
   }
@@ -145,8 +71,6 @@ class _PedigreeDetailPageState extends State<PedigreeDetailPage> {
                 : null) ??
             widget.document;
 
-        final isReviewing = state.status == PedigreesStatus.reviewing;
-
         return Scaffold(
           backgroundColor: AppColors.pageBackground,
           appBar: PPWAppBar(
@@ -164,7 +88,7 @@ class _PedigreeDetailPageState extends State<PedigreeDetailPage> {
                     width: double.infinity,
                     height: 48,
                     child: ElevatedButton.icon(
-                      onPressed: () => _openTreeOrEditor(context, doc),
+                      onPressed: () => _openTree(context, doc),
                       icon: const Icon(Icons.download_rounded, size: 18),
                       label: Text(
                         localizedText(
@@ -220,14 +144,6 @@ class _PedigreeDetailPageState extends State<PedigreeDetailPage> {
                     ),
                   ),
                   SizedBox(height: 16),
-                ] else if (!widget.isReadOnly && doc.isReviewed) ...[
-                  _ReviewForm(
-                    ringCtrl: _ringCtrl,
-                    descCtrl: _descCtrl,
-                    isReviewing: isReviewing,
-                    isReviewed: doc.isReviewed,
-                    onSubmit: () => _submit(context, doc),
-                  ),
                 ],
                 if (state.status == PedigreesStatus.error &&
                     state.errorMessage != null) ...[
@@ -451,133 +367,6 @@ class _ExtractedTreeCard extends StatelessWidget {
                 showEmptyPlaceholders: false,
               ),
             ),
-        ],
-      ),
-    );
-  }
-}
-
-// ── Review form ───────────────────────────────────────────────────────────────
-
-class _ReviewForm extends StatelessWidget {
-  final TextEditingController ringCtrl;
-  final TextEditingController descCtrl;
-  final bool isReviewing;
-  final bool isReviewed;
-  final VoidCallback onSubmit;
-
-  const _ReviewForm({
-    required this.ringCtrl,
-    required this.descCtrl,
-    required this.isReviewing,
-    required this.isReviewed,
-    required this.onSubmit,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.edit_note_rounded, color: AppColors.purple, size: 20),
-              SizedBox(width: 8),
-              Text(
-                AppLocalizations.of(context).migratedText129,
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              if (isReviewed) ...[
-                SizedBox(width: 8),
-                Icon(
-                  Icons.check_circle_rounded,
-                  color: AppColors.success,
-                  size: 16,
-                ),
-              ],
-            ],
-          ),
-          SizedBox(height: 16),
-          TextField(
-            controller: ringCtrl,
-            textAlign: TextAlign.start,
-            decoration: InputDecoration(
-              labelText: AppLocalizations.of(context).pedigreeRingLabel,
-              hintText: AppLocalizations.of(context).pedigreeRingHint,
-              filled: true,
-              fillColor: AppColors.inputBg,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide.none,
-              ),
-              prefixIcon: Icon(Icons.tag_rounded, color: AppColors.purple),
-            ),
-          ),
-          SizedBox(height: 12),
-          TextField(
-            controller: descCtrl,
-            textAlign: TextAlign.start,
-            maxLines: 3,
-            decoration: InputDecoration(
-              labelText: AppLocalizations.of(context).description,
-              hintText: AppLocalizations.of(context).pedigreeDescHint,
-              filled: true,
-              fillColor: AppColors.inputBg,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide.none,
-              ),
-              prefixIcon: Icon(Icons.notes_rounded, color: AppColors.purple),
-            ),
-          ),
-          SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            height: 48,
-            child: ElevatedButton.icon(
-              onPressed: isReviewing ? null : onSubmit,
-              icon: isReviewing
-                  ? SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : Icon(Icons.save_rounded, size: 18),
-              label: Text(
-                isReviewing
-                    ? AppLocalizations.of(context).save3
-                    : AppLocalizations.of(context).save4,
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.purple,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                elevation: 0,
-              ),
-            ),
-          ),
         ],
       ),
     );

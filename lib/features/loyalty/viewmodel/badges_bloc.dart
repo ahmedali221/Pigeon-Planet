@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pigeon_planet/core/error/error_message_resolver.dart';
 
 import '../../home/model/datasources/points_remote_datasource.dart';
 
@@ -155,7 +156,7 @@ class BadgesBloc extends Bloc<BadgesEvent, BadgesState> {
     } catch (e) {
       emit(state.copyWith(
         status: BadgesStatus.purchaseError,
-        purchaseErrorMessage: e.toString(),
+        purchaseErrorMessage: resolveErrorMessage(e),
       ));
     }
   }

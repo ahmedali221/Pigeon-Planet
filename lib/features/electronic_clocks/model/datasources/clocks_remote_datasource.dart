@@ -10,6 +10,9 @@ abstract class ClocksRemoteDataSource {
     required int quantity,
     String note,
     int? promotionGrantId,
+    int? paymentMethodId,
+    String? proofUrl,
+    String paymentNote,
   });
   Future<ClockOrderModel> submitPaymentProof({
     required int orderId,
@@ -35,4 +38,5 @@ abstract class ClocksRemoteDataSource {
     required String documentUrl,
   });
   Future<List<AgentRequestModel>> getMyAgentRequests();
+  Future<AgentRequestModel> revokeAgentRequest(int id);
 }

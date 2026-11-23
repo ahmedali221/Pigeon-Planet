@@ -440,7 +440,8 @@ class _NotificationIcon extends StatelessWidget {
         AppColors.primaryLight,
         AppColors.primary,
       ),
-      NotificationType.dealCompletedRatingAvailable => (
+      NotificationType.dealCompletedRatingAvailable ||
+      NotificationType.ratingReceived => (
         Icons.star_rounded,
         Color(0xFFFFF8E1),
         Color(0xFFF9A825),
@@ -670,6 +671,11 @@ class _NotificationIcon extends StatelessWidget {
         AppColors.blueLight,
         AppColors.blue,
       ),
+      NotificationType.auctionRaffleLost => (
+        Icons.casino_rounded,
+        const Color(0xFFF1F8E9),
+        const Color(0xFF558B2F),
+      ),
       NotificationType.auctionRivalBid => (
         Icons.sports_mma_rounded,
         const Color(0xFFFFF3E0),
@@ -730,6 +736,16 @@ class _NotificationIcon extends StatelessWidget {
         Icons.person_add_alt_1_rounded,
         AppColors.primaryLight,
         AppColors.primary,
+      ),
+      NotificationType.birdEditRequestApproved => (
+        Icons.fact_check_rounded,
+        const Color(0xFFE8F5E9),
+        const Color(0xFF2E7D32),
+      ),
+      NotificationType.birdEditRequestRejected => (
+        Icons.edit_off_rounded,
+        const Color(0xFFFFEBEE),
+        const Color(0xFFE53935),
       ),
       NotificationType.unknown => (
         Icons.notifications_rounded,

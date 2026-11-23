@@ -61,6 +61,7 @@ class _FakeSubscriptionsDataSource implements SubscriptionsRemoteDataSource {
     required List<int> templateIds,
     PlatformFile? proofFile,
     int? promotionGrantId,
+    String? paymentMethod,
   }) => throw UnimplementedError();
   @override
   Future<SubscriptionModel> cancelSubscription(int id, {String? reason}) =>
@@ -72,7 +73,7 @@ class _FakeSubscriptionsDataSource implements SubscriptionsRemoteDataSource {
   @override
   Future<Uint8List> exportExcel() => throw UnimplementedError();
   @override
-  Future<void> requestAddOn({required int addOnId, required String proofFilePath}) =>
+  Future<void> requestAddOn({required int addOnId, required String proofFilePath, String? paymentMethod}) =>
       throw UnimplementedError();
 }
 
@@ -90,7 +91,8 @@ SubscriptionModel _subscription({
   },
   'pedigree_tier': {
     'id': 1, 'code': 't1', 'name': 'T1', 'template_limit': 5, 'bird_quota': 10,
-    'is_unlimited': pedigreeUnlimited, 'price': '30', 'order': 1, 'is_active': true,
+    'is_template_unlimited': pedigreeUnlimited,
+    'is_bird_unlimited': pedigreeUnlimited, 'price': '30', 'order': 1, 'is_active': true,
     'created': '', 'modified': '',
   },
   'add_ons': addOns,
@@ -224,12 +226,20 @@ void main() {
   });
 
   group('ensureBirdQuotaAccess', () {
-    testWidgets('unlimited pedigree tier -> true', (tester) async {
-      datasource.active = _subscription(pedigreeUnlimited: true, remainingBirdQuota: 0);
+    testWidgets('unlimited bird quota (null remaining) -> true', (tester) async {
+      datasource.active = _subscription(remainingBirdQuota: null);
 
       final result = await _withContext(tester, ensureBirdQuotaAccess);
 
       expect(result, isTrue);
+    });
+
+    testWidgets('unlimited templates but exhausted bird quota -> false', (tester) async {
+      datasource.active = _subscription(pedigreeUnlimited: true, remainingBirdQuota: 0);
+
+      final result = await _withContext(tester, ensureBirdQuotaAccess);
+
+      expect(result, isFalse);
     });
 
     testWidgets('remaining quota above zero -> true', (tester) async {

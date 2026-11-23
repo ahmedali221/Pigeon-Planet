@@ -69,6 +69,9 @@ class ClocksRepositoryImpl implements ClocksRepository {
     required int quantity,
     String note = '',
     int? promotionGrantId,
+    int? paymentMethodId,
+    String? proofUrl,
+    String paymentNote = '',
   }) async {
     try {
       return Right(await _dataSource.placeOrder(
@@ -76,6 +79,9 @@ class ClocksRepositoryImpl implements ClocksRepository {
         quantity: quantity,
         note: note,
         promotionGrantId: promotionGrantId,
+        paymentMethodId: paymentMethodId,
+        proofUrl: proofUrl,
+        paymentNote: paymentNote,
       ));
     } catch (e) {
       return Left(_handleError(e));
@@ -162,6 +168,15 @@ class ClocksRepositoryImpl implements ClocksRepository {
   Future<Either<Failure, List<AgentRequestModel>>> getMyAgentRequests() async {
     try {
       return Right(await _dataSource.getMyAgentRequests());
+    } catch (e) {
+      return Left(_handleError(e));
+    }
+  }
+
+  @override
+  Future<Either<Failure, AgentRequestModel>> revokeAgentRequest(int id) async {
+    try {
+      return Right(await _dataSource.revokeAgentRequest(id));
     } catch (e) {
       return Left(_handleError(e));
     }

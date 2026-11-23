@@ -54,8 +54,20 @@ class _PigeonIdPreviewPageState extends State<PigeonIdPreviewPage> {
       listenWhen: (prev, curr) =>
           prev.status != curr.status &&
           (curr.status == PigeonIdStatus.submitted ||
-              curr.status == PigeonIdStatus.updated),
+              curr.status == PigeonIdStatus.updated ||
+              (curr.status == PigeonIdStatus.error &&
+                  prev.status == PigeonIdStatus.submitting)),
       listener: (context, state) {
+        if (state.status == PigeonIdStatus.error) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.errorMessage ??
+                  AppLocalizations.of(context).errorOccurred),
+              backgroundColor: AppColors.error,
+            ),
+          );
+          return;
+        }
         final bloc = context.read<PigeonIdBloc>();
         if (bloc.onBirdSaved != null && state.savedBird != null) {
           bloc.onBirdSaved!(state.savedBird!);
@@ -297,8 +309,11 @@ class _PigeonIdPreviewPageState extends State<PigeonIdPreviewPage> {
               ),
 
               PigeonNextButton(
-                label: AppLocalizations.of(context).inshaAlhwyaAlrqmya,
-                enabled: state.isReadyToSubmit,
+                label: state.status == PigeonIdStatus.submitting
+                    ? AppLocalizations.of(context).saving
+                    : AppLocalizations.of(context).inshaAlhwyaAlrqmya,
+                enabled: state.isReadyToSubmit &&
+                    state.status != PigeonIdStatus.submitting,
                 onTap: () => _submit(context),
               ),
             ],

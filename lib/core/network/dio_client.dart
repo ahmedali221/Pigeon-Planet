@@ -364,6 +364,9 @@ class DioClient {
   Future<Response> patch(String path, {dynamic data, Options? options}) =>
       _unwrap(() => _dio.patch(path, data: data, options: options));
 
+  Future<Response> put(String path, {dynamic data, Options? options}) =>
+      _unwrap(() => _dio.put(path, data: data, options: options));
+
   Future<Response> delete(String path, {Options? options}) =>
       _unwrap(() => _dio.delete(path, options: options));
 

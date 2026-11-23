@@ -20,9 +20,8 @@ class SellerProductsRepositoryImpl implements SellerProductsRepository {
       _wrap(() => _dataSource.getSellerProfileId());
 
   @override
-  Future<Either<Failure, SellerProductsPageResult>> getMyProducts({
+  Future<Either<Failure, List<SellerProductModel>>> getMyProducts({
     String? category,
-    int page = 1,
   }) async {
     final profileResult = await _getProfileId();
     return profileResult.fold(
@@ -30,7 +29,6 @@ class SellerProductsRepositoryImpl implements SellerProductsRepository {
       (profileId) => _wrap(() => _dataSource.getProducts(
             profileId: profileId,
             category: category,
-            page: page,
           )),
     );
   }

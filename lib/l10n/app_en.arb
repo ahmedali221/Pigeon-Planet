@@ -109,7 +109,8 @@
   "raffleBadge": "Raffle",
   "raffleToggleDesc": "A random draw among everyone who bid on this auction — the prize is granted the instant the auction ends.",
   "rafflePrizeTypeLabel": "Prize Type",
-  "rafflePrizeDiscountNextAuction": "10% off app purchases only",
+  "rafflePrizeDiscountNextAuction": "10% off purchases offered by the app only",
+  "rafflePrizeDiscountGiftNote": "A gift from the app to your followers 🎀",
   "rafflePrizeCashbackLastWin": "10% cashback from your last won auction",
   "rafflePrizeTypeRequiredError": "Please select a prize type since the raffle is enabled",
   "freeAuctionCreditOptionLabel": "Free Auction",
@@ -121,12 +122,17 @@
   "discountOfferValueOff": "{value} off",
   "@discountOfferValueOff": {
     "placeholders": {
-      "value": {"type": "String"}
+      "value": {
+        "type": "String"
+      }
     }
   },
   "raffleWonTitle": "🎉 You won the raffle!",
   "raffleResultTitle": "Raffle Result",
   "raffleWinnerLabel": "Winner",
+  "raffleYouWon": "You won this raffle 🎉",
+  "raffleBetterLuck": "You entered the random draw — better luck next time!",
+  "discountNonStackableNote": "Cannot be combined with other discounts — one discount per purchase, used on its own on app products.",
   "details": "Details",
   "auctionDetails": "Auction Details",
   "sendPaymentRequestBtn": "Send Payment Request",
@@ -171,6 +177,7 @@
   "endTimeAfterStartTime": "End time must be after start time",
   "pleaseEnterValidMinBid": "Please enter a valid minimum bid",
   "pleaseAddAtLeastOneBird": "Please add at least one bird",
+  "pleaseSelectAtLeastOnePaymentMethod": "Please select at least one payment method",
   "disableChat": "Disable Chat",
   "enableChat": "Enable Chat",
   "auctionChatTooltip": "Auction Chat",
@@ -254,7 +261,13 @@
   "contactSupportAboutPayment": "Contact support about this request",
   "@contactSupportAboutPayment": {},
   "paymentSupportPrefill": "I need help with payment request #{requestId}.",
-  "@paymentSupportPrefill": {"placeholders":{"requestId":{"type":"int"}}},
+  "@paymentSupportPrefill": {
+    "placeholders": {
+      "requestId": {
+        "type": "int"
+      }
+    }
+  },
   "paymentProofSentSuccess": "Payment proof sent successfully",
   "approvePaymentBtn": "Approve Payment",
   "@approvePaymentBtn": {},
@@ -293,6 +306,22 @@
   "submitCommentBtn": "Submit Comment",
   "addCommentHint": "Add a comment (optional)",
   "writeYourComment": "Write your comment here...",
+  "rateProductTitle": "Rate the product",
+  "rateSellerTitle": "Rate the seller",
+  "rateBuyerTitle": "Rate the buyer",
+  "commentOnProductTitle": "Comment on the product",
+  "commentOnSellerTitle": "Comment on the seller",
+  "commentOnBuyerTitle": "Comment on the buyer",
+  "rateBuyerDealHint": "The deal is complete ✅ This rating is for the buyer, not your product",
+  "rateSellerDealHint": "The deal is complete ✅ This rating is for the seller",
+  "ratedBuyerName": "Buyer: {name}",
+  "ratedSellerName": "Seller: {name}",
+  "buyerPastRatings": "This buyer's ratings",
+  "sellerPastRatings": "This seller's ratings",
+  "myProductsRatingsTitle": "Ratings on my products",
+  "myRatingsTitle": "My ratings",
+  "receivedRatingTitle": "Received rating",
+  "ratingOnProduct": "On: {title}",
   "invalidQrCode": "Invalid QR code — does not belong to a bird in PP",
   "pigeonFormValidation": "Please enter the ring number, breed, and achievements",
   "birdDataUpdated": "Bird data updated successfully",
@@ -306,6 +335,9 @@
   "printFeatureComingSoon": "Print feature coming soon",
   "printBtn": "Print",
   "shareFeatureComingSoon": "Share feature coming soon",
+  "birdDescBriefHint": "Write a brief bird description",
+  "birdPublishedInMarket": "Bird published to the market",
+  "birdListedInMarket": "Bird is listed in the market",
   "publishPigeon": "Publish Pigeon",
   "publishLinkComingSoon": "Publish link coming in next step",
   "viewPedigreeCertificate": "View Pedigree Certificate",
@@ -325,7 +357,7 @@
   "auctionEditTeamOnlyNote": "You can only edit or delete this auction before it starts. Once it starts, changes can only be made by our support team.",
   "auctionLockedAfterStartNote": "This auction has started — editing and deleting are only available through our support team.",
   "sellerChangesLockedTitle": "Contact support to make changes",
-  "marketBirdLockedAfterListingNote": "This bird is listed in the marketplace — editing and deleting are only available through our support team.",
+  "marketBirdLockedAfterListingNote": "This bird is listed in the marketplace — deleting is only available through our support team. You can still edit it and send the changes for admin review.",
   "deleteAuctionTitle": "Delete Auction",
   "deleteAuctionConfirm": "Are you sure you want to delete this auction? This action cannot be undone.",
   "auctionDeletedSuccess": "Auction deleted",
@@ -338,7 +370,13 @@
   "noBidsYet": "No bids yet",
   "winningBid": "Winning Bid",
   "bidderChampionName": "Champion {arg0}",
-  "@bidderChampionName": {"placeholders":{"arg0":{"type":"Object"}}},
+  "@bidderChampionName": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
   "bidders": "Bidders",
   "unknown": "Unknown",
   "myCurrentBidLabel": "Your Current Bid",
@@ -410,6 +448,9 @@
   "personalAccountLoftManagerNote": "(Loft Manager program requires a subscription)",
   "phoneHint": "e.g. +201xxxxxxxxx or +966xxxxxxxxx",
   "phoneHelper": "Include country code (+), no leading zero",
+  "signupPhoneHint": "e.g. 5xxxxxxxx (no leading zero)",
+  "signupPhoneHelper": "Tap the flag to pick the country code",
+  "phoneCountryMismatchError": "Phone country code must match the selected country",
   "uploadSizeHint": "PNG, JPG up to 10MB",
   "age": "Age",
   "location": "Location",
@@ -430,15 +471,45 @@
   "noDescription": "No description.",
   "pigeonDetails": "Pigeon Details",
   "savingsAmount": "Save {amount} EGP",
-  "@savingsAmount": {"placeholders":{"amount":{"type":"String"}}},
+  "@savingsAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "switchedToLoft": "Switched to {name}",
-  "@switchedToLoft": {"placeholders":{"name":{"type":"String"}}},
+  "@switchedToLoft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "discountPercent": "Discount {percent}%",
-  "@discountPercent": {"placeholders":{"percent":{"type":"Object"}}},
+  "@discountPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "Object"
+      }
+    }
+  },
   "liveViewersCount": "{count} people watching now",
-  "@liveViewersCount": {"placeholders":{"count":{"type":"Object"}}},
+  "@liveViewersCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "todayRequestsCount": "{count} requests today",
-  "@todayRequestsCount": {"placeholders":{"count":{"type":"Object"}}},
+  "@todayRequestsCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "thisBirdIsYours": "This bird is yours",
   "thisProductIsYours": "This product is yours",
   "sellerHasNoPaymentMethod": "The seller hasn't set up a payment method yet",
@@ -449,13 +520,28 @@
   "birdEye": "Eye",
   "ringNumberThumbnail": "Ring No.",
   "photoNumber": "Photo {number}",
-  "@photoNumber": {"placeholders":{"number":{"type":"int"}}},
+  "@photoNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "birdVideo": "Bird Video",
   "zeroViews": "0 Views",
   "noReviewsYet": "No reviews yet",
-  "@noReviewsYet": {"description":"Empty state when there are no reviews"},
+  "@noReviewsYet": {
+    "description": "Empty state when there are no reviews"
+  },
   "viewAllReviews": "View all reviews ({count})",
-  "@viewAllReviews": {"description":"Button to view all reviews with count","placeholders":{"count":{"type":"int"}}},
+  "@viewAllReviews": {
+    "description": "Button to view all reviews with count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "emptyCartTitle": "Your cart is empty",
   "@emptyCartTitle": {},
   "emptyCartSubtitle": "Browse the market and add products to your cart",
@@ -476,12 +562,38 @@
   "@proofAttached": {},
   "confirmAndCheckout": "Confirm & Complete Order",
   "@confirmAndCheckout": {},
-  "@birdNumber": {"placeholders":{"number":{"type":"Object"}}},
+  "placeOrderBtn": "Place Order",
+  "@placeOrderBtn": {},
+  "submitProofBtn": "Submit Payment Proof",
+  "@submitProofBtn": {},
+  "proofSubmittedForSeller": "Payment proof submitted",
+  "@proofSubmittedForSeller": {},
+  "uploadProofPerSellerHint": "Upload payment proof separately for each seller below",
+  "@uploadProofPerSellerHint": {},
+  "@birdNumber": {
+    "placeholders": {
+      "number": {
+        "type": "Object"
+      }
+    }
+  },
   "byProceedingYouAgree": "By proceeding, you agree to ",
   "andConnector": " and ",
   "auctionBidAmountEgp": "{amount} EGP",
-  "@auctionBidAmountEgp": {"placeholders":{"amount":{"type":"String"}}},
-  "@priceEgpFormat": {"placeholders":{"amount":{"type":"String"}}},
+  "@auctionBidAmountEgp": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@priceEgpFormat": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "viewAllReviewsText": "View all reviews",
   "statusActive": "Active",
   "statusEnded": "Ended",
@@ -494,13 +606,25 @@
   "statusAwaitingDeposit": "Awaiting deposit",
   "finishedAuctions": "Finished Auctions",
   "winnerLabel": "Winner: {arg0}",
-  "@winnerLabel": {"placeholders":{"arg0":{"type":"Object"}}},
+  "@winnerLabel": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
   "noWinner": "No winner",
   "finalPriceLabel": "Final price",
   "priceInYourCurrency": "Approx. price in your currency",
   "auctionItemsAndWinners": "Auction items & winners",
   "endedOnDate": "Ended on {arg0}",
-  "@endedOnDate": {"placeholders":{"arg0":{"type":"Object"}}},
+  "@endedOnDate": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
   "auctionTypeSingle": "Single Bird",
   "auctionTypeMulti": "Multi-Bird",
   "auctionTypePair": "Pair (Male + Female)",
@@ -508,25 +632,79 @@
   "auctionTypeRacing": "Racing Group",
   "birdsInThisAuction": "Birds in this auction",
   "daysRemaining": "{count} days remaining",
-  "@daysRemaining": {"placeholders":{"count":{"type":"int"}}},
+  "@daysRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "hoursRemaining": "{count} hours remaining",
-  "@hoursRemaining": {"placeholders":{"count":{"type":"int"}}},
+  "@hoursRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "minutesRemaining": "{count} minutes remaining",
-  "@minutesRemaining": {"placeholders":{"count":{"type":"int"}}},
+  "@minutesRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "auctionStartsInDays": "Starts in {count} days",
-  "@auctionStartsInDays": {"placeholders":{"count":{"type":"int"}}},
+  "@auctionStartsInDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "auctionStartsInHours": "Starts in {count} hours",
-  "@auctionStartsInHours": {"placeholders":{"count":{"type":"int"}}},
+  "@auctionStartsInHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "auctionStartsInMinutes": "Starts in {count} minutes",
-  "@auctionStartsInMinutes": {"placeholders":{"count":{"type":"int"}}},
+  "@auctionStartsInMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "auctionStartsInMoments": "Starting any moment",
   "@auctionStartsInMoments": {},
   "minBidLabel": "Minimum: {amount}",
-  "@minBidLabel": {"placeholders":{"amount":{"type":"String"}}},
+  "@minBidLabel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "birdCount": "{count} birds",
-  "@birdCount": {"placeholders":{"count":{"type":"int"}}},
+  "@birdCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bidCountLabel": "{count} bids",
-  "@bidCountLabel": {"placeholders":{"count":{"type":"int"}}},
+  "@bidCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "blockSeller": "Block seller",
   "unblockSeller": "Unblock",
   "followingNow": "Following now",
@@ -563,13 +741,25 @@
   "followedAlt": "Followed",
   "noProducts": "No products",
   "productsCount": "{count} products",
-  "@productsCount": {"placeholders":{"count":{"type":"int"}}},
+  "@productsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "newest": "Newest",
   "priceLowToHigh": "Price: low to high",
   "priceHighToLow": "Price: high to low",
   "sort": "Sort",
   "reviewsCount": "({count} reviews)",
-  "@reviewsCount": {"placeholders":{"count":{"type":"int"}}},
+  "@reviewsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "benefits": "Benefits",
   "myInsights": "My Insights",
   "insightsLoadError": "Failed to load insights",
@@ -634,48 +824,116 @@
   "auctionModeRequiredError": "Please select an auction type",
   "autoExtend": "Auto Extend",
   "autoExtendDesc": "Automatically extend when bids arrive near the end",
+  "autoExtendOnHint": "If a bid is placed in the last 10 minutes, the auction is extended by 5 minutes each time",
+  "autoExtendOffHint": "Auction extension is disabled",
   "extensionDuration": "Extension Duration",
   "depositRequired": "Deposit Required",
   "depositRequiredDesc": "Require a deposit to confirm bids",
   "paymentDeadlineDays": "Payment Deadline Days",
   "birdsCount": "Birds: {arg0}",
-  "@birdsCount": {"placeholders":{"arg0":{"type":"Object"}}},
+  "@birdsCount": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
   "createAuction": "Create Auction",
   "nextArrow": "Next →",
   "settings": "Settings",
   "birds": "Birds",
   "chick": "Chick",
   "amountDisplay": "Amount: {arg0} EGP",
-  "@amountDisplay": {"placeholders":{"arg0":{"type":"Object"}}},
+  "@amountDisplay": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
   "viewPaymentDetails": "View Payment Details",
   "minBidDisplay": "Minimum bid: {arg0}",
-  "@minBidDisplay": {"placeholders":{"arg0":{"type":"Object"}}},
+  "@minBidDisplay": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
   "myBidDisplay": "Your current bid: {arg0}",
-  "@myBidDisplay": {"placeholders":{"arg0":{"type":"Object"}}},
+  "@myBidDisplay": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
   "yourAuctionCannotBid": "You cannot bid on your own auction",
   "auctionNotStartedYet": "Auction has not started yet",
   "wonAuction": "You won auction #{arg0}",
-  "@wonAuction": {"placeholders":{"arg0":{"type":"Object"}}},
+  "@wonAuction": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
   "enterValidNumber": "Enter a valid number",
   "minBidValidation": "Bid must be at least {arg0}",
-  "@minBidValidation": {"placeholders":{"arg0":{"type":"Object"}}},
+  "@minBidValidation": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
   "minimumLabel": "Minimum",
   "orderConfirmationTitle": "Order Confirmation",
   "orderSentSuccess": "Order sent successfully",
   "awaitingSellerApproval": "Awaiting seller approval",
   "orderNumber": "Order #{arg0}",
-  "@orderNumber": {"placeholders":{"arg0":{"type":"Object"}}},
+  "@orderNumber": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
   "statusLabel": "Status",
   "backToHome": "Back to Home",
   "quantityLabel": "Quantity: {arg0}",
-  "@quantityLabel": {"placeholders":{"arg0":{"type":"Object"}}},
+  "@quantityLabel": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
   "orderDetails": "Order Details",
   "sellerName": "Seller: {arg0}",
-  "@sellerName": {"placeholders":{"arg0":{"type":"Object"}}},
+  "@sellerName": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
   "cashbackEarned": "Cashback earned: {arg0}",
-  "@cashbackEarned": {"placeholders":{"arg0":{"type":"Object"}}},
+  "@cashbackEarned": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
   "cashbackRedeemed": "Cashback redeemed: {arg0}",
-  "@cashbackRedeemed": {"placeholders":{"arg0":{"type":"Object"}}},
+  "@cashbackRedeemed": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
   "statusPending": "Pending",
   "statusProcessing": "Processing",
   "statusCompleted": "Completed",
@@ -684,17 +942,47 @@
   "paymentUnderReview": "Payment under review",
   "statusPartialRejected": "Partially rejected",
   "orderSummary": "{arg0} items - {arg1}",
-  "@orderSummary": {"placeholders":{"arg0":{"type":"Object"},"arg1":{"type":"Object"}}},
+  "@orderSummary": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      },
+      "arg1": {
+        "type": "Object"
+      }
+    }
+  },
   "orderItemSummary": "{arg0} × {arg1}",
-  "@orderItemSummary": {"placeholders":{"arg0":{"type":"Object"},"arg1":{"type":"Object"}}},
+  "@orderItemSummary": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      },
+      "arg1": {
+        "type": "Object"
+      }
+    }
+  },
   "orderTotalSar": "Total: {arg0} SAR",
-  "@orderTotalSar": {"placeholders":{"arg0":{"type":"Object"}}},
+  "@orderTotalSar": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
   "pointsLoyaltyLoadError": "Could not load loyalty data from the server",
   "pointsSystemTitle": "PP Coins System",
   "pointsSystemSubtitle": "Earn points and redeem them for exclusive rewards",
   "currentBalance": "Current balance",
   "pointsAmount": "{count} points",
-  "@pointsAmount": {"placeholders":{"count":{"type":"Object"}}},
+  "@pointsAmount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "pointsTabLabel": "🪙  Points",
   "rewardsTabLabel": "🎁  Rewards",
   "totalPoints": "Total points",
@@ -773,13 +1061,31 @@
   "pointsPrizeSectionEmpty": "No prizes currently redeemable with points.",
   "@pointsPrizeSectionEmpty": {},
   "pointsPrizeConfirmMessage": "This will deduct {cost} points from your balance to get this prize.",
-  "@pointsPrizeConfirmMessage": {"placeholders":{"cost":{"type":"Object"}}},
+  "@pointsPrizeConfirmMessage": {
+    "placeholders": {
+      "cost": {
+        "type": "Object"
+      }
+    }
+  },
   "pointsPrizeSuccessTitle": "Prize redeemed!",
   "@pointsPrizeSuccessTitle": {},
   "pointsPrizeNewBalance": "New balance: {balance} points",
-  "@pointsPrizeNewBalance": {"placeholders":{"balance":{"type":"Object"}}},
+  "@pointsPrizeNewBalance": {
+    "placeholders": {
+      "balance": {
+        "type": "Object"
+      }
+    }
+  },
   "pointsPrizeRemainingLeft": "{count} left",
-  "@pointsPrizeRemainingLeft": {"placeholders":{"count":{"type":"Object"}}},
+  "@pointsPrizeRemainingLeft": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "pointsPrizeUsageBadge": "A new badge will be added to your profile right after redeeming.",
   "@pointsPrizeUsageBadge": {},
   "pointsPrizeUsageDiscount": "You'll get a discount voucher ready to use on app purchases only.",
@@ -789,23 +1095,68 @@
   "pointsPrizeUsageFreeUpload": "You'll get a free manual bird-add credit — your next manual add won't use up your package quota.",
   "@pointsPrizeUsageFreeUpload": {},
   "redeemDiscountVoucherCta": "Redeem {cost} points for this discount",
-  "@redeemDiscountVoucherCta": {"placeholders":{"cost":{"type":"Object"}}},
+  "@redeemDiscountVoucherCta": {
+    "placeholders": {
+      "cost": {
+        "type": "Object"
+      }
+    }
+  },
   "redeemCashbackVoucherCta": "Redeem {cost} points for this cashback",
-  "@redeemCashbackVoucherCta": {"placeholders":{"cost":{"type":"Object"}}},
+  "@redeemCashbackVoucherCta": {
+    "placeholders": {
+      "cost": {
+        "type": "Object"
+      }
+    }
+  },
   "confirmRedeemOfferMessage": "{cost} points will be deducted from your balance to activate this voucher.",
-  "@confirmRedeemOfferMessage": {"placeholders":{"cost":{"type":"Object"}}},
+  "@confirmRedeemOfferMessage": {
+    "placeholders": {
+      "cost": {
+        "type": "Object"
+      }
+    }
+  },
   "redeemOfferSuccess": "{cost} points redeemed successfully",
-  "@redeemOfferSuccess": {"placeholders":{"cost":{"type":"Object"}}},
+  "@redeemOfferSuccess": {
+    "placeholders": {
+      "cost": {
+        "type": "Object"
+      }
+    }
+  },
   "redeemPackageWithPointsBannerTitle": "Redeem a free package with points",
   "redeemPackageWithPointsBannerSubtitle": "Use your points instead of manual payment",
   "membershipLevelSectionTitle": "Your membership level",
   "membershipLevelOrdersToNext": "{count} more completed orders to reach {label}",
-  "@membershipLevelOrdersToNext": {"placeholders":{"count":{"type":"Object"},"label":{"type":"Object"}}},
+  "@membershipLevelOrdersToNext": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      },
+      "label": {
+        "type": "Object"
+      }
+    }
+  },
   "membershipLevelMaxReached": "You've reached the highest level",
   "membershipDiscountPerk": "{percent}% discount on completed orders",
-  "@membershipDiscountPerk": {"placeholders":{"percent":{"type":"Object"}}},
+  "@membershipDiscountPerk": {
+    "placeholders": {
+      "percent": {
+        "type": "Object"
+      }
+    }
+  },
   "membershipCashbackPerk": "{percent}% cashback on completed orders",
-  "@membershipCashbackPerk": {"placeholders":{"percent":{"type":"Object"}}},
+  "@membershipCashbackPerk": {
+    "placeholders": {
+      "percent": {
+        "type": "Object"
+      }
+    }
+  },
   "levelBasic": "Basic",
   "levelVerified": "Verified",
   "levelReliable": "Reliable",
@@ -820,22 +1171,46 @@
   "convertCashbackToPoints": "Convert cashback to PP points",
   "cashbackConversionRate": "Each 1 cashback = 20 PP points",
   "cashbackConversionSuccess": "Done! You earned {count} PP points",
-  "@cashbackConversionSuccess": {"placeholders":{"count":{"type":"Object"}}},
+  "@cashbackConversionSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "tryAgainError": "An error occurred, please try again",
   "cashbackBalanceLabel": "Cashback balance:",
   "cashbackAmountHint": "Enter amount (cashback)",
   "convertNow": "Convert now",
   "pointsTransactionFallback": "Points transaction",
   "balanceAfterTransaction": "Balance after transaction: {balance}",
-  "@balanceAfterTransaction": {"placeholders":{"balance":{"type":"Object"}}},
+  "@balanceAfterTransaction": {
+    "placeholders": {
+      "balance": {
+        "type": "Object"
+      }
+    }
+  },
   "revoked": "Revoked",
   "thresholdLabel": "Threshold: {value}",
-  "@thresholdLabel": {"placeholders":{"value":{"type":"Object"}}},
+  "@thresholdLabel": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
   "earnedBadge": "Earned ✓",
   "available": "Available",
   "welcomeBackGeneric": "Welcome back! 👋",
   "welcomeWithName": "Hello {name} 👋",
-  "@welcomeWithName": {"placeholders":{"name":{"type":"String"}}},
+  "@welcomeWithName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "homeTickerWelcomeToApp": "Welcome to PP App",
   "@homeTickerWelcomeToApp": {},
   "homeTickerCustomerMarket": "Discover live auctions, trusted breeders, and champion birds",
@@ -852,11 +1227,29 @@
   "noAuctionsAddedYet": "No auctions added yet",
   "noBirdsAddedYet": "No birds added yet",
   "endsInDays": "Ends in {count} day(s)",
-  "@endsInDays": {"placeholders":{"count":{"type":"int"}}},
+  "@endsInDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "endsInHours": "Ends in {count} hour(s)",
-  "@endsInHours": {"placeholders":{"count":{"type":"int"}}},
+  "@endsInHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "endsInMinutes": "Ends in {count} minute(s)",
-  "@endsInMinutes": {"placeholders":{"count":{"type":"int"}}},
+  "@endsInMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "fixedPriceBirds": "Fixed-Price Birds",
   "kmUnit": "km",
   "platformFeatures": "Platform Features",
@@ -890,7 +1283,13 @@
   "mandatoryVideoSub": "4 required stages",
   "importantNotifications": "Important Notifications",
   "newCountBadge": "{count} new",
-  "@newCountBadge": {"placeholders":{"count":{"type":"int"}}},
+  "@newCountBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "noRecentNotifications": "No recent notifications",
   "newBadge": "New",
   "myBirds": "My Birds",
@@ -900,7 +1299,13 @@
   "noFollowersYet": "No followers yet",
   "removeFollower": "Remove follower",
   "removeFollowerConfirm": "Remove {username} from your room's followers?",
-  "@removeFollowerConfirm": {"placeholders":{"username":{"type":"String"}}},
+  "@removeFollowerConfirm": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
   "remove": "Remove",
   "bidsLabel": "Bids",
   "myToolsAndFeatures": "My Tools & Features",
@@ -963,21 +1368,63 @@
   "myProducts": "My Products",
   "manageProductsInStore": "Add and manage your products in the store",
   "myAuctionsWithCount": "My Auctions ({count})",
-  "@myAuctionsWithCount": {"placeholders":{"count":{"type":"int"}}},
+  "@myAuctionsWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "activeTabWithCount": "Active ({count})",
-  "@activeTabWithCount": {"placeholders":{"count":{"type":"int"}}},
+  "@activeTabWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "endedTabWithCount": "Ended ({count})",
-  "@endedTabWithCount": {"placeholders":{"count":{"type":"int"}}},
+  "@endedTabWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "noEndedAuctions": "No ended auctions",
   "noActiveAuctions": "No active auctions",
   "endedAuctionsWillAppearHere": "Ended auctions will appear here",
   "createFirstAuction": "Create your first auction to showcase your birds",
   "timeLabelDaysHours": "{days}d {hours}h",
-  "@timeLabelDaysHours": {"placeholders":{"days":{"type":"int"},"hours":{"type":"int"}}},
+  "@timeLabelDaysHours": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "timeLabelHoursMinutes": "{hours}h {minutes}m",
-  "@timeLabelHoursMinutes": {"placeholders":{"hours":{"type":"int"},"minutes":{"type":"int"}}},
+  "@timeLabelHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "timeLabelMinutes": "{minutes}m",
-  "@timeLabelMinutes": {"placeholders":{"minutes":{"type":"int"}}},
+  "@timeLabelMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "auctionTypeDefault": "Auction",
   "@auctionTypeDefault": {},
   "availableForAuction": "Available for auction",
@@ -995,7 +1442,13 @@
   "dayFri": "Fri",
   "daySat": "Sat",
   "bidsCountLabel": "{count} bid(s)",
-  "@bidsCountLabel": {"placeholders":{"count":{"type":"int"}}},
+  "@bidsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "cashbackHistoryTitle": "Cashback History",
   "cashbackBalanceTitle": "Cashback Balance",
   "egpCurrency": "EGP",
@@ -1014,9 +1467,24 @@
   "followSellersToSeeAuctions": "Follow sellers to see their auctions here first",
   "discoverSellers": "Discover Sellers",
   "compactHoursMinutes": "{hours}h {minutes}m",
-  "@compactHoursMinutes": {"placeholders":{"hours":{"type":"int"},"minutes":{"type":"int"}}},
+  "@compactHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "compactMinutes": "{minutes} min",
-  "@compactMinutes": {"placeholders":{"minutes":{"type":"int"}}},
+  "@compactMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "packageFollowing": "Package following",
   "discovery": "Discovery",
   "editBird": "Edit Bird",
@@ -1052,9 +1520,27 @@
   "pointsLoadError": "Failed to load history. Check your connection and try again.",
   "@pointsLoadError": {},
   "pointsPaginationLabel": "{from}–{to} of {count}",
-  "@pointsPaginationLabel": {"placeholders":{"from":{"type":"int"},"to":{"type":"int"},"count":{"type":"int"}}},
+  "@pointsPaginationLabel": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pointsBalanceAfter": "Balance: {balance}",
-  "@pointsBalanceAfter": {"placeholders":{"balance":{"type":"int"}}},
+  "@pointsBalanceAfter": {
+    "placeholders": {
+      "balance": {
+        "type": "int"
+      }
+    }
+  },
   "noPointsTransactions": "No points transactions yet",
   "@noPointsTransactions": {},
   "auction": "This auction accepts only one bird",
@@ -1092,7 +1578,13 @@
   "notSpecified": "Not specified",
   "@notSpecified": {},
   "sna": "{years} year",
-  "@sna": {"placeholders":{"years":{"type":"Object"}}},
+  "@sna": {
+    "placeholders": {
+      "years": {
+        "type": "Object"
+      }
+    }
+  },
   "aqlMnSna": "Less than a year",
   "@aqlMnSna": {},
   "notAvailable2": "Not available",
@@ -1120,17 +1612,35 @@
   "enterValidNumber2": "Enter a valid number",
   "@enterValidNumber2": {},
   "minimumBid": "Minimum {value}",
-  "@minimumBid": {"placeholders":{"value":{"type":"Object"}}},
+  "@minimumBid": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
   "minimumBid2": "minimum",
   "@minimumBid2": {},
   "currentPrice2": "Current price",
   "@currentPrice2": {},
   "jM": "{value} EGP",
-  "@jM": {"placeholders":{"value":{"type":"Object"}}},
+  "@jM": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
   "minimumBid3": "minimum",
   "@minimumBid3": {},
   "jM2": "{value} EGP",
-  "@jM2": {"placeholders":{"value":{"type":"Object"}}},
+  "@jM2": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
   "jM3": "J.M",
   "@jM3": {},
   "all2": "everyone",
@@ -1140,7 +1650,13 @@
   "auction3": "My auctions ✈️",
   "@auction3": {},
   "no4": "No results for \"{_searchQuery}\"",
-  "@no4": {"placeholders":{"_searchQuery":{"type":"Object"}}},
+  "@no4": {
+    "placeholders": {
+      "_searchQuery": {
+        "type": "Object"
+      }
+    }
+  },
   "loading": "Load more",
   "@loading": {},
   "loading2": "Loading...",
@@ -1150,17 +1666,41 @@
   "refresh": "to update",
   "@refresh": {},
   "sna2": "{years} year",
-  "@sna2": {"placeholders":{"years":{"type":"Object"}}},
+  "@sna2": {
+    "placeholders": {
+      "years": {
+        "type": "Object"
+      }
+    }
+  },
   "buyer": "Buyer",
   "@buyer": {},
   "user": "user",
   "@user": {},
   "shhr": "{floor} month",
-  "@shhr": {"placeholders":{"floor":{"type":"int"}}},
+  "@shhr": {
+    "placeholders": {
+      "floor": {
+        "type": "int"
+      }
+    }
+  },
   "ywm": "{inDays} day",
-  "@ywm": {"placeholders":{"inDays":{"type":"int"}}},
+  "@ywm": {
+    "placeholders": {
+      "inDays": {
+        "type": "int"
+      }
+    }
+  },
   "saaa": "{inHours} Hour",
-  "@saaa": {"placeholders":{"inHours":{"type":"int"}}},
+  "@saaa": {
+    "placeholders": {
+      "inHours": {
+        "type": "int"
+      }
+    }
+  },
   "now2": "now",
   "@now2": {},
   "loading3": "Failed to load messages",
@@ -1170,11 +1710,29 @@
   "now3": "now",
   "@now3": {},
   "mnthD": "Since {inMinutes} d",
-  "@mnthD": {"placeholders":{"inMinutes":{"type":"int"}}},
+  "@mnthD": {
+    "placeholders": {
+      "inMinutes": {
+        "type": "int"
+      }
+    }
+  },
   "mnthS": "Since {inHours} Q",
-  "@mnthS": {"placeholders":{"inHours":{"type":"int"}}},
+  "@mnthS": {
+    "placeholders": {
+      "inHours": {
+        "type": "int"
+      }
+    }
+  },
   "mnthAyam": "{inDays} days ago",
-  "@mnthAyam": {"placeholders":{"inDays":{"type":"int"}}},
+  "@mnthAyam": {
+    "placeholders": {
+      "inDays": {
+        "type": "int"
+      }
+    }
+  },
   "paymentRejectionDispute": "Objection to refusal of payment",
   "@paymentRejectionDispute": {},
   "postSaleComplaint": "After-sales complaint",
@@ -1186,7 +1744,13 @@
   "submitComplaintAction": "Submit a complaint",
   "@submitComplaintAction": {},
   "shkwa": "Complaint #{id}",
-  "@shkwa": {"placeholders":{"id":{"type":"Object"}}},
+  "@shkwa": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
   "complaintNumber": "Complaint number",
   "@complaintNumber": {},
   "paymentRequest": "Payment request",
@@ -1206,9 +1770,21 @@
   "following": "Who do I follow?",
   "@following": {},
   "almrbwnAlmtabawn": "Followed breeders ({length})",
-  "@almrbwnAlmtabawn": {"placeholders":{"length":{"type":"int"}}},
+  "@almrbwnAlmtabawn": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
   "albaqatAlmtabaa": "Follow-up packages ({length})",
-  "@albaqatAlmtabaa": {"placeholders":{"length":{"type":"int"}}},
+  "@albaqatAlmtabaa": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
   "peopleMayKnow": "Breeders you may know",
   "@peopleMayKnow": {},
   "refresh2": "to update",
@@ -1236,7 +1812,13 @@
   "room2": "room",
   "@room2": {},
   "mrbyMhtrfMn": "Professional breeder from {country}",
-  "@mrbyMhtrfMn": {"placeholders":{"country":{"type":"String"}}},
+  "@mrbyMhtrfMn": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
   "hmamZajl": "Carrier pigeon",
   "@hmamZajl": {},
   "mrbyMhtrf": "Professional breeder",
@@ -1284,7 +1866,13 @@
   "tnthyQryba": "Expires soon",
   "@tnthyQryba": {},
   "alawsma": "Decorations ({length})",
-  "@alawsma": {"placeholders":{"length":{"type":"int"}}},
+  "@alawsma": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
   "mlgha": "Canceled",
   "@mlgha": {},
   "sjlAjlaAlhz": "Lucky Wheel history",
@@ -1303,6 +1891,8 @@
   "@thanyna": {},
   "jrbHzkMraAkhra": "🎲 Try your luck again!",
   "@jrbHzkMraAkhra": {},
+  "betterLuckNextTime": "🍀 Better luck next time",
+  "@betterLuckNextTime": {},
   "rayaAstlmJayztk": "amazing! Receive your award",
   "@rayaAstlmJayztk": {},
   "upcoming2": "Well, next time",
@@ -1310,7 +1900,13 @@
   "spinAgain": "🎰 Spin Again!",
   "@spinAgain": {},
   "spinAttemptsRemaining": "{count} attempts remaining",
-  "@spinAttemptsRemaining": {"placeholders":{"count":{"type":"int"}}},
+  "@spinAttemptsRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "prizeUsagePpCoins": "PP Coins added to your balance — use them for discounts, rewards, and more.",
   "@prizeUsagePpCoins": {},
   "prizeUsageDiscountOffer": "A discount voucher has been added to your account. Apply it on app purchases only.",
@@ -1338,7 +1934,13 @@
   "noPrizesConfiguredHint": "Wheel prizes are not configured yet.",
   "@noPrizesConfiguredHint": {},
   "wheelSpinsAvailableCount": "🎰 You have {count} spins available!",
-  "@wheelSpinsAvailableCount": {"placeholders":{"count":{"type":"int"}}},
+  "@wheelSpinsAvailableCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "noPrizesWheelEmpty": "No prizes",
   "@noPrizesWheelEmpty": {},
   "addPrizesToShowWheel": "Add active Lucky Wheel prizes to show wheel items.",
@@ -1350,7 +1952,13 @@
   "loading5": "Notifications failed to load",
   "@loading5": {},
   "tlbDfa": "Payment request #{id}",
-  "@tlbDfa": {"placeholders":{"id":{"type":"Object"}}},
+  "@tlbDfa": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
   "rqmAltlb": "order number",
   "@rqmAltlb": {},
   "type2": "Type",
@@ -1388,7 +1996,13 @@
   "resubmit": "Resubmit",
   "@resubmit": {},
   "shhadaNsb": "Certificate of lineage #{id}",
-  "@shhadaNsb": {"placeholders":{"id":{"type":"Object"}}},
+  "@shhadaNsb": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
   "tmtAlmrajaa": "Reviewed",
   "@tmtAlmrajaa": {},
   "save2": "The reviewed data has been saved successfully.",
@@ -1448,7 +2062,13 @@
   "fshl": "to fail",
   "@fshl": {},
   "wthyqa": "Document #{id}",
-  "@wthyqa": {"placeholders":{"id":{"type":"Object"}}},
+  "@wthyqa": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
   "swrAlhmama": "Pigeon photos",
   "@swrAlhmama": {},
   "next2": "Next — live video recording",
@@ -1466,7 +2086,13 @@
   "antha": "Female 🔴",
   "@antha": {},
   "alswr": "Pictures ({length})",
-  "@alswr": {"placeholders":{"length":{"type":"int"}}},
+  "@alswr": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
   "fydywZajl": "A live video",
   "@fydywZajl": {},
   "tmTsjylFydywZajlBnjah": "Zajel video has been recorded successfully ✓",
@@ -1474,7 +2100,13 @@
   "lmYtmTsjylAlfydywBad": "The video has not been recorded yet",
   "@lmYtmTsjylAlfydywBad": {},
   "racingType3": "Race results ({length})",
-  "@racingType3": {"placeholders":{"length":{"type":"int"}}},
+  "@racingType3": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
   "inshaAlhwyaAlrqmya": "Create a digital identity",
   "@inshaAlhwyaAlrqmya": {},
   "mktml": "complete",
@@ -1728,9 +2360,21 @@
   "loading11": "An error occurred loading products",
   "@loading11": {},
   "jM4": "{price} EGP",
-  "@jM4": {"placeholders":{"price":{"type":"double"}}},
+  "@jM4": {
+    "placeholders": {
+      "price": {
+        "type": "double"
+      }
+    }
+  },
   "qtaa": "{count} Piece",
-  "@qtaa": {"placeholders":{"count":{"type":"int"}}},
+  "@qtaa": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "alakthrShabya": "Most popular",
   "@alakthrShabya": {},
   "shhr2": "month",
@@ -1738,17 +2382,53 @@
   "shhran": "Two months",
   "@shhran": {},
   "ashhr": "{days} months",
-  "@ashhr": {"placeholders":{"days":{"type":"int"}}},
+  "@ashhr": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "ywm3": "{days} day",
-  "@ywm3": {"placeholders":{"days":{"type":"Object"}}},
+  "@ywm3": {
+    "placeholders": {
+      "days": {
+        "type": "Object"
+      }
+    }
+  },
   "nqtaIjmalya": "{points} Total point",
-  "@nqtaIjmalya": {"placeholders":{"points":{"type":"Object"}}},
+  "@nqtaIjmalya": {
+    "placeholders": {
+      "points": {
+        "type": "Object"
+      }
+    }
+  },
   "auction11": "Create an auction: {auctionCost} Points per auction",
-  "@auction11": {"placeholders":{"auctionCost":{"type":"Object"}}},
+  "@auction11": {
+    "placeholders": {
+      "auctionCost": {
+        "type": "Object"
+      }
+    }
+  },
   "nshrMntjNqtaLklMntj": "Post a product: {productCost} Point for each product",
-  "@nshrMntjNqtaLklMntj": {"placeholders":{"productCost":{"type":"Object"}}},
+  "@nshrMntjNqtaLklMntj": {
+    "placeholders": {
+      "productCost": {
+        "type": "Object"
+      }
+    }
+  },
   "salhaLmda": "Valid for {value}",
-  "@salhaLmda": {"placeholders":{"value":{"type":"Object"}}},
+  "@salhaLmda": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
   "no29": "The subscription request has been submitted successfully. The package will be activated by the admin soon",
   "@no29": {},
   "errorOccurred8": "An unexpected error occurred",
@@ -1784,9 +2464,21 @@
   "nwfmbr": "November",
   "@nwfmbr": {},
   "auction12": "Auction: {auctionCost} point",
-  "@auction12": {"placeholders":{"auctionCost":{"type":"Object"}}},
+  "@auction12": {
+    "placeholders": {
+      "auctionCost": {
+        "type": "Object"
+      }
+    }
+  },
   "mntjNqta": "Product: {productCost} point",
-  "@mntjNqta": {"placeholders":{"productCost":{"type":"Object"}}},
+  "@mntjNqta": {
+    "placeholders": {
+      "productCost": {
+        "type": "Object"
+      }
+    }
+  },
   "akhtrMlf": "Choose file (JPG/PNG/PDF)",
   "@akhtrMlf": {},
   "jM5": "J.M",
@@ -1800,7 +2492,13 @@
   "writeComment": "Write a comment",
   "@writeComment": {},
   "replyingTo": "Replying to {name}",
-  "@replyingTo": {"placeholders":{"name":{"type":"String"}}},
+  "@replyingTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "cancelReply": "Cancel reply",
   "@cancelReply": {},
   "replyAction": "Reply",
@@ -1813,8 +2511,14 @@
   "@paymentProofTitle": {},
   "sellerActionTitle": "Seller Action",
   "@sellerActionTitle": {},
-  "paymentRequestNum": "Request #{id}",
-  "@paymentRequestNum": {"placeholders":{"id":{"type":"Object"}}},
+  "paymentRequestNum": "Payment request #{id}",
+  "@paymentRequestNum": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
   "auctionPaymentRejectedNotice": "The payment request was rejected by the seller. You cannot resubmit a payment request for this auction item.",
   "@auctionPaymentRejectedNotice": {},
   "selectBirdSubtitle": "My birds available to add to the auction",
@@ -1840,7 +2544,13 @@
   "cannotBidSellerBlocked": "You cannot bid while this seller is blocked",
   "@cannotBidSellerBlocked": {},
   "wonAuctionBird": "Won auction for {birdName}",
-  "@wonAuctionBird": {"placeholders":{"birdName":{"type":"String"}}},
+  "@wonAuctionBird": {
+    "placeholders": {
+      "birdName": {
+        "type": "String"
+      }
+    }
+  },
   "discussion": "Discussion",
   "@discussion": {},
   "deleteCommentTitle": "Delete Comment",
@@ -1884,25 +2594,58 @@
   "subscribeBtn": "Subscribe",
   "@subscribeBtn": {},
   "packagePointsInfo": "{remaining} points remaining · Auction cost: {cost} points",
-  "@packagePointsInfo": {"placeholders":{"remaining":{"type":"int"},"cost":{"type":"int"}}},
+  "@packagePointsInfo": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "cost": {
+        "type": "int"
+      }
+    }
+  },
   "endingSoonFilter": "Ending soon 🕐",
   "@endingSoonFilter": {},
   "myAuctionsFilter": "My auctions ✈️",
   "@myAuctionsFilter": {},
   "activeAuctionsCount": "{count} active auction(s)",
-  "@activeAuctionsCount": {"placeholders":{"count":{"type":"int"}}},
+  "@activeAuctionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "loadingMore": "Loading more...",
   "@loadingMore": {},
   "auctionCountBadge": "{count} auction(s)",
-  "@auctionCountBadge": {"placeholders":{"count":{"type":"int"}}},
+  "@auctionCountBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "allAuctionsLoaded": "All auctions loaded ({count})",
-  "@allAuctionsLoaded": {"placeholders":{"count":{"type":"int"}}},
+  "@allAuctionsLoaded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "myBidsTooltip": "My bids",
   "@myBidsTooltip": {},
   "refreshTooltip": "Refresh",
   "@refreshTooltip": {},
   "noResultsFor": "No results for \"{query}\"",
-  "@noResultsFor": {"placeholders":{"query":{"type":"String"}}},
+  "@noResultsFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
   "badgeDetailTitle": "Badge Details",
   "@badgeDetailTitle": {},
   "badgeAwardedOn": "Awarded on",
@@ -1910,7 +2653,13 @@
   "howToEarnThisBadge": "How to earn this badge",
   "@howToEarnThisBadge": {},
   "badgeRequiredCount": "Required: {count} times",
-  "@badgeRequiredCount": {"placeholders":{"count":{"type":"int"}}},
+  "@badgeRequiredCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "badgeCriteriaOnce": "Complete it just once",
   "@badgeCriteriaOnce": {},
   "badgeNotYetEarned": "Not yet earned",
@@ -1922,7 +2671,13 @@
   "rewardsProgress": "Your Rewards Progress",
   "@rewardsProgress": {},
   "pointsLeft": "{n} points left",
-  "@pointsLeft": {"placeholders":{"n":{"type":"int"}}},
+  "@pointsLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "readyToRedeem": "Ready to Redeem ✓",
   "@readyToRedeem": {},
   "viewAllBadges": "View All Badges",
@@ -1930,7 +2685,13 @@
   "badgePurchasable": "Purchasable",
   "@badgePurchasable": {},
   "buyBadgeFor": "Buy for {cost} points",
-  "@buyBadgeFor": {"placeholders":{"cost":{"type":"int"}}},
+  "@buyBadgeFor": {
+    "placeholders": {
+      "cost": {
+        "type": "int"
+      }
+    }
+  },
   "badgePurchasedSuccess": "Badge purchased successfully!",
   "@badgePurchasedSuccess": {},
   "badgePurchaseFailed": "Purchase failed",
@@ -1938,7 +2699,13 @@
   "confirmPurchaseTitle": "Confirm Purchase",
   "@confirmPurchaseTitle": {},
   "pointsWillBeDeducted": "{cost} points will be deducted from your balance",
-  "@pointsWillBeDeducted": {"placeholders":{"cost":{"type":"int"}}},
+  "@pointsWillBeDeducted": {
+    "placeholders": {
+      "cost": {
+        "type": "int"
+      }
+    }
+  },
   "badgeRequestSubmitted": "Purchase request submitted for review",
   "@badgeRequestSubmitted": {},
   "badgeRequestSubmitFailed": "Failed to submit purchase request",
@@ -1950,7 +2717,13 @@
   "badgeRequestRejectedBanner": "Your previous request was rejected and your points were refunded",
   "@badgeRequestRejectedBanner": {},
   "badgeRequestRejectedReason": "Reason: {reason}",
-  "@badgeRequestRejectedReason": {"placeholders":{"reason":{"type":"String"}}},
+  "@badgeRequestRejectedReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "badgeRequestNoteLabel": "Note",
   "@badgeRequestNoteLabel": {},
   "badgeRequestNoteHint": "Add an optional note for this request",
@@ -2055,6 +2828,7 @@
   "usernameTooShortError": "Username must be at least 3 characters",
   "usernameTooLongError": "Username cannot exceed 150 characters",
   "usernameInvalidCharsError": "Only letters, numbers, and . @ + - _ are allowed",
+  "usernameNoSpacesError": "Spaces are not allowed in the username. Letters, numbers, and . @ + - _ are allowed",
   "paymentMethodBankTransfer": "Bank Transfer",
   "paymentMethodInstapay": "InstaPay",
   "paymentMethodCashWallet": "E-Wallet",
@@ -2124,7 +2898,16 @@
   "pedigreeDosageHint": "e.g. 5ml twice daily",
   "pedigreeMedicationNotesLabel": "Notes (optional)",
   "pedigreeMedicationSummary": "Date: {date}   •   Dosage: {dosage}",
-  "@pedigreeMedicationSummary": {"placeholders":{"date":{"type":"String"},"dosage":{"type":"String"}}},
+  "@pedigreeMedicationSummary": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "dosage": {
+        "type": "String"
+      }
+    }
+  },
   "pedigreeCertRingNumberRequiredError": "Enter the bird's ring number",
   "pedigreeCertGenericError": "An error occurred, please try again",
   "pedigreeCertAddTitle": "Add Pedigree Certificate",
@@ -2162,11 +2945,17 @@
   "@altsnyfAkhtyary": {},
   "previous2": "Record of previous races (optional)",
   "@previous2": {},
-  "swrAltayrMtlwbSwrAla": "Photos of the bird (at least {_minImages} photos required)",
-  "@swrAltayrMtlwbSwrAla": {"placeholders":{"_minImages":{"type":"Object"}}},
+  "swrAltayrMtlwbSwrAla": "Photos of the bird (first one required, up to 3 more optional)",
+  "@swrAltayrMtlwbSwrAla": {
+    "placeholders": {
+      "_minImages": {
+        "type": "Object"
+      }
+    }
+  },
   "lmYtmMnhIthnAlwswl": "Permission to access the images has not been granted",
   "@lmYtmMnhIthnAlwswl": {},
-  "fydywAlzajlMtlwb": "Al-Zajel video (required)",
+  "fydywAlzajlMtlwb": "Al-Zajel video (optional)",
   "@fydywAlzajlMtlwb": {},
   "iaadaTswyrAlfydyw": "Reshoot the video",
   "@iaadaTswyrAlfydyw": {},
@@ -2185,7 +2974,13 @@
   "add5": "At least two birds must be added",
   "@add5": {},
   "multipleType2": "The maximum number of birds in a multi-auction is {_maxBirds}",
-  "@multipleType2": {"placeholders":{"_maxBirds":{"type":"Object"}}},
+  "@multipleType2": {
+    "placeholders": {
+      "_maxBirds": {
+        "type": "Object"
+      }
+    }
+  },
   "no33": "The same ring number cannot be added more than once in the same auction",
   "@no33": {},
   "yrjaIdkhalAsaarShyhaLjmya": "Please enter correct prices for all birds",
@@ -2199,7 +2994,13 @@
   "add6": "Please add at least one payment method",
   "@add6": {},
   "fshlRfaSwrTayr": "Failed to upload bird photos \"{name}\", please try again.",
-  "@fshlRfaSwrTayr": {"placeholders":{"name":{"type":"Object"}}},
+  "@fshlRfaSwrTayr": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
   "multipleType3": "Multiple auction",
   "@multipleType3": {},
   "auction13": "Auction information",
@@ -2229,7 +3030,13 @@
   "mthalNadrMmyz": "Example: rare, special",
   "@mthalNadrMmyz": {},
   "tayr": "Bird {value}",
-  "@tayr": {"placeholders":{"value":{"type":"Object"}}},
+  "@tayr": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
   "no38": "Starting price",
   "@no38": {},
   "altmdydAltlqayy": "Automatic extension",
@@ -2357,7 +3164,13 @@
   "add13": "Please add at least one payment method",
   "@add13": {},
   "fshlRfaSwrTayr2": "Failed to upload bird photos \"{name}\", please try again.",
-  "@fshlRfaSwrTayr2": {"placeholders":{"name":{"type":"Object"}}},
+  "@fshlRfaSwrTayr2": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
   "racingType6": "One Loft Race Auction",
   "@racingType6": {},
   "racingType7": "Racing birds",
@@ -2389,7 +3202,13 @@
   "racingType8": "Example: race, championship",
   "@racingType8": {},
   "tayr2": "Bird {value}",
-  "@tayr2": {"placeholders":{"value":{"type":"Object"}}},
+  "@tayr2": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
   "no58": "Starting price",
   "@no58": {},
   "altmdydAltlqayy3": "Automatic extension",
@@ -2461,11 +3280,26 @@
   "auction29": "You won the auction — complete your purchase",
   "@auction29": {},
   "auction30": "The auction will be ended immediately and all birds ({length}) will be awarded to the highest bidder…",
-  "@auction30": {"placeholders":{"length":{"type":"int"}}},
+  "@auction30": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
   "auction31": "The auction will be ended immediately and awarded to the highest bidder. If there are no bids, the bid will be considered...",
   "@auction31": {},
   "no63": "If you win: pay your {percent}% deposit within 60 minutes, then the balance within {days} day(s)",
-  "@no63": {"placeholders":{"percent":{"type":"Object"},"days":{"type":"Object"}}},
+  "@no63": {
+    "placeholders": {
+      "percent": {
+        "type": "Object"
+      },
+      "days": {
+        "type": "Object"
+      }
+    }
+  },
   "no64": "If you win: pay the deposit within 60 minutes, then the balance within the period set by the seller",
   "@no64": {},
   "mzaydaAadya": "Regular bidding",
@@ -2507,7 +3341,13 @@
   "tmRfdIthbatAlarbwn": "Proof of the deposit was rejected",
   "@tmRfdIthbatAlarbwn": {},
   "submit2": "Reason: {rejectionReason} You can resubmit before the timeout expires.",
-  "@submit2": {"placeholders":{"rejectionReason":{"type":"Object"}}},
+  "@submit2": {
+    "placeholders": {
+      "rejectionReason": {
+        "type": "Object"
+      }
+    }
+  },
   "submit3": "You can resubmit a valid proof before the time limit expires.",
   "@submit3": {},
   "altyrMhjwzBasmk": "The bird is reserved in your name 🎉",
@@ -2613,7 +3453,16 @@
   "mrfwd2": "unacceptable",
   "@mrfwd2": {},
   "km2": "{value} · {distanceKm} km",
-  "@km2": {"placeholders":{"value":{"type":"Object"},"distanceKm":{"type":"Object"}}},
+  "@km2": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      },
+      "distanceKm": {
+        "type": "Object"
+      }
+    }
+  },
   "racingType10": "Race/station name",
   "@racingType10": {},
   "mtlwb7": "required",
@@ -2693,7 +3542,16 @@
   "search5": "I'm looking for a watch...",
   "@search5": {},
   "view4": "Showing {shown} of {total} clocks",
-  "@view4": {"placeholders":{"shown":{"type":"int"},"total":{"type":"int"}}},
+  "@view4": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "no80": "There are no hours available at this time",
   "@no80": {},
   "no81": "There are no matching watches",
@@ -2701,7 +3559,16 @@
   "klAldwl": "All countries",
   "@klAldwl": {},
   "view5": "Showing {shown} of {total} rooms",
-  "@view5": {"placeholders":{"shown":{"type":"int"},"total":{"type":"int"}}},
+  "@view5": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "pointsLabel2": "Earn points",
   "@pointsLabel2": {},
   "pointsLabel3": "Exchange points",
@@ -2765,11 +3632,38 @@
   "save8": "This movement is recorded in the points wallet.",
   "@save8": {},
   "add17": "{points} point added to your balance. Reason: {value}. After this procedure...",
-  "@add17": {"placeholders":{"points":{"type":"Object"},"value":{"type":"Object"}}},
+  "@add17": {
+    "placeholders": {
+      "points": {
+        "type": "Object"
+      },
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
   "tmKhsmNqtaMnRsydk": "{points} point has been deducted from your balance. Reason: {value}. After this process, I…",
-  "@tmKhsmNqtaMnRsydk": {"placeholders":{"points":{"type":"Object"},"value":{"type":"Object"}}},
+  "@tmKhsmNqtaMnRsydk": {
+    "placeholders": {
+      "points": {
+        "type": "Object"
+      },
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
   "tghyrRsydkBqymaNqtaAlsbb": "Your balance changed by {points} points. Reason: {value}. The balance after the operation...",
-  "@tghyrRsydkBqymaNqtaAlsbb": {"placeholders":{"points":{"type":"Object"},"value":{"type":"Object"}}},
+  "@tghyrRsydkBqymaNqtaAlsbb": {
+    "placeholders": {
+      "points": {
+        "type": "Object"
+      },
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
   "pointsLabel9": "Point movement details",
   "@pointsLabel9": {},
   "mathaYanyHtha": "What does this mean?",
@@ -2799,15 +3693,39 @@
   "altarykhWalwqt": "Date and time",
   "@altarykhWalwqt": {},
   "view6": "View {shown} from {length} auction",
-  "@view6": {"placeholders":{"shown":{"type":"Object"},"length":{"type":"int"}}},
+  "@view6": {
+    "placeholders": {
+      "shown": {
+        "type": "Object"
+      },
+      "length": {
+        "type": "int"
+      }
+    }
+  },
   "no83": "There are no matching auctions",
   "@no83": {},
   "view7": "View all auctions ({length})",
-  "@view7": {"placeholders":{"length":{"type":"int"}}},
+  "@view7": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
   "no84": "Search by name or origin...",
   "@no84": {},
   "view8": "View {shown} from {length} auction",
-  "@view8": {"placeholders":{"shown":{"type":"Object"},"length":{"type":"int"}}},
+  "@view8": {
+    "placeholders": {
+      "shown": {
+        "type": "Object"
+      },
+      "length": {
+        "type": "int"
+      }
+    }
+  },
   "no85": "There are no matching auctions",
   "@no85": {},
   "klAldwl2": "All countries",
@@ -2815,17 +3733,41 @@
   "no86": "Search by name or country...",
   "@no86": {},
   "view9": "View {shown} from {length} breeder",
-  "@view9": {"placeholders":{"shown":{"type":"Object"},"length":{"type":"int"}}},
+  "@view9": {
+    "placeholders": {
+      "shown": {
+        "type": "Object"
+      },
+      "length": {
+        "type": "int"
+      }
+    }
+  },
   "no87": "There are no matching breeders",
   "@no87": {},
   "search6": "Search by title, description, or episode number...",
   "@search6": {},
   "view10": "View {shown} from {length} Upcoming auction",
-  "@view10": {"placeholders":{"shown":{"type":"Object"},"length":{"type":"int"}}},
+  "@view10": {
+    "placeholders": {
+      "shown": {
+        "type": "Object"
+      },
+      "length": {
+        "type": "int"
+      }
+    }
+  },
   "no88": "There are no matching upcoming auctions",
   "@no88": {},
   "view11": "View all auctions ({length})",
-  "@view11": {"placeholders":{"length":{"type":"int"}}},
+  "@view11": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
   "search7": "Search auctions...",
   "@search7": {},
   "no89": "There are no matching auctions",
@@ -2839,17 +3781,38 @@
   "search9": "Search by bird name or bird number...",
   "@search9": {},
   "view12": "Showing {shown} of {total} birds",
-  "@view12": {"placeholders":{"shown":{"type":"int"},"total":{"type":"int"}}},
+  "@view12": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "no92": "There are no birds in the store",
   "@no92": {},
   "no93": "There are no matching birds",
   "@no93": {},
   "view13": "Show all birds ({length})",
-  "@view13": {"placeholders":{"length":{"type":"int"}}},
+  "@view13": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
   "qymaAlfwzAlkamla": "Full win value",
   "@qymaAlfwzAlkamla": {},
   "alarbwnAlmdfwaYwm": "The deposit paid ({depositTierDays} days)",
-  "@alarbwnAlmdfwaYwm": {"placeholders":{"depositTierDays":{"type":"Object"}}},
+  "@alarbwnAlmdfwaYwm": {
+    "placeholders": {
+      "depositTierDays": {
+        "type": "Object"
+      }
+    }
+  },
   "alarbwnAlmdfwa2": "Paid deposit",
   "@alarbwnAlmdfwa2": {},
   "tarykhDfaAlarbwn": "Date of payment of the deposit",
@@ -2877,9 +3840,21 @@
   "altayrFqt": "Only the bird",
   "@altayrFqt": {},
   "hta": "Until {value}",
-  "@hta": {"placeholders":{"value":{"type":"Object"}}},
+  "@hta": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
   "shhadaNsb2": "Certificate of lineage {exportKey}",
-  "@shhadaNsb2": {"placeholders":{"exportKey":{"type":"Object"}}},
+  "@shhadaNsb2": {
+    "placeholders": {
+      "exportKey": {
+        "type": "Object"
+      }
+    }
+  },
   "fshlTsdyrAlswra": "Image export failed",
   "@fshlTsdyrAlswra": {},
   "fshlTsdyrMlf": "Failed to export PDF file",
@@ -2902,7 +3877,7 @@
   "@pedigreeExportShareHint": {},
   "pedigreeChooseTemplateTitle": "Choose a certificate template",
   "@pedigreeChooseTemplateTitle": {},
-  "pedigreeChooseTemplateHint": "Tap a template to preview your pedigree certificate in that style",
+  "pedigreeChooseTemplateHint": "Tap the eye icon to preview the certificate, then tap \"Tap to select\" to choose the template",
   "@pedigreeChooseTemplateHint": {},
   "pedigreeTemplatesMaxGenerationsNotice": "All templates can hold up to 7 generations",
   "@pedigreeTemplatesMaxGenerationsNotice": {},
@@ -3013,7 +3988,13 @@
   "cancelSelection": "Cancel selection",
   "@cancelSelection": {},
   "downloadSelectedCount": "Download selected ({count})",
-  "@downloadSelectedCount": {"placeholders":{"count":{"type":"int"}}},
+  "@downloadSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "selectAllResults": "Select all",
   "@selectAllResults": {},
   "nqlAlmlkya": "Transfer of ownership",
@@ -3025,7 +4006,13 @@
   "no101": "Add a note for transfer...",
   "@no101": {},
   "tfasylAlnql": "Transportation details #{id}",
-  "@tfasylAlnql": {"placeholders":{"id":{"type":"Object"}}},
+  "@tfasylAlnql": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
   "malkAsly": "Original owner",
   "@malkAsly": {},
   "rqmAlnql": "Transport number",
@@ -3043,41 +4030,125 @@
   "tarykhAlnql": "Transfer date",
   "@tarykhAlnql": {},
   "sjlMlkya": "Ownership record: {assetTitle}",
-  "@sjlMlkya": {"placeholders":{"assetTitle":{"type":"Object"}}},
+  "@sjlMlkya": {
+    "placeholders": {
+      "assetTitle": {
+        "type": "Object"
+      }
+    }
+  },
   "sjlNqlAlmlkya": "Ownership transfer record",
   "@sjlNqlAlmlkya": {},
   "malkAsly2": "Original owner",
   "@malkAsly2": {},
   "egpigeonsPigeons": "{buyerRole} 1 — EG Pigeons",
-  "@egpigeonsPigeons": {"placeholders":{"buyerRole":{"type":"Object"}}},
+  "@egpigeonsPigeons": {
+    "placeholders": {
+      "buyerRole": {
+        "type": "Object"
+      }
+    }
+  },
   "gulfWings": "{buyerRole} 2 — Gulf Wings",
-  "@gulfWings": {"placeholders":{"buyerRole":{"type":"Object"}}},
+  "@gulfWings": {
+    "placeholders": {
+      "buyerRole": {
+        "type": "Object"
+      }
+    }
+  },
   "dohaPigeons": "{buyerRole} 5 — Doha Pigeons",
-  "@dohaPigeons": {"placeholders":{"buyerRole":{"type":"Object"}}},
+  "@dohaPigeons": {
+    "placeholders": {
+      "buyerRole": {
+        "type": "Object"
+      }
+    }
+  },
   "egpigeonsPigeons2": "{sellerRole} 1 — EG Pigeons",
-  "@egpigeonsPigeons2": {"placeholders":{"sellerRole":{"type":"Object"}}},
+  "@egpigeonsPigeons2": {
+    "placeholders": {
+      "sellerRole": {
+        "type": "Object"
+      }
+    }
+  },
   "gulfWings2": "{sellerRole} 2 — Gulf Wings",
-  "@gulfWings2": {"placeholders":{"sellerRole":{"type":"Object"}}},
+  "@gulfWings2": {
+    "placeholders": {
+      "sellerRole": {
+        "type": "Object"
+      }
+    }
+  },
   "dohaPigeons2": "{sellerRole} 5 — Doha Pigeons",
-  "@dohaPigeons2": {"placeholders":{"sellerRole":{"type":"Object"}}},
+  "@dohaPigeons2": {
+    "placeholders": {
+      "sellerRole": {
+        "type": "Object"
+      }
+    }
+  },
   "exampleMailCom": "example@mail.com",
   "@exampleMailCom": {},
   "depositReviewSummary": "Winner: {winner} • Duration: {days} days • Deposit: {amount}",
-  "@depositReviewSummary": {"placeholders":{"winner":{"type":"Object"},"days":{"type":"Object"},"amount":{"type":"Object"}}},
+  "@depositReviewSummary": {
+    "placeholders": {
+      "winner": {
+        "type": "Object"
+      },
+      "days": {
+        "type": "Object"
+      },
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
   "agentConsentText": "By submitting this request, I confirm that all provided information and documents are accurate and complete. I understand that misleading information may result in rejection or later revocation of the agency. I agree to follow PP's agent policies and rules and accept full responsibility for activity performed in my name in the assigned governorate.",
   "@agentConsentText": {},
   "conditionalAuctionExplanation": "No payment is required while bidding. In a conditional auction, choose either a standard bid (full payment within 48 hours after winning) or a deposit-based conditional bid (pay the deposit within 60 minutes after winning to reserve the bird, then pay the balance within the period set by the seller).",
   "@conditionalAuctionExplanation": {},
   "auctionNumberLabel": "Auction #{id}",
-  "@auctionNumberLabel": {"placeholders":{"id":{"type":"Object"}}},
+  "@auctionNumberLabel": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
   "depositProofPendingApproval": "Deposit payment proof submitted ({amount} — payment within {days} days). Awaiting seller approval.",
-  "@depositProofPendingApproval": {"placeholders":{"amount":{"type":"Object"},"days":{"type":"Object"}}},
+  "@depositProofPendingApproval": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      },
+      "days": {
+        "type": "Object"
+      }
+    }
+  },
   "deadlineExpired": "The deadline has expired",
   "@deadlineExpired": {},
   "durationDaysHours": "{days} days and {hours} hours",
-  "@durationDaysHours": {"placeholders":{"days":{"type":"int"},"hours":{"type":"int"}}},
+  "@durationDaysHours": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "distanceInKm": "{distance} km",
-  "@distanceInKm": {"placeholders":{"distance":{"type":"Object"}}},
+  "@distanceInKm": {
+    "placeholders": {
+      "distance": {
+        "type": "Object"
+      }
+    }
+  },
   "migratedText001": "You must shoot a video of the carrier",
   "@migratedText001": {},
   "migratedText002": "Select the category",
@@ -3533,19 +4604,33 @@
   "@migratedText233": {},
   "migratedText234": "There is no ownership transfer record yet",
   "@migratedText234": {},
+  "migratedText235": "Failed to upload the pigeon video. Check your internet connection and try again",
+  "@migratedText235": {},
   "fileSizeKilobytes": "{name} ({size} KB)",
-  "@fileSizeKilobytes": {"placeholders":{"name":{"type":"Object"},"size":{"type":"Object"}}},
-
+  "@fileSizeKilobytes": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "size": {
+        "type": "Object"
+      }
+    }
+  },
   "sellerLoftNameLabel": "Loft name",
   "sellerLoftNameHint": "Enter your loft name",
   "sellerLoftNameHelper": "The name shown to buyers for your loft or store",
   "sellerLoftNameRequiredError": "Loft name is required",
-
   "loftNameEditDaysRemaining": "You can still change your loft name — {count} days left",
-  "@loftNameEditDaysRemaining": {"placeholders":{"count":{"type":"int"}}},
+  "@loftNameEditDaysRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "loftNameEditLastDay": "Last day to change your loft name",
   "loftNameEditLocked": "The 60-day window to change your loft name has ended. Contact support if you need it changed.",
-
   "loftDrawerAllPigeons": "My Pigeons",
   "loftDrawerStock": "Stock",
   "loftDrawerFlying": "Flying",
@@ -3558,19 +4643,23 @@
   "loftDrawerMedicationLog": "My Pigeons' Medication Log",
   "loftDrawerProfile": "Profile",
   "loftDrawerPackages": "Package Plan",
-
   "pedigreePackagesTitle": "Pedigree Packages",
   "pedigreePackagesSubtitle": "Subscribe to add pedigree birds",
   "pedigreePackagesEmptyCatalog": "No pedigree packages available yet",
   "pedigreePackagesQuotaFeature": "Up to {limit} birds",
-  "@pedigreePackagesQuotaFeature": {"placeholders":{"limit":{"type":"Object"}}},
+  "@pedigreePackagesQuotaFeature": {
+    "placeholders": {
+      "limit": {
+        "type": "Object"
+      }
+    }
+  },
   "pedigreePackagesRemainingBirdsLabel": "Remaining birds",
   "pedigreePackagesLowQuotaWarning": "Your bird quota is running low — renew soon",
   "pedigreePackagesExhaustedWarning": "Your bird quota is exhausted. Renew your package to add more birds.",
   "pedigreePackagesNoActiveMessage": "No active pedigree package. Subscribe below to start adding birds.",
   "pedigreePackagesRenewCta": "Renew",
   "close": "Close",
-
   "addBirdToMyLoft": "Add bird to my loft",
   "loftRequestPendingLabel": "Request pending",
   "loftRequestSentSuccessMessage": "Request sent — waiting for the owner's approval",
@@ -3578,16 +4667,27 @@
   "loftAdditionRequestsIncomingTab": "Incoming",
   "loftAdditionRequestsSentTab": "Sent",
   "loftAdditionRequestFrom": "Request from {name}",
-  "@loftAdditionRequestFrom": {"placeholders":{"name":{"type":"Object"}}},
+  "@loftAdditionRequestFrom": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
   "loftAdditionRequestOwner": "Owner: {name}",
-  "@loftAdditionRequestOwner": {"placeholders":{"name":{"type":"Object"}}},
+  "@loftAdditionRequestOwner": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
   "approve": "Approve",
   "rejectLoftAdditionRequestTitle": "Reject Addition Request",
   "rejectionReasonOptional": "Rejection reason (optional)",
   "noIncomingLoftRequests": "No incoming requests to add birds to your loft",
   "noSentLoftRequests": "You haven't sent any loft addition requests",
   "scanBirdQrDrawerTile": "Scan Bird QR",
-
   "auctionUrgencyFiveMin": "Final 5 minutes! Every bid earns gold points and an \"Ignites the Ending\" badge",
   "auctionUrgencyTenMin": "Final 10 minutes! You can challenge a rival now",
   "challengeBidderButton": "Challenge",
@@ -3615,11 +4715,22 @@
   "auctionTargetPrizeTypeDiscount": "Discount Coupon",
   "auctionTargetPrizeTypeAmount": "Cash Prize",
   "auctionTargetPrizeInfo": "Prize: {prizeType}",
-  "@auctionTargetPrizeInfo": {"placeholders":{"prizeType":{"type":"Object"}}},
+  "@auctionTargetPrizeInfo": {
+    "placeholders": {
+      "prizeType": {
+        "type": "Object"
+      }
+    }
+  },
   "ignitesTheEndingBadgeLabel": "Ignites the Ending",
   "goldenPointsEarnedToast": "You earned {points} gold points and an \"Ignites the Ending\" badge!",
-  "@goldenPointsEarnedToast": {"placeholders":{"points":{"type":"Object"}}},
-
+  "@goldenPointsEarnedToast": {
+    "placeholders": {
+      "points": {
+        "type": "Object"
+      }
+    }
+  },
   "advertiseDrawerTitle": "Advertising",
   "advertiseHeroEyebrow": "Pigeon Planet · Ads",
   "advertiseHeroTitleLine1": "Advertise with us on",
@@ -3750,5 +4861,57 @@
   "activeBirdsBreakdownTitle": "Active Birds Breakdown",
   "totalBirdsStatLabel": "Total Birds",
   "marketBirdsStatLabel": "Market Birds",
-  "auctionBirdsStatLabel": "Auction Birds"
+  "auctionBirdsStatLabel": "Auction Birds",
+  "myAgencyStatusEntryButton": "My agency request status",
+  "myAgencyStatusTitle": "Agency request status",
+  "agentRequestStatusPending": "Pending review",
+  "agentRequestStatusApproved": "Approved — you're an official agent",
+  "agentRequestStatusRejected": "Rejected",
+  "agentRequestStatusRevoked": "Agency ended",
+  "agentRequestAdminNoteLabel": "Admin note",
+  "withdrawAgentRequestButton": "Withdraw request",
+  "endAgencyButton": "End agency",
+  "withdrawAgentRequestConfirm": "Withdraw your agent request?",
+  "endAgencyConfirm": "Are you sure you want to end this agency? You can apply again later.",
+  "agentRequestRevokedSuccess": "Request ended successfully",
+  "noAgentRequestsYet": "You haven't applied to become an agent yet",
+  "alreadyAgentTitle": "You're already an agent",
+  "alreadyAgentMessage": "Your agency request for {governorate} was approved. You can't submit another agency request.",
+  "agentRequestAlreadySentTitle": "Request already sent",
+  "agentRequestAlreadySentMessage": "Your agency request for {governorate} is under review. You'll be notified once it's answered.",
+  "myClockOrdersEntryButton": "My Clock Orders",
+  "noClockOrdersYet": "No clock orders yet",
+  "clockOrderStatusAwaitingPayment": "Awaiting payment",
+  "clockPaymentStatusApproved": "Approved",
+  "clockPaymentStatusRejected": "Rejected",
+  "clockPaymentStatusPending": "Under review",
+  "clockOrderPaymentRequestLabel": "Payment request",
+  "deleteCommentConfirmTitle": "Delete comment",
+  "deleteCommentConfirmBody": "Delete this comment? This can't be undone.",
+  "clockOrderCompletePaymentButton": "Complete payment",
+  "clockOrderResubmitPaymentButton": "Resubmit payment proof",
+  "sendForReview": "Send for review",
+  "birdEditRequiresApprovalNote": "This bird is listed in the market. Your changes will be sent to the admin for review, and buyers keep seeing the current details until they are approved.",
+  "birdEditRequestSent": "Changes sent for review. We'll notify you once the admin approves.",
+  "birdEditRequestPendingNote": "Your changes to this bird are under admin review. The current details stay live until approved.",
+  "birdEditRequestRejectedNote": "The admin rejected your last edit request for this bird.",
+  "birdEditRequestRejectedWithReason": "The admin rejected your last edit request for this bird.\nReason: {reason}",
+  "birdEditRequestCancel": "Cancel request",
+  "auctionTermsTitle": "Auction terms",
+  "auctionTermsHint": "Write the auction terms you want...",
+  "editBirdPhotos": "Edit photos",
+  "birdPhotosDone": "Done",
+  "birdDeleteLockedNote": "This bird can't be deleted because it is listed in the market, sold, or has a purchase request. Please contact support.",
+  "priceWithCurrency": "Price ({currency})",
+  "@priceWithCurrency": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "noEarnRulesYet": "No ways to earn points are available right now.",
+  "deleteAccount": "Delete account",
+  "deleteAccountConfirm": "The account deletion request page will open. You will need your phone number and password to confirm. Your account and personal data are permanently deleted within 30 days.",
+  "deleteAccountContinue": "Continue"
 }

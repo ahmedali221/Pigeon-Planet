@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pigeon_planet/core/error/failures.dart';
+import 'package:pigeon_planet/features/pedigrees/model/pedigree_bird_counts_model.dart';
 import 'package:pigeon_planet/features/pedigrees/model/pedigree_bird_model.dart';
 import 'package:pigeon_planet/features/pedigrees/model/pedigree_birds_repository.dart';
 import 'package:pigeon_planet/features/pedigrees/viewmodel/pedigree_tree_cubit.dart';
@@ -10,6 +11,10 @@ class _FakePedigreeBirdsRepository implements PedigreeBirdsRepository {
   Failure? listFailure;
 
   _FakePedigreeBirdsRepository(this.birds);
+
+  @override
+  Future<Either<Failure, PedigreeBirdCountsModel>> getBirdCounts() async =>
+      throw UnimplementedError();
 
   @override
   Future<Either<Failure, List<PedigreeBirdModel>>> listAllBirds({

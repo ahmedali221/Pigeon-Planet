@@ -1,17 +1,12 @@
 import '../seller_product_model.dart';
 
-typedef SellerProductsPageResult = ({
-  List<SellerProductModel> products,
-  bool hasMore,
-});
-
 abstract class SellerProductsDataSource {
   Future<int> getSellerProfileId();
 
-  Future<SellerProductsPageResult> getProducts({
+  /// Returns every product the room owns (all pages of every category).
+  Future<List<SellerProductModel>> getProducts({
     required int profileId,
     String? category,
-    int page = 1,
   });
 
   Future<SellerProductModel> createProduct(

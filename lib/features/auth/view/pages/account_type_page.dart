@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/utils/legal_links.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'login_page.dart';
 import 'register_personal_page.dart';
@@ -306,17 +307,21 @@ class _Footer extends StatelessWidget {
             text: l.byProceedingYouAgree,
             style: const TextStyle(fontSize: 11, color: AppColors.textHint),
             children: [
-              TextSpan(
+              legalLinkSpan(
                 text: l.termsLink,
+                onTap: () => LegalLinks.openTerms(context),
                 style: const TextStyle(
+                  fontSize: 11,
                   color: AppColors.primary,
                   fontWeight: FontWeight.w600,
                 ),
               ),
               TextSpan(text: l.andConnector),
-              TextSpan(
+              legalLinkSpan(
                 text: l.privacyLink,
+                onTap: () => LegalLinks.openPrivacy(context),
                 style: const TextStyle(
+                  fontSize: 11,
                   color: AppColors.primary,
                   fontWeight: FontWeight.w600,
                 ),

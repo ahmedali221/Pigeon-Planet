@@ -1,18 +1,22 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
+import '../../model/pedigree_export_file_name.dart';
 import '../../model/pedigree_generated_certificate_model.dart';
 import '../../model/pedigrees_repository.dart';
+import '../widgets/pedigree_download_sheet.dart';
 import 'package:pigeon_planet/l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 
-/// Read-only history of certificates previously generated for one bird
+/// History of certificates previously generated for one bird
 /// (`GET /pedigrees/generated/?bird_id=`). Metadata only — no PDF is stored
-/// server-side, so this is a log of *that* a certificate was generated, not
-/// a copy of it; re-downloading means going through the template picker
-/// again.
+/// server-side, so each card re-renders its certificate on demand via
+/// [PedigreesRepository.replayCertificate] (free — reuses the owner/style it
+/// was originally generated with, no quota charge).
 class PedigreeGeneratedCertificatesPage extends StatefulWidget {
   final int birdId;
 
@@ -152,9 +156,16 @@ class _ErrorState extends StatelessWidget {
   }
 }
 
-class _CertificateCard extends StatelessWidget {
+class _CertificateCard extends StatefulWidget {
   final PedigreeGeneratedCertificateModel certificate;
   const _CertificateCard({required this.certificate});
+
+  @override
+  State<_CertificateCard> createState() => _CertificateCardState();
+}
+
+class _CertificateCardState extends State<_CertificateCard> {
+  bool _loading = false;
 
   String _formattedDate(DateTime? date) {
     if (date == null) return '—';
@@ -164,8 +175,53 @@ class _CertificateCard extends StatelessWidget {
         '${two(local.hour)}:${two(local.minute)}';
   }
 
+  Future<Uint8List?> _replay() async {
+    setState(() => _loading = true);
+    final result = await sl<PedigreesRepository>().replayCertificate(
+      birdId: widget.certificate.birdId,
+      certificateId: widget.certificate.id,
+    );
+    if (!mounted) return null;
+    setState(() => _loading = false);
+    return result.fold((failure) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(failure.message),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return null;
+    }, (bytes) => bytes);
+  }
+
+  String get _fileName => sanitizePedigreeExportFileName(
+    widget.certificate.templateName,
+    fallback: 'bird_${widget.certificate.birdId}',
+  );
+
+  Future<void> _save() async {
+    final bytes = await _replay();
+    if (bytes == null || !mounted) return;
+    await PedigreeDownloadSheet.showSave(
+      context,
+      bytes: bytes,
+      fileName: 'pedigree_$_fileName',
+    );
+  }
+
+  Future<void> _share() async {
+    final bytes = await _replay();
+    if (bytes == null || !mounted) return;
+    await PedigreeDownloadSheet.showShare(
+      context,
+      bytes: bytes,
+      fileName: 'pedigree_$_fileName',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final certificate = widget.certificate;
     final title = certificate.templateName.isNotEmpty
         ? certificate.templateName
         : localizedText(
@@ -230,6 +286,29 @@ class _CertificateCard extends StatelessWidget {
               ],
             ),
           ),
+          if (_loading)
+            const Padding(
+              padding: EdgeInsets.all(8),
+              child: SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            )
+          else ...[
+            IconButton(
+              onPressed: _save,
+              icon: const Icon(Icons.download_rounded),
+              color: AppColors.primary,
+              tooltip: localizedText(ar: 'حفظ', en: 'Save'),
+            ),
+            IconButton(
+              onPressed: _share,
+              icon: const Icon(Icons.share_rounded),
+              color: AppColors.primary,
+              tooltip: localizedText(ar: 'مشاركة', en: 'Share'),
+            ),
+          ],
         ],
       ),
     );

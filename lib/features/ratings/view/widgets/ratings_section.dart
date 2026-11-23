@@ -3,13 +3,82 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
+import '../../../auth/viewmodel/auth_bloc.dart';
 import '../../model/comment_model.dart';
 import '../../model/rating_model.dart';
 import '../../model/ratings_repository.dart';
 import '../../viewmodel/ratings_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
-enum RatingTargetType { asset, seller, customer }
+/// What is being rated. [sellerProducts] is the read-only aggregate of every
+/// rating left on any product a seller owns (the seller's own view).
+enum RatingTargetType { asset, seller, customer, sellerProducts }
+
+/// Target-specific wording so the rater always knows WHO/WHAT they rate —
+/// a seller rating a buyer must never read it as rating their own product.
+extension _RatingTargetLabels on RatingTargetType {
+  String rateTitle(AppLocalizations l) => switch (this) {
+        RatingTargetType.asset ||
+        RatingTargetType.sellerProducts =>
+          l.rateProductTitle,
+        RatingTargetType.seller => l.rateSellerTitle,
+        RatingTargetType.customer => l.rateBuyerTitle,
+      };
+
+  String commentTitle(AppLocalizations l) => switch (this) {
+        RatingTargetType.asset ||
+        RatingTargetType.sellerProducts =>
+          l.commentOnProductTitle,
+        RatingTargetType.seller => l.commentOnSellerTitle,
+        RatingTargetType.customer => l.commentOnBuyerTitle,
+      };
+}
+
+/// Opens the "rate this buyer" sheet for a seller, standalone — used from a
+/// specific completed-transaction page (order item / finished auction),
+/// not embedded inside a [RatingsSection]. Owns its own success/error
+/// feedback since there's no parent section listening for it here.
+void showCustomerRatingSheet(BuildContext context, {required int customerId}) {
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.white,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    builder: (_) => BlocProvider(
+      create: (_) => RatingsBloc(repository: sl<RatingsRepository>()),
+      child: BlocListener<RatingsBloc, RatingsState>(
+        listenWhen: (p, c) =>
+            (c.submitSuccess && !p.submitSuccess) ||
+            (c.submitError != null && c.submitError != p.submitError),
+        listener: (sheetContext, state) {
+          if (state.submitSuccess) {
+            Navigator.of(sheetContext).pop();
+            ScaffoldMessenger.of(sheetContext).showSnackBar(
+              SnackBar(
+                content:
+                    Text(AppLocalizations.of(sheetContext).ratingSubmittedSuccess),
+                backgroundColor: AppColors.success,
+              ),
+            );
+          } else if (state.submitError != null) {
+            ScaffoldMessenger.of(sheetContext).showSnackBar(
+              SnackBar(
+                content: Text(state.submitError!),
+                backgroundColor: AppColors.error,
+              ),
+            );
+          }
+        },
+        child: _RatingBottomSheet(
+          targetType: RatingTargetType.customer,
+          targetId: customerId,
+        ),
+      ),
+    ),
+  );
+}
 
 class RatingsSection extends StatelessWidget {
   final RatingTargetType targetType;
@@ -21,11 +90,16 @@ class RatingsSection extends StatelessWidget {
   /// [RatingTargetType.customer] (the reverse "rate the buyer" direction).
   final bool canRate;
 
+  /// Shows the "Comment" button. Forced off for
+  /// [RatingTargetType.sellerProducts] (no single target to comment on).
+  final bool canComment;
+
   const RatingsSection({
     super.key,
     required this.targetType,
     required this.targetId,
     this.canRate = false,
+    this.canComment = true,
   });
 
   @override
@@ -40,13 +114,17 @@ class RatingsSection extends StatelessWidget {
             bloc.add(SellerRatingsLoadRequested(targetId));
           case RatingTargetType.customer:
             bloc.add(CustomerRatingsLoadRequested(targetId));
+          case RatingTargetType.sellerProducts:
+            bloc.add(SellerProductRatingsLoadRequested(targetId));
         }
         return bloc;
       },
       child: _RatingsSectionBody(
         targetType: targetType,
         targetId: targetId,
-        canRate: canRate,
+        canRate: canRate && targetType != RatingTargetType.sellerProducts,
+        canComment:
+            canComment && targetType != RatingTargetType.sellerProducts,
       ),
     );
   }
@@ -56,11 +134,13 @@ class _RatingsSectionBody extends StatelessWidget {
   final RatingTargetType targetType;
   final int targetId;
   final bool canRate;
+  final bool canComment;
 
   const _RatingsSectionBody({
     required this.targetType,
     required this.targetId,
     required this.canRate,
+    required this.canComment,
   });
 
   void _showRatingSheet(BuildContext context) {
@@ -101,10 +181,53 @@ class _RatingsSectionBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final currentProfileId = authStateUser(context.watch<AuthBloc>().state)?.profileId;
+    // Only asset/seller comments have a live, reachable "own comment"
+    // delete path right now — a customer can delete their own comment on
+    // an asset or a seller profile. A seller deleting a comment they left
+    // on a customer's profile has no entry point yet (that flow still
+    // needs its own page), so it's left out here.
+    final canDeleteOwnComment =
+        targetType == RatingTargetType.asset || targetType == RatingTargetType.seller;
+
+    void deleteComment(CommentModel comment) {
+      final bloc = context.read<RatingsBloc>();
+      showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(AppLocalizations.of(context).deleteCommentConfirmTitle),
+          content: Text(AppLocalizations.of(context).deleteCommentConfirmBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(AppLocalizations.of(context).cancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              style: TextButton.styleFrom(foregroundColor: AppColors.error),
+              child: Text(AppLocalizations.of(context).delete),
+            ),
+          ],
+        ),
+      ).then((confirmed) {
+        if (confirmed != true) return;
+        switch (targetType) {
+          case RatingTargetType.asset:
+            bloc.add(AssetCommentDeleteRequested(comment.id));
+          case RatingTargetType.seller:
+            bloc.add(SellerCommentDeleteRequested(comment.id));
+          case RatingTargetType.customer:
+          case RatingTargetType.sellerProducts:
+            break;
+        }
+      });
+    }
+
     return BlocConsumer<RatingsBloc, RatingsState>(
       listenWhen: (p, c) =>
           (c.submitSuccess && !p.submitSuccess) ||
-          (c.submitError != null && c.submitError != p.submitError),
+          (c.submitError != null && c.submitError != p.submitError) ||
+          (c.deleteError != null && c.deleteError != p.deleteError),
       listener: (context, state) {
         if (state.submitSuccess) {
           if (Navigator.of(context).canPop()) Navigator.of(context).pop();
@@ -121,6 +244,13 @@ class _RatingsSectionBody extends StatelessWidget {
               backgroundColor: AppColors.error,
             ),
           );
+        } else if (state.deleteError != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.deleteError!),
+              backgroundColor: AppColors.error,
+            ),
+          );
         }
       },
       builder: (context, state) {
@@ -131,6 +261,8 @@ class _RatingsSectionBody extends StatelessWidget {
               avgStars: state.avgStars,
               ratingsCount: state.ratings.length,
               canRate: canRate,
+              canComment: canComment,
+              rateLabel: targetType.rateTitle(AppLocalizations.of(context)),
               onRate: () => _showRatingSheet(context),
               onComment: () => _showCommentSheet(context),
             ),
@@ -142,11 +274,24 @@ class _RatingsSectionBody extends StatelessWidget {
             else ...[
               if (state.ratings.isNotEmpty) ...[
                 _SubHeading(AppLocalizations.of(context).reviews),
-                ...state.ratings.map((r) => _RatingTile(rating: r)),
+                ...state.ratings.map((r) => _RatingTile(
+                      rating: r,
+                      showAssetTitle:
+                          targetType == RatingTargetType.sellerProducts,
+                    )),
               ],
               if (state.comments.isNotEmpty) ...[
                 _SubHeading(AppLocalizations.of(context).altalyqat),
-                ...state.comments.map((c) => _CommentTile(comment: c)),
+                ...state.comments.map((c) => _CommentTile(
+                      comment: c,
+                      showAssetTitle:
+                          targetType == RatingTargetType.sellerProducts,
+                      canDelete: canDeleteOwnComment &&
+                          currentProfileId != null &&
+                          c.ownerId == currentProfileId,
+                      deleting: state.deletingCommentId == c.id,
+                      onDelete: () => deleteComment(c),
+                    )),
               ],
               if (state.hasMore)
                 _LoadMoreButton(
@@ -165,6 +310,10 @@ class _RatingsSectionBody extends StatelessWidget {
                         context
                             .read<RatingsBloc>()
                             .add(CustomerRatingsLoadMoreRequested(targetId));
+                      case RatingTargetType.sellerProducts:
+                        context
+                            .read<RatingsBloc>()
+                            .add(SellerProductRatingsLoadMoreRequested(targetId));
                     }
                   },
                 ),
@@ -217,6 +366,8 @@ class _SectionHeader extends StatelessWidget {
   final double avgStars;
   final int ratingsCount;
   final bool canRate;
+  final bool canComment;
+  final String rateLabel;
   final VoidCallback onRate;
   final VoidCallback onComment;
 
@@ -224,6 +375,8 @@ class _SectionHeader extends StatelessWidget {
     required this.avgStars,
     required this.ratingsCount,
     required this.canRate,
+    required this.canComment,
+    required this.rateLabel,
     required this.onRate,
     required this.onComment,
   });
@@ -256,19 +409,20 @@ class _SectionHeader extends StatelessWidget {
             TextButton.icon(
               onPressed: onRate,
               icon: Icon(Icons.star_outline, size: 16),
-              label: Text(AppLocalizations.of(context).ratingLabel),
+              label: Text(rateLabel),
               style: TextButton.styleFrom(
                   foregroundColor: AppColors.primary,
                   visualDensity: VisualDensity.compact),
             ),
-          TextButton.icon(
-            onPressed: onComment,
-            icon: Icon(Icons.chat_bubble_outline, size: 16),
-            label: Text(AppLocalizations.of(context).commentLabel),
-            style: TextButton.styleFrom(
-                foregroundColor: AppColors.textSecondary,
-                visualDensity: VisualDensity.compact),
-          ),
+          if (canComment)
+            TextButton.icon(
+              onPressed: onComment,
+              icon: Icon(Icons.chat_bubble_outline, size: 16),
+              label: Text(AppLocalizations.of(context).commentLabel),
+              style: TextButton.styleFrom(
+                  foregroundColor: AppColors.textSecondary,
+                  visualDensity: VisualDensity.compact),
+            ),
         ],
       ),
     );
@@ -296,7 +450,11 @@ class _SubHeading extends StatelessWidget {
 
 class _RatingTile extends StatelessWidget {
   final RatingModel rating;
-  const _RatingTile({required this.rating});
+
+  /// Names the product each rating is on — used in the seller's aggregate
+  /// "ratings on my products" list.
+  final bool showAssetTitle;
+  const _RatingTile({required this.rating, this.showAssetTitle = false});
 
   @override
   Widget build(BuildContext context) {
@@ -337,6 +495,13 @@ class _RatingTile extends StatelessWidget {
                     ),
                   ],
                 ),
+                if (showAssetTitle && (rating.assetTitle ?? '').isNotEmpty) ...[
+                  SizedBox(height: 2),
+                  Text(
+                    AppLocalizations.of(context).ratingOnProduct(rating.assetTitle!),
+                    style: TextStyle(fontSize: 12, color: AppColors.primary),
+                  ),
+                ],
                 if (rating.commentText != null && rating.commentText!.isNotEmpty) ...[
                   SizedBox(height: 3),
                   Text(
@@ -356,7 +521,18 @@ class _RatingTile extends StatelessWidget {
 
 class _CommentTile extends StatelessWidget {
   final CommentModel comment;
-  const _CommentTile({required this.comment});
+  final bool canDelete;
+  final bool deleting;
+  final bool showAssetTitle;
+  final VoidCallback onDelete;
+
+  const _CommentTile({
+    required this.comment,
+    this.showAssetTitle = false,
+    this.canDelete = false,
+    this.deleting = false,
+    required this.onDelete,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -382,6 +558,13 @@ class _CommentTile extends StatelessWidget {
                       fontSize: 13,
                       color: AppColors.textPrimary),
                 ),
+                if (showAssetTitle && (comment.assetTitle ?? '').isNotEmpty) ...[
+                  SizedBox(height: 2),
+                  Text(
+                    AppLocalizations.of(context).ratingOnProduct(comment.assetTitle!),
+                    style: TextStyle(fontSize: 12, color: AppColors.primary),
+                  ),
+                ],
                 SizedBox(height: 3),
                 Text(
                   comment.text,
@@ -391,6 +574,23 @@ class _CommentTile extends StatelessWidget {
               ],
             ),
           ),
+          if (canDelete)
+            deleting
+                ? Padding(
+                    padding: EdgeInsets.all(8),
+                    child: SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  )
+                : IconButton(
+                    icon: Icon(Icons.delete_outline, size: 18, color: AppColors.error),
+                    onPressed: onDelete,
+                    padding: EdgeInsets.zero,
+                    constraints: BoxConstraints(),
+                    visualDensity: VisualDensity.compact,
+                  ),
         ],
       ),
     );
@@ -442,6 +642,8 @@ class _RatingBottomSheetState extends State<_RatingBottomSheet> {
               stars: _stars,
               commentText: commentText,
             ));
+      case RatingTargetType.sellerProducts:
+        break;
     }
   }
 
@@ -459,7 +661,7 @@ class _RatingBottomSheetState extends State<_RatingBottomSheet> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            AppLocalizations.of(context).migratedText204,
+            widget.targetType.rateTitle(AppLocalizations.of(context)),
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),
           SizedBox(height: 16),
@@ -556,6 +758,8 @@ class _CommentBottomSheetState extends State<_CommentBottomSheet> {
         context.read<RatingsBloc>().add(
               CustomerCommentSubmitted(customerId: widget.targetId, text: text),
             );
+      case RatingTargetType.sellerProducts:
+        break;
     }
   }
 
@@ -573,7 +777,7 @@ class _CommentBottomSheetState extends State<_CommentBottomSheet> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            AppLocalizations.of(context).migratedText205,
+            widget.targetType.commentTitle(AppLocalizations.of(context)),
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),
           SizedBox(height: 16),

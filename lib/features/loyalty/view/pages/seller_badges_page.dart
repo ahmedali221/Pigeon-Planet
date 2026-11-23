@@ -77,7 +77,9 @@ class _BadgesViewState extends State<_BadgesView>
         } else if (state.status == BadgesStatus.purchaseError) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(l10n.badgeRequestSubmitFailed),
+              content: Text(
+                state.purchaseErrorMessage ?? l10n.badgeRequestSubmitFailed,
+              ),
               backgroundColor: AppColors.error,
               behavior: SnackBarBehavior.floating,
             ),

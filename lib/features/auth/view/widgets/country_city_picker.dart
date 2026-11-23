@@ -14,6 +14,20 @@ class CountryCityPicker extends StatefulWidget {
   State<CountryCityPicker> createState() => _CountryCityPickerState();
 }
 
+/// Shared country-picker bottom sheet — reused by [CountryCityPicker] and
+/// by the phone-number field's country-prefix chip.
+Future<AppCountry?> pickCountrySheet(BuildContext context) {
+  return showModalBottomSheet<AppCountry>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.white,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    builder: (_) => const _CountryPickerSheet(),
+  );
+}
+
 class _CountryCityPickerState extends State<CountryCityPicker> {
   AppCountry? _selectedCountry;
   String? _selectedCity;
@@ -40,15 +54,7 @@ class _CountryCityPickerState extends State<CountryCityPicker> {
   }
 
   Future<void> _pickCountry(BuildContext context) async {
-    final picked = await showModalBottomSheet<AppCountry>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (_) => const _CountryPickerSheet(),
-    );
+    final picked = await pickCountrySheet(context);
     if (picked != null && mounted) {
       setState(() {
         _selectedCountry = picked;

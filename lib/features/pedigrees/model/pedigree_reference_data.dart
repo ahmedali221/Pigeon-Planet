@@ -36,13 +36,17 @@ class PedigreeRef {
     PedigreeOption('unknown', 'Unknown', 'غير محدد'),
   ];
 
-  // Bird status — the only 7 values the product spec allows.
+  // Bird status — the only 8 values the product spec allows. 'ancestor' is
+  // first on purpose: it's the default status for a manually-added bird,
+  // and the one AI-scanned/manually-linked parent birds are promoted into
+  // automatically once they're set as someone's father/mother.
   static const List<PedigreeOption> statuses = [
     PedigreeOption('stock', 'In Stock', 'استوك'),
     PedigreeOption('flying', 'Flying', 'طيران'),
-    PedigreeOption('dead', 'Dead', 'مات'),
-    PedigreeOption('lost', 'Lost', 'مفقود'),
     PedigreeOption('sold', 'Sold', 'مباع'),
+    PedigreeOption('lost', 'Lost', 'مفقود'),
+    PedigreeOption('dead', 'Dead', 'مات'),
+    PedigreeOption('ancestor', 'Bird Ancestor', 'اهالي الطيور'),
     PedigreeOption('active_olr', 'Active OLR', 'نشط في OLR'),
     PedigreeOption('lost_olr', 'Lost OLR', 'مفقود في OLR'),
   ];
@@ -85,13 +89,25 @@ class PedigreeRef {
   static Color ringColourValue(String value) =>
       Color(_ringColourHex[value] ?? 0xFF9E9E9E);
 
-  // Pigeon plumage colour (maps to `PedigreeBird.colour`) — the 28 real
+  // Pigeon plumage colour (maps to `PedigreeBird.colour`) — the 30 real
   // COLOPIG colours, each with a mapped photo in assets/colors/. The backend
   // choice enum also has 'unknown'/'other' (no photo, dropped from this
   // picker); a bird's colour just stays unset unless one of these is picked.
   static const List<PigeonColourOption> pigeonColours = [
     PigeonColourOption('white', 'White', 'أبيض', Color(0xFFF5F5F5)),
     PigeonColourOption('grizzle', 'Grizzle', 'جريزل', Color(0xFFB0B0B0)),
+    PigeonColourOption(
+      'griz_grizzle',
+      'GRIZ Grizzle',
+      'جريزل GRIZ',
+      Color(0xFFC8CCD0),
+    ),
+    PigeonColourOption(
+      'white_grizzle',
+      'White Grizzle',
+      'جريزل أبيض',
+      Color(0xFFDADADA),
+    ),
     PigeonColourOption(
       'blue_bar_splash',
       'Blue Bar Splash',
@@ -216,8 +232,8 @@ class PedigreeRef {
     ),
     PigeonColourOption(
       'ash_red_bar_slate',
-      'Ash Red Bar Slate',
-      'أحمر رمادي خط رصاصي',
+      'Red Bar Slate',
+      'أحمر خط رصاصي',
       Color(0xFFB98E78),
     ),
     PigeonColourOption('red_bar', 'Red Bar', 'أحمر خط', Color(0xFFC06A4A)),
@@ -229,8 +245,8 @@ class PedigreeRef {
     ),
     PigeonColourOption(
       'ash_red_bar_silver',
-      'Ash Red Bar-Silver',
-      'أحمر رمادي خط فضي',
+      'Red Bar-Silver',
+      'أحمر خط فضي',
       Color(0xFFC9B3A3),
     ),
   ];

@@ -1,12 +1,14 @@
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class OrderItemBreakdownModel {
+  final int quantity;
   final double grossTotal;
   final double discountAmount;
   final double cashbackRedeemedAmount;
   final double cashbackEarnedAmount;
 
   const OrderItemBreakdownModel({
+    required this.quantity,
     required this.grossTotal,
     required this.discountAmount,
     required this.cashbackRedeemedAmount,
@@ -22,6 +24,7 @@ class OrderItemBreakdownModel {
   factory OrderItemBreakdownModel.fromJson(
     Map<String, dynamic> json,
   ) => OrderItemBreakdownModel(
+    quantity: int.tryParse(json['quantity']?.toString() ?? '') ?? 1,
     grossTotal: double.tryParse(json['gross_total']?.toString() ?? '') ?? 0.0,
     discountAmount:
         double.tryParse(json['discount_amount']?.toString() ?? '') ?? 0.0,
@@ -44,6 +47,9 @@ class PaymentRequestModel {
   final String? sellerNote;
   final int? auctionItemId;
   final int? orderItemId;
+  // Parent market Order id — the canonical "طلب #<id>" number shown on
+  // the buyer/seller order screens and searched on the dashboard.
+  final int? orderId;
   final int? assetId;
   final String assetTitle;
   final String assetCategory;
@@ -76,6 +82,7 @@ class PaymentRequestModel {
     this.sellerNote,
     this.auctionItemId,
     this.orderItemId,
+    this.orderId,
     this.assetId,
     this.assetTitle = '',
     this.assetCategory = '',
@@ -103,10 +110,9 @@ class PaymentRequestModel {
   bool get isCancelled => status == 'cancelled';
   bool get isAuction => type == 'auction';
 
-  /// Auction rejections are final — the item reverts to UNSOLD and the buyer
-  /// loses their claim. Only market rejections can be resubmitted.
-  bool get canUpdate =>
-      status == 'pending' || (status == 'rejected' && !isAuction);
+  /// Rejections are final on mobile: auction items revert to UNSOLD, and
+  /// market order items are cancelled with their quantity returned to sale.
+  bool get canUpdate => status == 'pending';
 
   factory PaymentRequestModel.fromJson(Map<String, dynamic> json) {
     // Detail serializer returns auction_item_id / order_item_id as flat ints.
@@ -153,6 +159,7 @@ class PaymentRequestModel {
           : json['seller_note'] as String?,
       auctionItemId: auctionItemId,
       orderItemId: orderItemId,
+      orderId: json['order_id'] as int?,
       assetId: asset?['id'] as int?,
       assetTitle: asset?['title'] as String? ?? '',
       assetCategory: asset?['category'] as String? ?? '',
@@ -206,6 +213,7 @@ class PaymentRequestModel {
     sellerNote: sellerNote ?? this.sellerNote,
     auctionItemId: auctionItemId,
     orderItemId: orderItemId,
+    orderId: orderId,
     assetId: assetId,
     assetTitle: assetTitle,
     assetCategory: assetCategory,

@@ -588,20 +588,23 @@ class _HomeViewState extends State<_HomeView> {
                               ),
                             ),
                           ),
-                        // Lucky wheel floating icon — left side
-                        Positioned(
-                          bottom: 88,
-                          left: 16,
-                          child: _WheelFloatingIcon(
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    LuckyWheelPage(isSeller: isSeller),
+                        // Lucky wheel floating icon — left side (hidden
+                        // while pending — backend blocks non-activated
+                        // profiles from spinning anyway).
+                        if (!homeState.isProfilePending)
+                          Positioned(
+                            bottom: 88,
+                            left: 16,
+                            child: _WheelFloatingIcon(
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      LuckyWheelPage(isSeller: isSeller),
+                                ),
                               ),
                             ),
                           ),
-                        ),
                       ],
                     ),
                   ),

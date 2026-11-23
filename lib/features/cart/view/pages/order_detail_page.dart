@@ -10,6 +10,7 @@ import 'package:pigeon_planet/core/locale/localized_text.dart';
 import '../../../chat/view/pages/chat_room_page.dart';
 import '../../../chat/viewmodel/chat_bloc.dart';
 import '../../../payments/view/pages/payment_proof_page.dart';
+import '../../../ratings/view/widgets/ratings_section.dart';
 import '../../model/order_item_model.dart';
 import '../../model/order_model.dart';
 import '../../viewmodel/cart_bloc.dart';
@@ -115,6 +116,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
               item: item,
               isOwner: isOwner,
               actioning: state.itemActioning,
+              customerId: order.customerId,
             )),
       ],
     );
@@ -239,6 +241,34 @@ class _OrderSummaryCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
+          if (order.customerName != null &&
+              order.customerName!.isNotEmpty) ...[
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.person_outline,
+                        size: 13, color: AppColors.textSecondary),
+                    const SizedBox(width: 4),
+                    Text(
+                        localizedText(ar: 'اسم العميل', en: 'Customer Name'),
+                        style: const TextStyle(
+                            fontSize: 13, color: AppColors.textSecondary)),
+                  ],
+                ),
+                Flexible(
+                  child: Text(order.customerName!,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+          ],
           if (order.customerPhone != null &&
               order.customerPhone!.isNotEmpty) ...[
             Row(
@@ -351,11 +381,13 @@ class _OrderItemTile extends StatelessWidget {
   final OrderItemModel item;
   final bool isOwner;
   final bool actioning;
+  final int? customerId;
 
   const _OrderItemTile({
     required this.item,
     this.isOwner = false,
     this.actioning = false,
+    this.customerId,
   });
 
   Color _itemStatusColor(String status) {
@@ -411,7 +443,7 @@ class _OrderItemTile extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  item.statusLabel,
+                  item.statusLabelFor(isSeller: isOwner),
                   style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
@@ -522,6 +554,41 @@ class _OrderItemTile extends StatelessWidget {
               color: AppColors.orange,
               text: l.awaitingSellerApproval,
             ),
+            // Backend accepts payment proof for pending_seller items too
+            // (it skips the separate seller-approval step once proof is
+            // in) — so a buyer who skipped this seller's proof earlier
+            // (e.g. at checkout, paying another seller first) can still
+            // pay them later from here instead of being stuck waiting.
+            if (!isOwner) ...[
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => PaymentProofPage(item: item),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.payment_rounded,
+                      color: Colors.white, size: 16),
+                  label: Text(l.sendPaymentRequestBtn,
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold)),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.blue,
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8)),
+                    elevation: 0,
+                  ),
+                ),
+              ),
+            ],
           ] else if (item.status == 'rejected') ...[
             const SizedBox(height: 10),
             _StatusHint(
@@ -606,6 +673,28 @@ class _OrderItemTile extends StatelessWidget {
               color: AppColors.success,
               text: l.statusCompleted,
             ),
+            if (isOwner && customerId != null) ...[
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () =>
+                      showCustomerRatingSheet(context, customerId: customerId!),
+                  icon: const Icon(Icons.star_outline_rounded, size: 16),
+                  label: Text(
+                    localizedText(ar: 'تقييم المشتري', en: 'Rate buyer'),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    side: const BorderSide(color: AppColors.primary),
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8)),
+                  ),
+                ),
+              ),
+            ],
           ] else if (item.status == 'approved') ...[
             const SizedBox(height: 10),
             SizedBox(

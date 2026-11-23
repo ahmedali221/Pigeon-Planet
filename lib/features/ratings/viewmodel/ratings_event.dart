@@ -20,6 +20,21 @@ class SellerRatingsLoadRequested extends RatingsEvent {
   List<Object?> get props => [sellerId];
 }
 
+/// Ratings left on any of [sellerId]'s products (read-only seller view).
+class SellerProductRatingsLoadRequested extends RatingsEvent {
+  final int sellerId;
+  const SellerProductRatingsLoadRequested(this.sellerId);
+  @override
+  List<Object?> get props => [sellerId];
+}
+
+class SellerProductRatingsLoadMoreRequested extends RatingsEvent {
+  final int sellerId;
+  const SellerProductRatingsLoadMoreRequested(this.sellerId);
+  @override
+  List<Object?> get props => [sellerId];
+}
+
 class AssetRatingsLoadMoreRequested extends RatingsEvent {
   final int assetId;
   const AssetRatingsLoadMoreRequested(this.assetId);
@@ -101,4 +116,22 @@ class CustomerCommentSubmitted extends RatingsEvent {
   const CustomerCommentSubmitted({required this.customerId, required this.text});
   @override
   List<Object?> get props => [customerId, text];
+}
+
+/// Deletes the caller's own comment — the backend only accepts this when
+/// the requesting profile is the comment's owner (CUSTOMER_COMMENT deletion
+/// isn't offered here since customers can't own one: only sellers rate
+/// customers).
+class AssetCommentDeleteRequested extends RatingsEvent {
+  final int commentId;
+  const AssetCommentDeleteRequested(this.commentId);
+  @override
+  List<Object?> get props => [commentId];
+}
+
+class SellerCommentDeleteRequested extends RatingsEvent {
+  final int commentId;
+  const SellerCommentDeleteRequested(this.commentId);
+  @override
+  List<Object?> get props => [commentId];
 }

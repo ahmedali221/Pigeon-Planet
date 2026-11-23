@@ -177,13 +177,14 @@ class LuckyWheelBloc extends Bloc<LuckyWheelEvent, LuckyWheelState> {
         idempotencyKey: idempotencyKey,
         segmentIds: segmentIds,
       );
-      final updatedCurrent = state.current?.copyWith(
-        remainingAttempts: result.remainingAttempts,
-      );
+      // Deliberately does NOT update `current` (remaining-attempts count) yet —
+      // that would repaint the attempts header/card with the post-spin number
+      // while the wheel is still visually spinning, spoiling the outcome
+      // before it lands. It's applied once the result sheet is collected, in
+      // `_onReadyForNextSpin`.
       emit(
         state.copyWith(
           status: LuckyWheelStatus.spinning,
-          current: updatedCurrent,
           spinResult: result,
           winnerIndex: result.winnerIndex,
           hasSpun: true,
@@ -203,9 +204,14 @@ class LuckyWheelBloc extends Bloc<LuckyWheelEvent, LuckyWheelState> {
     LuckyWheelReadyForNextSpin event,
     Emitter<LuckyWheelState> emit,
   ) {
+    final result = state.spinResult;
+    final updatedCurrent = result == null
+        ? state.current
+        : state.current?.copyWith(remainingAttempts: result.remainingAttempts);
     emit(
       state.copyWith(
         status: LuckyWheelStatus.ready,
+        current: updatedCurrent,
         hasSpun: false,
         clearSpin: true,
       ),

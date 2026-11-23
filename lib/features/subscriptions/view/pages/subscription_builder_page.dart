@@ -110,7 +110,7 @@ class _SubscriptionBuilderViewState extends State<_SubscriptionBuilderView> {
 
   List<String> _tierFeatures(PedigreeTierModel tier) {
     return [
-      tier.isUnlimited
+      tier.isTemplateUnlimited
           ? localizedText(
               ar: 'عدد غير محدود من القوالب',
               en: 'Unlimited templates',
@@ -119,7 +119,7 @@ class _SubscriptionBuilderViewState extends State<_SubscriptionBuilderView> {
               ar: 'حتى ${tier.templateLimit ?? 0} قوالب',
               en: 'Up to ${tier.templateLimit ?? 0} templates',
             ),
-      tier.isUnlimited
+      tier.isBirdUnlimited
           ? localizedText(
               ar: 'عدد غير محدود من الطيور',
               en: 'Unlimited birds',
@@ -367,7 +367,7 @@ class _SubscriptionBuilderViewState extends State<_SubscriptionBuilderView> {
               color: s.color,
               lightColor: s.light,
               icon: s.icon,
-              badge: tier.isUnlimited
+              badge: tier.isTemplateUnlimited && tier.isBirdUnlimited
                   ? localizedText(ar: 'غير محدود', en: 'Unlimited')
                   : null,
               features: _tierFeatures(tier),
@@ -394,7 +394,7 @@ class _SubscriptionBuilderViewState extends State<_SubscriptionBuilderView> {
     }
     final tier = state.selectedPedigreeTier;
     final isTrial = state.selectedDurationPlan?.isTrial ?? false;
-    final unlimited = !isTrial && (tier?.isUnlimited ?? false);
+    final unlimited = !isTrial && (tier?.isTemplateUnlimited ?? false);
     final limit = isTrial ? 1 : tier?.templateLimit;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),

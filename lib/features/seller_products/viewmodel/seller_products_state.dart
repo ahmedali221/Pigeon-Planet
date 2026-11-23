@@ -1,8 +1,18 @@
 part of 'seller_products_bloc.dart';
 
-enum SellerProductsStatus { initial, loading, loadingMore, loaded, error }
+enum SellerProductsStatus { initial, loading, loaded, error }
 
-enum SellerMutationStatus { idle, creating, updating, deleting, success, failure }
+enum SellerMutationStatus {
+  idle,
+  creating,
+  updating,
+  deleting,
+  success,
+  failure,
+
+  /// Delete refused by the backend's sale/listing lock (support only).
+  deleteBlocked,
+}
 
 class SellerProductsState extends Equatable {
   final SellerProductsStatus status;
@@ -11,8 +21,7 @@ class SellerProductsState extends Equatable {
   final String? selectedCategory;
   final String? errorMessage;
   final String? mutationError;
-  final bool hasMore;
-  final int currentPage;
+  final int? mutatingId;
 
   const SellerProductsState({
     this.status = SellerProductsStatus.initial,
@@ -21,8 +30,7 @@ class SellerProductsState extends Equatable {
     this.selectedCategory,
     this.errorMessage,
     this.mutationError,
-    this.hasMore = false,
-    this.currentPage = 1,
+    this.mutatingId,
   });
 
   List<SellerProductModel> get filteredProducts => selectedCategory == null
@@ -39,8 +47,8 @@ class SellerProductsState extends Equatable {
     bool clearError = false,
     String? mutationError,
     bool clearMutationError = false,
-    bool? hasMore,
-    int? currentPage,
+    int? mutatingId,
+    bool clearMutatingId = false,
   }) =>
       SellerProductsState(
         status: status ?? this.status,
@@ -52,8 +60,7 @@ class SellerProductsState extends Equatable {
         errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
         mutationError:
             clearMutationError ? null : mutationError ?? this.mutationError,
-        hasMore: hasMore ?? this.hasMore,
-        currentPage: currentPage ?? this.currentPage,
+        mutatingId: clearMutatingId ? null : mutatingId ?? this.mutatingId,
       );
 
   @override
@@ -64,7 +71,6 @@ class SellerProductsState extends Equatable {
         selectedCategory,
         errorMessage,
         mutationError,
-        hasMore,
-        currentPage,
+        mutatingId,
       ];
 }

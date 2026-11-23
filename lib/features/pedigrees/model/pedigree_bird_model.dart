@@ -21,7 +21,7 @@ class PedigreeBirdModel {
   final String ownershipStatus; // owned | sold | gifted
   final String activityStatus; // active | inactive | in_loft_race | ...
   final String
-  status; // stock | flying | dead | lost | sold | active_olr | lost_olr
+  status; // ancestor | stock | flying | dead | lost | sold | active_olr | lost_olr
   final String? salePrice; // required when status == 'sold'
   final String? approximatePrice; // seller-stated estimated market value
   final String buyerName; // required when status == 'sold'

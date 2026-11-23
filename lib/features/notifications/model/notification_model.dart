@@ -6,6 +6,7 @@ enum NotificationType {
   paymentRequestRejected,
   paymentAwaitingHandoff,
   dealCompletedRatingAvailable,
+  ratingReceived,
   orderItemApproved,
   orderItemRejected,
   auctionWon,
@@ -55,6 +56,7 @@ enum NotificationType {
   supportMessageReceived,
   auctionRaffleWon,
   auctionRaffleDrawn,
+  auctionRaffleLost,
   auctionRivalBid,
   auctionSilentBidUpdate,
   auctionSilentLost,
@@ -71,6 +73,8 @@ enum NotificationType {
   adRequestCreated,
   adRequestStatusUpdated,
   adRequestMessageReceived,
+  birdEditRequestApproved,
+  birdEditRequestRejected,
   unknown,
 }
 
@@ -137,6 +141,8 @@ class NotificationModel {
         return NotificationType.paymentAwaitingHandoff;
       case 'deal_completed_rating_available':
         return NotificationType.dealCompletedRatingAvailable;
+      case 'rating_received':
+        return NotificationType.ratingReceived;
       case 'order_item_approved':
         return NotificationType.orderItemApproved;
       case 'order_item_rejected':
@@ -241,6 +247,8 @@ class NotificationModel {
         return NotificationType.auctionRaffleWon;
       case 'auction_raffle_drawn':
         return NotificationType.auctionRaffleDrawn;
+      case 'auction_raffle_lost':
+        return NotificationType.auctionRaffleLost;
       case 'auction_rival_bid':
         return NotificationType.auctionRivalBid;
       case 'auction_silent_bid_update':
@@ -267,6 +275,10 @@ class NotificationModel {
         return NotificationType.subscriptionTemplatesUpdated;
       case 'seller_followed':
         return NotificationType.sellerFollowed;
+      case 'bird_edit_request_approved':
+        return NotificationType.birdEditRequestApproved;
+      case 'bird_edit_request_rejected':
+        return NotificationType.birdEditRequestRejected;
       default:
         return NotificationType.unknown;
     }

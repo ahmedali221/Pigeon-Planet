@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/error/failures.dart';
 import '../model/seller_product_model.dart';
 import '../model/seller_product_payload.dart';
 import '../model/seller_products_repository.dart';
@@ -21,7 +22,6 @@ class SellerProductsBloc
     on<SellerProductCreateRequested>(_onCreate);
     on<SellerProductUpdateRequested>(_onUpdate);
     on<SellerProductDeleteRequested>(_onDelete);
-    on<SellerProductsLoadMoreRequested>(_onLoadMore);
   }
 
   Future<void> _onStarted(
@@ -37,41 +37,16 @@ class SellerProductsBloc
       _load(emit);
 
   Future<void> _load(Emitter<SellerProductsState> emit) async {
-    emit(state.copyWith(
-        status: SellerProductsStatus.loading, clearError: true, currentPage: 1));
-    final result = await _repository.getMyProducts(page: 1);
+    emit(state.copyWith(status: SellerProductsStatus.loading, clearError: true));
+    final result = await _repository.getMyProducts();
     result.fold(
       (f) => emit(state.copyWith(
         status: SellerProductsStatus.error,
         errorMessage: f.message,
       )),
-      (page) => emit(state.copyWith(
+      (products) => emit(state.copyWith(
         status: SellerProductsStatus.loaded,
-        products: page.products,
-        hasMore: page.hasMore,
-        currentPage: 1,
-      )),
-    );
-  }
-
-  Future<void> _onLoadMore(
-    SellerProductsLoadMoreRequested event,
-    Emitter<SellerProductsState> emit,
-  ) async {
-    if (!state.hasMore || state.status == SellerProductsStatus.loadingMore) {
-      return;
-    }
-
-    final nextPage = state.currentPage + 1;
-    emit(state.copyWith(status: SellerProductsStatus.loadingMore));
-    final result = await _repository.getMyProducts(page: nextPage);
-    result.fold(
-      (f) => emit(state.copyWith(status: SellerProductsStatus.loaded)),
-      (page) => emit(state.copyWith(
-        status: SellerProductsStatus.loaded,
-        products: [...state.products, ...page.products],
-        hasMore: page.hasMore,
-        currentPage: nextPage,
+        products: products,
       )),
     );
   }
@@ -135,16 +110,21 @@ class SellerProductsBloc
   ) async {
     emit(state.copyWith(
         mutationStatus: SellerMutationStatus.deleting,
+        mutatingId: event.id,
         clearMutationError: true));
     final result = await _repository.deleteProduct(event.category, event.id);
     result.fold(
       (f) => emit(state.copyWith(
-        mutationStatus: SellerMutationStatus.failure,
+        mutationStatus: f is ValidationFailure || f is ForbiddenFailure
+            ? SellerMutationStatus.deleteBlocked
+            : SellerMutationStatus.failure,
         mutationError: f.message,
+        clearMutatingId: true,
       )),
       (_) => emit(state.copyWith(
         mutationStatus: SellerMutationStatus.success,
         products: state.products.where((p) => p.id != event.id).toList(),
+        clearMutatingId: true,
       )),
     );
   }

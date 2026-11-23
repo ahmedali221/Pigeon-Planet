@@ -117,6 +117,10 @@ class _FollowerTile extends StatelessWidget {
                 (follower.avatarUrl != null && follower.avatarUrl!.isNotEmpty)
                 ? NetworkImage(follower.avatarUrl!)
                 : null,
+            onBackgroundImageError:
+                (follower.avatarUrl != null && follower.avatarUrl!.isNotEmpty)
+                ? (_, _) {}
+                : null,
             child: (follower.avatarUrl == null || follower.avatarUrl!.isEmpty)
                 ? Icon(Icons.person_outline_rounded, color: AppColors.primary)
                 : null,

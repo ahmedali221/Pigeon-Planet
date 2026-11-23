@@ -53,24 +53,36 @@ class RacesFilterChanged extends RacesEvent {
   });
 
   @override
-  List<Object?> get props =>
-      [country, club, seasonYear, pointName, stationName, rank, birdNumber];
+  List<Object?> get props => [
+    country,
+    club,
+    seasonYear,
+    pointName,
+    stationName,
+    rank,
+    birdNumber,
+  ];
 }
 
 class RaceDetailRequested extends RacesEvent {
   final int raceId;
-  const RaceDetailRequested(this.raceId);
+
+  /// When set, only this competitor's rows are loaded (race opened from a
+  /// by-name search) instead of the whole race.
+  final String? competitorName;
+  const RaceDetailRequested(this.raceId, {this.competitorName});
 
   @override
-  List<Object?> get props => [raceId];
+  List<Object?> get props => [raceId, competitorName];
 }
 
 class RaceDetailResultsLoadMoreRequested extends RacesEvent {
   final int raceId;
-  const RaceDetailResultsLoadMoreRequested(this.raceId);
+  final String? competitorName;
+  const RaceDetailResultsLoadMoreRequested(this.raceId, {this.competitorName});
 
   @override
-  List<Object?> get props => [raceId];
+  List<Object?> get props => [raceId, competitorName];
 }
 
 class RaceResultSearchChanged extends RacesEvent {
@@ -93,6 +105,7 @@ class RacesFilterSearchRequested extends RacesEvent {
   final String rank;
   final String country;
   final String clubName;
+
   /// Used for both "Competitor Name" (Club tab) and "Hobbyist Name" (OLR tab)
   /// — both map to competitor_name on the backend.
   final String competitorName;
@@ -121,11 +134,31 @@ class RacesFilterSearchRequested extends RacesEvent {
 
   @override
   List<Object?> get props => [
-        rank, country, clubName, competitorName, seasonYear,
-        stationName, birdNumber, pointName, resultStationName, resultSeason,
-      ];
+    rank,
+    country,
+    clubName,
+    competitorName,
+    seasonYear,
+    stationName,
+    birdNumber,
+    pointName,
+    resultStationName,
+    resultSeason,
+  ];
 }
 
 class RacesFilterOptionsRequested extends RacesEvent {
   const RacesFilterOptionsRequested();
+}
+
+/// Replaces the global search results list wholesale — used when "select
+/// all" has walked every remaining page itself (see [_FilterScrollLayoutState]
+/// in races_page.dart) and needs the full set reflected in state so it's
+/// actually selectable/downloadable, not just a local widget-side list.
+class RacesGlobalResultsReplaced extends RacesEvent {
+  final List<RaceResultModel> results;
+  const RacesGlobalResultsReplaced(this.results);
+
+  @override
+  List<Object?> get props => [results];
 }

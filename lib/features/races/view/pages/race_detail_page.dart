@@ -5,15 +5,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
-import '../../../../../core/utils/file_bytes_exporter.dart';
 import '../../../../../core/utils/repaint_boundary_exporter.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../model/race_model.dart';
-import '../../model/race_results_pdf_builder.dart';
+import '../race_results_pdf_exporter.dart';
 import '../../model/races_repository.dart';
 import '../../viewmodel/races_bloc.dart';
 import '../widgets/race_results_export_view.dart';
 import '../widgets/race_results_table.dart';
+import 'race_results_image_preview_page.dart';
 import 'race_results_pdf_preview_page.dart';
 
 import '../../../../l10n/app_localizations.dart';
@@ -21,7 +21,11 @@ import '../../../../l10n/app_localizations.dart';
 class RaceDetailPage extends StatefulWidget {
   final int raceId;
 
-  const RaceDetailPage({super.key, required this.raceId});
+  /// Opened from a by-name search: show only this competitor's rows, with a
+  /// chip to widen back to the whole race.
+  final String? competitorName;
+
+  const RaceDetailPage({super.key, required this.raceId, this.competitorName});
 
   @override
   State<RaceDetailPage> createState() => _RaceDetailPageState();
@@ -30,26 +34,45 @@ class RaceDetailPage extends StatefulWidget {
 enum _ExportScope { topTen, all }
 
 class _RaceDetailPageState extends State<RaceDetailPage> {
-  final _repaintKey = GlobalKey();
-  bool _saving = false;
-  bool _sharing = false;
+  bool _imageBusy = false;
   bool _pdfBusy = false;
-  // Swaps the captured RepaintBoundary subtree to RaceResultsExportView for
-  // one frame — the image export renders that dedicated export layout
-  // (matches the PDF) instead of a screenshot of the normal browsing page.
-  bool _exportSnapshot = false;
+  late String? _competitorName = widget.competitorName;
 
   @override
   void initState() {
     super.initState();
-    context.read<RacesBloc>().add(RaceDetailRequested(widget.raceId));
+    _load();
   }
 
+  void _load() {
+    context.read<RacesBloc>().add(
+      RaceDetailRequested(widget.raceId, competitorName: _competitorName),
+    );
+  }
+
+  void _showWholeRace() {
+    setState(() => _competitorName = null);
+    _load();
+  }
+
+  // Renders RaceResultsExportView off-screen with every result of the race
+  // (not just the pages loaded into view) at its full height — a real
+  // export sheet matching the PDF, not a viewport-sized screenshot.
   Future<Uint8List?> _captureOrShowError() async {
-    setState(() => _exportSnapshot = true);
-    await WidgetsBinding.instance.endOfFrame;
-    final bytes = await RepaintBoundaryExporter.capture(_repaintKey);
-    if (mounted) setState(() => _exportSnapshot = false);
+    final race = context.read<RacesBloc>().state.selectedRace;
+    Uint8List? bytes;
+    if (race != null) {
+      final results = await _fetchAllResults();
+      if (!mounted) return null;
+      bytes = await RepaintBoundaryExporter.captureWidget(
+        RaceResultsExportView(
+          race: race,
+          results: results,
+          generatedAt: DateTime.now(),
+        ),
+        context: context,
+      );
+    }
     if (bytes == null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context).migratedText199)),
@@ -58,56 +81,25 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
     return bytes;
   }
 
-  Future<void> _exportAsImage() async {
-    if (_saving) return;
-    setState(() => _saving = true);
+  // Lands on a preview page before anything is saved or shared — matches
+  // the PDF flow instead of committing to a file blind.
+  Future<void> _captureAndPreviewImage() async {
+    if (_imageBusy) return;
+    setState(() => _imageBusy = true);
     try {
       final bytes = await _captureOrShowError();
       if (bytes == null || !mounted) return;
-
-      final saved = await FileBytesExporter.saveAs(
-        bytes,
-        suggestedFileName: 'race_${widget.raceId}_${DateTime.now().millisecondsSinceEpoch}',
-        extension: 'png',
-      );
-
-      if (!mounted) return;
-      final l10n = AppLocalizations.of(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(saved ? l10n.saveSuccess : l10n.saveCancelled),
-          backgroundColor: saved ? Colors.green : null,
-          behavior: SnackBarBehavior.floating,
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => RaceResultsImagePreviewPage(
+            bytes: bytes,
+            fileName: 'race_${widget.raceId}_${DateTime.now().millisecondsSinceEpoch}',
+          ),
         ),
       );
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).saveFailed)),
-      );
     } finally {
-      if (mounted) setState(() => _saving = false);
-    }
-  }
-
-  Future<void> _shareAsImage() async {
-    if (_sharing) return;
-    setState(() => _sharing = true);
-    try {
-      final bytes = await _captureOrShowError();
-      if (bytes == null || !mounted) return;
-
-      await RepaintBoundaryExporter.share(
-        bytes,
-        fileName: 'race_${widget.raceId}',
-      );
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).migratedText199)),
-      );
-    } finally {
-      if (mounted) setState(() => _sharing = false);
+      if (mounted) setState(() => _imageBusy = false);
     }
   }
 
@@ -122,6 +114,7 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
       final result = await repository.getRaceResults(
         widget.raceId,
         page: page,
+        competitorName: _competitorName,
       );
       var hasMore = false;
       result.fold((_) => hasMore = false, (p) {
@@ -147,7 +140,9 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
       final results = scope == _ExportScope.topTen
           ? allResults.take(10).toList()
           : allResults;
-      final bytes = await RaceResultsPdfBuilder.build(
+      if (!mounted) return;
+      final bytes = await RaceResultsPdfExporter.build(
+        context: context,
         race: race,
         results: results,
         generatedAt: DateTime.now(),
@@ -248,27 +243,10 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
                     : Icon(Icons.picture_as_pdf_rounded),
               ),
               SizedBox(width: 12),
-              FloatingActionButton(
-                heroTag: 'race_detail_share',
-                onPressed: _sharing ? null : _shareAsImage,
-                backgroundColor: Colors.white,
-                foregroundColor: AppColors.primary,
-                child: _sharing
-                    ? SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          color: AppColors.primary,
-                          strokeWidth: 2,
-                        ),
-                      )
-                    : Icon(Icons.share_rounded),
-              ),
-              SizedBox(width: 12),
               FloatingActionButton.extended(
-                heroTag: 'race_detail_save',
-                onPressed: _saving ? null : _exportAsImage,
-                icon: _saving
+                heroTag: 'race_detail_image',
+                onPressed: _imageBusy ? null : _captureAndPreviewImage,
+                icon: _imageBusy
                     ? SizedBox(
                         width: 18,
                         height: 18,
@@ -277,8 +255,8 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
                           strokeWidth: 2,
                         ),
                       )
-                    : Icon(Icons.download_rounded),
-                label: Text(_saving ? AppLocalizations.of(context).save3 : AppLocalizations.of(context).tnzylKswra),
+                    : Icon(Icons.image_rounded),
+                label: Text(AppLocalizations.of(context).tnzylKswra),
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
               ),
@@ -295,24 +273,18 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
             return _ErrorBody(
               message: state.detailErrorMessage ??
                   AppLocalizations.of(context).loading9,
-              onRetry: () => context
-                  .read<RacesBloc>()
-                  .add(RaceDetailRequested(widget.raceId)),
+              onRetry: _load,
             );
           }
           final race = state.selectedRace;
           if (race == null) {
             return Center(child: CircularProgressIndicator());
           }
-          return RepaintBoundary(
-            key: _repaintKey,
-            child: _exportSnapshot
-                ? RaceResultsExportView(
-                    race: race,
-                    results: state.detailResults,
-                    generatedAt: DateTime.now(),
-                  )
-                : _RaceDetailBody(race: race, state: state),
+          return _RaceDetailBody(
+            race: race,
+            state: state,
+            competitorName: _competitorName,
+            onShowWholeRace: _showWholeRace,
           );
         },
       ),
@@ -323,10 +295,14 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
 class _RaceDetailBody extends StatelessWidget {
   final RaceModel race;
   final RacesState state;
+  final String? competitorName;
+  final VoidCallback onShowWholeRace;
 
   const _RaceDetailBody({
     required this.race,
     required this.state,
+    required this.competitorName,
+    required this.onShowWholeRace,
   });
 
   @override
@@ -348,6 +324,13 @@ class _RaceDetailBody extends StatelessWidget {
             ),
           ),
           SizedBox(height: 12),
+          if (competitorName != null) ...[
+            _CompetitorFilterChip(
+              name: competitorName!,
+              onShowAll: onShowWholeRace,
+            ),
+            SizedBox(height: 12),
+          ],
           if (state.detailResults.isEmpty)
             _EmptyResults()
           else ...[
@@ -360,10 +343,51 @@ class _RaceDetailBody extends StatelessWidget {
                 loading: state.detailResultsLoadingMore,
                 onTap: () => context
                     .read<RacesBloc>()
-                    .add(RaceDetailResultsLoadMoreRequested(race.id)),
+                    .add(
+                      RaceDetailResultsLoadMoreRequested(
+                        race.id,
+                        competitorName: competitorName,
+                      ),
+                    ),
               ),
           ],
           SizedBox(height: 80), // space for FAB
+        ],
+      ),
+    );
+  }
+}
+
+class _CompetitorFilterChip extends StatelessWidget {
+  final String name;
+  final VoidCallback onShowAll;
+
+  const _CompetitorFilterChip({required this.name, required this.onShowAll});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Container(
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 4, 4),
+      decoration: BoxDecoration(
+        color: AppColors.primaryLight,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.person_rounded, size: 18, color: AppColors.primary),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              '${l.competitorNameLabel}: $name',
+              textAlign: TextAlign.start,
+              style: TextStyle(
+                color: AppColors.primary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          TextButton(onPressed: onShowAll, child: Text(l.viewAll)),
         ],
       ),
     );

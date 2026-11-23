@@ -10,6 +10,7 @@ import '../../../../core/widgets/price_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../model/add_on_model.dart';
 import '../../model/datasources/subscriptions_remote_datasource.dart';
+import '../../../point_purchases/view/widgets/platform_payment_method_picker.dart';
 
 /// Requests one more add-on on top of the profile's already-active
 /// subscription — a lighter alternative to the full subscription builder,
@@ -29,6 +30,12 @@ class _RequestAddonPageState extends State<RequestAddonPage> {
   PlatformFile? _file;
   bool _submitting = false;
   String? _error;
+  String? _paymentMethod;
+  bool _paymentMethodsAvailable = false;
+
+  bool get _canSubmit =>
+      _file?.path != null &&
+      (!_paymentMethodsAvailable || _paymentMethod != null);
 
   Future<void> _pick() async {
     final file = await FileSourceSheet.show(
@@ -40,7 +47,7 @@ class _RequestAddonPageState extends State<RequestAddonPage> {
 
   Future<void> _submit() async {
     final path = _file?.path;
-    if (path == null) return;
+    if (path == null || !_canSubmit) return;
     setState(() {
       _submitting = true;
       _error = null;
@@ -49,6 +56,7 @@ class _RequestAddonPageState extends State<RequestAddonPage> {
       await sl<SubscriptionsRemoteDataSource>().requestAddOn(
         addOnId: widget.addOn.id,
         proofFilePath: path,
+        paymentMethod: _paymentMethod,
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -151,6 +159,15 @@ class _RequestAddonPageState extends State<RequestAddonPage> {
                   ),
                 ),
                 const SizedBox(height: 20),
+                PlatformPaymentMethodPicker(
+                  selected: _paymentMethod,
+                  onSelected: (v) => setState(() => _paymentMethod = v),
+                  onAvailabilityResolved: (available) {
+                    if (mounted) {
+                      setState(() => _paymentMethodsAvailable = available);
+                    }
+                  },
+                ),
                 Text(
                   l.paymentProofTitle,
                   style: const TextStyle(
@@ -203,7 +220,7 @@ class _RequestAddonPageState extends State<RequestAddonPage> {
               width: double.infinity,
               height: 50,
               child: ElevatedButton(
-                onPressed: (_submitting || _file == null) ? null : _submit,
+                onPressed: (_submitting || !_canSubmit) ? null : _submit,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,

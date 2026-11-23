@@ -14,16 +14,21 @@ import '../../../../l10n/app_localizations.dart';
 ///
 /// Wraps the `country_state_picker` package's bundled country/state data —
 /// it has the full governorate list for every country, which [AppCountries]
-/// doesn't — but the package itself only ever renders English country
-/// names, regardless of app locale. This widget keeps that full dataset and
-/// only swaps the *displayed* country label for the [AppCountries] Arabic
-/// name when the app is in Arabic.
+/// doesn't — but the package itself only ever renders English country and
+/// state names, regardless of app locale. This widget keeps that full
+/// dataset and only swaps the *displayed* labels for Arabic when the app is
+/// in Arabic: country names from [AppCountries], governorate/state names
+/// from the bundled `governorate_translations_ar.json` (sourced from the
+/// dr5hn/countries-states-cities-database project, ODbL-licensed — keyed by
+/// country ISO2 + the package's exact English state name so lookups are a
+/// direct map hit).
 ///
-/// The value handed to [onCountryChanged] stays the package's canonical
-/// English country name no matter the locale, so `AgentRequest.country` /
-/// `ClockAgent.country` on the backend always matches on the same string
-/// regardless of which language the submitter's app was in — the territory
-/// de-duplication in `AgentRequestCreateSerializer.validate` relies on this.
+/// The values handed to [onCountryChanged]/[onStateChanged] stay the
+/// package's canonical English strings no matter the locale, so
+/// `AgentRequest.country`/`governorate` on the backend always match on the
+/// same string regardless of which language the submitter's app was in —
+/// the territory de-duplication in `AgentRequestCreateSerializer.validate`
+/// relies on this.
 class LocalizedCountryStatePicker extends StatefulWidget {
   final ValueChanged<String> onCountryChanged;
   final ValueChanged<String> onStateChanged;
@@ -58,6 +63,9 @@ class _LocalizedCountryStatePickerState
   csp.Country? _selectedCountry;
   String? _selectedGovernorate;
 
+  // Cache across widget instances — the bundled JSON only needs decoding once.
+  static Map<String, Map<String, String>>? _cachedGovernorateTranslations;
+
   @override
   void initState() {
     super.initState();
@@ -72,6 +80,18 @@ class _LocalizedCountryStatePickerState
       final list = jsonDecode(raw) as List;
       _cachedCountries = list.map((c) => csp.Country.fromJson(c)).toList();
     }
+    if (_cachedGovernorateTranslations == null) {
+      final raw = await rootBundle.loadString(
+        'assets/data/governorate_translations_ar.json',
+      );
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      _cachedGovernorateTranslations = decoded.map(
+        (countryCode, names) => MapEntry(
+          countryCode,
+          Map<String, String>.from(names as Map),
+        ),
+      );
+    }
     if (!mounted) return;
     setState(() => _countries = _cachedCountries!);
   }
@@ -79,6 +99,13 @@ class _LocalizedCountryStatePickerState
   String _displayNameFor(csp.Country country) {
     if (!LocaleService.isArabic) return country.name;
     return AppCountries.byCode(country.iso2)?.name ?? country.name;
+  }
+
+  String _displayGovernorateNameFor(csp.State state) {
+    if (!LocaleService.isArabic || _selectedCountry == null) return state.name;
+    final countryNames =
+        _cachedGovernorateTranslations?[_selectedCountry!.iso2];
+    return countryNames?[state.name] ?? state.name;
   }
 
   Future<void> _pickCountry() async {
@@ -167,7 +194,10 @@ class _LocalizedCountryStatePickerState
               .map(
                 (s) => DropdownMenuItem(
                   value: s.name,
-                  child: Text(s.name, style: const TextStyle(fontSize: 16)),
+                  child: Text(
+                    _displayGovernorateNameFor(s),
+                    style: const TextStyle(fontSize: 16),
+                  ),
                 ),
               )
               .toList(),

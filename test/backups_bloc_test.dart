@@ -79,9 +79,10 @@ class _FakeSubscriptionsDataSource implements SubscriptionsRemoteDataSource {
     required List<int> templateIds,
     PlatformFile? proofFile,
     int? promotionGrantId,
+    String? paymentMethod,
   }) => throw UnimplementedError();
   @override
-  Future<void> requestAddOn({required int addOnId, required String proofFilePath}) =>
+  Future<void> requestAddOn({required int addOnId, required String proofFilePath, String? paymentMethod}) =>
       throw UnimplementedError();
 }
 

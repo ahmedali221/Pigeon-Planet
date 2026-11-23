@@ -7,6 +7,7 @@ import '../../../auctions/view/pages/bird_detail_page.dart';
 import '../../../cart/viewmodel/cart_bloc.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/price_text.dart';
+import '../../../../core/currency/currency_cubit.dart';
 
 class HomeStoreBirdsSection extends StatefulWidget {
   final List<BirdSummaryModel> birds;
@@ -14,12 +15,17 @@ class HomeStoreBirdsSection extends StatefulWidget {
   final bool isSellerView;
   final VoidCallback? onViewAll;
 
+  /// Full-list mode used by [FixedPriceBirdsPage]: starts in grid layout,
+  /// shows every bird (no count cap), and hides the "view all" entry points.
+  final bool showAll;
+
   const HomeStoreBirdsSection({
     super.key,
     required this.birds,
     this.isLoading = false,
     this.isSellerView = false,
     this.onViewAll,
+    this.showAll = false,
   });
 
   @override
@@ -30,7 +36,7 @@ class _HomeStoreBirdsSectionState extends State<HomeStoreBirdsSection> {
   String? _selectedGender;
   String _query = '';
   bool _searchOpen = false;
-  bool _isHorizontal = true;
+  late bool _isHorizontal = !widget.showAll;
   int _displayCount = 4;
   static const _countOptions = [4, 6, 8, 10, 12];
 
@@ -94,7 +100,7 @@ class _HomeStoreBirdsSectionState extends State<HomeStoreBirdsSection> {
           child: BirdDetailPage(
             bird: bird,
             sellerNickname: bird.sellerNickname,
-            isOwner: widget.isSellerView,
+            isOwner: widget.isSellerView || bird.isOwner,
           ),
         ),
       ),
@@ -127,7 +133,7 @@ class _HomeStoreBirdsSectionState extends State<HomeStoreBirdsSection> {
               size: 18,
             ),
           ),
-          onViewAll: widget.onViewAll ?? (widget.isSellerView ? null : () {}),
+          onViewAll: widget.showAll ? null : widget.onViewAll,
           viewAllLabel: widget.isSellerView ? l.viewAll : l.all,
         ),
 
@@ -147,7 +153,7 @@ class _HomeStoreBirdsSectionState extends State<HomeStoreBirdsSection> {
               ),
               const SizedBox(width: 8),
               // Count dropdown — shown only in vertical/grid mode
-              if (!_isHorizontal) ...[
+              if (!_isHorizontal && !widget.showAll) ...[
                 HomeCountDropdown(
                   value: _displayCount,
                   options: _countOptions,
@@ -233,9 +239,9 @@ class _HomeStoreBirdsSectionState extends State<HomeStoreBirdsSection> {
         else
           // ── Responsive grid ──────────────────────────────────────────────
           HomeResponsiveGrid(
-            itemCount: filtered.length > _displayCount
-                ? _displayCount
-                : filtered.length,
+            itemCount: widget.showAll || filtered.length <= _displayCount
+                ? filtered.length
+                : _displayCount,
             itemBuilder: (context, i) => _BirdCard(
               bird: filtered[i],
               onTap: () => _navigateToBird(filtered[i]),
@@ -246,12 +252,14 @@ class _HomeStoreBirdsSectionState extends State<HomeStoreBirdsSection> {
         // ── View all button (customers only, horizontal mode) ──────────────
         if (!widget.isLoading &&
             filtered.isNotEmpty &&
-            !widget.isSellerView) ...[
+            !widget.isSellerView &&
+            !widget.showAll &&
+            widget.onViewAll != null) ...[
           const SizedBox(height: 14),
           HomeViewAllButton(
             label: AppLocalizations.of(context).view13(widget.birds.length),
             icon: Icons.flutter_dash,
-            onTap: () {},
+            onTap: widget.onViewAll!,
           ),
         ],
       ],
@@ -276,66 +284,66 @@ class _BirdCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 5),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(14),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
+              color: Colors.black.withValues(alpha: 0.06),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
             ),
           ],
         ),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // ── Gradient header ────────────────────────────────────────────
-            Container(
-              height: 70,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    AppColors.primary.withValues(alpha: 0.85),
-                    AppColors.primary.withValues(alpha: 0.55),
-                  ],
-                  begin: Alignment.topRight,
-                  end: Alignment.bottomLeft,
-                ),
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(18),
-                  topRight: Radius.circular(18),
-                ),
-              ),
+            // ── Image ────────────────────────────────────────────────────
+            SizedBox(
+              height: 100,
               child: Stack(
-                clipBehavior: Clip.none,
+                fit: StackFit.expand,
                 children: [
-                  Positioned(
-                    top: -10,
-                    left: -10,
-                    child: Container(
-                      width: 60,
-                      height: 60,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.white.withValues(alpha: 0.07),
-                      ),
+                  ClipRRect(
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(14),
+                      topRight: Radius.circular(14),
                     ),
+                    child: (thumbnailUrl != null && thumbnailUrl.isNotEmpty)
+                        ? Image.network(
+                            thumbnailUrl,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => Container(
+                              color: AppColors.primaryLight,
+                              child: const Icon(
+                                Icons.flutter_dash,
+                                color: AppColors.primary,
+                                size: 40,
+                              ),
+                            ),
+                          )
+                        : Container(
+                            color: AppColors.primaryLight,
+                            child: const Icon(
+                              Icons.flutter_dash,
+                              color: AppColors.primary,
+                              size: 40,
+                            ),
+                          ),
                   ),
                   if (bird.gender.isNotEmpty)
-                    Positioned(
+                    PositionedDirectional(
                       top: 8,
-                      right: 8,
+                      end: 8,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 3,
+                          horizontal: 7,
+                          vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: bird.gender == 'male'
-                              ? AppColors.blue
-                              : AppColors.orange,
-                          borderRadius: BorderRadius.circular(6),
+                          color: Colors.black.withValues(alpha: 0.65),
+                          borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           bird.gender == 'male'
@@ -345,107 +353,97 @@ class _BirdCard extends StatelessWidget {
                               : l.genderUnspecified,
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 9,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
                     ),
-                  Positioned(
-                    bottom: -24,
-                    left: 0,
-                    right: 0,
-                    child: Center(
-                      child: Container(
-                        padding: const EdgeInsets.all(2.5),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.white,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.12),
-                              blurRadius: 6,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: CircleAvatar(
-                          radius: 28,
-                          backgroundColor: AppColors.primaryLight,
-                          backgroundImage:
-                              (thumbnailUrl != null && thumbnailUrl.isNotEmpty)
-                              ? NetworkImage(thumbnailUrl) as ImageProvider
-                              : null,
-                          child: (thumbnailUrl == null || thumbnailUrl.isEmpty)
-                              ? const Icon(
-                                  Icons.flutter_dash,
-                                  color: AppColors.primary,
-                                  size: 24,
-                                )
-                              : null,
-                        ),
-                      ),
-                    ),
-                  ),
                 ],
               ),
             ),
 
-            const SizedBox(height: 28),
-
-            // ── Info ──────────────────────────────────────────────────────
+            // ── Name / ring ──────────────────────────────────────────────
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              child: Column(
-                children: [
-                  Text(
-                    bird.name.isNotEmpty ? bird.name : bird.ringNumber,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    bird.colour,
-                    style: const TextStyle(
-                      fontSize: 10,
-                      color: AppColors.textSecondary,
-                    ),
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (bird.description.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      bird.description,
-                      style: const TextStyle(
-                        fontSize: 10,
-                        color: AppColors.textSecondary,
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 3),
+              child: Text(
+                bird.name.isNotEmpty ? bird.name : bird.ringNumber,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.start,
+                maxLines: 1,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
+              child: SizedBox(
+                height: 15,
+                child: bird.colour.isEmpty
+                    ? null
+                    : Text(
+                        bird.colour,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textSecondary,
+                        ),
+                        textAlign: TextAlign.start,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                  const SizedBox(height: 6),
-                  DualPriceText(
-                    bird.price,
-                    bird.currency,
-                    isOwner: isOwner,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  if (bird.approximatePrice != null) ...[
-                    const SizedBox(height: 2),
-                    Row(
+              ),
+            ),
+
+            // ── Price (seller's own currency) / approx (viewer's own currency) ──
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Divider(height: 1, color: AppColors.divider),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 6, 10, 0),
+              child: Text(
+                context.dualPriceString(
+                  bird.price,
+                  bird.currency,
+                  isOwner: true,
+                ),
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.primary,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 2, 10, 0),
+              child: SizedBox(
+                height: 14,
+                child: BlocBuilder<CurrencyCubit, CurrencyState>(
+                  buildWhen: (prev, curr) =>
+                      prev.currencyCode != curr.currencyCode ||
+                      prev.rates != curr.rates,
+                  builder: (context, state) {
+                    if (!state.hasCurrency ||
+                        bird.currency == state.currencyCode ||
+                        !state.canConvertBetween(
+                          bird.currency,
+                          state.currencyCode,
+                        )) {
+                      return const SizedBox.shrink();
+                    }
+                    final isArabic =
+                        Localizations.localeOf(context).languageCode == 'ar';
+                    final converted = state.convertBetween(
+                      bird.price,
+                      bird.currency,
+                      state.currencyCode,
+                    );
+                    return Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
@@ -456,48 +454,67 @@ class _BirdCard extends StatelessWidget {
                           ),
                         ),
                         Flexible(
-                          child: DualPriceText(
-                            bird.approximatePrice!,
-                            bird.currency,
-                            isOwner: isOwner,
+                          child: Text(
+                            state.formatIn(
+                              converted,
+                              state.currencyCode,
+                              isArabic: isArabic,
+                            ),
                             style: const TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w600,
                               color: AppColors.textSecondary,
                             ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],
-                    ),
-                  ],
-                ],
+                    );
+                  },
+                ),
               ),
             ),
+            const SizedBox(height: 8),
 
-            const SizedBox(height: 12),
-
-            // ── Button ────────────────────────────────────────────────────
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 0, 10, 12),
-              child: SizedBox(
-                width: double.infinity,
-                height: 30,
-                child: ElevatedButton(
-                  onPressed: onTap,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    padding: EdgeInsets.zero,
-                  ),
-                  child: Text(
-                    l.viewDetails,
-                    style: const TextStyle(fontSize: 11),
-                  ),
+            // ── Seller footer ────────────────────────────────────────────
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              decoration: const BoxDecoration(
+                color: AppColors.primaryLight,
+                borderRadius: BorderRadius.only(
+                  bottomLeft: Radius.circular(14),
+                  bottomRight: Radius.circular(14),
                 ),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.home_work_rounded,
+                    color: AppColors.primary,
+                    size: 12,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    l.presentedBy,
+                    style: const TextStyle(
+                      fontSize: 10,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      bird.sellerNickname,
+                      style: const TextStyle(
+                        fontSize: 10,
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

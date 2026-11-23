@@ -10,9 +10,9 @@ import '../../../profile/view/widgets/loft_account_switcher_bar.dart';
 import '../../../subscriptions/services/addon_access.dart';
 import '../../model/pedigree_bird_model.dart';
 import '../../model/pedigree_reference_data.dart';
+import '../../model/pedigree_bird_counts_model.dart';
+import '../../viewmodel/loft_bird_counts_cubit.dart';
 import '../../viewmodel/pedigree_birds_bloc.dart';
-import '../../viewmodel/pedigree_birds_event.dart';
-import '../../viewmodel/pedigree_birds_state.dart';
 import '../widgets/loft_action_button.dart';
 import '../widgets/loft_drawer.dart';
 import '../widgets/loft_overview_stats_bar.dart';
@@ -25,6 +25,7 @@ import 'package:pigeon_planet/l10n/app_localizations.dart';
 /// Illustrative cover image shown on each category tile, keyed by
 /// [PedigreeOption.value].
 const Map<String, String> _kCategoryImages = {
+  'ancestor': 'assets/ancestors.jpeg',
   'stock': 'assets/entrypage images/استوك.jpg',
   'flying': 'assets/entrypage images/طيران.jpg',
   'dead': 'assets/entrypage images/حمام ميت.png',
@@ -40,8 +41,8 @@ const String _kAllBirdsImage = 'assets/entrypage images/جميع الطيور.PN
 /// [LoftFilteredBirdsPage] show every bird regardless of status.
 const PedigreeOption _kAllBirdsOption = PedigreeOption(
   '',
-  'All Birds',
-  'جميع الطيور',
+  'My Birds',
+  'جميع طيوري',
 );
 
 /// Entry page for the pedigree flow: per-status analytics tiles (tap a
@@ -54,33 +55,33 @@ class MyBirdsPage extends StatefulWidget {
 }
 
 class _MyBirdsPageState extends State<MyBirdsPage> {
+  // Tiles only need counts, so they come from the counts endpoint. The
+  // birds bloc is kept only for saving from the add-bird form, and never
+  // loads the bird list.
+  late final LoftBirdCountsCubit _countsCubit;
   late final PedigreeBirdsBloc _bloc;
   late final LoftOverviewCubit _loftOverviewCubit;
 
   @override
   void initState() {
     super.initState();
-    _bloc = sl<PedigreeBirdsBloc>()..add(const PedigreeBirdsRequested());
+    _countsCubit = sl<LoftBirdCountsCubit>()..load();
+    _bloc = PedigreeBirdsBloc(repository: sl(), reloadListAfterSave: false);
     _loftOverviewCubit = sl<LoftOverviewCubit>()..load();
   }
 
   @override
   void dispose() {
+    _countsCubit.close();
     _bloc.close();
     _loftOverviewCubit.close();
     super.dispose();
   }
 
-  void _reload() => _bloc.add(const PedigreeBirdsRequested());
+  void _reload() => _countsCubit.load();
 
-  Future<void> _onRefresh() async {
-    _bloc.add(const PedigreeBirdsRequested());
-    final loftOverviewLoad = _loftOverviewCubit.load();
-    await Future.wait([
-      _bloc.stream.firstWhere((s) => s.status != PedigreeBirdsStatus.loading),
-      loftOverviewLoad,
-    ]);
-  }
+  Future<void> _onRefresh() =>
+      Future.wait([_countsCubit.load(), _loftOverviewCubit.load()]);
 
   // Creating a new bird (not editing) is proactively gated on bird quota —
   // mirrors the AI-scan/medication-log add-on gates so the user finds out
@@ -101,10 +102,8 @@ class _MyBirdsPageState extends State<MyBirdsPage> {
     ).then((_) => _reload());
   }
 
-  // LoftFilteredBirdsPage owns its own PedigreeBirdsBloc instance (it needs
-  // server-side filtering by status), so edits/deletes made in there — or in
-  // any bird detail/edit page pushed from it — never touch this page's
-  // _bloc. Reload on return so the category tile counts stay accurate.
+  // Edits/deletes made in LoftFilteredBirdsPage (or any page pushed from it)
+  // change the counts, so reload them on return.
   void _openCategory(PedigreeOption option) {
     Navigator.push(
       context,
@@ -131,7 +130,7 @@ class _MyBirdsPageState extends State<MyBirdsPage> {
     final l = AppLocalizations.of(context);
     return MultiBlocProvider(
       providers: [
-        BlocProvider.value(value: _bloc),
+        BlocProvider.value(value: _countsCubit),
         BlocProvider.value(value: _loftOverviewCubit),
       ],
       // The Loft tab stays mounted across the switcher bar's account flip
@@ -141,7 +140,7 @@ class _MyBirdsPageState extends State<MyBirdsPage> {
         listenWhen: (prev, curr) =>
             prev is AuthSwitchingProfile && curr is AuthSuccess,
         listener: (_, _) {
-          _bloc.add(const PedigreeBirdsRequested());
+          _countsCubit.load(clear: true);
           _loftOverviewCubit.load();
         },
         child: Scaffold(
@@ -162,31 +161,25 @@ class _MyBirdsPageState extends State<MyBirdsPage> {
           body: Column(
             children: [
               const LoftAccountSwitcherBar(),
-              BlocBuilder<PedigreeBirdsBloc, PedigreeBirdsState>(
-                buildWhen: (previous, current) =>
-                    previous.birds.length != current.birds.length,
-                builder: (context, birdsState) {
-                  return BlocBuilder<LoftOverviewCubit, LoftOverviewState>(
-                    builder: (context, overviewState) {
-                      final isPlatformStatsLoading =
-                          overviewState.status == LoftOverviewStatus.loading &&
-                          overviewState.overview == null;
-                      final hasPlatformStatsError =
-                          overviewState.status == LoftOverviewStatus.error &&
-                          overviewState.overview == null;
-                      return LoftOverviewStatsBar(
-                        subscribersCount:
-                            overviewState.overview?.subscribersCount ?? 0,
-                        totalBirdsCount:
-                            overviewState.overview?.totalBirdsCount ?? 0,
-                        isSubscribersLoading: isPlatformStatsLoading,
-                        isTotalBirdsLoading: isPlatformStatsLoading,
-                        hasError: hasPlatformStatsError,
-                        onRetry: hasPlatformStatsError
-                            ? () => _loftOverviewCubit.load()
-                            : null,
-                      );
-                    },
+              BlocBuilder<LoftOverviewCubit, LoftOverviewState>(
+                builder: (context, overviewState) {
+                  final isPlatformStatsLoading =
+                      overviewState.status == LoftOverviewStatus.loading &&
+                      overviewState.overview == null;
+                  final hasPlatformStatsError =
+                      overviewState.status == LoftOverviewStatus.error &&
+                      overviewState.overview == null;
+                  return LoftOverviewStatsBar(
+                    subscribersCount:
+                        overviewState.overview?.subscribersCount ?? 0,
+                    totalBirdsCount:
+                        overviewState.overview?.totalBirdsCount ?? 0,
+                    isSubscribersLoading: isPlatformStatsLoading,
+                    isTotalBirdsLoading: isPlatformStatsLoading,
+                    hasError: hasPlatformStatsError,
+                    onRetry: hasPlatformStatsError
+                        ? () => _loftOverviewCubit.load()
+                        : null,
                   );
                 },
               ),
@@ -194,18 +187,18 @@ class _MyBirdsPageState extends State<MyBirdsPage> {
                 child: RefreshIndicator(
                   color: AppColors.primary,
                   onRefresh: _onRefresh,
-                  child: BlocBuilder<PedigreeBirdsBloc, PedigreeBirdsState>(
+                  child: BlocBuilder<LoftBirdCountsCubit, LoftBirdCountsState>(
                     builder: (context, state) {
-                      if (state.status == PedigreeBirdsStatus.loading &&
-                          state.birds.isEmpty) {
+                      final counts = state.counts;
+                      if (counts == null &&
+                          state.status != LoftBirdCountsStatus.error) {
                         return _PullToRefreshFallback(
                           child: const Center(
                             child: CircularProgressIndicator(),
                           ),
                         );
                       }
-                      if (state.status == PedigreeBirdsStatus.error &&
-                          state.birds.isEmpty) {
+                      if (counts == null) {
                         return _PullToRefreshFallback(
                           child: _ErrorView(
                             message: state.errorMessage,
@@ -217,7 +210,7 @@ class _MyBirdsPageState extends State<MyBirdsPage> {
                       // every count and gender badge just reads 0, rather than
                       // hiding the whole grid behind a separate empty state.
                       return _CategoryAnalyticsGrid(
-                        birds: state.birds,
+                        counts: counts,
                         onCategoryTap: _openCategory,
                       );
                     },
@@ -258,21 +251,16 @@ class _MyBirdsPageState extends State<MyBirdsPage> {
 }
 
 class _CategoryAnalyticsGrid extends StatelessWidget {
-  final List<PedigreeBirdModel> birds;
+  final PedigreeBirdCountsModel counts;
   final ValueChanged<PedigreeOption> onCategoryTap;
 
   const _CategoryAnalyticsGrid({
-    required this.birds,
+    required this.counts,
     required this.onCategoryTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final byStatus = <String, List<PedigreeBirdModel>>{};
-    for (final bird in birds) {
-      final status = bird.status.isEmpty ? 'stock' : bird.status;
-      byStatus.putIfAbsent(status, () => []).add(bird);
-    }
 
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -282,8 +270,10 @@ class _CategoryAnalyticsGrid extends StatelessWidget {
         children: [
           _CategoryTile(
             label: _kAllBirdsOption.label,
-            count: birds.length,
-            genderCounts: PedigreeGenderCounts.fromBirds(birds),
+            // "All Birds" excludes ancestor-only records (the backend
+            // leaves them out of `all`).
+            count: counts.all.total,
+            genderCounts: counts.all,
             color: AppColors.primary,
             imageAsset: _kAllBirdsImage,
             onTap: () => onCategoryTap(_kAllBirdsOption),
@@ -292,10 +282,8 @@ class _CategoryAnalyticsGrid extends StatelessWidget {
             const SizedBox(height: 12),
             _CategoryTile(
               label: option.label,
-              count: (byStatus[option.value] ?? const []).length,
-              genderCounts: PedigreeGenderCounts.fromBirds(
-                byStatus[option.value] ?? const [],
-              ),
+              count: counts.forStatus(option.value).total,
+              genderCounts: counts.forStatus(option.value),
               color: _categoryColor(option.value),
               imageAsset: _kCategoryImages[option.value],
               onTap: () => onCategoryTap(option),
@@ -307,6 +295,7 @@ class _CategoryAnalyticsGrid extends StatelessWidget {
   }
 
   static Color _categoryColor(String status) => switch (status) {
+    'ancestor' => AppColors.maroon,
     'stock' => AppColors.primary,
     'flying' => AppColors.blue,
     'dead' => AppColors.textSecondary,

@@ -14,6 +14,7 @@ class BirdSummaryModel {
   final String sellerNickname;
   final bool isMarketListed;
   final String? qrPayloadUrl;
+  final bool isOwner;
 
   const BirdSummaryModel({
     required this.id,
@@ -31,6 +32,7 @@ class BirdSummaryModel {
     this.sellerNickname = '',
     this.isMarketListed = false,
     this.qrPayloadUrl,
+    this.isOwner = false,
   });
 
   String? get thumbnailUrl => imageUrls.isNotEmpty ? imageUrls.first : null;
@@ -66,5 +68,6 @@ class BirdSummaryModel {
         sellerNickname: json['seller_nickname'] as String? ?? '',
         isMarketListed: json['is_market_listed'] as bool? ?? false,
         qrPayloadUrl: json['qr_payload_url'] as String?,
+        isOwner: json['is_owner'] as bool? ?? false,
       );
 }

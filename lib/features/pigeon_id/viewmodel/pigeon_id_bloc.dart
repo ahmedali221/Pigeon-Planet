@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/error/failures.dart';
 import '../../../shared/widgets/payment_methods_editor.dart';
 import '../model/pigeon_model.dart';
 import '../model/pigeon_repository.dart';
@@ -41,6 +42,7 @@ class PigeonIdBloc extends Bloc<PigeonIdEvent, PigeonIdState> {
     on<PigeonIdStatusChanged>(_onStatusChanged);
     on<PigeonIdMarketListedChanged>(_onMarketListedChanged);
     on<PigeonIdPaymentMethodsChanged>(_onPaymentMethodsChanged);
+    on<PigeonIdPublishRequested>(_onPublishRequested);
   }
 
   void _onRingNumberChanged(
@@ -142,7 +144,20 @@ class PigeonIdBloc extends Bloc<PigeonIdEvent, PigeonIdState> {
       videoPath: state.videoPath,
     );
 
-    if (state.editingId != null) {
+    if (state.requiresEditApproval) {
+      emit(state.copyWith(status: PigeonIdStatus.updating));
+      final result =
+          await _repository.submitEditRequest(state.editingId!, pigeon);
+      result.fold(
+        (f) => emit(state.copyWith(
+          status: PigeonIdStatus.error,
+          errorMessage: f.message,
+        )),
+        (_) => emit(state.copyWith(
+          status: PigeonIdStatus.editRequestSubmitted,
+        )),
+      );
+    } else if (state.editingId != null) {
       emit(state.copyWith(status: PigeonIdStatus.updating));
       final result = await _repository.updateBird(state.editingId!, pigeon);
       result.fold(
@@ -199,13 +214,37 @@ class PigeonIdBloc extends Bloc<PigeonIdEvent, PigeonIdState> {
     ));
   }
 
+  Future<void> _onPublishRequested(
+      PigeonIdPublishRequested event, Emitter<PigeonIdState> emit) async {
+    final bird = state.savedBird;
+    if (bird?.id == null) return;
+    emit(state.copyWith(status: PigeonIdStatus.publishing));
+    final result = await _repository.updateBird(
+      bird!.id!,
+      bird.copyWith(isMarketListed: true),
+    );
+    result.fold(
+      (f) => emit(state.copyWith(
+        status: PigeonIdStatus.error,
+        errorMessage: f.message,
+      )),
+      (updated) => emit(state.copyWith(
+        status: PigeonIdStatus.published,
+        isMarketListed: true,
+        savedBird: updated,
+      )),
+    );
+  }
+
   Future<void> _onDeleteRequested(
       PigeonIdDeleteRequested event, Emitter<PigeonIdState> emit) async {
     emit(state.copyWith(status: PigeonIdStatus.deleting));
     final result = await _repository.deleteBird(event.id);
     result.fold(
       (f) => emit(state.copyWith(
-        status: PigeonIdStatus.error,
+        status: f is ValidationFailure || f is ForbiddenFailure
+            ? PigeonIdStatus.deleteBlocked
+            : PigeonIdStatus.error,
         errorMessage: f.message,
       )),
       (_) => emit(state.copyWith(status: PigeonIdStatus.deleted)),

@@ -15,6 +15,9 @@ abstract class ClocksRepository {
     required int quantity,
     String note,
     int? promotionGrantId,
+    int? paymentMethodId,
+    String? proofUrl,
+    String paymentNote,
   });
   Future<Either<Failure, ClockOrderModel>> submitPaymentProof({
     required int orderId,
@@ -40,4 +43,5 @@ abstract class ClocksRepository {
     required String documentUrl,
   });
   Future<Either<Failure, List<AgentRequestModel>>> getMyAgentRequests();
+  Future<Either<Failure, AgentRequestModel>> revokeAgentRequest(int id);
 }

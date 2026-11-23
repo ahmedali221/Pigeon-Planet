@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../l10n/app_localizations.dart';
 import '../constants/app_colors.dart';
 import '../services/permission_service.dart';
+import 'in_app_camera_page.dart';
 
 class FileSourceSheet {
   static Future<PlatformFile?> show(
@@ -63,12 +64,7 @@ class _FileSourceSheetContentState extends State<_FileSourceSheetContent> {
   }
 
   Future<void> _fromCamera() async {
-    final granted = await PermissionService.ensureCameraPermission(context);
-    if (!granted || !mounted) return;
-    final xfile = await _picker.pickImage(
-      source: ImageSource.camera,
-      imageQuality: 85,
-    );
+    final xfile = await captureFromCamera(context);
     if (xfile == null || !mounted) return;
     final size = await File(xfile.path).length();
     if (!mounted) return;

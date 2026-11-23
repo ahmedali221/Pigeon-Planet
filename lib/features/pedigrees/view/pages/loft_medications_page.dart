@@ -144,16 +144,20 @@ class _MedicationCard extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
-      builder: (_) => AlertDialog(
+      // Pop with the dialog's own context: the Loft tab runs in a nested
+      // shell navigator while showDialog uses the root one, so popping with
+      // the page context closed the medications page instead of the dialog
+      // and the delete never ran.
+      builder: (dialogContext) => AlertDialog(
         title: Text(l.pedigreeDeleteMedicationTitle),
         content: Text(l.pedigreeDeleteMedicationConfirm),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
+            onPressed: () => Navigator.pop(dialogContext, false),
             child: Text(l.cancel),
           ),
           TextButton(
-            onPressed: () => Navigator.pop(context, true),
+            onPressed: () => Navigator.pop(dialogContext, true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
             child: Text(l.delete),
           ),
@@ -448,184 +452,186 @@ Future<void> showMedicationForm(
         ),
         child: StatefulBuilder(
           builder: (sheetContext, setState) {
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  initial == null
-                      ? l.pedigreeAddMedicationTitle
-                      : l.pedigreeEditMedicationTitle,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  l.pedigreeTreatmentDateLabel,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                InkWell(
-                  onTap: () async {
-                    final now = DateTime.now();
-                    final picked = await showDatePicker(
-                      context: sheetContext,
-                      initialDate:
-                          DateTime.tryParse(treatmentDate ?? '') ?? now,
-                      firstDate: DateTime(now.year - 20),
-                      lastDate: now,
-                    );
-                    if (picked != null) {
-                      setState(() {
-                        treatmentDate = picked
-                            .toIso8601String()
-                            .split('T')
-                            .first;
-                      });
-                    }
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 14,
-                    ),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: AppColors.border),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.calendar_today_outlined, size: 16),
-                        const SizedBox(width: 8),
-                        Text(treatmentDate ?? l.pedigreeChooseDateHint),
-                      ],
+            return SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    initial == null
+                        ? l.pedigreeAddMedicationTitle
+                        : l.pedigreeEditMedicationTitle,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  l.pedigreeTreatmentTypeLabel,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                TextField(
-                  controller: typeCtrl,
-                  decoration: InputDecoration(
-                    hintText: l.pedigreeTreatmentTypeHint,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 12,
+                  const SizedBox(height: 16),
+                  Text(
+                    l.pedigreeTreatmentDateLabel,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
                     ),
                   ),
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  l.pedigreeDosageLabel,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                TextField(
-                  controller: dosageCtrl,
-                  decoration: InputDecoration(
-                    hintText: l.pedigreeDosageHint,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 12,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  l.pedigreeMedicationNotesLabel,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                TextField(
-                  controller: notesCtrl,
-                  maxLines: 3,
-                  decoration: InputDecoration(
-                    hintText: l.pedigreeMedicationNotesLabel,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 12,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                SizedBox(
-                  width: double.infinity,
-                  height: 46,
-                  child: ElevatedButton(
-                    onPressed: isSaving
-                        ? null
-                        : () async {
-                            setState(() => isSaving = true);
-                            final succeeded = await cubit.save(
-                              id: initial?.id,
-                              payload: {
-                                'treatment_date': treatmentDate,
-                                'treatment_type': typeCtrl.text.trim(),
-                                'dosage': dosageCtrl.text.trim(),
-                                'notes': notesCtrl.text.trim(),
-                              },
-                            );
-                            if (!sheetContext.mounted) return;
-                            if (succeeded) {
-                              Navigator.pop(sheetContext);
-                              return;
-                            }
-                            setState(() => isSaving = false);
-                            ScaffoldMessenger.of(sheetContext).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  cubit.state.errorMessage ?? l.errorOccurred,
-                                ),
-                              ),
-                            );
-                          },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                  const SizedBox(height: 6),
+                  InkWell(
+                    onTap: () async {
+                      final now = DateTime.now();
+                      final picked = await showDatePicker(
+                        context: sheetContext,
+                        initialDate:
+                            DateTime.tryParse(treatmentDate ?? '') ?? now,
+                        firstDate: DateTime(now.year - 20),
+                        lastDate: now,
+                      );
+                      if (picked != null) {
+                        setState(() {
+                          treatmentDate = picked
+                              .toIso8601String()
+                              .split('T')
+                              .first;
+                        });
+                      }
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 14,
+                      ),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: AppColors.border),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.calendar_today_outlined, size: 16),
+                          const SizedBox(width: 8),
+                          Text(treatmentDate ?? l.pedigreeChooseDateHint),
+                        ],
                       ),
                     ),
-                    child: isSaving
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : Text(l.save),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 14),
+                  Text(
+                    l.pedigreeTreatmentTypeLabel,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: typeCtrl,
+                    decoration: InputDecoration(
+                      hintText: l.pedigreeTreatmentTypeHint,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    l.pedigreeDosageLabel,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: dosageCtrl,
+                    decoration: InputDecoration(
+                      hintText: l.pedigreeDosageHint,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    l.pedigreeMedicationNotesLabel,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: notesCtrl,
+                    maxLines: 3,
+                    decoration: InputDecoration(
+                      hintText: l.pedigreeMedicationNotesLabel,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 46,
+                    child: ElevatedButton(
+                      onPressed: isSaving
+                          ? null
+                          : () async {
+                              setState(() => isSaving = true);
+                              final succeeded = await cubit.save(
+                                id: initial?.id,
+                                payload: {
+                                  'treatment_date': treatmentDate,
+                                  'treatment_type': typeCtrl.text.trim(),
+                                  'dosage': dosageCtrl.text.trim(),
+                                  'notes': notesCtrl.text.trim(),
+                                },
+                              );
+                              if (!sheetContext.mounted) return;
+                              if (succeeded) {
+                                Navigator.pop(sheetContext);
+                                return;
+                              }
+                              setState(() => isSaving = false);
+                              ScaffoldMessenger.of(sheetContext).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    cubit.state.errorMessage ?? l.errorOccurred,
+                                  ),
+                                ),
+                              );
+                            },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: isSaving
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : Text(l.save),
+                    ),
+                  ),
+                ],
+              ),
             );
           },
         ),

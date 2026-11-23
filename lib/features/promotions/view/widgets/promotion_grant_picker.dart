@@ -139,6 +139,15 @@ class _PromotionGrantPickerState extends State<PromotionGrantPicker> {
                   color: AppColors.textSecondary,
                 ),
               ),
+              const SizedBox(height: 4),
+              Text(
+                l.discountNonStackableNote,
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+              ),
               const SizedBox(height: 8),
               _OptionTile(
                 label: l.noDiscountOptionLabel,

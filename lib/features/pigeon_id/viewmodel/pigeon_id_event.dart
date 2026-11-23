@@ -128,3 +128,8 @@ class PigeonIdPaymentMethodsChanged extends PigeonIdEvent {
   @override
   List<Object?> get props => [value];
 }
+
+/// Lists an already-saved bird in the fixed-price market.
+class PigeonIdPublishRequested extends PigeonIdEvent {
+  const PigeonIdPublishRequested();
+}

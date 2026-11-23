@@ -13,6 +13,7 @@ abstract class AuctionBoostsRemoteDataSource {
     required int auctionId,
     required int planId,
     required PlatformFile proofFile,
+    String? paymentMethod,
   });
 }
 
@@ -61,6 +62,7 @@ class RealAuctionBoostsRemoteDataSource
     required int auctionId,
     required int planId,
     required PlatformFile proofFile,
+    String? paymentMethod,
   }) async {
     if (proofFile.path == null) {
       throw Exception(
@@ -88,6 +90,7 @@ class RealAuctionBoostsRemoteDataSource
         'auction_id': auctionId,
         'plan_id': planId,
         'payment_proof': proofUrl,
+        'payment_method': ?paymentMethod,
       },
     );
     return AuctionBoostPurchaseModel.fromJson(

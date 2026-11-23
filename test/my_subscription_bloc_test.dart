@@ -26,7 +26,8 @@ SubscriptionModel _subscription({int id = 1, String status = 'active'}) =>
       },
       'pedigree_tier': {
         'id': 1, 'code': 't1', 'name': 'T1', 'template_limit': 5,
-        'bird_quota': 10, 'is_unlimited': false, 'price': '30',
+        'bird_quota': 10, 'is_template_unlimited': false,
+        'is_bird_unlimited': false, 'price': '30',
         'order': 1, 'is_active': true, 'created': '', 'modified': '',
       },
       'add_ons': [],
@@ -107,13 +108,14 @@ class _FakeSubscriptionsDataSource implements SubscriptionsRemoteDataSource {
     required List<int> templateIds,
     PlatformFile? proofFile,
     int? promotionGrantId,
+    String? paymentMethod,
   }) => throw UnimplementedError();
   @override
   Future<List<BackupSnapshotModel>> fetchBackups() => throw UnimplementedError();
   @override
   Future<BackupSnapshotModel> createBackup() => throw UnimplementedError();
   @override
-  Future<void> requestAddOn({required int addOnId, required String proofFilePath}) =>
+  Future<void> requestAddOn({required int addOnId, required String proofFilePath, String? paymentMethod}) =>
       throw UnimplementedError();
 }
 

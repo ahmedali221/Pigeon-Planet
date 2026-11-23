@@ -103,6 +103,7 @@ import '../../features/pedigrees/viewmodel/pedigree_tree_cubit.dart';
 import '../../features/pedigrees/viewmodel/pedigree_medications_cubit.dart';
 import '../../features/pedigrees/viewmodel/pedigree_certificate_cubit.dart';
 import '../../features/pedigrees/viewmodel/pedigree_birds_bloc.dart';
+import '../../features/pedigrees/viewmodel/loft_bird_counts_cubit.dart';
 import '../../features/chat/model/datasources/chat_remote_datasource.dart';
 import '../../features/chat/model/datasources/real_chat_remote_datasource.dart';
 import '../../features/chat/model/chat_repository.dart';
@@ -401,6 +402,7 @@ void setupDependencies() {
     () => PedigreeBirdsRepositoryImpl(sl()),
   );
   sl.registerFactory(() => PedigreeBirdsBloc(repository: sl()));
+  sl.registerFactory(() => LoftBirdCountsCubit(repository: sl()));
   sl.registerLazySingleton(() => PedigreeTreeCubit(sl()));
   sl.registerLazySingleton<PedigreeMedicationsRemoteDataSource>(
     () => RealPedigreeMedicationsRemoteDataSource(sl()),

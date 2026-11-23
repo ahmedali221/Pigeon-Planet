@@ -23,11 +23,17 @@ class ClockOrderStarted extends ClocksEvent {
   final int quantity;
   final String note;
   final int? promotionGrantId;
+  final int? paymentMethodId;
+  final String? proofUrl;
+  final String paymentNote;
   ClockOrderStarted({
     required this.clockId,
     this.quantity = 1,
     this.note = '',
     this.promotionGrantId,
+    this.paymentMethodId,
+    this.proofUrl,
+    this.paymentNote = '',
   });
 }
 

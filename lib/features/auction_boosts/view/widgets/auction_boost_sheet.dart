@@ -7,6 +7,7 @@ import 'package:pigeon_planet/core/di/injection.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 import 'package:pigeon_planet/core/widgets/file_source_sheet.dart';
 import 'package:pigeon_planet/core/widgets/price_text.dart';
+import '../../../point_purchases/view/widgets/platform_payment_method_picker.dart';
 import '../../model/auction_boost_models.dart';
 import '../../viewmodel/auction_boost_bloc.dart';
 import '../../viewmodel/auction_boost_event.dart';
@@ -46,22 +47,30 @@ class _AuctionBoostSheetContentState
     extends State<_AuctionBoostSheetContent> {
   int? _selectedPlanId;
   PlatformFile? _proofFile;
+  String? _paymentMethod;
+  bool _paymentMethodsAvailable = false;
+
+  bool get _canSubmit =>
+      _selectedPlanId != null &&
+      _proofFile != null &&
+      (!_paymentMethodsAvailable || _paymentMethod != null);
 
   Future<void> _pickProof() async {
     final file = await FileSourceSheet.show(
       context,
       allowedExtensions: ['jpg', 'jpeg', 'png', 'pdf'],
     );
-    if (file != null) setState(() => _proofFile = file);
+    if (file != null && mounted) setState(() => _proofFile = file);
   }
 
   void _submit(BuildContext context) {
-    if (_selectedPlanId == null || _proofFile == null) return;
+    if (!_canSubmit) return;
     context.read<AuctionBoostBloc>().add(
           AuctionBoostPurchaseSubmitted(
             auctionId: widget.auctionId,
             planId: _selectedPlanId!,
             proofFile: _proofFile!,
+            paymentMethod: _paymentMethod,
           ),
         );
   }
@@ -187,6 +196,15 @@ class _AuctionBoostSheetContentState
                         ),
                       ),
                     const SizedBox(height: 8),
+                    PlatformPaymentMethodPicker(
+                      selected: _paymentMethod,
+                      onSelected: (v) => setState(() => _paymentMethod = v),
+                      onAvailabilityResolved: (available) {
+                        if (mounted) {
+                          setState(() => _paymentMethodsAvailable = available);
+                        }
+                      },
+                    ),
                     OutlinedButton.icon(
                       onPressed: _pickProof,
                       icon: const Icon(Icons.attach_file_rounded, size: 18),
@@ -214,8 +232,7 @@ class _AuctionBoostSheetContentState
                       height: 48,
                       child: ElevatedButton(
                         onPressed:
-                            (_selectedPlanId == null ||
-                                    _proofFile == null ||
+                            (!_canSubmit ||
                                     state.status ==
                                         AuctionBoostStatus.requesting)
                                 ? null

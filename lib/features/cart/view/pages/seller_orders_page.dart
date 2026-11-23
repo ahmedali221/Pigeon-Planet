@@ -119,17 +119,24 @@ class _SellerOrdersPageState extends State<SellerOrdersPage> {
                             actioning: state.itemActioning,
                             onTap: filtered[i].orderId == null
                                 ? null
-                                : () => Navigator.push(
+                                : () {
+                                    // Read the bloc now — the route builder
+                                    // re-runs later with a possibly-dead
+                                    // context.
+                                    final cartBloc = context.read<CartBloc>();
+                                    final orderId = filtered[i].orderId!;
+                                    Navigator.push(
                                       context,
                                       MaterialPageRoute(
                                         builder: (_) => BlocProvider.value(
-                                          value: context.read<CartBloc>(),
+                                          value: cartBloc,
                                           child: OrderDetailPage(
-                                              orderId: filtered[i].orderId!,
+                                              orderId: orderId,
                                               isOwner: true),
                                         ),
                                       ),
-                                    ),
+                                    );
+                                  },
                           );
                         },
                       ),
@@ -305,7 +312,7 @@ class _SellerOrderItemCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  item.statusLabel,
+                  item.statusLabelFor(isSeller: true),
                   style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
@@ -315,8 +322,19 @@ class _SellerOrderItemCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
+          // Show the parent Order id ("طلب #<id>") — the same number the
+          // buyer sees and the dashboard searches by. The OrderItem id is
+          // internal and was being mistaken for the order number.
+          if (item.orderId != null)
+            Text(
+              l.orderNumber(item.orderId!),
+              style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary),
+            ),
           Text(
-            l.orderItemSummary(item.id, item.quantity),
+            l.quantityLabel(item.quantity),
             style: const TextStyle(
                 fontSize: 12, color: AppColors.textSecondary),
           ),

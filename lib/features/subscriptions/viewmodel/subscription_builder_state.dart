@@ -121,7 +121,7 @@ class SubscriptionBuilderState extends Equatable {
     final tier = selectedPedigreeTier;
     if (duration == null || tier == null) return false;
     if (duration.isTrial) return selectedTemplateIds.length == 1;
-    if (tier.isUnlimited) return true;
+    if (tier.isTemplateUnlimited) return true;
     final limit = tier.templateLimit ?? 0;
     return selectedTemplateIds.isNotEmpty &&
         selectedTemplateIds.length <= limit;

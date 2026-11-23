@@ -51,8 +51,9 @@ void main() {
         'code': 'basic',
         'name': 'Basic',
         'template_limit': 3,
+        'is_template_unlimited': false,
         'bird_quota': 10,
-        'is_unlimited': false,
+        'is_bird_unlimited': false,
         'price': '19.00',
         'currency': 'AED',
         'order': 1,
@@ -62,8 +63,9 @@ void main() {
       });
 
       expect(tier.templateLimit, 3);
+      expect(tier.isTemplateUnlimited, isFalse);
       expect(tier.birdQuota, 10);
-      expect(tier.isUnlimited, isFalse);
+      expect(tier.isBirdUnlimited, isFalse);
       expect(tier.priceValue, 19.0);
       expect(tier.currency, 'AED');
     });
@@ -74,8 +76,9 @@ void main() {
         'code': 'pro',
         'name': 'Pro',
         'template_limit': null,
+        'is_template_unlimited': true,
         'bird_quota': null,
-        'is_unlimited': true,
+        'is_bird_unlimited': true,
         'price': '99.00',
         'order': 2,
         'is_active': true,
@@ -84,8 +87,31 @@ void main() {
       });
 
       expect(tier.templateLimit, isNull);
+      expect(tier.isTemplateUnlimited, isTrue);
       expect(tier.birdQuota, isNull);
-      expect(tier.isUnlimited, isTrue);
+      expect(tier.isBirdUnlimited, isTrue);
+    });
+
+    test('parses a tier with unlimited templates but a capped bird quota', () {
+      final tier = PedigreeTierModel.fromJson({
+        'id': 7,
+        'code': 'templates-only',
+        'name': 'Templates only',
+        'template_limit': null,
+        'is_template_unlimited': true,
+        'bird_quota': 15,
+        'is_bird_unlimited': false,
+        'price': '49.00',
+        'order': 3,
+        'is_active': true,
+        'created': '',
+        'modified': '',
+      });
+
+      expect(tier.templateLimit, isNull);
+      expect(tier.isTemplateUnlimited, isTrue);
+      expect(tier.birdQuota, 15);
+      expect(tier.isBirdUnlimited, isFalse);
     });
   });
 
@@ -271,11 +297,11 @@ void main() {
     });
 
     group('hasUnlimitedBirdQuota', () {
-      test('true when the tier is flagged pedigree_unlimited', () {
+      test('pedigree_unlimited (template access) does not imply unlimited bird quota', () {
         final sub = SubscriptionModel.fromJson(
           baseJson(pedigreeUnlimited: true, remainingBirdQuota: 0),
         );
-        expect(sub.hasUnlimitedBirdQuota, isTrue);
+        expect(sub.hasUnlimitedBirdQuota, isFalse);
       });
 
       test('true when remaining_bird_quota is null (server did not cap it)', () {

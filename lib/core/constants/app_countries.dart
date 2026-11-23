@@ -108,7 +108,7 @@ class AppCountries {
     AppCountry(code: 'GA', name: 'الغابون', nameEn: 'Gabon', dialCode: '+241', flag: '🇬🇦'),
     AppCountry(code: 'GM', name: 'غامبيا', nameEn: 'Gambia', dialCode: '+220', flag: '🇬🇲'),
     AppCountry(code: 'GE', name: 'جورجيا', nameEn: 'Georgia', dialCode: '+995', flag: '🇬🇪'),
-    AppCountry(code: 'DE', name: 'ألمانيا', nameEn: 'Germany', dialCode: '+49', flag: '🇩🇪'),
+    AppCountry(code: 'DV', name: 'ألمانيا', nameEn: 'Germany', dialCode: '+49', flag: '🇩🇪'),
     AppCountry(code: 'GH', name: 'غانا', nameEn: 'Ghana', dialCode: '+233', flag: '🇬🇭'),
     AppCountry(code: 'GI', name: 'جبل طارق', nameEn: 'Gibraltar', dialCode: '+350', flag: '🇬🇮'),
     AppCountry(code: 'GR', name: 'اليونان', nameEn: 'Greece', dialCode: '+30', flag: '🇬🇷'),

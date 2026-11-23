@@ -115,6 +115,7 @@ class RealSubscriptionsRemoteDataSource
     required List<int> templateIds,
     PlatformFile? proofFile,
     int? promotionGrantId,
+    String? paymentMethod,
   }) async {
     String? proofUrl;
     if (proofFile != null && proofFile.path != null) {
@@ -137,6 +138,7 @@ class RealSubscriptionsRemoteDataSource
         'template_ids': templateIds,
         'payment_proof': ?proofUrl,
         'promotion_grant_id': ?promotionGrantId,
+        'payment_method': ?paymentMethod,
       },
     );
     return SubscriptionModel.fromJson(
@@ -195,6 +197,7 @@ class RealSubscriptionsRemoteDataSource
   Future<void> requestAddOn({
     required int addOnId,
     required String proofFilePath,
+    String? paymentMethod,
   }) async {
     final proofUrl = await CloudinaryService.uploadPaymentProof(proofFilePath);
     if (proofUrl == null) {
@@ -207,7 +210,11 @@ class RealSubscriptionsRemoteDataSource
     }
     await _dio.post(
       ApiConstants.subscriptionAddOnRequests,
-      data: {'add_on_id': addOnId, 'payment_proof': proofUrl},
+      data: {
+        'add_on_id': addOnId,
+        'payment_proof': proofUrl,
+        'payment_method': ?paymentMethod,
+      },
     );
   }
 }

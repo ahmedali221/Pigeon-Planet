@@ -6,7 +6,11 @@ class CartState extends Equatable {
   final CartStatus status;
   final CartModel? cart;
   final OrderModel? lastOrder;
-  final PlatformFile? checkoutProofFile;
+  // Keyed by sellerId — tracks the independent per-seller payment-proof
+  // submission flow on the order confirmation page.
+  final Map<int, bool> sellerProofSubmitting;
+  final Map<int, bool> sellerProofSubmitted;
+  final Map<int, String?> sellerProofError;
   final List<OrderModel> orders;
   final OrderModel? selectedOrder;
   final List<OrderItemModel> sellerOrderItems;
@@ -27,7 +31,9 @@ class CartState extends Equatable {
     this.status = CartStatus.initial,
     this.cart,
     this.lastOrder,
-    this.checkoutProofFile,
+    this.sellerProofSubmitting = const {},
+    this.sellerProofSubmitted = const {},
+    this.sellerProofError = const {},
     this.orders = const [],
     this.selectedOrder,
     this.sellerOrderItems = const [],
@@ -52,8 +58,10 @@ class CartState extends Equatable {
     CartStatus? status,
     CartModel? cart,
     OrderModel? lastOrder,
-    PlatformFile? checkoutProofFile,
-    bool clearCheckoutProof = false,
+    Map<int, bool>? sellerProofSubmitting,
+    Map<int, bool>? sellerProofSubmitted,
+    Map<int, String?>? sellerProofError,
+    bool clearSellerProofState = false,
     List<OrderModel>? orders,
     OrderModel? selectedOrder,
     bool clearSelectedOrder = false,
@@ -77,7 +85,15 @@ class CartState extends Equatable {
         status: status ?? this.status,
         cart: cart ?? this.cart,
         lastOrder: lastOrder ?? this.lastOrder,
-        checkoutProofFile: clearCheckoutProof ? null : (checkoutProofFile ?? this.checkoutProofFile),
+        sellerProofSubmitting: clearSellerProofState
+            ? const {}
+            : (sellerProofSubmitting ?? this.sellerProofSubmitting),
+        sellerProofSubmitted: clearSellerProofState
+            ? const {}
+            : (sellerProofSubmitted ?? this.sellerProofSubmitted),
+        sellerProofError: clearSellerProofState
+            ? const {}
+            : (sellerProofError ?? this.sellerProofError),
         orders: orders ?? this.orders,
         selectedOrder: clearSelectedOrder ? null : (selectedOrder ?? this.selectedOrder),
         sellerOrderItems: sellerOrderItems ?? this.sellerOrderItems,
@@ -99,7 +115,9 @@ class CartState extends Equatable {
 
   @override
   List<Object?> get props => [
-        status, cart, lastOrder, checkoutProofFile, orders, selectedOrder,
+        status, cart, lastOrder,
+        sellerProofSubmitting, sellerProofSubmitted, sellerProofError,
+        orders, selectedOrder,
         sellerOrderItems, ordersLoading, ordersLoadingMore, ordersHasMore,
         ordersCurrentPage, sellerItemsLoading, sellerItemsLoadingMore,
         sellerItemsHasMore, sellerItemsCurrentPage,

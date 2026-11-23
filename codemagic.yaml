@@ -1,0 +1,37 @@
+# Codemagic CI: builds the iOS app on a cloud Mac and uploads it to App Store Connect / TestFlight.
+# One-time setup in Codemagic UI (Team settings > Integrations > Developer Portal):
+#   add an App Store Connect API key and name the integration "PP App Store Connect".
+workflows:
+  ios-release:
+    name: iOS release (App Store)
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    integrations:
+      app_store_connect: PP App Store Connect
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.pigeonplanet.app
+    scripts:
+      - name: Get packages
+        script: flutter pub get
+      - name: Install pods
+        script: find . -name "Podfile" -execdir pod install --repo-update \;
+      - name: Apply signing profiles
+        script: xcode-project use-profiles
+      - name: Build IPA
+        script: |
+          # BUILD_NUMBER = Codemagic's build counter, so every upload gets a new iOS build number.
+          flutter build ipa --release \
+            --build-number=$BUILD_NUMBER \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

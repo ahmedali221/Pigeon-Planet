@@ -107,6 +107,20 @@ class AuthProfileSwitchFailureAcknowledged extends AuthEvent {
   const AuthProfileSwitchFailureAcknowledged();
 }
 
+/// Patches the in-memory session user's avatar after a successful photo
+/// upload — the avatar shown around the app (e.g. the Home top bar) comes
+/// from the JWT claim captured at login/profile-switch, which doesn't
+/// refresh itself until the access token is reissued, so without this the
+/// new photo wouldn't appear anywhere outside the Profile page until then.
+class AuthAvatarUpdated extends AuthEvent {
+  final String avatarUrl;
+
+  const AuthAvatarUpdated(this.avatarUrl);
+
+  @override
+  List<Object?> get props => [avatarUrl];
+}
+
 class AuthLogoutRequested extends AuthEvent {
   const AuthLogoutRequested();
 }

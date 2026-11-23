@@ -239,6 +239,11 @@ class BreederProfilePage extends StatelessWidget {
                                   ? NetworkImage(seller.avatarUrl!)
                                         as ImageProvider
                                   : null,
+                              onBackgroundImageError:
+                                  (seller.avatarUrl != null &&
+                                      seller.avatarUrl!.isNotEmpty)
+                                  ? (_, _) {}
+                                  : null,
                               child:
                                   (seller.avatarUrl == null ||
                                       seller.avatarUrl!.isEmpty)
@@ -708,10 +713,7 @@ class _RoomContentTabs extends StatelessWidget {
         AppLocalizations.of(context).fixedPriceBirds,
       ),
       if (otherRoomsCount > 0)
-        (
-          RoomContentTab.otherRooms,
-          AppLocalizations.of(context).otherRoomsTab,
-        ),
+        (RoomContentTab.otherRooms, AppLocalizations.of(context).otherRoomsTab),
     ];
     return BlocBuilder<RoomBloc, RoomState>(
       buildWhen: (p, c) => p.selectedTab != c.selectedTab,
@@ -908,6 +910,31 @@ class _RoomAuctionTile extends StatelessWidget {
                         color: AppColors.primary,
                         fontWeight: FontWeight.w600,
                       ),
+                    )
+                  // Silent auctions mask current_price, but the starting
+                  // price stays public (same value shown on the detail page).
+                  else if (auction.items.isNotEmpty)
+                    Row(
+                      children: [
+                        Text(
+                          '${AppLocalizations.of(context).startingPriceLabel}: ',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        Flexible(
+                          child: DualPriceText(
+                            auction.items.first.startingPrice,
+                            auction.currency,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
                     )
                   else
                     Text(
@@ -1148,6 +1175,10 @@ class _OtherRoomTile extends StatelessWidget {
               backgroundImage:
                   (room.avatarUrl != null && room.avatarUrl!.isNotEmpty)
                   ? NetworkImage(room.avatarUrl!)
+                  : null,
+              onBackgroundImageError:
+                  (room.avatarUrl != null && room.avatarUrl!.isNotEmpty)
+                  ? (_, _) {}
                   : null,
               child: (room.avatarUrl == null || room.avatarUrl!.isEmpty)
                   ? Icon(Icons.storefront_outlined, color: AppColors.primary)

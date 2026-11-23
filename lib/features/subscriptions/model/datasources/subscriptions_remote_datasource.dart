@@ -54,6 +54,7 @@ abstract class SubscriptionsRemoteDataSource {
     required List<int> templateIds,
     PlatformFile? proofFile,
     int? promotionGrantId,
+    String? paymentMethod,
   });
 
   /// Cancels a still-pending own subscription request.
@@ -75,5 +76,9 @@ abstract class SubscriptionsRemoteDataSource {
   /// which always builds/replaces the whole subscription. Requires an
   /// active subscription to attach to; the caller is expected to have
   /// checked that already.
-  Future<void> requestAddOn({required int addOnId, required String proofFilePath});
+  Future<void> requestAddOn({
+    required int addOnId,
+    required String proofFilePath,
+    String? paymentMethod,
+  });
 }

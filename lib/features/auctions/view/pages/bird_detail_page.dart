@@ -4,11 +4,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/currency/currency_cubit.dart';
 import '../../../../../core/di/injection.dart';
+import '../../../../../core/error/failures.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../../core/widgets/price_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../cart/view/pages/cart_page.dart';
 import '../../../cart/viewmodel/cart_bloc.dart';
+import '../../../pigeon_id/model/bird_edit_request_model.dart';
 import '../../../pigeon_id/model/pigeon_model.dart';
 import '../../../pigeon_id/model/pigeon_repository.dart';
 import '../../../pigeon_id/view/pages/pigeon_id_card_page.dart';
@@ -42,6 +44,50 @@ class _BirdDetailPageState extends State<BirdDetailPage> {
   int _currentImage = 0;
   bool _isFavorite = false;
   bool _isDeleting = false;
+  bool _isOpeningEdit = false;
+  bool _isCancellingEditRequest = false;
+
+  /// Full bird from the API (payment methods, status, approximate price) —
+  /// [BirdSummaryModel] lacks those, and editing without them would wipe them.
+  PigeonModel? _fullBird;
+  BirdEditRequestModel? _editRequest;
+
+  bool get _tracksEditRequests => widget.isOwner && widget.bird.isMarketListed;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.isOwner) _loadFullBird();
+    if (_tracksEditRequests) _loadEditRequest();
+  }
+
+  Future<PigeonModel?> _loadFullBird() async {
+    final result = await sl<PigeonRepository>().fetchBird(widget.bird.id);
+    final bird = result.fold((_) => null, (b) => b);
+    if (mounted && bird != null) setState(() => _fullBird = bird);
+    return bird;
+  }
+
+  Future<void> _loadEditRequest() async {
+    final result =
+        await sl<PigeonRepository>().fetchLatestEditRequest(widget.bird.id);
+    if (!mounted) return;
+    result.fold((_) {}, (r) => setState(() => _editRequest = r));
+  }
+
+  Future<void> _cancelEditRequest() async {
+    setState(() => _isCancellingEditRequest = true);
+    final result =
+        await sl<PigeonRepository>().cancelEditRequest(widget.bird.id);
+    if (!mounted) return;
+    setState(() => _isCancellingEditRequest = false);
+    result.fold(
+      (f) => ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(f.message), backgroundColor: AppColors.error),
+      ),
+      (_) => setState(() => _editRequest = null),
+    );
+  }
 
   Map<String, dynamic> _buildData(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -59,8 +105,6 @@ class _BirdDetailPageState extends State<BirdDetailPage> {
       'hasHealthGuarantee': true,
       'price': bird.price,
       'currency': bird.currency,
-      'liveViewers': 0,
-      'todayRequests': 0,
       // Ratings/reviews are intentionally hidden for now.
       // 'rating': 0.0,
       // 'reviewCount': 0,
@@ -71,13 +115,14 @@ class _BirdDetailPageState extends State<BirdDetailPage> {
       'color': 0xFF3E7B52,
       'ringNumber': bird.ringNumber,
       'gender': bird.gender,
-      'approximatePrice': bird.approximatePrice != null
-          ? context.dualPriceString(bird.approximatePrice!, bird.currency)
-          : null,
     };
   }
 
   PigeonModel _toPigeonModel() {
+    final full = _fullBird;
+    if (full != null) {
+      return full.copyWith(qrPayloadUrl: widget.bird.qrPayloadUrl);
+    }
     final b = widget.bird;
     PigeonGender gender;
     switch (b.gender) {
@@ -156,12 +201,25 @@ class _BirdDetailPageState extends State<BirdDetailPage> {
     if (!mounted) return;
     setState(() => _isDeleting = false);
     result.fold(
-      (failure) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(failure.message),
-          backgroundColor: AppColors.error,
-        ),
-      ),
+      (failure) {
+        // A 400/403 here is the backend's sale/listing lock: tell the
+        // seller plainly and point them to support, not a passing snackbar.
+        if (failure is ValidationFailure || failure is ForbiddenFailure) {
+          showSupportLockDialog(
+            context,
+            message: failure.message.isNotEmpty
+                ? failure.message
+                : l.birdDeleteLockedNote,
+          );
+          return;
+        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(failure.message),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      },
       (_) {
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
@@ -174,15 +232,26 @@ class _BirdDetailPageState extends State<BirdDetailPage> {
     );
   }
 
-  void _openEdit(BuildContext context) {
-    if (widget.bird.isMarketListed) {
-      showSupportLockDialog(
-        context,
-        message: AppLocalizations.of(context).marketBirdLockedAfterListingNote,
-      );
-      return;
+  /// A market-listed bird opens the same form, but saving sends an
+  /// admin-reviewed edit request instead of changing the live listing.
+  Future<void> _openEdit(BuildContext context) async {
+    if (_fullBird == null) {
+      setState(() => _isOpeningEdit = true);
+      await _loadFullBird();
+      if (!context.mounted) return;
+      setState(() => _isOpeningEdit = false);
+      if (_fullBird == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context).errorOccurred),
+            backgroundColor: AppColors.error,
+          ),
+        );
+        return;
+      }
     }
-    Navigator.push(
+    if (!context.mounted) return;
+    final sent = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
         builder: (_) => BlocProvider(
@@ -191,6 +260,7 @@ class _BirdDetailPageState extends State<BirdDetailPage> {
         ),
       ),
     );
+    if (sent == true && _tracksEditRequests) _loadEditRequest();
   }
 
   bool _hasCartBloc(BuildContext context) {
@@ -229,9 +299,18 @@ class _BirdDetailPageState extends State<BirdDetailPage> {
                     onPressed: () => _openDigitalId(context),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.edit_rounded, color: Colors.white),
+                    icon: _isOpeningEdit
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(Icons.edit_rounded, color: Colors.white),
                     tooltip: l.edit,
-                    onPressed: () => _openEdit(context),
+                    onPressed: _isOpeningEdit ? null : () => _openEdit(context),
                   ),
                   IconButton(
                     icon: _isDeleting
@@ -264,6 +343,12 @@ class _BirdDetailPageState extends State<BirdDetailPage> {
                 imageUrls: widget.bird.imageUrls,
                 videoUrl: widget.bird.videoUrl,
               ),
+              if (_tracksEditRequests && _editRequest != null)
+                _EditRequestBanner(
+                  request: _editRequest!,
+                  isCancelling: _isCancellingEditRequest,
+                  onCancel: _cancelEditRequest,
+                ),
               AuctionBirdInfoSection(data: d),
               // Verification badges (certified pedigree / DNA / health
               // guarantee) hidden — the source fields were hardcoded to
@@ -412,56 +497,6 @@ class _BirdPriceSectionState extends State<_BirdPriceSection> {
 
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Text('👥', style: TextStyle(fontSize: 12)),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
-                              l.liveViewersCount(widget.data['liveViewers']),
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: AppColors.textSecondary,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Text('🔥', style: TextStyle(fontSize: 12)),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
-                              l.todayRequestsCount(widget.data['todayRequests']),
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: AppColors.textSecondary,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 12),
-
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
                 child: SizedBox(
                   width: double.infinity,
                   height: 50,
@@ -512,35 +547,7 @@ class _BirdPriceSectionState extends State<_BirdPriceSection> {
                 ),
               ),
 
-              const SizedBox(height: 10),
-
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-                child: Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 4,
-                  children: [
-                    Text(
-                      l.freeDelivery,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    const Text(
-                      '|',
-                      style: TextStyle(color: AppColors.border, fontSize: 11),
-                    ),
-                    Text(
-                      l.cashOnDelivery,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              const SizedBox(height: 14),
             ],
           ),
         ),
@@ -579,6 +586,79 @@ class _BirdPriceDisplay extends StatelessWidget {
     return Text(
       state.formatIn(amount, currency, isArabic: isArabic),
       style: style,
+    );
+  }
+}
+
+// ── Edit request status (owner, market-listed bird) ──────────────────────────
+class _EditRequestBanner extends StatelessWidget {
+  final BirdEditRequestModel request;
+  final bool isCancelling;
+  final VoidCallback onCancel;
+
+  const _EditRequestBanner({
+    required this.request,
+    required this.isCancelling,
+    required this.onCancel,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final String message;
+    final Color color;
+    final IconData icon;
+    if (request.isPending) {
+      message = l.birdEditRequestPendingNote;
+      color = AppColors.pending;
+      icon = Icons.hourglass_top_rounded;
+    } else if (request.isRejected) {
+      message = request.rejectionReason.isNotEmpty
+          ? l.birdEditRequestRejectedWithReason(request.rejectionReason)
+          : l.birdEditRequestRejectedNote;
+      color = AppColors.error;
+      icon = Icons.cancel_outlined;
+    } else {
+      return const SizedBox.shrink();
+    }
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: color, size: 20),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message,
+              textAlign: TextAlign.start,
+              style: const TextStyle(
+                fontSize: 13,
+                height: 1.4,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+          if (request.isPending)
+            isCancelling
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : TextButton(
+                    onPressed: onCancel,
+                    child: Text(l.birdEditRequestCancel),
+                  ),
+        ],
+      ),
     );
   }
 }

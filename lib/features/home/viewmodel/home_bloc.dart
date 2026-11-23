@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:flutter/foundation.dart';
+
 import '../../../core/currency/currency_cubit.dart';
+import '../../../core/locale/locale_service.dart';
 import '../../auctions/model/auction_model.dart';
 import '../../auctions/model/auctions_repository.dart';
 import '../../auctions/model/bird_summary_model.dart';
@@ -38,6 +41,12 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   final CurrencyCubit _currencyCubit;
   late final StreamSubscription<AppNotificationsState> _notificationsSub;
   late final StreamSubscription<bool> _activationSub;
+
+  // Remembers the isSeller flag from the last HomeStarted/HomeRefreshRequested
+  // so the locale listener below can re-fire a refresh with the right scope —
+  // the locale notifier carries no isSeller info of its own.
+  bool _lastIsSeller = false;
+  late final VoidCallback _localeListener;
 
   // Bumped on every HomeStarted/HomeRefreshRequested. Lets an in-flight load
   // detect that a newer one has superseded it and stop emitting — otherwise
@@ -77,12 +86,21 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     _activationSub = _activationCubit.stream.listen(
       (isPending) => add(_ActivationUpdated(isPending)),
     );
+    // Backend-localized content (notification titles, time hints, etc. in
+    // the already-fetched summary) doesn't update itself when the user
+    // switches app language — only a fresh request with the new
+    // Accept-Language header returns it in the new language. Re-fetch on
+    // every locale change so stats/notifications don't keep showing the
+    // previous language after a mid-session switch.
+    _localeListener = () => add(HomeRefreshRequested(isSeller: _lastIsSeller));
+    LocaleService.notifier.addListener(_localeListener);
   }
 
   @override
   Future<void> close() {
     _notificationsSub.cancel();
     _activationSub.cancel();
+    LocaleService.notifier.removeListener(_localeListener);
     return super.close();
   }
 
@@ -99,6 +117,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
 
   Future<void> _onStarted(HomeEvent event, Emitter<HomeState> emit) async {
     final isSeller = event.isSeller;
+    _lastIsSeller = isSeller;
     final generation = ++_loadGeneration;
     bool isCurrent() => generation == _loadGeneration;
 

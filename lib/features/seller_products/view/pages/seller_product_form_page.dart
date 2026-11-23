@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../../core/constants/app_colors.dart';
+import '../../../../../core/currency/price_field_label.dart';
 import '../../../../../core/di/injection.dart';
 import '../../../../../core/services/permission_service.dart';
 import '../../../../../core/services/cloudinary_service.dart';
@@ -179,7 +180,8 @@ class _SellerProductFormPageState extends State<SellerProductFormPage> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _SectionLabel(AppLocalizations.of(context).alsarJM),
+                              _SectionLabel(priceFieldLabel(context,
+                                  currency: widget.product?.currency)),
                               SizedBox(height: 8),
                               _Field(
                                 controller: _priceCtrl,
@@ -404,6 +406,17 @@ class _SellerProductFormPageState extends State<SellerProductFormPage> {
   Future<void> _submit(BuildContext context) async {
     if (!_formKey.currentState!.validate()) return;
 
+    if (nonEmptyPaymentMethods(_paymentMethods).isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+              AppLocalizations.of(context).pleaseSelectAtLeastOnePaymentMethod),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
+
     final bloc = context.read<SellerProductsBloc>();
     setState(() => _isUploading = true);
 
@@ -424,6 +437,10 @@ class _SellerProductFormPageState extends State<SellerProductFormPage> {
     setState(() => _isUploading = false);
 
     if (widget.isEdit) {
+      final newCount = int.parse(_countCtrl.text.trim());
+      // Restocking a sold-out product must bring it back to the market.
+      final effectiveStatus =
+          (newCount > 0 && _selectedStatus == 'sold') ? 'available' : _selectedStatus;
       bloc.add(SellerProductUpdateRequested(
         id: widget.product!.id,
         category: widget.product!.category,
@@ -431,9 +448,9 @@ class _SellerProductFormPageState extends State<SellerProductFormPage> {
           title: title,
           description: _descCtrl.text.trim(),
           price: _priceCtrl.text.trim(),
-          count: int.parse(_countCtrl.text.trim()),
+          count: newCount,
           isMarketListed: _isMarketListed,
-          status: _selectedStatus,
+          status: effectiveStatus,
           imageUrls: imageUrls,
           paymentMethods: nonEmptyPaymentMethods(_paymentMethods),
         ),

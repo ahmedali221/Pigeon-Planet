@@ -67,7 +67,7 @@ class PedigreeTemplatePickerPage extends StatelessWidget {
   }
 }
 
-class _PedigreeTemplatePickerView extends StatelessWidget {
+class _PedigreeTemplatePickerView extends StatefulWidget {
   final int subjectBirdId;
   final int generationDepth;
   final CertificateOwner? owner;
@@ -81,6 +81,24 @@ class _PedigreeTemplatePickerView extends StatelessWidget {
     required this.birdImageUrl,
     required this.onTemplateSelected,
   });
+
+  @override
+  State<_PedigreeTemplatePickerView> createState() =>
+      _PedigreeTemplatePickerViewState();
+}
+
+class _PedigreeTemplatePickerViewState
+    extends State<_PedigreeTemplatePickerView> {
+  /// The highlighted card (green border + filled select button). Defaults
+  /// to the first template until the user previews another one.
+  int? _focusedPdfId;
+
+  int get subjectBirdId => widget.subjectBirdId;
+  int get generationDepth => widget.generationDepth;
+  CertificateOwner? get owner => widget.owner;
+  String? get birdImageUrl => widget.birdImageUrl;
+  ValueChanged<PedigreeReportTemplate> get onTemplateSelected =>
+      widget.onTemplateSelected;
 
   void _openSubscription(BuildContext context) {
     Navigator.push(
@@ -134,13 +152,9 @@ class _PedigreeTemplatePickerView extends StatelessWidget {
           return Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-                child: Text(
-                  l.pedigreeChooseTemplateHint,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: AppColors.textSecondary,
-                  ),
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                child: _PreviewHintBanner(
+                  message: l.pedigreeChooseTemplateHint,
                 ),
               ),
               Padding(
@@ -161,19 +175,24 @@ class _PedigreeTemplatePickerView extends StatelessWidget {
                 child: ListView.separated(
                   padding: const EdgeInsets.all(16),
                   itemCount: state.templates.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 10),
+                  separatorBuilder: (_, _) => const SizedBox(height: 16),
                   itemBuilder: (context, index) {
                     final template = state.templates[index];
                     final allowed = state.allowsTemplate(template.pdfId);
                     final preview = state.previews[template.pdfId];
+                    final focusedId =
+                        _focusedPdfId ?? state.templates.first.pdfId;
                     return _TemplateListTile(
                       template: template,
                       requestedGenerationDepth: generationDepth,
                       allowed: allowed,
+                      highlighted: template.pdfId == focusedId,
                       preview: preview,
                       onAction: allowed
                           ? () => onTemplateSelected(template)
                           : () => _openSubscription(context),
+                      onFocus: () =>
+                          setState(() => _focusedPdfId = template.pdfId),
                       onExpand: () => context
                           .read<PedigreeCertificateCubit>()
                           .ensurePreviewLoaded(
@@ -193,6 +212,59 @@ class _PedigreeTemplatePickerView extends StatelessWidget {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// Header hint explaining the two tap targets on each card: the eye
+/// previews, the "tap to select" pill selects.
+class _PreviewHintBanner extends StatelessWidget {
+  final String message;
+
+  const _PreviewHintBanner({required this.message});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.primaryLight,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.touch_app_rounded,
+            color: AppColors.primary,
+            size: 20,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.visibility_rounded,
+              color: AppColors.primaryDark,
+              size: 16,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -284,18 +356,21 @@ class _NoSubscriptionBanner extends StatelessWidget {
   }
 }
 
-/// One row = one declared state at a glance: title, supported generations,
-/// allowed/locked status. Collapsed by default. Two separate tap targets:
-/// the row itself fires [onAction] immediately (select/subscribe, same as
-/// before), while the small chevron button toggles the row open/closed and
-/// lazily fetches its layout preview the first time it's expanded (real
-/// bird data when entitled, sample data otherwise).
+/// One card = title, supported generations, allowed/locked status. Layout
+/// (RTL): "tap to select" pill on the start side, text in the middle, round
+/// eye preview button on the end side. Collapsed by default. Two separate
+/// tap targets: the pill fires [onAction] (select/subscribe), while the eye
+/// toggles the inline preview and lazily fetches it the first time (real
+/// bird data when entitled, sample data otherwise). [highlighted] paints the
+/// green border + filled pill.
 class _TemplateListTile extends StatefulWidget {
   final PedigreeReportTemplate template;
   final int requestedGenerationDepth;
   final bool allowed;
+  final bool highlighted;
   final TemplatePreview? preview;
   final VoidCallback onAction;
+  final VoidCallback onFocus;
   final VoidCallback onExpand;
   final VoidCallback onRetryPreview;
 
@@ -303,8 +378,10 @@ class _TemplateListTile extends StatefulWidget {
     required this.template,
     required this.requestedGenerationDepth,
     required this.allowed,
+    required this.highlighted,
     required this.preview,
     required this.onAction,
+    required this.onFocus,
     required this.onExpand,
     required this.onRetryPreview,
   });
@@ -365,6 +442,7 @@ class _TemplateListTileState extends State<_TemplateListTile> {
   void _toggleExpanded() {
     final expanding = !_expanded;
     setState(() => _expanded = expanding);
+    widget.onFocus();
     if (expanding) widget.onExpand();
   }
 
@@ -372,39 +450,44 @@ class _TemplateListTileState extends State<_TemplateListTile> {
   Widget build(BuildContext context) {
     final template = widget.template;
     final allowed = widget.allowed;
+    final highlighted = widget.highlighted;
     final title = template.displayTitle;
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: allowed
-                ? AppColors.primary.withValues(alpha: 0.3)
-                : AppColors.border,
-          ),
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      decoration: BoxDecoration(
+        color: highlighted ? _kHighlightBg : Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: highlighted ? AppColors.primaryDark : _kCardBorder,
+          width: highlighted ? 1.5 : 1,
         ),
-        clipBehavior: Clip.antiAlias,
+        boxShadow: [
+          BoxShadow(
+            color: (highlighted ? AppColors.primaryDark : Colors.black)
+                .withValues(alpha: highlighted ? 0.10 : 0.03),
+            blurRadius: highlighted ? 14 : 8,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        type: MaterialType.transparency,
         child: Column(
           children: [
             InkWell(
-              // Tapping the tile itself proceeds immediately (same as
-              // before): entitled -> select this template; locked -> open
-              // the subscription page. Only the chevron button below
-              // expands/collapses the inline preview — the two are
-              // deliberately separate tap targets, not the same one.
-              onTap: widget.onAction,
+              // Tapping the card body only highlights it; the pill selects
+              // (or opens subscription when locked) and the eye previews —
+              // deliberately separate tap targets.
+              onTap: widget.onFocus,
               child: Padding(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsetsDirectional.fromSTEB(14, 18, 18, 18),
                 child: Row(
                   children: [
-                    Icon(
-                      allowed
-                          ? Icons.check_circle_rounded
-                          : Icons.lock_outline_rounded,
-                      color: allowed ? AppColors.primary : AppColors.textHint,
-                      size: 22,
+                    _SelectPill(
+                      allowed: allowed,
+                      filled: highlighted,
+                      onTap: widget.onAction,
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -415,19 +498,21 @@ class _TemplateListTileState extends State<_TemplateListTile> {
                             title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.start,
                             style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
                               color: allowed
-                                  ? AppColors.textPrimary
+                                  ? _kTitleColor
                                   : AppColors.textSecondary,
                             ),
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: 4),
                           Text(
                             _generationsLabel(),
+                            textAlign: TextAlign.start,
                             style: const TextStyle(
-                              fontSize: 11.5,
+                              fontSize: 13,
                               color: AppColors.textSecondary,
                             ),
                           ),
@@ -459,24 +544,10 @@ class _TemplateListTileState extends State<_TemplateListTile> {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    InkWell(
+                    const SizedBox(width: 12),
+                    _PreviewEyeButton(
+                      expanded: _expanded,
                       onTap: _toggleExpanded,
-                      borderRadius: BorderRadius.circular(16),
-                      child: Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.08),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          _expanded
-                              ? Icons.keyboard_arrow_up_rounded
-                              : Icons.keyboard_arrow_down_rounded,
-                          color: AppColors.primary,
-                          size: 22,
-                        ),
-                      ),
                     ),
                   ],
                 ),
@@ -488,6 +559,104 @@ class _TemplateListTileState extends State<_TemplateListTile> {
                 onRetry: widget.onRetryPreview,
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+// Card palette for the template picker design (no matching app-wide token).
+const Color _kTitleColor = Color(0xFF1B2B3A);
+const Color _kCardBorder = Color(0xFFE6EBEF);
+const Color _kHighlightBg = Color(0xFFF6FBF7);
+const Color _kEyeCircleBg = Color(0xFFE4F4E7);
+
+/// "Tap to select" pill on the start side of each card. Filled dark green
+/// on the highlighted card, light green otherwise; locked templates show a
+/// subscribe variant instead.
+class _SelectPill extends StatelessWidget {
+  final bool allowed;
+  final bool filled;
+  final VoidCallback onTap;
+
+  const _SelectPill({
+    required this.allowed,
+    required this.filled,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final Color bg;
+    final Color fg;
+    if (!allowed) {
+      bg = filled ? AppColors.orange : AppColors.orangeLight;
+      fg = filled ? Colors.white : AppColors.orange;
+    } else {
+      bg = filled ? AppColors.primaryDark : AppColors.primaryLight;
+      fg = filled ? Colors.white : AppColors.primaryDark;
+    }
+    return Material(
+      color: bg,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (!allowed) ...[
+                Icon(Icons.lock_outline_rounded, color: fg, size: 14),
+                const SizedBox(width: 4),
+              ],
+              Text(
+                allowed
+                    ? localizedText(ar: 'اضغط للاختيار', en: 'Tap to select')
+                    : localizedText(ar: 'اشترك للاختيار', en: 'Subscribe'),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: fg,
+                ),
+              ),
+              const SizedBox(width: 6),
+              // chevron_right flips to "<" in RTL — points "forward".
+              Icon(Icons.chevron_right_rounded, color: fg, size: 18),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Large round eye button on the end side — toggles the inline preview.
+class _PreviewEyeButton extends StatelessWidget {
+  final bool expanded;
+  final VoidCallback onTap;
+
+  const _PreviewEyeButton({required this.expanded, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: _kEyeCircleBg,
+      shape: const CircleBorder(),
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const CircleBorder(),
+        child: SizedBox(
+          width: 72,
+          height: 72,
+          child: Icon(
+            expanded
+                ? Icons.visibility_off_rounded
+                : Icons.visibility_rounded,
+            color: AppColors.primaryDark,
+            size: 32,
+          ),
         ),
       ),
     );

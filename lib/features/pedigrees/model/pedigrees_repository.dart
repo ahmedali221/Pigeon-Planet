@@ -58,6 +58,29 @@ abstract class PedigreesRepository {
     required int generation,
   });
 
+  Future<Either<Failure, Map<String, String>>> fetchBirdReportStyle(
+    int birdId,
+  );
+
+  Future<Either<Failure, Map<String, String>>> saveBirdReportStyle(
+    int birdId,
+    Map<String, String> style,
+  );
+
+  Future<Either<Failure, Map<int, Map<String, String>>>> fetchBirdCardStyles(
+    List<int> birdIds,
+  );
+
+  Future<Either<Failure, Map<String, String>>> saveBirdCardStyle(
+    int birdId,
+    Map<String, String> style,
+  );
+
   Future<Either<Failure, List<PedigreeGeneratedCertificateModel>>>
   fetchGeneratedCertificates({int? birdId});
+
+  Future<Either<Failure, Uint8List>> replayCertificate({
+    required int birdId,
+    int? certificateId,
+  });
 }

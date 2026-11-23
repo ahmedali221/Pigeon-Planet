@@ -3,10 +3,11 @@ class ApiConstants {
 
   //   static const String baseUrl = 'http://10.0.2.2:8000/api'; // TEMP: local demo
   // static const String baseUrl = 'http://192.168.1.36:8000/api';   // real device (same Wi-Fi)
-  // static const String baseUrl = 'http://127.0.0.1:8000/api';
+  // static const String baseUrl = 'http://127.0.0.1:8000/api'; // TEMP: Playwright QA run, revert before done
   // static const String baseUrl = 'https://ppw-api.vercel.app/api';
   // static const String baseUrl = 'http://72.61.110.101:8010/api';
-  static const String baseUrl = 'http://34.68.71.154/api';
+  static const String baseUrl = 'https://api.pigeon-planet.com/api';
+  //   static const String baseUrl = 'http://34.68.71.154/api';
 
   // ── Auth ──────────────────────────────────────────────────────────────────
   static const String login = '/auth/login/';
@@ -77,6 +78,7 @@ class ApiConstants {
   // ── Assets ────────────────────────────────────────────────────────────────
   static const String birds = '/assets/birds/';
   static String birdDetail(int id) => '/assets/birds/$id/';
+  static String birdEditRequest(int id) => '/assets/birds/$id/edit-request/';
   static String publicBird(String publicId) =>
       '/assets/birds/public/$publicId/';
   static const String supplies = '/assets/supplies/';
@@ -147,7 +149,9 @@ class ApiConstants {
   static const String sellerRatings = '/seller-ratings/';
   static const String customerRatings = '/customer-ratings/';
   static const String assetComments = '/asset-comments/';
+  static String assetCommentDetail(int id) => '/asset-comments/$id/';
   static const String sellerComments = '/seller-comments/';
+  static String sellerCommentDetail(int id) => '/seller-comments/$id/';
   static const String customerComments = '/customer-comments/';
 
   // ── Orders ────────────────────────────────────────────────────────────────
@@ -268,9 +272,17 @@ class ApiConstants {
       '/pedigrees/documents/$id/review/';
   // Private profile-owned pedigree bird graph (independent from assets.Bird).
   static const String pedigreeBirds = '/pedigrees/birds/';
+  static const String pedigreeBirdCounts = '/pedigrees/birds/counts/';
   static const String pedigreeBirdUploadAccess =
       '/pedigrees/birds/upload-access/';
   static String pedigreeBirdDetail(int id) => '/pedigrees/birds/$id/';
+  // Saved certificate card colors/shapes for one bird (GET/PUT).
+  static String pedigreeBirdReportStyle(int id) =>
+      '/pedigrees/birds/$id/report-style/';
+  // One bird's own card colors (GET/PUT), and many birds' at once (?ids=).
+  static String pedigreeBirdCardStyle(int id) =>
+      '/pedigrees/birds/$id/card-style/';
+  static const String pedigreeBirdCardStyles = '/pedigrees/birds/card-styles/';
   // Treatment/medication history for the owner's loft.
   static const String pedigreeMedications = '/pedigrees/medications/';
   static String pedigreeMedicationDetail(int id) =>
@@ -282,6 +294,10 @@ class ApiConstants {
       '/pedigrees/templates/$shape/style-parameters/';
   static const String pedigreeGenerate = '/pedigrees/generate/';
   static const String pedigreeGeneratedCertificates = '/pedigrees/generated/';
+  // Free re-render of a bird's already-generated certificate — no quota
+  // charge, unlike pedigreeGenerate.
+  static String pedigreeBirdCertificate(int birdId) =>
+      '/pedigrees/birds/$birdId/certificate/';
 
   // ── Subscriptions (build-your-own pedigree subscription) ─────────────────
   static const String subscriptionDurationPlans =
@@ -315,6 +331,8 @@ class ApiConstants {
       '/clocks/agent-requests/$id/approve/';
   static String agentRequestReject(int id) =>
       '/clocks/agent-requests/$id/reject/';
+  static String agentRequestRevoke(int id) =>
+      '/clocks/agent-requests/$id/revoke/';
 
   static const String favorites = '/favorites/';
   static String favoriteDetail(int id) => '/favorites/$id/';

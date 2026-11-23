@@ -136,15 +136,17 @@ class _EditRoomPageState extends State<EditRoomPage> {
                               ),
                             ))
                         .toList(),
-                    onChanged: (val) {
-                      if (val == null) return;
-                      setState(() {
-                        _selectedCountry = val;
-                        _selectedCurrency =
-                            ProfileModel.countryCurrency[val] ??
-                            _selectedCurrency;
-                      });
-                    },
+                    // Country is account-wide and locked after signup —
+                    // only an admin can change it.
+                    onChanged: null,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    localizedText(
+                      ar: 'لا يمكن تغيير الدولة أو العملة بعد التسجيل. للتغيير تواصل مع الإدارة.',
+                      en: 'Country and currency cannot be changed after signup. Contact support to change them.',
+                    ),
+                    style: const TextStyle(fontSize: 12, color: Colors.grey),
                   ),
                   const SizedBox(height: 32),
                   SizedBox(

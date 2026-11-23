@@ -35,7 +35,12 @@ class BuilderQuoteRequested extends SubscriptionBuilderEvent {}
 class BuilderSubmitRequested extends SubscriptionBuilderEvent {
   final PlatformFile? proofFile;
   final int? promotionGrantId;
-  BuilderSubmitRequested({this.proofFile, this.promotionGrantId});
+  final String? paymentMethod;
+  BuilderSubmitRequested({
+    this.proofFile,
+    this.promotionGrantId,
+    this.paymentMethod,
+  });
 }
 
 /// Clears a previous submit result/error so a page can be revisited cleanly.

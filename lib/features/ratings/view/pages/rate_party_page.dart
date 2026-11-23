@@ -24,10 +24,13 @@ class RatePartyPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    // Spell out who is being rated: a seller landing here from the "sale
+    // completed" notification rates the BUYER, not their own product.
+    final ratesBuyer = targetType == RatingTargetType.customer;
     return Scaffold(
       backgroundColor: AppColors.pageBackground,
       appBar: PPWAppBar(
-        title: l.rateDealTitle,
+        title: ratesBuyer ? l.rateBuyerTitle : l.rateSellerTitle,
         showCartAction: false,
       ),
       body: SingleChildScrollView(
@@ -44,8 +47,10 @@ class RatePartyPage extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  const Icon(
-                    Icons.celebration_rounded,
+                  Icon(
+                    ratesBuyer
+                        ? Icons.person_rounded
+                        : Icons.storefront_rounded,
                     color: AppColors.primary,
                   ),
                   const SizedBox(width: 10),
@@ -55,7 +60,9 @@ class RatePartyPage extends StatelessWidget {
                       children: [
                         if (partnerName.isNotEmpty)
                           Text(
-                            partnerName,
+                            ratesBuyer
+                                ? l.ratedBuyerName(partnerName)
+                                : l.ratedSellerName(partnerName),
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 14,
@@ -63,7 +70,9 @@ class RatePartyPage extends StatelessWidget {
                             ),
                           ),
                         Text(
-                          l.dealCompletedRateHint,
+                          ratesBuyer
+                              ? l.rateBuyerDealHint
+                              : l.rateSellerDealHint,
                           style: const TextStyle(
                             fontSize: 13,
                             color: AppColors.textSecondary,

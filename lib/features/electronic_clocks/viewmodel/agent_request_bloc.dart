@@ -61,6 +61,14 @@ class MyAgentRequestsLoaded extends AgentRequestEvent {
   const MyAgentRequestsLoaded();
 }
 
+class AgentRequestRevoked extends AgentRequestEvent {
+  final int id;
+  const AgentRequestRevoked(this.id);
+
+  @override
+  List<Object?> get props => [id];
+}
+
 // ── State ─────────────────────────────────────────────────────────────────────
 
 enum AgentRequestSubmitStatus { idle, loading, success, error }
@@ -73,6 +81,8 @@ class AgentRequestState extends Equatable {
   final List<AgentRequestModel> myRequests;
   final bool myRequestsLoading;
   final String? errorMessage;
+  final int? revokingRequestId;
+  final AgentRequestSubmitStatus revokeStatus;
 
   const AgentRequestState({
     this.conditions = const [],
@@ -81,7 +91,18 @@ class AgentRequestState extends Equatable {
     this.myRequests = const [],
     this.myRequestsLoading = false,
     this.errorMessage,
+    this.revokingRequestId,
+    this.revokeStatus = AgentRequestSubmitStatus.idle,
   });
+
+  /// The user's pending or approved request, if any. Backend rejects a new
+  /// submission while one exists, so the form is replaced by a status view.
+  AgentRequestModel? get activeRequest {
+    for (final r in myRequests) {
+      if (r.isPending || r.isApproved) return r;
+    }
+    return null;
+  }
 
   AgentRequestState copyWith({
     List<AgentConditionModel>? conditions,
@@ -91,6 +112,9 @@ class AgentRequestState extends Equatable {
     bool? myRequestsLoading,
     String? errorMessage,
     bool clearError = false,
+    int? revokingRequestId,
+    AgentRequestSubmitStatus? revokeStatus,
+    bool clearRevokingRequestId = false,
   }) => AgentRequestState(
     conditions: conditions ?? this.conditions,
     loadingInit: loadingInit ?? this.loadingInit,
@@ -98,6 +122,10 @@ class AgentRequestState extends Equatable {
     myRequests: myRequests ?? this.myRequests,
     myRequestsLoading: myRequestsLoading ?? this.myRequestsLoading,
     errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+    revokingRequestId: clearRevokingRequestId
+        ? null
+        : (revokingRequestId ?? this.revokingRequestId),
+    revokeStatus: revokeStatus ?? this.revokeStatus,
   );
 
   @override
@@ -108,6 +136,8 @@ class AgentRequestState extends Equatable {
     myRequests,
     myRequestsLoading,
     errorMessage,
+    revokingRequestId,
+    revokeStatus,
   ];
 }
 
@@ -120,6 +150,7 @@ class AgentRequestBloc extends Bloc<AgentRequestEvent, AgentRequestState> {
     on<AgentRequestInitialized>(_onInitialized);
     on<AgentRequestSubmitted>(_onSubmitted);
     on<MyAgentRequestsLoaded>(_onMyRequestsLoaded);
+    on<AgentRequestRevoked>(_onRevoked);
   }
 
   Future<void> _onInitialized(
@@ -127,11 +158,17 @@ class AgentRequestBloc extends Bloc<AgentRequestEvent, AgentRequestState> {
     Emitter<AgentRequestState> emit,
   ) async {
     emit(state.copyWith(loadingInit: true, clearError: true));
-    final condResult = await _repository.getAgentConditions();
+    // My requests are loaded up front so the page can block a second
+    // submission when one is already pending or approved.
+    final (condResult, myResult) = await (
+      _repository.getAgentConditions(),
+      _repository.getMyAgentRequests(),
+    ).wait;
     emit(
       state.copyWith(
         loadingInit: false,
         conditions: condResult.fold((_) => state.conditions, (v) => v),
+        myRequests: myResult.fold((_) => state.myRequests, (v) => v),
         errorMessage: condResult.isLeft()
             ? localizedText(
                 ar: 'تعذّر تحميل البيانات',
@@ -186,6 +223,44 @@ class AgentRequestBloc extends Bloc<AgentRequestEvent, AgentRequestState> {
       (_) => emit(state.copyWith(myRequestsLoading: false)),
       (requests) =>
           emit(state.copyWith(myRequestsLoading: false, myRequests: requests)),
+    );
+  }
+
+  Future<void> _onRevoked(
+    AgentRequestRevoked event,
+    Emitter<AgentRequestState> emit,
+  ) async {
+    emit(
+      state.copyWith(
+        revokingRequestId: event.id,
+        revokeStatus: AgentRequestSubmitStatus.loading,
+        clearError: true,
+      ),
+    );
+    final result = await _repository.revokeAgentRequest(event.id);
+    await result.fold(
+      (failure) async => emit(
+        state.copyWith(
+          revokeStatus: AgentRequestSubmitStatus.error,
+          errorMessage: failure.message,
+          clearRevokingRequestId: true,
+        ),
+      ),
+      (updated) async {
+        final refreshed = await _repository.getMyAgentRequests();
+        emit(
+          state.copyWith(
+            revokeStatus: AgentRequestSubmitStatus.success,
+            clearRevokingRequestId: true,
+            myRequests: refreshed.fold(
+              (_) => state.myRequests
+                  .map((r) => r.id == updated.id ? updated : r)
+                  .toList(),
+              (v) => v,
+            ),
+          ),
+        );
+      },
     );
   }
 }

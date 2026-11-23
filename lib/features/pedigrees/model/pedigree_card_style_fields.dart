@@ -173,3 +173,68 @@ List<PedigreeCardStylePart> resolveCardStyleParts({
   }
   return parts;
 }
+
+/// Converts between a bird's own card colours (backend `card_style`, keyed
+/// `<part>_<Role>` like `name_BackColor`) and the position-based report
+/// keys the tree and the provider use (`Father_Name_BackColor`). The same
+/// bird keeps the same colours in every tree and every position.
+class PedigreeBirdCardStyleMapper {
+  const PedigreeBirdCardStyleMapper._();
+
+  static const List<String> _roles = [
+    'TextColor',
+    'BackColor',
+    'BoxBackColor',
+    'BorderColor',
+  ];
+
+  static Map<String, String?> _partBases(String position) {
+    final keys = styleBaseKeysForPosition(position);
+    return {
+      'ring': keys.ringBase,
+      'name': keys.nameBase,
+      'description': keys.descriptionBase,
+    };
+  }
+
+  /// Every report key a card at [position] can carry.
+  static Set<String> positionKeys(String position) => {
+    for (final base in _partBases(position).values)
+      if (base != null)
+        for (final role in _roles) '${base}_$role',
+  };
+
+  /// A bird's [cardStyle] placed at [position].
+  static Map<String, String> toPositionKeys(
+    String position,
+    Map<String, String> cardStyle,
+  ) {
+    final bases = _partBases(position);
+    final result = <String, String>{};
+    cardStyle.forEach((key, value) {
+      final separator = key.indexOf('_');
+      if (separator <= 0) return;
+      final base = bases[key.substring(0, separator)];
+      final role = key.substring(separator + 1);
+      if (base != null && _roles.contains(role)) result['${base}_$role'] = value;
+    });
+    return result;
+  }
+
+  /// The colours of the card at [position], read back as the bird's own
+  /// `card_style`.
+  static Map<String, String> fromPositionKeys(
+    String position,
+    Map<String, String> styleValues,
+  ) {
+    final result = <String, String>{};
+    _partBases(position).forEach((part, base) {
+      if (base == null) return;
+      for (final role in _roles) {
+        final value = styleValues['${base}_$role'];
+        if (value != null && value.isNotEmpty) result['${part}_$role'] = value;
+      }
+    });
+    return result;
+  }
+}

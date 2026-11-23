@@ -7,13 +7,9 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../core/di/injection.dart';
-import '../../../pedigrees/model/pedigree_document_model.dart';
-import '../../../pedigrees/view/pages/pedigrees_page.dart';
-import '../../../pedigrees/viewmodel/pedigrees_bloc.dart';
-import '../../../pedigrees/viewmodel/pedigrees_event.dart';
-import '../../../pedigrees/viewmodel/pedigrees_state.dart';
 import '../../model/pigeon_model.dart';
 import '../../viewmodel/pigeon_id_bloc.dart';
+import '../../../support/view/widgets/support_lock_dialog.dart';
 import 'pigeon_id_form_page.dart';
 
 
@@ -52,10 +48,24 @@ class PigeonIdCardPage extends StatelessWidget {
     return BlocConsumer<PigeonIdBloc, PigeonIdState>(
       listenWhen: (prev, curr) =>
           curr.status == PigeonIdStatus.deleted ||
+          curr.status == PigeonIdStatus.deleteBlocked ||
+          (curr.status == PigeonIdStatus.published &&
+              prev.status == PigeonIdStatus.publishing) ||
           (curr.status == PigeonIdStatus.error &&
-              prev.status == PigeonIdStatus.deleting),
+              (prev.status == PigeonIdStatus.deleting ||
+                  prev.status == PigeonIdStatus.publishing)),
       listener: (context, state) {
-        if (state.status == PigeonIdStatus.deleted) {
+        if (state.status == PigeonIdStatus.published) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content:
+                  Text(AppLocalizations.of(context).birdPublishedInMarket),
+              backgroundColor: AppColors.success,
+            ),
+          );
+          int count = 0;
+          Navigator.popUntil(context, (_) => ++count > 3);
+        } else if (state.status == PigeonIdStatus.deleted) {
           int count = 0;
           Navigator.popUntil(context, (_) => ++count > 3);
           ScaffoldMessenger.of(context).showSnackBar(
@@ -63,6 +73,12 @@ class PigeonIdCardPage extends StatelessWidget {
               content: Text(AppLocalizations.of(context).birdDeletedSuccess),
               backgroundColor: AppColors.success,
             ),
+          );
+        } else if (state.status == PigeonIdStatus.deleteBlocked) {
+          showSupportLockDialog(
+            context,
+            message: state.errorMessage ??
+                AppLocalizations.of(context).birdDeleteLockedNote,
           );
         } else if (state.status == PigeonIdStatus.error) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -359,12 +375,6 @@ class PigeonIdCardPage extends StatelessWidget {
 
                 SizedBox(height: 24),
 
-                // ── Pedigrees ─────────────────────────────────────────────
-                if (state.savedBird?.id != null)
-                  _BirdPedigreesSection(birdId: state.savedBird!.id!),
-
-                SizedBox(height: 16),
-
                 // ── Action buttons ────────────────────────────────────────
                 Row(
                   children: [
@@ -392,22 +402,37 @@ class PigeonIdCardPage extends StatelessWidget {
                     // SizedBox(width: 12),
                     Expanded(
                       child: ElevatedButton.icon(
-                        onPressed: () {
-                          // Navigate to publish flow
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content:
-                                  Text(AppLocalizations.of(context).publishLinkComingSoon),
-                              backgroundColor: AppColors.primary,
-                            ),
-                          );
-                        },
-                        icon: Icon(Icons.publish_rounded,
-                            color: Colors.white),
-                        label: Text(AppLocalizations.of(context).publishPigeon,
+                        onPressed: state.savedBird?.id == null ||
+                                state.savedBird!.isMarketListed ||
+                                state.status == PigeonIdStatus.publishing
+                            ? null
+                            : () => context
+                                .read<PigeonIdBloc>()
+                                .add(const PigeonIdPublishRequested()),
+                        icon: state.status == PigeonIdStatus.publishing
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                    strokeWidth: 2, color: Colors.white),
+                              )
+                            : Icon(
+                                state.savedBird?.isMarketListed == true
+                                    ? Icons.check_circle_rounded
+                                    : Icons.publish_rounded,
+                                color: Colors.white),
+                        label: Text(
+                            state.savedBird?.isMarketListed == true
+                                ? AppLocalizations.of(context)
+                                    .birdListedInMarket
+                                : AppLocalizations.of(context).publishPigeon,
                             style: TextStyle(color: Colors.white)),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
+                          disabledBackgroundColor:
+                              state.savedBird?.isMarketListed == true
+                                  ? AppColors.success
+                                  : AppColors.primary,
                           padding: EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12)),
@@ -500,164 +525,6 @@ class _InfoRow extends StatelessWidget {
           ],
         ),
       ],
-    );
-  }
-}
-
-// ── Bird pedigrees section ────────────────────────────────────────────────────
-
-class _BirdPedigreesSection extends StatelessWidget {
-  final int birdId;
-  const _BirdPedigreesSection({required this.birdId});
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) =>
-          sl<PedigreesBloc>()..add(PedigreesListRequested(birdId: birdId)),
-      child: BlocBuilder<PedigreesBloc, PedigreesState>(
-        builder: (context, state) {
-          if (state.status == PedigreesStatus.loading) {
-            return Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: Center(child: CircularProgressIndicator()),
-            );
-          }
-
-          return Container(
-            width: double.infinity,
-            padding: EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.06),
-                  blurRadius: 8,
-                  offset: Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(Icons.description_outlined,
-                        size: 16, color: AppColors.primary),
-                    SizedBox(width: 6),
-                    Text(
-                      AppLocalizations.of(context).migratedText163,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 12),
-                if (state.status == PedigreesStatus.error)
-                  Text(
-                    state.errorMessage ?? AppLocalizations.of(context).loading7,
-                    style: TextStyle(
-                        fontSize: 12, color: AppColors.textSecondary),
-                  )
-                else if (state.documents.isEmpty)
-                  Text(
-                    AppLocalizations.of(context).migratedText164,
-                    style: TextStyle(
-                        fontSize: 12, color: AppColors.textSecondary),
-                  )
-                else
-                  ...state.documents.map(
-                    (doc) => _PedigreeDocTile(doc: doc),
-                  ),
-                SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => PedigreesPage(initialBirdId: birdId),
-                      ),
-                    ),
-                    icon: Icon(Icons.description_rounded, size: 16),
-                    label: Text(AppLocalizations.of(context).managePedigreeCertificate),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      padding: EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10)),
-                      elevation: 0,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _PedigreeDocTile extends StatelessWidget {
-  final PedigreeDocumentModel doc;
-  const _PedigreeDocTile({required this.doc});
-
-  static final _statusColors = {
-    'uploaded': AppColors.orange,
-    'processed': AppColors.primary,
-    'reviewed': AppColors.success,
-    'failed': AppColors.error,
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    final statusLabels = {
-      'uploaded': AppLocalizations.of(context).jarAlmaalja,
-      'processed': AppLocalizations.of(context).tmtAlmaalja3,
-      'reviewed': AppLocalizations.of(context).mraja,
-      'failed': AppLocalizations.of(context).fshl,
-    };
-    final label = statusLabels[doc.status] ?? doc.status;
-    final color = _statusColors[doc.status] ?? AppColors.textSecondary;
-    return Padding(
-      padding: EdgeInsets.only(bottom: 8),
-      child: Row(
-        children: [
-          Icon(Icons.insert_drive_file_outlined,
-              size: 16, color: AppColors.textHint),
-          SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              doc.reviewedBirdRingNumber ??
-                  doc.extractedBirdRingNumber ??
-                  AppLocalizations.of(context).wthyqa(doc.id),
-              style: TextStyle(
-                  fontSize: 13, color: AppColors.textPrimary),
-            ),
-          ),
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: color.withValues(alpha: 0.4)),
-            ),
-            child: Text(
-              label,
-              style: TextStyle(
-                  fontSize: 11,
-                  color: color,
-                  fontWeight: FontWeight.bold),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

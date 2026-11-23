@@ -105,6 +105,9 @@ class FollowingPage extends StatelessWidget {
                               backgroundImage: seller.avatarUrl != null
                                   ? NetworkImage(seller.avatarUrl!)
                                   : null,
+                              onBackgroundImageError: seller.avatarUrl != null
+                                  ? (_, _) {}
+                                  : null,
                               child: seller.avatarUrl == null
                                   ? Text(
                                       seller.nickname.isNotEmpty

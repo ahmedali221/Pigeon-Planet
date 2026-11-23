@@ -103,13 +103,16 @@ class LoftAccountSwitcherCubit extends Cubit<LoftSwitcherState> {
     final user = authStateUser(_authBloc.state);
     if (user == null || accounts.isEmpty) return -1;
     if (user.isSeller) {
-      // Prefer the server-reported `is_active` flag — the same signal
-      // ProfileRemoteDataSource.getProfile() trusts to disambiguate which
-      // of possibly several seller rooms is the one currently switched to
-      // — falling back to an id match only if no row happens to carry it.
-      final activeIdx = accounts.indexWhere((a) => a.isSeller && a.isActive);
-      if (activeIdx != -1) return activeIdx;
-      return accounts.indexWhere((a) => a.isSeller && a.id == user.profileId);
+      // Match the room id carried by the fresh JWT first. The cached rows'
+      // `is_active` flag is a snapshot from the last fetch (and defaults to
+      // true when absent), so after a room-to-room switch it still points
+      // at the old room — the bar kept showing the previous Loft, and the
+      // next arrow tap re-switched to the room already active.
+      final byId = accounts.indexWhere(
+        (a) => a.isSeller && a.id == user.profileId,
+      );
+      if (byId != -1) return byId;
+      return accounts.indexWhere((a) => a.isSeller && a.isActive);
     }
     return accounts.indexWhere((a) => !a.isSeller);
   }

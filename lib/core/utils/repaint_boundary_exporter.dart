@@ -19,6 +19,84 @@ class RepaintBoundaryExporter {
     return byteData?.buffer.asUint8List();
   }
 
+  /// Renders [widget] off-screen at a fixed logical [width] and its full
+  /// natural height, then returns it as PNG bytes — unlike [capture], the
+  /// result never depends on the device screen size or on what's currently
+  /// scrolled into view, so long exports (e.g. a whole race's results) come
+  /// out complete instead of as a viewport-sized screenshot. [context] only
+  /// supplies the inherited theme/direction/media data for the subtree.
+  ///
+  /// The pixel ratio drops below [pixelRatio] for very tall content so the
+  /// image stays under [maxImageHeightPx] (GPU texture limits).
+  static Future<Uint8List?> captureWidget(
+    Widget widget, {
+    required BuildContext context,
+    double width = 480,
+    double pixelRatio = 3.0,
+    double maxImageHeightPx = 16000,
+  }) async {
+    final view = View.of(context);
+    final wrapped = MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
+      child: InheritedTheme.captureAll(
+        context,
+        Directionality(
+          textDirection: Directionality.of(context),
+          child: widget,
+        ),
+      ),
+    );
+
+    final boundary = RenderRepaintBoundary();
+    final logical = BoxConstraints(minWidth: width, maxWidth: width);
+    final renderView = RenderView(
+      view: view,
+      child: boundary,
+      configuration: ViewConfiguration(
+        logicalConstraints: logical,
+        physicalConstraints: logical * pixelRatio,
+        devicePixelRatio: 1.0,
+      ),
+    );
+    final pipelineOwner = PipelineOwner()..rootNode = renderView;
+    renderView.prepareInitialFrame();
+    final focusManager = FocusManager();
+    final buildOwner = BuildOwner(focusManager: focusManager);
+    final root = RenderObjectToWidgetAdapter<RenderBox>(
+      container: boundary,
+      child: wrapped,
+    ).attachToRenderTree(buildOwner);
+
+    void pump() {
+      buildOwner.buildScope(root);
+      buildOwner.finalizeTree();
+      pipelineOwner.flushLayout();
+      pipelineOwner.flushCompositingBits();
+      pipelineOwner.flushPaint();
+    }
+
+    try {
+      // Asset images/SVGs resolve asynchronously and rebuild once loaded —
+      // a few spaced passes let them land before the final paint.
+      pump();
+      for (var i = 0; i < 4; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 60));
+        pump();
+      }
+      final height = boundary.size.height;
+      if (height <= 0) return null;
+      final ratio = height * pixelRatio > maxImageHeightPx
+          ? maxImageHeightPx / height
+          : pixelRatio;
+      final image = await boundary.toImage(pixelRatio: ratio);
+      final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      return byteData?.buffer.asUint8List();
+    } finally {
+      focusManager.dispose();
+    }
+  }
+
   static Future<File> saveToAppDir(
     Uint8List bytes, {
     required String subDir,

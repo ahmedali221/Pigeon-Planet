@@ -755,8 +755,14 @@ abstract class AppLocalizations {
   /// No description provided for @rafflePrizeDiscountNextAuction.
   ///
   /// In ar, this message translates to:
-  /// **'خصم 10% على مشتريات التطبيق فقط'**
+  /// **'خصم 10% على مشتريات يقدمها التطبيق فقط'**
   String get rafflePrizeDiscountNextAuction;
+
+  /// No description provided for @rafflePrizeDiscountGiftNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'وهذه هدية من التطبيق لمتابعينك 🎀'**
+  String get rafflePrizeDiscountGiftNote;
 
   /// No description provided for @rafflePrizeCashbackLastWin.
   ///
@@ -829,6 +835,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الفائز'**
   String get raffleWinnerLabel;
+
+  /// No description provided for @raffleYouWon.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنت الفائز بهذا السحب 🎉'**
+  String get raffleYouWon;
+
+  /// No description provided for @raffleBetterLuck.
+  ///
+  /// In ar, this message translates to:
+  /// **'لقد دخلت السحب العشوائي — حظ أوفر في المرة القادمة!'**
+  String get raffleBetterLuck;
+
+  /// No description provided for @discountNonStackableNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير قابل للتجميع مع خصومات أخرى — خصم واحد فقط لكل عملية شراء، ويُستخدم كل خصم بشكل مستقل على منتجات التطبيق.'**
+  String get discountNonStackableNote;
 
   /// No description provided for @details.
   ///
@@ -1093,6 +1117,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يرجى إضافة طائر واحد على الأقل'**
   String get pleaseAddAtLeastOneBird;
+
+  /// No description provided for @pleaseSelectAtLeastOnePaymentMethod.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى اختيار طريقة دفع واحدة على الأقل'**
+  String get pleaseSelectAtLeastOnePaymentMethod;
 
   /// No description provided for @disableChat.
   ///
@@ -1784,6 +1814,102 @@ abstract class AppLocalizations {
   /// **'اكتب تعليقك هنا...'**
   String get writeYourComment;
 
+  /// No description provided for @rateProductTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيّم المنتج'**
+  String get rateProductTitle;
+
+  /// No description provided for @rateSellerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيّم البائع'**
+  String get rateSellerTitle;
+
+  /// No description provided for @rateBuyerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيّم المشتري'**
+  String get rateBuyerTitle;
+
+  /// No description provided for @commentOnProductTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف تعليقاً على المنتج'**
+  String get commentOnProductTitle;
+
+  /// No description provided for @commentOnSellerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف تعليقاً على البائع'**
+  String get commentOnSellerTitle;
+
+  /// No description provided for @commentOnBuyerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف تعليقاً على المشتري'**
+  String get commentOnBuyerTitle;
+
+  /// No description provided for @rateBuyerDealHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفقة اكتملت ✅ هذا التقييم للمشتري نفسه وليس لمنتجك'**
+  String get rateBuyerDealHint;
+
+  /// No description provided for @rateSellerDealHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفقة اكتملت ✅ هذا التقييم للبائع نفسه'**
+  String get rateSellerDealHint;
+
+  /// No description provided for @ratedBuyerName.
+  ///
+  /// In ar, this message translates to:
+  /// **'المشتري: {name}'**
+  String ratedBuyerName(String name);
+
+  /// No description provided for @ratedSellerName.
+  ///
+  /// In ar, this message translates to:
+  /// **'البائع: {name}'**
+  String ratedSellerName(String name);
+
+  /// No description provided for @buyerPastRatings.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقييمات هذا المشتري'**
+  String get buyerPastRatings;
+
+  /// No description provided for @sellerPastRatings.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقييمات هذا البائع'**
+  String get sellerPastRatings;
+
+  /// No description provided for @myProductsRatingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقييمات منتجاتي'**
+  String get myProductsRatingsTitle;
+
+  /// No description provided for @myRatingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقييماتي'**
+  String get myRatingsTitle;
+
+  /// No description provided for @receivedRatingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقييم المستلم'**
+  String get receivedRatingTitle;
+
+  /// No description provided for @ratingOnProduct.
+  ///
+  /// In ar, this message translates to:
+  /// **'على: {title}'**
+  String ratingOnProduct(String title);
+
   /// No description provided for @invalidQrCode.
   ///
   /// In ar, this message translates to:
@@ -1861,6 +1987,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'سيتم إضافة المشاركة قريباً'**
   String get shareFeatureComingSoon;
+
+  /// No description provided for @birdDescBriefHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب وصفاً مختصراً للطير'**
+  String get birdDescBriefHint;
+
+  /// No description provided for @birdPublishedInMarket.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نشر الطير في السوق بنجاح'**
+  String get birdPublishedInMarket;
+
+  /// No description provided for @birdListedInMarket.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطير منشور في السوق'**
+  String get birdListedInMarket;
 
   /// No description provided for @publishPigeon.
   ///
@@ -1979,7 +2123,7 @@ abstract class AppLocalizations {
   /// No description provided for @marketBirdLockedAfterListingNote.
   ///
   /// In ar, this message translates to:
-  /// **'هذا الطائر مدرج في السوق — التعديل والحذف متاحان فقط من خلال فريق الدعم.'**
+  /// **'هذا الطائر معروض في السوق — الحذف متاح فقط من خلال فريق الدعم. يمكنك تعديل بياناته وإرسال التعديل للإدارة للمراجعة.'**
   String get marketBirdLockedAfterListingNote;
 
   /// No description provided for @deleteAuctionTitle.
@@ -2486,6 +2630,24 @@ abstract class AppLocalizations {
   /// **'يجب إدخال رمز الدولة (+) بدون صفر في البداية'**
   String get phoneHelper;
 
+  /// Signup phone number input hint — local digits only, dial code comes from the country prefix
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: 5xxxxxxxx (بدون صفر في البداية)'**
+  String get signupPhoneHint;
+
+  /// Signup phone helper telling the user to tap the flag prefix to pick the dial code
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على العلم لاختيار رمز الدولة'**
+  String get signupPhoneHelper;
+
+  /// Validation error when the phone prefix country doesn't match the selected signup country
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز الدولة في رقم الهاتف يجب أن يطابق الدولة المختارة'**
+  String get phoneCountryMismatchError;
+
   /// Age label
   ///
   /// In ar, this message translates to:
@@ -2767,6 +2929,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تأكيد وإتمام الطلب'**
   String get confirmAndCheckout;
+
+  /// No description provided for @placeOrderBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الطلب'**
+  String get placeOrderBtn;
+
+  /// No description provided for @submitProofBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال إثبات الدفع'**
+  String get submitProofBtn;
+
+  /// No description provided for @proofSubmittedForSeller.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال إثبات الدفع'**
+  String get proofSubmittedForSeller;
+
+  /// No description provided for @uploadProofPerSellerHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارفع إثبات الدفع لكل بائع على حدة بالأسفل'**
+  String get uploadProofPerSellerHint;
 
   /// Section header listing the birds in a given auction
   ///
@@ -3613,6 +3799,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تمديد المزاد تلقائياً عند وجود مزايدات في آخر الدقائق'**
   String get autoExtendDesc;
+
+  /// No description provided for @autoExtendOnHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'في حالة المزايدة آخر 10 دقائق يتم تمديد المزاد 5 دقائق في كل مرة'**
+  String get autoExtendOnHint;
+
+  /// No description provided for @autoExtendOffHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمديد المزاد غير مفعل'**
+  String get autoExtendOffHint;
 
   /// No description provided for @extensionDuration.
   ///
@@ -6638,6 +6836,12 @@ abstract class AppLocalizations {
   /// **'🎲 جرّب حظك مرة أخرى!'**
   String get jrbHzkMraAkhra;
 
+  /// No description provided for @betterLuckNextTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'🍀 حظ أوفر المرة القادمة'**
+  String get betterLuckNextTime;
+
   /// No description provided for @rayaAstlmJayztk.
   ///
   /// In ar, this message translates to:
@@ -8171,7 +8375,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentRequestNum.
   ///
   /// In ar, this message translates to:
-  /// **'طلب #{id}'**
+  /// **'طلب دفع #{id}'**
   String paymentRequestNum(Object id);
 
   /// No description provided for @auctionPaymentRejectedNotice.
@@ -8900,6 +9104,12 @@ abstract class AppLocalizations {
   /// **'يُسمح فقط بالحروف والأرقام والرموز: . @ + - _'**
   String get usernameInvalidCharsError;
 
+  /// No description provided for @usernameNoSpacesError.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يُسمح بوجود مسافات في اسم المستخدم، ويُسمح بالحروف والأرقام والرموز: . @ + - _'**
+  String get usernameNoSpacesError;
+
   /// No description provided for @paymentMethodBankTransfer.
   ///
   /// In ar, this message translates to:
@@ -9461,7 +9671,7 @@ abstract class AppLocalizations {
   /// No description provided for @swrAltayrMtlwbSwrAla.
   ///
   /// In ar, this message translates to:
-  /// **'صور الطائر (مطلوب {_minImages} صور على الأقل)'**
+  /// **'صور الطائر (الأولى إلزامية، و3 صور إضافية اختيارية)'**
   String swrAltayrMtlwbSwrAla(Object _minImages);
 
   /// No description provided for @lmYtmMnhIthnAlwswl.
@@ -9473,7 +9683,7 @@ abstract class AppLocalizations {
   /// No description provided for @fydywAlzajlMtlwb.
   ///
   /// In ar, this message translates to:
-  /// **'فيديو الزاجل (مطلوب)'**
+  /// **'فيديو الزاجل (اختياري)'**
   String get fydywAlzajlMtlwb;
 
   /// No description provided for @iaadaTswyrAlfydyw.
@@ -11681,7 +11891,7 @@ abstract class AppLocalizations {
   /// No description provided for @pedigreeChooseTemplateHint.
   ///
   /// In ar, this message translates to:
-  /// **'اضغط على قالب لمعاينة شهادة النسب بهذا الشكل'**
+  /// **'اضغط على أيقونة العين لمعاينة شكل الشهادة، ثم اضغط \"اضغط للاختيار\" لاختيار القالب'**
   String get pedigreeChooseTemplateHint;
 
   /// No description provided for @pedigreeTemplatesMaxGenerationsNotice.
@@ -13574,6 +13784,12 @@ abstract class AppLocalizations {
   /// **'لا يوجد سجل نقل ملكية بعد'**
   String get migratedText234;
 
+  /// No description provided for @migratedText235.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل رفع فيديو الزاجل، تحقق من الاتصال بالإنترنت وحاول مرة أخرى'**
+  String get migratedText235;
+
   /// No description provided for @fileSizeKilobytes.
   ///
   /// In ar, this message translates to:
@@ -14797,6 +15013,276 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حمام المزادات'**
   String get auctionBirdsStatLabel;
+
+  /// Button on the Electronic Clocks Agents tab that opens the current user's own agent-request status page
+  ///
+  /// In ar, this message translates to:
+  /// **'حالة طلب التوكيل'**
+  String get myAgencyStatusEntryButton;
+
+  /// App bar title for the page showing the user's own agent request(s) status
+  ///
+  /// In ar, this message translates to:
+  /// **'حالة طلب التوكيل'**
+  String get myAgencyStatusTitle;
+
+  /// Agent request status badge: pending review
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد المراجعة'**
+  String get agentRequestStatusPending;
+
+  /// Agent request status badge: approved, user is now an official agent
+  ///
+  /// In ar, this message translates to:
+  /// **'مقبول — أنت وكيل معتمد'**
+  String get agentRequestStatusApproved;
+
+  /// Agent request status badge: rejected
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفوض'**
+  String get agentRequestStatusRejected;
+
+  /// Agent request status badge: agency ended/revoked
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنهاء التوكيل'**
+  String get agentRequestStatusRevoked;
+
+  /// Label above the admin's note/reason on a reviewed agent request
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة الإدارة'**
+  String get agentRequestAdminNoteLabel;
+
+  /// Button to withdraw a still-pending agent request
+  ///
+  /// In ar, this message translates to:
+  /// **'سحب الطلب'**
+  String get withdrawAgentRequestButton;
+
+  /// Button to end an already-approved agency
+  ///
+  /// In ar, this message translates to:
+  /// **'إنهاء التوكيل'**
+  String get endAgencyButton;
+
+  /// Confirmation dialog message before withdrawing a pending agent request
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تريد سحب طلب التوكيل؟'**
+  String get withdrawAgentRequestConfirm;
+
+  /// Confirmation dialog message before ending an approved agency
+  ///
+  /// In ar, this message translates to:
+  /// **'هل أنت متأكد أنك تريد إنهاء هذا التوكيل؟ يمكنك التقدم بطلب جديد لاحقاً.'**
+  String get endAgencyConfirm;
+
+  /// Snackbar shown after successfully withdrawing/ending an agent request
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنهاء الطلب بنجاح'**
+  String get agentRequestRevokedSuccess;
+
+  /// Empty state on the my-agent-requests page when the user never applied
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد طلب توكيل حالياً'**
+  String get noAgentRequestsYet;
+
+  /// Title shown instead of the agent-request form when the user's request is already approved
+  ///
+  /// In ar, this message translates to:
+  /// **'أنت وكيل بالفعل'**
+  String get alreadyAgentTitle;
+
+  /// Message shown instead of the agent-request form when the user is already an approved agent
+  ///
+  /// In ar, this message translates to:
+  /// **'تم قبول طلب توكيلك لمحافظة {governorate}. لا يمكنك إرسال طلب توكيل آخر.'**
+  String alreadyAgentMessage(String governorate);
+
+  /// Title shown instead of the agent-request form when the user already has a pending request
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبك مُرسل بالفعل'**
+  String get agentRequestAlreadySentTitle;
+
+  /// Message shown instead of the agent-request form when the user already has a pending request
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب توكيلك لمحافظة {governorate} قيد المراجعة. سيتم إشعارك فور الرد عليه.'**
+  String agentRequestAlreadySentMessage(String governorate);
+
+  /// Entry button and title for the my-clock-orders status page
+  ///
+  /// In ar, this message translates to:
+  /// **'طلباتي من الساعات'**
+  String get myClockOrdersEntryButton;
+
+  /// Empty state on the my-clock-orders page when the user never ordered a clock
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد طلبات ساعات حتى الآن'**
+  String get noClockOrdersYet;
+
+  /// Clock order status badge: waiting for buyer to submit/admin to review payment
+  ///
+  /// In ar, this message translates to:
+  /// **'في انتظار الدفع'**
+  String get clockOrderStatusAwaitingPayment;
+
+  /// Clock payment request status badge: approved by admin
+  ///
+  /// In ar, this message translates to:
+  /// **'مقبول'**
+  String get clockPaymentStatusApproved;
+
+  /// Clock payment request status badge: rejected by admin
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفوض'**
+  String get clockPaymentStatusRejected;
+
+  /// Clock payment request status badge: pending admin review
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد المراجعة'**
+  String get clockPaymentStatusPending;
+
+  /// Label above a clock order's payment request status on the my-clock-orders page
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب الدفع'**
+  String get clockOrderPaymentRequestLabel;
+
+  /// Confirmation dialog title before a user deletes their own comment
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف التعليق'**
+  String get deleteCommentConfirmTitle;
+
+  /// Confirmation dialog body before a user deletes their own comment
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تريد حذف هذا التعليق؟ لا يمكن التراجع عن هذا الإجراء.'**
+  String get deleteCommentConfirmBody;
+
+  /// No description provided for @clockOrderCompletePaymentButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل الدفع وأرسل الإثبات'**
+  String get clockOrderCompletePaymentButton;
+
+  /// No description provided for @clockOrderResubmitPaymentButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعد إرسال إثبات الدفع'**
+  String get clockOrderResubmitPaymentButton;
+
+  /// No description provided for @sendForReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال للمراجعة'**
+  String get sendForReview;
+
+  /// No description provided for @birdEditRequiresApprovalNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الطائر معروض في السوق. ستُرسل تعديلاتك إلى الإدارة للمراجعة، وتبقى البيانات الحالية ظاهرة للمشترين حتى تتم الموافقة.'**
+  String get birdEditRequiresApprovalNote;
+
+  /// No description provided for @birdEditRequestSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال التعديلات للمراجعة. سنُعلمك عند موافقة الإدارة.'**
+  String get birdEditRequestSent;
+
+  /// No description provided for @birdEditRequestPendingNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديلاتك على هذا الطائر قيد مراجعة الإدارة. البيانات الحالية تبقى ظاهرة حتى تتم الموافقة.'**
+  String get birdEditRequestPendingNote;
+
+  /// No description provided for @birdEditRequestRejectedNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفضت الإدارة آخر تعديل طلبته على هذا الطائر.'**
+  String get birdEditRequestRejectedNote;
+
+  /// No description provided for @birdEditRequestRejectedWithReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفضت الإدارة آخر تعديل طلبته على هذا الطائر.\nالسبب: {reason}'**
+  String birdEditRequestRejectedWithReason(String reason);
+
+  /// No description provided for @birdEditRequestCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الطلب'**
+  String get birdEditRequestCancel;
+
+  /// No description provided for @auctionTermsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شروط المزاد'**
+  String get auctionTermsTitle;
+
+  /// No description provided for @auctionTermsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب شروط المزاد التي تريدها...'**
+  String get auctionTermsHint;
+
+  /// No description provided for @editBirdPhotos.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الصور'**
+  String get editBirdPhotos;
+
+  /// No description provided for @birdPhotosDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم'**
+  String get birdPhotosDone;
+
+  /// No description provided for @birdDeleteLockedNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن حذف هذا الطائر لأنه معروض في السوق أو تم بيعه أو عليه طلب شراء. تواصل مع فريق الدعم.'**
+  String get birdDeleteLockedNote;
+
+  /// No description provided for @priceWithCurrency.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر ({currency})'**
+  String priceWithCurrency(String currency);
+
+  /// No description provided for @noEarnRulesYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد طرق لكسب النقاط متاحة حالياً.'**
+  String get noEarnRulesYet;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الحساب'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم فتح صفحة طلب حذف الحساب. ستحتاج إلى رقم هاتفك وكلمة المرور لتأكيد الطلب، ويتم حذف الحساب وبياناتك الشخصية نهائيًا خلال 30 يومًا.'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @deleteAccountContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة'**
+  String get deleteAccountContinue;
 }
 
 class _AppLocalizationsDelegate

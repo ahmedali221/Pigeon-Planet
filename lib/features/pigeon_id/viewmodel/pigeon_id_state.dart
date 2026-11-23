@@ -7,8 +7,13 @@ enum PigeonIdStatus {
   submitted,
   updating,
   updated,
+  editRequestSubmitted,
   deleting,
   deleted,
+  /// Delete refused by the backend's sale/listing lock (support only).
+  deleteBlocked,
+  publishing,
+  published,
   error,
 }
 
@@ -48,7 +53,7 @@ class PigeonIdState extends Equatable {
     this.approximatePrice = '',
     this.colour = '',
     this.birdStatus = 'available',
-    this.isMarketListed = true,
+    this.isMarketListed = false,
     this.paymentMethods = const {},
     this.savedBird,
   });
@@ -58,11 +63,20 @@ class PigeonIdState extends Equatable {
 
   bool get canProceedToVideo => photoPaths.length >= 4;
 
+  /// A market-listed bird can't be edited directly: the save goes to an
+  /// admin-reviewed edit request. Keyed on the listing state the bird was
+  /// loaded with, not the form's (hidden) listing switch.
+  bool get requiresEditApproval =>
+      editingId != null && (savedBird?.isMarketListed ?? false);
+
   bool get isReadyToSubmit =>
       ringNumber.isNotEmpty &&
       name.isNotEmpty &&
       description.isNotEmpty &&
-      (editingId != null || photoPaths.length >= 4);
+      nonEmptyPaymentMethods(paymentMethods).isNotEmpty &&
+      (editingId != null
+          ? photoPaths.isNotEmpty
+          : (photoPaths.length >= 4 && videoPath != null));
 
   PigeonIdState copyWith({
     PigeonIdStatus? status,

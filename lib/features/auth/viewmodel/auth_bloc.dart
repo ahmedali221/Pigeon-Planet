@@ -33,6 +33,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     );
     on<AuthLogoutRequested>(_onLogout);
     on<AuthReset>(_onReset);
+    on<AuthAvatarUpdated>(_onAvatarUpdated);
   }
 
   Future<void> _onCheck(
@@ -192,4 +193,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   void _onReset(AuthReset event, Emitter<AuthState> emit) =>
       emit(const AuthInitial());
+
+  void _onAvatarUpdated(AuthAvatarUpdated event, Emitter<AuthState> emit) {
+    final current = state;
+    if (current is AuthSuccess) {
+      emit(AuthSuccess(current.user.copyWith(avatarUrl: event.avatarUrl)));
+    }
+  }
 }

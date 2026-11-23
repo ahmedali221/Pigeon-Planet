@@ -11,8 +11,8 @@ class RacesBloc extends Bloc<RacesEvent, RacesState> {
   final RacesRepository _repository;
 
   RacesBloc({required RacesRepository repository})
-      : _repository = repository,
-        super(const RacesState()) {
+    : _repository = repository,
+      super(const RacesState()) {
     on<RacesStarted>(_onStarted);
     on<RacesRefreshRequested>(_onStarted);
     on<RacesTypeChanged>(_onTypeChanged);
@@ -20,6 +20,7 @@ class RacesBloc extends Bloc<RacesEvent, RacesState> {
     on<RacesFilterChanged>(_onFilterChanged);
     on<RacesFilterSearchRequested>(_onFilterSearch);
     on<RacesFilterOptionsRequested>(_onFilterOptionsRequested);
+    on<RacesGlobalResultsReplaced>(_onGlobalResultsReplaced);
     on<RaceDetailRequested>(_onDetailRequested);
     on<RaceDetailResultsLoadMoreRequested>(_onDetailResultsLoadMore);
     on<RaceResultSearchChanged>(_onResultSearchChanged);
@@ -27,54 +28,58 @@ class RacesBloc extends Bloc<RacesEvent, RacesState> {
     on<RacesLoadMoreRequested>(_onLoadMore);
   }
 
-  Future<void> _onStarted(
-    RacesEvent event,
-    Emitter<RacesState> emit,
-  ) async {
-    emit(state.copyWith(
-      status: RacesStatus.initial,
-      globalSearchResults: [],
-      clearError: true,
-    ));
+  Future<void> _onStarted(RacesEvent event, Emitter<RacesState> emit) async {
+    emit(
+      state.copyWith(
+        status: RacesStatus.initial,
+        globalSearchResults: [],
+        clearError: true,
+      ),
+    );
   }
 
   Future<void> _onTypeChanged(
     RacesTypeChanged event,
     Emitter<RacesState> emit,
   ) async {
-    emit(state.copyWith(
-      raceType: event.raceType,
-      status: RacesStatus.initial,
-      globalSearchResults: [],
-      countryFilter: '',
-      clubFilter: '',
-      seasonYearFilter: '',
-      pointNameFilter: '',
-      stationNameFilter: '',
-      competitorNameFilter: '',
-      rankFilter: '',
-      birdNumberFilter: '',
-      resultSearchCurrentPage: 1,
-      resultSearchHasMore: false,
-      resultSearchLoadingMore: false,
-      // Dropdown options must be re-fetched scoped to the newly active
-      // type — otherwise the OLR tab would keep showing the CLUB tab's
-      // aggregated options (or vice versa) since they were only ever
-      // fetched once, on first load, for whatever tab was active then.
-      filterOptions: RaceFilterOptions.empty,
-      filterOptionsStatus: RacesFilterOptionsStatus.loading,
-      clearError: true,
-    ));
+    emit(
+      state.copyWith(
+        raceType: event.raceType,
+        status: RacesStatus.initial,
+        globalSearchResults: [],
+        countryFilter: '',
+        clubFilter: '',
+        seasonYearFilter: '',
+        pointNameFilter: '',
+        stationNameFilter: '',
+        competitorNameFilter: '',
+        rankFilter: '',
+        birdNumberFilter: '',
+        resultSearchCurrentPage: 1,
+        resultSearchHasMore: false,
+        resultSearchLoadingMore: false,
+        // Dropdown options must be re-fetched scoped to the newly active
+        // type — otherwise the OLR tab would keep showing the CLUB tab's
+        // aggregated options (or vice versa) since they were only ever
+        // fetched once, on first load, for whatever tab was active then.
+        filterOptions: RaceFilterOptions.empty,
+        filterOptionsStatus: RacesFilterOptionsStatus.loading,
+        clearError: true,
+      ),
+    );
     final result = await _repository.getFilterOptions(
       raceType: _raceTypeParam(event.raceType),
     );
     result.fold(
-      (f) => emit(state.copyWith(
-          filterOptionsStatus: RacesFilterOptionsStatus.error)),
-      (options) => emit(state.copyWith(
-        filterOptions: options,
-        filterOptionsStatus: RacesFilterOptionsStatus.loaded,
-      )),
+      (f) => emit(
+        state.copyWith(filterOptionsStatus: RacesFilterOptionsStatus.error),
+      ),
+      (options) => emit(
+        state.copyWith(
+          filterOptions: options,
+          filterOptionsStatus: RacesFilterOptionsStatus.loaded,
+        ),
+      ),
     );
   }
 
@@ -91,12 +96,15 @@ class RacesBloc extends Bloc<RacesEvent, RacesState> {
       raceType: _raceTypeParam(state.raceType),
     );
     result.fold(
-      (f) => emit(state.copyWith(
-          filterOptionsStatus: RacesFilterOptionsStatus.error)),
-      (options) => emit(state.copyWith(
-        filterOptions: options,
-        filterOptionsStatus: RacesFilterOptionsStatus.loaded,
-      )),
+      (f) => emit(
+        state.copyWith(filterOptionsStatus: RacesFilterOptionsStatus.error),
+      ),
+      (options) => emit(
+        state.copyWith(
+          filterOptions: options,
+          filterOptionsStatus: RacesFilterOptionsStatus.loaded,
+        ),
+      ),
     );
   }
 
@@ -107,24 +115,26 @@ class RacesBloc extends Bloc<RacesEvent, RacesState> {
     RacesFilterSearchRequested event,
     Emitter<RacesState> emit,
   ) async {
-    emit(state.copyWith(
-      status: RacesStatus.loading,
-      clearError: true,
-      countryFilter: event.country,
-      clubFilter: event.clubName,
-      seasonYearFilter: event.seasonYear,
-      stationNameFilter: event.stationName,
-      competitorNameFilter: event.competitorName,
-      pointNameFilter: event.pointName,
-      rankFilter: event.rank,
-      birdNumberFilter: event.birdNumber,
-      resultStationNameFilter: event.resultStationName,
-      resultSeasonFilter: event.resultSeason,
-      globalSearchResults: [],
-      resultSearchCurrentPage: 1,
-      resultSearchHasMore: false,
-      resultSearchLoadingMore: false,
-    ));
+    emit(
+      state.copyWith(
+        status: RacesStatus.loading,
+        clearError: true,
+        countryFilter: event.country,
+        clubFilter: event.clubName,
+        seasonYearFilter: event.seasonYear,
+        stationNameFilter: event.stationName,
+        competitorNameFilter: event.competitorName,
+        pointNameFilter: event.pointName,
+        rankFilter: event.rank,
+        birdNumberFilter: event.birdNumber,
+        resultStationNameFilter: event.resultStationName,
+        resultSeasonFilter: event.resultSeason,
+        globalSearchResults: [],
+        resultSearchCurrentPage: 1,
+        resultSearchHasMore: false,
+        resultSearchLoadingMore: false,
+      ),
+    );
 
     final result = await _repository.searchResults(
       raceType: state.raceType == RaceType.club ? 'CLUB' : 'OLR',
@@ -142,13 +152,16 @@ class RacesBloc extends Bloc<RacesEvent, RacesState> {
     );
     result.fold(
       (f) => emit(
-          state.copyWith(status: RacesStatus.error, errorMessage: f.message)),
-      (page) => emit(state.copyWith(
-        status: RacesStatus.loaded,
-        globalSearchResults: page.results,
-        resultSearchHasMore: page.hasMore,
-        resultSearchCurrentPage: 1,
-      )),
+        state.copyWith(status: RacesStatus.error, errorMessage: f.message),
+      ),
+      (page) => emit(
+        state.copyWith(
+          status: RacesStatus.loaded,
+          globalSearchResults: page.results,
+          resultSearchHasMore: page.hasMore,
+          resultSearchCurrentPage: 1,
+        ),
+      ),
     );
   }
 
@@ -167,12 +180,14 @@ class RacesBloc extends Bloc<RacesEvent, RacesState> {
     );
     result.fold(
       (f) => emit(state.copyWith(loadingMore: false)),
-      (page) => emit(state.copyWith(
-        races: [...state.races, ...page.races],
-        currentPage: nextPage,
-        hasMore: page.hasMore,
-        loadingMore: false,
-      )),
+      (page) => emit(
+        state.copyWith(
+          races: [...state.races, ...page.races],
+          currentPage: nextPage,
+          hasMore: page.hasMore,
+          loadingMore: false,
+        ),
+      ),
     );
   }
 
@@ -185,19 +200,27 @@ class RacesBloc extends Bloc<RacesEvent, RacesState> {
       add(const RacesFilterChanged());
       return;
     }
-    emit(state.copyWith(
-        status: RacesStatus.loading, searchQuery: query, clearError: true));
+    emit(
+      state.copyWith(
+        status: RacesStatus.loading,
+        searchQuery: query,
+        clearError: true,
+      ),
+    );
     final result = await _repository.searchResults(q: query, page: 1);
     result.fold(
       (f) => emit(
-          state.copyWith(status: RacesStatus.error, errorMessage: f.message)),
-      (results) => emit(state.copyWith(
-        status: RacesStatus.searchResults,
-        globalSearchResults: results.results,
-        resultSearchHasMore: results.hasMore,
-        resultSearchCurrentPage: 1,
-        resultSearchLoadingMore: false,
-      )),
+        state.copyWith(status: RacesStatus.error, errorMessage: f.message),
+      ),
+      (results) => emit(
+        state.copyWith(
+          status: RacesStatus.searchResults,
+          globalSearchResults: results.results,
+          resultSearchHasMore: results.hasMore,
+          resultSearchCurrentPage: 1,
+          resultSearchLoadingMore: false,
+        ),
+      ),
     );
   }
 
@@ -205,21 +228,23 @@ class RacesBloc extends Bloc<RacesEvent, RacesState> {
     RacesFilterChanged event,
     Emitter<RacesState> emit,
   ) async {
-    emit(state.copyWith(
-      status: RacesStatus.loading,
-      countryFilter: event.country,
-      clubFilter: event.club,
-      seasonYearFilter: event.seasonYear,
-      pointNameFilter: event.pointName,
-      stationNameFilter: event.stationName,
-      rankFilter: event.rank,
-      birdNumberFilter: event.birdNumber,
-      searchQuery: '',
-      currentPage: 1,
-      hasMore: false,
-      loadingMore: false,
-      clearError: true,
-    ));
+    emit(
+      state.copyWith(
+        status: RacesStatus.loading,
+        countryFilter: event.country,
+        clubFilter: event.club,
+        seasonYearFilter: event.seasonYear,
+        pointNameFilter: event.pointName,
+        stationNameFilter: event.stationName,
+        rankFilter: event.rank,
+        birdNumberFilter: event.birdNumber,
+        searchQuery: '',
+        currentPage: 1,
+        hasMore: false,
+        loadingMore: false,
+        clearError: true,
+      ),
+    );
     final result = await _repository.getRaces(
       page: 1,
       raceType: state.raceType == RaceType.club ? 'CLUB' : 'OLR',
@@ -228,13 +253,16 @@ class RacesBloc extends Bloc<RacesEvent, RacesState> {
     );
     result.fold(
       (f) => emit(
-          state.copyWith(status: RacesStatus.error, errorMessage: f.message)),
-      (page) => emit(state.copyWith(
-        status: RacesStatus.loaded,
-        races: page.races,
-        currentPage: 1,
-        hasMore: page.hasMore,
-      )),
+        state.copyWith(status: RacesStatus.error, errorMessage: f.message),
+      ),
+      (page) => emit(
+        state.copyWith(
+          status: RacesStatus.loaded,
+          races: page.races,
+          currentPage: 1,
+          hasMore: page.hasMore,
+        ),
+      ),
     );
   }
 
@@ -242,33 +270,54 @@ class RacesBloc extends Bloc<RacesEvent, RacesState> {
     RaceDetailRequested event,
     Emitter<RacesState> emit,
   ) async {
-    emit(state.copyWith(
-      detailStatus: RacesDetailStatus.loading,
-      clearDetailError: true,
-      detailResults: const [],
-      detailResultsHasMore: false,
-      detailResultsCurrentPage: 1,
-      detailResultsLoadingMore: false,
-    ));
+    emit(
+      state.copyWith(
+        detailStatus: RacesDetailStatus.loading,
+        clearDetailError: true,
+        detailResults: const [],
+        detailResultsHasMore: false,
+        detailResultsCurrentPage: 1,
+        detailResultsLoadingMore: false,
+      ),
+    );
     final result = await _repository.getRaceDetail(event.raceId);
-    final resultsPage =
-        await _repository.getRaceResults(event.raceId, page: 1);
+    final resultsPage = await _repository.getRaceResults(
+      event.raceId,
+      page: 1,
+      competitorName: event.competitorName,
+    );
     result.fold(
-      (f) => emit(state.copyWith(
+      (f) => emit(
+        state.copyWith(
           detailStatus: RacesDetailStatus.error,
-          detailErrorMessage: f.message)),
+          detailErrorMessage: f.message,
+        ),
+      ),
       (race) {
         final page = resultsPage.fold(
-          (_) => RaceResultPage(results: race.results, hasMore: false),
+          (_) => RaceResultPage(
+            results: event.competitorName == null
+                ? race.results
+                : race.results
+                      .where(
+                        (r) =>
+                            r.competitorName.toLowerCase() ==
+                            event.competitorName!.toLowerCase(),
+                      )
+                      .toList(),
+            hasMore: false,
+          ),
           (p) => p,
         );
-        emit(state.copyWith(
-          detailStatus: RacesDetailStatus.loaded,
-          selectedRace: race,
-          detailResults: page.results,
-          detailResultsHasMore: page.hasMore,
-          detailResultsCurrentPage: 1,
-        ));
+        emit(
+          state.copyWith(
+            detailStatus: RacesDetailStatus.loaded,
+            selectedRace: race,
+            detailResults: page.results,
+            detailResultsHasMore: page.hasMore,
+            detailResultsCurrentPage: 1,
+          ),
+        );
       },
     );
   }
@@ -280,16 +329,21 @@ class RacesBloc extends Bloc<RacesEvent, RacesState> {
     if (!state.detailResultsHasMore || state.detailResultsLoadingMore) return;
     final nextPage = state.detailResultsCurrentPage + 1;
     emit(state.copyWith(detailResultsLoadingMore: true));
-    final result =
-        await _repository.getRaceResults(event.raceId, page: nextPage);
+    final result = await _repository.getRaceResults(
+      event.raceId,
+      page: nextPage,
+      competitorName: event.competitorName,
+    );
     result.fold(
       (f) => emit(state.copyWith(detailResultsLoadingMore: false)),
-      (page) => emit(state.copyWith(
-        detailResults: [...state.detailResults, ...page.results],
-        detailResultsHasMore: page.hasMore,
-        detailResultsCurrentPage: nextPage,
-        detailResultsLoadingMore: false,
-      )),
+      (page) => emit(
+        state.copyWith(
+          detailResults: [...state.detailResults, ...page.results],
+          detailResultsHasMore: page.hasMore,
+          detailResultsCurrentPage: nextPage,
+          detailResultsLoadingMore: false,
+        ),
+      ),
     );
   }
 
@@ -298,31 +352,39 @@ class RacesBloc extends Bloc<RacesEvent, RacesState> {
     Emitter<RacesState> emit,
   ) async {
     final query = event.query.trim();
-    emit(state.copyWith(
+    emit(
+      state.copyWith(
         resultSearchQuery: query,
         status: query.isEmpty ? RacesStatus.loaded : RacesStatus.loading,
-        clearError: true));
+        clearError: true,
+      ),
+    );
     if (query.isEmpty) {
-      emit(state.copyWith(
-        status: RacesStatus.loaded,
-        globalSearchResults: [],
-        resultSearchHasMore: false,
-        resultSearchCurrentPage: 1,
-        resultSearchLoadingMore: false,
-      ));
+      emit(
+        state.copyWith(
+          status: RacesStatus.loaded,
+          globalSearchResults: [],
+          resultSearchHasMore: false,
+          resultSearchCurrentPage: 1,
+          resultSearchLoadingMore: false,
+        ),
+      );
       return;
     }
     final result = await _repository.searchResults(q: query, page: 1);
     result.fold(
       (f) => emit(
-          state.copyWith(status: RacesStatus.error, errorMessage: f.message)),
-      (results) => emit(state.copyWith(
-        status: RacesStatus.searchResults,
-        globalSearchResults: results.results,
-        resultSearchHasMore: results.hasMore,
-        resultSearchCurrentPage: 1,
-        resultSearchLoadingMore: false,
-      )),
+        state.copyWith(status: RacesStatus.error, errorMessage: f.message),
+      ),
+      (results) => emit(
+        state.copyWith(
+          status: RacesStatus.searchResults,
+          globalSearchResults: results.results,
+          resultSearchHasMore: results.hasMore,
+          resultSearchCurrentPage: 1,
+          resultSearchLoadingMore: false,
+        ),
+      ),
     );
   }
 
@@ -352,12 +414,26 @@ class RacesBloc extends Bloc<RacesEvent, RacesState> {
     );
     result.fold(
       (f) => emit(state.copyWith(resultSearchLoadingMore: false)),
-      (page) => emit(state.copyWith(
-        globalSearchResults: [...state.globalSearchResults, ...page.results],
-        resultSearchHasMore: page.hasMore,
-        resultSearchCurrentPage: nextPage,
-        resultSearchLoadingMore: false,
-      )),
+      (page) => emit(
+        state.copyWith(
+          globalSearchResults: [...state.globalSearchResults, ...page.results],
+          resultSearchHasMore: page.hasMore,
+          resultSearchCurrentPage: nextPage,
+          resultSearchLoadingMore: false,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _onGlobalResultsReplaced(
+    RacesGlobalResultsReplaced event,
+    Emitter<RacesState> emit,
+  ) async {
+    emit(
+      state.copyWith(
+        globalSearchResults: event.results,
+        resultSearchHasMore: false,
+      ),
     );
   }
 

@@ -4,7 +4,6 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/shell_scaffold.dart';
 import '../../../auth/viewmodel/auth_bloc.dart';
-import '../../../cart/view/pages/cart_page.dart';
 import '../../../cart/viewmodel/cart_bloc.dart';
 import '../../../home/view/widgets/welcome_tape_bar.dart';
 import '../../../seller_products/view/pages/seller_products_page.dart';
@@ -200,55 +199,6 @@ class _MarketHeader extends StatelessWidget {
         children: [
           const ShellBackButton(color: Colors.white),
           const SizedBox(width: 8),
-          BlocBuilder<CartBloc, CartState>(
-            buildWhen: (p, c) => p.itemsCount != c.itemsCount,
-            builder: (context, state) => GestureDetector(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => BlocProvider.value(
-                      value: context.read<CartBloc>(),
-                      child: CartPage(),
-                    ),
-                  ),
-                );
-              },
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Icon(
-                    Icons.shopping_cart_outlined,
-                    color: Colors.white,
-                    size: 26,
-                  ),
-                  if (state.itemsCount > 0)
-                    Positioned(
-                      top: -6,
-                      right: -6,
-                      child: Container(
-                        width: 18,
-                        height: 18,
-                        decoration: BoxDecoration(
-                          color: AppColors.orange,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Center(
-                          child: Text(
-                            '${state.itemsCount}',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
           Expanded(
             child: Text(
               AppLocalizations.of(context).market,

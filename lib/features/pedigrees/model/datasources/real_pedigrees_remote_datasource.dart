@@ -191,6 +191,70 @@ class RealPedigreesRemoteDataSource implements PedigreesRemoteDataSource {
   }
 
   @override
+  Future<Map<String, String>> fetchBirdReportStyle(int birdId) async {
+    final response = await _dio.get(
+      ApiConstants.pedigreeBirdReportStyle(birdId),
+    );
+    return _parseReportStyle(response.data);
+  }
+
+  @override
+  Future<Map<String, String>> saveBirdReportStyle(
+    int birdId,
+    Map<String, String> style,
+  ) async {
+    final response = await _dio.put(
+      ApiConstants.pedigreeBirdReportStyle(birdId),
+      data: {'report_style': style},
+    );
+    return _parseReportStyle(response.data);
+  }
+
+  static Map<String, String> _parseReportStyle(dynamic data) =>
+      _stringMap(data is Map ? data['report_style'] : null);
+
+  @override
+  Future<Map<int, Map<String, String>>> fetchBirdCardStyles(
+    List<int> birdIds,
+  ) async {
+    if (birdIds.isEmpty) return const {};
+    final response = await _dio.get(
+      ApiConstants.pedigreeBirdCardStyles,
+      queryParameters: {'ids': birdIds.join(',')},
+    );
+    final data = response.data;
+    final raw = data is Map ? data['card_styles'] : null;
+    if (raw is! Map) return const {};
+    final styles = <int, Map<String, String>>{};
+    for (final entry in raw.entries) {
+      final id = int.tryParse(entry.key.toString());
+      if (id != null) styles[id] = _stringMap(entry.value);
+    }
+    return styles;
+  }
+
+  @override
+  Future<Map<String, String>> saveBirdCardStyle(
+    int birdId,
+    Map<String, String> style,
+  ) async {
+    final response = await _dio.put(
+      ApiConstants.pedigreeBirdCardStyle(birdId),
+      data: {'card_style': style},
+    );
+    final data = response.data;
+    return _stringMap(data is Map ? data['card_style'] : null);
+  }
+
+  static Map<String, String> _stringMap(dynamic raw) {
+    if (raw is! Map) return const {};
+    return {
+      for (final entry in raw.entries)
+        if (entry.value is String) entry.key.toString(): entry.value as String,
+    };
+  }
+
+  @override
   Future<List<PedigreeGeneratedCertificateModel>> fetchGeneratedCertificates({
     int? birdId,
   }) async {
@@ -199,5 +263,21 @@ class RealPedigreesRemoteDataSource implements PedigreesRemoteDataSource {
       queryParameters: {'bird_id': ?birdId},
     );
     return PedigreeGeneratedCertificateModel.listFromJson(response.data);
+  }
+
+  @override
+  Future<Uint8List> replayCertificate({
+    required int birdId,
+    int? certificateId,
+  }) async {
+    final response = await _dio.get(
+      ApiConstants.pedigreeBirdCertificate(birdId),
+      queryParameters: {'certificate_id': ?certificateId},
+      options: Options(responseType: ResponseType.bytes),
+    );
+    final data = response.data;
+    if (data is Uint8List) return data;
+    if (data is List<int>) return Uint8List.fromList(data);
+    return Uint8List(0);
   }
 }

@@ -6,9 +6,9 @@ import '../view/widgets/pedigree_certificate.dart' show CertificateOwner;
 Map<String, dynamic>? pedigreeOwnerPayload(CertificateOwner? owner) {
   if (owner == null) return null;
   return {
-    'name': owner.name,
+    if (owner.name.isNotEmpty) 'name': owner.name,
     if (owner.loftName?.isNotEmpty ?? false) 'loft_name': owner.loftName,
-    'phone': owner.phone,
+    if (owner.phone.isNotEmpty) 'phone': owner.phone,
     if (owner.email?.isNotEmpty ?? false) 'email': owner.email,
     if (owner.whatsapp?.isNotEmpty ?? false) 'whatsapp': owner.whatsapp,
   };

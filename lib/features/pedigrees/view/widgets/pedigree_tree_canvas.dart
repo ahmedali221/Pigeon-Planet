@@ -118,9 +118,38 @@ class PedigreeTreeCanvas extends StatefulWidget {
 
   @override
   State<PedigreeTreeCanvas> createState() => _PedigreeTreeCanvasState();
+
+  /// Pans the canvas enclosing [cardContext] (no zoom change) so that card
+  /// sits inside the part of the viewport above [visibleBottom] (a global
+  /// y) — used to keep a card in view while an overlay (e.g. the color
+  /// sheet) covers the lower part of the screen. Returns the transform to
+  /// hand back to [restoreTransform] afterwards, or null when [cardContext]
+  /// isn't inside a canvas or no pan was needed.
+  static Matrix4? revealCard(
+    BuildContext cardContext, {
+    required double visibleBottom,
+  }) {
+    final state = cardContext
+        .findAncestorStateOfType<_PedigreeTreeCanvasState>();
+    final cardBox = cardContext.findRenderObject();
+    if (state == null || cardBox is! RenderBox || !cardBox.hasSize) {
+      return null;
+    }
+    final cardRect = cardBox.localToGlobal(Offset.zero) & cardBox.size;
+    return state._reveal(cardRect, visibleBottom);
+  }
+
+  /// Animates the canvas enclosing [cardContext] back to [transform] (as
+  /// returned by [revealCard]).
+  static void restoreTransform(BuildContext cardContext, Matrix4 transform) {
+    cardContext
+        .findAncestorStateOfType<_PedigreeTreeCanvasState>()
+        ?._animateTo(transform);
+  }
 }
 
-class _PedigreeTreeCanvasState extends State<PedigreeTreeCanvas> {
+class _PedigreeTreeCanvasState extends State<PedigreeTreeCanvas>
+    with SingleTickerProviderStateMixin {
   // Low enough that _fitToScreen can always shrink a full, tall tree (deep
   // generations with long multi-line OCR text routinely need well under 40%
   // to fit) — otherwise the fit clamps short, the deepest generation lands
@@ -133,10 +162,75 @@ class _PedigreeTreeCanvasState extends State<PedigreeTreeCanvas> {
   // typing/mapping edits at the same depth don't fight the user's zoom.
   int? _fittedMaxGen;
 
+  late final AnimationController _panController = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 280),
+  );
+  Animation<Matrix4>? _panAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _panController.addListener(() {
+      final animation = _panAnimation;
+      if (animation != null) _transformController.value = animation.value;
+    });
+  }
+
   @override
   void dispose() {
+    _panController.dispose();
     _transformController.dispose();
     super.dispose();
+  }
+
+  void _animateTo(Matrix4 target) {
+    if (!mounted) return;
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      _transformController.value = target;
+      return;
+    }
+    _panAnimation = Matrix4Tween(
+      begin: _transformController.value.clone(),
+      end: target,
+    ).animate(CurvedAnimation(parent: _panController, curve: Curves.easeOutCubic));
+    _panController.forward(from: 0);
+  }
+
+  // Global-coordinate pan that brings [cardRect] inside this canvas's
+  // viewport, clipped at [visibleBottom]. Translation deltas in global px
+  // equal deltas in viewport px, since only the content is scaled.
+  Matrix4? _reveal(Rect cardRect, double visibleBottom) {
+    final viewportBox = context.findRenderObject();
+    if (viewportBox is! RenderBox || !viewportBox.hasSize) return null;
+    final viewport = viewportBox.localToGlobal(Offset.zero) & viewportBox.size;
+    const margin = 12.0;
+    final top = viewport.top + margin;
+    final bottom = math.min(viewport.bottom, visibleBottom) - margin;
+    final left = viewport.left + margin;
+    final right = viewport.right - margin;
+
+    double dy = 0;
+    if (cardRect.height > bottom - top || cardRect.top < top) {
+      dy = top - cardRect.top;
+    } else if (cardRect.bottom > bottom) {
+      dy = bottom - cardRect.bottom;
+    }
+    double dx = 0;
+    if (cardRect.width > right - left || cardRect.left < left) {
+      dx = left - cardRect.left;
+    } else if (cardRect.right > right) {
+      dx = right - cardRect.right;
+    }
+    if (dx == 0 && dy == 0) return null;
+
+    final previous = _transformController.value.clone();
+    _animateTo(
+      Matrix4.identity()
+        ..translateByDouble(dx, dy, 0, 1)
+        ..multiply(previous),
+    );
+    return previous;
   }
 
   void _zoomBy(double factor, Size viewport) {
@@ -178,7 +272,7 @@ class _PedigreeTreeCanvasState extends State<PedigreeTreeCanvas> {
         final fittedW =
             (constraints.maxWidth - padding - hGap * (totalCols - 1)) /
             totalCols;
-        final nodeW = fittedW.clamp(170.0, 230.0);
+        final nodeW = fittedW.clamp(200.0, 260.0);
         final lp = PedigreeTreeCanvasLP(nodeW: nodeW, hGap: hGap, vGap: vGap);
 
         final visiblePaths = <String>{
@@ -530,6 +624,10 @@ double pedigreeCardLineHeight(BuildContext context, TextStyle style) {
 // render at the familiar placeholder size.
 const double pedigreeCardMinHeight = 150.0;
 
+// Size of the palette (edit-style) icon in the inline-editable card header —
+// the largest header icon, so it sets that header's minimum height.
+const double pedigreeCardPaletteIconSize = 20.0;
+
 const TextStyle _cardRingStyle = TextStyle(
   fontSize: 11,
   fontWeight: FontWeight.bold,
@@ -570,7 +668,11 @@ double pedigreeCardContentHeight(
   final ringLines = ring.isEmpty
       ? 1
       : pedigreeCardWrappedLineCount(context, ring, _cardRingStyle, contentW);
-  final headerH = ringLines * ringLineH + headerVPad;
+  // Inline-editable header (4 + 4 padding) must also fit the palette icon.
+  final headerH = math.max(
+    ringLines * ringLineH + headerVPad,
+    pedigreeCardPaletteIconSize + 8.0,
+  );
 
   final name = node.name?.trim() ?? '';
   final description = node.description?.trim() ?? '';

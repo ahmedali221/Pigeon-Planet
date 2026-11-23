@@ -39,17 +39,55 @@ class CartCleared extends CartEvent {
   List<Object?> get props => [];
 }
 
+/// Checks out [itemIds] only (one seller's cart group); every other cart
+/// item stays in the cart. Null checks out the whole cart.
 class CartCheckoutRequested extends CartEvent {
-  final PlatformFile? proofFile;
+  final List<int>? itemIds;
+  const CartCheckoutRequested({this.itemIds});
+  @override
+  List<Object?> get props => [itemIds];
+}
+
+/// "Buy now": creates a direct order for one product together with its
+/// payment proof in a single backend call, bypassing the cart. Either both
+/// are created or neither is — no order is left without a proof.
+class BuyNowRequested extends CartEvent {
+  final int assetId;
+  final int quantity;
+  final PlatformFile proofFile;
+  final String? paymentMethod;
+  final String? buyerNote;
+  const BuyNowRequested({
+    required this.assetId,
+    required this.quantity,
+    required this.proofFile,
+    this.paymentMethod,
+    this.buyerNote,
+  });
+  @override
+  List<Object?> get props =>
+      [assetId, quantity, proofFile.path, paymentMethod, buyerNote];
+}
+
+/// Submits one payment proof covering every [orderItemIds] belonging to a
+/// single seller, so a multi-seller order can be paid off seller-by-seller
+/// instead of one proof being misapplied across different sellers.
+class SellerPaymentProofSubmitted extends CartEvent {
+  final int sellerId;
+  final List<int> orderItemIds;
+  final PlatformFile proofFile;
   final String? buyerNote;
   final String? paymentMethod;
-  const CartCheckoutRequested({
-    this.proofFile,
+  const SellerPaymentProofSubmitted({
+    required this.sellerId,
+    required this.orderItemIds,
+    required this.proofFile,
     this.buyerNote,
     this.paymentMethod,
   });
   @override
-  List<Object?> get props => [proofFile?.path, buyerNote, paymentMethod];
+  List<Object?> get props =>
+      [sellerId, orderItemIds, proofFile.path, buyerNote, paymentMethod];
 }
 
 class OrdersLoadRequested extends CartEvent {

@@ -1,5 +1,6 @@
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/network/dio_client.dart';
+import '../pedigree_bird_counts_model.dart';
 import '../pedigree_bird_model.dart';
 import 'pedigree_birds_remote_datasource.dart';
 
@@ -18,7 +19,9 @@ class RealPedigreeBirdsRemoteDataSource
     while (true) {
       final response = await _dio.get(
         ApiConstants.pedigreeBirds,
-        queryParameters: {...?filters, 'page': page},
+        // Backend caps page_size at 500 (default 20). Fewer round trips
+        // matters most on the Loft page, which loads every bird.
+        queryParameters: {...?filters, 'page': page, 'page_size': 500},
       );
       final data = response.data;
       final List<dynamic> results;
@@ -39,6 +42,14 @@ class RealPedigreeBirdsRemoteDataSource
       page += 1;
     }
     return birds;
+  }
+
+  @override
+  Future<PedigreeBirdCountsModel> getBirdCounts() async {
+    final response = await _dio.get(ApiConstants.pedigreeBirdCounts);
+    return PedigreeBirdCountsModel.fromJson(
+      response.data as Map<String, dynamic>,
+    );
   }
 
   @override

@@ -287,6 +287,11 @@ class _BreederCard extends StatelessWidget {
                                       s.avatarUrl!.isNotEmpty)
                                   ? NetworkImage(s.avatarUrl!) as ImageProvider
                                   : null,
+                              onBackgroundImageError:
+                                  (s.avatarUrl != null &&
+                                      s.avatarUrl!.isNotEmpty)
+                                  ? (_, _) {}
+                                  : null,
                               child:
                                   (s.avatarUrl == null || s.avatarUrl!.isEmpty)
                                   ? Text(

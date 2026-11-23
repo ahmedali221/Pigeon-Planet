@@ -52,7 +52,6 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
   final _minBidCtrl = TextEditingController(text: '1.00');
   final _descCtrl = TextEditingController();
   final _tagsCtrl = TextEditingController();
-  final _autoExtendMinutesCtrl = TextEditingController();
   final _silentReservePriceCtrl = TextEditingController();
 
   bool _isSubmitting = false;
@@ -71,7 +70,6 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
     _minBidCtrl.dispose();
     _descCtrl.dispose();
     _tagsCtrl.dispose();
-    _autoExtendMinutesCtrl.dispose();
     _silentReservePriceCtrl.dispose();
     super.dispose();
   }
@@ -207,9 +205,7 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
     try {
       final ring = draft.ringNumber.isEmpty ? 'bird' : draft.ringNumber;
 
-      final List<String> mediaUrls = List<String>.from(
-        draft.existingImageUrls,
-      );
+      final List<String> mediaUrls = List<String>.from(draft.existingImageUrls);
       for (final file in draft.localImageFiles) {
         final url = await CloudinaryService.uploadImage(file.path, ring);
         if (url != null) mediaUrls.add(url);
@@ -219,16 +215,13 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
       if (mediaUrls.isEmpty) {
         setState(() => _isSubmitting = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context).migratedText023),
-          ),
+          SnackBar(content: Text(AppLocalizations.of(context).migratedText023)),
         );
         return;
       }
 
-      // The backend rejects bird creation without a Zajel video, so a failed
-      // upload here must stop the flow with a clear message instead of
-      // silently omitting `video_url` and letting the API round-trip fail.
+      // The Zajel video is optional, but if the seller attached one a failed
+      // upload must stop the flow instead of silently dropping the video.
       String? videoUrl = draft.existingVideoUrl;
       if (draft.localVideoPath != null) {
         videoUrl = await CloudinaryService.uploadVideo(
@@ -240,7 +233,7 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
           setState(() => _isSubmitting = false);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(AppLocalizations.of(context).migratedText001),
+              content: Text(AppLocalizations.of(context).migratedText235),
             ),
           );
           return;
@@ -306,9 +299,6 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
                   startTime: _startTime!.toUtc().toIso8601String(),
                   endTime: _endTime!.toUtc().toIso8601String(),
                   autoExtendEnabled: _autoExtend,
-                  autoExtendMinutes: _autoExtend
-                      ? int.tryParse(_autoExtendMinutesCtrl.text.trim())
-                      : null,
                   minBidIncrement: _minBidCtrl.text.trim(),
                   biddingMode: _isSilentAuction ? 'silent' : 'open',
                   raffleEnabled: _raffleEnabled,
@@ -326,7 +316,8 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
                     AuctionItemInput(
                       birdId: bird.id,
                       startingPrice: _startingPriceCtrl.text.trim(),
-                      silentReservePrice: _isSilentAuction &&
+                      silentReservePrice:
+                          _isSilentAuction &&
                               _silentReservePriceCtrl.text.trim().isNotEmpty
                           ? _silentReservePriceCtrl.text.trim()
                           : null,
@@ -569,8 +560,8 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
                 value: !_modeChosen
                     ? null
                     : (_isSilentAuction
-                        ? 'silent'
-                        : (_isConditional ? 'conditional' : 'normal')),
+                          ? 'silent'
+                          : (_isConditional ? 'conditional' : 'normal')),
                 onChanged: (mode) => setState(() {
                   _modeChosen = true;
                   _isSilentAuction = mode == 'silent';
@@ -580,17 +571,27 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
               ),
               if (_isSilentAuction) ...[
                 const SizedBox(height: 12),
-                AcFieldLabel(AppLocalizations.of(context).silentReservePriceField),
+                AcFieldLabel(
+                  AppLocalizations.of(context).silentReservePriceField,
+                ),
                 AcTextInput(
                   controller: _silentReservePriceCtrl,
                   hint: '0.00',
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   validator: (v) {
                     if (v == null || v.trim().isEmpty) return null;
                     final reserve = double.tryParse(v.trim());
-                    final starting = double.tryParse(_startingPriceCtrl.text.trim());
-                    if (reserve != null && starting != null && reserve < starting) {
-                      return AppLocalizations.of(context).silentReservePriceTooLowError;
+                    final starting = double.tryParse(
+                      _startingPriceCtrl.text.trim(),
+                    );
+                    if (reserve != null &&
+                        starting != null &&
+                        reserve < starting) {
+                      return AppLocalizations.of(
+                        context,
+                      ).silentReservePriceTooLowError;
                     }
                     return null;
                   },
@@ -628,34 +629,14 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
             children: [
               AcToggleRow(
                 label: AppLocalizations.of(context).autoExtend,
-                subtitle: AppLocalizations.of(context).auction25,
+                subtitle: _autoExtend
+                    ? AppLocalizations.of(context).autoExtendOnHint
+                    : AppLocalizations.of(context).autoExtendOffHint,
                 value: _autoExtend,
                 onChanged: _isSilentAuction
                     ? null
                     : (v) => setState(() => _autoExtend = v),
               ),
-              if (_autoExtend) ...[
-                const SizedBox(height: 12),
-                AcFieldLabel(AppLocalizations.of(context).mdaAltmdydBaldqayq4),
-                AcTextInput(
-                  controller: _autoExtendMinutesCtrl,
-                  hint: '5',
-                  maxLines: 1,
-                  keyboardType: TextInputType.number,
-                  validator: (v) {
-                    if (_autoExtend) {
-                      if (v == null || v.trim().isEmpty) {
-                        return AppLocalizations.of(context).fieldRequiredError;
-                      }
-                      final minutes = int.tryParse(v.trim()) ?? 0;
-                      if (minutes < 3 || minutes > 5) {
-                        return AppLocalizations.of(context).almhlaYjbAnTkwnByn7;
-                      }
-                    }
-                    return null;
-                  },
-                ),
-              ],
             ],
           ),
           AcSectionCard(
@@ -695,7 +676,9 @@ class _AuctionCreateSinglePageState extends State<AuctionCreateSinglePage> {
             children: [
               AcToggleRow(
                 label: AppLocalizations.of(context).roomPrivacyToggleLabel,
-                subtitle: AppLocalizations.of(context).roomPrivacyToggleSubtitle,
+                subtitle: AppLocalizations.of(
+                  context,
+                ).roomPrivacyToggleSubtitle,
                 value: _followersOnly,
                 onChanged: (v) => setState(() => _followersOnly = v),
               ),

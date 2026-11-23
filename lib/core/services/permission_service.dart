@@ -1,13 +1,22 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../l10n/app_localizations.dart';
 
 class PermissionService {
+  /// Android picks photos/videos/files through the system photo picker and
+  /// document picker (image_picker / file_picker), which need no runtime
+  /// permission. The app deliberately does not hold READ_MEDIA_IMAGES /
+  /// READ_MEDIA_VIDEO (Google Play Photo & Video Permissions policy), so
+  /// requesting Permission.photos there would always end "denied". Only iOS
+  /// still goes through the photo-library permission.
+  static bool get _galleryNeedsPermission =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
   /// Requests photo/gallery access. Returns true if granted or limited.
-  /// permission_handler 11.x maps Permission.photos to READ_MEDIA_IMAGES on
-  /// Android 13+ (API 33+) and READ_EXTERNAL_STORAGE on older versions.
   static Future<bool> requestGalleryPermission() async {
+    if (!_galleryNeedsPermission) return true;
     final status = await Permission.photos.request();
     return status.isGranted || status.isLimited;
   }
@@ -16,6 +25,7 @@ class PermissionService {
   /// ticked "don't ask again"), meaning the OS will no longer show its own
   /// permission dialog and the app must send them to Settings manually.
   static Future<bool> isGalleryPermissionPermanentlyDenied() async {
+    if (!_galleryNeedsPermission) return false;
     final status = await Permission.photos.status;
     return status.isPermanentlyDenied;
   }
@@ -48,7 +58,7 @@ class PermissionService {
     await [
       Permission.camera,
       Permission.microphone,
-      Permission.photos,
+      if (_galleryNeedsPermission) Permission.photos,
       Permission.storage,
       Permission.notification,
     ].request();
@@ -110,11 +120,14 @@ class PermissionService {
     return false;
   }
 
-  static Future<bool> ensureGalleryPermission(BuildContext context) => ensure(
-        context,
-        Permission.photos,
-        rationale: AppLocalizations.of(context).galleryPermissionRationale,
-      );
+  static Future<bool> ensureGalleryPermission(BuildContext context) async {
+    if (!_galleryNeedsPermission) return true;
+    return ensure(
+      context,
+      Permission.photos,
+      rationale: AppLocalizations.of(context).galleryPermissionRationale,
+    );
+  }
 
   static Future<bool> ensureCameraPermission(BuildContext context) => ensure(
         context,

@@ -109,8 +109,7 @@ class SubscriptionModel {
   /// alike — is still within this subscription's bird quota. Mirrors the
   /// backend's `PedigreeEntitlementService.validate_can_add_birds` check,
   /// client-side only for UI locking/upgrade prompts.
-  bool get hasUnlimitedBirdQuota =>
-      pedigreeUnlimited || remainingBirdQuota == null;
+  bool get hasUnlimitedBirdQuota => remainingBirdQuota == null;
 
   /// Whether generating another smart-draw certificate is still within this
   /// subscription's quota. `smart_draw_quota` is always a fixed admin-set

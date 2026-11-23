@@ -26,6 +26,10 @@ class RatingsBloc extends Bloc<RatingsEvent, RatingsState> {
     on<CustomerRatingsLoadMoreRequested>(_onCustomerRatingsLoadMore);
     on<CustomerRatingSubmitted>(_onCustomerRatingSubmit);
     on<CustomerCommentSubmitted>(_onCustomerCommentSubmit);
+    on<AssetCommentDeleteRequested>(_onAssetCommentDelete);
+    on<SellerProductRatingsLoadRequested>(_onSellerProductRatingsLoad);
+    on<SellerProductRatingsLoadMoreRequested>(_onSellerProductRatingsLoadMore);
+    on<SellerCommentDeleteRequested>(_onSellerCommentDelete);
   }
 
   Future<void> _onAssetRatingsLoad(
@@ -77,6 +81,62 @@ class RatingsBloc extends Bloc<RatingsEvent, RatingsState> {
       loading: false,
       ratings: ratingsPage.items,
       comments: commentsPage.items,
+      hasMore: ratingsPage.hasMore || commentsPage.hasMore,
+      error: ratingsResult.isLeft() ? (ratingsResult.fold((f) => f.message, (_) => null)) : null,
+    ));
+  }
+
+  Future<void> _onSellerProductRatingsLoad(
+    SellerProductRatingsLoadRequested event,
+    Emitter<RatingsState> emit,
+  ) async {
+    emit(state.copyWith(
+      loading: true,
+      currentPage: 1,
+      hasMore: false,
+      clearError: true,
+    ));
+    final ratingsResult =
+        await _repository.getSellerProductRatings(event.sellerId);
+    final commentsResult =
+        await _repository.getSellerProductComments(event.sellerId);
+    final ratingsPage = ratingsResult.getOrElse(
+      () => (items: state.ratings, hasMore: false),
+    );
+    final commentsPage = commentsResult.getOrElse(
+      () => (items: state.comments, hasMore: false),
+    );
+    emit(state.copyWith(
+      loading: false,
+      ratings: ratingsPage.items,
+      comments: commentsPage.items,
+      hasMore: ratingsPage.hasMore || commentsPage.hasMore,
+      error: ratingsResult.isLeft() ? (ratingsResult.fold((f) => f.message, (_) => null)) : null,
+    ));
+  }
+
+  Future<void> _onSellerProductRatingsLoadMore(
+    SellerProductRatingsLoadMoreRequested event,
+    Emitter<RatingsState> emit,
+  ) async {
+    if (!state.hasMore || state.loadingMore) return;
+    final nextPage = state.currentPage + 1;
+    emit(state.copyWith(loadingMore: true, clearError: true));
+    final ratingsResult = await _repository
+        .getSellerProductRatings(event.sellerId, page: nextPage);
+    final commentsResult = await _repository
+        .getSellerProductComments(event.sellerId, page: nextPage);
+    final ratingsPage = ratingsResult.getOrElse(
+      () => (items: <RatingModel>[], hasMore: false),
+    );
+    final commentsPage = commentsResult.getOrElse(
+      () => (items: <CommentModel>[], hasMore: false),
+    );
+    emit(state.copyWith(
+      loadingMore: false,
+      currentPage: nextPage,
+      ratings: [...state.ratings, ...ratingsPage.items],
+      comments: [...state.comments, ...commentsPage.items],
       hasMore: ratingsPage.hasMore || commentsPage.hasMore,
       error: ratingsResult.isLeft() ? (ratingsResult.fold((f) => f.message, (_) => null)) : null,
     ));
@@ -298,6 +358,50 @@ class RatingsBloc extends Bloc<RatingsEvent, RatingsState> {
         emit(state.copyWith(submitting: false, submitSuccess: true));
         add(CustomerRatingsLoadRequested(event.customerId));
       },
+    );
+  }
+
+  Future<void> _onAssetCommentDelete(
+    AssetCommentDeleteRequested event,
+    Emitter<RatingsState> emit,
+  ) async {
+    emit(state.copyWith(
+      deletingCommentId: event.commentId,
+      clearDeleteError: true,
+    ));
+    final result = await _repository.deleteAssetComment(event.commentId);
+    result.fold(
+      (f) => emit(state.copyWith(
+        clearDeletingCommentId: true,
+        deleteError: f.message,
+      )),
+      (_) => emit(state.copyWith(
+        clearDeletingCommentId: true,
+        comments:
+            state.comments.where((c) => c.id != event.commentId).toList(),
+      )),
+    );
+  }
+
+  Future<void> _onSellerCommentDelete(
+    SellerCommentDeleteRequested event,
+    Emitter<RatingsState> emit,
+  ) async {
+    emit(state.copyWith(
+      deletingCommentId: event.commentId,
+      clearDeleteError: true,
+    ));
+    final result = await _repository.deleteSellerComment(event.commentId);
+    result.fold(
+      (f) => emit(state.copyWith(
+        clearDeletingCommentId: true,
+        deleteError: f.message,
+      )),
+      (_) => emit(state.copyWith(
+        clearDeletingCommentId: true,
+        comments:
+            state.comments.where((c) => c.id != event.commentId).toList(),
+      )),
     );
   }
 }

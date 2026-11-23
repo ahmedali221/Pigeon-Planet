@@ -37,9 +37,19 @@ class _SellersListPageState extends State<SellersListPage> {
     super.initState();
     _scrollController.addListener(_onScroll);
     final bloc = context.read<FeedBloc>();
+    // The shell-level FeedBloc is created without any start event, so the
+    // follow state (followedSellerIds) must be loaded here — otherwise every
+    // card shows "Follow" even for sellers the user already follows.
+    bloc.add(const FeedHomeEssentialsRequested());
     if (bloc.state.sellersStatus == SellersListStatus.initial) {
       bloc.add(const FeedSellersListRequested());
     }
+  }
+
+  void _reload() {
+    context.read<FeedBloc>()
+      ..add(const FeedSellersListRequested())
+      ..add(const FeedHomeEssentialsRequested());
   }
 
   @override
@@ -128,9 +138,7 @@ class _SellersListPageState extends State<SellersListPage> {
               _RoomsHeader(
                 totalRooms: state.sellersList.length,
                 visibleRooms: sellers.length,
-                onRefresh: () => context.read<FeedBloc>().add(
-                  const FeedSellersListRequested(),
-                ),
+                onRefresh: _reload,
               ),
 
               const WelcomeTapeBar(),
@@ -199,9 +207,7 @@ class _SellersListPageState extends State<SellersListPage> {
                         // ── Content ───────────────────────────────────────
                         Expanded(
                           child: RefreshIndicator(
-                            onRefresh: () async => context.read<FeedBloc>().add(
-                              const FeedSellersListRequested(),
-                            ),
+                            onRefresh: () async => _reload(),
                             child: CustomScrollView(
                               controller: _scrollController,
                               physics: const AlwaysScrollableScrollPhysics(),
@@ -227,12 +233,7 @@ class _SellersListPageState extends State<SellersListPage> {
                                 else if (isError)
                                   SliverFillRemaining(
                                     hasScrollBody: false,
-                                    child: _ErrorState(
-                                      onRetry: () =>
-                                          context.read<FeedBloc>().add(
-                                            const FeedSellersListRequested(),
-                                          ),
-                                    ),
+                                    child: _ErrorState(onRetry: _reload),
                                   )
                                 else if (sellers.isEmpty)
                                   SliverFillRemaining(
@@ -662,6 +663,7 @@ class _RoomAvatar extends StatelessWidget {
         radius: radius,
         backgroundColor: AppColors.primaryLight,
         backgroundImage: hasAvatar ? NetworkImage(avatarUrl) : null,
+        onBackgroundImageError: hasAvatar ? (_, _) {} : null,
         child: hasAvatar
             ? null
             : Text(

@@ -6,6 +6,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../model/loft_addition_request_model.dart';
 import '../../viewmodel/loft_addition_requests_bloc.dart';
+import '../widgets/loft_request_contact_bar.dart';
 import 'package:pigeon_planet/l10n/app_localizations.dart';
 
 /// Requests to add a scanned bird to a profile's own loft — the current
@@ -263,6 +264,13 @@ class _RequestTile extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+          LoftRequestContactBar(
+            counterpart: counterpart,
+            myProfileType: isIncomingTab
+                ? request.owner.type
+                : request.requester.type,
+            canChat: request.canChat,
           ),
           if (request.status == LoftAdditionRequestStatus.rejected &&
               request.ownerNote.isNotEmpty) ...[

@@ -267,8 +267,10 @@ class OwnerAwarePriceText extends StatelessWidget {
 
 /// Inline-string counterpart to [OwnerAwarePriceText], for prices embedded
 /// inside a larger localized sentence (chip labels, pills, validation text).
-/// Always converted into the viewer's own profile currency — the owner sees
-/// the same single-currency conversion as everyone else.
+/// Non-owners see it converted into their own profile currency. The owner
+/// always sees the auction's native currency — a seller can price a single
+/// auction in a currency other than their account's (spec §1.2), and must
+/// see exactly the amounts they entered.
 extension OwnerAwarePriceFormatting on BuildContext {
   String ownerAwarePriceString(
     num amount,
@@ -277,7 +279,8 @@ extension OwnerAwarePriceFormatting on BuildContext {
   }) {
     final isArabic = Localizations.localeOf(this).languageCode == 'ar';
     final state = watch<CurrencyCubit>().state;
-    if (!state.hasCurrency ||
+    if (isOwner ||
+        !state.hasCurrency ||
         !state.canConvertBetween(currency, state.currencyCode)) {
       return state.formatIn(amount, currency, isArabic: isArabic);
     }

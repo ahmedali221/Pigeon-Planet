@@ -67,6 +67,14 @@ class _LoftFilteredBirdsViewState extends State<_LoftFilteredBirdsView> {
 
   bool get _allowStatusFilter => widget.initialStatus.isEmpty;
 
+  // With no explicit status chosen, "all" means all owned/tracked birds —
+  // ancestor-only pedigree-chain placeholders are excluded unless the user
+  // explicitly picks "اهالي الطيور" from the status filter.
+  List<PedigreeBirdModel> _visibleBirds(List<PedigreeBirdModel> birds) =>
+      _status.isEmpty
+      ? birds.where((b) => b.status != 'ancestor').toList()
+      : birds;
+
   @override
   void dispose() {
     _debounce?.cancel();
@@ -377,11 +385,12 @@ class _LoftFilteredBirdsViewState extends State<_LoftFilteredBirdsView> {
           BlocBuilder<PedigreeBirdsBloc, PedigreeBirdsState>(
             buildWhen: (prev, curr) => prev.birds != curr.birds,
             builder: (context, state) {
-              if (state.birds.isEmpty) return const SizedBox.shrink();
+              final birds = _visibleBirds(state.birds);
+              if (birds.isEmpty) return const SizedBox.shrink();
               return Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: PedigreeGenderStatsCard(
-                  counts: PedigreeGenderCounts.fromBirds(state.birds),
+                  counts: PedigreeGenderCounts.fromBirds(birds),
                   activeSex: _sex,
                   onSexTap: (sex) {
                     setState(() => _sex = sex);
@@ -394,12 +403,13 @@ class _LoftFilteredBirdsViewState extends State<_LoftFilteredBirdsView> {
           Expanded(
             child: BlocBuilder<PedigreeBirdsBloc, PedigreeBirdsState>(
               builder: (context, state) {
+                final birds = _visibleBirds(state.birds);
                 if (state.status == PedigreeBirdsStatus.loading &&
-                    state.birds.isEmpty) {
+                    birds.isEmpty) {
                   return const Center(child: CircularProgressIndicator());
                 }
                 if (state.status == PedigreeBirdsStatus.error &&
-                    state.birds.isEmpty) {
+                    birds.isEmpty) {
                   return Center(
                     child: Text(
                       state.errorMessage ?? l.errorOccurred,
@@ -407,7 +417,7 @@ class _LoftFilteredBirdsViewState extends State<_LoftFilteredBirdsView> {
                     ),
                   );
                 }
-                if (state.birds.isEmpty) {
+                if (birds.isEmpty) {
                   return Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -436,9 +446,9 @@ class _LoftFilteredBirdsViewState extends State<_LoftFilteredBirdsView> {
                 }
                 return ListView.builder(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                  itemCount: state.birds.length,
+                  itemCount: birds.length,
                   itemBuilder: (context, i) {
-                    final bird = state.birds[i];
+                    final bird = birds[i];
                     return PedigreeBirdCard(
                       bird: bird,
                       onTap: () => Navigator.push(

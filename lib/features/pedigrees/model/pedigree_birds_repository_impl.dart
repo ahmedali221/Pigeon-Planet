@@ -3,6 +3,7 @@ import 'package:dartz/dartz.dart';
 import '../../../core/error/exceptions.dart';
 import '../../../core/error/failures.dart';
 import 'datasources/pedigree_birds_remote_datasource.dart';
+import 'pedigree_bird_counts_model.dart';
 import 'pedigree_bird_model.dart';
 import 'pedigree_birds_repository.dart';
 
@@ -26,6 +27,17 @@ class PedigreeBirdsRepositoryImpl implements PedigreeBirdsRepository {
   }) async {
     try {
       return Right(await _dataSource.listAllBirds(filters: filters));
+    } on ApiException catch (e) {
+      return Left(_map(e));
+    } catch (_) {
+      return const Left(ServerFailure());
+    }
+  }
+
+  @override
+  Future<Either<Failure, PedigreeBirdCountsModel>> getBirdCounts() async {
+    try {
+      return Right(await _dataSource.getBirdCounts());
     } on ApiException catch (e) {
       return Left(_map(e));
     } catch (_) {

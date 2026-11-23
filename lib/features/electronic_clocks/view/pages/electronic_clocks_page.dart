@@ -10,6 +10,8 @@ import '../../viewmodel/clocks_bloc.dart';
 import '../widgets/clock_card.dart';
 import 'agent_request_page.dart';
 import 'clock_detail_page.dart';
+import 'my_agent_requests_page.dart';
+import 'my_clock_orders_page.dart';
 import 'package:pigeon_planet/l10n/app_localizations.dart';
 
 class ElectronicClocksPage extends StatelessWidget {
@@ -358,30 +360,47 @@ class _AgentsTabContent extends StatelessWidget {
             SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const AgentRequestPage(),
+                child: Column(
+                  children: [
+                    TextButton.icon(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const MyAgentRequestsPage(),
+                        ),
+                      ),
+                      icon: const Icon(Icons.fact_check_outlined, size: 18),
+                      label: Text(
+                        l.myAgencyStatusEntryButton,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),
-                    icon: const Icon(Icons.badge_outlined, size: 18),
-                    label: Text(
-                      l.migratedText102,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
+                    const SizedBox(height: 4),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const AgentRequestPage(),
+                          ),
+                        ),
+                        icon: const Icon(Icons.badge_outlined, size: 18),
+                        label: Text(
+                          l.migratedText102,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          padding: const EdgeInsets.symmetric(vertical: 13),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
                       ),
                     ),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      padding: const EdgeInsets.symmetric(vertical: 13),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                  ),
+                  ],
                 ),
               ),
             ),
@@ -425,6 +444,9 @@ class _AgentCard extends StatelessWidget {
                 backgroundColor: AppColors.border,
                 backgroundImage: agent.imageUrl != null
                     ? NetworkImage(agent.imageUrl!)
+                    : null,
+                onBackgroundImageError: agent.imageUrl != null
+                    ? (_, _) {}
                     : null,
                 child: agent.imageUrl == null
                     ? const Icon(
@@ -636,6 +658,16 @@ class _ClocksHeaderState extends State<_ClocksHeader> {
             ),
           ),
           const Icon(Icons.timer_rounded, color: Colors.white, size: 22),
+          const Spacer(),
+          IconButton(
+            icon: const Icon(Icons.receipt_long_outlined, color: Colors.white),
+            tooltip: AppLocalizations.of(context).myClockOrdersEntryButton,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const MyClockOrdersPage(),
+              ),
+            ),
+          ),
         ],
       ),
     );

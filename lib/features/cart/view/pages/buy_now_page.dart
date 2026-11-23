@@ -26,7 +26,6 @@ class BuyNowPage extends StatefulWidget {
 }
 
 class _BuyNowPageState extends State<BuyNowPage> {
-  bool _addingToCart = false;
   PlatformFile? _proofFile;
   String? _selectedPaymentMethod;
   final _noteController = TextEditingController();
@@ -46,79 +45,49 @@ class _BuyNowPageState extends State<BuyNowPage> {
   }
 
   void _onPlaceOrder() {
-    setState(() => _addingToCart = true);
-    context.read<CartBloc>().add(
-          CartItemAdded(int.parse(widget.product.id), widget.quantity),
-        );
+    final note = _noteController.text.trim();
+    context.read<CartBloc>().add(BuyNowRequested(
+          assetId: int.parse(widget.product.id),
+          quantity: widget.quantity,
+          proofFile: _proofFile!,
+          paymentMethod: _selectedPaymentMethod,
+          buyerNote: note.isEmpty ? null : note,
+        ));
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocListener<CartBloc, CartState>(
-      listenWhen: (prev, curr) {
-        // item added successfully → proceed to checkout
-        if (_addingToCart &&
-            curr.status == CartStatus.loaded &&
-            prev.status == CartStatus.mutating) {
-          return true;
-        }
-        // checkout completed
-        if (curr.status == CartStatus.checkedOut &&
-            prev.status == CartStatus.checkingOut) {
-          return true;
-        }
-        // error during add-to-cart or checkout
-        if (curr.status == CartStatus.error &&
-            (prev.status == CartStatus.mutating ||
-                prev.status == CartStatus.checkingOut)) {
-          return true;
-        }
-        return false;
-      },
+      // Order + proof are created together in one call, so success here
+      // means the seller already has the proof to review.
+      listenWhen: (prev, curr) =>
+          prev.status == CartStatus.checkingOut &&
+          (curr.status == CartStatus.checkedOut ||
+              curr.status == CartStatus.error),
       listener: (context, state) {
-        if (_addingToCart && state.status == CartStatus.loaded) {
-          setState(() => _addingToCart = false);
-          context.read<CartBloc>().add(CartCheckoutRequested(
-                proofFile: _proofFile,
-                buyerNote: _noteController.text.trim().isEmpty
-                    ? null
-                    : _noteController.text.trim(),
-                paymentMethod: _selectedPaymentMethod,
-              ));
-          return;
-        }
         if (state.status == CartStatus.checkedOut) {
           Navigator.pushAndRemoveUntil(
             context,
             MaterialPageRoute(
-              builder: (_) => OrderConfirmationPage(
-                order: state.lastOrder!,
-                proofFile: state.checkoutProofFile,
-              ),
+              builder: (_) => OrderConfirmationPage(order: state.lastOrder!),
             ),
             (route) => route.isFirst,
           );
           return;
         }
-        if (state.status == CartStatus.error) {
-          setState(() => _addingToCart = false);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                state.errorMessage ??
-                    AppLocalizations.of(context).errorOccurred,
-              ),
-              backgroundColor: AppColors.error,
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              state.errorMessage ?? AppLocalizations.of(context).errorOccurred,
             ),
-          );
-        }
+            backgroundColor: AppColors.error,
+          ),
+        );
       },
       child: BlocBuilder<CartBloc, CartState>(
         buildWhen: (prev, curr) => prev.status != curr.status,
         builder: (context, state) {
-          final isBusy = _addingToCart ||
-              state.status == CartStatus.mutating ||
-              state.status == CartStatus.checkingOut;
+          final isBusy = state.status == CartStatus.checkingOut;
           final total = widget.product.price * widget.quantity;
           final l = AppLocalizations.of(context);
           final hasPaymentMethods = widget.product.paymentMethods.isNotEmpty;

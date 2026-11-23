@@ -12,6 +12,7 @@ import '../../model/pedigree_card_style_fields.dart';
 import '../../model/pedigree_report_template.dart';
 import '../../model/pedigree_style_parameter.dart';
 import '../../model/pedigree_tree_model.dart';
+import '../../model/pedigrees_repository.dart';
 import '../../viewmodel/pedigree_certificate_cubit.dart';
 import '../../viewmodel/pedigree_tree_cubit.dart';
 import '../widgets/pedigree_card_style_sheet.dart';
@@ -154,9 +155,13 @@ class _PedigreeTreePageState extends State<PedigreeTreePage> {
     });
   }
 
-  Future<void> _continueToPreview(PedigreeTree tree) async {
-    final template = _pendingTemplate;
-    final maxGeneration = _pendingGeneration;
+  Future<void> _continueToPreview(
+    PedigreeTree tree, {
+    PedigreeReportTemplate? directTemplate,
+    int? directGeneration,
+  }) async {
+    final template = directTemplate ?? _pendingTemplate;
+    final maxGeneration = directGeneration ?? _pendingGeneration;
     if (template == null || maxGeneration == null || _preparingExport) return;
     final subjectBirdId = tree.nodes['']?.birdId;
     if (subjectBirdId == null) return;
@@ -199,10 +204,16 @@ class _PedigreeTreePageState extends State<PedigreeTreePage> {
     setState(() => _preparingExport = true);
 
     final owner = await _loadOwnerDetails();
+    // A bird whose certificate was already generated once has had its data
+    // reviewed — later prints skip the review step and go straight to the
+    // preview (the saved card colours are applied server-side on generate).
+    final alreadyRegistered = await _hasGeneratedCertificate(subjectBirdId);
     if (!mounted) return false;
     final birdImageUrl = tree.nodes['']?.photo;
     setState(() => _preparingExport = false);
 
+    PedigreeReportTemplate? pickedTemplate;
+    Future<void>? styleLoad;
     final selected = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
@@ -212,10 +223,13 @@ class _PedigreeTreePageState extends State<PedigreeTreePage> {
           owner: owner,
           birdImageUrl: birdImageUrl,
           onTemplateSelected: (template) {
-            setState(() {
-              _pendingTemplate = template;
-              _pendingGeneration = maxGeneration;
-            });
+            pickedTemplate = template;
+            if (!alreadyRegistered) {
+              setState(() {
+                _pendingTemplate = template;
+                _pendingGeneration = maxGeneration;
+              });
+            }
             // Loads once here (not per-card, not per-rebuild) — every
             // card's palette icon reads the same catalog off this cubit.
             // The provider's style-parameters endpoint is off-by-one from
@@ -227,16 +241,38 @@ class _PedigreeTreePageState extends State<PedigreeTreePage> {
             // show needs `maxGeneration + 1`, clamped to the provider's own
             // hard cap of 6 (`PEDIGREE_MAX_GENERATION_DEPTH` server-side;
             // deeper than that simply isn't offered by any template).
-            _certificateCubit.loadStyleParameters(
+            styleLoad = _certificateCubit.loadStyleParameters(
               shape: template.pdfId,
               generation: (maxGeneration + 1).clamp(2, 6),
+              birdId: subjectBirdId,
+              birdIdsByPosition: {
+                for (final node in tree.nodes.values)
+                  if (node.birdId != null) node.position: node.birdId!,
+              },
             );
             Navigator.pop(context, true);
           },
         ),
       ),
     );
+    final template = pickedTemplate;
+    if ((selected ?? false) && alreadyRegistered && template != null) {
+      await styleLoad;
+      if (!mounted) return true;
+      await _continueToPreview(
+        tree,
+        directTemplate: template,
+        directGeneration: maxGeneration,
+      );
+    }
     return selected ?? false;
+  }
+
+  Future<bool> _hasGeneratedCertificate(int birdId) async {
+    final result = await sl<PedigreesRepository>().fetchGeneratedCertificates(
+      birdId: birdId,
+    );
+    return result.fold((_) => false, (certificates) => certificates.isNotEmpty);
   }
 
   // Every generation the provider actually supports is offered — even ones
@@ -445,6 +481,7 @@ class _PedigreeTreePageState extends State<PedigreeTreePage> {
               backgroundColor: AppColors.pageBackground,
               appBar: PPWAppBar(
                 title: l.pedigreeViewTreeButton,
+                showCartAction: false,
                 actions: [
                   if (tree != null && tree.nodes['']?.birdId != null)
                     IconButton(
@@ -929,8 +966,9 @@ class _TreeBody extends StatelessWidget {
       // are just as colorable as ancestors picked from the loft, since
       // style values key off the tree *position*, not the bird record.
       onEditStyle: (node?.ringNumber.trim().isNotEmpty ?? false)
-          ? () => showPedigreeCardStyleSheet(
+          ? (cardContext) => showPedigreeCardStyleSheet(
               context,
+              cardContext: cardContext,
               cubit: certificateCubit,
               position: position,
               cardTitle: cardTitle,

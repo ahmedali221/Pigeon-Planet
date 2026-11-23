@@ -349,7 +349,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rafflePrizeDiscountNextAuction =>
-      'خصم 10% على مشتريات التطبيق فقط';
+      'خصم 10% على مشتريات يقدمها التطبيق فقط';
+
+  @override
+  String get rafflePrizeDiscountGiftNote => 'وهذه هدية من التطبيق لمتابعينك 🎀';
 
   @override
   String get rafflePrizeCashbackLastWin => 'استرجاع 10% من آخر مزاد فاز به';
@@ -392,6 +395,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get raffleWinnerLabel => 'الفائز';
+
+  @override
+  String get raffleYouWon => 'أنت الفائز بهذا السحب 🎉';
+
+  @override
+  String get raffleBetterLuck =>
+      'لقد دخلت السحب العشوائي — حظ أوفر في المرة القادمة!';
+
+  @override
+  String get discountNonStackableNote =>
+      'غير قابل للتجميع مع خصومات أخرى — خصم واحد فقط لكل عملية شراء، ويُستخدم كل خصم بشكل مستقل على منتجات التطبيق.';
 
   @override
   String get details => 'التفاصيل';
@@ -528,6 +542,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pleaseAddAtLeastOneBird => 'يرجى إضافة طائر واحد على الأقل';
+
+  @override
+  String get pleaseSelectAtLeastOnePaymentMethod =>
+      'يرجى اختيار طريقة دفع واحدة على الأقل';
 
   @override
   String get disableChat => 'تعطيل الشات';
@@ -883,6 +901,61 @@ class AppLocalizationsAr extends AppLocalizations {
   String get writeYourComment => 'اكتب تعليقك هنا...';
 
   @override
+  String get rateProductTitle => 'قيّم المنتج';
+
+  @override
+  String get rateSellerTitle => 'قيّم البائع';
+
+  @override
+  String get rateBuyerTitle => 'قيّم المشتري';
+
+  @override
+  String get commentOnProductTitle => 'أضف تعليقاً على المنتج';
+
+  @override
+  String get commentOnSellerTitle => 'أضف تعليقاً على البائع';
+
+  @override
+  String get commentOnBuyerTitle => 'أضف تعليقاً على المشتري';
+
+  @override
+  String get rateBuyerDealHint =>
+      'الصفقة اكتملت ✅ هذا التقييم للمشتري نفسه وليس لمنتجك';
+
+  @override
+  String get rateSellerDealHint => 'الصفقة اكتملت ✅ هذا التقييم للبائع نفسه';
+
+  @override
+  String ratedBuyerName(String name) {
+    return 'المشتري: $name';
+  }
+
+  @override
+  String ratedSellerName(String name) {
+    return 'البائع: $name';
+  }
+
+  @override
+  String get buyerPastRatings => 'تقييمات هذا المشتري';
+
+  @override
+  String get sellerPastRatings => 'تقييمات هذا البائع';
+
+  @override
+  String get myProductsRatingsTitle => 'تقييمات منتجاتي';
+
+  @override
+  String get myRatingsTitle => 'تقييماتي';
+
+  @override
+  String get receivedRatingTitle => 'التقييم المستلم';
+
+  @override
+  String ratingOnProduct(String title) {
+    return 'على: $title';
+  }
+
+  @override
   String get invalidQrCode => 'رمز QR غير صالح — لا ينتمي لطائر في PP';
 
   @override
@@ -923,6 +996,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shareFeatureComingSoon => 'سيتم إضافة المشاركة قريباً';
+
+  @override
+  String get birdDescBriefHint => 'اكتب وصفاً مختصراً للطير';
+
+  @override
+  String get birdPublishedInMarket => 'تم نشر الطير في السوق بنجاح';
+
+  @override
+  String get birdListedInMarket => 'الطير منشور في السوق';
 
   @override
   String get publishPigeon => 'نشر الحمامة';
@@ -986,7 +1068,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get marketBirdLockedAfterListingNote =>
-      'هذا الطائر مدرج في السوق — التعديل والحذف متاحان فقط من خلال فريق الدعم.';
+      'هذا الطائر معروض في السوق — الحذف متاح فقط من خلال فريق الدعم. يمكنك تعديل بياناته وإرسال التعديل للإدارة للمراجعة.';
 
   @override
   String get deleteAuctionTitle => 'حذف المزاد';
@@ -1257,6 +1339,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get phoneHelper => 'يجب إدخال رمز الدولة (+) بدون صفر في البداية';
 
   @override
+  String get signupPhoneHint => 'مثال: 5xxxxxxxx (بدون صفر في البداية)';
+
+  @override
+  String get signupPhoneHelper => 'اضغط على العلم لاختيار رمز الدولة';
+
+  @override
+  String get phoneCountryMismatchError =>
+      'رمز الدولة في رقم الهاتف يجب أن يطابق الدولة المختارة';
+
+  @override
   String get age => 'العمر';
 
   @override
@@ -1413,6 +1505,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get confirmAndCheckout => 'تأكيد وإتمام الطلب';
+
+  @override
+  String get placeOrderBtn => 'إرسال الطلب';
+
+  @override
+  String get submitProofBtn => 'إرسال إثبات الدفع';
+
+  @override
+  String get proofSubmittedForSeller => 'تم إرسال إثبات الدفع';
+
+  @override
+  String get uploadProofPerSellerHint =>
+      'ارفع إثبات الدفع لكل بائع على حدة بالأسفل';
 
   @override
   String get birdsInThisAuction => 'الطيور في هذا المزاد';
@@ -1870,6 +1975,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get autoExtendDesc =>
       'تمديد المزاد تلقائياً عند وجود مزايدات في آخر الدقائق';
+
+  @override
+  String get autoExtendOnHint =>
+      'في حالة المزايدة آخر 10 دقائق يتم تمديد المزاد 5 دقائق في كل مرة';
+
+  @override
+  String get autoExtendOffHint => 'تمديد المزاد غير مفعل';
 
   @override
   String get extensionDuration => 'مدة التمديد';
@@ -3550,6 +3662,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get jrbHzkMraAkhra => '🎲 جرّب حظك مرة أخرى!';
 
   @override
+  String get betterLuckNextTime => '🍀 حظ أوفر المرة القادمة';
+
+  @override
   String get rayaAstlmJayztk => 'رائع! استلم جائزتك';
 
   @override
@@ -4364,7 +4479,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String paymentRequestNum(Object id) {
-    return 'طلب #$id';
+    return 'طلب دفع #$id';
   }
 
   @override
@@ -4759,6 +4874,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'يُسمح فقط بالحروف والأرقام والرموز: . @ + - _';
 
   @override
+  String get usernameNoSpacesError =>
+      'لا يُسمح بوجود مسافات في اسم المستخدم، ويُسمح بالحروف والأرقام والرموز: . @ + - _';
+
+  @override
   String get paymentMethodBankTransfer => 'تحويل بنكي';
 
   @override
@@ -5050,14 +5169,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String swrAltayrMtlwbSwrAla(Object _minImages) {
-    return 'صور الطائر (مطلوب $_minImages صور على الأقل)';
+    return 'صور الطائر (الأولى إلزامية، و3 صور إضافية اختيارية)';
   }
 
   @override
   String get lmYtmMnhIthnAlwswl => 'لم يتم منح إذن الوصول إلى الصور';
 
   @override
-  String get fydywAlzajlMtlwb => 'فيديو الزاجل (مطلوب)';
+  String get fydywAlzajlMtlwb => 'فيديو الزاجل (اختياري)';
 
   @override
   String get iaadaTswyrAlfydyw => 'إعادة تصوير الفيديو';
@@ -6240,7 +6359,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pedigreeChooseTemplateHint =>
-      'اضغط على قالب لمعاينة شهادة النسب بهذا الشكل';
+      'اضغط على أيقونة العين لمعاينة شكل الشهادة، ثم اضغط \"اضغط للاختيار\" لاختيار القالب';
 
   @override
   String get pedigreeTemplatesMaxGenerationsNotice =>
@@ -7248,6 +7367,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get migratedText234 => 'لا يوجد سجل نقل ملكية بعد';
 
   @override
+  String get migratedText235 =>
+      'فشل رفع فيديو الزاجل، تحقق من الاتصال بالإنترنت وحاول مرة أخرى';
+
+  @override
   String fileSizeKilobytes(Object name, Object size) {
     return '$name ($size ك.ب)';
   }
@@ -7918,4 +8041,155 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get auctionBirdsStatLabel => 'حمام المزادات';
+
+  @override
+  String get myAgencyStatusEntryButton => 'حالة طلب التوكيل';
+
+  @override
+  String get myAgencyStatusTitle => 'حالة طلب التوكيل';
+
+  @override
+  String get agentRequestStatusPending => 'قيد المراجعة';
+
+  @override
+  String get agentRequestStatusApproved => 'مقبول — أنت وكيل معتمد';
+
+  @override
+  String get agentRequestStatusRejected => 'مرفوض';
+
+  @override
+  String get agentRequestStatusRevoked => 'تم إنهاء التوكيل';
+
+  @override
+  String get agentRequestAdminNoteLabel => 'ملاحظة الإدارة';
+
+  @override
+  String get withdrawAgentRequestButton => 'سحب الطلب';
+
+  @override
+  String get endAgencyButton => 'إنهاء التوكيل';
+
+  @override
+  String get withdrawAgentRequestConfirm => 'هل تريد سحب طلب التوكيل؟';
+
+  @override
+  String get endAgencyConfirm =>
+      'هل أنت متأكد أنك تريد إنهاء هذا التوكيل؟ يمكنك التقدم بطلب جديد لاحقاً.';
+
+  @override
+  String get agentRequestRevokedSuccess => 'تم إنهاء الطلب بنجاح';
+
+  @override
+  String get noAgentRequestsYet => 'لا يوجد طلب توكيل حالياً';
+
+  @override
+  String get alreadyAgentTitle => 'أنت وكيل بالفعل';
+
+  @override
+  String alreadyAgentMessage(String governorate) {
+    return 'تم قبول طلب توكيلك لمحافظة $governorate. لا يمكنك إرسال طلب توكيل آخر.';
+  }
+
+  @override
+  String get agentRequestAlreadySentTitle => 'طلبك مُرسل بالفعل';
+
+  @override
+  String agentRequestAlreadySentMessage(String governorate) {
+    return 'طلب توكيلك لمحافظة $governorate قيد المراجعة. سيتم إشعارك فور الرد عليه.';
+  }
+
+  @override
+  String get myClockOrdersEntryButton => 'طلباتي من الساعات';
+
+  @override
+  String get noClockOrdersYet => 'لا توجد طلبات ساعات حتى الآن';
+
+  @override
+  String get clockOrderStatusAwaitingPayment => 'في انتظار الدفع';
+
+  @override
+  String get clockPaymentStatusApproved => 'مقبول';
+
+  @override
+  String get clockPaymentStatusRejected => 'مرفوض';
+
+  @override
+  String get clockPaymentStatusPending => 'قيد المراجعة';
+
+  @override
+  String get clockOrderPaymentRequestLabel => 'طلب الدفع';
+
+  @override
+  String get deleteCommentConfirmTitle => 'حذف التعليق';
+
+  @override
+  String get deleteCommentConfirmBody =>
+      'هل تريد حذف هذا التعليق؟ لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String get clockOrderCompletePaymentButton => 'أكمل الدفع وأرسل الإثبات';
+
+  @override
+  String get clockOrderResubmitPaymentButton => 'أعد إرسال إثبات الدفع';
+
+  @override
+  String get sendForReview => 'إرسال للمراجعة';
+
+  @override
+  String get birdEditRequiresApprovalNote =>
+      'هذا الطائر معروض في السوق. ستُرسل تعديلاتك إلى الإدارة للمراجعة، وتبقى البيانات الحالية ظاهرة للمشترين حتى تتم الموافقة.';
+
+  @override
+  String get birdEditRequestSent =>
+      'تم إرسال التعديلات للمراجعة. سنُعلمك عند موافقة الإدارة.';
+
+  @override
+  String get birdEditRequestPendingNote =>
+      'تعديلاتك على هذا الطائر قيد مراجعة الإدارة. البيانات الحالية تبقى ظاهرة حتى تتم الموافقة.';
+
+  @override
+  String get birdEditRequestRejectedNote =>
+      'رفضت الإدارة آخر تعديل طلبته على هذا الطائر.';
+
+  @override
+  String birdEditRequestRejectedWithReason(String reason) {
+    return 'رفضت الإدارة آخر تعديل طلبته على هذا الطائر.\nالسبب: $reason';
+  }
+
+  @override
+  String get birdEditRequestCancel => 'إلغاء الطلب';
+
+  @override
+  String get auctionTermsTitle => 'شروط المزاد';
+
+  @override
+  String get auctionTermsHint => 'اكتب شروط المزاد التي تريدها...';
+
+  @override
+  String get editBirdPhotos => 'تعديل الصور';
+
+  @override
+  String get birdPhotosDone => 'تم';
+
+  @override
+  String get birdDeleteLockedNote =>
+      'لا يمكن حذف هذا الطائر لأنه معروض في السوق أو تم بيعه أو عليه طلب شراء. تواصل مع فريق الدعم.';
+
+  @override
+  String priceWithCurrency(String currency) {
+    return 'السعر ($currency)';
+  }
+
+  @override
+  String get noEarnRulesYet => 'لا توجد طرق لكسب النقاط متاحة حالياً.';
+
+  @override
+  String get deleteAccount => 'حذف الحساب';
+
+  @override
+  String get deleteAccountConfirm =>
+      'سيتم فتح صفحة طلب حذف الحساب. ستحتاج إلى رقم هاتفك وكلمة المرور لتأكيد الطلب، ويتم حذف الحساب وبياناتك الشخصية نهائيًا خلال 30 يومًا.';
+
+  @override
+  String get deleteAccountContinue => 'متابعة';
 }

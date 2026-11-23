@@ -191,11 +191,84 @@ class PedigreesRepositoryImpl implements PedigreesRepository {
   }
 
   @override
+  Future<Either<Failure, Map<String, String>>> fetchBirdReportStyle(
+    int birdId,
+  ) async {
+    try {
+      return Right(await _dataSource.fetchBirdReportStyle(birdId));
+    } on ApiException catch (e) {
+      return Left(_map(e));
+    } catch (_) {
+      return const Left(ServerFailure());
+    }
+  }
+
+  @override
+  Future<Either<Failure, Map<String, String>>> saveBirdReportStyle(
+    int birdId,
+    Map<String, String> style,
+  ) async {
+    try {
+      return Right(await _dataSource.saveBirdReportStyle(birdId, style));
+    } on ApiException catch (e) {
+      return Left(_map(e));
+    } catch (_) {
+      return const Left(ServerFailure());
+    }
+  }
+
+  @override
+  Future<Either<Failure, Map<int, Map<String, String>>>> fetchBirdCardStyles(
+    List<int> birdIds,
+  ) async {
+    try {
+      return Right(await _dataSource.fetchBirdCardStyles(birdIds));
+    } on ApiException catch (e) {
+      return Left(_map(e));
+    } catch (_) {
+      return const Left(ServerFailure());
+    }
+  }
+
+  @override
+  Future<Either<Failure, Map<String, String>>> saveBirdCardStyle(
+    int birdId,
+    Map<String, String> style,
+  ) async {
+    try {
+      return Right(await _dataSource.saveBirdCardStyle(birdId, style));
+    } on ApiException catch (e) {
+      return Left(_map(e));
+    } catch (_) {
+      return const Left(ServerFailure());
+    }
+  }
+
+  @override
   Future<Either<Failure, List<PedigreeGeneratedCertificateModel>>>
   fetchGeneratedCertificates({int? birdId}) async {
     try {
       return Right(
         await _dataSource.fetchGeneratedCertificates(birdId: birdId),
+      );
+    } on ApiException catch (e) {
+      return Left(_map(e));
+    } catch (_) {
+      return const Left(ServerFailure());
+    }
+  }
+
+  @override
+  Future<Either<Failure, Uint8List>> replayCertificate({
+    required int birdId,
+    int? certificateId,
+  }) async {
+    try {
+      return Right(
+        await _dataSource.replayCertificate(
+          birdId: birdId,
+          certificateId: certificateId,
+        ),
       );
     } on ApiException catch (e) {
       return Left(_map(e));

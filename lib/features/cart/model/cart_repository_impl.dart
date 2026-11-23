@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:file_picker/file_picker.dart';
 
 import '../../../core/error/exceptions.dart';
 import '../../../core/error/failures.dart';
@@ -32,13 +33,22 @@ class CartRepositoryImpl implements CartRepository {
       _wrapVoid(_dataSource.clearCart);
 
   @override
-  Future<Either<Failure, OrderModel>> checkout() =>
-      _wrap(_dataSource.checkout);
+  Future<Either<Failure, OrderModel>> checkout({List<int>? itemIds}) =>
+      _wrap(() => _dataSource.checkout(itemIds: itemIds));
 
   @override
   Future<Either<Failure, OrderModel>> createOrderFromItems(
-    List<({int assetId, int quantity})> items,
-  ) => _wrap(() => _dataSource.createOrderFromItems(items));
+    List<({int assetId, int quantity})> items, {
+    PlatformFile? proofFile,
+    String? paymentMethod,
+    String? buyerNote,
+  }) =>
+      _wrap(() => _dataSource.createOrderFromItems(
+            items,
+            proofFile: proofFile,
+            paymentMethod: paymentMethod,
+            buyerNote: buyerNote,
+          ));
 
   @override
   Future<Either<Failure, OrderPageResult>> getOrders({

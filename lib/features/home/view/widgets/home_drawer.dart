@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../core/constants/app_colors.dart';
+import '../../../../../core/utils/legal_links.dart';
 import '../../../../../core/di/injection.dart';
 import '../../../../../core/locale/locale_service.dart';
 import '../../../../features/auth/model/user_model.dart';
@@ -67,53 +68,137 @@ class HomeDrawer extends StatelessWidget {
             sellerNickname: sellerNickname,
           ),
           Expanded(
-            child: Theme(
-              data: Theme.of(context).copyWith(
-                listTileTheme: const ListTileThemeData(
-                  dense: true,
-                  titleTextStyle: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.textPrimary,
-                  ),
+            child: _DrawerMenuList(
+              children: [
+                _NotificationsTile(
+                  unreadCount: unreadCount,
+                  isSeller: isSeller,
                 ),
-              ),
-              child: ListView(
-                padding: EdgeInsets.symmetric(vertical: 8),
-                children: [
-                  _NotificationsTile(
-                    unreadCount: unreadCount,
-                    isSeller: isSeller,
-                  ),
-                  if (!isPending) _ConversationsTile(isSeller: isSeller),
-                  if (isSeller && !isPending) _PackageTile(),
-                  if (isSeller && !isPending) _MySponsorsTile(),
-                  if (isSeller && !isPending) _TransferOwnershipTile(),
-                  if (!isPending) const _ScanBirdQrTile(),
-                  if (!isPending) const _LoftAdditionRequestsTile(),
-                  if (isSeller && !isPending) _RoomsControlTile(),
-                  if (!isPending) _BadgesTile(isSeller: isSeller),
-                  const _SupportTile(),
-                  if (isPending) const _ComplaintsTile(),
-                  if (isSeller && !isPending) const _SellerTermsTile(),
-                  const _AdvertiseTile(),
-                  if (isSeller && !isPending) _SellerOrdersTile(),
-                  if (isSeller && !isPending) _SellerPaymentsTile(),
-                  if (!isSeller && !isPending) _CustomerOwnershipTile(),
-                  if (!isSeller && !isPending)
-                    const _CustomerPointsHistoryTile(),
-                  if (!isSeller && !isPending) _CartTile(),
-                  if (!isSeller && !isPending) _OrdersTile(),
-                  if (!isSeller && !isPending) _CustomerPaymentsTile(),
-                  _LanguageTile(),
-                ],
-              ),
+                if (!isPending) _ConversationsTile(isSeller: isSeller),
+                if (isSeller && !isPending) _PackageTile(),
+                if (isSeller && !isPending) _MySponsorsTile(),
+                if (isSeller && !isPending) _TransferOwnershipTile(),
+                if (!isPending) const _ScanBirdQrTile(),
+                if (!isPending) const _LoftAdditionRequestsTile(),
+                if (isSeller && !isPending) _RoomsControlTile(),
+                if (!isPending) _BadgesTile(isSeller: isSeller),
+                const _SupportTile(),
+                if (isPending) const _ComplaintsTile(),
+                if (isSeller && !isPending) const _SellerTermsTile(),
+                const _AdvertiseTile(),
+                if (isSeller && !isPending) _SellerOrdersTile(),
+                if (isSeller && !isPending) _SellerPaymentsTile(),
+                if (!isSeller && !isPending) _CustomerOwnershipTile(),
+                if (!isSeller && !isPending)
+                  const _CustomerPointsHistoryTile(),
+                if (!isSeller && !isPending) _CartTile(),
+                if (!isSeller && !isPending) _OrdersTile(),
+                if (!isSeller && !isPending) _CustomerPaymentsTile(),
+                _LanguageTile(),
+              ],
             ),
           ),
           Divider(height: 1),
           _LogoutTile(),
+          const _DeleteAccountTile(),
           const _DrawerFooter(),
           SizedBox(height: 12),
+        ],
+      ),
+    );
+  }
+}
+
+/// Wraps the drawer's tile list with a small floating down-arrow that
+/// appears only while more tiles sit below the fold, so users know the
+/// list scrolls. Tapping it animates to the bottom.
+class _DrawerMenuList extends StatefulWidget {
+  final List<Widget> children;
+
+  const _DrawerMenuList({required this.children});
+
+  @override
+  State<_DrawerMenuList> createState() => _DrawerMenuListState();
+}
+
+class _DrawerMenuListState extends State<_DrawerMenuList> {
+  final ScrollController _controller = ScrollController();
+  bool _showScrollIcon = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(_updateVisibility);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _updateVisibility());
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_updateVisibility);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _updateVisibility() {
+    if (!_controller.hasClients) return;
+    final position = _controller.position;
+    final canScroll = position.maxScrollExtent > 0;
+    final atBottom = position.pixels >= position.maxScrollExtent - 8;
+    final show = canScroll && !atBottom;
+    if (show != _showScrollIcon) setState(() => _showScrollIcon = show);
+  }
+
+  void _scrollToBottom() {
+    _controller.animateTo(
+      _controller.position.maxScrollExtent,
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeOut,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: Theme.of(context).copyWith(
+        listTileTheme: const ListTileThemeData(
+          dense: true,
+          titleTextStyle: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+            color: AppColors.textPrimary,
+          ),
+        ),
+      ),
+      child: Stack(
+        children: [
+          ListView(
+            controller: _controller,
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            children: widget.children,
+          ),
+          if (_showScrollIcon)
+            Positioned(
+              bottom: 4,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: GestureDetector(
+                  onTap: _scrollToBottom,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.85),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      color: Colors.white,
+                      size: 16,
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -368,7 +453,7 @@ class _TransferOwnershipTile extends StatelessWidget {
         color: AppColors.primary,
         size: 24,
       ),
-      title: Text(l.nqlAlmlkya2),
+      title: Text(l.ownershipRecord),
       onTap: () {
         Navigator.pop(context);
         Navigator.push(
@@ -761,39 +846,55 @@ class _ComplaintsTile extends StatelessWidget {
 class _LanguageTile extends StatelessWidget {
   const _LanguageTile();
 
+  // Guards against a second toggle firing (e.g. rapid repeated taps) while
+  // the previous one's post-frame pop hasn't landed yet — that overlap hits
+  // the same Localizations/Directionality teardown race described below.
+  static bool _isSwitching = false;
+
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<Locale>(
-      valueListenable: LocaleService.notifier,
-      builder: (_, locale, _) {
-        final isAr = locale.languageCode == 'ar';
-        return ListTile(
-          leading: Icon(
-            Icons.language_rounded,
-            color: AppColors.textPrimary,
-            size: 24,
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    return ListTile(
+      leading: Icon(
+        Icons.language_rounded,
+        color: AppColors.textPrimary,
+        size: 24,
+      ),
+      title: Text(AppLocalizations.of(context).language),
+      trailing: Container(
+        padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: AppColors.primaryLight,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+        ),
+        child: Text(
+          isAr ? 'EN' : 'ع',
+          style: TextStyle(
+            color: AppColors.primary,
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
           ),
-          title: Text(AppLocalizations.of(context).language),
-          trailing: Container(
-            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: AppColors.primaryLight,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: AppColors.primary.withValues(alpha: 0.3),
-              ),
-            ),
-            child: Text(
-              isAr ? 'EN' : 'ع',
-              style: TextStyle(
-                color: AppColors.primary,
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-          onTap: LocaleService.toggle,
-        );
+        ),
+      ),
+      onTap: () {
+        if (_isSwitching) return;
+        // Popping the drawer first and toggling the locale after a fixed
+        // delay used to race the drawer's own close animation: if any other
+        // part of the tree (e.g. the home feed) was mid-rebuild when the
+        // locale swap hit, Localizations/Directionality got torn down and
+        // rebuilt while that close animation still held stale dependents,
+        // crashing with "check that it really is our descendant".
+        // Toggling first — while the drawer is still fully open and
+        // settled — then closing it only after that rebuild has landed
+        // avoids overlapping the two.
+        _isSwitching = true;
+        final navigator = Navigator.of(context);
+        LocaleService.toggle();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (navigator.mounted) navigator.pop();
+          _isSwitching = false;
+        });
       },
     );
   }
@@ -831,6 +932,52 @@ class _LogoutTile extends StatelessWidget {
                 },
                 child: Text(
                   AppLocalizations.of(context).logout,
+                  style: TextStyle(color: Colors.red.shade400),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Account deletion entry (App Store guideline 5.1.1(v) / Google Play account
+/// deletion policy). Opens the public delete-account page, where the user
+/// confirms with phone + password and the request reaches managers.
+class _DeleteAccountTile extends StatelessWidget {
+  const _DeleteAccountTile();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ListTile(
+      leading: Icon(Icons.person_remove_outlined, color: Colors.red.shade400, size: 24),
+      title: Text(
+        l10n.deleteAccount,
+        style: TextStyle(color: Colors.red.shade400),
+      ),
+      onTap: () {
+        Navigator.pop(context);
+        showDialog(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(l10n.deleteAccount),
+            content: Text(l10n.deleteAccountConfirm),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(l10n.cancel),
+              ),
+              TextButton(
+                onPressed: () {
+                  // Read the locale before the dialog route is popped.
+                  LegalLinks.openDeleteAccount(ctx);
+                  Navigator.pop(ctx);
+                },
+                child: Text(
+                  l10n.deleteAccountContinue,
                   style: TextStyle(color: Colors.red.shade400),
                 ),
               ),
@@ -883,19 +1030,25 @@ class _DrawerFooter extends StatelessWidget {
                   color: AppColors.primary,
                 ),
                 const SizedBox(width: 6),
-                Text(
-                  '${l.drawerHotlineLabel}: $_hotlineNumber',
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                Flexible(
+                  child: Text(
+                    '${l.drawerHotlineLabel}: $_hotlineNumber',
+                    softWrap: true,
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 10),
-          Row(
+          Wrap(
+            spacing: 14,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
                 l.drawerFollowUsTitle,
@@ -905,19 +1058,16 @@ class _DrawerFooter extends StatelessWidget {
                   color: AppColors.textSecondary,
                 ),
               ),
-              const Spacer(),
               _SocialLinkButton(
                 icon: Icons.chat_rounded,
                 label: l.whatsapp,
                 onTap: () => _launch(_whatsAppUrl),
               ),
-              const SizedBox(width: 14),
               _SocialLinkButton(
                 icon: Icons.facebook_rounded,
                 label: l.facebookLabel,
                 onTap: () => _launch(_facebookUrl),
               ),
-              const SizedBox(width: 14),
               _SocialLinkButton(
                 icon: Icons.camera_alt_rounded,
                 label: l.instagramLabel,

@@ -44,9 +44,6 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
   final TextEditingController _minBidCtrl = TextEditingController(text: '1.00');
   final TextEditingController _tagsCtrl = TextEditingController();
   final TextEditingController _startingPriceCtrl = TextEditingController();
-  final TextEditingController _autoExtendCtrl = TextEditingController(
-    text: '5',
-  );
 
   bool _autoExtend = false;
   bool _isConditional = false;
@@ -82,7 +79,6 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
     _minBidCtrl.dispose();
     _tagsCtrl.dispose();
     _startingPriceCtrl.dispose();
-    _autoExtendCtrl.dispose();
     _silentReservePriceCtrl.dispose();
     super.dispose();
   }
@@ -143,13 +139,6 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
     if (price <= 0) {
       _showError(AppLocalizations.of(context).no42);
       return false;
-    }
-    if (_autoExtend) {
-      final minutes = int.tryParse(_autoExtendCtrl.text.trim()) ?? 0;
-      if (minutes < 3 || minutes > 5) {
-        _showError(AppLocalizations.of(context).almhlaYjbAnTkwnByn3);
-        return false;
-      }
     }
     if (_isConditional) {
       if (_depositTiers.isEmpty) {
@@ -244,7 +233,7 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
         // omitting `video_url` and letting the API round-trip fail.
         if (_bird1UploadedVideoUrl == null || _bird1UploadedVideoUrl!.isEmpty) {
           setState(() => _isSubmitting = false);
-          _showError(AppLocalizations.of(context).migratedText001);
+          _showError(AppLocalizations.of(context).migratedText235);
           return;
         }
       }
@@ -272,7 +261,7 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
         if (!mounted) return;
         if (_bird2UploadedVideoUrl == null || _bird2UploadedVideoUrl!.isEmpty) {
           setState(() => _isSubmitting = false);
-          _showError(AppLocalizations.of(context).migratedText001);
+          _showError(AppLocalizations.of(context).migratedText235);
           return;
         }
       }
@@ -292,8 +281,7 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
           if (_bird1UploadedVideoUrl != null &&
               _bird1UploadedVideoUrl!.isNotEmpty)
             'video_url': _bird1UploadedVideoUrl,
-          if (_bird1!.birthDateIso != null)
-            'birth_date': _bird1!.birthDateIso,
+          if (_bird1!.birthDateIso != null) 'birth_date': _bird1!.birthDateIso,
           if (_bird1!.fatherId != null) 'father': _bird1!.fatherId,
           if (_bird1!.motherId != null) 'mother': _bird1!.motherId,
         }),
@@ -338,9 +326,6 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
       startTime: _startTime!.toUtc().toIso8601String(),
       endTime: _endTime!.toUtc().toIso8601String(),
       autoExtendEnabled: _autoExtend,
-      autoExtendMinutes: _autoExtend
-          ? int.tryParse(_autoExtendCtrl.text.trim())
-          : null,
       minBidIncrement: _minBidCtrl.text.trim(),
       biddingMode: _isSilentAuction ? 'silent' : 'open',
       raffleEnabled: _raffleEnabled,
@@ -357,8 +342,8 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
           birdId: _createdBirdIds[0],
           pairedBirdId: _createdBirdIds[1],
           startingPrice: _startingPriceCtrl.text.trim(),
-          silentReservePrice: _isSilentAuction &&
-                  _silentReservePriceCtrl.text.trim().isNotEmpty
+          silentReservePrice:
+              _isSilentAuction && _silentReservePriceCtrl.text.trim().isNotEmpty
               ? _silentReservePriceCtrl.text.trim()
               : null,
         ),
@@ -368,10 +353,7 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
       visibility: _followersOnly ? 'followers_only' : 'public',
     );
     _auctionsBloc.add(
-      AuctionCreateRequested(
-        payload,
-        rollbackBirdIds: _createdBirdIds.toSet(),
-      ),
+      AuctionCreateRequested(payload, rollbackBirdIds: _createdBirdIds.toSet()),
     );
   }
 
@@ -664,8 +646,8 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
               value: !_modeChosen
                   ? null
                   : (_isSilentAuction
-                      ? 'silent'
-                      : (_isConditional ? 'conditional' : 'normal')),
+                        ? 'silent'
+                        : (_isConditional ? 'conditional' : 'normal')),
               onChanged: (mode) => setState(() {
                 _modeChosen = true;
                 _isSilentAuction = mode == 'silent';
@@ -675,17 +657,27 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
             ),
             if (_isSilentAuction) ...[
               const SizedBox(height: 12),
-              AcFieldLabel(AppLocalizations.of(context).silentReservePriceField),
+              AcFieldLabel(
+                AppLocalizations.of(context).silentReservePriceField,
+              ),
               AcTextInput(
                 controller: _silentReservePriceCtrl,
                 hint: '0.00',
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) return null;
                   final reserve = double.tryParse(v.trim());
-                  final starting = double.tryParse(_startingPriceCtrl.text.trim());
-                  if (reserve != null && starting != null && reserve < starting) {
-                    return AppLocalizations.of(context).silentReservePriceTooLowError;
+                  final starting = double.tryParse(
+                    _startingPriceCtrl.text.trim(),
+                  );
+                  if (reserve != null &&
+                      starting != null &&
+                      reserve < starting) {
+                    return AppLocalizations.of(
+                      context,
+                    ).silentReservePriceTooLowError;
                   }
                   return null;
                 },
@@ -723,29 +715,14 @@ class _AuctionCreatePairPageState extends State<AuctionCreatePairPage> {
           children: [
             AcToggleRow(
               label: AppLocalizations.of(context).autoExtend,
-              subtitle: AppLocalizations.of(context).no49,
+              subtitle: _autoExtend
+                  ? AppLocalizations.of(context).autoExtendOnHint
+                  : AppLocalizations.of(context).autoExtendOffHint,
               value: _autoExtend,
               onChanged: _isSilentAuction
                   ? null
                   : (v) => setState(() => _autoExtend = v),
             ),
-            if (_autoExtend) ...[
-              const SizedBox(height: 12),
-              AcFieldLabel(AppLocalizations.of(context).mdaAltmdydBaldqayq2),
-              AcTextInput(
-                controller: _autoExtendCtrl,
-                hint: '5',
-                keyboardType: TextInputType.number,
-                validator: (v) {
-                  if (!_autoExtend) return null;
-                  final minutes = int.tryParse(v?.trim() ?? '') ?? 0;
-                  if (minutes < 3 || minutes > 5) {
-                    return AppLocalizations.of(context).almhlaYjbAnTkwnByn4;
-                  }
-                  return null;
-                },
-              ),
-            ],
           ],
         ),
         const SizedBox(height: 16),

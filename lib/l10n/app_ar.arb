@@ -1,11 +1,17 @@
 {
   "@@locale": "ar",
   "appName": "PP",
-  "@appName": {"description":"Application name"},
+  "@appName": {
+    "description": "Application name"
+  },
   "login": "تسجيل الدخول",
-  "@login": {"description":"Login button / page title"},
+  "@login": {
+    "description": "Login button / page title"
+  },
   "register": "إنشاء حساب",
-  "@register": {"description":"Register button / page title"},
+  "@register": {
+    "description": "Register button / page title"
+  },
   "email": "البريد الإلكتروني",
   "@email": {},
   "password": "كلمة المرور",
@@ -133,7 +139,13 @@
   "unfollow": "إلغاء المتابعة",
   "@unfollow": {},
   "unfollowConfirmTitle": "إلغاء متابعة {name}؟",
-  "@unfollowConfirmTitle": {"placeholders":{"name":{"type":"String"}}},
+  "@unfollowConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "unfollowConfirmBody": "لن تتمكن من إرسال رسائل لهذا البائع بعد إلغاء المتابعة، ولن تظهر مزاداته في قائمة متابعاتك.",
   "@unfollowConfirmBody": {},
   "newAuction": "مزاد جديد",
@@ -155,7 +167,13 @@
   "addBirdBtn": "+ إضافة طائر",
   "@addBirdBtn": {},
   "birdNumber": "طير #{number}",
-  "@birdNumber": {"placeholders":{"number":{"type":"Object"}}},
+  "@birdNumber": {
+    "placeholders": {
+      "number": {
+        "type": "Object"
+      }
+    }
+  },
   "pairedBird": "الطائر المزاوج",
   "@pairedBird": {},
   "addPairedBird": "+ أضف طائراً مزاوجاً",
@@ -217,8 +235,10 @@
   "@raffleToggleDesc": {},
   "rafflePrizeTypeLabel": "نوع الجائزة",
   "@rafflePrizeTypeLabel": {},
-  "rafflePrizeDiscountNextAuction": "خصم 10% على مشتريات التطبيق فقط",
+  "rafflePrizeDiscountNextAuction": "خصم 10% على مشتريات يقدمها التطبيق فقط",
   "@rafflePrizeDiscountNextAuction": {},
+  "rafflePrizeDiscountGiftNote": "وهذه هدية من التطبيق لمتابعينك 🎀",
+  "@rafflePrizeDiscountGiftNote": {},
   "rafflePrizeCashbackLastWin": "استرجاع 10% من آخر مزاد فاز به",
   "@rafflePrizeCashbackLastWin": {},
   "rafflePrizeTypeRequiredError": "الرجاء اختيار نوع الجائزة عند تفعيل السحب الإلكتروني",
@@ -238,7 +258,9 @@
   "discountOfferValueOff": "خصم {value}",
   "@discountOfferValueOff": {
     "placeholders": {
-      "value": {"type": "String"}
+      "value": {
+        "type": "String"
+      }
     }
   },
   "raffleWonTitle": "🎉 فزت بالسحب الإلكتروني!",
@@ -247,6 +269,12 @@
   "@raffleResultTitle": {},
   "raffleWinnerLabel": "الفائز",
   "@raffleWinnerLabel": {},
+  "raffleYouWon": "أنت الفائز بهذا السحب 🎉",
+  "@raffleYouWon": {},
+  "raffleBetterLuck": "لقد دخلت السحب العشوائي — حظ أوفر في المرة القادمة!",
+  "@raffleBetterLuck": {},
+  "discountNonStackableNote": "غير قابل للتجميع مع خصومات أخرى — خصم واحد فقط لكل عملية شراء، ويُستخدم كل خصم بشكل مستقل على منتجات التطبيق.",
+  "@discountNonStackableNote": {},
   "details": "التفاصيل",
   "@details": {},
   "auctionDetails": "تفاصيل المزاد",
@@ -256,7 +284,13 @@
   "sendPaymentRequestTitle": "إرسال طلب دفع",
   "@sendPaymentRequestTitle": {},
   "amountLabel": "المبلغ: {amount} ج.م",
-  "@amountLabel": {"placeholders":{"amount":{"type":"String"}}},
+  "@amountLabel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "bidSuccessful": "تمت المزايدة بنجاح",
   "@bidSuccessful": {},
   "bidNowBtn": "زايد الآن",
@@ -335,6 +369,8 @@
   "@pleaseEnterValidMinBid": {},
   "pleaseAddAtLeastOneBird": "يرجى إضافة طائر واحد على الأقل",
   "@pleaseAddAtLeastOneBird": {},
+  "pleaseSelectAtLeastOnePaymentMethod": "يرجى اختيار طريقة دفع واحدة على الأقل",
+  "@pleaseSelectAtLeastOnePaymentMethod": {},
   "disableChat": "تعطيل الشات",
   "@disableChat": {},
   "enableChat": "تفعيل الشات",
@@ -458,7 +494,13 @@
   "messageIdLabel": "رقم الرسالة",
   "@messageIdLabel": {},
   "activatePerks": "تفعيل {name}",
-  "@activatePerks": {"placeholders":{"name":{"type":"String"}}},
+  "@activatePerks": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pinMessage": "تثبيت رسالة",
   "@pinMessage": {},
   "pinMessageDesc": "أدخل رقم الرسالة التي تريد تثبيتها لمدة دقيقة",
@@ -494,7 +536,13 @@
   "contactSupportAboutPayment": "تواصل مع الدعم بخصوص الطلب",
   "@contactSupportAboutPayment": {},
   "paymentSupportPrefill": "أحتاج مساعدة بخصوص طلب الدفع رقم #{requestId}.",
-  "@paymentSupportPrefill": {"placeholders":{"requestId":{"type":"int"}}},
+  "@paymentSupportPrefill": {
+    "placeholders": {
+      "requestId": {
+        "type": "int"
+      }
+    }
+  },
   "approvePaymentBtn": "قبول الدفع",
   "@approvePaymentBtn": {},
   "orderAndProofSentSuccess": "تم إرسال إثبات الدفع • بانتظار موافقة البائع",
@@ -565,6 +613,56 @@
   "@addCommentHint": {},
   "writeYourComment": "اكتب تعليقك هنا...",
   "@writeYourComment": {},
+  "rateProductTitle": "قيّم المنتج",
+  "@rateProductTitle": {},
+  "rateSellerTitle": "قيّم البائع",
+  "@rateSellerTitle": {},
+  "rateBuyerTitle": "قيّم المشتري",
+  "@rateBuyerTitle": {},
+  "commentOnProductTitle": "أضف تعليقاً على المنتج",
+  "@commentOnProductTitle": {},
+  "commentOnSellerTitle": "أضف تعليقاً على البائع",
+  "@commentOnSellerTitle": {},
+  "commentOnBuyerTitle": "أضف تعليقاً على المشتري",
+  "@commentOnBuyerTitle": {},
+  "rateBuyerDealHint": "الصفقة اكتملت ✅ هذا التقييم للمشتري نفسه وليس لمنتجك",
+  "@rateBuyerDealHint": {},
+  "rateSellerDealHint": "الصفقة اكتملت ✅ هذا التقييم للبائع نفسه",
+  "@rateSellerDealHint": {},
+  "ratedBuyerName": "المشتري: {name}",
+  "@ratedBuyerName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ratedSellerName": "البائع: {name}",
+  "@ratedSellerName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "buyerPastRatings": "تقييمات هذا المشتري",
+  "@buyerPastRatings": {},
+  "sellerPastRatings": "تقييمات هذا البائع",
+  "@sellerPastRatings": {},
+  "myProductsRatingsTitle": "تقييمات منتجاتي",
+  "@myProductsRatingsTitle": {},
+  "myRatingsTitle": "تقييماتي",
+  "@myRatingsTitle": {},
+  "receivedRatingTitle": "التقييم المستلم",
+  "@receivedRatingTitle": {},
+  "ratingOnProduct": "على: {title}",
+  "@ratingOnProduct": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "invalidQrCode": "رمز QR غير صالح — لا ينتمي لطائر في PP",
   "@invalidQrCode": {},
   "pigeonFormValidation": "يرجى إدخال رقم الدبلة والسلالة والإنجازات",
@@ -591,6 +689,9 @@
   "@printBtn": {},
   "shareFeatureComingSoon": "سيتم إضافة المشاركة قريباً",
   "@shareFeatureComingSoon": {},
+  "birdDescBriefHint": "اكتب وصفاً مختصراً للطير",
+  "birdPublishedInMarket": "تم نشر الطير في السوق بنجاح",
+  "birdListedInMarket": "الطير منشور في السوق",
   "publishPigeon": "نشر الحمامة",
   "@publishPigeon": {},
   "publishLinkComingSoon": "سيتم ربط النشر في الخطوة القادمة",
@@ -629,7 +730,7 @@
   "@auctionLockedAfterStartNote": {},
   "sellerChangesLockedTitle": "تواصل مع الدعم لإجراء التعديلات",
   "@sellerChangesLockedTitle": {},
-  "marketBirdLockedAfterListingNote": "هذا الطائر مدرج في السوق — التعديل والحذف متاحان فقط من خلال فريق الدعم.",
+  "marketBirdLockedAfterListingNote": "هذا الطائر معروض في السوق — الحذف متاح فقط من خلال فريق الدعم. يمكنك تعديل بياناته وإرسال التعديل للإدارة للمراجعة.",
   "@marketBirdLockedAfterListingNote": {},
   "deleteAuctionTitle": "حذف المزاد",
   "@deleteAuctionTitle": {},
@@ -654,7 +755,13 @@
   "winningBid": "مزايدة فائزة",
   "@winningBid": {},
   "bidderChampionName": "البطل {arg0}",
-  "@bidderChampionName": {"placeholders":{"arg0":{"type":"Object"}}},
+  "@bidderChampionName": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
   "bidders": "المزايدون",
   "@bidders": {},
   "unknown": "مجهول",
@@ -670,11 +777,29 @@
   "youLabel": "أنت",
   "@youLabel": {},
   "minutesAgo": "منذ {minutes} دقيقة",
-  "@minutesAgo": {"placeholders":{"minutes":{"type":"int"}}},
+  "@minutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "hoursAgo": "منذ {hours} ساعة",
-  "@hoursAgo": {"placeholders":{"hours":{"type":"int"}}},
+  "@hoursAgo": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "daysAgo": "منذ {days} يوم",
-  "@daysAgo": {"placeholders":{"days":{"type":"int"}}},
+  "@daysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "managePedigreeCertificate": "إدارة شهادة النسب",
   "@managePedigreeCertificate": {},
   "verifiedPedigree": "نسب موثقة",
@@ -712,7 +837,13 @@
   "racer": "متسابق",
   "@racer": {},
   "ringLabel": "حلقة: {ring}",
-  "@ringLabel": {"placeholders":{"ring":{"type":"String"}}},
+  "@ringLabel": {
+    "placeholders": {
+      "ring": {
+        "type": "String"
+      }
+    }
+  },
   "loadMore": "تحميل المزيد",
   "@loadMore": {},
   "clubRaces": "سباقات الأندية",
@@ -768,9 +899,13 @@
   "participatingBirdsCountLabel": "الطيور المشاركة",
   "@participatingBirdsCountLabel": {},
   "uploadSizeHint": "PNG, JPG حتى 10MB",
-  "@uploadSizeHint": {"description":"Upload box file size/type hint"},
+  "@uploadSizeHint": {
+    "description": "Upload box file size/type hint"
+  },
   "serviceProviderSubtitle": "للشركات والموردين",
-  "@serviceProviderSubtitle": {"description":"Service provider registration subtitle"},
+  "@serviceProviderSubtitle": {
+    "description": "Service provider registration subtitle"
+  },
   "mustAgreeToTerms": "يجب الموافقة على الشروط والأحكام",
   "@mustAgreeToTerms": {},
   "registerSuccess": "تم إنشاء الحساب بنجاح",
@@ -780,99 +915,234 @@
   "usernameHint": "أدخل اسم المستخدم (بدون مسافات)",
   "@usernameHint": {},
   "usernameHelper": "من 3 إلى 150 حرفًا، ويُسمح فقط بالحروف والأرقام والرموز: . @ + - _",
-  "@usernameHelper": {"description":"Username persistent helper text clarifying required format"},
+  "@usernameHelper": {
+    "description": "Username persistent helper text clarifying required format"
+  },
   "passwordHint": "8 أحرف على الأقل، أرقام وحروف",
   "@passwordHint": {},
   "passwordHelper": "• 8 أحرف على الأقل\n• ليست أرقامًا فقط\n• غير مطابقة لاسم المستخدم",
-  "@passwordHelper": {"description":"Password persistent helper text clarifying required format"},
+  "@passwordHelper": {
+    "description": "Password persistent helper text clarifying required format"
+  },
   "confirmPasswordHint": "أعد كتابة كلمة المرور للتأكيد",
   "@confirmPasswordHint": {},
   "confirmPasswordHelper": "يجب أن تتطابق مع كلمة المرور أعلاه",
-  "@confirmPasswordHelper": {"description":"Confirm password persistent helper text"},
+  "@confirmPasswordHelper": {
+    "description": "Confirm password persistent helper text"
+  },
   "personalAccount": "حساب شخصي",
-  "@personalAccount": {"description":"Personal account type label"},
+  "@personalAccount": {
+    "description": "Personal account type label"
+  },
   "personalAccountSub": "للمربين والمشترين",
-  "@personalAccountSub": {"description":"Personal account type subtitle"},
+  "@personalAccountSub": {
+    "description": "Personal account type subtitle"
+  },
   "personalAccountLoftManagerNote": "(برنامج Loft Manager يتطلب اشتراك)",
-  "@personalAccountLoftManagerNote": {"description":"Note on the account type screen clarifying Loft Manager requires a subscription for personal accounts"},
+  "@personalAccountLoftManagerNote": {
+    "description": "Note on the account type screen clarifying Loft Manager requires a subscription for personal accounts"
+  },
   "phoneHint": "مثال: +201xxxxxxxxx أو +966xxxxxxxxx",
-  "@phoneHint": {"description":"Phone number input hint"},
+  "@phoneHint": {
+    "description": "Phone number input hint"
+  },
   "phoneHelper": "يجب إدخال رمز الدولة (+) بدون صفر في البداية",
-  "@phoneHelper": {"description":"Phone number persistent helper text clarifying required format"},
+  "@phoneHelper": {
+    "description": "Phone number persistent helper text clarifying required format"
+  },
+  "signupPhoneHint": "مثال: 5xxxxxxxx (بدون صفر في البداية)",
+  "@signupPhoneHint": {
+    "description": "Signup phone number input hint — local digits only, dial code comes from the country prefix"
+  },
+  "signupPhoneHelper": "اضغط على العلم لاختيار رمز الدولة",
+  "@signupPhoneHelper": {
+    "description": "Signup phone helper telling the user to tap the flag prefix to pick the dial code"
+  },
+  "phoneCountryMismatchError": "رمز الدولة في رقم الهاتف يجب أن يطابق الدولة المختارة",
+  "@phoneCountryMismatchError": {
+    "description": "Validation error when the phone prefix country doesn't match the selected signup country"
+  },
   "age": "العمر",
-  "@age": {"description":"Age label"},
+  "@age": {
+    "description": "Age label"
+  },
   "location": "الموقع",
-  "@location": {"description":"Location label"},
+  "@location": {
+    "description": "Location label"
+  },
   "flyingSpeed": "السرعة",
-  "@flyingSpeed": {"description":"Flying speed label"},
+  "@flyingSpeed": {
+    "description": "Flying speed label"
+  },
   "kmPerHour": "كم/س",
-  "@kmPerHour": {"description":"Kilometres per hour unit abbreviation"},
+  "@kmPerHour": {
+    "description": "Kilometres per hour unit abbreviation"
+  },
   "stamina": "التحمل",
-  "@stamina": {"description":"Stamina label"},
+  "@stamina": {
+    "description": "Stamina label"
+  },
   "achievements": "الإنجازات",
-  "@achievements": {"description":"Achievements label"},
+  "@achievements": {
+    "description": "Achievements label"
+  },
   "staminaExcellent": "ممتاز",
-  "@staminaExcellent": {"description":"Stamina level: excellent"},
+  "@staminaExcellent": {
+    "description": "Stamina level: excellent"
+  },
   "staminaVeryGood": "جيد جداً",
-  "@staminaVeryGood": {"description":"Stamina level: very good"},
+  "@staminaVeryGood": {
+    "description": "Stamina level: very good"
+  },
   "staminaGood": "جيد",
-  "@staminaGood": {"description":"Stamina level: good"},
+  "@staminaGood": {
+    "description": "Stamina level: good"
+  },
   "genderYoung": "صغير",
-  "@genderYoung": {"description":"Gender/age label: young (chick)"},
+  "@genderYoung": {
+    "description": "Gender/age label: young (chick)"
+  },
   "genderUnspecified": "غير محدد",
-  "@genderUnspecified": {"description":"Gender label: unspecified"},
+  "@genderUnspecified": {
+    "description": "Gender label: unspecified"
+  },
   "auctionEnded": "انتهى",
-  "@auctionEnded": {"description":"Label shown when an auction countdown has expired"},
+  "@auctionEnded": {
+    "description": "Label shown when an auction countdown has expired"
+  },
   "priceEgpFormat": "ج.م {amount}",
-  "@priceEgpFormat": {"placeholders":{"amount":{"type":"String"}}},
+  "@priceEgpFormat": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "unspecified": "غير محدد",
-  "@unspecified": {"description":"Value is unspecified / unknown"},
+  "@unspecified": {
+    "description": "Value is unspecified / unknown"
+  },
   "lessThanAYear": "أقل من سنة",
-  "@lessThanAYear": {"description":"Age label: less than one year old"},
+  "@lessThanAYear": {
+    "description": "Age label: less than one year old"
+  },
   "notAvailable": "غير متاح",
-  "@notAvailable": {"description":"Location or field not available"},
+  "@notAvailable": {
+    "description": "Location or field not available"
+  },
   "noDescription": "لا يوجد وصف.",
-  "@noDescription": {"description":"Fallback when no description is provided"},
+  "@noDescription": {
+    "description": "Fallback when no description is provided"
+  },
   "pigeonDetails": "تفاصيل الحمام",
-  "@pigeonDetails": {"description":"AppBar title for the bird detail page"},
+  "@pigeonDetails": {
+    "description": "AppBar title for the bird detail page"
+  },
   "savingsAmount": "توفير {amount} ج.م",
-  "@savingsAmount": {"placeholders":{"amount":{"type":"String"}}},
+  "@savingsAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "switchedToLoft": "تم التبديل إلى {name}",
-  "@switchedToLoft": {"placeholders":{"name":{"type":"String"}}},
+  "@switchedToLoft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "discountPercent": "خصم {percent}%",
-  "@discountPercent": {"placeholders":{"percent":{"type":"Object"}}},
+  "@discountPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "Object"
+      }
+    }
+  },
   "liveViewersCount": "{count} شخص يشاهدون الآن",
-  "@liveViewersCount": {"placeholders":{"count":{"type":"Object"}}},
+  "@liveViewersCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "todayRequestsCount": "{count} طلب اليوم",
-  "@todayRequestsCount": {"placeholders":{"count":{"type":"Object"}}},
+  "@todayRequestsCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "thisBirdIsYours": "هذا الطائر ملكك",
-  "@thisBirdIsYours": {"description":"Button label shown to the owner instead of buy now"},
+  "@thisBirdIsYours": {
+    "description": "Button label shown to the owner instead of buy now"
+  },
   "thisProductIsYours": "هذا المنتج ملكك",
-  "@thisProductIsYours": {"description":"Button label shown to the owner instead of buy now/add to cart on a market product"},
+  "@thisProductIsYours": {
+    "description": "Button label shown to the owner instead of buy now/add to cart on a market product"
+  },
   "sellerHasNoPaymentMethod": "لم يقم البائع بتحديد طريقة دفع بعد",
-  "@sellerHasNoPaymentMethod": {"description":"Shown to buyer instead of the payment method selector when the seller hasn't configured any payment methods"},
+  "@sellerHasNoPaymentMethod": {
+    "description": "Shown to buyer instead of the payment method selector when the seller hasn't configured any payment methods"
+  },
   "buyNowLimitedOffer": "🛒 اشتري الآن - عرض لفترة محدودة!",
-  "@buyNowLimitedOffer": {"description":"Buy now button label with limited offer note"},
+  "@buyNowLimitedOffer": {
+    "description": "Buy now button label with limited offer note"
+  },
   "dnaRegistered": "DNA مسجل",
-  "@dnaRegistered": {"description":"DNA registered verification chip label"},
+  "@dnaRegistered": {
+    "description": "DNA registered verification chip label"
+  },
   "birdPhoto": "صورة الطير",
-  "@birdPhoto": {"description":"Label for the bird photo thumbnail"},
+  "@birdPhoto": {
+    "description": "Label for the bird photo thumbnail"
+  },
   "birdWing": "الجناح",
-  "@birdWing": {"description":"Label for the wing photo thumbnail"},
+  "@birdWing": {
+    "description": "Label for the wing photo thumbnail"
+  },
   "birdEye": "العين",
-  "@birdEye": {"description":"Label for the eye photo thumbnail"},
+  "@birdEye": {
+    "description": "Label for the eye photo thumbnail"
+  },
   "ringNumberThumbnail": "رقم الدبلة",
-  "@ringNumberThumbnail": {"description":"Label for the ring number photo thumbnail"},
+  "@ringNumberThumbnail": {
+    "description": "Label for the ring number photo thumbnail"
+  },
   "photoNumber": "صورة {number}",
-  "@photoNumber": {"placeholders":{"number":{"type":"int"}}},
+  "@photoNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "birdVideo": "فيديو الطير",
-  "@birdVideo": {"description":"Label for the bird video thumbnail"},
+  "@birdVideo": {
+    "description": "Label for the bird video thumbnail"
+  },
   "zeroViews": "0 مشاهدة",
-  "@zeroViews": {"description":"View count badge showing zero views on media"},
+  "@zeroViews": {
+    "description": "View count badge showing zero views on media"
+  },
   "noReviewsYet": "لا توجد تقييمات بعد",
-  "@noReviewsYet": {"description":"Empty state when there are no reviews"},
+  "@noReviewsYet": {
+    "description": "Empty state when there are no reviews"
+  },
   "viewAllReviews": "عرض جميع التقييمات ({count})",
-  "@viewAllReviews": {"description":"Button to view all reviews with count","placeholders":{"count":{"type":"int"}}},
+  "@viewAllReviews": {
+    "description": "Button to view all reviews with count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "emptyCartTitle": "عربتك فارغة",
   "@emptyCartTitle": {},
   "emptyCartSubtitle": "تصفّح السوق وأضف منتجات إلى عربتك",
@@ -893,42 +1163,120 @@
   "@proofAttached": {},
   "confirmAndCheckout": "تأكيد وإتمام الطلب",
   "@confirmAndCheckout": {},
+  "placeOrderBtn": "إرسال الطلب",
+  "@placeOrderBtn": {},
+  "submitProofBtn": "إرسال إثبات الدفع",
+  "@submitProofBtn": {},
+  "proofSubmittedForSeller": "تم إرسال إثبات الدفع",
+  "@proofSubmittedForSeller": {},
+  "uploadProofPerSellerHint": "ارفع إثبات الدفع لكل بائع على حدة بالأسفل",
+  "@uploadProofPerSellerHint": {},
   "birdsInThisAuction": "الطيور في هذا المزاد",
-  "@birdsInThisAuction": {"description":"Section header listing the birds in a given auction"},
+  "@birdsInThisAuction": {
+    "description": "Section header listing the birds in a given auction"
+  },
   "daysRemaining": "{count} يوم متبقي",
-  "@daysRemaining": {"description":"Countdown: days remaining","placeholders":{"count":{"type":"int"}}},
+  "@daysRemaining": {
+    "description": "Countdown: days remaining",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "hoursRemaining": "{count} ساعة متبقية",
-  "@hoursRemaining": {"description":"Countdown: hours remaining","placeholders":{"count":{"type":"int"}}},
+  "@hoursRemaining": {
+    "description": "Countdown: hours remaining",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "minutesRemaining": "{count} دقيقة متبقية",
-  "@minutesRemaining": {"description":"Countdown: minutes remaining","placeholders":{"count":{"type":"int"}}},
+  "@minutesRemaining": {
+    "description": "Countdown: minutes remaining",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "auctionStartsInDays": "يبدأ خلال {count} يوم",
-  "@auctionStartsInDays": {"description":"Countdown to auction start: days","placeholders":{"count":{"type":"int"}}},
+  "@auctionStartsInDays": {
+    "description": "Countdown to auction start: days",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "auctionStartsInHours": "يبدأ خلال {count} ساعة",
-  "@auctionStartsInHours": {"description":"Countdown to auction start: hours","placeholders":{"count":{"type":"int"}}},
+  "@auctionStartsInHours": {
+    "description": "Countdown to auction start: hours",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "auctionStartsInMinutes": "يبدأ خلال {count} دقيقة",
-  "@auctionStartsInMinutes": {"description":"Countdown to auction start: minutes","placeholders":{"count":{"type":"int"}}},
+  "@auctionStartsInMinutes": {
+    "description": "Countdown to auction start: minutes",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "auctionStartsInMoments": "يبدأ خلال لحظات",
-  "@auctionStartsInMoments": {"description":"Countdown to auction start: less than a minute"},
+  "@auctionStartsInMoments": {
+    "description": "Countdown to auction start: less than a minute"
+  },
   "statusActive": "نشط",
-  "@statusActive": {"description":"Auction/item status: active"},
+  "@statusActive": {
+    "description": "Auction/item status: active"
+  },
   "statusEnded": "منتهي",
-  "@statusEnded": {"description":"Auction/item status: ended"},
+  "@statusEnded": {
+    "description": "Auction/item status: ended"
+  },
   "statusUpcoming": "قادم",
-  "@statusUpcoming": {"description":"Auction/item status: upcoming"},
+  "@statusUpcoming": {
+    "description": "Auction/item status: upcoming"
+  },
   "statusSold": "مُباع",
-  "@statusSold": {"description":"Item status: sold"},
+  "@statusSold": {
+    "description": "Item status: sold"
+  },
   "statusUnsold": "غير مُباع",
-  "@statusUnsold": {"description":"Item status: unsold"},
+  "@statusUnsold": {
+    "description": "Item status: unsold"
+  },
   "statusReservedItem": "محجوز",
-  "@statusReservedItem": {"description":"Item status: reserved (deposit approved, awaiting balance)"},
+  "@statusReservedItem": {
+    "description": "Item status: reserved (deposit approved, awaiting balance)"
+  },
   "statusAwaitingDeposit": "بانتظار العربون",
-  "@statusAwaitingDeposit": {"description":"Item status: awaiting deposit"},
+  "@statusAwaitingDeposit": {
+    "description": "Item status: awaiting deposit"
+  },
   "finishedAuctions": "المزادات المنتهية",
-  "@finishedAuctions": {"description":"Seller section: auctions that have finished"},
+  "@finishedAuctions": {
+    "description": "Seller section: auctions that have finished"
+  },
   "winnerLabel": "الفائز: {arg0}",
-  "@winnerLabel": {"placeholders":{"arg0":{"type":"Object"}}},
+  "@winnerLabel": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
   "noWinner": "بدون فائز",
-  "@noWinner": {"description":"Shown when a finished auction item has no winner"},
+  "@noWinner": {
+    "description": "Shown when a finished auction item has no winner"
+  },
   "finalPriceLabel": "السعر النهائي",
   "@finalPriceLabel": {},
   "priceInYourCurrency": "السعر التقريبي بعملتك",
@@ -936,11 +1284,21 @@
   "auctionItemsAndWinners": "عناصر المزاد والفائزون",
   "@auctionItemsAndWinners": {},
   "endedOnDate": "انتهى في {arg0}",
-  "@endedOnDate": {"placeholders":{"arg0":{"type":"Object"}}},
+  "@endedOnDate": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
   "statusCancelled": "ملغي",
-  "@statusCancelled": {"description":"Item status: cancelled"},
+  "@statusCancelled": {
+    "description": "Item status: cancelled"
+  },
   "statusClosed": "مغلق",
-  "@statusClosed": {"description":"Auction status: closed by admin"},
+  "@statusClosed": {
+    "description": "Auction status: closed by admin"
+  },
   "auctionTypeSingle": "طائر واحد",
   "@auctionTypeSingle": {},
   "auctionTypeMulti": "متعدد الطيور",
@@ -952,17 +1310,44 @@
   "auctionTypeRacing": "مجموعة سباق",
   "@auctionTypeRacing": {},
   "minBidLabel": "حد أدنى: {amount}",
-  "@minBidLabel": {"description":"Minimum bid increment label with amount","placeholders":{"amount":{"type":"String"}}},
+  "@minBidLabel": {
+    "description": "Minimum bid increment label with amount",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "birdCount": "{count} طائر",
-  "@birdCount": {"description":"Number of birds in the auction","placeholders":{"count":{"type":"int"}}},
+  "@birdCount": {
+    "description": "Number of birds in the auction",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bidCountLabel": "{count} مزايدة",
-  "@bidCountLabel": {"description":"Number of bids on an auction item","placeholders":{"count":{"type":"int"}}},
+  "@bidCountLabel": {
+    "description": "Number of bids on an auction item",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "byProceedingYouAgree": "بالمتابعة، أنت توافق على ",
   "@byProceedingYouAgree": {},
   "andConnector": " و",
   "@andConnector": {},
   "auctionBidAmountEgp": "{amount} ج.م",
-  "@auctionBidAmountEgp": {"placeholders":{"amount":{"type":"String"}}},
+  "@auctionBidAmountEgp": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "viewAllReviewsText": "عرض جميع التقييمات",
   "@viewAllReviewsText": {},
   "blockSeller": "حظر البائع",
@@ -1036,7 +1421,13 @@
   "noProducts": "لا توجد منتجات",
   "@noProducts": {},
   "productsCount": "{count} منتج",
-  "@productsCount": {"placeholders":{"count":{"type":"int"}}},
+  "@productsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "newest": "الأحدث",
   "@newest": {},
   "priceLowToHigh": "السعر: الأقل أولاً",
@@ -1046,7 +1437,13 @@
   "sort": "ترتيب",
   "@sort": {},
   "reviewsCount": "({count} تقييم)",
-  "@reviewsCount": {"placeholders":{"count":{"type":"int"}}},
+  "@reviewsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "benefits": "الفوائد",
   "@benefits": {},
   "myInsights": "إحصائياتي",
@@ -1175,6 +1572,10 @@
   "@autoExtend": {},
   "autoExtendDesc": "تمديد المزاد تلقائياً عند وجود مزايدات في آخر الدقائق",
   "@autoExtendDesc": {},
+  "autoExtendOnHint": "في حالة المزايدة آخر 10 دقائق يتم تمديد المزاد 5 دقائق في كل مرة",
+  "@autoExtendOnHint": {},
+  "autoExtendOffHint": "تمديد المزاد غير مفعل",
+  "@autoExtendOffHint": {},
   "extensionDuration": "مدة التمديد",
   "@extensionDuration": {},
   "depositRequired": "العربون مطلوب",
@@ -1184,7 +1585,13 @@
   "paymentDeadlineDays": "مهلة الدفع بالأيام",
   "@paymentDeadlineDays": {},
   "birdsCount": "عدد الطيور: {arg0}",
-  "@birdsCount": {"placeholders":{"arg0":{"type":"Object"}}},
+  "@birdsCount": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
   "createAuction": "إنشاء المزاد",
   "@createAuction": {},
   "nextArrow": "التالي ←",
@@ -1196,23 +1603,53 @@
   "chick": "فرخ",
   "@chick": {},
   "amountDisplay": "المبلغ: {arg0} ج.م",
-  "@amountDisplay": {"placeholders":{"arg0":{"type":"Object"}}},
+  "@amountDisplay": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
   "viewPaymentDetails": "عرض تفاصيل الدفع",
   "@viewPaymentDetails": {},
   "minBidDisplay": "الحد الأدنى: {arg0}",
-  "@minBidDisplay": {"placeholders":{"arg0":{"type":"Object"}}},
+  "@minBidDisplay": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
   "myBidDisplay": "عرضك الحالي: {arg0}",
-  "@myBidDisplay": {"placeholders":{"arg0":{"type":"Object"}}},
+  "@myBidDisplay": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
   "yourAuctionCannotBid": "لا يمكنك المزايدة على مزادك",
   "@yourAuctionCannotBid": {},
   "auctionNotStartedYet": "المزاد لم يبدأ بعد",
   "@auctionNotStartedYet": {},
   "wonAuction": "فزت بالمزاد #{arg0}",
-  "@wonAuction": {"placeholders":{"arg0":{"type":"Object"}}},
+  "@wonAuction": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
   "enterValidNumber": "أدخل رقماً صحيحاً",
   "@enterValidNumber": {},
   "minBidValidation": "يجب ألا تقل المزايدة عن {arg0}",
-  "@minBidValidation": {"placeholders":{"arg0":{"type":"Object"}}},
+  "@minBidValidation": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
   "minimumLabel": "الحد الأدنى",
   "@minimumLabel": {},
   "orderConfirmationTitle": "تأكيد الطلب",
@@ -1222,21 +1659,51 @@
   "awaitingSellerApproval": "بانتظار موافقة البائع",
   "@awaitingSellerApproval": {},
   "orderNumber": "طلب #{arg0}",
-  "@orderNumber": {"placeholders":{"arg0":{"type":"Object"}}},
+  "@orderNumber": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
   "statusLabel": "الحالة",
   "@statusLabel": {},
   "backToHome": "العودة للرئيسية",
   "@backToHome": {},
   "quantityLabel": "الكمية: {arg0}",
-  "@quantityLabel": {"placeholders":{"arg0":{"type":"Object"}}},
+  "@quantityLabel": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
   "orderDetails": "تفاصيل الطلب",
   "@orderDetails": {},
   "sellerName": "البائع: {arg0}",
-  "@sellerName": {"placeholders":{"arg0":{"type":"Object"}}},
+  "@sellerName": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
   "cashbackEarned": "كاش باك مكتسب: {arg0}",
-  "@cashbackEarned": {"placeholders":{"arg0":{"type":"Object"}}},
+  "@cashbackEarned": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
   "cashbackRedeemed": "كاش باك مستخدم: {arg0}",
-  "@cashbackRedeemed": {"placeholders":{"arg0":{"type":"Object"}}},
+  "@cashbackRedeemed": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
   "statusPending": "قيد الانتظار",
   "@statusPending": {},
   "statusProcessing": "قيد المعالجة",
@@ -1252,11 +1719,35 @@
   "statusPartialRejected": "مرفوض جزئياً",
   "@statusPartialRejected": {},
   "orderSummary": "{arg0} منتجات - {arg1}",
-  "@orderSummary": {"placeholders":{"arg0":{"type":"Object"},"arg1":{"type":"Object"}}},
+  "@orderSummary": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      },
+      "arg1": {
+        "type": "Object"
+      }
+    }
+  },
   "orderItemSummary": "{arg0} × {arg1}",
-  "@orderItemSummary": {"placeholders":{"arg0":{"type":"Object"},"arg1":{"type":"Object"}}},
+  "@orderItemSummary": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      },
+      "arg1": {
+        "type": "Object"
+      }
+    }
+  },
   "orderTotalSar": "الإجمالي: {arg0} ر.س",
-  "@orderTotalSar": {"placeholders":{"arg0":{"type":"Object"}}},
+  "@orderTotalSar": {
+    "placeholders": {
+      "arg0": {
+        "type": "Object"
+      }
+    }
+  },
   "pointsLoyaltyLoadError": "تعذر تحميل بيانات الولاء من الخادم",
   "@pointsLoyaltyLoadError": {},
   "pointsSystemTitle": "نظام PP Coins",
@@ -1266,7 +1757,13 @@
   "currentBalance": "رصيدك الحالي",
   "@currentBalance": {},
   "pointsAmount": "{count} نقطة",
-  "@pointsAmount": {"placeholders":{"count":{"type":"Object"}}},
+  "@pointsAmount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "pointsTabLabel": "🪙  النقاط",
   "@pointsTabLabel": {},
   "rewardsTabLabel": "🎁  الجوائز",
@@ -1420,13 +1917,31 @@
   "pointsPrizeSectionEmpty": "لا توجد جوائز متاحة للاستبدال بالنقاط حالياً",
   "@pointsPrizeSectionEmpty": {},
   "pointsPrizeConfirmMessage": "سيتم خصم {cost} نقطة من رصيدك للحصول على هذه الجائزة.",
-  "@pointsPrizeConfirmMessage": {"placeholders":{"cost":{"type":"Object"}}},
+  "@pointsPrizeConfirmMessage": {
+    "placeholders": {
+      "cost": {
+        "type": "Object"
+      }
+    }
+  },
   "pointsPrizeSuccessTitle": "تم الحصول على الجائزة!",
   "@pointsPrizeSuccessTitle": {},
   "pointsPrizeNewBalance": "الرصيد الجديد: {balance} نقطة",
-  "@pointsPrizeNewBalance": {"placeholders":{"balance":{"type":"Object"}}},
+  "@pointsPrizeNewBalance": {
+    "placeholders": {
+      "balance": {
+        "type": "Object"
+      }
+    }
+  },
   "pointsPrizeRemainingLeft": "متبقٍ {count}",
-  "@pointsPrizeRemainingLeft": {"placeholders":{"count":{"type":"Object"}}},
+  "@pointsPrizeRemainingLeft": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "pointsPrizeUsageBadge": "ستُضاف شارة جديدة إلى ملفك الشخصي فور الاستبدال.",
   "@pointsPrizeUsageBadge": {},
   "pointsPrizeUsageDiscount": "ستحصل على قسيمة خصم جاهزة للاستخدام في مشتريات التطبيق فقط.",
@@ -1436,13 +1951,37 @@
   "pointsPrizeUsageFreeUpload": "ستحصل على رصيد إضافة طائر يدوي مجاني — لن تُخصم الإضافة القادمة من باقتك.",
   "@pointsPrizeUsageFreeUpload": {},
   "redeemDiscountVoucherCta": "استبدل {cost} نقطة بهذا الخصم",
-  "@redeemDiscountVoucherCta": {"placeholders":{"cost":{"type":"Object"}}},
+  "@redeemDiscountVoucherCta": {
+    "placeholders": {
+      "cost": {
+        "type": "Object"
+      }
+    }
+  },
   "redeemCashbackVoucherCta": "استبدل {cost} نقطة بهذا الكاش باك",
-  "@redeemCashbackVoucherCta": {"placeholders":{"cost":{"type":"Object"}}},
+  "@redeemCashbackVoucherCta": {
+    "placeholders": {
+      "cost": {
+        "type": "Object"
+      }
+    }
+  },
   "confirmRedeemOfferMessage": "سيتم خصم {cost} نقطة من رصيدك لتفعيل هذه القسيمة.",
-  "@confirmRedeemOfferMessage": {"placeholders":{"cost":{"type":"Object"}}},
+  "@confirmRedeemOfferMessage": {
+    "placeholders": {
+      "cost": {
+        "type": "Object"
+      }
+    }
+  },
   "redeemOfferSuccess": "تم استبدال {cost} نقطة بنجاح",
-  "@redeemOfferSuccess": {"placeholders":{"cost":{"type":"Object"}}},
+  "@redeemOfferSuccess": {
+    "placeholders": {
+      "cost": {
+        "type": "Object"
+      }
+    }
+  },
   "redeemPackageWithPointsBannerTitle": "استبدل باقة مجانية بالنقاط",
   "@redeemPackageWithPointsBannerTitle": {},
   "redeemPackageWithPointsBannerSubtitle": "استخدم نقاطك بدلاً من الدفع اليدوي",
@@ -1450,13 +1989,34 @@
   "membershipLevelSectionTitle": "مستوى عضويتك",
   "@membershipLevelSectionTitle": {},
   "membershipLevelOrdersToNext": "{count} طلبات مكتملة إضافية للوصول إلى {label}",
-  "@membershipLevelOrdersToNext": {"placeholders":{"count":{"type":"Object"},"label":{"type":"Object"}}},
+  "@membershipLevelOrdersToNext": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      },
+      "label": {
+        "type": "Object"
+      }
+    }
+  },
   "membershipLevelMaxReached": "لقد وصلت إلى أعلى مستوى",
   "@membershipLevelMaxReached": {},
   "membershipDiscountPerk": "خصم {percent}% على الطلبات المكتملة",
-  "@membershipDiscountPerk": {"placeholders":{"percent":{"type":"Object"}}},
+  "@membershipDiscountPerk": {
+    "placeholders": {
+      "percent": {
+        "type": "Object"
+      }
+    }
+  },
   "membershipCashbackPerk": "كاش باك {percent}% على الطلبات المكتملة",
-  "@membershipCashbackPerk": {"placeholders":{"percent":{"type":"Object"}}},
+  "@membershipCashbackPerk": {
+    "placeholders": {
+      "percent": {
+        "type": "Object"
+      }
+    }
+  },
   "levelBasic": "أساسي",
   "@levelBasic": {},
   "levelVerified": "موثّق",
@@ -1484,7 +2044,13 @@
   "cashbackConversionRate": "كل 1 كاش باك = 20 نقطة PP",
   "@cashbackConversionRate": {},
   "cashbackConversionSuccess": "تم! حصلت على {count} نقطة PP",
-  "@cashbackConversionSuccess": {"placeholders":{"count":{"type":"Object"}}},
+  "@cashbackConversionSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
   "tryAgainError": "حدث خطأ، حاول مرة أخرى",
   "@tryAgainError": {},
   "cashbackBalanceLabel": "رصيد الكاش باك:",
@@ -1496,11 +2062,23 @@
   "pointsTransactionFallback": "معاملة نقاط",
   "@pointsTransactionFallback": {},
   "balanceAfterTransaction": "الرصيد بعد العملية: {balance}",
-  "@balanceAfterTransaction": {"placeholders":{"balance":{"type":"Object"}}},
+  "@balanceAfterTransaction": {
+    "placeholders": {
+      "balance": {
+        "type": "Object"
+      }
+    }
+  },
   "revoked": "مُلغى",
   "@revoked": {},
   "thresholdLabel": "الحد: {value}",
-  "@thresholdLabel": {"placeholders":{"value":{"type":"Object"}}},
+  "@thresholdLabel": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
   "earnedBadge": "مكتسبة ✓",
   "@earnedBadge": {},
   "available": "متاحة",
@@ -1508,7 +2086,13 @@
   "welcomeBackGeneric": "مرحباً بعودتك! 👋",
   "@welcomeBackGeneric": {},
   "welcomeWithName": "مرحباً {name} 👋",
-  "@welcomeWithName": {"placeholders":{"name":{"type":"String"}}},
+  "@welcomeWithName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "homeTickerWelcomeToApp": "مرحباً بك في تطبيق PP",
   "@homeTickerWelcomeToApp": {},
   "homeTickerCustomerMarket": "اكتشف المزادات المباشرة والمربين الموثوقين وطيور الأبطال",
@@ -1532,11 +2116,29 @@
   "noBirdsAddedYet": "لا توجد طيور مضافة بعد",
   "@noBirdsAddedYet": {},
   "endsInDays": "ينتهي خلال {count} يوم",
-  "@endsInDays": {"placeholders":{"count":{"type":"int"}}},
+  "@endsInDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "endsInHours": "ينتهي خلال {count} ساعة",
-  "@endsInHours": {"placeholders":{"count":{"type":"int"}}},
+  "@endsInHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "endsInMinutes": "ينتهي خلال {count} دقيقة",
-  "@endsInMinutes": {"placeholders":{"count":{"type":"int"}}},
+  "@endsInMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "fixedPriceBirds": "طيور بسعر ثابت",
   "@fixedPriceBirds": {},
   "kmUnit": "كم",
@@ -1602,7 +2204,13 @@
   "importantNotifications": "إشعارات مهمة",
   "@importantNotifications": {},
   "newCountBadge": "{count} جديدة",
-  "@newCountBadge": {"placeholders":{"count":{"type":"int"}}},
+  "@newCountBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "noRecentNotifications": "لا إشعارات حديثة",
   "@noRecentNotifications": {},
   "newBadge": "جديد",
@@ -1620,7 +2228,13 @@
   "removeFollower": "إزالة متابع",
   "@removeFollower": {},
   "removeFollowerConfirm": "هل تريد إزالة {username} من متابعي غرفتك؟",
-  "@removeFollowerConfirm": {"placeholders":{"username":{"type":"String"}}},
+  "@removeFollowerConfirm": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
   "remove": "إزالة",
   "@remove": {},
   "bidsLabel": "مزايدة",
@@ -1744,11 +2358,29 @@
   "manageProductsInStore": "إضافة وإدارة منتجاتك في المتجر",
   "@manageProductsInStore": {},
   "myAuctionsWithCount": "مزاداتي ({count})",
-  "@myAuctionsWithCount": {"placeholders":{"count":{"type":"int"}}},
+  "@myAuctionsWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "activeTabWithCount": "نشطة ({count})",
-  "@activeTabWithCount": {"placeholders":{"count":{"type":"int"}}},
+  "@activeTabWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "endedTabWithCount": "منتهية ({count})",
-  "@endedTabWithCount": {"placeholders":{"count":{"type":"int"}}},
+  "@endedTabWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "noEndedAuctions": "لا توجد مزادات منتهية",
   "@noEndedAuctions": {},
   "noActiveAuctions": "لا توجد مزادات نشطة",
@@ -1758,11 +2390,35 @@
   "createFirstAuction": "أنشئ مزادك الأول لعرض طيورك",
   "@createFirstAuction": {},
   "timeLabelDaysHours": "{days} يوم و{hours} ساعة",
-  "@timeLabelDaysHours": {"placeholders":{"days":{"type":"int"},"hours":{"type":"int"}}},
+  "@timeLabelDaysHours": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "timeLabelHoursMinutes": "{hours} ساعة و{minutes} دقيقة",
-  "@timeLabelHoursMinutes": {"placeholders":{"hours":{"type":"int"},"minutes":{"type":"int"}}},
+  "@timeLabelHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "timeLabelMinutes": "{minutes} دقيقة",
-  "@timeLabelMinutes": {"placeholders":{"minutes":{"type":"int"}}},
+  "@timeLabelMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "auctionTypeDefault": "مزاد",
   "@auctionTypeDefault": {},
   "availableForAuction": "متاح للمزاد",
@@ -1794,7 +2450,13 @@
   "daySat": "سبت",
   "@daySat": {},
   "bidsCountLabel": "{count} مزايدة",
-  "@bidsCountLabel": {"placeholders":{"count":{"type":"int"}}},
+  "@bidsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "usedPackageLabel": "الباقة المستخدمة",
   "@usedPackageLabel": {},
   "addNewBirdTitle": "إضافة طائر جديد",
@@ -1818,33 +2480,84 @@
   "subscribeBtn": "اشترك",
   "@subscribeBtn": {},
   "packagePointsInfo": "{remaining} نقطة متبقية · تكلفة المزاد: {cost} نقطة",
-  "@packagePointsInfo": {"placeholders":{"remaining":{"type":"int"},"cost":{"type":"int"}}},
+  "@packagePointsInfo": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "cost": {
+        "type": "int"
+      }
+    }
+  },
   "endingSoonFilter": "ينتهي قريباً 🕐",
   "@endingSoonFilter": {},
   "myAuctionsFilter": "مزاداتي ✈️",
   "@myAuctionsFilter": {},
   "activeAuctionsCount": "{count} مزاد نشط",
-  "@activeAuctionsCount": {"placeholders":{"count":{"type":"int"}}},
+  "@activeAuctionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "loadingMore": "جارٍ التحميل...",
   "@loadingMore": {},
   "auctionCountBadge": "{count} مزاد",
-  "@auctionCountBadge": {"placeholders":{"count":{"type":"int"}}},
+  "@auctionCountBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "allAuctionsLoaded": "تم عرض كل المزادات ({count})",
-  "@allAuctionsLoaded": {"placeholders":{"count":{"type":"int"}}},
+  "@allAuctionsLoaded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "myBidsTooltip": "مزايداتي",
   "@myBidsTooltip": {},
   "refreshTooltip": "تحديث",
   "@refreshTooltip": {},
   "noResultsFor": "لا توجد نتائج لـ \"{query}\"",
-  "@noResultsFor": {"placeholders":{"query":{"type":"String"}}},
+  "@noResultsFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
   "pointsHistoryTitle": "سجل النقاط",
   "@pointsHistoryTitle": {},
   "pointsLoadError": "تعذر تحميل السجل. تحقق من اتصالك وحاول مجدداً.",
   "@pointsLoadError": {},
   "pointsPaginationLabel": "{from}–{to} من {count}",
-  "@pointsPaginationLabel": {"placeholders":{"from":{"type":"int"},"to":{"type":"int"},"count":{"type":"int"}}},
+  "@pointsPaginationLabel": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pointsBalanceAfter": "الرصيد: {balance}",
-  "@pointsBalanceAfter": {"placeholders":{"balance":{"type":"int"}}},
+  "@pointsBalanceAfter": {
+    "placeholders": {
+      "balance": {
+        "type": "int"
+      }
+    }
+  },
   "noPointsTransactions": "لا توجد معاملات نقاط بعد",
   "@noPointsTransactions": {},
   "cashbackHistoryTitle": "سجل الكاش باك",
@@ -1876,9 +2589,24 @@
   "discoverSellers": "اكتشف بائعين",
   "@discoverSellers": {},
   "compactHoursMinutes": "{hours} س {minutes} د",
-  "@compactHoursMinutes": {"placeholders":{"hours":{"type":"int"},"minutes":{"type":"int"}}},
+  "@compactHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "compactMinutes": "{minutes} دقيقة",
-  "@compactMinutes": {"placeholders":{"minutes":{"type":"int"}}},
+  "@compactMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "packageFollowing": "باقة متابعة",
   "@packageFollowing": {},
   "discovery": "اكتشاف",
@@ -1972,7 +2700,13 @@
   "notSpecified": "غير محدد",
   "@notSpecified": {},
   "sna": "{years} سنة",
-  "@sna": {"placeholders":{"years":{"type":"Object"}}},
+  "@sna": {
+    "placeholders": {
+      "years": {
+        "type": "Object"
+      }
+    }
+  },
   "aqlMnSna": "أقل من سنة",
   "@aqlMnSna": {},
   "notAvailable2": "غير متاح",
@@ -2000,17 +2734,35 @@
   "enterValidNumber2": "أدخل رقمًا صحيحًا",
   "@enterValidNumber2": {},
   "minimumBid": "الحد الأدنى {value}",
-  "@minimumBid": {"placeholders":{"value":{"type":"Object"}}},
+  "@minimumBid": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
   "minimumBid2": "الحد الأدنى",
   "@minimumBid2": {},
   "currentPrice2": "السعر الحالي",
   "@currentPrice2": {},
   "jM": "{value} ج.م",
-  "@jM": {"placeholders":{"value":{"type":"Object"}}},
+  "@jM": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
   "minimumBid3": "الحد الأدنى",
   "@minimumBid3": {},
   "jM2": "{value} ج.م",
-  "@jM2": {"placeholders":{"value":{"type":"Object"}}},
+  "@jM2": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
   "jM3": "ج.م",
   "@jM3": {},
   "all2": "الكل",
@@ -2020,7 +2772,13 @@
   "auction3": "مزاداتي ✈️",
   "@auction3": {},
   "no4": "لا توجد نتائج لـ \"{_searchQuery}\"",
-  "@no4": {"placeholders":{"_searchQuery":{"type":"Object"}}},
+  "@no4": {
+    "placeholders": {
+      "_searchQuery": {
+        "type": "Object"
+      }
+    }
+  },
   "loading": "تحميل المزيد",
   "@loading": {},
   "loading2": "جارٍ التحميل...",
@@ -2030,17 +2788,41 @@
   "refresh": "تحديث",
   "@refresh": {},
   "sna2": "{years} سنة",
-  "@sna2": {"placeholders":{"years":{"type":"Object"}}},
+  "@sna2": {
+    "placeholders": {
+      "years": {
+        "type": "Object"
+      }
+    }
+  },
   "buyer": "مشتري",
   "@buyer": {},
   "user": "مستخدم",
   "@user": {},
   "shhr": "{floor} شهر",
-  "@shhr": {"placeholders":{"floor":{"type":"int"}}},
+  "@shhr": {
+    "placeholders": {
+      "floor": {
+        "type": "int"
+      }
+    }
+  },
   "ywm": "{inDays} يوم",
-  "@ywm": {"placeholders":{"inDays":{"type":"int"}}},
+  "@ywm": {
+    "placeholders": {
+      "inDays": {
+        "type": "int"
+      }
+    }
+  },
   "saaa": "{inHours} ساعة",
-  "@saaa": {"placeholders":{"inHours":{"type":"int"}}},
+  "@saaa": {
+    "placeholders": {
+      "inHours": {
+        "type": "int"
+      }
+    }
+  },
   "now2": "الآن",
   "@now2": {},
   "loading3": "فشل تحميل الرسائل",
@@ -2050,11 +2832,29 @@
   "now3": "الآن",
   "@now3": {},
   "mnthD": "منذ {inMinutes} د",
-  "@mnthD": {"placeholders":{"inMinutes":{"type":"int"}}},
+  "@mnthD": {
+    "placeholders": {
+      "inMinutes": {
+        "type": "int"
+      }
+    }
+  },
   "mnthS": "منذ {inHours} س",
-  "@mnthS": {"placeholders":{"inHours":{"type":"int"}}},
+  "@mnthS": {
+    "placeholders": {
+      "inHours": {
+        "type": "int"
+      }
+    }
+  },
   "mnthAyam": "منذ {inDays} أيام",
-  "@mnthAyam": {"placeholders":{"inDays":{"type":"int"}}},
+  "@mnthAyam": {
+    "placeholders": {
+      "inDays": {
+        "type": "int"
+      }
+    }
+  },
   "paymentRejectionDispute": "اعتراض على رفض الدفع",
   "@paymentRejectionDispute": {},
   "postSaleComplaint": "شكوى ما بعد البيع",
@@ -2066,7 +2866,13 @@
   "submitComplaintAction": "تقديم الشكوى",
   "@submitComplaintAction": {},
   "shkwa": "شكوى #{id}",
-  "@shkwa": {"placeholders":{"id":{"type":"Object"}}},
+  "@shkwa": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
   "complaintNumber": "رقم الشكوى",
   "@complaintNumber": {},
   "paymentRequest": "طلب الدفع",
@@ -2086,9 +2892,21 @@
   "following": "من أتابع",
   "@following": {},
   "almrbwnAlmtabawn": "المربّون المتابَعون ({length})",
-  "@almrbwnAlmtabawn": {"placeholders":{"length":{"type":"int"}}},
+  "@almrbwnAlmtabawn": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
   "albaqatAlmtabaa": "الباقات المتابَعة ({length})",
-  "@albaqatAlmtabaa": {"placeholders":{"length":{"type":"int"}}},
+  "@albaqatAlmtabaa": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
   "peopleMayKnow": "مربيون قد تعرفهم",
   "@peopleMayKnow": {},
   "refresh2": "تحديث",
@@ -2116,7 +2934,13 @@
   "room2": "غرفة",
   "@room2": {},
   "mrbyMhtrfMn": "مربي محترف من {country}",
-  "@mrbyMhtrfMn": {"placeholders":{"country":{"type":"String"}}},
+  "@mrbyMhtrfMn": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
   "hmamZajl": "حمام زاجل",
   "@hmamZajl": {},
   "mrbyMhtrf": "مربي محترف",
@@ -2164,7 +2988,13 @@
   "tnthyQryba": "تنتهي قريباً",
   "@tnthyQryba": {},
   "alawsma": "الأوسمة ({length})",
-  "@alawsma": {"placeholders":{"length":{"type":"int"}}},
+  "@alawsma": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
   "mlgha": "مُلغى",
   "@mlgha": {},
   "sjlAjlaAlhz": "سجل عجلة الحظ",
@@ -2183,6 +3013,8 @@
   "@thanyna": {},
   "jrbHzkMraAkhra": "🎲 جرّب حظك مرة أخرى!",
   "@jrbHzkMraAkhra": {},
+  "betterLuckNextTime": "🍀 حظ أوفر المرة القادمة",
+  "@betterLuckNextTime": {},
   "rayaAstlmJayztk": "رائع! استلم جائزتك",
   "@rayaAstlmJayztk": {},
   "upcoming2": "حسناً، في المرة القادمة",
@@ -2190,7 +3022,13 @@
   "spinAgain": "🎰 أدر مرة أخرى!",
   "@spinAgain": {},
   "spinAttemptsRemaining": "لديك {count} محاولة متبقية",
-  "@spinAttemptsRemaining": {"placeholders":{"count":{"type":"int"}}},
+  "@spinAttemptsRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "prizeUsagePpCoins": "تمت إضافة عملات PP إلى رصيدك — استخدمها للحصول على خصومات ومكافآت والمزيد.",
   "@prizeUsagePpCoins": {},
   "prizeUsageDiscountOffer": "تمت إضافة قسيمة خصم إلى حسابك. استخدمها في مشتريات التطبيق فقط.",
@@ -2218,7 +3056,13 @@
   "noPrizesConfiguredHint": "لم يتم تعيين جوائز لعجلة الحظ بعد.",
   "@noPrizesConfiguredHint": {},
   "wheelSpinsAvailableCount": "🎰 لديك {count} دورة متاحة!",
-  "@wheelSpinsAvailableCount": {"placeholders":{"count":{"type":"int"}}},
+  "@wheelSpinsAvailableCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "noPrizesWheelEmpty": "لا توجد جوائز",
   "@noPrizesWheelEmpty": {},
   "addPrizesToShowWheel": "أضف جوائز عجلة الحظ النشطة لعرض عناصر العجلة.",
@@ -2230,7 +3074,13 @@
   "loading5": "فشل تحميل الإشعارات",
   "@loading5": {},
   "tlbDfa": "طلب دفع #{id}",
-  "@tlbDfa": {"placeholders":{"id":{"type":"Object"}}},
+  "@tlbDfa": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
   "rqmAltlb": "رقم الطلب",
   "@rqmAltlb": {},
   "type2": "النوع",
@@ -2268,7 +3118,13 @@
   "resubmit": "إعادة الإرسال",
   "@resubmit": {},
   "shhadaNsb": "شهادة نسب #{id}",
-  "@shhadaNsb": {"placeholders":{"id":{"type":"Object"}}},
+  "@shhadaNsb": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
   "tmtAlmrajaa": "تمت المراجعة",
   "@tmtAlmrajaa": {},
   "save2": "تم حفظ البيانات المُراجَعة بنجاح.",
@@ -2328,7 +3184,13 @@
   "fshl": "فشل",
   "@fshl": {},
   "wthyqa": "وثيقة #{id}",
-  "@wthyqa": {"placeholders":{"id":{"type":"Object"}}},
+  "@wthyqa": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
   "swrAlhmama": "صور الحمامة",
   "@swrAlhmama": {},
   "next2": "التالي — تسجيل فيديو زاجل",
@@ -2346,7 +3208,13 @@
   "antha": "أنثى 🔴",
   "@antha": {},
   "alswr": "الصور ({length})",
-  "@alswr": {"placeholders":{"length":{"type":"int"}}},
+  "@alswr": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
   "fydywZajl": "فيديو زاجل",
   "@fydywZajl": {},
   "tmTsjylFydywZajlBnjah": "تم تسجيل فيديو زاجل بنجاح ✓",
@@ -2354,7 +3222,13 @@
   "lmYtmTsjylAlfydywBad": "لم يتم تسجيل الفيديو بعد",
   "@lmYtmTsjylAlfydywBad": {},
   "racingType3": "نتائج السباقات ({length})",
-  "@racingType3": {"placeholders":{"length":{"type":"int"}}},
+  "@racingType3": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
   "inshaAlhwyaAlrqmya": "إنشاء الهوية الرقمية",
   "@inshaAlhwyaAlrqmya": {},
   "mktml": "مكتمل",
@@ -2608,9 +3482,21 @@
   "loading11": "حدث خطأ في تحميل المنتجات",
   "@loading11": {},
   "jM4": "{price} ج.م",
-  "@jM4": {"placeholders":{"price":{"type":"double"}}},
+  "@jM4": {
+    "placeholders": {
+      "price": {
+        "type": "double"
+      }
+    }
+  },
   "qtaa": "{count} قطعة",
-  "@qtaa": {"placeholders":{"count":{"type":"int"}}},
+  "@qtaa": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "alakthrShabya": "الأكثر شعبية",
   "@alakthrShabya": {},
   "shhr2": "شهر",
@@ -2618,17 +3504,53 @@
   "shhran": "شهران",
   "@shhran": {},
   "ashhr": "{days} أشهر",
-  "@ashhr": {"placeholders":{"days":{"type":"int"}}},
+  "@ashhr": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "ywm3": "{days} يوم",
-  "@ywm3": {"placeholders":{"days":{"type":"Object"}}},
+  "@ywm3": {
+    "placeholders": {
+      "days": {
+        "type": "Object"
+      }
+    }
+  },
   "nqtaIjmalya": "{points} نقطة إجمالية",
-  "@nqtaIjmalya": {"placeholders":{"points":{"type":"Object"}}},
+  "@nqtaIjmalya": {
+    "placeholders": {
+      "points": {
+        "type": "Object"
+      }
+    }
+  },
   "auction11": "إنشاء مزاد: {auctionCost} نقطة لكل مزاد",
-  "@auction11": {"placeholders":{"auctionCost":{"type":"Object"}}},
+  "@auction11": {
+    "placeholders": {
+      "auctionCost": {
+        "type": "Object"
+      }
+    }
+  },
   "nshrMntjNqtaLklMntj": "نشر منتج: {productCost} نقطة لكل منتج",
-  "@nshrMntjNqtaLklMntj": {"placeholders":{"productCost":{"type":"Object"}}},
+  "@nshrMntjNqtaLklMntj": {
+    "placeholders": {
+      "productCost": {
+        "type": "Object"
+      }
+    }
+  },
   "salhaLmda": "صالحة لمدة {value}",
-  "@salhaLmda": {"placeholders":{"value":{"type":"Object"}}},
+  "@salhaLmda": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
   "no29": "تم تقديم طلب الاشتراك بنجاح سيتم تفعيل الباقة من قِبَل المشرف قريباً",
   "@no29": {},
   "errorOccurred8": "حدث خطأ غير متوقع",
@@ -2664,9 +3586,21 @@
   "nwfmbr": "نوفمبر",
   "@nwfmbr": {},
   "auction12": "مزاد: {auctionCost} نقطة",
-  "@auction12": {"placeholders":{"auctionCost":{"type":"Object"}}},
+  "@auction12": {
+    "placeholders": {
+      "auctionCost": {
+        "type": "Object"
+      }
+    }
+  },
   "mntjNqta": "منتج: {productCost} نقطة",
-  "@mntjNqta": {"placeholders":{"productCost":{"type":"Object"}}},
+  "@mntjNqta": {
+    "placeholders": {
+      "productCost": {
+        "type": "Object"
+      }
+    }
+  },
   "akhtrMlf": "اختر ملف (JPG / PNG / PDF)",
   "@akhtrMlf": {},
   "jM5": "ج.م",
@@ -2680,7 +3614,13 @@
   "writeComment": "اكتب تعليقاً",
   "@writeComment": {},
   "replyingTo": "الرد على {name}",
-  "@replyingTo": {"placeholders":{"name":{"type":"String"}}},
+  "@replyingTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "cancelReply": "إلغاء الرد",
   "@cancelReply": {},
   "replyAction": "رد",
@@ -2693,8 +3633,14 @@
   "@paymentProofTitle": {},
   "sellerActionTitle": "إجراء البائع",
   "@sellerActionTitle": {},
-  "paymentRequestNum": "طلب #{id}",
-  "@paymentRequestNum": {"placeholders":{"id":{"type":"Object"}}},
+  "paymentRequestNum": "طلب دفع #{id}",
+  "@paymentRequestNum": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
   "auctionPaymentRejectedNotice": "تم رفض طلب الدفع من قِبَل البائع. لا يمكن إعادة تقديم طلب دفع لهذا المزاد.",
   "@auctionPaymentRejectedNotice": {},
   "selectBirdSubtitle": "طيوري المتاحة للإضافة في المزاد",
@@ -2720,7 +3666,13 @@
   "cannotBidSellerBlocked": "لا يمكنك المزايدة بينما هذا البائع محظور",
   "@cannotBidSellerBlocked": {},
   "wonAuctionBird": "فاز في مزاد {birdName}",
-  "@wonAuctionBird": {"placeholders":{"birdName":{"type":"String"}}},
+  "@wonAuctionBird": {
+    "placeholders": {
+      "birdName": {
+        "type": "String"
+      }
+    }
+  },
   "discussion": "المناقشات",
   "@discussion": {},
   "deleteCommentTitle": "حذف التعليق",
@@ -2750,7 +3702,13 @@
   "howToEarnThisBadge": "كيفية الحصول عليها",
   "@howToEarnThisBadge": {},
   "badgeRequiredCount": "العدد المطلوب: {count} مرة",
-  "@badgeRequiredCount": {"placeholders":{"count":{"type":"int"}}},
+  "@badgeRequiredCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "badgeCriteriaOnce": "أكملها مرة واحدة فقط",
   "@badgeCriteriaOnce": {},
   "badgeNotYetEarned": "لم تُكتسب بعد",
@@ -2762,7 +3720,13 @@
   "rewardsProgress": "تقدمك نحو المكافآت",
   "@rewardsProgress": {},
   "pointsLeft": "متبقي {n} نقطة",
-  "@pointsLeft": {"placeholders":{"n":{"type":"int"}}},
+  "@pointsLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "readyToRedeem": "جاهز للاسترداد ✓",
   "@readyToRedeem": {},
   "viewAllBadges": "عرض جميع الأوسمة",
@@ -2770,7 +3734,13 @@
   "badgePurchasable": "قابل للشراء",
   "@badgePurchasable": {},
   "buyBadgeFor": "شراء مقابل {cost} نقطة",
-  "@buyBadgeFor": {"placeholders":{"cost":{"type":"int"}}},
+  "@buyBadgeFor": {
+    "placeholders": {
+      "cost": {
+        "type": "int"
+      }
+    }
+  },
   "badgePurchasedSuccess": "تم شراء الشارة بنجاح!",
   "@badgePurchasedSuccess": {},
   "badgePurchaseFailed": "فشل في شراء الشارة",
@@ -2778,7 +3748,13 @@
   "confirmPurchaseTitle": "تأكيد الشراء",
   "@confirmPurchaseTitle": {},
   "pointsWillBeDeducted": "سيتم خصم {cost} نقطة من رصيدك",
-  "@pointsWillBeDeducted": {"placeholders":{"cost":{"type":"int"}}},
+  "@pointsWillBeDeducted": {
+    "placeholders": {
+      "cost": {
+        "type": "int"
+      }
+    }
+  },
   "badgeRequestSubmitted": "تم إرسال طلب الشراء للمراجعة",
   "@badgeRequestSubmitted": {},
   "badgeRequestSubmitFailed": "فشل إرسال طلب الشراء",
@@ -2790,7 +3766,13 @@
   "badgeRequestRejectedBanner": "تم رفض طلبك السابق وتمت إعادة النقاط إلى رصيدك",
   "@badgeRequestRejectedBanner": {},
   "badgeRequestRejectedReason": "السبب: {reason}",
-  "@badgeRequestRejectedReason": {"placeholders":{"reason":{"type":"String"}}},
+  "@badgeRequestRejectedReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "badgeRequestNoteLabel": "ملاحظة",
   "@badgeRequestNoteLabel": {},
   "badgeRequestNoteHint": "أضف ملاحظة اختيارية لهذا الطلب",
@@ -2895,6 +3877,7 @@
   "usernameTooShortError": "اسم المستخدم يجب أن يكون 3 أحرف على الأقل",
   "usernameTooLongError": "اسم المستخدم لا يتجاوز 150 حرفاً",
   "usernameInvalidCharsError": "يُسمح فقط بالحروف والأرقام والرموز: . @ + - _",
+  "usernameNoSpacesError": "لا يُسمح بوجود مسافات في اسم المستخدم، ويُسمح بالحروف والأرقام والرموز: . @ + - _",
   "paymentMethodBankTransfer": "تحويل بنكي",
   "paymentMethodInstapay": "إنستاباي",
   "paymentMethodCashWallet": "محفظة إلكترونية",
@@ -2964,7 +3947,16 @@
   "pedigreeDosageHint": "مثال: 5 مل مرتين يومياً",
   "pedigreeMedicationNotesLabel": "ملاحظات (اختياري)",
   "pedigreeMedicationSummary": "التاريخ: {date}   •   الجرعة: {dosage}",
-  "@pedigreeMedicationSummary": {"placeholders":{"date":{"type":"String"},"dosage":{"type":"String"}}},
+  "@pedigreeMedicationSummary": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "dosage": {
+        "type": "String"
+      }
+    }
+  },
   "pedigreeCertRingNumberRequiredError": "أدخل رقم حلقة الطائر",
   "pedigreeCertGenericError": "حدث خطأ، حاول مجدداً",
   "pedigreeCertAddTitle": "إضافة شهادة نسب",
@@ -3002,11 +3994,17 @@
   "@altsnyfAkhtyary": {},
   "previous2": "سجل السباقات السابقة (اختياري)",
   "@previous2": {},
-  "swrAltayrMtlwbSwrAla": "صور الطائر (مطلوب {_minImages} صور على الأقل)",
-  "@swrAltayrMtlwbSwrAla": {"placeholders":{"_minImages":{"type":"Object"}}},
+  "swrAltayrMtlwbSwrAla": "صور الطائر (الأولى إلزامية، و3 صور إضافية اختيارية)",
+  "@swrAltayrMtlwbSwrAla": {
+    "placeholders": {
+      "_minImages": {
+        "type": "Object"
+      }
+    }
+  },
   "lmYtmMnhIthnAlwswl": "لم يتم منح إذن الوصول إلى الصور",
   "@lmYtmMnhIthnAlwswl": {},
-  "fydywAlzajlMtlwb": "فيديو الزاجل (مطلوب)",
+  "fydywAlzajlMtlwb": "فيديو الزاجل (اختياري)",
   "@fydywAlzajlMtlwb": {},
   "iaadaTswyrAlfydyw": "إعادة تصوير الفيديو",
   "@iaadaTswyrAlfydyw": {},
@@ -3025,7 +4023,13 @@
   "add5": "يجب إضافة طائرين على الأقل",
   "@add5": {},
   "multipleType2": "الحد الأقصى لعدد الطيور في المزاد المتعدد هو {_maxBirds}",
-  "@multipleType2": {"placeholders":{"_maxBirds":{"type":"Object"}}},
+  "@multipleType2": {
+    "placeholders": {
+      "_maxBirds": {
+        "type": "Object"
+      }
+    }
+  },
   "no33": "لا يمكن إضافة نفس رقم الحلقة أكثر من مرة في نفس المزاد",
   "@no33": {},
   "yrjaIdkhalAsaarShyhaLjmya": "يرجى إدخال أسعار صحيحة لجميع الطيور",
@@ -3039,7 +4043,13 @@
   "add6": "يرجى إضافة طريقة دفع واحدة على الأقل",
   "@add6": {},
   "fshlRfaSwrTayr": "فشل رفع صور طائر \"{name}\"، يرجى المحاولة مجدداً",
-  "@fshlRfaSwrTayr": {"placeholders":{"name":{"type":"Object"}}},
+  "@fshlRfaSwrTayr": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
   "multipleType3": "مزاد متعدد",
   "@multipleType3": {},
   "auction13": "معلومات المزاد",
@@ -3069,7 +4079,13 @@
   "mthalNadrMmyz": "مثال: نادر، مميز",
   "@mthalNadrMmyz": {},
   "tayr": "طائر {value}",
-  "@tayr": {"placeholders":{"value":{"type":"Object"}}},
+  "@tayr": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
   "no38": "السعر الابتدائي",
   "@no38": {},
   "altmdydAltlqayy": "التمديد التلقائي",
@@ -3197,7 +4213,13 @@
   "add13": "يرجى إضافة طريقة دفع واحدة على الأقل",
   "@add13": {},
   "fshlRfaSwrTayr2": "فشل رفع صور طائر \"{name}\"، يرجى المحاولة مجدداً",
-  "@fshlRfaSwrTayr2": {"placeholders":{"name":{"type":"Object"}}},
+  "@fshlRfaSwrTayr2": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
   "racingType6": "مزاد سباق (One Loft Race)",
   "@racingType6": {},
   "racingType7": "طيور السباق",
@@ -3229,7 +4251,13 @@
   "racingType8": "مثال: سباق، بطولة",
   "@racingType8": {},
   "tayr2": "طائر {value}",
-  "@tayr2": {"placeholders":{"value":{"type":"Object"}}},
+  "@tayr2": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
   "no58": "السعر الابتدائي",
   "@no58": {},
   "altmdydAltlqayy3": "التمديد التلقائي",
@@ -3301,11 +4329,26 @@
   "auction29": "فزت بالمزاد — أكمل الشراء",
   "@auction29": {},
   "auction30": "سيتم إنهاء المزاد فوراً وترسية جميع الطيور ({length}) على أعلى مز…",
-  "@auction30": {"placeholders":{"length":{"type":"int"}}},
+  "@auction30": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
   "auction31": "سيتم إنهاء المزاد فوراً وترسيته على أعلى مزايد. إذا لم توجد مزايدات سيُعتبر الطي…",
   "@auction31": {},
   "no63": "عند الفوز: ادفع عربون {percent}% خلال 60 دقيقة، ثم الباقي خلال {days} يوم",
-  "@no63": {"placeholders":{"percent":{"type":"Object"},"days":{"type":"Object"}}},
+  "@no63": {
+    "placeholders": {
+      "percent": {
+        "type": "Object"
+      },
+      "days": {
+        "type": "Object"
+      }
+    }
+  },
   "no64": "عند الفوز: ادفع العربون خلال 60 دقيقة، ثم الباقي خلال المدة التي حددها البائع",
   "@no64": {},
   "mzaydaAadya": "مزايدة عادية",
@@ -3347,7 +4390,13 @@
   "tmRfdIthbatAlarbwn": "تم رفض إثبات العربون",
   "@tmRfdIthbatAlarbwn": {},
   "submit2": "السبب: {rejectionReason} يمكنك إعادة الإرسال قبل انتهاء المهلة.",
-  "@submit2": {"placeholders":{"rejectionReason":{"type":"Object"}}},
+  "@submit2": {
+    "placeholders": {
+      "rejectionReason": {
+        "type": "Object"
+      }
+    }
+  },
   "submit3": "يمكنك إعادة إرسال إثبات صحيح قبل انتهاء المهلة.",
   "@submit3": {},
   "altyrMhjwzBasmk": "الطير محجوز باسمك 🎉",
@@ -3453,7 +4502,16 @@
   "mrfwd2": "مرفوض",
   "@mrfwd2": {},
   "km2": "{value} · {distanceKm} كم",
-  "@km2": {"placeholders":{"value":{"type":"Object"},"distanceKm":{"type":"Object"}}},
+  "@km2": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      },
+      "distanceKm": {
+        "type": "Object"
+      }
+    }
+  },
   "racingType10": "اسم السباق/المحطة",
   "@racingType10": {},
   "mtlwb7": "مطلوب",
@@ -3533,7 +4591,16 @@
   "search5": "ابحث عن ساعة...",
   "@search5": {},
   "view4": "عرض {shown} من {total} ساعة",
-  "@view4": {"placeholders":{"shown":{"type":"int"},"total":{"type":"int"}}},
+  "@view4": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "no80": "لا توجد ساعات متاحة حالياً",
   "@no80": {},
   "no81": "لا توجد ساعات مطابقة",
@@ -3541,7 +4608,16 @@
   "klAldwl": "كل الدول",
   "@klAldwl": {},
   "view5": "عرض {shown} من {total} غرفة",
-  "@view5": {"placeholders":{"shown":{"type":"int"},"total":{"type":"int"}}},
+  "@view5": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "pointsLabel2": "ربح نقاط",
   "@pointsLabel2": {},
   "pointsLabel3": "صرف نقاط",
@@ -3605,11 +4681,38 @@
   "save8": "تم تسجيل هذه الحركة في محفظة النقاط.",
   "@save8": {},
   "add17": "تمت إضافة {points} نقطة إلى رصيدك. السبب: {value}. بعد هذه العملي…",
-  "@add17": {"placeholders":{"points":{"type":"Object"},"value":{"type":"Object"}}},
+  "@add17": {
+    "placeholders": {
+      "points": {
+        "type": "Object"
+      },
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
   "tmKhsmNqtaMnRsydk": "تم خصم {points} نقطة من رصيدك. السبب: {value}. بعد هذه العملية أص…",
-  "@tmKhsmNqtaMnRsydk": {"placeholders":{"points":{"type":"Object"},"value":{"type":"Object"}}},
+  "@tmKhsmNqtaMnRsydk": {
+    "placeholders": {
+      "points": {
+        "type": "Object"
+      },
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
   "tghyrRsydkBqymaNqtaAlsbb": "تغير رصيدك بقيمة {points} نقطة. السبب: {value}. الرصيد بعد العملي…",
-  "@tghyrRsydkBqymaNqtaAlsbb": {"placeholders":{"points":{"type":"Object"},"value":{"type":"Object"}}},
+  "@tghyrRsydkBqymaNqtaAlsbb": {
+    "placeholders": {
+      "points": {
+        "type": "Object"
+      },
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
   "pointsLabel9": "تفاصيل حركة النقاط",
   "@pointsLabel9": {},
   "mathaYanyHtha": "ماذا يعني هذا؟",
@@ -3639,15 +4742,39 @@
   "altarykhWalwqt": "التاريخ والوقت",
   "@altarykhWalwqt": {},
   "view6": "عرض {shown} من {length} مزاد",
-  "@view6": {"placeholders":{"shown":{"type":"Object"},"length":{"type":"int"}}},
+  "@view6": {
+    "placeholders": {
+      "shown": {
+        "type": "Object"
+      },
+      "length": {
+        "type": "int"
+      }
+    }
+  },
   "no83": "لا توجد مزادات مطابقة",
   "@no83": {},
   "view7": "عرض جميع المزادات ({length})",
-  "@view7": {"placeholders":{"length":{"type":"int"}}},
+  "@view7": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
   "no84": "ابحث بالاسم أو المنشأ...",
   "@no84": {},
   "view8": "عرض {shown} من {length} مزاد",
-  "@view8": {"placeholders":{"shown":{"type":"Object"},"length":{"type":"int"}}},
+  "@view8": {
+    "placeholders": {
+      "shown": {
+        "type": "Object"
+      },
+      "length": {
+        "type": "int"
+      }
+    }
+  },
   "no85": "لا توجد مزادات مطابقة",
   "@no85": {},
   "klAldwl2": "كل الدول",
@@ -3655,17 +4782,41 @@
   "no86": "ابحث بالاسم أو الدولة...",
   "@no86": {},
   "view9": "عرض {shown} من {length} مربي",
-  "@view9": {"placeholders":{"shown":{"type":"Object"},"length":{"type":"int"}}},
+  "@view9": {
+    "placeholders": {
+      "shown": {
+        "type": "Object"
+      },
+      "length": {
+        "type": "int"
+      }
+    }
+  },
   "no87": "لا يوجد مربيون مطابقون",
   "@no87": {},
   "search6": "ابحث بالعنوان أو الوصف أو رقم الحلقة...",
   "@search6": {},
   "view10": "عرض {shown} من {length} مزاد قادم",
-  "@view10": {"placeholders":{"shown":{"type":"Object"},"length":{"type":"int"}}},
+  "@view10": {
+    "placeholders": {
+      "shown": {
+        "type": "Object"
+      },
+      "length": {
+        "type": "int"
+      }
+    }
+  },
   "no88": "لا توجد مزادات قادمة مطابقة",
   "@no88": {},
   "view11": "عرض جميع المزادات ({length})",
-  "@view11": {"placeholders":{"length":{"type":"int"}}},
+  "@view11": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
   "search7": "ابحث في المزادات...",
   "@search7": {},
   "no89": "لا توجد مزادات مطابقة",
@@ -3679,17 +4830,38 @@
   "search9": "ابحث باسم الطائر أو رقم الدبلة...",
   "@search9": {},
   "view12": "عرض {shown} من {total} طائر",
-  "@view12": {"placeholders":{"shown":{"type":"int"},"total":{"type":"int"}}},
+  "@view12": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "no92": "لا توجد طيور في المتجر",
   "@no92": {},
   "no93": "لا توجد طيور مطابقة",
   "@no93": {},
   "view13": "عرض جميع الطيور ({length})",
-  "@view13": {"placeholders":{"length":{"type":"int"}}},
+  "@view13": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
   "qymaAlfwzAlkamla": "قيمة الفوز الكاملة",
   "@qymaAlfwzAlkamla": {},
   "alarbwnAlmdfwaYwm": "العربون المدفوع ({depositTierDays} يوم)",
-  "@alarbwnAlmdfwaYwm": {"placeholders":{"depositTierDays":{"type":"Object"}}},
+  "@alarbwnAlmdfwaYwm": {
+    "placeholders": {
+      "depositTierDays": {
+        "type": "Object"
+      }
+    }
+  },
   "alarbwnAlmdfwa2": "العربون المدفوع",
   "@alarbwnAlmdfwa2": {},
   "tarykhDfaAlarbwn": "تاريخ دفع العربون",
@@ -3717,9 +4889,21 @@
   "altayrFqt": "الطائر فقط",
   "@altayrFqt": {},
   "hta": "حتى {value}",
-  "@hta": {"placeholders":{"value":{"type":"Object"}}},
+  "@hta": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
   "shhadaNsb2": "شهادة نسب {exportKey}",
-  "@shhadaNsb2": {"placeholders":{"exportKey":{"type":"Object"}}},
+  "@shhadaNsb2": {
+    "placeholders": {
+      "exportKey": {
+        "type": "Object"
+      }
+    }
+  },
   "fshlTsdyrAlswra": "فشل تصدير الصورة",
   "@fshlTsdyrAlswra": {},
   "fshlTsdyrMlf": "فشل تصدير ملف PDF",
@@ -3742,7 +4926,7 @@
   "@pedigreeExportShareHint": {},
   "pedigreeChooseTemplateTitle": "اختر قالب الشهادة",
   "@pedigreeChooseTemplateTitle": {},
-  "pedigreeChooseTemplateHint": "اضغط على قالب لمعاينة شهادة النسب بهذا الشكل",
+  "pedigreeChooseTemplateHint": "اضغط على أيقونة العين لمعاينة شكل الشهادة، ثم اضغط \"اضغط للاختيار\" لاختيار القالب",
   "@pedigreeChooseTemplateHint": {},
   "pedigreeTemplatesMaxGenerationsNotice": "جميع القوالب تدعم حتى 7 أجيال",
   "@pedigreeTemplatesMaxGenerationsNotice": {},
@@ -3853,7 +5037,13 @@
   "cancelSelection": "إلغاء التحديد",
   "@cancelSelection": {},
   "downloadSelectedCount": "تحميل المحدد ({count})",
-  "@downloadSelectedCount": {"placeholders":{"count":{"type":"int"}}},
+  "@downloadSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "selectAllResults": "تحديد الكل",
   "@selectAllResults": {},
   "nqlAlmlkya": "نقل الملكية",
@@ -3865,7 +5055,13 @@
   "no101": "أضف ملاحظة للنقل...",
   "@no101": {},
   "tfasylAlnql": "تفاصيل النقل #{id}",
-  "@tfasylAlnql": {"placeholders":{"id":{"type":"Object"}}},
+  "@tfasylAlnql": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
   "malkAsly": "مالك أصلي",
   "@malkAsly": {},
   "rqmAlnql": "رقم النقل",
@@ -3883,40 +5079,118 @@
   "tarykhAlnql": "تاريخ النقل",
   "@tarykhAlnql": {},
   "sjlMlkya": "سجل ملكية: {assetTitle}",
-  "@sjlMlkya": {"placeholders":{"assetTitle":{"type":"Object"}}},
+  "@sjlMlkya": {
+    "placeholders": {
+      "assetTitle": {
+        "type": "Object"
+      }
+    }
+  },
   "sjlNqlAlmlkya": "سجل نقل الملكية",
   "@sjlNqlAlmlkya": {},
   "malkAsly2": "مالك أصلي",
   "@malkAsly2": {},
   "egpigeonsPigeons": "{buyerRole} 1 — EG Pigeons",
-  "@egpigeonsPigeons": {"placeholders":{"buyerRole":{"type":"Object"}}},
+  "@egpigeonsPigeons": {
+    "placeholders": {
+      "buyerRole": {
+        "type": "Object"
+      }
+    }
+  },
   "gulfWings": "{buyerRole} 2 — Gulf Wings",
-  "@gulfWings": {"placeholders":{"buyerRole":{"type":"Object"}}},
+  "@gulfWings": {
+    "placeholders": {
+      "buyerRole": {
+        "type": "Object"
+      }
+    }
+  },
   "dohaPigeons": "{buyerRole} 5 — Doha Pigeons",
-  "@dohaPigeons": {"placeholders":{"buyerRole":{"type":"Object"}}},
+  "@dohaPigeons": {
+    "placeholders": {
+      "buyerRole": {
+        "type": "Object"
+      }
+    }
+  },
   "egpigeonsPigeons2": "{sellerRole} 1 — EG Pigeons",
-  "@egpigeonsPigeons2": {"placeholders":{"sellerRole":{"type":"Object"}}},
+  "@egpigeonsPigeons2": {
+    "placeholders": {
+      "sellerRole": {
+        "type": "Object"
+      }
+    }
+  },
   "gulfWings2": "{sellerRole} 2 — Gulf Wings",
-  "@gulfWings2": {"placeholders":{"sellerRole":{"type":"Object"}}},
+  "@gulfWings2": {
+    "placeholders": {
+      "sellerRole": {
+        "type": "Object"
+      }
+    }
+  },
   "dohaPigeons2": "{sellerRole} 5 — Doha Pigeons",
-  "@dohaPigeons2": {"placeholders":{"sellerRole":{"type":"Object"}}},
+  "@dohaPigeons2": {
+    "placeholders": {
+      "sellerRole": {
+        "type": "Object"
+      }
+    }
+  },
   "exampleMailCom": "example@mail.com",
   "@exampleMailCom": {},
   "depositReviewSummary": "الفائز: {winner} • المدة: {days} يوم • العربون: {amount}",
-  "@depositReviewSummary": {"placeholders":{"winner":{"type":"Object"},"days":{"type":"Object"},"amount":{"type":"Object"}}},
+  "@depositReviewSummary": {
+    "placeholders": {
+      "winner": {
+        "type": "Object"
+      },
+      "days": {
+        "type": "Object"
+      },
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
   "agentConsentText": "بتقديم هذا الطلب، أقر بأن جميع البيانات والمستندات المقدمة صحيحة وكاملة، وأتفهم أن أي معلومات مضللة قد تؤدي إلى رفض الطلب أو إلغاء التوكيل لاحقاً. أوافق على التقيد بسياسات وأنظمة منصة PP الخاصة بالوكلاء، وأتحمل المسؤولية الكاملة عن الأنشطة التي تجري باسمي في المحافظة المخصصة.",
   "@agentConsentText": {},
   "conditionalAuctionExplanation": "لا توجد أي دفعة أثناء المزايدة. في المزاد المشروط يمكنك الاختيار بين مزايدة عادية (سداد كامل خلال 48 ساعة بعد الفوز) أو مزايدة مشروطة بعربون (سداد العربون خلال 60 دقيقة بعد الفوز لحجز الطير، ثم الباقي خلال المدة التي حددها البائع).",
   "@conditionalAuctionExplanation": {},
   "auctionNumberLabel": "مزاد رقم {id}",
   "depositProofPendingApproval": "تم إرسال إثبات دفع العربون ({amount} — سداد خلال {days} يوم). بانتظار موافقة البائع.",
-  "@depositProofPendingApproval": {"placeholders":{"amount":{"type":"Object"},"days":{"type":"Object"}}},
+  "@depositProofPendingApproval": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      },
+      "days": {
+        "type": "Object"
+      }
+    }
+  },
   "deadlineExpired": "انتهت المهلة",
   "@deadlineExpired": {},
   "durationDaysHours": "{days} يوم و {hours} ساعة",
-  "@durationDaysHours": {"placeholders":{"days":{"type":"int"},"hours":{"type":"int"}}},
+  "@durationDaysHours": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "distanceInKm": "{distance} كم",
-  "@distanceInKm": {"placeholders":{"distance":{"type":"Object"}}},
+  "@distanceInKm": {
+    "placeholders": {
+      "distance": {
+        "type": "Object"
+      }
+    }
+  },
   "migratedText001": "يجب تصوير فيديو الزاجل",
   "@migratedText001": {},
   "migratedText002": "اختر التصنيف",
@@ -4373,19 +5647,33 @@
   "@migratedText233": {},
   "migratedText234": "لا يوجد سجل نقل ملكية بعد",
   "@migratedText234": {},
+  "migratedText235": "فشل رفع فيديو الزاجل، تحقق من الاتصال بالإنترنت وحاول مرة أخرى",
+  "@migratedText235": {},
   "fileSizeKilobytes": "{name} ({size} ك.ب)",
-  "@fileSizeKilobytes": {"placeholders":{"name":{"type":"Object"},"size":{"type":"Object"}}},
-
+  "@fileSizeKilobytes": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "size": {
+        "type": "Object"
+      }
+    }
+  },
   "sellerLoftNameLabel": "اسم اللوفت",
   "sellerLoftNameHint": "أدخل اسم اللوفت",
   "sellerLoftNameHelper": "الاسم الذي يظهر للمشترين للوفت أو المتجر الخاص بك",
   "sellerLoftNameRequiredError": "اسم اللوفت مطلوب",
-
   "loftNameEditDaysRemaining": "لا يزال بإمكانك تغيير اسم اللوفت — متبقي {count} يومًا",
-  "@loftNameEditDaysRemaining": {"placeholders":{"count":{"type":"int"}}},
+  "@loftNameEditDaysRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "loftNameEditLastDay": "اليوم الأخير لتغيير اسم اللوفت",
   "loftNameEditLocked": "انتهت مهلة الـ60 يومًا لتغيير اسم اللوفت. تواصل مع الدعم إذا كنت بحاجة لتعديله.",
-
   "loftDrawerAllPigeons": "حمامي",
   "loftDrawerStock": "ستوك",
   "loftDrawerFlying": "طيران",
@@ -4398,7 +5686,6 @@
   "loftDrawerMedicationLog": "جدول الادويه لحمامي",
   "loftDrawerProfile": "الملف الشخصي",
   "loftDrawerPackages": "خطه اشتراك الباقة",
-
   "pedigreePackagesTitle": "باقات النسب",
   "pedigreePackagesSubtitle": "اشترك لتتمكن من إضافة طيور للنسب",
   "pedigreePackagesEmptyCatalog": "لا توجد باقات نسب متاحة حالياً",
@@ -4409,7 +5696,6 @@
   "pedigreePackagesNoActiveMessage": "لا توجد باقة نسب نشطة. اشترك بالأسفل لتبدأ في إضافة الطيور.",
   "pedigreePackagesRenewCta": "تجديد",
   "close": "إغلاق",
-
   "addBirdToMyLoft": "إضافة الطائر إلى لوفتي",
   "loftRequestPendingLabel": "طلب الإضافة قيد الانتظار",
   "loftRequestSentSuccessMessage": "تم إرسال طلب الإضافة، بانتظار موافقة المالك",
@@ -4417,16 +5703,27 @@
   "loftAdditionRequestsIncomingTab": "واردة",
   "loftAdditionRequestsSentTab": "مرسلة",
   "loftAdditionRequestFrom": "طلب من {name}",
-  "@loftAdditionRequestFrom": {"placeholders":{"name":{"type":"Object"}}},
+  "@loftAdditionRequestFrom": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
   "loftAdditionRequestOwner": "المالك: {name}",
-  "@loftAdditionRequestOwner": {"placeholders":{"name":{"type":"Object"}}},
+  "@loftAdditionRequestOwner": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
   "approve": "موافقة",
   "rejectLoftAdditionRequestTitle": "رفض طلب الإضافة",
   "rejectionReasonOptional": "سبب الرفض (اختياري)",
   "noIncomingLoftRequests": "لا توجد طلبات واردة لإضافة طيور إلى لوفتك",
   "noSentLoftRequests": "لم ترسل أي طلبات إضافة إلى لوفت",
   "scanBirdQrDrawerTile": "مسح QR الطائر",
-
   "auctionUrgencyFiveMin": "آخر 5 دقائق! كل مزايدة تمنحك نقاط ذهبية ووسام \"يشعل النهاية\"",
   "auctionUrgencyTenMin": "آخر 10 دقائق! يمكنك تحدي أحد المنافسين الآن",
   "challengeBidderButton": "تحدي",
@@ -4443,7 +5740,13 @@
   "pickRivalChooseTab": "اختيار خصم",
   "pickRivalMyPickTab": "خصمي الحالي",
   "pickRivalCurrentLabel": "خصمك الحالي: {name}",
-  "@pickRivalCurrentLabel": {"placeholders":{"name":{"type":"Object"}}},
+  "@pickRivalCurrentLabel": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
   "pickRivalNonePickedYet": "لم تختر خصماً بعد على هذا العنصر",
   "pickRivalChangeHint": "افتح تبويب \"اختيار خصم\" لتغيير اختيارك",
   "roomPrivacyTitle": "خصوصية المزاد",
@@ -4457,8 +5760,13 @@
   "auctionTargetPrizeInfo": "الجائزة: {prizeType}",
   "ignitesTheEndingBadgeLabel": "يشعل النهاية",
   "goldenPointsEarnedToast": "حصلت على {points} نقاط ذهبية ووسام \"يشعل النهاية\"!",
-  "@goldenPointsEarnedToast": {"placeholders":{"points":{"type":"Object"}}},
-
+  "@goldenPointsEarnedToast": {
+    "placeholders": {
+      "points": {
+        "type": "Object"
+      }
+    }
+  },
   "advertiseDrawerTitle": "الإعلانات",
   "@advertiseDrawerTitle": {},
   "advertiseHeroEyebrow": "Pigeon Planet · إعلانات",
@@ -4650,29 +5958,53 @@
   "advertiseMockupPrice2": "4,800 ج.م",
   "@advertiseMockupPrice2": {},
   "packageScopeTitle": "نطاق الباقة",
-  "@packageScopeTitle": {"description":"Title of the info card clarifying what a seller package covers"},
+  "@packageScopeTitle": {
+    "description": "Title of the info card clarifying what a seller package covers"
+  },
   "sellerAccountScopeLabel": "حساب البائع",
-  "@sellerAccountScopeLabel": {"description":"Label for the seller account row in the package scope card"},
+  "@sellerAccountScopeLabel": {
+    "description": "Label for the seller account row in the package scope card"
+  },
   "sellerAccountScopeDesc": "المزادات والمنتجات والمتجر",
-  "@sellerAccountScopeDesc": {"description":"Description of what the seller account covers"},
+  "@sellerAccountScopeDesc": {
+    "description": "Description of what the seller account covers"
+  },
   "loftManagerScopeDesc": "إدارة اللوفت",
-  "@loftManagerScopeDesc": {"description":"Description of what Loft Manager covers"},
+  "@loftManagerScopeDesc": {
+    "description": "Description of what Loft Manager covers"
+  },
   "scopeIncludedBadge": "متضمنة",
-  "@scopeIncludedBadge": {"description":"Badge shown next to an item included in the package"},
+  "@scopeIncludedBadge": {
+    "description": "Badge shown next to an item included in the package"
+  },
   "scopeSeparatePackageBadge": "باقة منفصلة",
-  "@scopeSeparatePackageBadge": {"description":"Badge shown next to an item not covered, needing its own package"},
+  "@scopeSeparatePackageBadge": {
+    "description": "Badge shown next to an item not covered, needing its own package"
+  },
   "packagesIndependenceNote": "كل باقة (نقاط - Loft Manager) مستقلة عن الاخري",
-  "@packagesIndependenceNote": {"description":"Note clarifying points, pedigree, and Loft Manager packages are independent"},
+  "@packagesIndependenceNote": {
+    "description": "Note clarifying points, pedigree, and Loft Manager packages are independent"
+  },
   "loftManagerSeparatePackageNote": "باقة Loft Manager منفصلة عن باقة البائع",
-  "@loftManagerSeparatePackageNote": {"description":"Note on the account type screen clarifying Loft Manager has its own package"},
+  "@loftManagerSeparatePackageNote": {
+    "description": "Note on the account type screen clarifying Loft Manager has its own package"
+  },
   "drawerHotlineLabel": "خط الساخن",
-  "@drawerHotlineLabel": {"description":"Label before the hotline phone number in the drawer footer"},
+  "@drawerHotlineLabel": {
+    "description": "Label before the hotline phone number in the drawer footer"
+  },
   "drawerFollowUsTitle": "تابعنا",
-  "@drawerFollowUsTitle": {"description":"Heading above the social media links in the drawer footer"},
+  "@drawerFollowUsTitle": {
+    "description": "Heading above the social media links in the drawer footer"
+  },
   "facebookLabel": "فيسبوك",
-  "@facebookLabel": {"description":"Facebook social link label"},
+  "@facebookLabel": {
+    "description": "Facebook social link label"
+  },
   "instagramLabel": "إنستجرام",
-  "@instagramLabel": {"description":"Instagram social link label"},
+  "@instagramLabel": {
+    "description": "Instagram social link label"
+  },
   "chooseExportScope": "اختر نطاق التصدير",
   "@chooseExportScope": {},
   "exportScopeTopTen": "أفضل 10 فقط",
@@ -4680,45 +6012,266 @@
   "exportScopeCurrentTable": "الجدول الحالي",
   "@exportScopeCurrentTable": {},
   "marketCategorySupplies": "مستلزمات الحمام",
-  "@marketCategorySupplies": {"description":"Market category: pigeon supplies"},
+  "@marketCategorySupplies": {
+    "description": "Market category: pigeon supplies"
+  },
   "marketCategoryAccessories": "إكسسوارات",
-  "@marketCategoryAccessories": {"description":"Market category: accessories"},
+  "@marketCategoryAccessories": {
+    "description": "Market category: accessories"
+  },
   "marketCategorySupplements": "المكملات الغذائية",
-  "@marketCategorySupplements": {"description":"Market category: nutritional supplements"},
+  "@marketCategorySupplements": {
+    "description": "Market category: nutritional supplements"
+  },
   "marketCategoryFeeds": "الأعلاف والحبوب",
-  "@marketCategoryFeeds": {"description":"Market category: feed and grains"},
+  "@marketCategoryFeeds": {
+    "description": "Market category: feed and grains"
+  },
   "marketCategoryBirdsForSale": "حمام للبيع",
-  "@marketCategoryBirdsForSale": {"description":"Market category: pigeons for sale"},
+  "@marketCategoryBirdsForSale": {
+    "description": "Market category: pigeons for sale"
+  },
   "sellerCategoryBirds": "طيور",
-  "@sellerCategoryBirds": {"description":"Seller product category badge: birds"},
+  "@sellerCategoryBirds": {
+    "description": "Seller product category badge: birds"
+  },
   "sellerCategorySupplies": "مستلزمات",
-  "@sellerCategorySupplies": {"description":"Seller product category badge: supplies"},
+  "@sellerCategorySupplies": {
+    "description": "Seller product category badge: supplies"
+  },
   "sellerStatusSold": "مباع",
-  "@sellerStatusSold": {"description":"Seller product status badge: sold"},
+  "@sellerStatusSold": {
+    "description": "Seller product status badge: sold"
+  },
   "pigeonPlanetStoreLabel": "متجر بيجن بلانيت",
-  "@pigeonPlanetStoreLabel": {"description":"Display name shown as the seller for products sold directly by the platform rather than an individual seller"},
+  "@pigeonPlanetStoreLabel": {
+    "description": "Display name shown as the seller for products sold directly by the platform rather than an individual seller"
+  },
   "paymentMethodsForBuyersLabel": "طرق الدفع المتاحة للشراء",
-  "@paymentMethodsForBuyersLabel": {"description":"Section label in the seller product form for configuring accepted payment methods"},
+  "@paymentMethodsForBuyersLabel": {
+    "description": "Section label in the seller product form for configuring accepted payment methods"
+  },
   "packageRemainingPointsInfo": "{remaining} نقطة متبقية · تكلفة المنتج: {cost} نقطة",
-  "@packageRemainingPointsInfo": {"description":"Seller package points balance shown on the add/edit product form","placeholders":{"remaining":{"type":"int"},"cost":{"type":"int"}}},
+  "@packageRemainingPointsInfo": {
+    "description": "Seller package points balance shown on the add/edit product form",
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "cost": {
+        "type": "int"
+      }
+    }
+  },
   "showingProductsCount": "عرض {shown} من {total} منتج",
-  "@showingProductsCount": {"description":"Home seller-products section: how many products are shown out of the total","placeholders":{"shown":{"type":"int"},"total":{"type":"int"}}},
+  "@showingProductsCount": {
+    "description": "Home seller-products section: how many products are shown out of the total",
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "showAllProductsCount": "عرض جميع المنتجات ({count})",
-  "@showAllProductsCount": {"description":"Home seller-products section: button to view all products with total count","placeholders":{"count":{"type":"int"}}},
+  "@showAllProductsCount": {
+    "description": "Home seller-products section: button to view all products with total count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "deleteProductConfirm": "هل تريد حذف \"{title}\"؟",
-  "@deleteProductConfirm": {"description":"Confirmation dialog body when a seller deletes one of their products","placeholders":{"title":{"type":"String"}}},
+  "@deleteProductConfirm": {
+    "description": "Confirmation dialog body when a seller deletes one of their products",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "otherRoomsTab": "الغرف الأخرى",
-  "@otherRoomsTab": {"description":"Tab label on a breeder/seller profile page listing their other rooms"},
+  "@otherRoomsTab": {
+    "description": "Tab label on a breeder/seller profile page listing their other rooms"
+  },
   "activeProductsStatLabel": "منتجات نشطة",
-  "@activeProductsStatLabel": {"description":"Profile page stat column label: count of active products"},
+  "@activeProductsStatLabel": {
+    "description": "Profile page stat column label: count of active products"
+  },
   "activeBirdsStatLabel": "حمام نشط",
-  "@activeBirdsStatLabel": {"description":"Profile page stat column label: count of active birds"},
+  "@activeBirdsStatLabel": {
+    "description": "Profile page stat column label: count of active birds"
+  },
   "activeBirdsBreakdownTitle": "تفاصيل الحمام النشط",
-  "@activeBirdsBreakdownTitle": {"description":"Profile page section title above the active-birds breakdown card"},
+  "@activeBirdsBreakdownTitle": {
+    "description": "Profile page section title above the active-birds breakdown card"
+  },
   "totalBirdsStatLabel": "إجمالي الحمام",
-  "@totalBirdsStatLabel": {"description":"Profile page stat column label: total bird count"},
+  "@totalBirdsStatLabel": {
+    "description": "Profile page stat column label: total bird count"
+  },
   "marketBirdsStatLabel": "حمام السوق",
-  "@marketBirdsStatLabel": {"description":"Profile page stat column label: birds listed on the market"},
+  "@marketBirdsStatLabel": {
+    "description": "Profile page stat column label: birds listed on the market"
+  },
   "auctionBirdsStatLabel": "حمام المزادات",
-  "@auctionBirdsStatLabel": {"description":"Profile page stat column label: birds listed in auctions"}
+  "@auctionBirdsStatLabel": {
+    "description": "Profile page stat column label: birds listed in auctions"
+  },
+  "myAgencyStatusEntryButton": "حالة طلب التوكيل",
+  "@myAgencyStatusEntryButton": {
+    "description": "Button on the Electronic Clocks Agents tab that opens the current user's own agent-request status page"
+  },
+  "myAgencyStatusTitle": "حالة طلب التوكيل",
+  "@myAgencyStatusTitle": {
+    "description": "App bar title for the page showing the user's own agent request(s) status"
+  },
+  "agentRequestStatusPending": "قيد المراجعة",
+  "@agentRequestStatusPending": {
+    "description": "Agent request status badge: pending review"
+  },
+  "agentRequestStatusApproved": "مقبول — أنت وكيل معتمد",
+  "@agentRequestStatusApproved": {
+    "description": "Agent request status badge: approved, user is now an official agent"
+  },
+  "agentRequestStatusRejected": "مرفوض",
+  "@agentRequestStatusRejected": {
+    "description": "Agent request status badge: rejected"
+  },
+  "agentRequestStatusRevoked": "تم إنهاء التوكيل",
+  "@agentRequestStatusRevoked": {
+    "description": "Agent request status badge: agency ended/revoked"
+  },
+  "agentRequestAdminNoteLabel": "ملاحظة الإدارة",
+  "@agentRequestAdminNoteLabel": {
+    "description": "Label above the admin's note/reason on a reviewed agent request"
+  },
+  "withdrawAgentRequestButton": "سحب الطلب",
+  "@withdrawAgentRequestButton": {
+    "description": "Button to withdraw a still-pending agent request"
+  },
+  "endAgencyButton": "إنهاء التوكيل",
+  "@endAgencyButton": {
+    "description": "Button to end an already-approved agency"
+  },
+  "withdrawAgentRequestConfirm": "هل تريد سحب طلب التوكيل؟",
+  "@withdrawAgentRequestConfirm": {
+    "description": "Confirmation dialog message before withdrawing a pending agent request"
+  },
+  "endAgencyConfirm": "هل أنت متأكد أنك تريد إنهاء هذا التوكيل؟ يمكنك التقدم بطلب جديد لاحقاً.",
+  "@endAgencyConfirm": {
+    "description": "Confirmation dialog message before ending an approved agency"
+  },
+  "agentRequestRevokedSuccess": "تم إنهاء الطلب بنجاح",
+  "@agentRequestRevokedSuccess": {
+    "description": "Snackbar shown after successfully withdrawing/ending an agent request"
+  },
+  "noAgentRequestsYet": "لا يوجد طلب توكيل حالياً",
+  "@noAgentRequestsYet": {
+    "description": "Empty state on the my-agent-requests page when the user never applied"
+  },
+  "alreadyAgentTitle": "أنت وكيل بالفعل",
+  "@alreadyAgentTitle": {
+    "description": "Title shown instead of the agent-request form when the user's request is already approved"
+  },
+  "alreadyAgentMessage": "تم قبول طلب توكيلك لمحافظة {governorate}. لا يمكنك إرسال طلب توكيل آخر.",
+  "@alreadyAgentMessage": {
+    "description": "Message shown instead of the agent-request form when the user is already an approved agent",
+    "placeholders": {
+      "governorate": {
+        "type": "String"
+      }
+    }
+  },
+  "agentRequestAlreadySentTitle": "طلبك مُرسل بالفعل",
+  "@agentRequestAlreadySentTitle": {
+    "description": "Title shown instead of the agent-request form when the user already has a pending request"
+  },
+  "agentRequestAlreadySentMessage": "طلب توكيلك لمحافظة {governorate} قيد المراجعة. سيتم إشعارك فور الرد عليه.",
+  "@agentRequestAlreadySentMessage": {
+    "description": "Message shown instead of the agent-request form when the user already has a pending request",
+    "placeholders": {
+      "governorate": {
+        "type": "String"
+      }
+    }
+  },
+  "myClockOrdersEntryButton": "طلباتي من الساعات",
+  "@myClockOrdersEntryButton": {
+    "description": "Entry button and title for the my-clock-orders status page"
+  },
+  "noClockOrdersYet": "لا توجد طلبات ساعات حتى الآن",
+  "@noClockOrdersYet": {
+    "description": "Empty state on the my-clock-orders page when the user never ordered a clock"
+  },
+  "clockOrderStatusAwaitingPayment": "في انتظار الدفع",
+  "@clockOrderStatusAwaitingPayment": {
+    "description": "Clock order status badge: waiting for buyer to submit/admin to review payment"
+  },
+  "clockPaymentStatusApproved": "مقبول",
+  "@clockPaymentStatusApproved": {
+    "description": "Clock payment request status badge: approved by admin"
+  },
+  "clockPaymentStatusRejected": "مرفوض",
+  "@clockPaymentStatusRejected": {
+    "description": "Clock payment request status badge: rejected by admin"
+  },
+  "clockPaymentStatusPending": "قيد المراجعة",
+  "@clockPaymentStatusPending": {
+    "description": "Clock payment request status badge: pending admin review"
+  },
+  "clockOrderPaymentRequestLabel": "طلب الدفع",
+  "@clockOrderPaymentRequestLabel": {
+    "description": "Label above a clock order's payment request status on the my-clock-orders page"
+  },
+  "deleteCommentConfirmTitle": "حذف التعليق",
+  "@deleteCommentConfirmTitle": {
+    "description": "Confirmation dialog title before a user deletes their own comment"
+  },
+  "deleteCommentConfirmBody": "هل تريد حذف هذا التعليق؟ لا يمكن التراجع عن هذا الإجراء.",
+  "@deleteCommentConfirmBody": {
+    "description": "Confirmation dialog body before a user deletes their own comment"
+  },
+  "clockOrderCompletePaymentButton": "أكمل الدفع وأرسل الإثبات",
+  "clockOrderResubmitPaymentButton": "أعد إرسال إثبات الدفع",
+  "sendForReview": "إرسال للمراجعة",
+  "@sendForReview": {},
+  "birdEditRequiresApprovalNote": "هذا الطائر معروض في السوق. ستُرسل تعديلاتك إلى الإدارة للمراجعة، وتبقى البيانات الحالية ظاهرة للمشترين حتى تتم الموافقة.",
+  "@birdEditRequiresApprovalNote": {},
+  "birdEditRequestSent": "تم إرسال التعديلات للمراجعة. سنُعلمك عند موافقة الإدارة.",
+  "@birdEditRequestSent": {},
+  "birdEditRequestPendingNote": "تعديلاتك على هذا الطائر قيد مراجعة الإدارة. البيانات الحالية تبقى ظاهرة حتى تتم الموافقة.",
+  "@birdEditRequestPendingNote": {},
+  "birdEditRequestRejectedNote": "رفضت الإدارة آخر تعديل طلبته على هذا الطائر.",
+  "@birdEditRequestRejectedNote": {},
+  "birdEditRequestRejectedWithReason": "رفضت الإدارة آخر تعديل طلبته على هذا الطائر.\nالسبب: {reason}",
+  "@birdEditRequestRejectedWithReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "birdEditRequestCancel": "إلغاء الطلب",
+  "@birdEditRequestCancel": {},
+  "auctionTermsTitle": "شروط المزاد",
+  "auctionTermsHint": "اكتب شروط المزاد التي تريدها...",
+  "editBirdPhotos": "تعديل الصور",
+  "birdPhotosDone": "تم",
+  "birdDeleteLockedNote": "لا يمكن حذف هذا الطائر لأنه معروض في السوق أو تم بيعه أو عليه طلب شراء. تواصل مع فريق الدعم.",
+  "priceWithCurrency": "السعر ({currency})",
+  "@priceWithCurrency": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "noEarnRulesYet": "لا توجد طرق لكسب النقاط متاحة حالياً.",
+  "deleteAccount": "حذف الحساب",
+  "deleteAccountConfirm": "سيتم فتح صفحة طلب حذف الحساب. ستحتاج إلى رقم هاتفك وكلمة المرور لتأكيد الطلب، ويتم حذف الحساب وبياناتك الشخصية نهائيًا خلال 30 يومًا.",
+  "deleteAccountContinue": "متابعة"
 }

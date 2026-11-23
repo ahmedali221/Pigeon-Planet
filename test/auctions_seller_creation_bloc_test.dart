@@ -4,6 +4,7 @@
 // auction-bird IDs owned by this submission.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pigeon_planet/core/error/exceptions.dart';
+import 'package:pigeon_planet/features/auctions/model/auction_bird_model.dart';
 import 'package:pigeon_planet/features/auctions/model/auction_create_payload.dart';
 import 'package:pigeon_planet/features/auctions/model/auction_model.dart';
 import 'package:pigeon_planet/features/auctions/model/auctions_repository_impl.dart';
@@ -169,6 +170,44 @@ void main() {
       expect(fake.deletedAuctionBirdIds.toSet(), {20, 21});
       expect(bloc.state.createdAuction, isNull);
       expect(bloc.state.isCreating, isFalse);
+
+      await bloc.close();
+    });
+  });
+
+  group('AuctionBirdCreateRequested — retry with the same bird', () {
+    test('re-saving a bird that returns the same id still emits it again', () async {
+      const bird = AuctionBirdModel(
+        id: 154,
+        name: 'Retry bird',
+        ringNumber: 'AUC-80-08',
+        gender: 'male',
+        colour: '',
+        breed: '',
+        notes: '',
+        mediaUrls: ['https://example.com/b.jpg'],
+      );
+      final fake = FakeAuctionsRemoteDataSource()..createdBird = bird;
+      final bloc = _buildBloc(fake);
+
+      // First submission: bird saved, then the auction create failed.
+      bloc.add(const AuctionBirdCreateRequested({'ring_number': 'AUC-80-08'}));
+      await bloc.stream.firstWhere(
+        (s) => !s.isCreatingBird && s.createdBird?.id == 154,
+      );
+
+      // Retry: the page waits for createdBird to (re)appear after being
+      // cleared — the same id must not be swallowed as "no change".
+      final seen = <int?>[];
+      final sub = bloc.stream.listen((s) => seen.add(s.createdBird?.id));
+      bloc.add(const AuctionBirdCreateRequested({'ring_number': 'AUC-80-08'}));
+      await bloc.stream.firstWhere(
+        (s) => !s.isCreatingBird && s.createdBird?.id == 154,
+      );
+      await sub.cancel();
+
+      expect(seen, containsAllInOrder([null, 154]));
+      expect(bloc.state.auctionBirds.where((b) => b.id == 154).length, 1);
 
       await bloc.close();
     });

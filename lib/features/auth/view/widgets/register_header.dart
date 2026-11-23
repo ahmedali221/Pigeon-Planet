@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/utils/legal_links.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class RegisterHeader extends StatelessWidget {
@@ -74,15 +75,21 @@ class TermsCheckbox extends StatelessWidget {
       children: [
         Text.rich(
           TextSpan(
-            text: l.agreeToTerms,
-            style: const TextStyle(
-              fontSize: 13,
-              color: AppColors.textSecondary,
-            ),
             children: [
-              TextSpan(
-                text: l.privacyLink,
+              legalLinkSpan(
+                text: l.agreeToTerms,
+                onTap: () => LegalLinks.openTerms(context),
                 style: const TextStyle(
+                  fontSize: 13,
+                  color: AppColors.textSecondary,
+                  decoration: TextDecoration.underline,
+                ),
+              ),
+              legalLinkSpan(
+                text: l.privacyLink,
+                onTap: () => LegalLinks.openPrivacy(context),
+                style: const TextStyle(
+                  fontSize: 13,
                   color: AppColors.primary,
                   fontWeight: FontWeight.w600,
                 ),

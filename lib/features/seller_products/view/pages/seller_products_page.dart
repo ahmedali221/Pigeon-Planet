@@ -4,11 +4,14 @@ import 'package:go_router/go_router.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/di/injection.dart';
 import '../../../home/view/widgets/welcome_tape_bar.dart';
-import '../../../transfers/view/pages/create_transfer_page.dart';
 import '../../model/seller_product_model.dart';
 import '../../viewmodel/seller_products_bloc.dart';
 import '../widgets/seller_product_card.dart';
 import 'seller_product_form_page.dart';
+import '../../../pigeon_id/model/pigeon_repository.dart';
+import '../../../pigeon_id/view/pages/pigeon_id_form_page.dart';
+import '../../../pigeon_id/viewmodel/pigeon_id_bloc.dart';
+import '../../../support/view/widgets/support_lock_dialog.dart';
 import '../../../../l10n/app_localizations.dart';
 
 const _kCategoryOrder = [
@@ -47,9 +50,16 @@ class _SellerProductsViewState extends State<_SellerProductsView> {
       listenWhen: (prev, curr) =>
           curr.mutationStatus != prev.mutationStatus &&
           (curr.mutationStatus == SellerMutationStatus.success ||
-              curr.mutationStatus == SellerMutationStatus.failure),
+              curr.mutationStatus == SellerMutationStatus.failure ||
+              curr.mutationStatus == SellerMutationStatus.deleteBlocked),
       listener: (context, state) {
-        if (state.mutationStatus == SellerMutationStatus.success) {
+        if (state.mutationStatus == SellerMutationStatus.deleteBlocked) {
+          showSupportLockDialog(
+            context,
+            message: state.mutationError ??
+                AppLocalizations.of(context).birdDeleteLockedNote,
+          );
+        } else if (state.mutationStatus == SellerMutationStatus.success) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(AppLocalizations.of(context).operationSuccessful),
@@ -307,8 +317,8 @@ class _Body extends StatelessWidget {
         return RefreshIndicator(
           onRefresh: refresh,
           child: mode == _ViewMode.grid
-              ? _buildGrid(context, products, state)
-              : _buildList(context, products, state),
+              ? _buildGrid(context, products)
+              : _buildList(context, products),
         );
       },
     );
@@ -344,7 +354,6 @@ class _Body extends StatelessWidget {
             SellerProductCategoryFiltered(category),
           ),
           onEdit: (p) => _openEdit(context, p),
-          onTransfer: (p) => _openTransfer(context, p),
         );
       },
     );
@@ -353,7 +362,6 @@ class _Body extends StatelessWidget {
   Widget _buildGrid(
     BuildContext context,
     List<SellerProductModel> products,
-    SellerProductsState state,
   ) {
     final screenWidth = MediaQuery.of(context).size.width;
     final crossAxisCount = screenWidth > 600 ? 3 : 2;
@@ -372,9 +380,6 @@ class _Body extends StatelessWidget {
               (ctx, i) => SellerProductGridCard(
                 product: products[i],
                 onEdit: () => _openEdit(ctx, products[i]),
-                onTransfer: products[i].category == 'birds'
-                    ? () => _openTransfer(ctx, products[i])
-                    : null,
               ),
               childCount: products.length,
             ),
@@ -386,15 +391,6 @@ class _Body extends StatelessWidget {
             ),
           ),
         ),
-        if (state.hasMore)
-          SliverToBoxAdapter(
-            child: _LoadMoreButton(
-              loading: state.status == SellerProductsStatus.loadingMore,
-              onTap: () => context.read<SellerProductsBloc>().add(
-                SellerProductsLoadMoreRequested(),
-              ),
-            ),
-          ),
         SliverToBoxAdapter(child: SizedBox(height: 100)),
       ],
     );
@@ -403,32 +399,27 @@ class _Body extends StatelessWidget {
   Widget _buildList(
     BuildContext context,
     List<SellerProductModel> products,
-    SellerProductsState state,
   ) {
     return ListView.builder(
       padding: EdgeInsets.only(top: 8, bottom: 100),
-      itemCount: products.length + (state.hasMore ? 1 : 0),
+      itemCount: products.length,
       itemBuilder: (context, i) {
-        if (i == products.length) {
-          return _LoadMoreButton(
-            loading: state.status == SellerProductsStatus.loadingMore,
-            onTap: () => context.read<SellerProductsBloc>().add(
-              SellerProductsLoadMoreRequested(),
-            ),
-          );
-        }
         return SellerProductCard(
           product: products[i],
           onEdit: () => _openEdit(context, products[i]),
-          onTransfer: products[i].category == 'birds'
-              ? () => _openTransfer(context, products[i])
-              : null,
         );
       },
     );
   }
 
   void _openEdit(BuildContext context, SellerProductModel product) {
+    // Birds use the digital-ID edit form: it edits photos too, and for a
+    // market-listed bird it sends an admin-reviewed edit request instead of
+    // the direct PATCH the backend rejects.
+    if (product.category == 'birds') {
+      _openBirdEdit(context, product.id);
+      return;
+    }
     final bloc = context.read<SellerProductsBloc>();
     Navigator.push(
       context,
@@ -441,17 +432,29 @@ class _Body extends StatelessWidget {
     );
   }
 
-  void _openTransfer(BuildContext context, SellerProductModel product) {
+  Future<void> _openBirdEdit(BuildContext context, int birdId) async {
     final bloc = context.read<SellerProductsBloc>();
-    Navigator.push(
+    final messenger = ScaffoldMessenger.of(context);
+    final errorText = AppLocalizations.of(context).errorOccurred;
+    final result = await sl<PigeonRepository>().fetchBird(birdId);
+    if (!context.mounted) return;
+    final bird = result.fold((_) => null, (b) => b);
+    if (bird == null) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(errorText), backgroundColor: AppColors.error),
+      );
+      return;
+    }
+    await Navigator.push<bool>(
       context,
       MaterialPageRoute(
-        builder: (_) => BlocProvider.value(
-          value: bloc,
-          child: CreateTransferPage(product: product),
+        builder: (_) => BlocProvider(
+          create: (_) => sl<PigeonIdBloc>(),
+          child: PigeonIdFormPage(initialPigeon: bird),
         ),
       ),
     );
+    bloc.add(SellerProductsRefreshRequested());
   }
 }
 
@@ -462,14 +465,12 @@ class _CategorySection extends StatelessWidget {
   final List<SellerProductModel> products;
   final VoidCallback onViewAll;
   final void Function(SellerProductModel) onEdit;
-  final void Function(SellerProductModel) onTransfer;
 
   const _CategorySection({
     required this.category,
     required this.products,
     required this.onViewAll,
     required this.onEdit,
-    required this.onTransfer,
   });
 
   @override
@@ -554,9 +555,6 @@ class _CategorySection extends StatelessWidget {
                     child: SellerProductGridCard(
                       product: products[i],
                       onEdit: () => onEdit(products[i]),
-                      onTransfer: products[i].category == 'birds'
-                          ? () => onTransfer(products[i])
-                          : null,
                     ),
                   ),
                 ),
@@ -567,49 +565,6 @@ class _CategorySection extends StatelessWidget {
 
         SizedBox(height: 4),
       ],
-    );
-  }
-}
-
-// ── Load more button ──────────────────────────────────────────────────────────
-
-class _LoadMoreButton extends StatelessWidget {
-  final bool loading;
-  final VoidCallback onTap;
-
-  const _LoadMoreButton({required this.loading, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: 16, horizontal: 24),
-      child: SizedBox(
-        width: double.infinity,
-        height: 44,
-        child: OutlinedButton(
-          onPressed: loading ? null : onTap,
-          style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.primary,
-            side: BorderSide(color: AppColors.primary),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-          child: loading
-              ? SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.5,
-                    color: AppColors.primary,
-                  ),
-                )
-              : Text(
-                  AppLocalizations.of(context).loadMore,
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-        ),
-      ),
     );
   }
 }

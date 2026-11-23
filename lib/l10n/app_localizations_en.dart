@@ -349,7 +349,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rafflePrizeTypeLabel => 'Prize Type';
 
   @override
-  String get rafflePrizeDiscountNextAuction => '10% off app purchases only';
+  String get rafflePrizeDiscountNextAuction =>
+      '10% off purchases offered by the app only';
+
+  @override
+  String get rafflePrizeDiscountGiftNote =>
+      'A gift from the app to your followers 🎀';
 
   @override
   String get rafflePrizeCashbackLastWin =>
@@ -393,6 +398,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get raffleWinnerLabel => 'Winner';
+
+  @override
+  String get raffleYouWon => 'You won this raffle 🎉';
+
+  @override
+  String get raffleBetterLuck =>
+      'You entered the random draw — better luck next time!';
+
+  @override
+  String get discountNonStackableNote =>
+      'Cannot be combined with other discounts — one discount per purchase, used on its own on app products.';
 
   @override
   String get details => 'Details';
@@ -529,6 +545,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pleaseAddAtLeastOneBird => 'Please add at least one bird';
+
+  @override
+  String get pleaseSelectAtLeastOnePaymentMethod =>
+      'Please select at least one payment method';
 
   @override
   String get disableChat => 'Disable Chat';
@@ -892,6 +912,62 @@ class AppLocalizationsEn extends AppLocalizations {
   String get writeYourComment => 'Write your comment here...';
 
   @override
+  String get rateProductTitle => 'Rate the product';
+
+  @override
+  String get rateSellerTitle => 'Rate the seller';
+
+  @override
+  String get rateBuyerTitle => 'Rate the buyer';
+
+  @override
+  String get commentOnProductTitle => 'Comment on the product';
+
+  @override
+  String get commentOnSellerTitle => 'Comment on the seller';
+
+  @override
+  String get commentOnBuyerTitle => 'Comment on the buyer';
+
+  @override
+  String get rateBuyerDealHint =>
+      'The deal is complete ✅ This rating is for the buyer, not your product';
+
+  @override
+  String get rateSellerDealHint =>
+      'The deal is complete ✅ This rating is for the seller';
+
+  @override
+  String ratedBuyerName(String name) {
+    return 'Buyer: $name';
+  }
+
+  @override
+  String ratedSellerName(String name) {
+    return 'Seller: $name';
+  }
+
+  @override
+  String get buyerPastRatings => 'This buyer\'s ratings';
+
+  @override
+  String get sellerPastRatings => 'This seller\'s ratings';
+
+  @override
+  String get myProductsRatingsTitle => 'Ratings on my products';
+
+  @override
+  String get myRatingsTitle => 'My ratings';
+
+  @override
+  String get receivedRatingTitle => 'Received rating';
+
+  @override
+  String ratingOnProduct(String title) {
+    return 'On: $title';
+  }
+
+  @override
   String get invalidQrCode =>
       'Invalid QR code — does not belong to a bird in PP';
 
@@ -933,6 +1009,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareFeatureComingSoon => 'Share feature coming soon';
+
+  @override
+  String get birdDescBriefHint => 'Write a brief bird description';
+
+  @override
+  String get birdPublishedInMarket => 'Bird published to the market';
+
+  @override
+  String get birdListedInMarket => 'Bird is listed in the market';
 
   @override
   String get publishPigeon => 'Publish Pigeon';
@@ -996,7 +1081,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get marketBirdLockedAfterListingNote =>
-      'This bird is listed in the marketplace — editing and deleting are only available through our support team.';
+      'This bird is listed in the marketplace — deleting is only available through our support team. You can still edit it and send the changes for admin review.';
 
   @override
   String get deleteAuctionTitle => 'Delete Auction';
@@ -1268,6 +1353,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phoneHelper => 'Include country code (+), no leading zero';
 
   @override
+  String get signupPhoneHint => 'e.g. 5xxxxxxxx (no leading zero)';
+
+  @override
+  String get signupPhoneHelper => 'Tap the flag to pick the country code';
+
+  @override
+  String get phoneCountryMismatchError =>
+      'Phone country code must match the selected country';
+
+  @override
   String get age => 'Age';
 
   @override
@@ -1426,6 +1521,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get confirmAndCheckout => 'Confirm & Complete Order';
+
+  @override
+  String get placeOrderBtn => 'Place Order';
+
+  @override
+  String get submitProofBtn => 'Submit Payment Proof';
+
+  @override
+  String get proofSubmittedForSeller => 'Payment proof submitted';
+
+  @override
+  String get uploadProofPerSellerHint =>
+      'Upload payment proof separately for each seller below';
 
   @override
   String get birdsInThisAuction => 'Birds in this auction';
@@ -1885,6 +1993,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get autoExtendDesc =>
       'Automatically extend when bids arrive near the end';
+
+  @override
+  String get autoExtendOnHint =>
+      'If a bid is placed in the last 10 minutes, the auction is extended by 5 minutes each time';
+
+  @override
+  String get autoExtendOffHint => 'Auction extension is disabled';
 
   @override
   String get extensionDuration => 'Extension Duration';
@@ -3582,6 +3697,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get jrbHzkMraAkhra => '🎲 Try your luck again!';
 
   @override
+  String get betterLuckNextTime => '🍀 Better luck next time';
+
+  @override
   String get rayaAstlmJayztk => 'amazing! Receive your award';
 
   @override
@@ -4402,7 +4520,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String paymentRequestNum(Object id) {
-    return 'Request #$id';
+    return 'Payment request #$id';
   }
 
   @override
@@ -4795,6 +4913,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Only letters, numbers, and . @ + - _ are allowed';
 
   @override
+  String get usernameNoSpacesError =>
+      'Spaces are not allowed in the username. Letters, numbers, and . @ + - _ are allowed';
+
+  @override
   String get paymentMethodBankTransfer => 'Bank Transfer';
 
   @override
@@ -5091,7 +5213,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String swrAltayrMtlwbSwrAla(Object _minImages) {
-    return 'Photos of the bird (at least $_minImages photos required)';
+    return 'Photos of the bird (first one required, up to 3 more optional)';
   }
 
   @override
@@ -5099,7 +5221,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Permission to access the images has not been granted';
 
   @override
-  String get fydywAlzajlMtlwb => 'Al-Zajel video (required)';
+  String get fydywAlzajlMtlwb => 'Al-Zajel video (optional)';
 
   @override
   String get iaadaTswyrAlfydyw => 'Reshoot the video';
@@ -6320,7 +6442,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pedigreeChooseTemplateHint =>
-      'Tap a template to preview your pedigree certificate in that style';
+      'Tap the eye icon to preview the certificate, then tap \"Tap to select\" to choose the template';
 
   @override
   String get pedigreeTemplatesMaxGenerationsNotice =>
@@ -7352,6 +7474,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get migratedText234 => 'There is no ownership transfer record yet';
 
   @override
+  String get migratedText235 =>
+      'Failed to upload the pigeon video. Check your internet connection and try again';
+
+  @override
   String fileSizeKilobytes(Object name, Object size) {
     return '$name ($size KB)';
   }
@@ -8035,4 +8161,158 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auctionBirdsStatLabel => 'Auction Birds';
+
+  @override
+  String get myAgencyStatusEntryButton => 'My agency request status';
+
+  @override
+  String get myAgencyStatusTitle => 'Agency request status';
+
+  @override
+  String get agentRequestStatusPending => 'Pending review';
+
+  @override
+  String get agentRequestStatusApproved =>
+      'Approved — you\'re an official agent';
+
+  @override
+  String get agentRequestStatusRejected => 'Rejected';
+
+  @override
+  String get agentRequestStatusRevoked => 'Agency ended';
+
+  @override
+  String get agentRequestAdminNoteLabel => 'Admin note';
+
+  @override
+  String get withdrawAgentRequestButton => 'Withdraw request';
+
+  @override
+  String get endAgencyButton => 'End agency';
+
+  @override
+  String get withdrawAgentRequestConfirm => 'Withdraw your agent request?';
+
+  @override
+  String get endAgencyConfirm =>
+      'Are you sure you want to end this agency? You can apply again later.';
+
+  @override
+  String get agentRequestRevokedSuccess => 'Request ended successfully';
+
+  @override
+  String get noAgentRequestsYet =>
+      'You haven\'t applied to become an agent yet';
+
+  @override
+  String get alreadyAgentTitle => 'You\'re already an agent';
+
+  @override
+  String alreadyAgentMessage(String governorate) {
+    return 'Your agency request for $governorate was approved. You can\'t submit another agency request.';
+  }
+
+  @override
+  String get agentRequestAlreadySentTitle => 'Request already sent';
+
+  @override
+  String agentRequestAlreadySentMessage(String governorate) {
+    return 'Your agency request for $governorate is under review. You\'ll be notified once it\'s answered.';
+  }
+
+  @override
+  String get myClockOrdersEntryButton => 'My Clock Orders';
+
+  @override
+  String get noClockOrdersYet => 'No clock orders yet';
+
+  @override
+  String get clockOrderStatusAwaitingPayment => 'Awaiting payment';
+
+  @override
+  String get clockPaymentStatusApproved => 'Approved';
+
+  @override
+  String get clockPaymentStatusRejected => 'Rejected';
+
+  @override
+  String get clockPaymentStatusPending => 'Under review';
+
+  @override
+  String get clockOrderPaymentRequestLabel => 'Payment request';
+
+  @override
+  String get deleteCommentConfirmTitle => 'Delete comment';
+
+  @override
+  String get deleteCommentConfirmBody =>
+      'Delete this comment? This can\'t be undone.';
+
+  @override
+  String get clockOrderCompletePaymentButton => 'Complete payment';
+
+  @override
+  String get clockOrderResubmitPaymentButton => 'Resubmit payment proof';
+
+  @override
+  String get sendForReview => 'Send for review';
+
+  @override
+  String get birdEditRequiresApprovalNote =>
+      'This bird is listed in the market. Your changes will be sent to the admin for review, and buyers keep seeing the current details until they are approved.';
+
+  @override
+  String get birdEditRequestSent =>
+      'Changes sent for review. We\'ll notify you once the admin approves.';
+
+  @override
+  String get birdEditRequestPendingNote =>
+      'Your changes to this bird are under admin review. The current details stay live until approved.';
+
+  @override
+  String get birdEditRequestRejectedNote =>
+      'The admin rejected your last edit request for this bird.';
+
+  @override
+  String birdEditRequestRejectedWithReason(String reason) {
+    return 'The admin rejected your last edit request for this bird.\nReason: $reason';
+  }
+
+  @override
+  String get birdEditRequestCancel => 'Cancel request';
+
+  @override
+  String get auctionTermsTitle => 'Auction terms';
+
+  @override
+  String get auctionTermsHint => 'Write the auction terms you want...';
+
+  @override
+  String get editBirdPhotos => 'Edit photos';
+
+  @override
+  String get birdPhotosDone => 'Done';
+
+  @override
+  String get birdDeleteLockedNote =>
+      'This bird can\'t be deleted because it is listed in the market, sold, or has a purchase request. Please contact support.';
+
+  @override
+  String priceWithCurrency(String currency) {
+    return 'Price ($currency)';
+  }
+
+  @override
+  String get noEarnRulesYet =>
+      'No ways to earn points are available right now.';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountConfirm =>
+      'The account deletion request page will open. You will need your phone number and password to confirm. Your account and personal data are permanently deleted within 30 days.';
+
+  @override
+  String get deleteAccountContinue => 'Continue';
 }

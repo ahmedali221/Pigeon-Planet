@@ -9,6 +9,7 @@ import '../../../../../core/currency/currency_cubit.dart';
 import '../../../../../core/services/permission_service.dart';
 import '../../../../../core/timezone/timezone_cubit.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
+import '../../../auth/viewmodel/auth_bloc.dart';
 import '../../model/profile_model.dart';
 import '../../viewmodel/profile_bloc.dart';
 
@@ -193,6 +194,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
           final newUrl = state.profile?.avatarUrl;
           if (newUrl != null && newUrl.isNotEmpty) {
             NetworkImage(newUrl).evict();
+            context.read<AuthBloc>().add(AuthAvatarUpdated(newUrl));
           }
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -276,6 +278,11 @@ class _EditProfilePageState extends State<EditProfilePage> {
                               (profile.avatarUrl != null &&
                                   profile.avatarUrl!.isNotEmpty)
                               ? NetworkImage(profile.avatarUrl!)
+                              : null,
+                          onBackgroundImageError:
+                              (profile.avatarUrl != null &&
+                                  profile.avatarUrl!.isNotEmpty)
+                              ? (_, _) {}
                               : null,
                           child:
                               (profile.avatarUrl == null ||
@@ -381,37 +388,40 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   ],
                   _sectionLabel(AppLocalizations.of(context).country),
                   SizedBox(height: 8),
-                  DropdownButtonFormField<String>(
-                    initialValue: _selectedCountry,
-                    isExpanded: true,
-                    decoration: _inputDecoration(
-                      hint: AppLocalizations.of(context).akhtrDwltk,
-                      icon: Icons.flag_outlined,
+                  // Search sheet — list is 250+ countries long
+                  InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    // Country, city and currency are locked after signup —
+                    // only an admin can change them from the dashboard.
+                    onTap: null,
+                    child: InputDecorator(
+                      isEmpty: AppCountries.byCode(_selectedCountry) == null,
+                      decoration: _inputDecoration(
+                        hint: AppLocalizations.of(context).akhtrDwltk,
+                        icon: Icons.flag_outlined,
+                      ).copyWith(
+                        suffixIcon: const Icon(Icons.arrow_drop_down),
+                        enabled: false,
+                      ),
+                      child: Builder(
+                        builder: (context) {
+                          final c = AppCountries.byCode(_selectedCountry);
+                          if (c == null) return const SizedBox.shrink();
+                          return Text(
+                            '${c.flag} ${c.displayName} (${c.code})',
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: Theme.of(context).disabledColor),
+                          );
+                        },
+                      ),
                     ),
-                    items: AppCountries.all.map((c) {
-                      return DropdownMenuItem(
-                        value: c.code,
-                        child: Text('${c.flag} ${c.displayName} (${c.code})'),
-                      );
-                    }).toList(),
-                    onChanged: isBusy
-                        ? null
-                        : (val) {
-                            if (val == null) return;
-                            setState(() {
-                              _selectedCountry = val;
-                              _selectedCurrency =
-                                  ProfileModel.countryCurrency[val] ??
-                                  _selectedCurrency;
-                            });
-                          },
                   ),
                   SizedBox(height: 20),
                   _sectionLabel(AppLocalizations.of(context).city),
                   SizedBox(height: 8),
                   TextFormField(
                     controller: _cityCtrl,
-                    enabled: !isBusy,
+                    enabled: false,
                     decoration: _inputDecoration(
                       hint: AppLocalizations.of(context).adkhlMdyntk,
                       icon: Icons.location_city_outlined,
@@ -421,6 +431,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   _sectionLabel(AppLocalizations.of(context).alamla),
                   SizedBox(height: 8),
                   DropdownButtonFormField<String>(
+                    // initialValue is read once — re-key so a country
+                    // change re-suggesting the currency shows up here.
+                    key: ValueKey(_selectedCurrency),
                     initialValue: _selectedCurrency.isNotEmpty
                         ? _selectedCurrency
                         : null,
@@ -439,13 +452,15 @@ class _EditProfilePageState extends State<EditProfilePage> {
                         child: Text('${info.flag} $name (${info.code})'),
                       );
                     }).toList(),
-                    onChanged: isBusy
-                        ? null
-                        : (val) {
-                            if (val != null) {
-                              setState(() => _selectedCurrency = val);
-                            }
-                          },
+                    onChanged: null,
+                  ),
+                  SizedBox(height: 6),
+                  Text(
+                    localizedText(
+                      ar: 'لا يمكن تغيير الدولة أو المدينة أو العملة بعد التسجيل. للتغيير تواصل مع الإدارة.',
+                      en: 'Country, city and currency cannot be changed after signup. Contact support to change them.',
+                    ),
+                    style: TextStyle(fontSize: 12, color: Colors.grey),
                   ),
                   SizedBox(height: 20),
                   _sectionLabel(AppLocalizations.of(context).phoneNumber),

@@ -1,40 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../model/pedigree_bird_model.dart';
+import '../../model/pedigree_gender_counts.dart';
 import '../../../../l10n/app_localizations.dart';
 
-/// Male/female/unknown breakdown for a set of birds — backs both the
-/// category-card badges (my_birds_page) and the per-list summary card
-/// (loft_filtered_birds_page, sibling/offspring search results).
-class PedigreeGenderCounts {
-  final int male;
-  final int female;
-  final int unknown;
-
-  const PedigreeGenderCounts({
-    required this.male,
-    required this.female,
-    required this.unknown,
-  });
-
-  factory PedigreeGenderCounts.fromBirds(Iterable<PedigreeBirdModel> birds) {
-    var male = 0, female = 0, unknown = 0;
-    for (final bird in birds) {
-      switch (bird.sex) {
-        case 'male':
-          male++;
-        case 'female':
-          female++;
-        default:
-          unknown++;
-      }
-    }
-    return PedigreeGenderCounts(male: male, female: female, unknown: unknown);
-  }
-
-  int get total => male + female + unknown;
-}
+export '../../model/pedigree_gender_counts.dart';
 
 /// Compact chip row for the top of a bird list — full label + count. Tapping
 /// a chip filters the list by that gender ([onSexTap] receives 'male' /

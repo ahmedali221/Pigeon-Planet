@@ -9,6 +9,7 @@ import '../../../../core/widgets/price_text.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
+import '../../../point_purchases/view/widgets/platform_payment_method_picker.dart';
 import '../../../promotions/model/user_promotion_grant_model.dart';
 import '../../../promotions/view/widgets/promotion_grant_picker.dart';
 import '../../viewmodel/subscription_builder_bloc.dart';
@@ -32,6 +33,11 @@ class _SubscriptionPaymentPageState extends State<SubscriptionPaymentPage> {
   PlatformFile? _file;
   int? _selectedGrantId;
   UserPromotionGrantModel? _selectedGrant;
+  String? _paymentMethod;
+  bool _paymentMethodsAvailable = false;
+
+  bool get _canSubmit =>
+      _file != null && (!_paymentMethodsAvailable || _paymentMethod != null);
 
   Future<void> _pick() async {
     final file = await FileSourceSheet.show(
@@ -54,11 +60,12 @@ class _SubscriptionPaymentPageState extends State<SubscriptionPaymentPage> {
   }
 
   void _submit(BuildContext context) {
-    if (_file == null) return;
+    if (!_canSubmit) return;
     context.read<SubscriptionBuilderBloc>().add(
       BuilderSubmitRequested(
         proofFile: _file,
         promotionGrantId: _selectedGrantId,
+        paymentMethod: _paymentMethod,
       ),
     );
   }
@@ -185,6 +192,15 @@ class _SubscriptionPaymentPageState extends State<SubscriptionPaymentPage> {
                       ),
                     ),
                     const SizedBox(height: 20),
+                    PlatformPaymentMethodPicker(
+                      selected: _paymentMethod,
+                      onSelected: (v) => setState(() => _paymentMethod = v),
+                      onAvailabilityResolved: (available) {
+                        if (mounted) {
+                          setState(() => _paymentMethodsAvailable = available);
+                        }
+                      },
+                    ),
                     if (quote != null &&
                         state.selectedDurationPlan?.isTrial != true)
                       PromotionGrantPicker(
@@ -251,7 +267,7 @@ class _SubscriptionPaymentPageState extends State<SubscriptionPaymentPage> {
                   width: double.infinity,
                   height: 50,
                   child: ElevatedButton(
-                    onPressed: (state.submitting || _file == null)
+                    onPressed: (state.submitting || !_canSubmit)
                         ? null
                         : () => _submit(context),
                     style: ElevatedButton.styleFrom(

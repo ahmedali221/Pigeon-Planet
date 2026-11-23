@@ -84,6 +84,7 @@ class ElectronicClockModel {
   final String status;
   final String? videoUrl;
   final List<ClockPaymentMethodModel> paymentMethods;
+  final int stockQuantity;
 
   const ElectronicClockModel({
     required this.id,
@@ -99,6 +100,7 @@ class ElectronicClockModel {
     required this.status,
     this.videoUrl,
     this.paymentMethods = const [],
+    this.stockQuantity = 0,
   });
 
   String? get firstImageUrl => images.isNotEmpty ? images.first.url : null;
@@ -130,6 +132,7 @@ class ElectronicClockModel {
           .map((e) =>
               ClockPaymentMethodModel.fromJson(e as Map<String, dynamic>))
           .toList(),
+      stockQuantity: json['stock_quantity'] as int? ?? 0,
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../model/seller_product_model.dart';
 import '../../viewmodel/seller_products_bloc.dart';
+import '../../../support/view/widgets/support_lock_dialog.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/widgets/price_text.dart';
@@ -73,13 +74,11 @@ Color _statusColor(String status) => _statusColors[status] ?? AppColors.textHint
 class SellerProductCard extends StatelessWidget {
   final SellerProductModel product;
   final VoidCallback onEdit;
-  final VoidCallback? onTransfer;
 
   const SellerProductCard({
     super.key,
     required this.product,
     required this.onEdit,
-    this.onTransfer,
   });
 
   @override
@@ -153,26 +152,34 @@ class SellerProductCard extends StatelessWidget {
                   constraints: BoxConstraints(),
                   splashRadius: 20,
                 ),
-                if (product.category == 'birds') ...[
-                  SizedBox(width: 2),
-                  IconButton(
-                    onPressed: onTransfer,
-                    tooltip: AppLocalizations.of(context).nqlAlmlkya,
-                    icon: Icon(Icons.swap_horiz_rounded,
-                        color: AppColors.orange, size: 20),
-                    padding: EdgeInsets.zero,
-                    constraints: BoxConstraints(),
-                    splashRadius: 20,
-                  ),
-                ],
                 SizedBox(width: 4),
-                IconButton(
-                  onPressed: () => _confirmDelete(context),
-                  icon: Icon(Icons.delete_outline_rounded,
-                      color: AppColors.error, size: 20),
-                  padding: EdgeInsets.zero,
-                  constraints: BoxConstraints(),
-                  splashRadius: 20,
+                BlocBuilder<SellerProductsBloc, SellerProductsState>(
+                  buildWhen: (p, c) =>
+                      p.mutatingId != c.mutatingId ||
+                      p.mutationStatus != c.mutationStatus,
+                  builder: (context, state) {
+                    final deleting = state.mutatingId == product.id &&
+                        state.mutationStatus == SellerMutationStatus.deleting;
+                    if (deleting) {
+                      return Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2, color: AppColors.error),
+                        ),
+                      );
+                    }
+                    return IconButton(
+                      onPressed: () => _confirmDelete(context),
+                      icon: Icon(Icons.delete_outline_rounded,
+                          color: AppColors.error, size: 20),
+                      padding: EdgeInsets.zero,
+                      constraints: BoxConstraints(),
+                      splashRadius: 20,
+                    );
+                  },
                 ),
               ],
             ),
@@ -212,19 +219,26 @@ class SellerProductCard extends StatelessWidget {
   }
 
   void _confirmDelete(BuildContext context) {
+    if (_isDeleteLocked(product)) {
+      showSupportLockDialog(
+        context,
+        message: AppLocalizations.of(context).birdDeleteLockedNote,
+      );
+      return;
+    }
     final bloc = context.read<SellerProductsBloc>();
     showDialog<bool>(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: Text(AppLocalizations.of(context).migratedText220),
         content: Text(AppLocalizations.of(context).deleteProductConfirm(product.title)),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
+            onPressed: () => Navigator.pop(dialogContext, false),
             child: Text(AppLocalizations.of(context).cancel),
           ),
           TextButton(
-            onPressed: () => Navigator.pop(context, true),
+            onPressed: () => Navigator.pop(dialogContext, true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
             child: Text(AppLocalizations.of(context).delete),
           ),
@@ -244,13 +258,11 @@ class SellerProductCard extends StatelessWidget {
 class SellerProductGridCard extends StatelessWidget {
   final SellerProductModel product;
   final VoidCallback onEdit;
-  final VoidCallback? onTransfer;
 
   const SellerProductGridCard({
     super.key,
     required this.product,
     required this.onEdit,
-    this.onTransfer,
   });
 
   @override
@@ -356,19 +368,29 @@ class SellerProductGridCard extends StatelessWidget {
                         color: AppColors.primary,
                         onTap: onEdit,
                       ),
-                      if (product.category == 'birds') ...[
-                        SizedBox(width: 6),
-                        _GridIcon(
-                          icon: Icons.swap_horiz_rounded,
-                          color: AppColors.orange,
-                          onTap: onTransfer ?? () {},
-                        ),
-                      ],
                       SizedBox(width: 6),
-                      _GridIcon(
-                        icon: Icons.delete_outline_rounded,
-                        color: AppColors.error,
-                        onTap: () => _confirmDelete(context),
+                      BlocBuilder<SellerProductsBloc, SellerProductsState>(
+                        buildWhen: (p, c) =>
+                            p.mutatingId != c.mutatingId ||
+                            p.mutationStatus != c.mutationStatus,
+                        builder: (context, state) {
+                          final deleting = state.mutatingId == product.id &&
+                              state.mutationStatus ==
+                                  SellerMutationStatus.deleting;
+                          if (deleting) {
+                            return SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2, color: AppColors.error),
+                            );
+                          }
+                          return _GridIcon(
+                            icon: Icons.delete_outline_rounded,
+                            color: AppColors.error,
+                            onTap: () => _confirmDelete(context),
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -382,19 +404,26 @@ class SellerProductGridCard extends StatelessWidget {
   }
 
   void _confirmDelete(BuildContext context) {
+    if (_isDeleteLocked(product)) {
+      showSupportLockDialog(
+        context,
+        message: AppLocalizations.of(context).birdDeleteLockedNote,
+      );
+      return;
+    }
     final bloc = context.read<SellerProductsBloc>();
     showDialog<bool>(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: Text(AppLocalizations.of(context).migratedText220),
         content: Text(AppLocalizations.of(context).deleteProductConfirm(product.title)),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
+            onPressed: () => Navigator.pop(dialogContext, false),
             child: Text(AppLocalizations.of(context).cancel),
           ),
           TextButton(
-            onPressed: () => Navigator.pop(context, true),
+            onPressed: () => Navigator.pop(dialogContext, true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
             child: Text(AppLocalizations.of(context).delete),
           ),
@@ -410,6 +439,12 @@ class SellerProductGridCard extends StatelessWidget {
 }
 
 // ── Shared private helpers ────────────────────────────────────────────────────
+
+/// Mirrors the backend bird lock: a listed or sold bird is deleted by
+/// support only, so skip the doomed request and say so up front.
+bool _isDeleteLocked(SellerProductModel product) =>
+    product.category == 'birds' &&
+    (product.isMarketListed || product.status == 'sold');
 
 class _Placeholder extends StatelessWidget {
   final String category;

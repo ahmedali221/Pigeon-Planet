@@ -50,6 +50,7 @@ class HomeTopBar extends StatelessWidget {
                 backgroundImage: hasAvatarUrl
                     ? NetworkImage(normalizedAvatarUrl)
                     : null,
+                onBackgroundImageError: hasAvatarUrl ? (_, _) {} : null,
                 child: hasAvatarUrl
                     ? null
                     : const Icon(

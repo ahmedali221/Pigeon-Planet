@@ -49,9 +49,14 @@ class RacesRepositoryImpl implements RacesRepository {
   Future<Either<Failure, RaceResultPage>> getRaceResults(
     int raceId, {
     int page = 1,
+    String? competitorName,
   }) async {
     try {
-      final resultPage = await _dataSource.getRaceResults(raceId, page: page);
+      final resultPage = await _dataSource.getRaceResults(
+        raceId,
+        page: page,
+        competitorName: competitorName,
+      );
       return Right(resultPage);
     } on ApiException catch (e) {
       return Left(_map(e));

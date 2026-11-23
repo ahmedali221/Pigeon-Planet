@@ -30,7 +30,8 @@ class SpinResultSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final isLuckyNext = result.prizeType == 'lucky_next';
+    // "Try again" segments come from the backend as prize_type 'no_prize'.
+    final isLuckyNext = result.isNoPrize || result.prizeType == 'lucky_next';
     final hasMoreAttempts = result.remainingAttempts > 0;
     final usageHint = _usageHint(l);
 
@@ -91,7 +92,7 @@ class SpinResultSheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isLuckyNext ? l.jrbHzkMraAkhra : l.thanyna,
+                        isLuckyNext ? l.betterLuckNextTime : l.thanyna,
                         style: TextStyle(
                           fontSize: 18 * s,
                           fontWeight: FontWeight.w900,

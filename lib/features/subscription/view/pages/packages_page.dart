@@ -13,6 +13,7 @@ import '../../viewmodel/packages_event.dart';
 import '../../viewmodel/packages_state.dart';
 import '../../../promotions/model/user_promotion_grant_model.dart';
 import '../../../promotions/view/widgets/promotion_grant_picker.dart';
+import '../../../point_purchases/view/widgets/platform_payment_method_picker.dart';
 import '../widgets/package_card.dart';
 
 import '../../../../l10n/app_localizations.dart';
@@ -156,6 +157,8 @@ class _PackagesViewState extends State<_PackagesView> {
   ) async {
     PlatformFile? pickedFile;
     int? pickedGrantId;
+    String? pickedMethod;
+    var confirmed = false;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -165,19 +168,23 @@ class _PackagesViewState extends State<_PackagesView> {
       ),
       builder: (_) => _ProofPickerSheet(
         package: package,
-        onConfirm: (file, grantId) {
+        onConfirm: (file, grantId, method) {
           pickedFile = file;
           pickedGrantId = grantId;
+          pickedMethod = method;
+          confirmed = true;
           Navigator.of(context).pop();
         },
       ),
     );
-    if (!context.mounted) return;
+    // Swiping the sheet away is a cancel, not a proof-less submit.
+    if (!confirmed || !context.mounted) return;
     bloc.add(
       PackageRequestSubmitted(
         package.id,
         proofFile: pickedFile,
         promotionGrantId: pickedGrantId,
+        paymentMethod: pickedMethod,
       ),
     );
   }
@@ -650,8 +657,67 @@ class _PendingPackageBanner extends StatelessWidget {
               ],
             ),
           ),
+          if (!pending.paidWithPoints && pending.price > 0) ...[
+            SizedBox(height: 10),
+            _PendingPriceRow(
+              label: localizedText(
+                ar: pending.hasDiscount ? 'السعر الأصلي' : 'المبلغ المطلوب',
+                en: pending.hasDiscount ? 'Original price' : 'Amount due',
+              ),
+              amount: pending.price,
+              struck: pending.hasDiscount,
+            ),
+            if (pending.hasDiscount) ...[
+              SizedBox(height: 4),
+              _PendingPriceRow(
+                label: localizedText(
+                  ar: 'المبلغ بعد الخصم',
+                  en: 'Amount after discount',
+                ),
+                amount: pending.priceAfterDiscount,
+              ),
+            ],
+          ],
         ],
       ),
+    );
+  }
+}
+
+class _PendingPriceRow extends StatelessWidget {
+  final String label;
+  final double amount;
+  final bool struck;
+
+  const _PendingPriceRow({
+    required this.label,
+    required this.amount,
+    this.struck = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: struck ? FontWeight.normal : FontWeight.w600,
+            color: struck ? AppColors.textSecondary : AppColors.textPrimary,
+          ),
+        ),
+        PriceText(
+          amount,
+          style: TextStyle(
+            fontSize: struck ? 12 : 15,
+            fontWeight: FontWeight.bold,
+            color: struck ? AppColors.textSecondary : AppColors.success,
+            decoration: struck ? TextDecoration.lineThrough : null,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -852,7 +918,11 @@ class _Chip extends StatelessWidget {
 
 class _ProofPickerSheet extends StatefulWidget {
   final PackageModel package;
-  final void Function(PlatformFile? file, int? promotionGrantId) onConfirm;
+  final void Function(
+    PlatformFile? file,
+    int? promotionGrantId,
+    String? paymentMethod,
+  ) onConfirm;
 
   const _ProofPickerSheet({required this.package, required this.onConfirm});
 
@@ -864,13 +934,18 @@ class _ProofPickerSheetState extends State<_ProofPickerSheet> {
   PlatformFile? _file;
   int? _selectedGrantId;
   UserPromotionGrantModel? _selectedGrant;
+  String? _paymentMethod;
+  bool _paymentMethodsAvailable = false;
+
+  bool get _canConfirm =>
+      _file != null && (!_paymentMethodsAvailable || _paymentMethod != null);
 
   Future<void> _pick() async {
     final file = await FileSourceSheet.show(
       context,
       allowedExtensions: ['jpg', 'jpeg', 'png', 'pdf'],
     );
-    if (file != null) setState(() => _file = file);
+    if (file != null && mounted) setState(() => _file = file);
   }
 
   @override
@@ -884,7 +959,8 @@ class _ProofPickerSheetState extends State<_ProofPickerSheet> {
         20,
         20 + MediaQuery.of(context).viewInsets.bottom,
       ),
-      child: Column(
+      child: SingleChildScrollView(
+        child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -950,6 +1026,13 @@ class _ProofPickerSheetState extends State<_ProofPickerSheet> {
             ),
           ),
           SizedBox(height: 16),
+          PlatformPaymentMethodPicker(
+            selected: _paymentMethod,
+            onSelected: (v) => setState(() => _paymentMethod = v),
+            onAvailabilityResolved: (available) {
+              if (mounted) setState(() => _paymentMethodsAvailable = available);
+            },
+          ),
           Text(
             AppLocalizations.of(context).paymentProofTitle,
             style: TextStyle(
@@ -1004,7 +1087,13 @@ class _ProofPickerSheetState extends State<_ProofPickerSheet> {
             width: double.infinity,
             height: 48,
             child: ElevatedButton(
-              onPressed: () => widget.onConfirm(_file, _selectedGrantId),
+              onPressed: _canConfirm
+                  ? () => widget.onConfirm(
+                        _file,
+                        _selectedGrantId,
+                        _paymentMethod,
+                      )
+                  : null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
@@ -1020,6 +1109,7 @@ class _ProofPickerSheetState extends State<_ProofPickerSheet> {
             ),
           ),
         ],
+        ),
       ),
     );
   }

@@ -283,6 +283,7 @@ class FakeRacesRepository implements RacesRepository {
   Future<Either<Failure, RaceResultPage>> getRaceResults(
     int raceId, {
     int page = 1,
+    String? competitorName,
   }) =>
       throw UnimplementedError();
 

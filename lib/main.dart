@@ -40,8 +40,19 @@ void main() async {
   // main() forever on web, since runApp() below never gets a chance to run.
   if (!kIsWeb) {
     await LocalNotificationService.initialize();
-    await PermissionService.requestStartupPermissions();
-    await LocalNotificationService.requestPermission();
+    // Ask for permissions only after the first frame is on screen. Awaiting
+    // them before runApp() left nothing drawn behind the OS dialog (a black
+    // window in dark mode), and if the activity was recreated or the user
+    // left mid-dialog the request never completed, so the app stayed black.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      try {
+        await PermissionService.requestStartupPermissions();
+        await LocalNotificationService.requestPermission();
+      } catch (_) {
+        // A failed startup prompt must never block the app; each feature
+        // re-asks through PermissionService.ensure* when it needs access.
+      }
+    });
   }
 
   // Redirect to auth when a 401 is received from any API call. Explains the
