@@ -8,6 +8,9 @@ class UserModel extends Equatable {
   final String accessToken;
   final String refreshToken;
   final String? avatarUrl;
+  /// Read-only "browse as guest" session — every write is rejected by the
+  /// backend with code `guest_restricted`.
+  final bool isGuest;
 
   const UserModel({
     required this.id,
@@ -17,6 +20,7 @@ class UserModel extends Equatable {
     required this.accessToken,
     required this.refreshToken,
     this.avatarUrl,
+    this.isGuest = false,
   });
 
   bool get isSeller => profileType == 'Seller';
@@ -30,6 +34,7 @@ class UserModel extends Equatable {
     String? accessToken,
     String? refreshToken,
     String? avatarUrl,
+    bool? isGuest,
   }) =>
       UserModel(
         id: id ?? this.id,
@@ -39,9 +44,19 @@ class UserModel extends Equatable {
         accessToken: accessToken ?? this.accessToken,
         refreshToken: refreshToken ?? this.refreshToken,
         avatarUrl: avatarUrl ?? this.avatarUrl,
+        isGuest: isGuest ?? this.isGuest,
       );
 
   @override
   List<Object?> get props =>
-      [id, phoneNumber, profileType, profileId, accessToken, refreshToken, avatarUrl];
+      [
+        id,
+        phoneNumber,
+        profileType,
+        profileId,
+        accessToken,
+        refreshToken,
+        avatarUrl,
+        isGuest,
+      ];
 }

@@ -8192,4 +8192,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deleteAccountContinue => 'متابعة';
+
+  @override
+  String get browseAsGuest => 'تصفح كضيف';
+
+  @override
+  String get guestRestrictedTitle => 'سجّل حساب للمتابعة';
+
+  @override
+  String get guestRestrictedBody =>
+      'أنت تتصفح كضيف. لإتمام هذا الإجراء (المزايدة، الشراء، المحادثة أو إضافة طيور) يجب إنشاء حساب أو تسجيل الدخول.';
+
+  @override
+  String get guestSignUpOrLogin => 'تسجيل الدخول / إنشاء حساب';
+
+  @override
+  String get guestNotNow => 'ليس الآن';
+
+  @override
+  String get guestName => 'ضيف';
 }

@@ -6273,5 +6273,11 @@
   "noEarnRulesYet": "لا توجد طرق لكسب النقاط متاحة حالياً.",
   "deleteAccount": "حذف الحساب",
   "deleteAccountConfirm": "سيتم فتح صفحة طلب حذف الحساب. ستحتاج إلى رقم هاتفك وكلمة المرور لتأكيد الطلب، ويتم حذف الحساب وبياناتك الشخصية نهائيًا خلال 30 يومًا.",
-  "deleteAccountContinue": "متابعة"
+  "deleteAccountContinue": "متابعة",
+  "browseAsGuest": "تصفح كضيف",
+  "guestRestrictedTitle": "سجّل حساب للمتابعة",
+  "guestRestrictedBody": "أنت تتصفح كضيف. لإتمام هذا الإجراء (المزايدة، الشراء، المحادثة أو إضافة طيور) يجب إنشاء حساب أو تسجيل الدخول.",
+  "guestSignUpOrLogin": "تسجيل الدخول / إنشاء حساب",
+  "guestNotNow": "ليس الآن",
+  "guestName": "ضيف"
 }

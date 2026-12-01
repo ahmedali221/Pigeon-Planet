@@ -24,6 +24,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       super(const AuthInitial()) {
     on<AuthCheckRequested>(_onCheck);
     on<AuthLoginRequested>(_onLogin);
+    on<AuthGuestLoginRequested>(_onGuestLogin);
     on<AuthRegisterPersonalRequested>(_onRegisterPersonal);
     on<AuthRegisterProviderRequested>(_onRegisterProvider);
     on<AuthSwitchProfileRequested>(_onSwitchProfile);
@@ -64,6 +65,19 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       phoneNumber: event.phoneNumber,
       password: event.password,
     );
+    result.fold(
+      (failure) => emit(AuthFailure(failure.message)),
+      (user) => emit(AuthSuccess(user)),
+    );
+  }
+
+  Future<void> _onGuestLogin(
+    AuthGuestLoginRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    if (state is AuthLoading) return;
+    emit(const AuthLoading());
+    final result = await _repository.loginAsGuest();
     result.fold(
       (failure) => emit(AuthFailure(failure.message)),
       (user) => emit(AuthSuccess(user)),

@@ -4913,5 +4913,11 @@
   "noEarnRulesYet": "No ways to earn points are available right now.",
   "deleteAccount": "Delete account",
   "deleteAccountConfirm": "The account deletion request page will open. You will need your phone number and password to confirm. Your account and personal data are permanently deleted within 30 days.",
-  "deleteAccountContinue": "Continue"
+  "deleteAccountContinue": "Continue",
+  "browseAsGuest": "Browse as guest",
+  "guestRestrictedTitle": "Create an account to continue",
+  "guestRestrictedBody": "You are browsing as a guest. To do this (bid, buy, chat or list birds) you need to create an account or log in.",
+  "guestSignUpOrLogin": "Log in / Create account",
+  "guestNotNow": "Not now",
+  "guestName": "Guest"
 }

@@ -99,8 +99,12 @@ class HomeDrawer extends StatelessWidget {
             ),
           ),
           Divider(height: 1),
-          _LogoutTile(),
-          const _DeleteAccountTile(),
+          if (authUser?.isGuest ?? false)
+            const _GuestSignInTile()
+          else ...[
+            _LogoutTile(),
+            const _DeleteAccountTile(),
+          ],
           const _DrawerFooter(),
           SizedBox(height: 12),
         ],
@@ -245,6 +249,8 @@ class _DrawerHeader extends StatelessWidget {
                       ? (sellerNickname?.isNotEmpty == true
                             ? sellerNickname!
                             : AppLocalizations.of(context).sellerRole)
+                      : (authUser?.isGuest ?? false)
+                      ? AppLocalizations.of(context).guestName
                       : AppLocalizations.of(context).buyerRole,
                   style: TextStyle(
                     color: Colors.white,
@@ -938,6 +944,27 @@ class _LogoutTile extends StatelessWidget {
             ],
           ),
         );
+      },
+    );
+  }
+}
+
+/// Guest (browse-only) session: ends it and returns to the welcome screen
+/// so the user can log in or create an account.
+class _GuestSignInTile extends StatelessWidget {
+  const _GuestSignInTile();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: const Icon(Icons.login_rounded, color: AppColors.primary, size: 24),
+      title: Text(
+        AppLocalizations.of(context).guestSignUpOrLogin,
+        style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600),
+      ),
+      onTap: () {
+        Navigator.pop(context);
+        context.read<AuthBloc>().add(AuthLogoutRequested());
       },
     );
   }

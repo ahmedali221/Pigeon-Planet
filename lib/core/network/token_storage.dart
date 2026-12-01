@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -53,6 +55,7 @@ class TokenStorage {
   static const _refreshKey = 'refresh_token';
   static const _countryKey = 'customer_country';
   static const _currencyKey = 'customer_currency';
+  static const _guestDeviceKey = 'guest_device_id';
 
   final _KeyValueStore _storage;
 
@@ -106,5 +109,19 @@ class TokenStorage {
       _storage.delete(_countryKey),
       _storage.delete(_currencyKey),
     ]);
+  }
+
+  /// Stable per-install id so the backend reuses the same guest account
+  /// instead of creating a new one on every "browse as guest" tap.
+  Future<String> getOrCreateGuestDeviceId() async {
+    final existing = await _storage.read(_guestDeviceKey);
+    if (existing != null && existing.isNotEmpty) return existing;
+    final random = Random.secure();
+    final id = List.generate(
+      32,
+      (_) => random.nextInt(16).toRadixString(16),
+    ).join();
+    await _storage.write(_guestDeviceKey, id);
+    return id;
   }
 }

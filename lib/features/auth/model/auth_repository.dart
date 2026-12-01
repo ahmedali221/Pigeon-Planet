@@ -8,6 +8,8 @@ abstract class AuthRepository {
     required String password,
   });
 
+  Future<Either<Failure, UserModel>> loginAsGuest();
+
   Future<Either<Failure, UserModel>> registerPersonal({
     required String phoneNumber,
     required String password,

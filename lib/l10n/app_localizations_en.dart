@@ -8315,4 +8315,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountContinue => 'Continue';
+
+  @override
+  String get browseAsGuest => 'Browse as guest';
+
+  @override
+  String get guestRestrictedTitle => 'Create an account to continue';
+
+  @override
+  String get guestRestrictedBody =>
+      'You are browsing as a guest. To do this (bid, buy, chat or list birds) you need to create an account or log in.';
+
+  @override
+  String get guestSignUpOrLogin => 'Log in / Create account';
+
+  @override
+  String get guestNotNow => 'Not now';
+
+  @override
+  String get guestName => 'Guest';
 }

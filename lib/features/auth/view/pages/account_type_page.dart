@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/legal_links.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../viewmodel/auth_bloc.dart';
 import 'login_page.dart';
 import 'register_personal_page.dart';
 import 'register_provider_page.dart';
@@ -124,6 +126,11 @@ class AccountTypePage extends StatelessWidget {
                     ),
                   ),
 
+                  const SizedBox(height: 12),
+
+                  // Browse without an account (App Store guideline 5.1.1(v))
+                  const _GuestBrowseButton(),
+
                   const SizedBox(height: 28),
 
                   // Footer
@@ -134,6 +141,63 @@ class AccountTypePage extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+// ── Browse as guest ───────────────────────────────────────────────────────
+class _GuestBrowseButton extends StatefulWidget {
+  const _GuestBrowseButton();
+
+  @override
+  State<_GuestBrowseButton> createState() => _GuestBrowseButtonState();
+}
+
+class _GuestBrowseButtonState extends State<_GuestBrowseButton> {
+  bool _requested = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return BlocConsumer<AuthBloc, AuthState>(
+      listenWhen: (_, state) => _requested && state is AuthFailure,
+      listener: (context, state) {
+        _requested = false;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text((state as AuthFailure).message)),
+        );
+      },
+      buildWhen: (previous, current) =>
+          (previous is AuthLoading) != (current is AuthLoading),
+      builder: (context, state) {
+        final loading = _requested && state is AuthLoading;
+        return SizedBox(
+          width: double.infinity,
+          height: 52,
+          child: OutlinedButton(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.primary,
+              side: const BorderSide(color: AppColors.primary),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            onPressed: loading
+                ? null
+                : () {
+                    setState(() => _requested = true);
+                    context.read<AuthBloc>().add(const AuthGuestLoginRequested());
+                  },
+            child: loading
+                ? const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Text(l.browseAsGuest),
+          ),
+        );
+      },
     );
   }
 }

@@ -24,6 +24,13 @@ class DioClient {
       StreamController<void>.broadcast();
   Stream<void> get onUnauthorized => _unauthorizedController.stream;
 
+  /// Fires when a read-only guest session hits an account-only action
+  /// (backend 403 with code `guest_restricted`); the app root listens and
+  /// offers sign-up / log-in.
+  final StreamController<void> _guestRestrictedController =
+      StreamController<void>.broadcast();
+  Stream<void> get onGuestRestricted => _guestRestrictedController.stream;
+
   DioClient(this._tokenStorage) {
     _dio = Dio(
       BaseOptions(
@@ -113,7 +120,16 @@ class DioClient {
       return;
     }
 
+    if (_isGuestRestricted(error)) {
+      _guestRestrictedController.add(null);
+    }
     handler.reject(_mapError(error));
+  }
+
+  static bool _isGuestRestricted(DioException error) {
+    if (error.response?.statusCode != 403) return false;
+    final data = error.response?.data;
+    return data is Map && data['code'] == 'guest_restricted';
   }
 
   /// Runs the token-refresh flow, sharing the same `_isRefreshing`/

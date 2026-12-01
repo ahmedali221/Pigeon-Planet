@@ -35,6 +35,18 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<Either<Failure, UserModel>> loginAsGuest() async {
+    try {
+      return Right(await remoteDataSource.loginAsGuest());
+    } on ApiException catch (e) {
+      return Left(_mapApiException(e));
+    } catch (e, st) {
+      dev.log('guest login error', error: e, stackTrace: st, name: 'AuthRepo');
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
   Future<Either<Failure, UserModel>> registerPersonal({
     required String phoneNumber,
     required String password,

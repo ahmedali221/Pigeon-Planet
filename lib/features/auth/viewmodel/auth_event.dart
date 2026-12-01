@@ -21,6 +21,11 @@ class AuthLoginRequested extends AuthEvent {
   List<Object?> get props => [phoneNumber, password];
 }
 
+/// "Browse as guest" from the welcome screen.
+class AuthGuestLoginRequested extends AuthEvent {
+  const AuthGuestLoginRequested();
+}
+
 class AuthRegisterPersonalRequested extends AuthEvent {
   final String phoneNumber;
   final String password;

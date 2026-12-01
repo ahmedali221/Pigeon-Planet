@@ -15283,6 +15283,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'متابعة'**
   String get deleteAccountContinue;
+
+  /// No description provided for @browseAsGuest.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفح كضيف'**
+  String get browseAsGuest;
+
+  /// No description provided for @guestRestrictedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل حساب للمتابعة'**
+  String get guestRestrictedTitle;
+
+  /// No description provided for @guestRestrictedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنت تتصفح كضيف. لإتمام هذا الإجراء (المزايدة، الشراء، المحادثة أو إضافة طيور) يجب إنشاء حساب أو تسجيل الدخول.'**
+  String get guestRestrictedBody;
+
+  /// No description provided for @guestSignUpOrLogin.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول / إنشاء حساب'**
+  String get guestSignUpOrLogin;
+
+  /// No description provided for @guestNotNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليس الآن'**
+  String get guestNotNow;
+
+  /// No description provided for @guestName.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف'**
+  String get guestName;
 }
 
 class _AppLocalizationsDelegate

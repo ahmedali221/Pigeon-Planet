@@ -9,6 +9,7 @@ import 'package:timezone/data/latest_all.dart' as tz_data;
 
 import 'core/di/injection.dart';
 import 'core/router/app_router.dart';
+import 'core/widgets/guest_signup_dialog.dart';
 import 'core/theme/app_theme.dart';
 import 'core/locale/locale_service.dart';
 import 'l10n/app_localizations.dart';
@@ -66,6 +67,9 @@ void main() async {
     );
     sl<AuthBloc>().add(const AuthLogoutRequested());
   });
+
+  // Guest (browse-only) session hit an account-only action.
+  sl<DioClient>().onGuestRestricted.listen((_) => GuestSignupDialog.show());
 
   runApp(
     DevicePreview(

@@ -54,6 +54,31 @@ class RealAuthRemoteDataSource implements AuthRemoteDataSource {
       accessToken: access,
       refreshToken: refresh,
       avatarUrl: avatarUrl,
+      isGuest: payload['is_guest'] == true,
+    );
+  }
+
+  @override
+  Future<UserModel> loginAsGuest() async {
+    final deviceId = await _tokenStorage.getOrCreateGuestDeviceId();
+    final response = await _dio.post(
+      ApiConstants.guestLogin,
+      data: {'device_id': deviceId},
+    );
+
+    final access = response.data['access'] as String;
+    final refresh = response.data['refresh'] as String;
+    await _tokenStorage.saveTokens(access: access, refresh: refresh);
+
+    final payload = DioClient.decodeJwtPayload(access);
+    return UserModel(
+      id: payload['user_id'] as int? ?? 0,
+      phoneNumber: '',
+      profileType: payload['profile'] as String? ?? 'Customer',
+      profileId: payload['profile_id'] as int?,
+      accessToken: access,
+      refreshToken: refresh,
+      isGuest: true,
     );
   }
 
@@ -233,6 +258,7 @@ class RealAuthRemoteDataSource implements AuthRemoteDataSource {
       accessToken: access,
       refreshToken: refresh,
       avatarUrl: _avatarUrlFrom(payload),
+      isGuest: payload['is_guest'] == true,
     );
   }
 

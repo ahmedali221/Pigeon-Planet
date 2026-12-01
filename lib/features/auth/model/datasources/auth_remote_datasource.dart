@@ -7,6 +7,9 @@ abstract class AuthRemoteDataSource {
     required String password,
   });
 
+  /// Read-only guest session (App Store guideline 5.1.1(v)).
+  Future<UserModel> loginAsGuest();
+
   Future<UserModel> registerPersonal({
     required String phoneNumber,
     required String password,
@@ -46,6 +49,19 @@ abstract class AuthRemoteDataSource {
 // ─────────────────────────────────────────────
 class DemoAuthRemoteDataSource implements AuthRemoteDataSource {
   static const _fakeDelay = Duration(milliseconds: 1200);
+
+  @override
+  Future<UserModel> loginAsGuest() async {
+    await Future.delayed(_fakeDelay);
+    return const UserModel(
+      id: 0,
+      phoneNumber: '',
+      profileType: 'Customer',
+      accessToken: 'demo_guest_access',
+      refreshToken: 'demo_guest_refresh',
+      isGuest: true,
+    );
+  }
 
   @override
   Future<UserModel> login({

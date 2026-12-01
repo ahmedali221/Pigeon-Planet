@@ -11,6 +11,7 @@ class ApiConstants {
 
   // ── Auth ──────────────────────────────────────────────────────────────────
   static const String login = '/auth/login/';
+  static const String guestLogin = '/auth/guest/';
   static const String registerCustomer = '/auth/register/customer/';
   static const String registerSeller = '/auth/register/seller/';
   static const String tokenRefresh = '/auth/token/refresh/';
