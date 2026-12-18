@@ -6,10 +6,7 @@ import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 /// Opens [TitleColorDialog] and returns the chosen color, or null if the
 /// user dismissed it without picking one.
-Future<Color?> pickPedigreeTitleColor(
-  BuildContext context,
-  Color current,
-) {
+Future<Color?> pickPedigreeTitleColor(BuildContext context, Color current) {
   return showDialog<Color>(
     context: context,
     builder: (_) => TitleColorDialog(current: current),
@@ -62,7 +59,9 @@ class _TitleColorDialogState extends State<TitleColorDialog> {
                   color: color,
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: isSelected ? AppColors.textPrimary : AppColors.border,
+                    color: isSelected
+                        ? AppColors.textPrimary
+                        : AppColors.border,
                     width: isSelected ? 3 : 1,
                   ),
                 ),

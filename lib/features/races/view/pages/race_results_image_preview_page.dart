@@ -23,10 +23,12 @@ class RaceResultsImagePreviewPage extends StatefulWidget {
   final String fileName;
 
   @override
-  State<RaceResultsImagePreviewPage> createState() => _RaceResultsImagePreviewPageState();
+  State<RaceResultsImagePreviewPage> createState() =>
+      _RaceResultsImagePreviewPageState();
 }
 
-class _RaceResultsImagePreviewPageState extends State<RaceResultsImagePreviewPage> {
+class _RaceResultsImagePreviewPageState
+    extends State<RaceResultsImagePreviewPage> {
   bool _busy = false;
 
   Future<void> _save() async {
@@ -82,13 +84,14 @@ class _RaceResultsImagePreviewPageState extends State<RaceResultsImagePreviewPag
     return Scaffold(
       backgroundColor: AppColors.pageBackground,
       appBar: PPWAppBar(
-        title: localizedText(ar: 'معاينة قبل الحفظ', en: 'Preview before saving'),
+        title: localizedText(
+          ar: 'معاينة قبل الحفظ',
+          en: 'Preview before saving',
+        ),
       ),
       body: InteractiveViewer(
         maxScale: 4,
-        child: Center(
-          child: Image.memory(widget.bytes),
-        ),
+        child: Center(child: Image.memory(widget.bytes)),
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(

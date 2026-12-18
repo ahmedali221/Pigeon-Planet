@@ -1,3 +1,4 @@
+import '../../../app_ads/view/widgets/popup_ad_host.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -34,6 +35,7 @@ import '../../../lucky_wheel/view/pages/lucky_wheel_page.dart';
 import '../../../seller_products/view/pages/seller_products_page.dart';
 import '../../../subscription/view/pages/packages_page.dart';
 
+import '../../../referrals/view/widgets/invite_campaign_card.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/utils/auction_labels.dart';
 import '../../../../core/locale/localized_text.dart';
@@ -404,208 +406,219 @@ class _HomeViewState extends State<_HomeView> {
                     sellerNickname: homeState.sellerSummary?.nickname,
                     isPending: homeState.isProfilePending,
                   ),
-                  body: SafeArea(
-                    child: Stack(
-                      children: [
-                        Positioned.fill(
-                          child: Column(
-                            children: [
-                              HomeTopBar(
-                                avatarUrl: authUser?.avatarUrl,
-                                unreadCount:
-                                    homeState.unreadNotificationCount +
-                                    chatUnread,
-                                showCart: !isSeller,
-                                showNotifications: true,
-                                onNotificationsPressed: () => Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => NotificationsPage(),
-                                  ),
-                                ),
-                                onCartPressed: () {
-                                  final cartBloc = context.read<CartBloc>();
-                                  // Cart is loaded on demand here rather than
-                                  // eagerly at Home mount — this is the only
-                                  // moment it's actually needed.
-                                  if (cartBloc.state.status ==
-                                      CartStatus.initial) {
-                                    cartBloc.add(const CartStarted());
-                                  }
-                                  Navigator.push(
+                  body: PopupAdHost(
+                    screen: 'home',
+                    child: SafeArea(
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: Column(
+                              children: [
+                                HomeTopBar(
+                                  avatarUrl: authUser?.avatarUrl,
+                                  unreadCount:
+                                      homeState.unreadNotificationCount +
+                                      chatUnread,
+                                  showCart: !isSeller,
+                                  showNotifications: true,
+                                  onNotificationsPressed: () => Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (_) => BlocProvider.value(
-                                        value: cartBloc,
-                                        child: CartPage(),
-                                      ),
+                                      builder: (_) => NotificationsPage(),
                                     ),
-                                  );
-                                },
-                                onMenuPressed: () =>
-                                    _scaffoldKey.currentState?.openEndDrawer(),
-                                onAvatarTap: () async {
-                                  final profileType =
-                                      (authUser?.isSeller ?? false)
-                                      ? 'Seller'
-                                      : 'Customer';
-                                  await Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => BlocProvider(
-                                        create: (_) => sl<ProfileBloc>()
-                                          ..add(ProfileStarted(profileType)),
-                                        child: ProfilePage(
-                                          unreadNotificationCount:
-                                              homeState.unreadNotificationCount,
+                                  ),
+                                  onCartPressed: () {
+                                    final cartBloc = context.read<CartBloc>();
+                                    // Cart is loaded on demand here rather than
+                                    // eagerly at Home mount — this is the only
+                                    // moment it's actually needed.
+                                    if (cartBloc.state.status ==
+                                        CartStatus.initial) {
+                                      cartBloc.add(const CartStarted());
+                                    }
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => BlocProvider.value(
+                                          value: cartBloc,
+                                          child: CartPage(),
                                         ),
                                       ),
-                                    ),
-                                  );
-                                  // Profile hosts the badges preview, which
-                                  // can spend points (badge purchase) — the
-                                  // Home FAB/balance would otherwise keep
-                                  // showing the pre-purchase total. Only the
-                                  // points/summary can have changed here, so
-                                  // a scoped refresh avoids re-fetching all
-                                  // 7+ other homepage sections.
-                                  if (context.mounted) {
-                                    context.read<HomeBloc>().add(
-                                      HomePointsRefreshRequested(
-                                        isSeller: isSeller,
-                                      ),
-                                    );
-                                  }
-                                },
-                              ),
-                              HomeAccountRow(
-                                isServiceProvider: isSeller,
-                                isProfileSwitching: isProfileSwitching,
-                                onToggle: (wantSeller) {
-                                  if (isProfileSwitching || authUser == null) {
-                                    return;
-                                  }
-                                  if (wantSeller && authUser.isSeller) return;
-                                  if (!wantSeller && authUser.isCustomer) {
-                                    return;
-                                  }
-                                  if (wantSeller) {
-                                    context.read<AuthBloc>().add(
-                                      AuthBecomeSellerRequested(),
-                                    );
-                                  } else {
-                                    context.read<AuthBloc>().add(
-                                      const AuthSwitchProfileRequested(
-                                        newProfile: 'Customer',
-                                      ),
-                                    );
-                                  }
-                                },
-                              ),
-                              const WelcomeTapeBar(),
-                              Expanded(
-                                child: RefreshIndicator(
-                                  onRefresh: () async {
-                                    context.read<HomeBloc>().add(
-                                      HomeRefreshRequested(isSeller: isSeller),
                                     );
                                   },
-                                  child: SingleChildScrollView(
-                                    physics:
-                                        const AlwaysScrollableScrollPhysics(),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        if (homeState.isProfilePending)
-                                          PendingApprovalBanner(
-                                            message: localizedText(
-                                              ar:
-                                                  'حسابك قيد مراجعة الإدارة حاليًا. يمكنك تسجيل الدخول ومشاهدة الرئيسية، لكن الإجراءات الأخرى (كالمزايدة أو إضافة عناصر) لن تكون متاحة إلا بعد التفعيل. يمكنك تقديم شكوى إذا استغرق الأمر وقتًا طويلًا.',
-                                              en:
-                                                  'Your account is pending admin approval. You can log in and browse Home, but other actions (bidding, listing items, etc.) unlock after activation. You can submit a complaint if this is taking too long.',
-                                            ),
-                                            actionLabel: localizedText(
-                                              ar: 'تقديم شكوى',
-                                              en: 'Submit a complaint',
-                                            ),
-                                            onActionPressed: () =>
-                                                Navigator.push(
-                                              context,
-                                              MaterialPageRoute(
-                                                builder: (_) =>
-                                                    const AccountApprovalComplaintPage(),
+                                  onMenuPressed: () => _scaffoldKey.currentState
+                                      ?.openEndDrawer(),
+                                  onAvatarTap: () async {
+                                    final profileType =
+                                        (authUser?.isSeller ?? false)
+                                        ? 'Seller'
+                                        : 'Customer';
+                                    await Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => BlocProvider(
+                                          create: (_) => sl<ProfileBloc>()
+                                            ..add(ProfileStarted(profileType)),
+                                          child: ProfilePage(
+                                            unreadNotificationCount: homeState
+                                                .unreadNotificationCount,
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                    // Profile hosts the badges preview, which
+                                    // can spend points (badge purchase) — the
+                                    // Home FAB/balance would otherwise keep
+                                    // showing the pre-purchase total. Only the
+                                    // points/summary can have changed here, so
+                                    // a scoped refresh avoids re-fetching all
+                                    // 7+ other homepage sections.
+                                    if (context.mounted) {
+                                      context.read<HomeBloc>().add(
+                                        HomePointsRefreshRequested(
+                                          isSeller: isSeller,
+                                        ),
+                                      );
+                                    }
+                                  },
+                                ),
+                                HomeAccountRow(
+                                  isServiceProvider: isSeller,
+                                  isProfileSwitching: isProfileSwitching,
+                                  onToggle: (wantSeller) {
+                                    if (isProfileSwitching ||
+                                        authUser == null) {
+                                      return;
+                                    }
+                                    if (wantSeller && authUser.isSeller) return;
+                                    if (!wantSeller && authUser.isCustomer) {
+                                      return;
+                                    }
+                                    if (wantSeller) {
+                                      context.read<AuthBloc>().add(
+                                        AuthBecomeSellerRequested(),
+                                      );
+                                    } else {
+                                      context.read<AuthBloc>().add(
+                                        const AuthSwitchProfileRequested(
+                                          newProfile: 'Customer',
+                                        ),
+                                      );
+                                    }
+                                  },
+                                ),
+                                const WelcomeTapeBar(),
+                                Expanded(
+                                  child: RefreshIndicator(
+                                    onRefresh: () async {
+                                      context.read<HomeBloc>().add(
+                                        HomeRefreshRequested(
+                                          isSeller: isSeller,
+                                        ),
+                                      );
+                                    },
+                                    child: SingleChildScrollView(
+                                      physics:
+                                          const AlwaysScrollableScrollPhysics(),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          if (homeState.isProfilePending)
+                                            PendingApprovalBanner(
+                                              message: localizedText(
+                                                ar: 'حسابك قيد مراجعة الإدارة حاليًا. يمكنك تسجيل الدخول ومشاهدة الرئيسية، لكن الإجراءات الأخرى (كالمزايدة أو إضافة عناصر) لن تكون متاحة إلا بعد التفعيل. يمكنك تقديم شكوى إذا استغرق الأمر وقتًا طويلًا.',
+                                                en: 'Your account is pending admin approval. You can log in and browse Home, but other actions (bidding, listing items, etc.) unlock after activation. You can submit a complaint if this is taking too long.',
+                                              ),
+                                              actionLabel: localizedText(
+                                                ar: 'تقديم شكوى',
+                                                en: 'Submit a complaint',
+                                              ),
+                                              onActionPressed: () => Navigator.push(
+                                                context,
+                                                MaterialPageRoute(
+                                                  builder: (_) =>
+                                                      const AccountApprovalComplaintPage(),
+                                                ),
                                               ),
                                             ),
+                                          InviteCampaignSection(
+                                            key: ValueKey(
+                                              isSeller
+                                                  ? 'invite-seller'
+                                                  : 'invite-customer',
+                                            ),
                                           ),
-                                        if (!isSeller)
-                                          CustomerHomeBody(
-                                            homeState: homeState,
-                                            activeAuctions: activeAuctions,
-                                            endingSoon: endingSoon,
-                                            announcementBanners:
-                                                announcementBanners,
-                                            onAuctionStatusChanged: () =>
-                                                _scheduleAutoRefresh(context),
-                                          ),
-                                        if (isSeller)
-                                          SellerHomeBody(
-                                            homeState: homeState,
-                                            myAuctions: myAuctions,
-                                            announcementBanners:
-                                                announcementBanners,
-                                            activeProfileId: authUser?.profileId,
-                                          ),
-                                        const SizedBox(height: 90),
-                                      ],
+                                          if (!isSeller)
+                                            CustomerHomeBody(
+                                              homeState: homeState,
+                                              activeAuctions: activeAuctions,
+                                              endingSoon: endingSoon,
+                                              announcementBanners:
+                                                  announcementBanners,
+                                              onAuctionStatusChanged: () =>
+                                                  _scheduleAutoRefresh(context),
+                                            ),
+                                          if (isSeller)
+                                            SellerHomeBody(
+                                              homeState: homeState,
+                                              myAuctions: myAuctions,
+                                              announcementBanners:
+                                                  announcementBanners,
+                                              activeProfileId:
+                                                  authUser?.profileId,
+                                            ),
+                                          const SizedBox(height: 90),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                        // Add button pinned at bottom center (sellers only,
-                        // hidden while pending — every add flow it opens
-                        // would just 403 on submit until the account is
-                        // activated).
-                        if (isSeller && !homeState.isProfilePending)
-                          Positioned(
-                            bottom: 16,
-                            left: 0,
-                            right: 0,
-                            child: Center(
-                              child: FloatingActionButton(
-                                heroTag: 'fab_add',
-                                onPressed: () => _showSellerAddSheet(context),
-                                backgroundColor: AppColors.primary,
-                                shape: CircleBorder(),
-                                child: Icon(
-                                  Icons.add_rounded,
-                                  color: Colors.white,
-                                  size: 28,
+                          // Add button pinned at bottom center (sellers only,
+                          // hidden while pending — every add flow it opens
+                          // would just 403 on submit until the account is
+                          // activated).
+                          if (isSeller && !homeState.isProfilePending)
+                            Positioned(
+                              bottom: 16,
+                              left: 0,
+                              right: 0,
+                              child: Center(
+                                child: FloatingActionButton(
+                                  heroTag: 'fab_add',
+                                  onPressed: () => _showSellerAddSheet(context),
+                                  backgroundColor: AppColors.primary,
+                                  shape: CircleBorder(),
+                                  child: Icon(
+                                    Icons.add_rounded,
+                                    color: Colors.white,
+                                    size: 28,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        // Lucky wheel floating icon — left side (hidden
-                        // while pending — backend blocks non-activated
-                        // profiles from spinning anyway).
-                        if (!homeState.isProfilePending)
-                          Positioned(
-                            bottom: 88,
-                            left: 16,
-                            child: _WheelFloatingIcon(
-                              onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) =>
-                                      LuckyWheelPage(isSeller: isSeller),
+                          // Lucky wheel floating icon — left side (hidden
+                          // while pending — backend blocks non-activated
+                          // profiles from spinning anyway).
+                          if (!homeState.isProfilePending)
+                            Positioned(
+                              bottom: 88,
+                              left: 16,
+                              child: _WheelFloatingIcon(
+                                onTap: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        LuckyWheelPage(isSeller: isSeller),
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                   floatingActionButton: FloatingActionButton(

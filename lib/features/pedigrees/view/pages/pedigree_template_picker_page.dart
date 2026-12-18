@@ -651,9 +651,7 @@ class _PreviewEyeButton extends StatelessWidget {
           width: 72,
           height: 72,
           child: Icon(
-            expanded
-                ? Icons.visibility_off_rounded
-                : Icons.visibility_rounded,
+            expanded ? Icons.visibility_off_rounded : Icons.visibility_rounded,
             color: AppColors.primaryDark,
             size: 32,
           ),

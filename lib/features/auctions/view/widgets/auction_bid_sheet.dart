@@ -57,9 +57,8 @@ class _BidSheetState extends State<_BidSheet> {
   double _maxViewportHeight = 0;
   String? _validationError;
 
-  /// Per-bid payment-mode choice. Only relevant (and required) when the
-  /// auction is conditional — null forces the user to pick before they can
-  /// submit, matching "the user must select one of them to bid."
+  /// Per-bid payment-mode choice. Only relevant when the auction is
+  /// conditional, where it starts on the conditional (deposit) mode.
   String? _bidMode;
 
   bool get _needsModeChoice => widget.item.isConditional;
@@ -131,6 +130,10 @@ class _BidSheetState extends State<_BidSheet> {
   @override
   void initState() {
     super.initState();
+    // The seller made this auction conditional, so a deposit bid is the
+    // expected path: preselect it. The bidder can still switch to a normal
+    // (full-payment) bid with one tap.
+    if (widget.item.isConditional) _bidMode = BidMode.conditional;
     _currencyState = context.read<CurrencyCubit>().state;
     _canConvert =
         _currencyState.hasCurrency &&

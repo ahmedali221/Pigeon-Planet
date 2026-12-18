@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/di/injection.dart';
+import '../../../app_ads/viewmodel/ticker_messages_cubit.dart';
 import '../../../auth/viewmodel/auth_bloc.dart';
 import '../../../profile/viewmodel/display_name_cubit.dart';
 import 'home_welcome_tape.dart';
@@ -10,8 +12,19 @@ import 'home_welcome_tape.dart';
 /// display name from [AuthBloc] and [DisplayNameCubit] — place it as a fixed
 /// (non-scrolling) child directly under a page's app bar/header so it stays
 /// visible while the rest of the page scrolls.
-class WelcomeTapeBar extends StatelessWidget {
+class WelcomeTapeBar extends StatefulWidget {
   const WelcomeTapeBar({super.key});
+
+  @override
+  State<WelcomeTapeBar> createState() => _WelcomeTapeBarState();
+}
+
+class _WelcomeTapeBarState extends State<WelcomeTapeBar> {
+  @override
+  void initState() {
+    super.initState();
+    sl<TickerMessagesCubit>().ensureLoaded();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,9 +47,13 @@ class WelcomeTapeBar extends StatelessWidget {
                 : profileDisplayName?.trim().isNotEmpty == true
                 ? profileDisplayName!
                 : (user?.phoneNumber.trim() ?? '');
-            return HomeWelcomeTape(
-              displayName: displayName,
-              isSeller: isSeller,
+            return BlocBuilder<TickerMessagesCubit, List<String>>(
+              bloc: sl<TickerMessagesCubit>(),
+              builder: (context, customMessages) => HomeWelcomeTape(
+                displayName: displayName,
+                isSeller: isSeller,
+                customMessages: customMessages,
+              ),
             );
           },
         );

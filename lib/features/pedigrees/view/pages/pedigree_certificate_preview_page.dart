@@ -9,9 +9,11 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../../subscriptions/view/pages/my_subscription_page.dart';
 import '../../model/pedigree_export_file_name.dart';
+import '../../model/pedigree_report_background.dart';
 import '../../model/pedigree_report_payload.dart';
 import '../../model/pedigree_report_template.dart';
 import '../../viewmodel/pedigree_certificate_cubit.dart';
+import '../widgets/pedigree_background_sheet.dart';
 import '../widgets/pedigree_certificate.dart' show CertificateOwner;
 import '../widgets/pedigree_download_sheet.dart';
 import 'pedigree_generated_certificates_page.dart';
@@ -42,6 +44,16 @@ class PedigreeCertificatePreviewPage extends StatelessWidget {
   });
 
   void _runGenerate(PedigreeCertificateCubit cubit) {
+    // The preview cubit starts without a style state of its own; once the
+    // background sheet has been used it carries the current opacity, which
+    // must win over the (older) value the tree page handed in.
+    final opacity = cubit.state.styleValues[kPedigreeBackgroundOpacityKey];
+    final effectiveStyle = {...styleValues};
+    if (opacity == null) {
+      effectiveStyle.remove(kPedigreeBackgroundOpacityKey);
+    } else {
+      effectiveStyle[kPedigreeBackgroundOpacityKey] = opacity;
+    }
     cubit.generate(
       pdfId: template.pdfId,
       subjectBirdId: subjectBirdId,
@@ -50,7 +62,7 @@ class PedigreeCertificatePreviewPage extends StatelessWidget {
       owner: pedigreeOwnerPayload(owner),
       customization: pedigreeCustomizationPayload(birdImageUrl),
       templateName: template.displayTitle,
-      styleValues: styleValues,
+      styleValues: effectiveStyle,
     );
   }
 
@@ -59,6 +71,9 @@ class PedigreeCertificatePreviewPage extends StatelessWidget {
     return BlocProvider(
       create: (_) {
         final cubit = sl<PedigreeCertificateCubit>();
+        // Seeds the opacity from what the tree page already loaded, then
+        // loads the saved background image; the first render doesn't wait.
+        cubit.bindSubject(birdId: subjectBirdId, initialValues: styleValues);
         _runGenerate(cubit);
         return cubit;
       },
@@ -90,6 +105,12 @@ class _PreviewView extends StatelessWidget {
       context,
       MaterialPageRoute(builder: (_) => const MySubscriptionPage()),
     );
+  }
+
+  Future<void> _editBackground(BuildContext context) async {
+    final cubit = context.read<PedigreeCertificateCubit>();
+    final changed = await showPedigreeBackgroundSheet(context, cubit: cubit);
+    if (changed) onRetry(cubit);
   }
 
   Future<void> _save(
@@ -185,6 +206,18 @@ class _PreviewView extends StatelessWidget {
           appBar: PPWAppBar(
             title: template.displayTitle,
             showCartAction: false,
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.wallpaper_rounded),
+                tooltip: localizedText(
+                  ar: 'خلفية الشهادة',
+                  en: 'Certificate background',
+                ),
+                onPressed: state.generating
+                    ? null
+                    : () => _editBackground(context),
+              ),
+            ],
           ),
           body: _buildBody(context, state, bytes, fileName),
           bottomNavigationBar: bytes == null

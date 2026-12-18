@@ -131,6 +131,7 @@ import '../../features/referrals/model/datasources/referrals_remote_datasource.d
 import '../../features/referrals/model/datasources/real_referrals_remote_datasource.dart';
 import '../../features/referrals/model/referrals_repository.dart';
 import '../../features/referrals/model/referrals_repository_impl.dart';
+import '../../features/referrals/viewmodel/invite_campaign_cubit.dart';
 import '../../features/referrals/viewmodel/referrals_bloc.dart';
 import '../../features/transfers/model/datasources/transfers_remote_datasource.dart';
 import '../../features/transfers/model/datasources/real_transfers_remote_datasource.dart';
@@ -173,6 +174,10 @@ import '../network/notification_socket_service.dart';
 import '../network/token_storage.dart';
 import '../currency/currency_cubit.dart';
 import '../timezone/timezone_cubit.dart';
+import '../../features/app_ads/model/datasources/app_ads_remote_datasource.dart';
+import '../../features/app_ads/model/datasources/real_app_ads_remote_datasource.dart';
+import '../../features/app_ads/model/repositories/app_ads_repository.dart';
+import '../../features/app_ads/viewmodel/ticker_messages_cubit.dart';
 import '../currency/exchange_rates_remote_datasource.dart';
 import '../currency/exchange_rates_repository.dart';
 
@@ -340,6 +345,14 @@ void setupDependencies() {
     () => RealActivityRemoteDataSource(sl()),
   );
 
+  sl.registerLazySingleton<AppAdsRemoteDataSource>(
+    () => RealAppAdsRemoteDataSource(sl()),
+  );
+  sl.registerLazySingleton<AppAdsRepository>(() => AppAdsRepositoryImpl(sl()));
+  sl.registerLazySingleton(
+    () => TickerMessagesCubit(repository: sl(), authBloc: sl()),
+  );
+
   sl.registerLazySingleton<SellerHomeRemoteDataSource>(
     () => RealSellerHomeRemoteDataSource(sl()),
   );
@@ -482,6 +495,7 @@ void setupDependencies() {
     () => ReferralsRepositoryImpl(sl()),
   );
   sl.registerFactory(() => ReferralsBloc(repository: sl()));
+  sl.registerFactory(() => InviteCampaignCubit(repository: sl()));
 
   // ── Transfers ─────────────────────────────────────────────────────────────
   sl.registerLazySingleton<TransfersRemoteDataSource>(

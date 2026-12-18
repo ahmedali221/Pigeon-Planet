@@ -1,3 +1,4 @@
+import '../../../app_ads/view/widgets/popup_ad_host.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -61,29 +62,32 @@ class _ClocksViewState extends State<_ClocksView>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.pageBackground,
-      body: Column(
-        children: [
-          _ClocksHeader(
-            showFilter: _tabController.index == 0,
-            onFilterInStock: (val) => context.read<ClocksBloc>().add(
-              ClocksListLoaded(
-                search: _searchController.text,
-                inStockOnly: val,
+      body: PopupAdHost(
+        screen: 'clocks',
+        child: Column(
+          children: [
+            _ClocksHeader(
+              showFilter: _tabController.index == 0,
+              onFilterInStock: (val) => context.read<ClocksBloc>().add(
+                ClocksListLoaded(
+                  search: _searchController.text,
+                  inStockOnly: val,
+                ),
               ),
             ),
-          ),
-          _ClocksTabBar(controller: _tabController),
-          const WelcomeTapeBar(),
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                _ClocksTabContent(searchController: _searchController),
-                const _AgentsTabContent(),
-              ],
+            _ClocksTabBar(controller: _tabController),
+            const WelcomeTapeBar(),
+            Expanded(
+              child: TabBarView(
+                controller: _tabController,
+                children: [
+                  _ClocksTabContent(searchController: _searchController),
+                  const _AgentsTabContent(),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

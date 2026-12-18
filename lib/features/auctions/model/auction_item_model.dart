@@ -82,6 +82,10 @@ class AuctionItemModel {
   final DateTime? depositPaidAt;
   final DateTime? finalPaymentDueAt;
   final DateTime? depositForfeitedAt;
+
+  /// Instant auctions: `pending` while the seller must decide what to do
+  /// after the winner failed to pay (see UnpaidWinDecisionCard).
+  final String unpaidResolution;
   final double? remainingAmount;
   final DepositProofModel? depositProof;
   final bool isFavorited;
@@ -122,6 +126,7 @@ class AuctionItemModel {
     this.depositPaidAt,
     this.finalPaymentDueAt,
     this.depositForfeitedAt,
+    this.unpaidResolution = '',
     this.remainingAmount,
     this.depositProof,
     this.isFavorited = false,
@@ -144,6 +149,7 @@ class AuctionItemModel {
   bool get isAwaitingDeposit => status == 'awaiting_deposit';
   bool get isReserved => status == 'reserved';
   bool get isDepositForfeited => depositForfeitedAt != null;
+  bool get isUnpaidDecisionPending => unpaidResolution == 'pending';
   bool get isPaymentApproved => winnerPaymentStatus == 'approved';
   bool get isReceiptConfirmed => winnerPaymentReceiptConfirmedAt != null;
 
@@ -218,6 +224,7 @@ class AuctionItemModel {
       depositPaidAt: _date(json['deposit_paid_at']),
       finalPaymentDueAt: _date(json['final_payment_due_at']),
       depositForfeitedAt: _date(json['deposit_forfeited_at']),
+      unpaidResolution: json['unpaid_resolution']?.toString() ?? '',
       remainingAmount: _decimal(json['remaining_amount']),
       depositProof: proofJson != null
           ? DepositProofModel.fromJson(proofJson)
@@ -262,6 +269,7 @@ class AuctionItemModel {
     depositPaidAt: depositPaidAt,
     finalPaymentDueAt: finalPaymentDueAt,
     depositForfeitedAt: depositForfeitedAt,
+    unpaidResolution: unpaidResolution,
     remainingAmount: remainingAmount,
     depositProof: depositProof,
     isFavorited: value,
@@ -306,6 +314,7 @@ class AuctionItemModel {
     depositPaidAt: depositPaidAt,
     finalPaymentDueAt: finalPaymentDueAt,
     depositForfeitedAt: depositForfeitedAt,
+    unpaidResolution: unpaidResolution,
     remainingAmount: remainingAmount,
     depositProof: depositProof,
     isFavorited: isFavorited,
@@ -349,6 +358,7 @@ class AuctionItemModel {
     depositPaidAt: depositPaidAt,
     finalPaymentDueAt: finalPaymentDueAt,
     depositForfeitedAt: depositForfeitedAt,
+    unpaidResolution: unpaidResolution,
     remainingAmount: remainingAmount,
     depositProof: depositProof,
     isFavorited: isFavorited,

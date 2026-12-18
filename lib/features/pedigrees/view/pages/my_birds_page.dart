@@ -1,3 +1,4 @@
+import '../../../app_ads/view/widgets/popup_ad_host.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -78,7 +79,13 @@ class _MyBirdsPageState extends State<MyBirdsPage> {
     super.dispose();
   }
 
-  void _reload() => _countsCubit.load();
+  // Both the per-category counts and the stats bar (birds total) change on
+  // any add/edit/delete, so refresh them together — otherwise the bar stays
+  // stale until the user pulls to refresh.
+  void _reload() {
+    _countsCubit.load();
+    _loftOverviewCubit.load();
+  }
 
   Future<void> _onRefresh() =>
       Future.wait([_countsCubit.load(), _loftOverviewCubit.load()]);
@@ -158,66 +165,69 @@ class _MyBirdsPageState extends State<MyBirdsPage> {
             ],
           ),
           bottomNavigationBar: _buildActionBar(l),
-          body: Column(
-            children: [
-              const LoftAccountSwitcherBar(),
-              BlocBuilder<LoftOverviewCubit, LoftOverviewState>(
-                builder: (context, overviewState) {
-                  final isPlatformStatsLoading =
-                      overviewState.status == LoftOverviewStatus.loading &&
-                      overviewState.overview == null;
-                  final hasPlatformStatsError =
-                      overviewState.status == LoftOverviewStatus.error &&
-                      overviewState.overview == null;
-                  return LoftOverviewStatsBar(
-                    subscribersCount:
-                        overviewState.overview?.subscribersCount ?? 0,
-                    totalBirdsCount:
-                        overviewState.overview?.totalBirdsCount ?? 0,
-                    isSubscribersLoading: isPlatformStatsLoading,
-                    isTotalBirdsLoading: isPlatformStatsLoading,
-                    hasError: hasPlatformStatsError,
-                    onRetry: hasPlatformStatsError
-                        ? () => _loftOverviewCubit.load()
-                        : null,
-                  );
-                },
-              ),
-              Expanded(
-                child: RefreshIndicator(
-                  color: AppColors.primary,
-                  onRefresh: _onRefresh,
-                  child: BlocBuilder<LoftBirdCountsCubit, LoftBirdCountsState>(
-                    builder: (context, state) {
-                      final counts = state.counts;
-                      if (counts == null &&
-                          state.status != LoftBirdCountsStatus.error) {
-                        return _PullToRefreshFallback(
-                          child: const Center(
-                            child: CircularProgressIndicator(),
-                          ),
+          body: PopupAdHost(
+            screen: 'loft',
+            child: Column(
+              children: [
+                const LoftAccountSwitcherBar(),
+                BlocBuilder<LoftOverviewCubit, LoftOverviewState>(
+                  builder: (context, overviewState) {
+                    final isPlatformStatsLoading =
+                        overviewState.status == LoftOverviewStatus.loading &&
+                        overviewState.overview == null;
+                    final hasPlatformStatsError =
+                        overviewState.status == LoftOverviewStatus.error &&
+                        overviewState.overview == null;
+                    return LoftOverviewStatsBar(
+                      subscribersCount:
+                          overviewState.overview?.subscribersCount ?? 0,
+                      totalBirdsCount:
+                          overviewState.overview?.totalBirdsCount ?? 0,
+                      isSubscribersLoading: isPlatformStatsLoading,
+                      isTotalBirdsLoading: isPlatformStatsLoading,
+                      hasError: hasPlatformStatsError,
+                      onRetry: hasPlatformStatsError
+                          ? () => _loftOverviewCubit.load()
+                          : null,
+                    );
+                  },
+                ),
+                Expanded(
+                  child: RefreshIndicator(
+                    color: AppColors.primary,
+                    onRefresh: _onRefresh,
+                    child: BlocBuilder<LoftBirdCountsCubit, LoftBirdCountsState>(
+                      builder: (context, state) {
+                        final counts = state.counts;
+                        if (counts == null &&
+                            state.status != LoftBirdCountsStatus.error) {
+                          return _PullToRefreshFallback(
+                            child: const Center(
+                              child: CircularProgressIndicator(),
+                            ),
+                          );
+                        }
+                        if (counts == null) {
+                          return _PullToRefreshFallback(
+                            child: _ErrorView(
+                              message: state.errorMessage,
+                              onRetry: _reload,
+                            ),
+                          );
+                        }
+                        // Category tiles always render, even with zero birds —
+                        // every count and gender badge just reads 0, rather than
+                        // hiding the whole grid behind a separate empty state.
+                        return _CategoryAnalyticsGrid(
+                          counts: counts,
+                          onCategoryTap: _openCategory,
                         );
-                      }
-                      if (counts == null) {
-                        return _PullToRefreshFallback(
-                          child: _ErrorView(
-                            message: state.errorMessage,
-                            onRetry: _reload,
-                          ),
-                        );
-                      }
-                      // Category tiles always render, even with zero birds —
-                      // every count and gender badge just reads 0, rather than
-                      // hiding the whole grid behind a separate empty state.
-                      return _CategoryAnalyticsGrid(
-                        counts: counts,
-                        onCategoryTap: _openCategory,
-                      );
-                    },
+                      },
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -261,7 +271,6 @@ class _CategoryAnalyticsGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),

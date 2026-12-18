@@ -327,9 +327,17 @@ class _AuctionCreateMultiPageState extends State<AuctionCreateMultiPage> {
 
   Future<void> _addBird() async {
     final result = await pickAuctionBird(context, bloc: _auctionsBloc);
-    if (result != null) {
-      setState(() => _birds.add(_BirdEntry(draft: result)));
+    if (result == null || !mounted) return;
+    // Reject a repeated bird right away (same ring number), not only when
+    // the seller reaches the final step.
+    final ring = result.ringNumber.trim().toLowerCase();
+    final isDuplicate = ring.isNotEmpty &&
+        _birds.any((e) => e.draft.ringNumber.trim().toLowerCase() == ring);
+    if (isDuplicate) {
+      _showError(AppLocalizations.of(context).no33);
+      return;
     }
+    setState(() => _birds.add(_BirdEntry(draft: result)));
   }
 
   void _removeBird(int index) {
@@ -787,7 +795,7 @@ class _AuctionCreateMultiPageState extends State<AuctionCreateMultiPage> {
             AcToggleRow(
               label: AppLocalizations.of(context).autoExtend,
               subtitle: _autoExtend
-                  ? AppLocalizations.of(context).autoExtendOnHint
+                  ? AppLocalizations.of(context).autoExtendOnMultiHint
                   : AppLocalizations.of(context).autoExtendOffHint,
               value: _autoExtend,
               onChanged: _isSilentAuction

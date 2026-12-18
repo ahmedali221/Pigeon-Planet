@@ -55,7 +55,10 @@ class LoftBirdCountsCubit extends Cubit<LoftBirdCountsState> {
         ),
       ),
       (counts) => emit(
-        LoftBirdCountsState(status: LoftBirdCountsStatus.loaded, counts: counts),
+        LoftBirdCountsState(
+          status: LoftBirdCountsStatus.loaded,
+          counts: counts,
+        ),
       ),
     );
   }

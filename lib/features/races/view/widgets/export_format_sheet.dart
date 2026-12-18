@@ -39,7 +39,10 @@ Future<ExportFormat?> showExportFormatSheet(BuildContext context) {
             onTap: () => Navigator.pop(sheetContext, ExportFormat.image),
           ),
           ListTile(
-            leading: Icon(Icons.picture_as_pdf_rounded, color: AppColors.primary),
+            leading: Icon(
+              Icons.picture_as_pdf_rounded,
+              color: AppColors.primary,
+            ),
             title: Text(l10n.exportAsPdf),
             onTap: () => Navigator.pop(sheetContext, ExportFormat.pdf),
           ),

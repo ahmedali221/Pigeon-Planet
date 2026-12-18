@@ -464,13 +464,13 @@ class _AncestorTile extends StatelessWidget {
       onTap: !isOpenable
           ? null
           : () => openPedigreeTreeNode(
-        context: context,
-        treeKey: treeKey,
-        position: node.position,
-        node: node,
-        cubit: cubit,
-        isReadOnly: isReadOnly,
-      ),
+              context: context,
+              treeKey: treeKey,
+              position: node.position,
+              node: node,
+              cubit: cubit,
+              isReadOnly: isReadOnly,
+            ),
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(

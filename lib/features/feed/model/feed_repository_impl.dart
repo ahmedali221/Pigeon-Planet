@@ -157,9 +157,12 @@ class FeedRepositoryImpl implements FeedRepository {
   }
 
   @override
-  Future<Either<Failure, SellerListResult>> getSellersList(int page) async {
+  Future<Either<Failure, SellerListResult>> getSellersList(
+    int page, {
+    String search = '',
+  }) async {
     try {
-      return Right(await _dataSource.getSellersList(page));
+      return Right(await _dataSource.getSellersList(page, search: search));
     } on ApiException catch (e) {
       return Left(_map(e));
     } catch (_) {

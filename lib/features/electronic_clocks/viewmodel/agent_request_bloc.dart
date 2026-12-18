@@ -104,6 +104,13 @@ class AgentRequestState extends Equatable {
     return null;
   }
 
+  /// Every pending or approved request of the user. An agent can hold several
+  /// territories, so the status view lists all of them, not just the first.
+  List<AgentRequestModel> get activeRequests => [
+    for (final r in myRequests)
+      if (r.isPending || r.isApproved) r,
+  ];
+
   AgentRequestState copyWith({
     List<AgentConditionModel>? conditions,
     bool? loadingInit,

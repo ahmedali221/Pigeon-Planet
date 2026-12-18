@@ -328,9 +328,9 @@ class _Body extends StatelessWidget {
 
     return RefreshIndicator(
       color: AppColors.primary,
-      onRefresh: () async => context
-          .read<PedigreesBloc>()
-          .add(PedigreesListRequested(birdId: birdId)),
+      onRefresh: () async => context.read<PedigreesBloc>().add(
+        PedigreesListRequested(birdId: birdId),
+      ),
       child: ListView.separated(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
         itemCount: state.documents.length,
@@ -448,7 +448,10 @@ class _DocumentTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    localizedText(ar: 'شهادة نسب #${document.id}', en: 'Certificate of lineage #${document.id}'),
+                    localizedText(
+                      ar: 'شهادة نسب #${document.id}',
+                      en: 'Certificate of lineage #${document.id}',
+                    ),
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,

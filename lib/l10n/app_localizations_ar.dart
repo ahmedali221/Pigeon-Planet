@@ -8211,4 +8211,91 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get guestName => 'ضيف';
+
+  @override
+  String get forgotPasswordSheetTitle => 'نسيت كلمة المرور؟';
+
+  @override
+  String get forgotPasswordSheetBody =>
+      'تواصل مع فريق العمل عبر واتساب لاسترداد كلمة المرور، وسيساعدك الفريق خطوة بخطوة.';
+
+  @override
+  String get forgotPasswordWhatsappButton => 'تواصل معنا على واتساب';
+
+  @override
+  String get forgotPasswordWhatsappMessage =>
+      'مرحبًا، نسيت كلمة المرور الخاصة بحسابي في تطبيق بيجن بلانيت وأحتاج المساعدة في استردادها.';
+
+  @override
+  String get forgotPasswordContactUnavailable =>
+      'رقم الدعم غير متاح حاليًا. حاول مرة أخرى لاحقًا.';
+
+  @override
+  String get paymentMethodPaypal => 'باي بال';
+
+  @override
+  String get paymentMethodWesternUnion => 'ويسترن يونيون';
+
+  @override
+  String get paymentMethodUsdt => 'عملة رقمية (USDT)';
+
+  @override
+  String get paymentMethodAccountDetails =>
+      'بيانات الحساب (البريد أو الرقم أو العنوان)';
+
+  @override
+  String get searchAllBreeders => 'البحث في كل المربّين';
+
+  @override
+  String get pointsEarnedOnCompletionNote =>
+      'تُكسب النقاط عند إتمام مزاد أو شراء منتج، وتبقى مسجّلة في رصيد نقاطك.';
+
+  @override
+  String get noSellerPackageGateTitle => 'أنت غير مشترك في باقة البائع';
+
+  @override
+  String get noSellerPackageGateMessage =>
+      'اشترك في إحدى باقات البائع أولًا لتتمكن من إضافة مزاد أو منتج، ثم ارجع وأكمل.';
+
+  @override
+  String get buyerRedeemPackageTitle => 'استبدال النقاط بباقة بائع';
+
+  @override
+  String get buyerRedeemPackageMessage =>
+      'باقات البائع تُفعَّل على حساب البائع، ونقاط كل حساب منفصلة عن الآخر. لاستبدال نقاطك بباقة: انتقل إلى حساب البائع، ثم افتح شاشة النقاط واختر «استبدال النقاط بباقة».';
+
+  @override
+  String get autoExtendOnMultiHint =>
+      'في حالة المزايدة آخر 10 دقائق يتم تمديد المزاد 5 دقائق في كل مرة. المزاد المتعدد له مؤقت واحد، فيشمل التمديد كل الطيور فيه.';
+
+  @override
+  String get unpaidWinTitle => 'الفائز لم يدفع — اختر ما تريد';
+
+  @override
+  String get unpaidWinMessage =>
+      'انتهت مهلة الدفع وأُلغي فوز المشتري. حدّد ما تريد فعله بهذا الطير.';
+
+  @override
+  String get unpaidWinSecondBidder => 'عرضه على المزايد التالي';
+
+  @override
+  String get unpaidWinSecondBidderHint =>
+      'يُرسى على صاحب أعلى عرض متبقٍّ بنفس سعره، وتُعطى له مهلة دفع جديدة.';
+
+  @override
+  String get unpaidWinRelist => 'إعادة النشر';
+
+  @override
+  String get unpaidWinRelistHint =>
+      'الطير متاح الآن، وستنتقل لإنشاء مزاد جديد له.';
+
+  @override
+  String get unpaidWinArchive => 'أرشفة';
+
+  @override
+  String get unpaidWinArchiveHint =>
+      'إغلاق الموضوع وإخفاء المزاد من القوائم عند انتهاء كل عناصره.';
+
+  @override
+  String get unpaidWinDone => 'تم حفظ قرارك';
 }

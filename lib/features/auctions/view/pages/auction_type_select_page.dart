@@ -1,19 +1,66 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/di/injection.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
+import '../../../subscription/model/datasources/subscription_packages_remote_datasource.dart';
+import '../../../subscription/model/subscription_package_model.dart';
+import '../../../subscription/view/widgets/no_seller_package_gate.dart';
+import '../../model/datasources/auctions_remote_datasource.dart';
 import 'auction_create_multi_page.dart';
 import 'auction_create_pair_page.dart';
 import 'auction_create_racing_page.dart';
 import 'auction_create_single_page.dart';
 import 'package:pigeon_planet/l10n/app_localizations.dart';
 
-class AuctionTypeSelectPage extends StatelessWidget {
+class AuctionTypeSelectPage extends StatefulWidget {
   const AuctionTypeSelectPage({super.key});
+
+  @override
+  State<AuctionTypeSelectPage> createState() => _AuctionTypeSelectPageState();
+}
+
+class _AuctionTypeSelectPageState extends State<AuctionTypeSelectPage> {
+  /// null = still checking (or the check failed — never block on a failed
+  /// check); true = seller has a package or a free auction credit.
+  bool? _canCreate;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkAccess();
+  }
+
+  Future<void> _checkAccess() async {
+    try {
+      final results = await Future.wait([
+        sl<SubscriptionPackagesRemoteDataSource>().fetchActivePackages(),
+        sl<AuctionsRemoteDataSource>().getFreeAuctionCreditCount(),
+      ]);
+      if (!mounted) return;
+      final packages = results[0] as List<ActiveSellerPackageModel>;
+      final credits = results[1] as int;
+      setState(() => _canCreate = packages.isNotEmpty || credits > 0);
+    } catch (_) {
+      // Leave the flow open: the create pages still validate on submit.
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    if (_canCreate == false) {
+      return Scaffold(
+        backgroundColor: AppColors.pageBackground,
+        appBar: PPWAppBar(title: l.auctionTypeField, showCartAction: false),
+        body: NoSellerPackageGate(
+          onReturn: () {
+            setState(() => _canCreate = null);
+            _checkAccess();
+          },
+        ),
+      );
+    }
     return Scaffold(
       backgroundColor: AppColors.pageBackground,
       appBar: PPWAppBar(

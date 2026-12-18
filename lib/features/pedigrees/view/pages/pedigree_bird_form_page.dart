@@ -21,6 +21,7 @@ import '../../viewmodel/pedigree_birds_state.dart';
 import '../../viewmodel/pedigree_tree_cubit.dart';
 import '../widgets/pedigree_form_fields.dart';
 import '../widgets/pedigree_parent_field.dart';
+import '../widgets/pedigree_clean_text_button.dart';
 import '../widgets/pedigree_photo_field.dart';
 import '../widgets/pigeon_colour_picker.dart';
 import '../widgets/ring_number_field.dart';
@@ -140,6 +141,12 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
       _seedParentLabels(b);
     } else {
       if (widget.initialSex != null) _sex = widget.initialSex!;
+      // A bird the seller adds from the loft starts as Stock. Only forms that
+      // register a pedigree-chain ancestor (father/mother slot or parent
+      // picker) keep the Bird Ancestor default.
+      final registersAncestor =
+          widget.initialSex != null || widget.onSaved != null;
+      _status = registersAncestor ? 'ancestor' : 'stock';
       _prefillOwnerName();
     }
   }
@@ -382,8 +389,10 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
-            builder: (_) =>
-                BlocProvider.value(value: bloc, child: const PedigreeBirdFormPage()),
+            builder: (_) => BlocProvider.value(
+              value: bloc,
+              child: const PedigreeBirdFormPage(),
+            ),
           ),
         );
       case _PostSaveAction.viewPedigree:
@@ -680,6 +689,7 @@ class _PedigreeBirdFormPageState extends State<PedigreeBirdFormPage> {
                 hint: l.description,
                 maxLines: 3,
               ),
+              PedigreeCleanTextButton(controller: _descCtrl),
             ],
           ),
           const SizedBox(height: 12),
@@ -760,7 +770,10 @@ class _PostSaveChoiceSheet extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           Text(
-            localizedText(ar: 'تم إضافة الطائر بنجاح', en: 'Bird added successfully'),
+            localizedText(
+              ar: 'تم إضافة الطائر بنجاح',
+              en: 'Bird added successfully',
+            ),
             style: const TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.bold,
@@ -793,7 +806,10 @@ class _PostSaveChoiceSheet extends StatelessWidget {
           _PostSaveOptionTile(
             icon: Icons.home_outlined,
             iconColor: AppColors.purple,
-            title: localizedText(ar: 'الذهاب للصفحة الرئيسية', en: 'Go to main page'),
+            title: localizedText(
+              ar: 'الذهاب للصفحة الرئيسية',
+              en: 'Go to main page',
+            ),
             subtitle: localizedText(
               ar: 'الرجوع إلى الصفحة الرئيسية للتطبيق',
               en: "Return to the app's home screen",
@@ -858,7 +874,10 @@ class _PostSaveOptionTile extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ],
               ),

@@ -164,12 +164,15 @@ class RaceResultModel {
       arrivalDatetime: json['arrival_datetime'] as String? ?? '',
       basketNumber: json['basket_number'] as int?,
       country: json['country'] as String? ?? raceJson?['country'] as String?,
-      clubName: json['club_name'] as String? ?? raceJson?['club_name'] as String?,
+      clubName:
+          json['club_name'] as String? ?? raceJson?['club_name'] as String?,
       points: json['points'] as int?,
-      totalBirds: json['total_birds'] as int? ?? raceJson?['total_birds'] as int?,
+      totalBirds:
+          json['total_birds'] as int? ?? raceJson?['total_birds'] as int?,
       resultLines1: json['result_lines_1'] as String?,
       resultLines2: json['result_lines_2'] as String?,
-      pointName: json['point_name'] as String? ?? raceJson?['point_name'] as String?,
+      pointName:
+          json['point_name'] as String? ?? raceJson?['point_name'] as String?,
       stationName: json['station_name'] as String?,
       season: json['season'] as int?,
       timeDifference: json['time_difference'] as String?,
@@ -242,9 +245,9 @@ class RaceModel {
       coordinateX: json['coordinate_x'] as String? ?? '',
       coordinateY: json['coordinate_y'] as String? ?? '',
       notes: json['notes'] as String? ?? '',
-      results: rawResults
-              ?.map((e) =>
-                  RaceResultModel.fromJson(e as Map<String, dynamic>))
+      results:
+          rawResults
+              ?.map((e) => RaceResultModel.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
       created: DateTime.tryParse(json['created'] as String? ?? ''),

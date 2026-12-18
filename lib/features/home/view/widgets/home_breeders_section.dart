@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/widgets/home_list_controls.dart';
-import '../../../../features/feed/view/pages/people_you_may_know_page.dart';
+import '../../../../features/feed/view/pages/sellers_list_page.dart';
 import '../../../../features/feed/viewmodel/feed_bloc.dart';
 import '../../model/seller_model.dart';
 import '../pages/breeder_profile_page.dart';
@@ -87,7 +87,7 @@ class _HomeBreedersSectionState extends State<HomeBreedersSection> {
             MaterialPageRoute(
               builder: (_) => BlocProvider.value(
                 value: context.read<FeedBloc>(),
-                child: PeopleYouMayKnowPage(),
+                child: const SellersListPage(),
               ),
             ),
           ),
@@ -142,6 +142,26 @@ class _HomeBreedersSectionState extends State<HomeBreedersSection> {
             context,
           ).view9(filtered.length, widget.sellers.length),
         ),
+
+        // The strip only holds the first page of breeders; offer the full
+        // server-side search so a breeder outside it can still be found.
+        if (_query.trim().isNotEmpty)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => BlocProvider.value(
+                    value: context.read<FeedBloc>(),
+                    child: SellersListPage(initialSearch: _query),
+                  ),
+                ),
+              ),
+              icon: const Icon(Icons.travel_explore_rounded, size: 18),
+              label: Text(AppLocalizations.of(context).searchAllBreeders),
+            ),
+          ),
 
         const SizedBox(height: 10),
 

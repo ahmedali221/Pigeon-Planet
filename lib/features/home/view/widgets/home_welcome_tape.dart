@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -6,10 +7,15 @@ class HomeWelcomeTape extends StatefulWidget {
   final String displayName;
   final bool isSeller;
 
+  /// Manager-defined messages. When non-empty they replace the built-in ones
+  /// (the personal greeting stays first).
+  final List<String> customMessages;
+
   const HomeWelcomeTape({
     super.key,
     required this.displayName,
     required this.isSeller,
+    this.customMessages = const [],
   });
 
   @override
@@ -37,7 +43,8 @@ class _HomeWelcomeTapeState extends State<HomeWelcomeTape>
   void didUpdateWidget(HomeWelcomeTape oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.displayName != widget.displayName ||
-        oldWidget.isSeller != widget.isSeller) {
+        oldWidget.isSeller != widget.isSeller ||
+        !listEquals(oldWidget.customMessages, widget.customMessages)) {
       WidgetsBinding.instance.addPostFrameCallback(_measureCopy);
     }
   }
@@ -64,9 +71,13 @@ class _HomeWelcomeTapeState extends State<HomeWelcomeTape>
         : l.welcomeWithName(name);
     final tapeItems = [
       greeting,
-      l.homeTickerWelcomeToApp,
-      widget.isSeller ? l.homeTickerSellerTools : l.homeTickerCustomerMarket,
-      l.homeTickerTrustedCommunity,
+      if (widget.customMessages.isNotEmpty)
+        ...widget.customMessages
+      else ...[
+        l.homeTickerWelcomeToApp,
+        widget.isSeller ? l.homeTickerSellerTools : l.homeTickerCustomerMarket,
+        l.homeTickerTrustedCommunity,
+      ],
     ];
     final isRtl = Directionality.of(context) == TextDirection.rtl;
     // RTL: row moves right (+1), new content enters from left.

@@ -1,7 +1,13 @@
 /// One customizable color/shape role a style parameter can carry, matching
 /// the suffix convention the external FastReport provider documents for
 /// every stylable field (`<field>_TextColor`, `<field>_BackColor`, ...).
-enum PedigreeStyleRole { textColor, backColor, boxBackColor, borderColor, boxShape }
+enum PedigreeStyleRole {
+  textColor,
+  backColor,
+  boxBackColor,
+  borderColor,
+  boxShape,
+}
 
 // Longest suffix first so `_BoxBackColor` is never mistaken for `_BackColor`.
 const Map<String, PedigreeStyleRole> _kStyleSuffixes = {
@@ -29,7 +35,8 @@ class PedigreeStyleField {
 
   String? keyFor(PedigreeStyleRole role) => roleKeys[role];
 
-  bool get hasAnyColorRole => roleKeys.keys.any((r) => r != PedigreeStyleRole.boxShape);
+  bool get hasAnyColorRole =>
+      roleKeys.keys.any((r) => r != PedigreeStyleRole.boxShape);
 }
 
 /// Groups the flat parameter-name list returned by
@@ -38,7 +45,14 @@ class PedigreeStyleField {
 class PedigreeStyleCatalog {
   final List<PedigreeStyleField> fields;
 
-  const PedigreeStyleCatalog(this.fields);
+  /// Every raw parameter name the provider listed (colors, shapes and text
+  /// styling alike) — lets the UI offer a text option only when the
+  /// provider's template really has it.
+  final Set<String> names;
+
+  const PedigreeStyleCatalog(this.fields, {this.names = const {}});
+
+  bool hasParameter(String name) => names.contains(name);
 
   static const empty = PedigreeStyleCatalog([]);
 
@@ -54,11 +68,12 @@ class PedigreeStyleCatalog {
         }
       }
     }
-    final fields = byBase.entries
-        .map((e) => PedigreeStyleField(baseKey: e.key, roleKeys: e.value))
-        .toList()
-      ..sort((a, b) => a.baseKey.compareTo(b.baseKey));
-    return PedigreeStyleCatalog(fields);
+    final fields =
+        byBase.entries
+            .map((e) => PedigreeStyleField(baseKey: e.key, roleKeys: e.value))
+            .toList()
+          ..sort((a, b) => a.baseKey.compareTo(b.baseKey));
+    return PedigreeStyleCatalog(fields, names: names.toSet());
   }
 
   /// Parses the raw provider response defensively — it's an external proxy
@@ -69,7 +84,8 @@ class PedigreeStyleCatalog {
     if (raw is List) {
       list = raw;
     } else if (raw is Map) {
-      final candidate = raw['styleParameters'] ?? raw['parameters'] ?? raw['data'];
+      final candidate =
+          raw['styleParameters'] ?? raw['parameters'] ?? raw['data'];
       if (candidate is List) list = candidate;
     }
     if (list == null) return empty;

@@ -59,7 +59,13 @@ class FeedSuggestionsRefreshed extends FeedEvent {
 }
 
 class FeedSellersListRequested extends FeedEvent {
-  const FeedSellersListRequested();
+  const FeedSellersListRequested({this.search = ''});
+
+  /// Server-side search text (nickname / phone). Empty = full list.
+  final String search;
+
+  @override
+  List<Object?> get props => [search];
 }
 
 class FeedSellersListNextPageRequested extends FeedEvent {

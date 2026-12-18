@@ -299,7 +299,10 @@ class _PedigreeInlineEditableTreeCardState
         : null;
     if (failureMessage != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(failureMessage), backgroundColor: AppColors.error),
+        SnackBar(
+          content: Text(failureMessage),
+          backgroundColor: AppColors.error,
+        ),
       );
     }
   }
@@ -359,13 +362,15 @@ class _PedigreeInlineEditableTreeCardState
       fontSize: 9.5,
       height: 1.15,
       fontWeight: FontWeight.w600,
-      color: widget.styleNameTextColor ??
+      color:
+          widget.styleNameTextColor ??
           (name.isEmpty ? AppColors.textHint : AppColors.textPrimary),
     );
     final descStyle = TextStyle(
       fontSize: 8.5,
       height: 1.15,
-      color: widget.styleDescriptionTextColor ??
+      color:
+          widget.styleDescriptionTextColor ??
           (description.isEmpty ? AppColors.textHint : AppColors.textPrimary),
     );
     final displayName = name.isEmpty
@@ -411,7 +416,8 @@ class _PedigreeInlineEditableTreeCardState
               Container(
                 padding: const EdgeInsets.fromLTRB(6, 4, 4, 4),
                 decoration: BoxDecoration(
-                  color: widget.styleHeaderBackgroundColor ??
+                  color:
+                      widget.styleHeaderBackgroundColor ??
                       genColor.withValues(alpha: 0.1),
                   borderRadius: const BorderRadius.vertical(
                     top: Radius.circular(9),
@@ -492,9 +498,7 @@ class _PedigreeInlineEditableTreeCardState
                         InkWell(
                           onTap: _confirmAndDelete,
                           child: Padding(
-                            padding: const EdgeInsetsDirectional.only(
-                              start: 4,
-                            ),
+                            padding: const EdgeInsetsDirectional.only(start: 4),
                             child: Icon(
                               Icons.delete_outline_rounded,
                               size: 14,
@@ -506,9 +510,7 @@ class _PedigreeInlineEditableTreeCardState
                         InkWell(
                           onTap: _openFullEditor,
                           child: Padding(
-                            padding: const EdgeInsetsDirectional.only(
-                              start: 4,
-                            ),
+                            padding: const EdgeInsetsDirectional.only(start: 4),
                             child: Icon(
                               Icons.open_in_full_rounded,
                               size: 13,

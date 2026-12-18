@@ -57,7 +57,10 @@ class RaceResultsTable extends StatelessWidget {
                 flex: 3,
                 child: Text(
                   _isOlr
-                      ? localizedText(ar: 'اسم صاحب الطير / دبلة الطير', en: 'Loft Owner / Ring')
+                      ? localizedText(
+                          ar: 'اسم صاحب الطير / دبلة الطير',
+                          en: 'Loft Owner / Ring',
+                        )
                       : l.migratedText201,
                   style: TextStyle(
                     color: Colors.white,
@@ -96,10 +99,7 @@ class RaceResultsTable extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  SizedBox(
-                    width: 36,
-                    child: RaceRankBadge(rank: r.rank),
-                  ),
+                  SizedBox(width: 36, child: RaceRankBadge(rank: r.rank)),
                   const SizedBox(width: 8),
                   Expanded(
                     flex: 3,
@@ -129,7 +129,9 @@ class RaceResultsTable extends StatelessWidget {
                               const SizedBox(width: 6),
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 6, vertical: 1),
+                                  horizontal: 6,
+                                  vertical: 1,
+                                ),
                                 decoration: BoxDecoration(
                                   color: Colors.amber.shade50,
                                   borderRadius: BorderRadius.circular(6),
@@ -160,8 +162,9 @@ class RaceResultsTable extends StatelessWidget {
                       children: [
                         Text(
                           localizedText(
-                              ar: '${r.speed.toStringAsFixed(2)} م/د',
-                              en: '${r.speed.toStringAsFixed(2)} m/min'),
+                            ar: '${r.speed.toStringAsFixed(2)} م/د',
+                            en: '${r.speed.toStringAsFixed(2)} m/min',
+                          ),
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
@@ -171,11 +174,12 @@ class RaceResultsTable extends StatelessWidget {
                         Text(
                           _isOlr
                               ? (r.timeDifference?.isNotEmpty == true
-                                  ? r.timeDifference!
-                                  : '—')
+                                    ? r.timeDifference!
+                                    : '—')
                               : localizedText(
                                   ar: '${r.distanceKm?.toStringAsFixed(2) ?? '—'} كم',
-                                  en: '${r.distanceKm?.toStringAsFixed(2) ?? '—'} km'),
+                                  en: '${r.distanceKm?.toStringAsFixed(2) ?? '—'} km',
+                                ),
                           style: const TextStyle(
                             fontSize: 11,
                             color: AppColors.textSecondary,
@@ -210,11 +214,11 @@ class RaceResultsTable extends StatelessWidget {
             ),
             child: hasMultipleClockings
                 ? Theme(
-                    data: Theme.of(context)
-                        .copyWith(dividerColor: Colors.transparent),
+                    data: Theme.of(
+                      context,
+                    ).copyWith(dividerColor: Colors.transparent),
                     child: ExpansionTile(
-                      tilePadding:
-                          const EdgeInsets.symmetric(horizontal: 12),
+                      tilePadding: const EdgeInsets.symmetric(horizontal: 12),
                       childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
                       title: rowContent,
                       children: [
@@ -224,7 +228,9 @@ class RaceResultsTable extends StatelessWidget {
                   )
                 : Padding(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 10),
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
                     child: rowContent,
                   ),
           );
@@ -236,21 +242,35 @@ class RaceResultsTable extends StatelessWidget {
   String? _olrMetaLine(RaceResultModel r) {
     final parts = <String>[];
     if (r.pointName?.isNotEmpty == true) {
-      parts.add(localizedText(ar: 'إسم النقطة: ${r.pointName}', en: 'Point: ${r.pointName}'));
+      parts.add(
+        localizedText(
+          ar: 'إسم النقطة: ${r.pointName}',
+          en: 'Point: ${r.pointName}',
+        ),
+      );
     }
     if (r.stationName?.isNotEmpty == true) {
-      parts.add(localizedText(ar: 'إسم المحطة: ${r.stationName}', en: 'Station: ${r.stationName}'));
+      parts.add(
+        localizedText(
+          ar: 'إسم المحطة: ${r.stationName}',
+          en: 'Station: ${r.stationName}',
+        ),
+      );
     }
     if (r.season != null) {
-      parts.add(localizedText(ar: 'الموسم: ${r.season}', en: 'Season: ${r.season}'));
+      parts.add(
+        localizedText(ar: 'الموسم: ${r.season}', en: 'Season: ${r.season}'),
+      );
     }
     if (r.returningBirdsCount != null || r.participatingBirdsCount != null) {
       final returning = r.returningBirdsCount ?? 0;
       final participating = r.participatingBirdsCount ?? 0;
-      parts.add(localizedText(
-        ar: 'العائدة/المشاركة: $returning/$participating',
-        en: 'Returning/Participating: $returning/$participating',
-      ));
+      parts.add(
+        localizedText(
+          ar: 'العائدة/المشاركة: $returning/$participating',
+          en: 'Returning/Participating: $returning/$participating',
+        ),
+      );
     }
     return parts.isEmpty ? null : parts.join('  ·  ');
   }
@@ -270,62 +290,66 @@ class _ClockingsList extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: clockings
-          .map((c) => Container(
-                margin: const EdgeInsets.only(bottom: 4),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: Colors.grey.shade200),
-                ),
-                child: Wrap(
-                  spacing: 12,
-                  runSpacing: 4,
-                  children: [
+          .map(
+            (c) => Container(
+              margin: const EdgeInsets.only(bottom: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: Colors.grey.shade200),
+              ),
+              child: Wrap(
+                spacing: 12,
+                runSpacing: 4,
+                children: [
+                  Text(
+                    localizedText(
+                      ar: 'السرعة: ${c.speed?.toStringAsFixed(2) ?? '—'}',
+                      en: 'Speed: ${c.speed?.toStringAsFixed(2) ?? '—'}',
+                    ),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  Text(
+                    localizedText(
+                      ar: 'الوصول: ${c.arrivalDatetime ?? '—'}',
+                      en: 'Arrival: ${c.arrivalDatetime ?? '—'}',
+                    ),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  if (isOlr && c.stationName?.isNotEmpty == true)
                     Text(
                       localizedText(
-                        ar: 'السرعة: ${c.speed?.toStringAsFixed(2) ?? '—'}',
-                        en: 'Speed: ${c.speed?.toStringAsFixed(2) ?? '—'}',
+                        ar: 'إسم المحطة: ${c.stationName}',
+                        en: 'Station: ${c.stationName}',
                       ),
                       style: const TextStyle(
                         fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primary,
+                        color: AppColors.textSecondary,
                       ),
-                    ),
+                    )
+                  else if (!isOlr && c.distanceKm != null)
                     Text(
                       localizedText(
-                        ar: 'الوصول: ${c.arrivalDatetime ?? '—'}',
-                        en: 'Arrival: ${c.arrivalDatetime ?? '—'}',
+                        ar: 'المسافة: ${c.distanceKm!.toStringAsFixed(2)} كم',
+                        en: 'Distance: ${c.distanceKm!.toStringAsFixed(2)} km',
                       ),
                       style: const TextStyle(
                         fontSize: 11,
                         color: AppColors.textSecondary,
                       ),
                     ),
-                    if (isOlr && c.stationName?.isNotEmpty == true)
-                      Text(
-                        localizedText(
-                            ar: 'إسم المحطة: ${c.stationName}',
-                            en: 'Station: ${c.stationName}'),
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: AppColors.textSecondary,
-                        ),
-                      )
-                    else if (!isOlr && c.distanceKm != null)
-                      Text(
-                        localizedText(
-                            ar: 'المسافة: ${c.distanceKm!.toStringAsFixed(2)} كم',
-                            en: 'Distance: ${c.distanceKm!.toStringAsFixed(2)} km'),
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                  ],
-                ),
-              ))
+                ],
+              ),
+            ),
+          )
           .toList(),
     );
   }

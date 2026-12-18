@@ -32,6 +32,7 @@ class FakeAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
   List<AuctionModel> myAuctions = const [];
   AuctionModel? auctionDetail;
   AuctionItemModel? itemDetail;
+
   /// Overrides [itemDetail] when set — lets a test change what
   /// getAuctionItemDetail returns between calls (e.g. before/after a
   /// deposit-proof approve/reject reload).
@@ -142,8 +143,7 @@ class FakeAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
   Future<List<AuctionModel>> getRoomAuctions({
     required int ownerId,
     String? status,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<List<AuctionModel>> getUpcomingAuctions({int maxPages = 20}) =>
@@ -158,6 +158,9 @@ class FakeAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
       throw UnimplementedError();
 
   @override
+  Future<void> resolveUnpaidWin(int itemId, String action) async {}
+
+  @override
   Future<int> getFreeAuctionCreditCount() => throw UnimplementedError();
 
   @override
@@ -168,31 +171,27 @@ class FakeAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
     String? tags,
     DateTime? startTime,
     DateTime? endTime,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<AuctionModel> reactivateAuction(
     int id, {
     required DateTime startTime,
     required DateTime endTime,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<void> deleteAuction(int id) => throw UnimplementedError();
 
   @override
-  Future<BidPageResult> getMyBids({int page = 1}) =>
-      throw UnimplementedError();
+  Future<BidPageResult> getMyBids({int page = 1}) => throw UnimplementedError();
 
   @override
   Future<List<BirdSummaryModel>> getSellerBirds({
     bool mineOnly = false,
     bool availableForAuction = false,
     bool? isMarketListed,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<List<AssetRatingModel>> getAssetRatings(int assetId) =>
@@ -202,15 +201,10 @@ class FakeAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
   Future<AuctionBirdModel> updateAuctionBird(
     int id,
     Map<String, dynamic> data,
-  ) =>
-      throw UnimplementedError();
+  ) => throw UnimplementedError();
 
   @override
-  Future<SellerTermModel> updateSellerTerm(
-    int id,
-    String title,
-    String body,
-  ) =>
+  Future<SellerTermModel> updateSellerTerm(int id, String title, String body) =>
       throw UnimplementedError();
 
   @override
@@ -225,8 +219,7 @@ class FakeAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
     int itemId,
     String body, {
     int? parentId,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<void> deleteItemComment(int commentId) => throw UnimplementedError();
@@ -240,8 +233,7 @@ class FakeAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
     required int tierDays,
     required String paymentMethod,
     required PlatformFile proofFile,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<DepositProofModel> approveDepositProof(int proofId) async {
@@ -272,8 +264,7 @@ class FakeRacesRepository implements RacesRepository {
     String? raceType,
     String? seasonYear,
     String? stationName,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<Either<Failure, RaceModel>> getRaceDetail(int raceId) =>
@@ -284,8 +275,7 @@ class FakeRacesRepository implements RacesRepository {
     int raceId, {
     int page = 1,
     String? competitorName,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<Either<Failure, RaceResultPage>> searchResults({
@@ -303,14 +293,13 @@ class FakeRacesRepository implements RacesRepository {
     String? resultStationName,
     String? resultSeason,
     int page = 1,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<Either<Failure, RaceFilterOptions>> getFilterOptions({
     String? raceType,
-  }) =>
-      throw UnimplementedError();
+    Map<String, String> picks = const {},
+  }) => throw UnimplementedError();
 }
 
 /// Minimal fake — no seller-side auction flow under test touches favorites.
@@ -323,8 +312,7 @@ class FakeFavoritesRepository implements FavoritesRepository {
   Future<Either<Failure, FavoriteModel>> addFavorite({
     int? assetId,
     int? auctionItemId,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<Either<Failure, void>> removeFavorite(int favoriteId) =>
@@ -334,6 +322,5 @@ class FakeFavoritesRepository implements FavoritesRepository {
   Future<Either<Failure, bool>> toggleFavorite({
     int? assetId,
     int? auctionItemId,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 }

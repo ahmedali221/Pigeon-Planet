@@ -115,7 +115,7 @@ class SubscriptionBuilderState extends Equatable {
 
   /// Mirrors the backend's `_validate_template_selection`: a trial always
   /// needs exactly one template; an unlimited tier needs none; a capped tier
-  /// needs 1..limit inclusive.
+  /// needs 1..limit inclusive (a tier with 0 slots needs none).
   bool get canProceedFromTemplates {
     final duration = selectedDurationPlan;
     final tier = selectedPedigreeTier;
@@ -123,6 +123,8 @@ class SubscriptionBuilderState extends Equatable {
     if (duration.isTrial) return selectedTemplateIds.length == 1;
     if (tier.isTemplateUnlimited) return true;
     final limit = tier.templateLimit ?? 0;
+    // A tier with no template slots needs no selection at all.
+    if (limit == 0) return true;
     return selectedTemplateIds.isNotEmpty &&
         selectedTemplateIds.length <= limit;
   }

@@ -20,6 +20,7 @@ import '../../viewmodel/auctions_bloc.dart';
 import '../../../auth/viewmodel/auth_bloc.dart';
 import '../../../feed/viewmodel/feed_bloc.dart';
 import '../widgets/deposit_review_card.dart';
+import '../widgets/unpaid_win_decision_card.dart';
 import 'auction_won_page.dart';
 import '../widgets/auction_bid_sheet.dart';
 import '../widgets/auction_bids_section.dart';
@@ -1038,6 +1039,20 @@ class _AuctionItemDetailPageState extends State<AuctionItemDetailPage> {
                                   ),
                                   elevation: 0,
                                 ),
+                              ),
+                            ),
+                          ),
+                        ],
+                        // البائع: الفائز لم يدفع — يختار ما يحدث بعد ذلك
+                        if (auction.isOwner &&
+                            item.isUnpaidDecisionPending) ...[
+                          const SizedBox(height: 8),
+                          UnpaidWinDecisionCard(
+                            item: item,
+                            onChanged: () => context.read<AuctionsBloc>().add(
+                              AuctionItemDetailRequested(
+                                itemId: item.id,
+                                birdId: item.bird.id,
                               ),
                             ),
                           ),

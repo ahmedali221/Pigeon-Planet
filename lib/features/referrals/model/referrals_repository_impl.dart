@@ -3,6 +3,7 @@ import 'package:dartz/dartz.dart';
 import '../../../core/error/exceptions.dart';
 import '../../../core/error/failures.dart';
 import 'datasources/referrals_remote_datasource.dart';
+import 'invite_campaign_model.dart';
 import 'referral_model.dart';
 import 'referrals_repository.dart';
 
@@ -35,6 +36,17 @@ class ReferralsRepositoryImpl implements ReferralsRepository {
     try {
       await _dataSource.redeemCode(code);
       return const Right(null);
+    } on ApiException catch (e) {
+      return Left(_map(e));
+    } catch (_) {
+      return const Left(ServerFailure());
+    }
+  }
+
+  @override
+  Future<Either<Failure, InviteCampaignModel?>> getInviteCampaign() async {
+    try {
+      return Right(await _dataSource.getInviteCampaign());
     } on ApiException catch (e) {
       return Left(_map(e));
     } catch (_) {

@@ -15,7 +15,8 @@ class PedigreeCardStyleBaseKeys {
     this.descriptionBase,
   });
 
-  bool get isEmpty => ringBase == null && nameBase == null && descriptionBase == null;
+  bool get isEmpty =>
+      ringBase == null && nameBase == null && descriptionBase == null;
 }
 
 // Mirrors `ANCESTOR_FIELD_MAPPING` in PPW's `apps/pedigrees/services.py`
@@ -216,7 +217,8 @@ class PedigreeBirdCardStyleMapper {
       if (separator <= 0) return;
       final base = bases[key.substring(0, separator)];
       final role = key.substring(separator + 1);
-      if (base != null && _roles.contains(role)) result['${base}_$role'] = value;
+      if (base != null && _roles.contains(role))
+        result['${base}_$role'] = value;
     });
     return result;
   }

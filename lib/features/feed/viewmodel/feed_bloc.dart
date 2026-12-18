@@ -226,13 +226,22 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
     FeedSellersListRequested event,
     Emitter<FeedState> emit,
   ) async {
-    if (state.sellersStatus == SellersListStatus.loading) return;
+    final search = event.search.trim();
+    // A refresh for the same search while one is in flight is a no-op; a
+    // *different* search must go through so typing never feels ignored.
+    if (state.sellersStatus == SellersListStatus.loading &&
+        state.sellersSearch == search) {
+      return;
+    }
     emit(state.copyWith(
       sellersStatus: SellersListStatus.loading,
       sellersList: [],
       sellersPage: 1,
+      sellersSearch: search,
     ));
-    final result = await _repository.getSellersList(1);
+    final result = await _repository.getSellersList(1, search: search);
+    // A newer search started while this one was loading — drop this answer.
+    if (state.sellersSearch != search) return;
     result.fold(
       (failure) => emit(state.copyWith(
         sellersStatus: SellersListStatus.error,
@@ -252,12 +261,15 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
     Emitter<FeedState> emit,
   ) async {
     if (state.sellersStatus == SellersListStatus.loadingMore ||
+        state.sellersStatus == SellersListStatus.loading ||
         !state.sellersHasMore) {
       return;
     }
+    final search = state.sellersSearch;
     emit(state.copyWith(sellersStatus: SellersListStatus.loadingMore));
     final nextPage = state.sellersPage + 1;
-    final result = await _repository.getSellersList(nextPage);
+    final result = await _repository.getSellersList(nextPage, search: search);
+    if (state.sellersSearch != search) return;
     result.fold(
       (_) => emit(state.copyWith(sellersStatus: SellersListStatus.loaded)),
       (data) => emit(state.copyWith(

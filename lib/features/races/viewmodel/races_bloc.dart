@@ -20,6 +20,7 @@ class RacesBloc extends Bloc<RacesEvent, RacesState> {
     on<RacesFilterChanged>(_onFilterChanged);
     on<RacesFilterSearchRequested>(_onFilterSearch);
     on<RacesFilterOptionsRequested>(_onFilterOptionsRequested);
+    on<RacesFilterOptionsNarrowed>(_onFilterOptionsNarrowed);
     on<RacesGlobalResultsReplaced>(_onGlobalResultsReplaced);
     on<RaceDetailRequested>(_onDetailRequested);
     on<RaceDetailResultsLoadMoreRequested>(_onDetailResultsLoadMore);
@@ -42,6 +43,8 @@ class RacesBloc extends Bloc<RacesEvent, RacesState> {
     RacesTypeChanged event,
     Emitter<RacesState> emit,
   ) async {
+    // A narrowing answer still in flight belongs to the tab being left.
+    _narrowRequestId++;
     emit(
       state.copyWith(
         raceType: event.raceType,
@@ -74,6 +77,33 @@ class RacesBloc extends Bloc<RacesEvent, RacesState> {
       (f) => emit(
         state.copyWith(filterOptionsStatus: RacesFilterOptionsStatus.error),
       ),
+      (options) => emit(
+        state.copyWith(
+          filterOptions: options,
+          filterOptionsStatus: RacesFilterOptionsStatus.loaded,
+        ),
+      ),
+    );
+  }
+
+  // Only the newest narrowing answer may land: the user can pick again
+  // before the previous request returns.
+  int _narrowRequestId = 0;
+
+  Future<void> _onFilterOptionsNarrowed(
+    RacesFilterOptionsNarrowed event,
+    Emitter<RacesState> emit,
+  ) async {
+    final requestId = ++_narrowRequestId;
+    final result = await _repository.getFilterOptions(
+      raceType: _raceTypeParam(state.raceType),
+      picks: event.picks,
+    );
+    if (requestId != _narrowRequestId || isClosed) return;
+    // A failed refresh keeps the lists the user already has: narrowing is a
+    // convenience, so it must never disable the fields or show an error.
+    result.fold(
+      (_) {},
       (options) => emit(
         state.copyWith(
           filterOptions: options,

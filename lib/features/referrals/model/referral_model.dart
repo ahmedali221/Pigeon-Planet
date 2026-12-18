@@ -32,5 +32,12 @@ class ReferralCodeModel extends Equatable {
       );
 
   @override
-  List<Object?> get props => [code, ownerProfileId, shareUrl, expiresAt, isUsed, createdAt];
+  List<Object?> get props => [
+    code,
+    ownerProfileId,
+    shareUrl,
+    expiresAt,
+    isUsed,
+    createdAt,
+  ];
 }

@@ -4,6 +4,42 @@ import 'package:flutter/material.dart';
 
 import '../../model/wheel_prize_model.dart';
 
+/// Fallback hues handed out when two prizes were configured with the same
+/// colour, so every slice of the wheel stays visually distinct.
+const _fallbackPalette = <Color>[
+  Color(0xFF6366F1),
+  Color(0xFFEF4444),
+  Color(0xFF10B981),
+  Color(0xFFF59E0B),
+  Color(0xFF3B82F6),
+  Color(0xFFEC4899),
+  Color(0xFF14B8A6),
+  Color(0xFF8B5CF6),
+  Color(0xFFF97316),
+  Color(0xFF84CC16),
+  Color(0xFF06B6D4),
+  Color(0xFFA855F7),
+];
+
+/// One colour per prize. The configured colour wins unless an earlier prize
+/// already uses it — then the next unused palette colour is taken instead.
+List<Color> resolveWheelColors(List<WheelPrizeModel> prizes) {
+  final used = <int>{};
+  final resolved = <Color>[];
+  for (final prize in prizes) {
+    var color = prize.color;
+    if (used.contains(color.toARGB32())) {
+      color = _fallbackPalette.firstWhere(
+        (c) => !used.contains(c.toARGB32()),
+        orElse: () => prize.color,
+      );
+    }
+    used.add(color.toARGB32());
+    resolved.add(color);
+  }
+  return resolved;
+}
+
 class WheelPainter extends CustomPainter {
   final List<WheelPrizeModel> prizes;
 
@@ -19,6 +55,7 @@ class WheelPainter extends CustomPainter {
     final sliceAngle = 2 * pi / n;
     const startOffset = -pi / 2;
 
+    final colors = resolveWheelColors(prizes);
     final segPaint = Paint()..style = PaintingStyle.fill;
     final divPaint = Paint()
       ..color = Colors.white
@@ -26,7 +63,7 @@ class WheelPainter extends CustomPainter {
       ..style = PaintingStyle.stroke;
 
     for (int i = 0; i < n; i++) {
-      segPaint.color = prizes[i].color;
+      segPaint.color = colors[i];
       canvas.drawArc(
         Rect.fromCircle(center: center, radius: radius),
         startOffset + i * sliceAngle,
@@ -73,7 +110,7 @@ class WheelPainter extends CustomPainter {
         text: TextSpan(
           text: text,
           style: TextStyle(
-            color: _textColorFor(prize.color),
+            color: _textColorFor(colors[i]),
             fontSize: icon.isNotEmpty ? 12 : 13,
             fontWeight: FontWeight.w800,
             height: 1.15,

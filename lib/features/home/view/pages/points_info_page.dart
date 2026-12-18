@@ -1,3 +1,4 @@
+import '../widgets/buyer_redeem_package_info.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
@@ -148,6 +149,8 @@ class _PointsInfoPageState extends State<PointsInfoPage> {
             // ── How to earn ───────────────────────────────────────────────
             _SectionHeader(icon: '⚡', label: l10n.howEarnPoints),
             const SizedBox(height: 10),
+            _EarnNote(text: l10n.pointsEarnedOnCompletionNote),
+            const SizedBox(height: 10),
             FutureBuilder<List<PointsEarnRuleModel>>(
               future: _earnRulesFuture,
               builder: (context, snapshot) {
@@ -206,6 +209,16 @@ class _PointsInfoPageState extends State<PointsInfoPage> {
                 ),
               ),
               const SizedBox(height: 24),
+            ] else ...[
+              _NavCard(
+                icon: Icons.inventory_2_rounded,
+                color: AppColors.orange,
+                colorBg: AppColors.orangeLight,
+                title: l10n.buyerRedeemPackageTitle,
+                subtitle: l10n.redeemPackageWithPointsBannerSubtitle,
+                onTap: () => showBuyerRedeemPackageInfo(context),
+              ),
+              const SizedBox(height: 24),
             ],
 
             // ── Membership level ────────────────────────────────────────────
@@ -215,6 +228,43 @@ class _PointsInfoPageState extends State<PointsInfoPage> {
             const SizedBox(height: 16),
           ],
         ),
+      ),
+    );
+  }
+}
+
+// ── Earn note ──────────────────────────────────────────────────────────────
+
+class _EarnNote extends StatelessWidget {
+  final String text;
+
+  const _EarnNote({required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.primaryLight,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.info_outline_rounded,
+              size: 18, color: AppColors.primary),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(
+                fontSize: 12.5,
+                height: 1.5,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -69,6 +69,8 @@ class ApiConstants {
 
   // Announcements
   static const String announcements = '/announcements/';
+  static const String announcementsTicker = '/announcements/ticker/';
+  static const String announcementsPopups = '/announcements/popups/';
 
   // Sponsors
   static const String sponsors = '/sponsors/';
@@ -101,6 +103,8 @@ class ApiConstants {
   // Items are fetched via query param — no nested /<id>/items/ endpoint exists
   static const String auctionItems = '/auctions/items/';
   static String auctionItemDetail(int id) => '/auctions/items/$id/';
+  static String auctionItemUnpaidResolution(int id) =>
+      '/auctions/items/$id/unpaid-resolution/';
   static String placeBid(int itemId) => '/auctions/items/$itemId/place_bid/';
   static const String bids = '/auctions/bids/';
   static const String myBids = '/auctions/bids/my_bids/';
@@ -233,6 +237,7 @@ class ApiConstants {
   // ── Referrals ─────────────────────────────────────────────────────────────
   static const String referralCodes = '/referrals/codes/';
   static const String referralRedeem = '/referrals/redeem/';
+  static const String referralCampaign = '/referrals/campaign/';
 
   // ── Chat ──────────────────────────────────────────────────────────────────
   static const String chatConversations = '/chat/conversations/';
@@ -280,6 +285,9 @@ class ApiConstants {
   // Saved certificate card colors/shapes for one bird (GET/PUT).
   static String pedigreeBirdReportStyle(int id) =>
       '/pedigrees/birds/$id/report-style/';
+  // Whole-page certificate background image of one bird (GET/PUT/DELETE).
+  static String pedigreeBirdReportBackground(int id) =>
+      '/pedigrees/birds/$id/report-background/';
   // One bird's own card colors (GET/PUT), and many birds' at once (?ids=).
   static String pedigreeBirdCardStyle(int id) =>
       '/pedigrees/birds/$id/card-style/';

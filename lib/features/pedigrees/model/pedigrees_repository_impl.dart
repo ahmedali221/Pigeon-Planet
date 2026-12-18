@@ -8,6 +8,7 @@ import '../../../core/error/failures.dart';
 import 'datasources/pedigrees_remote_datasource.dart';
 import 'pedigree_document_model.dart';
 import 'pedigree_generated_certificate_model.dart';
+import 'pedigree_report_background.dart';
 import 'pedigree_report_template.dart';
 import 'pedigree_review_node.dart';
 import 'pedigree_review_result.dart';
@@ -210,6 +211,46 @@ class PedigreesRepositoryImpl implements PedigreesRepository {
   ) async {
     try {
       return Right(await _dataSource.saveBirdReportStyle(birdId, style));
+    } on ApiException catch (e) {
+      return Left(_map(e));
+    } catch (_) {
+      return const Left(ServerFailure());
+    }
+  }
+
+  @override
+  Future<Either<Failure, PedigreeReportBackground>> fetchBirdReportBackground(
+    int birdId,
+  ) async {
+    try {
+      return Right(await _dataSource.fetchBirdReportBackground(birdId));
+    } on ApiException catch (e) {
+      return Left(_map(e));
+    } catch (_) {
+      return const Left(ServerFailure());
+    }
+  }
+
+  @override
+  Future<Either<Failure, PedigreeReportBackground>> uploadBirdReportBackground(
+    int birdId,
+    XFile file,
+  ) async {
+    try {
+      return Right(await _dataSource.uploadBirdReportBackground(birdId, file));
+    } on ApiException catch (e) {
+      return Left(_map(e));
+    } catch (_) {
+      return const Left(ServerFailure());
+    }
+  }
+
+  @override
+  Future<Either<Failure, PedigreeReportBackground>> deleteBirdReportBackground(
+    int birdId,
+  ) async {
+    try {
+      return Right(await _dataSource.deleteBirdReportBackground(birdId));
     } on ApiException catch (e) {
       return Left(_map(e));
     } catch (_) {

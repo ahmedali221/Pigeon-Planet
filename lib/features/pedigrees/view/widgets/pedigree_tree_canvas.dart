@@ -142,9 +142,9 @@ class PedigreeTreeCanvas extends StatefulWidget {
   /// Animates the canvas enclosing [cardContext] back to [transform] (as
   /// returned by [revealCard]).
   static void restoreTransform(BuildContext cardContext, Matrix4 transform) {
-    cardContext
-        .findAncestorStateOfType<_PedigreeTreeCanvasState>()
-        ?._animateTo(transform);
+    cardContext.findAncestorStateOfType<_PedigreeTreeCanvasState>()?._animateTo(
+      transform,
+    );
   }
 }
 
@@ -190,10 +190,13 @@ class _PedigreeTreeCanvasState extends State<PedigreeTreeCanvas>
       _transformController.value = target;
       return;
     }
-    _panAnimation = Matrix4Tween(
-      begin: _transformController.value.clone(),
-      end: target,
-    ).animate(CurvedAnimation(parent: _panController, curve: Curves.easeOutCubic));
+    _panAnimation =
+        Matrix4Tween(
+          begin: _transformController.value.clone(),
+          end: target,
+        ).animate(
+          CurvedAnimation(parent: _panController, curve: Curves.easeOutCubic),
+        );
     _panController.forward(from: 0);
   }
 

@@ -8334,4 +8334,92 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guestName => 'Guest';
+
+  @override
+  String get forgotPasswordSheetTitle => 'Forgot your password?';
+
+  @override
+  String get forgotPasswordSheetBody =>
+      'Contact our team on WhatsApp to recover your password. They will help you step by step.';
+
+  @override
+  String get forgotPasswordWhatsappButton => 'Contact us on WhatsApp';
+
+  @override
+  String get forgotPasswordWhatsappMessage =>
+      'Hello, I forgot my Pigeon Planet account password and need help recovering it.';
+
+  @override
+  String get forgotPasswordContactUnavailable =>
+      'Support number is unavailable right now. Please try again later.';
+
+  @override
+  String get paymentMethodPaypal => 'PayPal';
+
+  @override
+  String get paymentMethodWesternUnion => 'Western Union';
+
+  @override
+  String get paymentMethodUsdt => 'USDT (Crypto)';
+
+  @override
+  String get paymentMethodAccountDetails =>
+      'Account details (email, number or address)';
+
+  @override
+  String get searchAllBreeders => 'Search all breeders';
+
+  @override
+  String get pointsEarnedOnCompletionNote =>
+      'Points are earned when an auction is completed or a product is purchased, and they stay recorded in your points balance.';
+
+  @override
+  String get noSellerPackageGateTitle =>
+      'You\'re not subscribed to a seller package';
+
+  @override
+  String get noSellerPackageGateMessage =>
+      'Subscribe to a seller package first so you can add an auction or a product, then come back and continue.';
+
+  @override
+  String get buyerRedeemPackageTitle => 'Redeem points for a seller package';
+
+  @override
+  String get buyerRedeemPackageMessage =>
+      'Seller packages are activated on your seller account, and each account has its own points. To redeem points for a package, switch to your seller account, then open the points screen and choose \"Redeem points for a package\".';
+
+  @override
+  String get autoExtendOnMultiHint =>
+      'If a bid is placed in the last 10 minutes, the auction is extended by 5 minutes each time. A multi-bird auction has one timer, so the extension applies to every bird in it.';
+
+  @override
+  String get unpaidWinTitle => 'The winner did not pay — choose what to do';
+
+  @override
+  String get unpaidWinMessage =>
+      'The payment deadline passed and the buyer\'s win was cancelled. Decide what to do with this bird.';
+
+  @override
+  String get unpaidWinSecondBidder => 'Offer to the next bidder';
+
+  @override
+  String get unpaidWinSecondBidderHint =>
+      'Awards it to the highest remaining bid at that price, with a new payment deadline.';
+
+  @override
+  String get unpaidWinRelist => 'Relist';
+
+  @override
+  String get unpaidWinRelistHint =>
+      'The bird is available again; you will go to create a new auction for it.';
+
+  @override
+  String get unpaidWinArchive => 'Archive';
+
+  @override
+  String get unpaidWinArchiveHint =>
+      'Close the matter and hide the auction from listings once all its items are finished.';
+
+  @override
+  String get unpaidWinDone => 'Your decision was saved';
 }

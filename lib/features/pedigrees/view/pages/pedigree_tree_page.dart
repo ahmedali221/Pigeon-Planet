@@ -15,6 +15,7 @@ import '../../model/pedigree_tree_model.dart';
 import '../../model/pedigrees_repository.dart';
 import '../../viewmodel/pedigree_certificate_cubit.dart';
 import '../../viewmodel/pedigree_tree_cubit.dart';
+import '../widgets/pedigree_background_sheet.dart';
 import '../widgets/pedigree_card_style_sheet.dart';
 import '../widgets/pedigree_certificate.dart';
 import '../widgets/pedigree_style_color_picker.dart';
@@ -483,6 +484,22 @@ class _PedigreeTreePageState extends State<PedigreeTreePage> {
                 title: l.pedigreeViewTreeButton,
                 showCartAction: false,
                 actions: [
+                  // Certificate review only: the page background belongs to
+                  // the whole certificate, not to one card.
+                  if (_pendingTemplate != null &&
+                      tree != null &&
+                      tree.nodes['']?.birdId != null)
+                    IconButton(
+                      icon: const Icon(Icons.wallpaper_rounded),
+                      tooltip: localizedText(
+                        ar: 'خلفية الشهادة',
+                        en: 'Certificate background',
+                      ),
+                      onPressed: () => showPedigreeBackgroundSheet(
+                        context,
+                        cubit: _certificateCubit,
+                      ),
+                    ),
                   if (tree != null && tree.nodes['']?.birdId != null)
                     IconButton(
                       icon: const Icon(Icons.history_rounded),

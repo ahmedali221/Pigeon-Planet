@@ -40,6 +40,10 @@ abstract class AuctionsRemoteDataSource {
   /// How many Lucky-Wheel-granted free-auction credits the requesting
   /// seller currently has available to redeem instead of a package.
   Future<int> getFreeAuctionCreditCount();
+
+  /// Seller's decision after an instant-auction winner never paid:
+  /// `second_bidder`, `relist` or `archived`.
+  Future<void> resolveUnpaidWin(int itemId, String action);
   Future<void> cancelAuction(int id);
   Future<void> closeAuction(int id);
   Future<AuctionModel> updateAuction(

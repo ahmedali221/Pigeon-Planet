@@ -147,12 +147,14 @@ class PedigreeBoxMapper {
     final maxArea = leftBand
         .map((box) => box.area)
         .reduce((a, b) => a > b ? a : b);
-    final plausible = leftBand
-        .where(
-          (box) => box.height >= maxHeight * 0.55 && box.area >= maxArea * 0.45,
-        )
-        .toList()
-      ..sort((a, b) => a.centerX.compareTo(b.centerX));
+    final plausible =
+        leftBand
+            .where(
+              (box) =>
+                  box.height >= maxHeight * 0.55 && box.area >= maxArea * 0.45,
+            )
+            .toList()
+          ..sort((a, b) => a.centerX.compareTo(b.centerX));
     return plausible.isEmpty ? sorted.first : plausible.first;
   }
 
@@ -162,7 +164,9 @@ class PedigreeBoxMapper {
     List<List<PedigreeBox>> columns,
     int maxColumns,
   ) {
-    final result = [for (final column in columns) [...column]];
+    final result = [
+      for (final column in columns) [...column],
+    ];
     while (result.length > maxColumns) {
       var mergeAt = 0;
       var smallestGap = double.infinity;

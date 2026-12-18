@@ -115,6 +115,8 @@ class _SubscriptionBuilderViewState extends State<_SubscriptionBuilderView> {
               ar: 'عدد غير محدود من القوالب',
               en: 'Unlimited templates',
             )
+          : (tier.templateLimit ?? 0) == 0
+          ? localizedText(ar: 'بدون قوالب', en: 'No templates')
           : localizedText(
               ar: 'حتى ${tier.templateLimit ?? 0} قوالب',
               en: 'Up to ${tier.templateLimit ?? 0} templates',
@@ -330,6 +332,13 @@ class _SubscriptionBuilderViewState extends State<_SubscriptionBuilderView> {
         ),
       );
     }
+    // The free trial only exists for the one-template tier.
+    final isTrial = state.selectedDurationPlan?.isTrial ?? false;
+    final tiers = isTrial
+        ? state.pedigreeTiers
+              .where((t) => t.code == kTrialPedigreeTierCode)
+              .toList()
+        : state.pedigreeTiers;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
       children: [
@@ -345,14 +354,14 @@ class _SubscriptionBuilderViewState extends State<_SubscriptionBuilderView> {
           ),
         ),
         const SizedBox(height: 12),
-        ...state.pedigreeTiers.asMap().entries.map((entry) {
+        ...tiers.asMap().entries.map((entry) {
           final i = entry.key;
           final tier = entry.value;
           final s = _style(i);
           final selected = state.selectedPedigreeTierId == tier.id;
           return Padding(
             padding: EdgeInsets.only(
-              bottom: i < state.pedigreeTiers.length - 1 ? 14 : 0,
+              bottom: i < tiers.length - 1 ? 14 : 0,
             ),
             child: PlanCard(
               index: i,
@@ -384,7 +393,11 @@ class _SubscriptionBuilderViewState extends State<_SubscriptionBuilderView> {
     AppLocalizations l,
     SubscriptionBuilderState state,
   ) {
-    if (state.templates.isEmpty) {
+    final noTemplateTier =
+        !(state.selectedDurationPlan?.isTrial ?? false) &&
+        !(state.selectedPedigreeTier?.isTemplateUnlimited ?? false) &&
+        state.selectedPedigreeTier?.templateLimit == 0;
+    if (state.templates.isEmpty && !noTemplateTier) {
       return _EmptyStepView(
         message: localizedText(
           ar: 'تعذر تحميل قائمة القوالب من مزود الخدمة حالياً.',
@@ -396,6 +409,7 @@ class _SubscriptionBuilderViewState extends State<_SubscriptionBuilderView> {
     final isTrial = state.selectedDurationPlan?.isTrial ?? false;
     final unlimited = !isTrial && (tier?.isTemplateUnlimited ?? false);
     final limit = isTrial ? 1 : tier?.templateLimit;
+    final noTemplates = !isTrial && !unlimited && limit == 0;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
       children: [
@@ -412,7 +426,12 @@ class _SubscriptionBuilderViewState extends State<_SubscriptionBuilderView> {
         ),
         const SizedBox(height: 4),
         Text(
-          unlimited
+          noTemplates
+              ? localizedText(
+                  ar: 'هذه الباقة لا تتضمن قوالب — يمكنك المتابعة مباشرة.',
+                  en: 'This tier has no template slots — you can just continue.',
+                )
+              : unlimited
               ? localizedText(
                   ar: 'باقتك تتيح جميع القوالب — يمكنك المتابعة مباشرة.',
                   en: 'Your tier unlocks every template — you can just continue.',
@@ -425,6 +444,7 @@ class _SubscriptionBuilderViewState extends State<_SubscriptionBuilderView> {
           style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
         ),
         const SizedBox(height: 12),
+        if (!noTemplates)
         ...state.templates.map((template) {
           final selected =
               unlimited || state.selectedTemplateIds.contains(template.pdfId);

@@ -230,8 +230,10 @@ class NotificationRouter {
         );
         return true;
 
-      // ── طلب دفع مُعتمد: فتح الدردشة مع الطرف الآخر مباشرة للتنسيق ───────
+      // ── طلب دفع مُعتمد / رسالة جديدة: فتح الدردشة مع الطرف الآخر مباشرة ──
+      //    (في الحالتين الـ actor هو الطرف الآخر في المحادثة)
       case NotificationType.paymentRequestApproved:
+      case NotificationType.chatMessageReceived:
         final actor = notification.actorProfile;
         if (actor == null) {
           Navigator.push(

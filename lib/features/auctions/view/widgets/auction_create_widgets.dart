@@ -9,7 +9,9 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/services/cloudinary_service.dart';
 import '../../../../core/services/permission_service.dart';
+import '../../../../core/utils/auction_labels.dart';
 import '../../../../core/widgets/pp_time_picker.dart';
+import '../../../../shared/widgets/payment_methods_editor.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../subscription/model/datasources/subscription_packages_remote_datasource.dart';
 import '../../../subscription/model/subscription_package_model.dart';
@@ -795,11 +797,23 @@ class _AcPaymentMethodsSectionState extends State<AcPaymentMethodsSection> {
   final _instapayCtrl = TextEditingController();
   final _walletCtrl = TextEditingController();
 
+  // Methods for sellers outside Egypt (InstaPay / cash wallet are Egypt-only).
+  static const _internationalKeys = ['paypal', 'western_union', 'usdt'];
+  final Map<String, bool> _intlEnabled = {
+    for (final k in _internationalKeys) k: false,
+  };
+  final Map<String, TextEditingController> _intlCtrl = {
+    for (final k in _internationalKeys) k: TextEditingController(),
+  };
+
   @override
   void dispose() {
     _bankCtrl.dispose();
     _instapayCtrl.dispose();
     _walletCtrl.dispose();
+    for (final c in _intlCtrl.values) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -813,6 +827,10 @@ class _AcPaymentMethodsSectionState extends State<AcPaymentMethodsSection> {
     }
     if (_cashWalletEnabled && _walletCtrl.text.trim().isNotEmpty) {
       map['cash_wallet'] = '${_walletCtrl.text.trim()} ($_cashWalletOperator)';
+    }
+    for (final key in _internationalKeys) {
+      final text = _intlCtrl[key]!.text.trim();
+      if (_intlEnabled[key]! && text.isNotEmpty) map[key] = text;
     }
     return map;
   }
@@ -867,6 +885,7 @@ class _AcPaymentMethodsSectionState extends State<AcPaymentMethodsSection> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final isEgypt = usesEgyptPaymentRails(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -891,55 +910,81 @@ class _AcPaymentMethodsSectionState extends State<AcPaymentMethodsSection> {
         ] else
           const SizedBox(height: 12),
 
+        if (isEgypt) ...[
         // InstaPay
-        _MethodToggle(
-          label: AppLocalizations.of(context).instaBay,
-          icon: Icons.flash_on_rounded,
-          enabled: _instapayEnabled,
-          onToggle: (v) => setState(() {
-            _instapayEnabled = v;
-            _notify();
-          }),
-        ),
-        if (_instapayEnabled) ...[
-          const SizedBox(height: 8),
-          _MethodInput(
-            controller: _instapayCtrl,
-            hint: l.phoneNumber,
-            onChanged: (_) => _notify(),
-          ),
-          const SizedBox(height: 12),
-        ] else
-          const SizedBox(height: 12),
-
-        // Cash wallet
-        _MethodToggle(
-          label: AppLocalizations.of(context).save6,
-          icon: Icons.wallet_rounded,
-          enabled: _cashWalletEnabled,
-          onToggle: (v) => setState(() {
-            _cashWalletEnabled = v;
-            _notify();
-          }),
-        ),
-        if (_cashWalletEnabled) ...[
-          const SizedBox(height: 8),
-          _MethodInput(
-            controller: _walletCtrl,
-            hint: AppLocalizations.of(context).save7,
-            onChanged: (_) => _notify(),
-          ),
-          const SizedBox(height: 8),
-          _OperatorPicker(
-            value: _cashWalletOperator,
-            onChanged: (v) => setState(() {
-              _cashWalletOperator = v;
+          _MethodToggle(
+            label: AppLocalizations.of(context).instaBay,
+            icon: Icons.flash_on_rounded,
+            enabled: _instapayEnabled,
+            onToggle: (v) => setState(() {
+              _instapayEnabled = v;
               _notify();
             }),
           ),
-          const SizedBox(height: 12),
-        ] else
-          const SizedBox(height: 12),
+          if (_instapayEnabled) ...[
+            const SizedBox(height: 8),
+            _MethodInput(
+              controller: _instapayCtrl,
+              hint: l.phoneNumber,
+              onChanged: (_) => _notify(),
+            ),
+            const SizedBox(height: 12),
+          ] else
+            const SizedBox(height: 12),
+
+          // Cash wallet
+          _MethodToggle(
+            label: AppLocalizations.of(context).save6,
+            icon: Icons.wallet_rounded,
+            enabled: _cashWalletEnabled,
+            onToggle: (v) => setState(() {
+              _cashWalletEnabled = v;
+              _notify();
+            }),
+          ),
+          if (_cashWalletEnabled) ...[
+            const SizedBox(height: 8),
+            _MethodInput(
+              controller: _walletCtrl,
+              hint: AppLocalizations.of(context).save7,
+              onChanged: (_) => _notify(),
+            ),
+            const SizedBox(height: 8),
+            _OperatorPicker(
+              value: _cashWalletOperator,
+              onChanged: (v) => setState(() {
+                _cashWalletOperator = v;
+                _notify();
+              }),
+            ),
+            const SizedBox(height: 12),
+          ] else
+            const SizedBox(height: 12),
+        ] else ...[
+          for (final key in _internationalKeys) ...[
+            _MethodToggle(
+              label: paymentMethodLabel(key, l),
+              icon: key == 'usdt'
+                  ? Icons.currency_bitcoin_rounded
+                  : Icons.public_rounded,
+              enabled: _intlEnabled[key]!,
+              onToggle: (v) => setState(() {
+                _intlEnabled[key] = v;
+                _notify();
+              }),
+            ),
+            if (_intlEnabled[key]!) ...[
+              const SizedBox(height: 8),
+              _MethodInput(
+                controller: _intlCtrl[key]!,
+                hint: l.paymentMethodAccountDetails,
+                onChanged: (_) => _notify(),
+              ),
+              const SizedBox(height: 12),
+            ] else
+              const SizedBox(height: 12),
+          ],
+        ],
 
         // Deposit deadline (deprecated — hidden unless a handler is passed)
         if (widget.onDeadlineChanged != null) ...[

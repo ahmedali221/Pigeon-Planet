@@ -65,9 +65,7 @@ class _ReferralsPageState extends State<ReferralsPage> {
       builder: (context, state) {
         return Scaffold(
           backgroundColor: AppColors.pageBackground,
-          appBar: PPWAppBar(
-            title: AppLocalizations.of(context).brnamjAlihala,
-          ),
+          appBar: PPWAppBar(title: AppLocalizations.of(context).brnamjAlihala),
           body: ListView(
             padding: EdgeInsets.all(16),
             children: [
@@ -139,10 +137,13 @@ class _MyCodeCard extends StatelessWidget {
                 child: OutlinedButton.icon(
                   onPressed: () {
                     Clipboard.setData(
-                        ClipboardData(text: state.myCode!.shareUrl!));
+                      ClipboardData(text: state.myCode!.shareUrl!),
+                    );
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text(AppLocalizations.of(context).migratedText209),
+                        content: Text(
+                          AppLocalizations.of(context).migratedText209,
+                        ),
                         behavior: SnackBarBehavior.floating,
                         duration: Duration(seconds: 1),
                       ),
@@ -164,13 +165,21 @@ class _MyCodeCard extends StatelessWidget {
               SizedBox(height: 10),
               Row(
                 children: [
-                  Icon(Icons.access_time_rounded,
-                      size: 14, color: AppColors.textSecondary),
+                  Icon(
+                    Icons.access_time_rounded,
+                    size: 14,
+                    color: AppColors.textSecondary,
+                  ),
                   SizedBox(width: 4),
                   Text(
-                    localizedText(ar: 'ينتهي: ${_formatDate(state.myCode!.expiresAt!)}', en: 'Ends: ${_formatDate(state.myCode!.expiresAt!)}'),
+                    localizedText(
+                      ar: 'ينتهي: ${_formatDate(state.myCode!.expiresAt!)}',
+                      en: 'Ends: ${_formatDate(state.myCode!.expiresAt!)}',
+                    ),
                     style: TextStyle(
-                        fontSize: 12, color: AppColors.textSecondary),
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ],
               ),
@@ -296,8 +305,10 @@ class _RedeemCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide(color: AppColors.primary),
               ),
-              contentPadding:
-                  EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 12,
+              ),
             ),
           ),
           SizedBox(height: 12),
@@ -322,7 +333,10 @@ class _RedeemCard extends StatelessWidget {
                         color: Colors.white,
                       ),
                     )
-                  : Text(AppLocalizations.of(context).migratedText214, style: TextStyle(fontSize: 15)),
+                  : Text(
+                      AppLocalizations.of(context).migratedText214,
+                      style: TextStyle(fontSize: 15),
+                    ),
             ),
           ),
         ],

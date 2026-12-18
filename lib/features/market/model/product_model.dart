@@ -7,6 +7,8 @@ class ProductModel {
   final String currency;
   final int count;
   final String? thumbnailUrl;
+  // Every photo of the listing, primary first — used by the full-screen viewer.
+  final List<String> imageUrls;
   final double rating;
   final int reviewCount;
   final bool isFavorite;
@@ -52,6 +54,7 @@ class ProductModel {
     required this.currency,
     this.count = 0,
     this.thumbnailUrl,
+    this.imageUrls = const [],
     this.rating = 0.0,
     this.reviewCount = 0,
     this.isFavorite = false,
@@ -85,6 +88,15 @@ class ProductModel {
         (primary ??
                 (imagesList.isNotEmpty ? imagesList.first : null))?['media_url']
             as String?;
+    final orderedImages = <Map<String, dynamic>>[
+      ?primary,
+      ...imagesList.where((e) => !identical(e, primary)),
+    ];
+    final imageUrls = orderedImages
+        .map((e) => e['media_url'] as String?)
+        .whereType<String>()
+        .where((u) => u.isNotEmpty)
+        .toList();
 
     // seller_nickname: direct field on non-bird assets, nested on birds.
     // Fallback fields cover the remaining asset serializers, so buyers can
@@ -107,6 +119,7 @@ class ProductModel {
       currency: json['currency'] as String,
       count: json['count'] as int? ?? 0,
       thumbnailUrl: thumbUrl,
+      imageUrls: imageUrls,
       rating: (json['rating'] as num?)?.toDouble() ?? 0.0,
       reviewCount: (json['review_count'] as num?)?.toInt() ?? 0,
       isFavorite: json['is_favorited'] as bool? ?? false,
@@ -140,6 +153,7 @@ class ProductModel {
     currency: currency,
     count: count,
     thumbnailUrl: thumbnailUrl,
+    imageUrls: imageUrls,
     rating: rating,
     reviewCount: reviewCount,
     isFavorite: isFavorite ?? this.isFavorite,

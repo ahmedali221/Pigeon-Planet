@@ -1,3 +1,4 @@
+import '../../../app_ads/view/widgets/popup_ad_host.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -25,12 +26,18 @@ class MarketPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<AuthBloc, AuthState>(
       buildWhen: (previous, current) {
-        final prevIsSeller = previous is AuthSuccess ? previous.user.isSeller : false;
-        final currIsSeller = current is AuthSuccess ? current.user.isSeller : false;
+        final prevIsSeller = previous is AuthSuccess
+            ? previous.user.isSeller
+            : false;
+        final currIsSeller = current is AuthSuccess
+            ? current.user.isSeller
+            : false;
         return prevIsSeller != currIsSeller;
       },
       builder: (context, authState) {
-        final isSeller = authState is AuthSuccess ? authState.user.isSeller : false;
+        final isSeller = authState is AuthSuccess
+            ? authState.user.isSeller
+            : false;
 
         if (isSeller) return SellerProductsPage();
 
@@ -50,130 +57,140 @@ class _MarketView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.pageBackground,
-      body: Column(
-        children: [
-          // ── Green header ──────────────────────────────────────────────────
-          _MarketHeader(),
+      body: PopupAdHost(
+        screen: 'market',
+        child: Column(
+          children: [
+            // ── Green header ──────────────────────────────────────────────────
+            _MarketHeader(),
 
-          // ── Search bar ────────────────────────────────────────────────────
-          Container(
-            color: AppColors.primary,
-            padding: EdgeInsets.fromLTRB(16, 0, 16, 14),
-            child: Container(
-              height: 42,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: TextField(
-                textAlign: TextAlign.start,
-                decoration: InputDecoration(
-                  hintText: AppLocalizations.of(context).marketSearchHint,
-                  hintStyle: TextStyle(color: AppColors.textHint, fontSize: 13),
-                  prefixIcon: Icon(
-                    Icons.search_rounded,
-                    color: AppColors.textHint,
-                    size: 20,
-                  ),
-                  border: InputBorder.none,
-                  contentPadding: EdgeInsets.symmetric(vertical: 12),
+            // ── Search bar ────────────────────────────────────────────────────
+            Container(
+              color: AppColors.primary,
+              padding: EdgeInsets.fromLTRB(16, 0, 16, 14),
+              child: Container(
+                height: 42,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                onChanged: (q) =>
-                    context.read<MarketBloc>().add(MarketSearchChanged(q)),
+                child: TextField(
+                  textAlign: TextAlign.start,
+                  decoration: InputDecoration(
+                    hintText: AppLocalizations.of(context).marketSearchHint,
+                    hintStyle: TextStyle(
+                      color: AppColors.textHint,
+                      fontSize: 13,
+                    ),
+                    prefixIcon: Icon(
+                      Icons.search_rounded,
+                      color: AppColors.textHint,
+                      size: 20,
+                    ),
+                    border: InputBorder.none,
+                    contentPadding: EdgeInsets.symmetric(vertical: 12),
+                  ),
+                  onChanged: (q) =>
+                      context.read<MarketBloc>().add(MarketSearchChanged(q)),
+                ),
               ),
             ),
-          ),
 
-          const WelcomeTapeBar(),
+            const WelcomeTapeBar(),
 
-          Expanded(
-            child: BlocBuilder<MarketBloc, MarketState>(
-              builder: (context, state) {
-                if (state.status == MarketStatus.initial ||
-                    state.status == MarketStatus.loading) {
-                  return Center(
-                    child: CircularProgressIndicator(color: AppColors.primary),
-                  );
-                }
-
-                final categories = state.searchQuery.isEmpty
-                    ? state.categories.where((c) => c.id != 'birds').toList()
-                    : state.categories
-                          .where(
-                            (c) =>
-                                c.id != 'birds' &&
-                                marketCategoryName(context, c)
-                                    .contains(state.searchQuery),
-                          )
-                          .toList();
-
-                return ListView(
-                  padding: EdgeInsets.only(top: 16, bottom: 24),
-                  children: [
-                    // ── Stats bar ─────────────────────────────────────────
-                    _StatsBar(totalProducts: state.totalProductsCount),
-                    SizedBox(height: 12),
-
-                    // ── Active promotions ─────────────────────────────────
-                    if (state.discountOffers.isNotEmpty ||
-                        state.cashbackOffers.isNotEmpty) ...[
-                      _PromotionsStrip(
-                        discountOffers: state.discountOffers,
-                        cashbackOffers: state.cashbackOffers,
+            Expanded(
+              child: BlocBuilder<MarketBloc, MarketState>(
+                builder: (context, state) {
+                  if (state.status == MarketStatus.initial ||
+                      state.status == MarketStatus.loading) {
+                    return Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.primary,
                       ),
+                    );
+                  }
+
+                  final categories = state.searchQuery.isEmpty
+                      ? state.categories.where((c) => c.id != 'birds').toList()
+                      : state.categories
+                            .where(
+                              (c) =>
+                                  c.id != 'birds' &&
+                                  marketCategoryName(
+                                    context,
+                                    c,
+                                  ).contains(state.searchQuery),
+                            )
+                            .toList();
+
+                  return ListView(
+                    padding: EdgeInsets.only(top: 16, bottom: 24),
+                    children: [
+                      // ── Stats bar ─────────────────────────────────────────
+                      _StatsBar(totalProducts: state.totalProductsCount),
                       SizedBox(height: 12),
-                    ],
 
-                    // ── Quality banner ────────────────────────────────────
-                    _QualityBanner(),
-                    SizedBox(height: 16),
+                      // ── Active promotions ─────────────────────────────────
+                      if (state.discountOffers.isNotEmpty ||
+                          state.cashbackOffers.isNotEmpty) ...[
+                        _PromotionsStrip(
+                          discountOffers: state.discountOffers,
+                          cashbackOffers: state.cashbackOffers,
+                        ),
+                        SizedBox(height: 12),
+                      ],
 
-                    // ── Personalized feed ─────────────────────────────────
-                    if (state.feedProducts.isNotEmpty) ...[
-                      _FeedSection(
-                        products: state.feedProducts,
-                        hasMore: state.feedHasMore,
-                        isLoading: state.feedLoading,
-                        onLoadMore: () => context.read<MarketBloc>().add(
-                          MarketFeedLoadMoreRequested(),
+                      // ── Quality banner ────────────────────────────────────
+                      _QualityBanner(),
+                      SizedBox(height: 16),
+
+                      // ── Personalized feed ─────────────────────────────────
+                      if (state.feedProducts.isNotEmpty) ...[
+                        _FeedSection(
+                          products: state.feedProducts,
+                          hasMore: state.feedHasMore,
+                          isLoading: state.feedLoading,
+                          onLoadMore: () => context.read<MarketBloc>().add(
+                            MarketFeedLoadMoreRequested(),
+                          ),
+                        ),
+                        SizedBox(height: 16),
+                      ],
+
+                      // ── Categories ────────────────────────────────────────
+                      ...categories.map(
+                        (cat) => MarketCategoryTile(
+                          category: cat,
+                          onTap: () {
+                            context.read<MarketBloc>().add(
+                              MarketCategorySelected(cat),
+                            );
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => MultiBlocProvider(
+                                  providers: [
+                                    BlocProvider.value(
+                                      value: context.read<MarketBloc>(),
+                                    ),
+                                    BlocProvider.value(
+                                      value: context.read<CartBloc>(),
+                                    ),
+                                  ],
+                                  child: ProductsPage(),
+                                ),
+                              ),
+                            );
+                          },
                         ),
                       ),
-                      SizedBox(height: 16),
                     ],
-
-                    // ── Categories ────────────────────────────────────────
-                    ...categories.map(
-                      (cat) => MarketCategoryTile(
-                        category: cat,
-                        onTap: () {
-                          context.read<MarketBloc>().add(
-                            MarketCategorySelected(cat),
-                          );
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => MultiBlocProvider(
-                                providers: [
-                                  BlocProvider.value(
-                                    value: context.read<MarketBloc>(),
-                                  ),
-                                  BlocProvider.value(
-                                    value: context.read<CartBloc>(),
-                                  ),
-                                ],
-                                child: ProductsPage(),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                );
-              },
+                  );
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -268,7 +285,10 @@ class _StatsBar extends StatelessWidget {
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
-            BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 6),
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.04),
+              blurRadius: 6,
+            ),
           ],
         ),
         child: Column(
@@ -440,7 +460,11 @@ class _OfferChip extends StatelessWidget {
   final Color color;
   final String icon;
 
-  const _OfferChip({required this.label, required this.color, required this.icon});
+  const _OfferChip({
+    required this.label,
+    required this.color,
+    required this.icon,
+  });
 
   @override
   Widget build(BuildContext context) {

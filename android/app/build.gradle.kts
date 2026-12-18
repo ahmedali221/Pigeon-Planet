@@ -63,3 +63,9 @@ android {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // mobile_scanner 5.x pulls barcode-scanning 17.2.0, whose libbarhopper_v3.so is 4 KB-aligned.
+    // Google Play rejects non-16 KB-page-compatible native libs; 17.3.0 ships a 16 KB-aligned build.
+    implementation("com.google.mlkit:barcode-scanning:17.3.0")
+}

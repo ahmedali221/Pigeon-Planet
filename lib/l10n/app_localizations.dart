@@ -15319,6 +15319,156 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ضيف'**
   String get guestName;
+
+  /// No description provided for @forgotPasswordSheetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيت كلمة المرور؟'**
+  String get forgotPasswordSheetTitle;
+
+  /// No description provided for @forgotPasswordSheetBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تواصل مع فريق العمل عبر واتساب لاسترداد كلمة المرور، وسيساعدك الفريق خطوة بخطوة.'**
+  String get forgotPasswordSheetBody;
+
+  /// No description provided for @forgotPasswordWhatsappButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'تواصل معنا على واتساب'**
+  String get forgotPasswordWhatsappButton;
+
+  /// No description provided for @forgotPasswordWhatsappMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحبًا، نسيت كلمة المرور الخاصة بحسابي في تطبيق بيجن بلانيت وأحتاج المساعدة في استردادها.'**
+  String get forgotPasswordWhatsappMessage;
+
+  /// No description provided for @forgotPasswordContactUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الدعم غير متاح حاليًا. حاول مرة أخرى لاحقًا.'**
+  String get forgotPasswordContactUnavailable;
+
+  /// No description provided for @paymentMethodPaypal.
+  ///
+  /// In ar, this message translates to:
+  /// **'باي بال'**
+  String get paymentMethodPaypal;
+
+  /// No description provided for @paymentMethodWesternUnion.
+  ///
+  /// In ar, this message translates to:
+  /// **'ويسترن يونيون'**
+  String get paymentMethodWesternUnion;
+
+  /// No description provided for @paymentMethodUsdt.
+  ///
+  /// In ar, this message translates to:
+  /// **'عملة رقمية (USDT)'**
+  String get paymentMethodUsdt;
+
+  /// No description provided for @paymentMethodAccountDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات الحساب (البريد أو الرقم أو العنوان)'**
+  String get paymentMethodAccountDetails;
+
+  /// No description provided for @searchAllBreeders.
+  ///
+  /// In ar, this message translates to:
+  /// **'البحث في كل المربّين'**
+  String get searchAllBreeders;
+
+  /// No description provided for @pointsEarnedOnCompletionNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُكسب النقاط عند إتمام مزاد أو شراء منتج، وتبقى مسجّلة في رصيد نقاطك.'**
+  String get pointsEarnedOnCompletionNote;
+
+  /// No description provided for @noSellerPackageGateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنت غير مشترك في باقة البائع'**
+  String get noSellerPackageGateTitle;
+
+  /// No description provided for @noSellerPackageGateMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشترك في إحدى باقات البائع أولًا لتتمكن من إضافة مزاد أو منتج، ثم ارجع وأكمل.'**
+  String get noSellerPackageGateMessage;
+
+  /// No description provided for @buyerRedeemPackageTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استبدال النقاط بباقة بائع'**
+  String get buyerRedeemPackageTitle;
+
+  /// No description provided for @buyerRedeemPackageMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقات البائع تُفعَّل على حساب البائع، ونقاط كل حساب منفصلة عن الآخر. لاستبدال نقاطك بباقة: انتقل إلى حساب البائع، ثم افتح شاشة النقاط واختر «استبدال النقاط بباقة».'**
+  String get buyerRedeemPackageMessage;
+
+  /// No description provided for @autoExtendOnMultiHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'في حالة المزايدة آخر 10 دقائق يتم تمديد المزاد 5 دقائق في كل مرة. المزاد المتعدد له مؤقت واحد، فيشمل التمديد كل الطيور فيه.'**
+  String get autoExtendOnMultiHint;
+
+  /// No description provided for @unpaidWinTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفائز لم يدفع — اختر ما تريد'**
+  String get unpaidWinTitle;
+
+  /// No description provided for @unpaidWinMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت مهلة الدفع وأُلغي فوز المشتري. حدّد ما تريد فعله بهذا الطير.'**
+  String get unpaidWinMessage;
+
+  /// No description provided for @unpaidWinSecondBidder.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرضه على المزايد التالي'**
+  String get unpaidWinSecondBidder;
+
+  /// No description provided for @unpaidWinSecondBidderHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُرسى على صاحب أعلى عرض متبقٍّ بنفس سعره، وتُعطى له مهلة دفع جديدة.'**
+  String get unpaidWinSecondBidderHint;
+
+  /// No description provided for @unpaidWinRelist.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة النشر'**
+  String get unpaidWinRelist;
+
+  /// No description provided for @unpaidWinRelistHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطير متاح الآن، وستنتقل لإنشاء مزاد جديد له.'**
+  String get unpaidWinRelistHint;
+
+  /// No description provided for @unpaidWinArchive.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرشفة'**
+  String get unpaidWinArchive;
+
+  /// No description provided for @unpaidWinArchiveHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق الموضوع وإخفاء المزاد من القوائم عند انتهاء كل عناصره.'**
+  String get unpaidWinArchiveHint;
+
+  /// No description provided for @unpaidWinDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ قرارك'**
+  String get unpaidWinDone;
 }
 
 class _AppLocalizationsDelegate

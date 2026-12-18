@@ -273,7 +273,10 @@ class PedigreeCertificateGrid extends StatelessWidget {
         children: [
           if (layoutOverlayBuilder != null)
             Positioned.fill(
-              child: layoutOverlayBuilder!(rects, Size(totalWidth, totalHeight)),
+              child: layoutOverlayBuilder!(
+                rects,
+                Size(totalWidth, totalHeight),
+              ),
             ),
           ...children,
         ],
@@ -384,7 +387,10 @@ class _CompactPedigreeCertificateGrid extends StatelessWidget {
         children: [
           if (layoutOverlayBuilder != null)
             Positioned.fill(
-              child: layoutOverlayBuilder!(rects, Size(totalWidth, totalHeight)),
+              child: layoutOverlayBuilder!(
+                rects,
+                Size(totalWidth, totalHeight),
+              ),
             ),
           ...cards,
         ],

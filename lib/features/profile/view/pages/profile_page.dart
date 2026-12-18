@@ -252,7 +252,7 @@ class _GreenAvatarHeader extends StatefulWidget {
 }
 
 class _GreenAvatarHeaderState extends State<_GreenAvatarHeader> {
-  late final Future<List<BadgeAwardModel>> _badgesFuture;
+  late Future<List<BadgeAwardModel>> _badgesFuture;
 
   static const double barHeight = _GreenAvatarHeader.barHeight;
   static const double avatarRadius = _GreenAvatarHeader.avatarRadius;
@@ -422,14 +422,24 @@ class _GreenAvatarHeaderState extends State<_GreenAvatarHeader> {
                   ),
                 // Earned-badge ring — small badge avatars orbiting the
                 // full circumference of the profile picture
-                FutureBuilder<List<BadgeAwardModel>>(
-                  future: _badgesFuture,
-                  builder: (context, snapshot) => SizedBox(
-                    width: avatarRadius * 2,
-                    height: avatarRadius * 2,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: _badgeRing(snapshot.data ?? const []),
+                // The profile tab stays mounted when the user flips between
+                // their customer/seller accounts, so refetch for the new one.
+                BlocListener<AuthBloc, AuthState>(
+                  listenWhen: (prev, curr) =>
+                      prev is AuthSwitchingProfile && curr is AuthSuccess,
+                  listener: (_, _) => setState(
+                    () => _badgesFuture =
+                        sl<PointsRemoteDataSource>().fetchMyBadges(),
+                  ),
+                  child: FutureBuilder<List<BadgeAwardModel>>(
+                    future: _badgesFuture,
+                    builder: (context, snapshot) => SizedBox(
+                      width: avatarRadius * 2,
+                      height: avatarRadius * 2,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: _badgeRing(snapshot.data ?? const []),
+                      ),
                     ),
                   ),
                 ),
@@ -1323,7 +1333,7 @@ class _BadgesPreviewCard extends StatefulWidget {
 }
 
 class _BadgesPreviewCardState extends State<_BadgesPreviewCard> {
-  late final Future<List<BadgeAwardModel>> _future;
+  late Future<List<BadgeAwardModel>> _future;
 
   @override
   void initState() {
@@ -1331,8 +1341,22 @@ class _BadgesPreviewCardState extends State<_BadgesPreviewCard> {
     _future = sl<PointsRemoteDataSource>().fetchMyBadges();
   }
 
+  void _reload() =>
+      setState(() => _future = sl<PointsRemoteDataSource>().fetchMyBadges());
+
   @override
   Widget build(BuildContext context) {
+    // The profile tab stays mounted when the user flips between their
+    // customer/seller accounts, so refetch badges for the newly active one.
+    return BlocListener<AuthBloc, AuthState>(
+      listenWhen: (prev, curr) =>
+          prev is AuthSwitchingProfile && curr is AuthSuccess,
+      listener: (_, _) => _reload(),
+      child: _buildCard(context),
+    );
+  }
+
+  Widget _buildCard(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return FutureBuilder<List<BadgeAwardModel>>(
       future: _future,
@@ -1352,10 +1376,13 @@ class _BadgesPreviewCardState extends State<_BadgesPreviewCard> {
           );
         }
         final badges = snapshot.data ?? [];
+        // A purchase made on the badges page changes what this card shows.
         void openBadges() => Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => BadgesPage()),
-        );
+        ).then((_) {
+          if (mounted) _reload();
+        });
         return _shell(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

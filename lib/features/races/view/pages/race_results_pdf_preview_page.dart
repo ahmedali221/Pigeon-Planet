@@ -23,7 +23,8 @@ class RaceResultsPdfPreviewPage extends StatefulWidget {
   final String fileName;
 
   @override
-  State<RaceResultsPdfPreviewPage> createState() => _RaceResultsPdfPreviewPageState();
+  State<RaceResultsPdfPreviewPage> createState() =>
+      _RaceResultsPdfPreviewPageState();
 }
 
 class _RaceResultsPdfPreviewPageState extends State<RaceResultsPdfPreviewPage> {
@@ -82,7 +83,10 @@ class _RaceResultsPdfPreviewPageState extends State<RaceResultsPdfPreviewPage> {
     return Scaffold(
       backgroundColor: AppColors.pageBackground,
       appBar: PPWAppBar(
-        title: localizedText(ar: 'معاينة قبل الحفظ', en: 'Preview before saving'),
+        title: localizedText(
+          ar: 'معاينة قبل الحفظ',
+          en: 'Preview before saving',
+        ),
       ),
       body: PdfPreview(
         build: (format) async => widget.bytes,

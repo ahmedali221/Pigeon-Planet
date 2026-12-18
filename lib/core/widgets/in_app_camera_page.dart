@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../locale/localized_text.dart';
+import '../utils/image_darkness.dart';
 import '../services/permission_service.dart';
 
 /// Takes a photo with an in-app camera preview instead of handing off to the
@@ -60,6 +61,7 @@ class _InAppCameraPageState extends State<InAppCameraPage>
   int _cameraIndex = 0;
   bool _capturing = false;
   XFile? _captured;
+  bool _capturedIsBlack = false;
   String? _error;
 
   @override
@@ -129,7 +131,13 @@ class _InAppCameraPageState extends State<InAppCameraPage>
     setState(() => _capturing = true);
     try {
       final file = await controller.takePicture();
-      if (mounted) setState(() => _captured = file);
+      final black = await isNearlyBlackImage(await file.readAsBytes());
+      if (mounted) {
+        setState(() {
+          _captured = file;
+          _capturedIsBlack = black;
+        });
+      }
     } catch (_) {
       if (mounted) {
         setState(
@@ -244,35 +252,56 @@ class _InAppCameraPageState extends State<InAppCameraPage>
   Widget _buildReviewBar() {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 24),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(
-            child: OutlinedButton.icon(
-              onPressed: () {
-                setState(() => _captured = null);
-                if (_controller == null) _initController();
-              },
-              icon: const Icon(Icons.refresh_rounded),
-              label: Text(localizedText(ar: 'إعادة', en: 'Retake')),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white,
-                side: const BorderSide(color: Colors.white54),
-                minimumSize: const Size.fromHeight(48),
+          if (_capturedIsBlack) ...[
+            Text(
+              localizedText(
+                ar: 'الصورة تبدو سوداء. تأكد أن العدسة غير مغطاة وأن الإضاءة كافية، ثم أعد الالتقاط.',
+                en: 'The photo looks black. Make sure the lens is uncovered and there is enough light, then retake.',
               ),
+              style: const TextStyle(color: Colors.amber, fontSize: 14),
+              textAlign: TextAlign.center,
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: ElevatedButton.icon(
-              onPressed: () => Navigator.of(context).pop(_captured),
-              icon: const Icon(Icons.check_rounded),
-              label: Text(localizedText(ar: 'استخدام الصورة', en: 'Use photo')),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: Colors.black,
-                minimumSize: const Size.fromHeight(48),
+            const SizedBox(height: 12),
+          ],
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    setState(() {
+                      _captured = null;
+                      _capturedIsBlack = false;
+                    });
+                    if (_controller == null) _initController();
+                  },
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: Text(localizedText(ar: 'إعادة', en: 'Retake')),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    side: const BorderSide(color: Colors.white54),
+                    minimumSize: const Size.fromHeight(48),
+                  ),
+                ),
               ),
-            ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ElevatedButton.icon(
+                  onPressed: () => Navigator.of(context).pop(_captured),
+                  icon: const Icon(Icons.check_rounded),
+                  label: Text(
+                    localizedText(ar: 'استخدام الصورة', en: 'Use photo'),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: Colors.black,
+                    minimumSize: const Size.fromHeight(48),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),

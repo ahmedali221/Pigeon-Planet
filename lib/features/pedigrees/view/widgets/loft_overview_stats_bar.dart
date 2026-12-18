@@ -12,6 +12,7 @@ class LoftOverviewStatsBar extends StatelessWidget {
   final int totalBirdsCount;
   final bool isSubscribersLoading;
   final bool isTotalBirdsLoading;
+
   /// True when the load failed and no previous value exists to fall back
   /// on — shows a distinct "—" + retry state instead of rendering the same
   /// as a real zero (see [PedigreeBirdsBloc]'s equivalent `_ErrorView`).

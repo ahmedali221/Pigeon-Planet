@@ -57,15 +57,42 @@ class LoftAccountSwitcherCubit extends Cubit<LoftSwitcherState> {
   final AuthBloc _authBloc;
   late final StreamSubscription<AuthState> _authSub;
 
+  // The cubit is a long-lived singleton, so it outlives a logout. Track whose
+  // accounts the cached list belongs to: without it, signing in as a different
+  // user kept showing (or hiding) the previous user's Loft switcher.
+  int? _userId;
+  int _loadGeneration = 0;
+
   LoftAccountSwitcherCubit({
     required ProfileRepository repository,
     required AuthBloc authBloc,
   }) : _repository = repository,
        _authBloc = authBloc,
        super(const LoftSwitcherState()) {
+    _userId = authStateUser(_authBloc.state)?.id;
     _load();
     _authSub = _authBloc.stream.listen((authState) {
+      final user = authStateUser(authState);
+      if (user == null) {
+        if (authState is AuthInitial || authState is AuthFailure) {
+          // Signed out: forget the previous user's linked accounts.
+          _userId = null;
+          _loadGeneration++;
+          if (state != const LoftSwitcherState()) {
+            emit(const LoftSwitcherState());
+          }
+        }
+        return;
+      }
       if (authState is! AuthSuccess) return;
+      if (_userId != user.id) {
+        // A different user signed in: drop the old list and fetch theirs.
+        _userId = user.id;
+        _loadGeneration++;
+        emit(const LoftSwitcherState());
+        _load();
+        return;
+      }
       final idx = _resolveIndex(state.accounts);
       if (idx == -1) {
         // The active profile isn't in our cached list — e.g. this is the
@@ -85,8 +112,11 @@ class LoftAccountSwitcherCubit extends Cubit<LoftSwitcherState> {
 
   Future<void> _load() async {
     if (state.isLoading) return;
+    final generation = _loadGeneration;
     emit(state.copyWith(isLoading: true));
     final result = await _repository.fetchAllLoftAccounts();
+    // A user change while this was in flight makes the result stale.
+    if (generation != _loadGeneration || isClosed) return;
     result.fold(
       (_) => emit(state.copyWith(isLoading: false)),
       (accounts) => emit(

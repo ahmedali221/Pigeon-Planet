@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../pedigree_document_model.dart';
 import '../pedigree_generated_certificate_model.dart';
+import '../pedigree_report_background.dart';
 import '../pedigree_report_template.dart';
 import '../pedigree_review_node.dart';
 import '../pedigree_review_result.dart';
@@ -76,6 +77,18 @@ abstract class PedigreesRemoteDataSource {
     int birdId,
     Map<String, String> style,
   );
+
+  /// The bird's certificate page background (image URL and opacity).
+  Future<PedigreeReportBackground> fetchBirdReportBackground(int birdId);
+
+  /// Replaces the bird's certificate page background with [file].
+  Future<PedigreeReportBackground> uploadBirdReportBackground(
+    int birdId,
+    XFile file,
+  );
+
+  /// Removes the bird's certificate page background.
+  Future<PedigreeReportBackground> deleteBirdReportBackground(int birdId);
 
   /// Each bird's own card colors (`<part>_<Role>` → `#RRGGBB`), by bird id.
   Future<Map<int, Map<String, String>>> fetchBirdCardStyles(List<int> birdIds);

@@ -47,7 +47,8 @@ class PedigreeParentField extends StatelessWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (_) => _BirdSearchSheet(onSearch: onSearch, sex: sex, label: label),
+      builder: (_) =>
+          _BirdSearchSheet(onSearch: onSearch, sex: sex, label: label),
     );
     if (picked != null) onSelected(picked);
   }

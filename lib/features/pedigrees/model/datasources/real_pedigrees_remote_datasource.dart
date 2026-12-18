@@ -7,6 +7,7 @@ import '../../../../core/constants/api_constants.dart';
 import '../../../../core/network/dio_client.dart';
 import '../pedigree_document_model.dart';
 import '../pedigree_generated_certificate_model.dart';
+import '../pedigree_report_background.dart';
 import '../pedigree_report_template.dart';
 import '../pedigree_review_node.dart';
 import '../pedigree_review_result.dart';
@@ -208,6 +209,40 @@ class RealPedigreesRemoteDataSource implements PedigreesRemoteDataSource {
       data: {'report_style': style},
     );
     return _parseReportStyle(response.data);
+  }
+
+  @override
+  Future<PedigreeReportBackground> fetchBirdReportBackground(int birdId) async {
+    final response = await _dio.get(
+      ApiConstants.pedigreeBirdReportBackground(birdId),
+    );
+    return PedigreeReportBackground.fromJson(response.data);
+  }
+
+  @override
+  Future<PedigreeReportBackground> uploadBirdReportBackground(
+    int birdId,
+    XFile file,
+  ) async {
+    final formData = FormData.fromMap({
+      'image': await MultipartFile.fromFile(file.path, filename: file.name),
+    });
+    final response = await _dio.put(
+      ApiConstants.pedigreeBirdReportBackground(birdId),
+      data: formData,
+      options: Options(contentType: 'multipart/form-data'),
+    );
+    return PedigreeReportBackground.fromJson(response.data);
+  }
+
+  @override
+  Future<PedigreeReportBackground> deleteBirdReportBackground(
+    int birdId,
+  ) async {
+    final response = await _dio.delete(
+      ApiConstants.pedigreeBirdReportBackground(birdId),
+    );
+    return PedigreeReportBackground.fromJson(response.data);
   }
 
   static Map<String, String> _parseReportStyle(dynamic data) =>

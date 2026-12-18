@@ -1,5 +1,9 @@
 import '../../../core/locale/localized_text.dart';
 
+/// Code of the only pedigree tier a free trial can be combined with — mirrors
+/// the server's trial rule (one template, this tier).
+const String kTrialPedigreeTierCode = 'tier_1';
+
 /// A selectable pedigree PDF-template access tier (capped or unlimited)
 /// offered in the "build-your-own" pedigree subscription builder.
 class PedigreeTierModel {

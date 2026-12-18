@@ -151,6 +151,18 @@ class RacesFilterOptionsRequested extends RacesEvent {
   const RacesFilterOptionsRequested();
 }
 
+/// Re-fetches the dropdown lists narrowed by what the user already picked
+/// (season → point → station, season → station → country → club). Empty
+/// [picks] restores the full lists.
+class RacesFilterOptionsNarrowed extends RacesEvent {
+  /// Backend filter name -> picked value, e.g. {'result_season': '2024'}.
+  final Map<String, String> picks;
+  const RacesFilterOptionsNarrowed(this.picks);
+
+  @override
+  List<Object?> get props => [picks];
+}
+
 /// Replaces the global search results list wholesale — used when "select
 /// all" has walked every remaining page itself (see [_FilterScrollLayoutState]
 /// in races_page.dart) and needs the full set reflected in state so it's

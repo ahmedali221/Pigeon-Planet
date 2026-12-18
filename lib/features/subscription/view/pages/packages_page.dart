@@ -747,7 +747,15 @@ class _ActivePackageBanner extends StatelessWidget {
     final total = active.package.points;
     final remaining = active.remainingPoints;
     final progress = total > 0 ? (remaining / total).clamp(0.0, 1.0) : 0.0;
-    final isLow = progress < 0.25;
+    // "Almost out" means the balance can't cover another publish — not a
+    // percentage of the package, which flagged a large balance as low.
+    final cheapestAction = [active.auctionCost, active.productCost]
+        .where((c) => c > 0)
+        .fold<int?>(null, (m, c) => m == null || c < m ? c : m);
+    final isLow = total > 0 &&
+        (cheapestAction != null
+            ? remaining < cheapestAction
+            : progress < 0.1);
 
     return Container(
       padding: EdgeInsets.all(16),

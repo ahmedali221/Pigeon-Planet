@@ -158,11 +158,16 @@ class RealRacesRemoteDataSource implements RacesRemoteDataSource {
   }
 
   @override
-  Future<RaceFilterOptions> getFilterOptions({String? raceType}) async {
+  Future<RaceFilterOptions> getFilterOptions({
+    String? raceType,
+    Map<String, String> picks = const {},
+  }) async {
     final response = await _dio.get(
       ApiConstants.raceFilterOptions,
       queryParameters: {
         if (raceType != null && raceType.isNotEmpty) 'race_type': raceType,
+        for (final e in picks.entries)
+          if (e.value.trim().isNotEmpty) e.key: e.value.trim(),
       },
     );
     return RaceFilterOptions.fromJson(response.data as Map<String, dynamic>);

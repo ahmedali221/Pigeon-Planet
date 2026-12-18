@@ -127,7 +127,10 @@ class _AgentRequestViewState extends State<_AgentRequestView> {
             // Only gate on the initial load — a successful submit pops
             // the page, so it never flips to the status view mid-flow.
             if (!state.loadingInit && active != null) {
-              return _AlreadyRequestedView(request: active);
+              return _AlreadyRequestedView(
+                request: active,
+                requests: state.activeRequests,
+              );
             }
             return PageView(
               controller: _pageController,
@@ -148,13 +151,31 @@ class _AgentRequestViewState extends State<_AgentRequestView> {
 
 class _AlreadyRequestedView extends StatelessWidget {
   final AgentRequestModel request;
+  final List<AgentRequestModel> requests;
 
-  const _AlreadyRequestedView({required this.request});
+  const _AlreadyRequestedView({required this.request, required this.requests});
+
+  /// Governorates of every request in the same state as [request], so an
+  /// agent holding two territories sees both named.
+  String _governorates(BuildContext context) {
+    final sameState = requests
+        .where((r) => r.isApproved == request.isApproved)
+        .map((r) => r.governorate)
+        .where((g) => g.isNotEmpty)
+        .toSet()
+        .toList();
+    if (sameState.isEmpty) return request.governorate;
+    final separator = Localizations.localeOf(context).languageCode == 'ar'
+        ? '، '
+        : ', ';
+    return sameState.join(separator);
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final approved = request.isApproved;
+    final governorates = _governorates(context);
     final color = approved ? Colors.green.shade600 : Colors.orange.shade700;
 
     return Center(
@@ -191,8 +212,8 @@ class _AlreadyRequestedView extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               approved
-                  ? l.alreadyAgentMessage(request.governorate)
-                  : l.agentRequestAlreadySentMessage(request.governorate),
+                  ? l.alreadyAgentMessage(governorates)
+                  : l.agentRequestAlreadySentMessage(governorates),
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 14,

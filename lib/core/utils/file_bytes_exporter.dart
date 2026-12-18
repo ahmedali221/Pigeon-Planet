@@ -25,6 +25,11 @@ class FileBytesExporter {
     required String suggestedFileName,
     required String extension,
   }) async {
+    // A zero-byte "success" used to reach the user as an unreadable file
+    // (clients saw a PDF their viewer called a format error) — fail loudly.
+    if (bytes.isEmpty) {
+      throw StateError('Refusing to save an empty $extension file');
+    }
     final path = await FilePicker.platform.saveFile(
       fileName: '$suggestedFileName.$extension',
       bytes: bytes,

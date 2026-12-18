@@ -17,6 +17,14 @@ Color? colorFromHex(String? hex) {
   return value == null ? null : Color(value);
 }
 
+/// `#AARRGGBB` (alpha first — the provider's format) when [color] is not
+/// fully opaque, else the plain `#RRGGBB`.
+String colorToHexArgb(Color color) {
+  final argb = color.toARGB32();
+  if ((argb >> 24) == 0xFF) return colorToHex(color);
+  return '#${argb.toRadixString(16).padLeft(8, '0').toUpperCase()}';
+}
+
 String colorToHex(Color color) {
   final argb = color.toARGB32();
   return '#${(argb & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
@@ -129,9 +137,15 @@ class _PedigreeStyleColorDialogState extends State<_PedigreeStyleColorDialog> {
       ),
       child: Row(
         children: [
-          segment(_ColorPickMode.presets, localizedText(ar: 'ألوان جاهزة', en: 'Presets')),
+          segment(
+            _ColorPickMode.presets,
+            localizedText(ar: 'ألوان جاهزة', en: 'Presets'),
+          ),
           const SizedBox(width: 3),
-          segment(_ColorPickMode.palette, localizedText(ar: 'لوحة الألوان', en: 'Palette')),
+          segment(
+            _ColorPickMode.palette,
+            localizedText(ar: 'لوحة الألوان', en: 'Palette'),
+          ),
         ],
       ),
     );
@@ -167,7 +181,8 @@ class _PedigreeStyleColorDialogState extends State<_PedigreeStyleColorDialog> {
                 ? Icon(
                     Icons.check,
                     size: 16,
-                    color: ThemeData.estimateBrightnessForColor(color) ==
+                    color:
+                        ThemeData.estimateBrightnessForColor(color) ==
                             Brightness.dark
                         ? Colors.white
                         : Colors.black,
@@ -239,7 +254,9 @@ class _PedigreeStyleColorDialogState extends State<_PedigreeStyleColorDialog> {
                         onChanged: _onHexChanged,
                         maxLength: 6,
                         inputFormatters: [
-                          FilteringTextInputFormatter.allow(RegExp('[0-9a-fA-F]')),
+                          FilteringTextInputFormatter.allow(
+                            RegExp('[0-9a-fA-F]'),
+                          ),
                         ],
                         decoration: const InputDecoration(
                           prefixText: '#',
@@ -310,20 +327,34 @@ class PedigreeStyleColorSwatchButton extends StatelessWidget {
               decoration: BoxDecoration(
                 color: color ?? Colors.transparent,
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.border, width: color == null ? 1 : 1.5),
+                border: Border.all(
+                  color: AppColors.border,
+                  width: color == null ? 1 : 1.5,
+                ),
               ),
               child: color == null
-                  ? const Icon(Icons.remove, size: 14, color: AppColors.textHint)
+                  ? const Icon(
+                      Icons.remove,
+                      size: 14,
+                      color: AppColors.textHint,
+                    )
                   : null,
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AppColors.textPrimary,
+                ),
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.textHint, size: 18),
+            const Icon(
+              Icons.chevron_right_rounded,
+              color: AppColors.textHint,
+              size: 18,
+            ),
           ],
         ),
       ),

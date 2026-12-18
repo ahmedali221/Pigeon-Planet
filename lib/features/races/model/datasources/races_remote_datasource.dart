@@ -1,7 +1,12 @@
 import '../race_model.dart';
 
 abstract class RacesRemoteDataSource {
-  Future<RacePage> getRaces({int page, String? raceType, String? seasonYear, String? stationName});
+  Future<RacePage> getRaces({
+    int page,
+    String? raceType,
+    String? seasonYear,
+    String? stationName,
+  });
   Future<RaceModel> getRaceDetail(int raceId);
   Future<RaceResultPage> getRaceResults(
     int raceId, {
@@ -33,5 +38,12 @@ abstract class RacesRemoteDataSource {
   // Scopes dropdown options to one race type — always sent by the CLUB/OLR
   // filter tabs so each tab's dropdowns are aggregated only from races of
   // that same type (mirrors the race_type scoping on searchResults above).
-  Future<RaceFilterOptions> getFilterOptions({String? raceType});
+  //
+  // [picks] are the dropdown values the user already chose (backend filter
+  // names such as result_season / point_name); every list in the answer is
+  // narrowed by the picks of the OTHER dropdowns.
+  Future<RaceFilterOptions> getFilterOptions({
+    String? raceType,
+    Map<String, String> picks = const {},
+  });
 }

@@ -94,7 +94,8 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
         MaterialPageRoute(
           builder: (_) => RaceResultsImagePreviewPage(
             bytes: bytes,
-            fileName: 'race_${widget.raceId}_${DateTime.now().millisecondsSinceEpoch}',
+            fileName:
+                'race_${widget.raceId}_${DateTime.now().millisecondsSinceEpoch}',
           ),
         ),
       );
@@ -153,7 +154,8 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
         MaterialPageRoute(
           builder: (_) => RaceResultsPdfPreviewPage(
             bytes: bytes,
-            fileName: 'race_${widget.raceId}_${DateTime.now().millisecondsSinceEpoch}',
+            fileName:
+                'race_${widget.raceId}_${DateTime.now().millisecondsSinceEpoch}',
           ),
         ),
       );
@@ -193,7 +195,10 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
               ),
             ),
             ListTile(
-              leading: Icon(Icons.emoji_events_rounded, color: AppColors.primary),
+              leading: Icon(
+                Icons.emoji_events_rounded,
+                color: AppColors.primary,
+              ),
               title: Text(l10n.exportScopeTopTen),
               onTap: () => Navigator.pop(sheetContext, _ExportScope.topTen),
             ),
@@ -214,9 +219,7 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.pageBackground,
-      appBar: PPWAppBar(
-        title: AppLocalizations.of(context).racingType4,
-      ),
+      appBar: PPWAppBar(title: AppLocalizations.of(context).racingType4),
       floatingActionButton: BlocBuilder<RacesBloc, RacesState>(
         buildWhen: (p, n) => p.detailStatus != n.detailStatus,
         builder: (context, state) {
@@ -271,7 +274,8 @@ class _RaceDetailPageState extends State<RaceDetailPage> {
           }
           if (state.detailStatus == RacesDetailStatus.error) {
             return _ErrorBody(
-              message: state.detailErrorMessage ??
+              message:
+                  state.detailErrorMessage ??
                   AppLocalizations.of(context).loading9,
               onRetry: _load,
             );
@@ -341,14 +345,12 @@ class _RaceDetailBody extends StatelessWidget {
             if (state.detailResultsHasMore || state.detailResultsLoadingMore)
               _LoadMoreButton(
                 loading: state.detailResultsLoadingMore,
-                onTap: () => context
-                    .read<RacesBloc>()
-                    .add(
-                      RaceDetailResultsLoadMoreRequested(
-                        race.id,
-                        competitorName: competitorName,
-                      ),
-                    ),
+                onTap: () => context.read<RacesBloc>().add(
+                  RaceDetailResultsLoadMoreRequested(
+                    race.id,
+                    competitorName: competitorName,
+                  ),
+                ),
               ),
           ],
           SizedBox(height: 80), // space for FAB
@@ -450,17 +452,20 @@ class _RaceInfoCard extends StatelessWidget {
           ),
           SizedBox(height: 14),
           _DetailRow(
-              icon: Icons.location_on_rounded,
-              label: AppLocalizations.of(context).station,
-              value: race.stationName),
+            icon: Icons.location_on_rounded,
+            label: AppLocalizations.of(context).station,
+            value: race.stationName,
+          ),
           _DetailRow(
-              icon: Icons.flutter_dash_rounded,
-              label: AppLocalizations.of(context).addAltywr,
-              value: '${race.totalBirds}'),
+            icon: Icons.flutter_dash_rounded,
+            label: AppLocalizations.of(context).addAltywr,
+            value: '${race.totalBirds}',
+          ),
           _DetailRow(
-              icon: Icons.group_rounded,
-              label: AppLocalizations.of(context).addAlmtsabqyn,
-              value: '${race.competitorsCount}'),
+            icon: Icons.group_rounded,
+            label: AppLocalizations.of(context).addAlmtsabqyn,
+            value: '${race.competitorsCount}',
+          ),
           if (race.plannedDistanceKm != null)
             _DetailRow(
               icon: Icons.straighten_rounded,
@@ -477,9 +482,10 @@ class _RaceInfoCard extends StatelessWidget {
             ),
           if (race.notes.isNotEmpty)
             _DetailRow(
-                icon: Icons.notes_rounded,
-                label: AppLocalizations.of(context).no21,
-                value: race.notes),
+              icon: Icons.notes_rounded,
+              label: AppLocalizations.of(context).no21,
+              value: race.notes,
+            ),
         ],
       ),
     );
@@ -517,10 +523,7 @@ class _DetailRow extends StatelessWidget {
           Expanded(
             child: Text(
               value,
-              style: TextStyle(
-                fontSize: 13,
-                color: AppColors.textPrimary,
-              ),
+              style: TextStyle(fontSize: 13, color: AppColors.textPrimary),
             ),
           ),
         ],
@@ -602,16 +605,20 @@ class _ErrorBody extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.error_outline_rounded,
-                size: 48, color: Colors.redAccent),
+            Icon(
+              Icons.error_outline_rounded,
+              size: 48,
+              color: Colors.redAccent,
+            ),
             SizedBox(height: 12),
             Text(message, textAlign: TextAlign.center),
             SizedBox(height: 16),
             ElevatedButton(
               onPressed: onRetry,
               style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white),
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+              ),
               child: Text(AppLocalizations.of(context).retry),
             ),
           ],

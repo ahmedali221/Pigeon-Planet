@@ -1,3 +1,4 @@
+import 'buyer_redeem_package_info.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/constants/app_colors.dart';
@@ -891,6 +892,14 @@ class _RewardsTab extends StatelessWidget {
                     builder: (_) => PackagesPage(pointsOnly: true),
                   ),
                 ),
+              ),
+              SizedBox(height: 20),
+            ] else ...[
+              _ModalNavBanner(
+                icon: Icons.inventory_2_rounded,
+                title: l10n.buyerRedeemPackageTitle,
+                subtitle: l10n.redeemPackageWithPointsBannerSubtitle,
+                onTap: () => showBuyerRedeemPackageInfo(context),
               ),
               SizedBox(height: 20),
             ],

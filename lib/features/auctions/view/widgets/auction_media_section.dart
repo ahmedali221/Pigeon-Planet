@@ -228,20 +228,14 @@ class _AuctionMediaSectionState extends State<AuctionMediaSection> {
                   },
                 ),
               ),
-              // share + favorite — top left (end in RTL)
+              // favorite — top left (end in RTL)
               Positioned(
                 top: 12,
                 left: 12,
-                child: Row(
-                  children: [
-                    AuctionCircleBtn(icon: Icons.share_rounded, onTap: () {}),
-                    const SizedBox(width: 8),
-                    AuctionCircleBtn(
-                      icon: isFavorite ? Icons.favorite : Icons.favorite_border,
-                      iconColor: isFavorite ? AppColors.red : null,
-                      onTap: widget.onFavorite,
-                    ),
-                  ],
+                child: AuctionCircleBtn(
+                  icon: isFavorite ? Icons.favorite : Icons.favorite_border,
+                  iconColor: isFavorite ? AppColors.red : null,
+                  onTap: widget.onFavorite,
                 ),
               ),
               // page indicator — bottom left (end in RTL)

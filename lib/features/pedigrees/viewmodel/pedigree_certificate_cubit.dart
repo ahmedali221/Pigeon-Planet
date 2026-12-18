@@ -2,10 +2,12 @@ import 'dart:typed_data';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../subscriptions/model/datasources/subscriptions_remote_datasource.dart';
 import '../../subscriptions/model/subscription_model.dart';
 import '../model/pedigree_card_style_fields.dart';
+import '../model/pedigree_report_background.dart';
 import '../model/pedigree_report_template.dart';
 import '../model/pedigree_style_parameter.dart';
 import '../model/pedigrees_repository.dart';
@@ -68,6 +70,11 @@ class PedigreeCertificateState extends Equatable {
   final String? styleCatalogError;
   final Map<String, String> styleValues;
 
+  // Whole-page certificate background of the subject bird, and whether an
+  // upload/removal is in flight.
+  final PedigreeReportBackground background;
+  final bool backgroundBusy;
+
   const PedigreeCertificateState({
     this.status = PedigreeCertificateStatus.initial,
     this.templates = const [],
@@ -81,6 +88,8 @@ class PedigreeCertificateState extends Equatable {
     this.styleCatalog = PedigreeStyleCatalog.empty,
     this.styleCatalogError,
     this.styleValues = const {},
+    this.background = PedigreeReportBackground.none,
+    this.backgroundBusy = false,
   });
 
   /// Whether [pdfId] is currently allowed by the loaded subscription —
@@ -109,6 +118,8 @@ class PedigreeCertificateState extends Equatable {
     String? styleCatalogError,
     bool clearStyleCatalogError = false,
     Map<String, String>? styleValues,
+    PedigreeReportBackground? background,
+    bool? backgroundBusy,
   }) {
     return PedigreeCertificateState(
       status: status ?? this.status,
@@ -131,6 +142,8 @@ class PedigreeCertificateState extends Equatable {
           ? null
           : (styleCatalogError ?? this.styleCatalogError),
       styleValues: styleValues ?? this.styleValues,
+      background: background ?? this.background,
+      backgroundBusy: backgroundBusy ?? this.backgroundBusy,
     );
   }
 
@@ -148,6 +161,8 @@ class PedigreeCertificateState extends Equatable {
     styleCatalog,
     styleCatalogError,
     styleValues,
+    background,
+    backgroundBusy,
   ];
 }
 
@@ -413,6 +428,9 @@ class PedigreeCertificateCubit extends Cubit<PedigreeCertificateState> {
     final cardStylesFuture = _pedigreesRepository.fetchBirdCardStyles(
       birdIdsByPosition.values.toSet().toList(),
     );
+    final backgroundFuture = birdId == null
+        ? null
+        : _pedigreesRepository.fetchBirdReportBackground(birdId);
     final result = await _pedigreesRepository.fetchStyleParameters(
       shape: shape,
       generation: generation,
@@ -423,9 +441,15 @@ class PedigreeCertificateCubit extends Cubit<PedigreeCertificateState> {
         ? const <String, String>{}
         : (await reportStyleFuture).getOrElse(() => const {});
     final cardStyles = (await cardStylesFuture).getOrElse(() => const {});
+    final background = backgroundFuture == null
+        ? PedigreeReportBackground.none
+        : (await backgroundFuture).getOrElse(
+            () => PedigreeReportBackground.none,
+          );
     if (_styleBirdId == birdId) {
       emit(
         state.copyWith(
+          background: background,
           styleValues: {
             ..._withoutBirdPositions(reportStyle),
             for (final entry in birdIdsByPosition.entries)
@@ -467,10 +491,20 @@ class PedigreeCertificateCubit extends Cubit<PedigreeCertificateState> {
         cardBirdId,
         cardStyle,
       );
-      return result.fold((failure) => failure.message, (saved) {
+      final cardError = result.fold((failure) => failure.message, (saved) {
         _applyBirdCardStyle(cardBirdId, saved);
         return null;
       });
+      if (cardError != null) return cardError;
+      // The text styling (font, size, alignment...) of a card is not part of
+      // the bird's own colors; it rides on the subject's per-position style.
+      final subjectId = _styleBirdId;
+      if (subjectId == null) return null;
+      final textResult = await _pedigreesRepository.saveBirdReportStyle(
+        subjectId,
+        _withoutBirdPositions(state.styleValues),
+      );
+      return textResult.fold((failure) => failure.message, (_) => null);
     }
     final subjectBirdId = _styleBirdId;
     if (subjectBirdId == null) return null;
@@ -491,7 +525,9 @@ class PedigreeCertificateCubit extends Cubit<PedigreeCertificateState> {
         (key, _) =>
             PedigreeBirdCardStyleMapper.positionKeys(position).contains(key),
       );
-      next.addAll(PedigreeBirdCardStyleMapper.toPositionKeys(position, cardStyle));
+      next.addAll(
+        PedigreeBirdCardStyleMapper.toPositionKeys(position, cardStyle),
+      );
     });
     emit(state.copyWith(styleValues: next));
   }
@@ -507,6 +543,103 @@ class PedigreeCertificateCubit extends Cubit<PedigreeCertificateState> {
       for (final entry in values.entries)
         if (!birdKeys.contains(entry.key)) entry.key: entry.value,
     };
+  }
+
+  /// Points the cubit at [birdId]'s certificate without loading a template's
+  /// style catalog — for screens (like the preview) that only manage the page
+  /// background. [initialValues] are the style values already in use.
+  Future<void> bindSubject({
+    required int birdId,
+    Map<String, String> initialValues = const {},
+  }) async {
+    _styleBirdId = birdId;
+    _birdIdsByPosition = const {};
+    emit(state.copyWith(styleValues: initialValues));
+    final result = await _pedigreesRepository.fetchBirdReportBackground(birdId);
+    if (_styleBirdId != birdId) return;
+    result.fold(
+      (_) {},
+      (background) => emit(state.copyWith(background: background)),
+    );
+  }
+
+  /// Saves the page background opacity currently in [PedigreeCertificateState
+  /// .styleValues] on the subject bird. Reads the saved style first and only
+  /// touches the opacity key, because saving replaces the whole style map.
+  /// Returns the failure message, or null.
+  Future<String?> saveBackgroundOpacity() async {
+    final subjectBirdId = _styleBirdId;
+    if (subjectBirdId == null) return null;
+    final saved = await _pedigreesRepository.fetchBirdReportStyle(
+      subjectBirdId,
+    );
+    final current = saved.fold<Map<String, String>?>((_) => null, (v) => v);
+    if (current == null) {
+      return saved.fold((failure) => failure.message, (_) => null);
+    }
+    final next = {...current};
+    final opacity = state.styleValues[kPedigreeBackgroundOpacityKey];
+    if (opacity == null) {
+      next.remove(kPedigreeBackgroundOpacityKey);
+    } else {
+      next[kPedigreeBackgroundOpacityKey] = opacity;
+    }
+    final result = await _pedigreesRepository.saveBirdReportStyle(
+      subjectBirdId,
+      next,
+    );
+    return result.fold((failure) => failure.message, (_) => null);
+  }
+
+  /// Uploads [file] as the subject's page background. Returns the failure
+  /// message, or null.
+  Future<String?> uploadBackground(XFile file) async {
+    final subjectBirdId = _styleBirdId;
+    if (subjectBirdId == null || state.backgroundBusy) return null;
+    emit(state.copyWith(backgroundBusy: true));
+    final result = await _pedigreesRepository.uploadBirdReportBackground(
+      subjectBirdId,
+      file,
+    );
+    return result.fold(
+      (failure) {
+        emit(state.copyWith(backgroundBusy: false));
+        return failure.message;
+      },
+      (background) {
+        emit(state.copyWith(backgroundBusy: false, background: background));
+        return null;
+      },
+    );
+  }
+
+  /// Removes the subject's page background and its saved opacity. Returns the
+  /// failure message, or null.
+  Future<String?> removeBackground() async {
+    final subjectBirdId = _styleBirdId;
+    if (subjectBirdId == null || state.backgroundBusy) return null;
+    emit(state.copyWith(backgroundBusy: true));
+    final result = await _pedigreesRepository.deleteBirdReportBackground(
+      subjectBirdId,
+    );
+    return result.fold(
+      (failure) {
+        emit(state.copyWith(backgroundBusy: false));
+        return failure.message;
+      },
+      (background) {
+        final next = {...state.styleValues}
+          ..remove(kPedigreeBackgroundOpacityKey);
+        emit(
+          state.copyWith(
+            backgroundBusy: false,
+            background: background,
+            styleValues: next,
+          ),
+        );
+        return null;
+      },
+    );
   }
 
   /// Sets [key] to [value], or — if [value] is empty — removes it, which

@@ -87,7 +87,9 @@ class _PedigreeTreeAddPageState extends State<PedigreeTreeAddPage> {
     if (cubit.state.status == PedigreeTreeStatus.error) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(cubit.state.errorMessage ?? AppLocalizations.of(context).save9),
+          content: Text(
+            cubit.state.errorMessage ?? AppLocalizations.of(context).save9,
+          ),
           backgroundColor: AppColors.error,
         ),
       );
@@ -141,7 +143,10 @@ class _PedigreeTreeAddPageState extends State<PedigreeTreeAddPage> {
               child: Text(
                 _currentStep == 0
                     ? AppLocalizations.of(context).altayrAlaslyRqmAldblaMtlwb
-                    : localizedText(ar: '$genName — $ancestorCount ${ancestorCount == 1 ? 'سلف' : 'أسلاف'}', en: '$genName — $ancestorCount ${ancestorCount == 1 ? 'سلف' : 'أسلاف'}'),
+                    : localizedText(
+                        ar: '$genName — $ancestorCount ${ancestorCount == 1 ? 'سلف' : 'أسلاف'}',
+                        en: '$genName — $ancestorCount ${ancestorCount == 1 ? 'سلف' : 'أسلاف'}',
+                      ),
                 style: const TextStyle(fontSize: 12, color: Colors.white),
               ),
             ),
@@ -247,7 +252,12 @@ class _GenerationStep extends StatelessWidget {
           TextButton.icon(
             onPressed: onExpand,
             icon: const Icon(Icons.expand_more_rounded, size: 18),
-            label: Text(localizedText(ar: 'إضافة ${PedigreeNode.generationName(step + 1)}', en: 'Add ${PedigreeNode.generationName(step + 1)}')),
+            label: Text(
+              localizedText(
+                ar: 'إضافة ${PedigreeNode.generationName(step + 1)}',
+                en: 'Add ${PedigreeNode.generationName(step + 1)}',
+              ),
+            ),
             style: TextButton.styleFrom(
               foregroundColor: AppColors.textSecondary,
               padding: const EdgeInsets.symmetric(vertical: 8),

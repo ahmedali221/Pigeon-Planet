@@ -138,21 +138,24 @@ class RaceResultsExportView extends StatelessWidget {
             includeRaceColumn: includeRaceColumn,
           ),
           ...results.asMap().entries.map(
-                (e) => _ExportResultRow(
-                  result: e.value,
-                  index: e.key,
-                  speedFormat: _speedFormat,
-                  includeClubColumn: isClub,
-                  includePointColumn: showPoint,
-                  stationName: showStation ? stationNameOf(e.value, race) : null,
-                  includeStationColumn: showStation,
-                  includeRaceColumn: includeRaceColumn,
-                ),
-              ),
+            (e) => _ExportResultRow(
+              result: e.value,
+              index: e.key,
+              speedFormat: _speedFormat,
+              includeClubColumn: isClub,
+              includePointColumn: showPoint,
+              stationName: showStation ? stationNameOf(e.value, race) : null,
+              includeStationColumn: showStation,
+              includeRaceColumn: includeRaceColumn,
+            ),
+          ),
           // A single picked-out result also lists its full field set under
           // the row.
           if (race == null && totalCount == 1 && results.length == 1)
-            _ExportResultDetails(result: results.single, speedFormat: _speedFormat),
+            _ExportResultDetails(
+              result: results.single,
+              speedFormat: _speedFormat,
+            ),
           if (showFooter)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 14),
@@ -237,14 +240,24 @@ class _ExportHeader extends StatelessWidget {
                       spacing: 8,
                       runSpacing: 2,
                       children: [
-                        _bullet('${localizedText(ar: "التاريخ/الوقت", en: "Date/Time")}: $generatedAtText'),
+                        _bullet(
+                          '${localizedText(ar: "التاريخ/الوقت", en: "Date/Time")}: $generatedAtText',
+                        ),
                         if (pointName != null)
-                          _bullet('${localizedText(ar: "النقطة", en: "Point")}: $pointName'),
+                          _bullet(
+                            '${localizedText(ar: "النقطة", en: "Point")}: $pointName',
+                          ),
                         if (race != null || stationName != null)
-                          _bullet('${localizedText(ar: "المحطة", en: "Station")}: ${stationName ?? race!.stationName}'),
+                          _bullet(
+                            '${localizedText(ar: "المحطة", en: "Station")}: ${stationName ?? race!.stationName}',
+                          ),
                         if (race != null) ...[
-                          _bullet('${localizedText(ar: "إجمالى الطيور", en: "Total birds")}: ${race!.totalBirds}'),
-                          _bullet('${localizedText(ar: "المتسابقين", en: "Competitors")}: ${race!.competitorsCount}'),
+                          _bullet(
+                            '${localizedText(ar: "إجمالى الطيور", en: "Total birds")}: ${race!.totalBirds}',
+                          ),
+                          _bullet(
+                            '${localizedText(ar: "المتسابقين", en: "Competitors")}: ${race!.competitorsCount}',
+                          ),
                           if (race!.plannedDistanceKm != null)
                             _bullet(
                               '${localizedText(ar: "المسافة المخططة", en: "Planned distance")}: '
@@ -252,7 +265,9 @@ class _ExportHeader extends StatelessWidget {
                               '${localizedText(ar: "كم", en: "km")}',
                             ),
                         ] else
-                          _bullet('${localizedText(ar: "عدد النتائج", en: "Results count")}: $resultsCount'),
+                          _bullet(
+                            '${localizedText(ar: "عدد النتائج", en: "Results count")}: $resultsCount',
+                          ),
                       ],
                     ),
                   ],
@@ -268,7 +283,10 @@ class _ExportHeader extends StatelessWidget {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(4),
                 ),
-                child: SvgPicture.asset('assets/brand/logo.svg', fit: BoxFit.contain),
+                child: SvgPicture.asset(
+                  'assets/brand/logo.svg',
+                  fit: BoxFit.contain,
+                ),
               ),
             ],
           ),
@@ -289,7 +307,11 @@ class _ExportHeader extends StatelessWidget {
 
   Widget _bullet(String text) => Text(
     '•  $text',
-    style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.white),
+    style: const TextStyle(
+      fontSize: 9,
+      fontWeight: FontWeight.bold,
+      color: Colors.white,
+    ),
   );
 }
 
@@ -310,7 +332,11 @@ class _ExportTableHeaderRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.white);
+    final style = const TextStyle(
+      fontSize: 10,
+      fontWeight: FontWeight.bold,
+      color: Colors.white,
+    );
     return Container(
       constraints: const BoxConstraints(minHeight: 28),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -339,13 +365,37 @@ class _ExportTableHeaderRow extends StatelessWidget {
             ),
           ),
           if (includeClubColumn)
-            Expanded(flex: 2, child: Text(localizedText(ar: 'النادي', en: 'Club'), style: style)),
+            Expanded(
+              flex: 2,
+              child: Text(
+                localizedText(ar: 'النادي', en: 'Club'),
+                style: style,
+              ),
+            ),
           if (includePointColumn)
-            Expanded(flex: 2, child: Text(localizedText(ar: 'النقطة', en: 'Point'), style: style)),
+            Expanded(
+              flex: 2,
+              child: Text(
+                localizedText(ar: 'النقطة', en: 'Point'),
+                style: style,
+              ),
+            ),
           if (includeStationColumn)
-            Expanded(flex: 2, child: Text(localizedText(ar: 'المحطة', en: 'Station'), style: style)),
+            Expanded(
+              flex: 2,
+              child: Text(
+                localizedText(ar: 'المحطة', en: 'Station'),
+                style: style,
+              ),
+            ),
           if (includeRaceColumn)
-            Expanded(flex: 2, child: Text(localizedText(ar: 'السباق', en: 'Race'), style: style)),
+            Expanded(
+              flex: 2,
+              child: Text(
+                localizedText(ar: 'السباق', en: 'Race'),
+                style: style,
+              ),
+            ),
           Expanded(
             flex: 2,
             child: Text(
@@ -355,7 +405,13 @@ class _ExportTableHeaderRow extends StatelessWidget {
               style: style,
             ),
           ),
-          Expanded(flex: 2, child: Text(localizedText(ar: 'السرعة', en: 'Speed'), style: style)),
+          Expanded(
+            flex: 2,
+            child: Text(
+              localizedText(ar: 'السرعة', en: 'Speed'),
+              style: style,
+            ),
+          ),
         ],
       ),
     );
@@ -385,7 +441,8 @@ class _ExportResultRow extends StatelessWidget {
 
   String get _raceLabel {
     final parts = [
-      if (result.raceTitle != null && result.raceTitle!.isNotEmpty) result.raceTitle!,
+      if (result.raceTitle != null && result.raceTitle!.isNotEmpty)
+        result.raceTitle!,
       if (result.raceSeasonYear != null) '${result.raceSeasonYear}',
     ];
     return parts.isEmpty ? '—' : parts.join(' - ');
@@ -410,7 +467,11 @@ class _ExportResultRow extends StatelessWidget {
               child: Text(
                 result.competitorName,
                 textAlign: TextAlign.start,
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
               ),
             ),
           ),
@@ -420,7 +481,10 @@ class _ExportResultRow extends StatelessWidget {
               child: Text(
                 (result.clubName?.isNotEmpty ?? false) ? result.clubName! : '—',
                 textAlign: TextAlign.start,
-                style: const TextStyle(fontSize: 10, color: AppColors.textSecondary),
+                style: const TextStyle(
+                  fontSize: 10,
+                  color: AppColors.textSecondary,
+                ),
               ),
             ),
           if (includePointColumn)
@@ -429,7 +493,10 @@ class _ExportResultRow extends StatelessWidget {
               child: Text(
                 RaceResultsExportView.pointNameOf(result) ?? '—',
                 textAlign: TextAlign.start,
-                style: const TextStyle(fontSize: 10, color: AppColors.textSecondary),
+                style: const TextStyle(
+                  fontSize: 10,
+                  color: AppColors.textSecondary,
+                ),
               ),
             ),
           if (includeStationColumn)
@@ -438,7 +505,10 @@ class _ExportResultRow extends StatelessWidget {
               child: Text(
                 stationName ?? '—',
                 textAlign: TextAlign.start,
-                style: const TextStyle(fontSize: 10, color: AppColors.textSecondary),
+                style: const TextStyle(
+                  fontSize: 10,
+                  color: AppColors.textSecondary,
+                ),
               ),
             ),
           if (includeRaceColumn)
@@ -447,7 +517,10 @@ class _ExportResultRow extends StatelessWidget {
               child: Text(
                 _raceLabel,
                 textAlign: TextAlign.start,
-                style: const TextStyle(fontSize: 10, color: AppColors.textSecondary),
+                style: const TextStyle(
+                  fontSize: 10,
+                  color: AppColors.textSecondary,
+                ),
               ),
             ),
           Expanded(
@@ -455,7 +528,10 @@ class _ExportResultRow extends StatelessWidget {
             child: Text(
               result.birdRingNumber,
               textAlign: TextAlign.start,
-              style: const TextStyle(fontSize: 10.5, color: AppColors.textSecondary),
+              style: const TextStyle(
+                fontSize: 10.5,
+                color: AppColors.textSecondary,
+              ),
             ),
           ),
           Expanded(
@@ -490,11 +566,23 @@ class _ExportResultDetails extends StatelessWidget {
       for (final e in <MapEntry<String, String?>>[
         MapEntry(localizedText(ar: 'النادي', en: 'Club'), _text(r.clubName)),
         MapEntry(localizedText(ar: 'النقطة', en: 'Point'), _text(r.pointName)),
-        MapEntry(localizedText(ar: 'سنة الموسم', en: 'Season year'), r.raceSeasonYear?.toString()),
+        MapEntry(
+          localizedText(ar: 'سنة الموسم', en: 'Season year'),
+          r.raceSeasonYear?.toString(),
+        ),
         MapEntry(localizedText(ar: 'الدولة', en: 'Country'), _text(r.country)),
-        MapEntry(localizedText(ar: 'المحطة', en: 'Station'), _text(r.raceStationName)),
-        MapEntry(localizedText(ar: 'رقم الطير', en: 'Ring number'), _text(r.birdRingNumber)),
-        MapEntry(localizedText(ar: 'تاريخ ووقت الوصول', en: 'Arrival Date & Time'), _text(r.arrivalDatetime)),
+        MapEntry(
+          localizedText(ar: 'المحطة', en: 'Station'),
+          _text(r.raceStationName),
+        ),
+        MapEntry(
+          localizedText(ar: 'رقم الطير', en: 'Ring number'),
+          _text(r.birdRingNumber),
+        ),
+        MapEntry(
+          localizedText(ar: 'تاريخ ووقت الوصول', en: 'Arrival Date & Time'),
+          _text(r.arrivalDatetime),
+        ),
         MapEntry(
           localizedText(ar: 'السرعة', en: 'Speed'),
           '${speedFormat.format(r.speed)} ${localizedText(ar: "م/د", en: "m/min")}',
@@ -505,16 +593,43 @@ class _ExportResultDetails extends StatelessWidget {
               ? null
               : '${r.distanceKm!.toStringAsFixed(2)} ${localizedText(ar: "كم", en: "km")}',
         ),
-        MapEntry(localizedText(ar: 'النقاط', en: 'Points'), r.points?.toString()),
-        MapEntry(localizedText(ar: 'فرق التوقيت', en: 'Time Diff'), _text(r.timeDifference)),
-        MapEntry(localizedText(ar: 'اسم المحطة', en: 'Station Name'), _text(r.stationName)),
-        MapEntry(localizedText(ar: 'السيزون', en: 'Season'), r.season?.toString()),
-        MapEntry(localizedText(ar: 'عدد الطيور العائدة', en: 'Returning Birds'), r.returningBirdsCount?.toString()),
-        MapEntry(localizedText(ar: 'الطيور المشاركة', en: 'Participating Birds'), r.participatingBirdsCount?.toString()),
-        MapEntry(localizedText(ar: 'إجمالي عدد الطيور', en: 'Total Birds'), r.totalBirds?.toString()),
+        MapEntry(
+          localizedText(ar: 'النقاط', en: 'Points'),
+          r.points?.toString(),
+        ),
+        MapEntry(
+          localizedText(ar: 'فرق التوقيت', en: 'Time Diff'),
+          _text(r.timeDifference),
+        ),
+        MapEntry(
+          localizedText(ar: 'اسم المحطة', en: 'Station Name'),
+          _text(r.stationName),
+        ),
+        MapEntry(
+          localizedText(ar: 'السيزون', en: 'Season'),
+          r.season?.toString(),
+        ),
+        MapEntry(
+          localizedText(ar: 'عدد الطيور العائدة', en: 'Returning Birds'),
+          r.returningBirdsCount?.toString(),
+        ),
+        MapEntry(
+          localizedText(ar: 'الطيور المشاركة', en: 'Participating Birds'),
+          r.participatingBirdsCount?.toString(),
+        ),
+        MapEntry(
+          localizedText(ar: 'إجمالي عدد الطيور', en: 'Total Birds'),
+          r.totalBirds?.toString(),
+        ),
         MapEntry('Bask', r.basketNumber?.toString()),
-        MapEntry(localizedText(ar: 'النتيجة 1', en: 'Result 1'), _text(r.resultLines1)),
-        MapEntry(localizedText(ar: 'النتيجة 2', en: 'Result 2'), _text(r.resultLines2)),
+        MapEntry(
+          localizedText(ar: 'النتيجة 1', en: 'Result 1'),
+          _text(r.resultLines1),
+        ),
+        MapEntry(
+          localizedText(ar: 'النتيجة 2', en: 'Result 2'),
+          _text(r.resultLines2),
+        ),
       ])
         if (e.value != null) MapEntry(e.key, e.value!),
     ];
@@ -540,7 +655,10 @@ class _ExportResultDetails extends StatelessWidget {
                     child: Text(
                       entries[i].key,
                       textAlign: TextAlign.start,
-                      style: const TextStyle(fontSize: 10.5, color: AppColors.textSecondary),
+                      style: const TextStyle(
+                        fontSize: 10.5,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -593,7 +711,11 @@ class _ExportRankBadge extends StatelessWidget {
         decoration: BoxDecoration(color: _bg(), shape: BoxShape.circle),
         child: Text(
           '$rank',
-          style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+          style: const TextStyle(
+            fontSize: 9.5,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textPrimary,
+          ),
         ),
       ),
     );

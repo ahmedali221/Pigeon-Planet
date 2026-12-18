@@ -32,7 +32,6 @@ class PedigreeDetailPage extends StatefulWidget {
 }
 
 class _PedigreeDetailPageState extends State<PedigreeDetailPage> {
-
   // A reviewed document is already registered as real pedigree birds, and
   // review happens once — so this always opens the saved tree (and its
   // print flow), never the review editor again.

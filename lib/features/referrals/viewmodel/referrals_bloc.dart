@@ -11,8 +11,8 @@ class ReferralsBloc extends Bloc<ReferralsEvent, ReferralsState> {
   final ReferralsRepository _repository;
 
   ReferralsBloc({required ReferralsRepository repository})
-      : _repository = repository,
-        super(const ReferralsState()) {
+    : _repository = repository,
+      super(const ReferralsState()) {
     on<ReferralsCodeRequested>(_onCodeRequested);
     on<ReferralsRedeemRequested>(_onRedeem);
   }
@@ -24,14 +24,11 @@ class ReferralsBloc extends Bloc<ReferralsEvent, ReferralsState> {
     emit(state.copyWith(status: ReferralsStatus.loading, clearError: true));
     final result = await _repository.createOrGetCode();
     result.fold(
-      (f) => emit(state.copyWith(
-        status: ReferralsStatus.error,
-        errorMessage: f.message,
-      )),
-      (code) => emit(state.copyWith(
-        status: ReferralsStatus.loaded,
-        myCode: code,
-      )),
+      (f) => emit(
+        state.copyWith(status: ReferralsStatus.error, errorMessage: f.message),
+      ),
+      (code) =>
+          emit(state.copyWith(status: ReferralsStatus.loaded, myCode: code)),
     );
   }
 
@@ -39,21 +36,21 @@ class ReferralsBloc extends Bloc<ReferralsEvent, ReferralsState> {
     ReferralsRedeemRequested event,
     Emitter<ReferralsState> emit,
   ) async {
-    emit(state.copyWith(
-      status: ReferralsStatus.redeeming,
-      clearError: true,
-      resetActions: true,
-    ));
+    emit(
+      state.copyWith(
+        status: ReferralsStatus.redeeming,
+        clearError: true,
+        resetActions: true,
+      ),
+    );
     final result = await _repository.redeemCode(event.code);
     result.fold(
-      (f) => emit(state.copyWith(
-        status: ReferralsStatus.loaded,
-        errorMessage: f.message,
-      )),
-      (_) => emit(state.copyWith(
-        status: ReferralsStatus.loaded,
-        redeemSuccess: true,
-      )),
+      (f) => emit(
+        state.copyWith(status: ReferralsStatus.loaded, errorMessage: f.message),
+      ),
+      (_) => emit(
+        state.copyWith(status: ReferralsStatus.loaded, redeemSuccess: true),
+      ),
     );
   }
 }

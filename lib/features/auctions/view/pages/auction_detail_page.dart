@@ -375,6 +375,16 @@ class _AuctionOverviewView extends StatelessWidget {
                 children: [
                   _AuctionHeader(auction: auction),
                   const SizedBox(height: 12),
+                  // The leading-position package used to be a tiny app-bar
+                  // icon; sellers never noticed it. Offer it in plain view.
+                  if (auction.isOwner &&
+                      auction.status != 'cancelled' &&
+                      auction.status != 'ended' &&
+                      auction.status != 'closed' &&
+                      !auction.isEnded) ...[
+                    _BoostAuctionBanner(auctionId: auction.id),
+                    const SizedBox(height: 12),
+                  ],
                   if (auction.raffleWin != null) ...[
                     RaffleResultCard(
                       auction: auction,
@@ -422,9 +432,10 @@ class _AuctionOverviewView extends StatelessWidget {
                     const SizedBox(height: 8),
                     ...auction.events.map(
                       (event) => _AuctionEventRow(
-                        title: event.eventTypeDisplay.isNotEmpty
-                            ? event.eventTypeDisplay
-                            : event.eventType,
+                        title: localizedAuctionEventType(
+                          event.eventType,
+                          event.eventTypeDisplay,
+                        ),
                         notes: event.notes,
                         created: event.created,
                       ),
@@ -434,6 +445,68 @@ class _AuctionOverviewView extends StatelessWidget {
               ),
             );
           },
+        ),
+      ),
+    );
+  }
+}
+
+// ── Boost (leading position) banner ───────────────────────────────────────────
+class _BoostAuctionBanner extends StatelessWidget {
+  final int auctionId;
+
+  const _BoostAuctionBanner({required this.auctionId});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Material(
+        color: AppColors.primaryLight,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => showAuctionBoostSheet(context, auctionId: auctionId),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                const Icon(Icons.rocket_launch_rounded,
+                    color: AppColors.primary),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        localizedText(
+                          ar: 'ضع مزادك في الصدارة',
+                          en: 'Put your auction in the lead',
+                        ),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        localizedText(
+                          ar: 'باقة الصدارة تُظهر مزادك أولاً أمام المشترين.',
+                          en: 'The leading package shows your auction first to buyers.',
+                        ),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right_rounded,
+                    color: AppColors.primary),
+              ],
+            ),
+          ),
         ),
       ),
     );

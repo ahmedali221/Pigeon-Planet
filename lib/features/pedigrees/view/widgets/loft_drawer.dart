@@ -218,7 +218,8 @@ class LoftDrawer extends StatelessWidget {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => LoftFilteredBirdsPage(title: title, statusFilter: status),
+        builder: (_) =>
+            LoftFilteredBirdsPage(title: title, statusFilter: status),
       ),
     ).then((_) => bloc.add(const PedigreeBirdsRequested()));
   }
@@ -301,10 +302,7 @@ class _LoftDrawerGroup extends StatelessWidget {
       data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
       child: ExpansionTile(
         leading: Icon(icon, color: AppColors.primary, size: 24),
-        title: Text(
-          label,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
+        title: Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
         childrenPadding: const EdgeInsetsDirectional.only(start: 16),
         children: children,
       ),

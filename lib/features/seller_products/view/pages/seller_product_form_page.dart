@@ -13,6 +13,7 @@ import '../../../../shared/widgets/payment_methods_editor.dart';
 import '../../../subscription/model/datasources/subscription_packages_remote_datasource.dart';
 import '../../../subscription/model/subscription_package_model.dart';
 import '../../../subscription/view/pages/packages_page.dart';
+import '../../../subscription/view/widgets/no_seller_package_gate.dart';
 import '../../model/seller_product_model.dart';
 import '../../model/seller_product_payload.dart';
 import '../../viewmodel/seller_products_bloc.dart';
@@ -48,7 +49,7 @@ class _SellerProductFormPageState extends State<SellerProductFormPage> {
   final _picker = ImagePicker();
 
   // Package selection (create mode only)
-  late final Future<List<ActiveSellerPackageModel>> _activePackagesFuture;
+  late Future<List<ActiveSellerPackageModel>> _activePackagesFuture;
   int? _selectedPackageId;
 
   @override
@@ -68,18 +69,25 @@ class _SellerProductFormPageState extends State<SellerProductFormPage> {
       _imagePaths.addAll(p.imageUrls);
       _paymentMethods = Map<String, String>.from(p.paymentMethods);
     }
-    if (!widget.isEdit) {
-      _activePackagesFuture = sl<SubscriptionPackagesRemoteDataSource>()
-          .fetchActivePackages()
-          .then((list) {
-        if (list.length == 1 && mounted) {
-          setState(() => _selectedPackageId = list.first.id);
-        }
-        return list;
-      });
-    } else {
-      _activePackagesFuture = Future.value([]);
-    }
+    _activePackagesFuture = _loadPackages();
+  }
+
+  Future<List<ActiveSellerPackageModel>> _loadPackages() {
+    if (widget.isEdit) return Future.value([]);
+    return sl<SubscriptionPackagesRemoteDataSource>()
+        .fetchActivePackages()
+        .then((list) {
+      if (list.length == 1 && mounted) {
+        setState(() => _selectedPackageId = list.first.id);
+      }
+      return list;
+    });
+  }
+
+  /// Re-check the subscription after the seller returns from the packages page.
+  void _reloadPackages() {
+    if (!mounted) return;
+    setState(() => _activePackagesFuture = _loadPackages());
   }
 
   Future<void> _pickImage() async {
@@ -129,7 +137,18 @@ class _SellerProductFormPageState extends State<SellerProductFormPage> {
           children: [
             _FormHeader(isEdit: widget.isEdit),
             Expanded(
-              child: Form(
+              child: FutureBuilder<List<ActiveSellerPackageModel>>(
+                future: _activePackagesFuture,
+                builder: (context, packagesSnap) {
+                  // A seller without a package is told so up front instead of
+                  // being rejected after filling the whole form.
+                  if (!widget.isEdit &&
+                      packagesSnap.connectionState == ConnectionState.done &&
+                      !packagesSnap.hasError &&
+                      (packagesSnap.data ?? const []).isEmpty) {
+                    return NoSellerPackageGate(onReturn: _reloadPackages);
+                  }
+                  return Form(
                 key: _formKey,
                 child: ListView(
                   padding: EdgeInsets.all(16),
@@ -395,6 +414,8 @@ class _SellerProductFormPageState extends State<SellerProductFormPage> {
                     ),
                   ],
                 ),
+                  );
+                },
               ),
             ),
           ],

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../viewmodel/pedigrees_bloc.dart';
+import '../widgets/pedigree_clean_text_button.dart';
 import '../../viewmodel/pedigrees_event.dart';
 import '../../viewmodel/pedigrees_state.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -156,6 +157,7 @@ class _PedigreeAddPageState extends State<PedigreeAddPage> {
                     ),
                   ),
                 ),
+                if (!isCreating) PedigreeCleanTextButton(controller: _descCtrl),
                 const SizedBox(height: 24),
                 SizedBox(
                   width: double.infinity,

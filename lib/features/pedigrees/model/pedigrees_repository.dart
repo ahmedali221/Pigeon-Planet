@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../core/error/failures.dart';
 import 'pedigree_document_model.dart';
 import 'pedigree_generated_certificate_model.dart';
+import 'pedigree_report_background.dart';
 import 'pedigree_report_template.dart';
 import 'pedigree_review_node.dart';
 import 'pedigree_review_result.dart';
@@ -58,13 +59,24 @@ abstract class PedigreesRepository {
     required int generation,
   });
 
-  Future<Either<Failure, Map<String, String>>> fetchBirdReportStyle(
-    int birdId,
-  );
+  Future<Either<Failure, Map<String, String>>> fetchBirdReportStyle(int birdId);
 
   Future<Either<Failure, Map<String, String>>> saveBirdReportStyle(
     int birdId,
     Map<String, String> style,
+  );
+
+  Future<Either<Failure, PedigreeReportBackground>> fetchBirdReportBackground(
+    int birdId,
+  );
+
+  Future<Either<Failure, PedigreeReportBackground>> uploadBirdReportBackground(
+    int birdId,
+    XFile file,
+  );
+
+  Future<Either<Failure, PedigreeReportBackground>> deleteBirdReportBackground(
+    int birdId,
   );
 
   Future<Either<Failure, Map<int, Map<String, String>>>> fetchBirdCardStyles(

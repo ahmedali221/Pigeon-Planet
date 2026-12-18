@@ -56,17 +56,15 @@ Future<void> openPedigreeTreeNode({
       : null;
 
   final childPosition = position.substring(0, position.length - 1);
-  final childRing = cubit.state.trees[treeKey]?.nodes[childPosition]?.ringNumber;
+  final childRing =
+      cubit.state.trees[treeKey]?.nodes[childPosition]?.ringNumber;
   final slotLabel = PedigreeNode.positionLabel(position);
   final title = (childRing != null && childRing.isNotEmpty)
       ? localizedText(
           ar: 'تسجيل $slotLabel — $childRing',
           en: 'Register $slotLabel — $childRing',
         )
-      : localizedText(
-          ar: 'تسجيل $slotLabel',
-          en: 'Register $slotLabel',
-        );
+      : localizedText(ar: 'تسجيل $slotLabel', en: 'Register $slotLabel');
 
   await Navigator.push(
     context,

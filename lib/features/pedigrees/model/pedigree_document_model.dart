@@ -40,8 +40,7 @@ class PedigreeDocumentModel {
     return PedigreeDocumentModel(
       id: json['id'] as int,
       fileUrl: json['file_url'] as String?,
-      previewUrl:
-          (json['preview_url'] as String?)?.isNotEmpty == true
+      previewUrl: (json['preview_url'] as String?)?.isNotEmpty == true
           ? json['preview_url'] as String
           : json['file_url'] as String?,
       status: json['status'] as String? ?? 'uploaded',

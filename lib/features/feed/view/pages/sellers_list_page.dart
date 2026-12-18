@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -16,7 +18,10 @@ enum _RoomsLayoutMode { grid, horizontal }
 const _maxContentWidth = 1100.0;
 
 class SellersListPage extends StatefulWidget {
-  const SellersListPage({super.key});
+  const SellersListPage({super.key, this.initialSearch = ''});
+
+  /// Opens the page with the search field already filled and applied.
+  final String initialSearch;
 
   @override
   State<SellersListPage> createState() => _SellersListPageState();
@@ -27,6 +32,7 @@ class _SellersListPageState extends State<SellersListPage> {
 
   final _scrollController = ScrollController();
   final _searchController = TextEditingController();
+  Timer? _searchDebounce;
   String _query = '';
   String _selectedCountry = '';
   bool _searchOpen = false;
@@ -37,30 +43,51 @@ class _SellersListPageState extends State<SellersListPage> {
     super.initState();
     _scrollController.addListener(_onScroll);
     final bloc = context.read<FeedBloc>();
+    if (widget.initialSearch.trim().isNotEmpty) {
+      _query = widget.initialSearch.trim();
+      _searchOpen = true;
+      _searchController.text = _query;
+    }
     // The shell-level FeedBloc is created without any start event, so the
     // follow state (followedSellerIds) must be loaded here — otherwise every
     // card shows "Follow" even for sellers the user already follows.
     bloc.add(const FeedHomeEssentialsRequested());
-    if (bloc.state.sellersStatus == SellersListStatus.initial) {
+    // The bloc is shared with other screens: start from the full list when
+    // it was last loaded with a search term (or never loaded at all).
+    if (_query.isNotEmpty) {
+      bloc.add(FeedSellersListRequested(search: _query));
+    } else if (bloc.state.sellersStatus == SellersListStatus.initial ||
+        bloc.state.sellersSearch.isNotEmpty) {
       bloc.add(const FeedSellersListRequested());
     }
   }
 
   void _reload() {
     context.read<FeedBloc>()
-      ..add(const FeedSellersListRequested())
+      ..add(FeedSellersListRequested(search: _query))
       ..add(const FeedHomeEssentialsRequested());
+  }
+
+  /// Searches on the server (all pages), not just the 20 loaded sellers.
+  void _onSearchChanged(String value) {
+    setState(() => _query = value.trim());
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 350), () {
+      if (!mounted) return;
+      context.read<FeedBloc>().add(FeedSellersListRequested(search: _query));
+    });
   }
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _scrollController.dispose();
     _searchController.dispose();
     super.dispose();
   }
 
   void _onScroll() {
-    if (_query.isNotEmpty || _selectedCountry != _allCountries) return;
+    if (_selectedCountry != _allCountries) return;
     if (_scrollController.position.pixels >=
         _scrollController.position.maxScrollExtent - 240) {
       context.read<FeedBloc>().add(const FeedSellersListNextPageRequested());
@@ -84,16 +111,13 @@ class _SellersListPageState extends State<SellersListPage> {
   }
 
   List<SellerModel> _filtered(List<SellerModel> sellers) {
-    final q = _query.trim().toLowerCase();
     return sellers.where((seller) {
       if (_selectedCountry != _allCountries &&
           seller.country != _selectedCountry) {
         return false;
       }
-      if (q.isEmpty) return true;
-      return seller.nickname.toLowerCase().contains(q) ||
-          seller.username.toLowerCase().contains(q) ||
-          seller.country.toLowerCase().contains(q);
+      // The text query is applied by the server (across every page).
+      return true;
     }).toList();
   }
 
@@ -178,7 +202,13 @@ class _SellersListPageState extends State<SellersListPage> {
                                   _searchOpen = !_searchOpen;
                                   if (!_searchOpen) {
                                     _searchController.clear();
-                                    _query = '';
+                                    _searchDebounce?.cancel();
+                                    if (_query.isNotEmpty) {
+                                      _query = '';
+                                      context.read<FeedBloc>().add(
+                                        const FeedSellersListRequested(),
+                                      );
+                                    }
                                   }
                                 }),
                               ),
@@ -198,7 +228,7 @@ class _SellersListPageState extends State<SellersListPage> {
                           HomeSearchField(
                             controller: _searchController,
                             hintText: AppLocalizations.of(context).search2,
-                            onChanged: (v) => setState(() => _query = v.trim()),
+                            onChanged: _onSearchChanged,
                           ),
                         ],
 

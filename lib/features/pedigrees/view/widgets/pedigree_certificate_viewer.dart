@@ -33,8 +33,7 @@ class PedigreeCertificateViewer extends StatefulWidget {
       _PedigreeCertificateViewerState();
 }
 
-class _PedigreeCertificateViewerState
-    extends State<PedigreeCertificateViewer> {
+class _PedigreeCertificateViewerState extends State<PedigreeCertificateViewer> {
   static const double _minScale = 1;
   static const double _maxScale = 8;
 

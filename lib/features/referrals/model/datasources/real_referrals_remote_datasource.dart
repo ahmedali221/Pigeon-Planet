@@ -1,6 +1,7 @@
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/network/dio_client.dart';
+import '../invite_campaign_model.dart';
 import '../referral_model.dart';
 import 'referrals_remote_datasource.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
@@ -18,7 +19,12 @@ class RealReferralsRemoteDataSource implements ReferralsRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException(localizedText(ar: 'فشل في إنشاء كود الإحالة', en: 'Failed to generate referral code'));
+      throw ApiException(
+        localizedText(
+          ar: 'فشل في إنشاء كود الإحالة',
+          en: 'Failed to generate referral code',
+        ),
+      );
     }
   }
 
@@ -29,7 +35,18 @@ class RealReferralsRemoteDataSource implements ReferralsRemoteDataSource {
     } on ApiException {
       rethrow;
     } catch (_) {
-      throw ApiException(localizedText(ar: 'فشل في استخدام كود الإحالة', en: 'Failed to use referral code'));
+      throw ApiException(
+        localizedText(
+          ar: 'فشل في استخدام كود الإحالة',
+          en: 'Failed to use referral code',
+        ),
+      );
     }
+  }
+
+  @override
+  Future<InviteCampaignModel?> getInviteCampaign() async {
+    final response = await _dio.get(ApiConstants.referralCampaign);
+    return InviteCampaignModel.tryParse(response.data as Map<String, dynamic>);
   }
 }

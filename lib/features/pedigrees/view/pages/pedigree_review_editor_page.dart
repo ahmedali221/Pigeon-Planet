@@ -20,6 +20,7 @@ import '../../viewmodel/pedigrees_event.dart';
 import '../../viewmodel/pedigrees_state.dart';
 import '../widgets/pedigree_certificate_viewer.dart';
 import '../widgets/pedigree_form_fields.dart';
+import '../widgets/pedigree_clean_text_button.dart';
 import '../widgets/pedigree_inline_field.dart';
 import '../widgets/pedigree_tree_canvas.dart';
 import 'pedigree_tree_page.dart';
@@ -1075,7 +1076,10 @@ class _GenerationToolbar extends StatelessWidget {
         builder: (context, constraints) {
           if (constraints.maxWidth >= _narrowWidthThreshold) {
             return Row(
-              children: [Expanded(child: label), addButton],
+              children: [
+                Expanded(child: label),
+                addButton,
+              ],
             );
           }
           // On narrow panels the row squeezes both children until the
@@ -1086,11 +1090,7 @@ class _GenerationToolbar extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
-              children: [
-                label,
-                const SizedBox(height: 4),
-                addButton,
-              ],
+              children: [label, const SizedBox(height: 4), addButton],
             ),
           );
         },
@@ -1238,6 +1238,7 @@ class _EditCellSheet extends StatelessWidget {
                 hint: l.description,
                 maxLines: 8,
               ),
+              PedigreeCleanTextButton(controller: cell.descCtrl),
               const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity,

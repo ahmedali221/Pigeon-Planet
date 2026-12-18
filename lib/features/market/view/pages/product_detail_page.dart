@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/widgets/fullscreen_image_viewer.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../../auth/viewmodel/auth_bloc.dart';
 import '../../../cart/view/pages/buy_now_page.dart';
@@ -91,6 +92,17 @@ class _ProductImage extends StatelessWidget {
   final ProductModel product;
   const _ProductImage({required this.product});
 
+  void _openFullscreen(BuildContext context) {
+    final urls = product.imageUrls.isNotEmpty
+        ? product.imageUrls
+        : [?product.thumbnailUrl];
+    if (urls.isEmpty) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => FullscreenImageViewer(imageUrls: urls)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Stack(
@@ -99,13 +111,44 @@ class _ProductImage extends StatelessWidget {
           height: MediaQuery.sizeOf(context).width * 0.72,
           width: double.infinity,
           child: product.thumbnailUrl != null
-              ? Image.network(
-                  product.thumbnailUrl!,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => _ProductImagePlaceholder(),
+              ? GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => _openFullscreen(context),
+                  child: Image.network(
+                    product.thumbnailUrl!,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => _ProductImagePlaceholder(),
+                  ),
                 )
               : _ProductImagePlaceholder(),
         ),
+        if (product.imageUrls.length > 1)
+          Positioned(
+            bottom: 10,
+            left: 12,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.photo_library_outlined,
+                    color: Colors.white,
+                    size: 14,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    '${product.imageUrls.length}',
+                    style: const TextStyle(color: Colors.white, fontSize: 11),
+                  ),
+                ],
+              ),
+            ),
+          ),
         // favorite
         Positioned(
           top: 12,
@@ -133,27 +176,6 @@ class _ProductImage extends StatelessWidget {
                       : AppColors.textHint,
                   size: 20,
                 ),
-              ),
-            ),
-          ),
-        ),
-        // share
-        Positioned(
-          top: 12,
-          right: 12,
-          child: GestureDetector(
-            onTap: () {},
-            child: Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.5),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.share_rounded,
-                color: Colors.white,
-                size: 18,
               ),
             ),
           ),

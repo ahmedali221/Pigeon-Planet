@@ -1,3 +1,4 @@
+import '../../../app_ads/view/widgets/popup_ad_host.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -165,15 +166,20 @@ class _AuctionsViewState extends State<_AuctionsView> {
       backgroundColor: AppColors.pageBackground,
       floatingActionButton: widget.isSeller
           ? FloatingActionButton.extended(
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => BlocProvider.value(
-                    value: context.read<AuctionsBloc>(),
-                    child: const AuctionTypeSelectPage(),
+              onPressed: () async {
+                final bloc = context.read<AuctionsBloc>();
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => BlocProvider.value(
+                      value: bloc,
+                      child: const AuctionTypeSelectPage(),
+                    ),
                   ),
-                ),
-              ),
+                );
+                // A new auction must show up without a manual pull-to-refresh.
+                if (!bloc.isClosed) bloc.add(const AuctionsRefreshRequested());
+              },
               backgroundColor: AppColors.primary,
               icon: const Icon(Icons.add_rounded, color: Colors.white),
               label: Text(
@@ -185,307 +191,316 @@ class _AuctionsViewState extends State<_AuctionsView> {
               ),
             )
           : null,
-      body: Column(
-        children: [
-          // ── Green header ──────────────────────────────────────────────────
-          BlocBuilder<AuctionsBloc, AuctionsState>(
-            buildWhen: (p, c) => p.auctions.length != c.auctions.length,
-            builder: (context, state) => _AuctionsHeader(
-              auctionCount: state.auctions.length,
-              isSeller: widget.isSeller,
-              onRefresh: () => context.read<AuctionsBloc>().add(
-                const AuctionsRefreshRequested(),
-              ),
-              onMyBids: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const MyBidsPage()),
-              ),
-            ),
-          ),
-
-          const WelcomeTapeBar(),
-
-          // ── Filter row: sort + search + layout toggle ───────────────────────
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 160,
-                  child: HomeFilterDropdown(
-                    value: _sortLabel(_sortBy, l),
-                    options:
-                        _sortKeys.map((k) => _sortLabel(k, l)).toList(),
-                    onChanged: (label) {
-                      final key = _sortKeys.firstWhere(
-                        (k) => _sortLabel(k, l) == label,
-                        orElse: () => 'default',
-                      );
-                      setState(() => _sortBy = key);
-                    },
-                  ),
+      body: PopupAdHost(
+        screen: 'auctions',
+        child: Column(
+          children: [
+            // ── Green header ──────────────────────────────────────────────────
+            BlocBuilder<AuctionsBloc, AuctionsState>(
+              buildWhen: (p, c) => p.auctions.length != c.auctions.length,
+              builder: (context, state) => _AuctionsHeader(
+                auctionCount: state.auctions.length,
+                isSeller: widget.isSeller,
+                onRefresh: () => context.read<AuctionsBloc>().add(
+                  const AuctionsRefreshRequested(),
                 ),
-                const Spacer(),
-                HomeIconToggleButton(
-                  icon: _searchOpen
-                      ? Icons.close_rounded
-                      : Icons.search_rounded,
-                  active: _searchOpen,
-                  onTap: () => setState(() {
-                    _searchOpen = !_searchOpen;
-                    if (!_searchOpen) {
-                      _searchCtrl.clear();
-                      _searchQuery = '';
-                    }
-                  }),
+                onMyBids: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const MyBidsPage()),
                 ),
-              ],
+              ),
             ),
-          ),
-          if (_searchOpen) ...[
-            const SizedBox(height: 8),
-            HomeSearchField(
-              controller: _searchCtrl,
-              hintText: l.searchAuctionHint,
-              onChanged: (v) => setState(() => _searchQuery = v),
-            ),
-          ],
 
-          // ── Content ───────────────────────────────────────────────────────
-          Expanded(
-            child: BlocConsumer<AuctionsBloc, AuctionsState>(
-              listenWhen: (p, c) =>
-                  p.errorMessage != c.errorMessage && c.errorMessage != null,
-              listener: (context, state) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(state.errorMessage ?? l.errorOccurred),
-                    backgroundColor: AppColors.error,
-                    behavior: SnackBarBehavior.floating,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+            const WelcomeTapeBar(),
+
+            // ── Filter row: sort + search + layout toggle ───────────────────────
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 160,
+                    child: HomeFilterDropdown(
+                      value: _sortLabel(_sortBy, l),
+                      options: _sortKeys.map((k) => _sortLabel(k, l)).toList(),
+                      onChanged: (label) {
+                        final key = _sortKeys.firstWhere(
+                          (k) => _sortLabel(k, l) == label,
+                          orElse: () => 'default',
+                        );
+                        setState(() => _sortBy = key);
+                      },
                     ),
                   ),
-                );
-              },
-              builder: (context, state) {
-                if (state.status == AuctionsStatus.loading) {
-                  return const Center(
-                    child: CircularProgressIndicator(color: AppColors.primary),
-                  );
-                }
+                  const Spacer(),
+                  HomeIconToggleButton(
+                    icon: _searchOpen
+                        ? Icons.close_rounded
+                        : Icons.search_rounded,
+                    active: _searchOpen,
+                    onTap: () => setState(() {
+                      _searchOpen = !_searchOpen;
+                      if (!_searchOpen) {
+                        _searchCtrl.clear();
+                        _searchQuery = '';
+                      }
+                    }),
+                  ),
+                ],
+              ),
+            ),
+            if (_searchOpen) ...[
+              const SizedBox(height: 8),
+              HomeSearchField(
+                controller: _searchCtrl,
+                hintText: l.searchAuctionHint,
+                onChanged: (v) => setState(() => _searchQuery = v),
+              ),
+            ],
 
-                if (state.status == AuctionsStatus.error) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(32),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.cloud_off_rounded,
-                            size: 56,
-                            color: AppColors.textHint,
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            state.errorMessage ?? l.errorOccurred,
-                            style: const TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 14,
+            // ── Content ───────────────────────────────────────────────────────
+            Expanded(
+              child: BlocConsumer<AuctionsBloc, AuctionsState>(
+                listenWhen: (p, c) =>
+                    p.errorMessage != c.errorMessage && c.errorMessage != null,
+                listener: (context, state) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(state.errorMessage ?? l.errorOccurred),
+                      backgroundColor: AppColors.error,
+                      behavior: SnackBarBehavior.floating,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  );
+                },
+                builder: (context, state) {
+                  if (state.status == AuctionsStatus.loading) {
+                    return const Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.primary,
+                      ),
+                    );
+                  }
+
+                  if (state.status == AuctionsStatus.error) {
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(32),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.cloud_off_rounded,
+                              size: 56,
+                              color: AppColors.textHint,
                             ),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 20),
-                          ElevatedButton.icon(
-                            onPressed: () => context.read<AuctionsBloc>().add(
-                              const AuctionsRefreshRequested(),
+                            const SizedBox(height: 16),
+                            Text(
+                              state.errorMessage ?? l.errorOccurred,
+                              style: const TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 14,
+                              ),
+                              textAlign: TextAlign.center,
                             ),
-                            icon: const Icon(Icons.refresh_rounded, size: 18),
-                            label: Text(l.retry),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
+                            const SizedBox(height: 20),
+                            ElevatedButton.icon(
+                              onPressed: () => context.read<AuctionsBloc>().add(
+                                const AuctionsRefreshRequested(),
+                              ),
+                              icon: const Icon(Icons.refresh_rounded, size: 18),
+                              label: Text(l.retry),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primary,
+                                foregroundColor: Colors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }
+
+                  // Exclude ended auctions, then apply search.
+                  // Sellers only ever see their own auctions here — the bloc
+                  // loads 'my_auctions' for them, and this guard keeps foreign
+                  // auctions out even if the list was loaded under another
+                  // profile before a switch.
+                  final visible = widget.isSeller
+                      ? state.auctions.where((a) => a.isOwner)
+                      : state.auctions;
+                  final displayed = _applySearch(
+                    visible.where((a) => !a.isEnded).toList(),
+                  );
+
+                  // Sellers also get a section of their finished auctions
+                  // (ended/closed, not cancelled) with items and winners.
+                  final finished = widget.isSeller
+                      ? _applySearch(
+                          visible
+                              .where(
+                                (a) =>
+                                    a.status != 'cancelled' &&
+                                    (a.isEnded ||
+                                        a.status == 'ended' ||
+                                        a.status == 'closed'),
+                              )
+                              .toList()
+                            ..sort((a, b) => b.endTime.compareTo(a.endTime)),
+                        )
+                      : const <AuctionModel>[];
+
+                  // ── Split into 3 sections ────────────────────────────────────
+                  // Each section keeps its own natural order (time remaining /
+                  // start time) unless the user picked an explicit sort above.
+                  // Customers: "ending soon" comes from the dedicated backend
+                  // endpoint (un-scoped, so unusable for sellers' own-auctions
+                  // view) rather than a client-side filter of the loaded list.
+                  final endingSoonIds = <int>{};
+                  final endingSoon =
+                      widget.isSeller
+                            ? _applySort(
+                                displayed
+                                    .where(
+                                      (a) =>
+                                          a.isActive &&
+                                          a.timeRemaining != null &&
+                                          a.timeRemaining! <= 10800,
+                                    )
+                                    .toList(),
+                                (a, b) => a.timeRemaining!.compareTo(
+                                  b.timeRemaining!,
+                                ),
+                              )
+                            : _applySearch(state.endingSoonAuctions)
+                        ..forEach((a) => endingSoonIds.add(a.id));
+
+                  final ongoing = _applySort(
+                    displayed
+                        .where(
+                          (a) =>
+                              a.isActive &&
+                              !endingSoonIds.contains(a.id) &&
+                              (widget.isSeller
+                                  ? (a.timeRemaining == null ||
+                                        a.timeRemaining! > 10800)
+                                  : true),
+                        )
+                        .toList(),
+                    null,
+                  );
+
+                  final upcoming = _applySort(
+                    displayed.where((a) => !a.isActive && !a.isEnded).toList(),
+                    (a, b) => a.startTime.compareTo(b.startTime),
+                  );
+
+                  final hasAny =
+                      endingSoon.isNotEmpty ||
+                      ongoing.isNotEmpty ||
+                      upcoming.isNotEmpty ||
+                      finished.isNotEmpty;
+
+                  return RefreshIndicator(
+                    color: AppColors.primary,
+                    onRefresh: () async => context.read<AuctionsBloc>().add(
+                      const AuctionsRefreshRequested(),
+                    ),
+                    child: NotificationListener<ScrollNotification>(
+                      onNotification: (n) => _onScrollNotification(n, state),
+                      child: CustomScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        slivers: [
+                          // count row
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(0, 10, 0, 4),
+                              child: HomeResultsCountLabel(
+                                text: l.activeAuctionsCount(displayed.length),
                               ),
                             ),
                           ),
+
+                          // ── Sections (always rendered; placeholder when empty) ──
+                          if (_searchQuery.isNotEmpty && !hasAny)
+                            SliverFillRemaining(
+                              child: HomeEmptyState(
+                                icon: Icons.search_off_rounded,
+                                message: l.no4(_searchQuery),
+                              ),
+                            )
+                          else ...[
+                            SliverToBoxAdapter(
+                              child: _AuctionSection(
+                                title: l.endingSoon,
+                                emptyLabel: l.noAuctionsInCategory,
+                                icon: Icons.timer_rounded,
+                                accentColor: AppColors.red,
+                                auctions: endingSoon,
+                              ),
+                            ),
+                            SliverToBoxAdapter(
+                              child: _AuctionSection(
+                                title: l.ongoingAuctions,
+                                emptyLabel: l.noAuctionsInCategory,
+                                icon: Icons.gavel_rounded,
+                                accentColor: AppColors.primary,
+                                auctions: ongoing,
+                              ),
+                            ),
+                            SliverToBoxAdapter(
+                              child: _AuctionSection(
+                                title: l.upcomingAuctions,
+                                emptyLabel: l.noAuctionsInCategory,
+                                icon: Icons.schedule_rounded,
+                                accentColor: AppColors.orange,
+                                auctions: upcoming,
+                              ),
+                            ),
+                            if (widget.isSeller)
+                              SliverToBoxAdapter(
+                                child: _AuctionSection(
+                                  title: l.finishedAuctions,
+                                  emptyLabel: l.noAuctionsInCategory,
+                                  icon: Icons.flag_rounded,
+                                  accentColor: AppColors.textSecondary,
+                                  auctions: finished,
+                                  cardBuilder: (a) =>
+                                      FinishedAuctionCard(auction: a),
+                                ),
+                              ),
+                          ],
+
+                          // ── Pagination status (auto-loads on scroll) ────────────
+                          if (_searchQuery.isEmpty)
+                            if (state.auctionsLoadingMore)
+                              const SliverToBoxAdapter(
+                                child: _AuctionLoadingMoreIndicator(),
+                              )
+                            else if (!state.auctionsHasMore &&
+                                state.auctionsCurrentPage > 1 &&
+                                hasAny)
+                              SliverToBoxAdapter(
+                                child: _AuctionEndOfListIndicator(
+                                  count: displayed.length,
+                                ),
+                              ),
+
+                          const SliverToBoxAdapter(child: SizedBox(height: 90)),
                         ],
                       ),
                     ),
                   );
-                }
-
-                // Exclude ended auctions, then apply search.
-                // Sellers only ever see their own auctions here — the bloc
-                // loads 'my_auctions' for them, and this guard keeps foreign
-                // auctions out even if the list was loaded under another
-                // profile before a switch.
-                final visible = widget.isSeller
-                    ? state.auctions.where((a) => a.isOwner)
-                    : state.auctions;
-                final displayed = _applySearch(
-                  visible.where((a) => !a.isEnded).toList(),
-                );
-
-                // Sellers also get a section of their finished auctions
-                // (ended/closed, not cancelled) with items and winners.
-                final finished = widget.isSeller
-                    ? _applySearch(
-                        visible
-                            .where((a) =>
-                                a.status != 'cancelled' &&
-                                (a.isEnded ||
-                                    a.status == 'ended' ||
-                                    a.status == 'closed'))
-                            .toList()
-                          ..sort((a, b) => b.endTime.compareTo(a.endTime)),
-                      )
-                    : const <AuctionModel>[];
-
-                // ── Split into 3 sections ────────────────────────────────────
-                // Each section keeps its own natural order (time remaining /
-                // start time) unless the user picked an explicit sort above.
-                // Customers: "ending soon" comes from the dedicated backend
-                // endpoint (un-scoped, so unusable for sellers' own-auctions
-                // view) rather than a client-side filter of the loaded list.
-                final endingSoonIds = <int>{};
-                final endingSoon = widget.isSeller
-                    ? _applySort(
-                        displayed
-                            .where(
-                              (a) =>
-                                  a.isActive &&
-                                  a.timeRemaining != null &&
-                                  a.timeRemaining! <= 10800,
-                            )
-                            .toList(),
-                        (a, b) => a.timeRemaining!.compareTo(b.timeRemaining!),
-                      )
-                    : _applySearch(state.endingSoonAuctions)
-                  ..forEach((a) => endingSoonIds.add(a.id));
-
-                final ongoing = _applySort(
-                  displayed
-                      .where(
-                        (a) =>
-                            a.isActive &&
-                            !endingSoonIds.contains(a.id) &&
-                            (widget.isSeller
-                                ? (a.timeRemaining == null ||
-                                    a.timeRemaining! > 10800)
-                                : true),
-                      )
-                      .toList(),
-                  null,
-                );
-
-                final upcoming = _applySort(
-                  displayed.where((a) => !a.isActive && !a.isEnded).toList(),
-                  (a, b) => a.startTime.compareTo(b.startTime),
-                );
-
-                final hasAny =
-                    endingSoon.isNotEmpty ||
-                    ongoing.isNotEmpty ||
-                    upcoming.isNotEmpty ||
-                    finished.isNotEmpty;
-
-                return RefreshIndicator(
-                  color: AppColors.primary,
-                  onRefresh: () async => context.read<AuctionsBloc>().add(
-                    const AuctionsRefreshRequested(),
-                  ),
-                  child: NotificationListener<ScrollNotification>(
-                    onNotification: (n) => _onScrollNotification(n, state),
-                    child: CustomScrollView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      slivers: [
-                        // count row
-                        SliverToBoxAdapter(
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(0, 10, 0, 4),
-                            child: HomeResultsCountLabel(
-                              text: l.activeAuctionsCount(displayed.length),
-                            ),
-                          ),
-                        ),
-
-                        // ── Sections (always rendered; placeholder when empty) ──
-                        if (_searchQuery.isNotEmpty && !hasAny)
-                          SliverFillRemaining(
-                            child: HomeEmptyState(
-                              icon: Icons.search_off_rounded,
-                              message: l.no4(_searchQuery),
-                            ),
-                          )
-                        else ...[
-                          SliverToBoxAdapter(
-                            child: _AuctionSection(
-                              title: l.endingSoon,
-                              emptyLabel: l.noAuctionsInCategory,
-                              icon: Icons.timer_rounded,
-                              accentColor: AppColors.red,
-                              auctions: endingSoon,
-                            ),
-                          ),
-                          SliverToBoxAdapter(
-                            child: _AuctionSection(
-                              title: l.ongoingAuctions,
-                              emptyLabel: l.noAuctionsInCategory,
-                              icon: Icons.gavel_rounded,
-                              accentColor: AppColors.primary,
-                              auctions: ongoing,
-                            ),
-                          ),
-                          SliverToBoxAdapter(
-                            child: _AuctionSection(
-                              title: l.upcomingAuctions,
-                              emptyLabel: l.noAuctionsInCategory,
-                              icon: Icons.schedule_rounded,
-                              accentColor: AppColors.orange,
-                              auctions: upcoming,
-                            ),
-                          ),
-                          if (widget.isSeller)
-                            SliverToBoxAdapter(
-                              child: _AuctionSection(
-                                title: l.finishedAuctions,
-                                emptyLabel: l.noAuctionsInCategory,
-                                icon: Icons.flag_rounded,
-                                accentColor: AppColors.textSecondary,
-                                auctions: finished,
-                                cardBuilder: (a) =>
-                                    FinishedAuctionCard(auction: a),
-                              ),
-                            ),
-                        ],
-
-                        // ── Pagination status (auto-loads on scroll) ────────────
-                        if (_searchQuery.isEmpty)
-                          if (state.auctionsLoadingMore)
-                            const SliverToBoxAdapter(
-                              child: _AuctionLoadingMoreIndicator(),
-                            )
-                          else if (!state.auctionsHasMore &&
-                              state.auctionsCurrentPage > 1 &&
-                              hasAny)
-                            SliverToBoxAdapter(
-                              child: _AuctionEndOfListIndicator(
-                                count: displayed.length,
-                              ),
-                            ),
-
-                        const SliverToBoxAdapter(child: SizedBox(height: 90)),
-                      ],
-                    ),
-                  ),
-                );
-              },
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -780,8 +795,9 @@ class _AuctionSectionState extends State<_AuctionSection> {
 
     // Grid mode — capped by the per-section count dropdown, extendable via
     // the "view more" button below the grid.
-    final shown =
-        auctions.length > _displayCount ? _displayCount : auctions.length;
+    final shown = auctions.length > _displayCount
+        ? _displayCount
+        : auctions.length;
     return Column(
       children: [
         HomeResponsiveGrid(

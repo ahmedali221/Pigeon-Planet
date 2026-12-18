@@ -34,5 +34,6 @@ abstract class RacesRepository {
   });
   Future<Either<Failure, RaceFilterOptions>> getFilterOptions({
     String? raceType,
+    Map<String, String> picks = const {},
   });
 }

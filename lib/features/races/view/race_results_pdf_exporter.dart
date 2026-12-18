@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show compute, visibleForTesting;
 import 'package:flutter/widgets.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -40,8 +41,7 @@ class RaceResultsPdfExporter {
     var start = 0;
     while (start < results.length || chunks.isEmpty) {
       final size = chunks.isEmpty ? _firstPageRows : _pageRows;
-      final end =
-          start + size > results.length ? results.length : start + size;
+      final end = start + size > results.length ? results.length : start + size;
       chunks.add(results.sublist(start, end));
       start = end;
     }
@@ -50,7 +50,7 @@ class RaceResultsPdfExporter {
     // has the same columns even when one page's rows all share a point.
     final columns = RaceResultsExportView.planColumns(results, race);
 
-    final doc = pw.Document();
+    final pages = <Uint8List>[];
     for (var i = 0; i < chunks.length; i++) {
       if (!context.mounted) {
         throw StateError('Export page closed before the PDF was built');
@@ -74,6 +74,25 @@ class RaceResultsPdfExporter {
       if (png == null) {
         throw StateError('Race results page ${i + 1} failed to render');
       }
+      pages.add(png);
+    }
+    // Decoding every page PNG and compressing it into the PDF is seconds of
+    // pure CPU work (about 5s for 200 rows even on a desktop). On the UI
+    // isolate that froze the app on large selections until the OS gave up
+    // and the saved file came out empty, so it runs in a background isolate.
+    final bytes = await compute(assemblePdf, pages);
+    if (bytes.isEmpty) {
+      throw StateError('Race results PDF came out empty');
+    }
+    return bytes;
+  }
+
+  /// Places each rendered page image on its own page, sized to the image, and
+  /// serialises the document. Static so it can run in an isolate.
+  @visibleForTesting
+  static Future<Uint8List> assemblePdf(List<Uint8List> pngs) async {
+    final doc = pw.Document();
+    for (final png in pngs) {
       final image = pw.MemoryImage(png);
       final pageWidth = PdfPageFormat.a4.width;
       final pageHeight = pageWidth * image.height! / image.width!;

@@ -24,16 +24,13 @@ class ReferralsState extends Equatable {
     bool? redeemSuccess,
     bool clearError = false,
     bool resetActions = false,
-  }) =>
-      ReferralsState(
-        status: status ?? this.status,
-        myCode: myCode ?? this.myCode,
-        errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
-        redeemSuccess:
-            resetActions ? false : redeemSuccess ?? this.redeemSuccess,
-      );
+  }) => ReferralsState(
+    status: status ?? this.status,
+    myCode: myCode ?? this.myCode,
+    errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
+    redeemSuccess: resetActions ? false : redeemSuccess ?? this.redeemSuccess,
+  );
 
   @override
-  List<Object?> get props =>
-      [status, myCode, errorMessage, redeemSuccess];
+  List<Object?> get props => [status, myCode, errorMessage, redeemSuccess];
 }

@@ -30,6 +30,8 @@ class FeedState extends Equatable {
   final int sellersPage;
   final bool sellersHasMore;
   final SellersListStatus sellersStatus;
+  /// Server-side search text the current [sellersList] was loaded with.
+  final String sellersSearch;
 
   const FeedState({
     this.status = FeedStatus.initial,
@@ -50,6 +52,7 @@ class FeedState extends Equatable {
     this.sellersPage = 1,
     this.sellersHasMore = false,
     this.sellersStatus = SellersListStatus.initial,
+    this.sellersSearch = '',
   });
 
   FeedState copyWith({
@@ -73,6 +76,7 @@ class FeedState extends Equatable {
     int? sellersPage,
     bool? sellersHasMore,
     SellersListStatus? sellersStatus,
+    String? sellersSearch,
   }) =>
       FeedState(
         status: status ?? this.status,
@@ -93,6 +97,7 @@ class FeedState extends Equatable {
         sellersPage: sellersPage ?? this.sellersPage,
         sellersHasMore: sellersHasMore ?? this.sellersHasMore,
         sellersStatus: sellersStatus ?? this.sellersStatus,
+        sellersSearch: sellersSearch ?? this.sellersSearch,
       );
 
   bool isFollowing(int sellerId) => followedSellerIds.contains(sellerId);
@@ -119,5 +124,6 @@ class FeedState extends Equatable {
         sellersPage,
         sellersHasMore,
         sellersStatus,
+        sellersSearch,
       ];
 }

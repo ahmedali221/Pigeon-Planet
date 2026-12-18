@@ -89,6 +89,24 @@ class SubscriptionBuilderBloc
     BuilderDurationSelected event,
     Emitter<SubscriptionBuilderState> emit,
   ) {
+    final plan = state.durationPlans.where((p) => p.id == event.durationPlanId);
+    if (plan.isNotEmpty && plan.first.isTrial) {
+      // The free trial is locked to the one-template tier (same rule the
+      // server enforces): pick it for the user and keep at most one template.
+      final trialTier = state.pedigreeTiers.where(
+        (t) => t.code == kTrialPedigreeTierCode,
+      );
+      emit(
+        state.copyWith(
+          selectedDurationPlanId: event.durationPlanId,
+          selectedPedigreeTierId: trialTier.isNotEmpty
+              ? trialTier.first.id
+              : state.selectedPedigreeTierId,
+          selectedTemplateIds: state.selectedTemplateIds.take(1).toSet(),
+        ),
+      );
+      return;
+    }
     emit(state.copyWith(selectedDurationPlanId: event.durationPlanId));
   }
 
@@ -98,6 +116,12 @@ class SubscriptionBuilderBloc
   ) {
     var selectedTemplateIds = state.selectedTemplateIds;
     final tier = state.pedigreeTiers.where((t) => t.id == event.pedigreeTierId);
+    // A free trial only works with the trial tier — ignore any other pick.
+    if ((state.selectedDurationPlan?.isTrial ?? false) &&
+        tier.isNotEmpty &&
+        tier.first.code != kTrialPedigreeTierCode) {
+      return;
+    }
     if (tier.isNotEmpty && !tier.first.isTemplateUnlimited) {
       final limit = tier.first.templateLimit ?? 0;
       if (selectedTemplateIds.length > limit) {

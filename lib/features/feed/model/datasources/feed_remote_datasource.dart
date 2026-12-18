@@ -29,7 +29,7 @@ abstract class FeedRemoteDataSource {
   Future<void> blockProfile(int profileId);
   Future<void> unblockProfile(int profileId);
   Future<FeedAuctionResult> getAuctionFeed({String? cursor});
-  Future<SellerListResult> getSellersList(int page);
+  Future<SellerListResult> getSellersList(int page, {String search = ''});
   Future<List<SellerModel>> getSellerRooms(int userId);
   Future<List<SellerFollowerModel>> getSellerFollowers(int sellerId);
   Future<void> removeSellerFollower(int sellerId, int followerId);

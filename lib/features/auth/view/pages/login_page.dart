@@ -2,14 +2,18 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_countries.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/ppw_button.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../viewmodel/auth_bloc.dart';
 import '../widgets/app_text_field.dart';
+import '../widgets/forgot_password_sheet.dart';
+import '../widgets/phone_number_field.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -69,15 +73,67 @@ class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   // Demo credentials are prefilled in debug builds only — never ship them in release.
   final _phoneCtrl = TextEditingController(
-    text: kDebugMode ? '+201000000001' : '',
+    text: kDebugMode ? '1000000001' : '',
   );
+  static const _lastCountryKey = 'login_last_country';
+  AppCountry? _phoneCountry = AppCountries.byCode('EG');
   final _passwordCtrl = TextEditingController(
     text: kDebugMode ? 'Test@1234' : '',
   );
 
+  @override
+  void initState() {
+    super.initState();
+    _restoreLastCountry();
+  }
+
+  /// Remembers the country picked on the previous login so a returning user
+  /// only types their local number — same experience as sign-up.
+  Future<void> _restoreLastCountry() async {
+    final prefs = await SharedPreferences.getInstance();
+    final code = prefs.getString(_lastCountryKey);
+    final saved = code == null ? null : AppCountries.byCode(code);
+    if (saved != null && mounted) setState(() => _phoneCountry = saved);
+  }
+
   void _fillDemo(_DemoAccount account) {
-    _phoneCtrl.text = account.phone;
+    // Demo numbers are stored as E.164; split them into dial code + local part.
+    AppCountry? match;
+    for (final c in AppCountries.all) {
+      if (account.phone.startsWith(c.dialCode) &&
+          (match == null || c.dialCode.length > match.dialCode.length)) {
+        match = c;
+      }
+    }
+    setState(() {
+      if (match != null) {
+        _phoneCountry = match;
+        _phoneCtrl.text = account.phone.substring(match.dialCode.length);
+      } else {
+        _phoneCtrl.text = account.phone;
+      }
+    });
     _passwordCtrl.text = 'Test@1234';
+  }
+
+  /// Builds the E.164 number sent to the backend. A user who still types the
+  /// full "+code" number keeps working; otherwise the picked country's dial
+  /// code is prepended and a leading zero is dropped.
+  String _fullPhone() {
+    final raw = _phoneCtrl.text.trim().replaceAll(RegExp(r'[\s\-]'), '');
+    if (raw.startsWith('+')) return raw;
+    if (raw.startsWith('00')) return '+${raw.substring(2)}';
+    final local = raw.replaceFirst(RegExp(r'^0+'), '');
+    return '${_phoneCountry?.dialCode ?? '+20'}$local';
+  }
+
+  String? _validatePhone(String? value) {
+    final l = AppLocalizations.of(context);
+    if (value == null || value.trim().isEmpty) return l.fieldRequiredError;
+    if (!RegExp(r'^\+\d{7,14}$').hasMatch(_fullPhone())) {
+      return l.invalidPhoneError;
+    }
+    return null;
   }
 
   @override
@@ -89,9 +145,15 @@ class _LoginPageState extends State<LoginPage> {
 
   void _submit(BuildContext context) {
     if (!_formKey.currentState!.validate()) return;
+    final country = _phoneCountry;
+    if (country != null) {
+      SharedPreferences.getInstance().then(
+        (prefs) => prefs.setString(_lastCountryKey, country.code),
+      );
+    }
     context.read<AuthBloc>().add(
       AuthLoginRequested(
-        phoneNumber: _phoneCtrl.text.trim(),
+        phoneNumber: _fullPhone(),
         password: _passwordCtrl.text,
       ),
     );
@@ -167,12 +229,12 @@ class _LoginPageState extends State<LoginPage> {
 
                         const SizedBox(height: 32),
 
-                        AppTextField(
-                          label: l.phoneNumber,
-                          hint: l.phoneHint,
+                        PhoneNumberField(
                           controller: _phoneCtrl,
-                          keyboardType: TextInputType.phone,
-                          validator: AppValidators.phone(context),
+                          country: _phoneCountry,
+                          onCountryChanged: (c) =>
+                              setState(() => _phoneCountry = c),
+                          validator: _validatePhone,
                         ),
 
                         const SizedBox(height: 18),
@@ -189,7 +251,7 @@ class _LoginPageState extends State<LoginPage> {
                         Align(
                           alignment: AlignmentDirectional.centerEnd,
                           child: TextButton(
-                            onPressed: () {},
+                            onPressed: () => showForgotPasswordSheet(context),
                             style: TextButton.styleFrom(
                               padding: EdgeInsets.zero,
                               minimumSize: Size.zero,

@@ -189,6 +189,14 @@ class RealAuctionsRemoteDataSource implements AuctionsRemoteDataSource {
   }
 
   @override
+  Future<void> resolveUnpaidWin(int itemId, String action) async {
+    await _dio.post(
+      ApiConstants.auctionItemUnpaidResolution(itemId),
+      data: {'action': action},
+    );
+  }
+
+  @override
   Future<void> cancelAuction(int id) async {
     await _dio.post(ApiConstants.auctionCancel(id), data: {});
   }

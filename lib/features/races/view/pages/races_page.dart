@@ -1,3 +1,4 @@
+import '../../../app_ads/view/widgets/popup_ad_host.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -87,16 +88,19 @@ class _RacesViewState extends State<_RacesView>
           ],
         ),
       ),
-      body: Column(
-        children: [
-          const WelcomeTapeBar(),
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: const [_ClubFilterTab(), _OlrFilterTab()],
+      body: PopupAdHost(
+        screen: 'results',
+        child: Column(
+          children: [
+            const WelcomeTapeBar(),
+            Expanded(
+              child: TabBarView(
+                controller: _tabController,
+                children: const [_ClubFilterTab(), _OlrFilterTab()],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -121,6 +125,53 @@ class _ClubFilterTabState extends State<_ClubFilterTab> {
   String _competitorName = '';
   String _selectedYear = '';
   int _resetKey = 0;
+
+  // Cascading filters: top to bottom. Picking a value narrows the lists below
+  // it (and clears what was already chosen there).
+  static const _cascade = [
+    'season_year',
+    'station_name',
+    'country',
+    'club_name',
+  ];
+  final _picked = <String, String>{};
+  // Bumping one counter rebuilds, and so clears, just that field.
+  final _fieldResets = <String, int>{};
+
+  Key _fieldKey(String name) =>
+      ValueKey('${name}_${_resetKey}_${_fieldResets[name] ?? 0}');
+
+  void _setValue(String name, String value) {
+    switch (name) {
+      case 'season_year':
+        _selectedYear = value;
+      case 'station_name':
+        _station = value;
+      case 'country':
+        _country = value;
+      case 'club_name':
+        _club = value;
+    }
+  }
+
+  void _commitPick(String name, String value) {
+    final v = value.trim();
+    if ((_picked[name] ?? '') == v) return;
+    setState(() {
+      _picked[name] = v;
+      for (final lower in _cascade.sublist(_cascade.indexOf(name) + 1)) {
+        _picked.remove(lower);
+        _fieldResets[lower] = (_fieldResets[lower] ?? 0) + 1;
+        _setValue(lower, '');
+      }
+    });
+    context.read<RacesBloc>().add(
+      RacesFilterOptionsNarrowed({
+        for (final e in _picked.entries)
+          if (e.value.isNotEmpty) e.key: e.value,
+      }),
+    );
+  }
 
   @override
   void dispose() {
@@ -152,9 +203,13 @@ class _ClubFilterTabState extends State<_ClubFilterTab> {
       _station = '';
       _competitorName = '';
       _selectedYear = '';
+      _picked.clear();
+      _fieldResets.clear();
       _resetKey++;
     });
-    context.read<RacesBloc>().add(const RacesStarted());
+    final bloc = context.read<RacesBloc>();
+    bloc.add(const RacesFilterOptionsNarrowed({}));
+    bloc.add(const RacesStarted());
   }
 
   @override
@@ -171,32 +226,46 @@ class _ClubFilterTabState extends State<_ClubFilterTab> {
         return _FilterScrollLayout(
           onSearch: _search,
           filterChildren: [
-            _FilterField(
-              controller: _rankCtrl,
-              label: l10n.rankLabel,
-              icon: Icons.emoji_events_rounded,
-              keyboardType: TextInputType.number,
-              digitsOnly: true,
+            _SeasonDropdownField(
+              key: _fieldKey('season_year'),
+              selectedYear: _selectedYear,
+              availableYears: opts.seasonYears,
+              onPicked: (y) {
+                setState(() => _selectedYear = y);
+                _commitPick('season_year', y);
+              },
+            ),
+            const SizedBox(height: 10),
+            _AutocompleteField(
+              key: _fieldKey('station_name'),
+              label: l10n.station,
+              icon: Icons.train_rounded,
+              options: opts.stationNames,
+              isLoading: loading,
+              onChanged: (v) => _station = v,
+              onPicked: (v) => _commitPick('station_name', v),
               onSubmitted: _search,
             ),
             const SizedBox(height: 10),
             _AutocompleteField(
-              key: ValueKey('country_$_resetKey'),
+              key: _fieldKey('country'),
               label: l10n.country,
               icon: Icons.flag_rounded,
               options: opts.countries,
               isLoading: loading,
               onChanged: (v) => _country = v,
+              onPicked: (v) => _commitPick('country', v),
               onSubmitted: _search,
             ),
             const SizedBox(height: 10),
             _AutocompleteField(
-              key: ValueKey('club_$_resetKey'),
+              key: _fieldKey('club_name'),
               label: l10n.clubNameLabel,
               icon: Icons.shield_rounded,
               options: opts.clubNames,
               isLoading: loading,
               onChanged: (v) => _club = v,
+              onPicked: (v) => _commitPick('club_name', v),
               onSubmitted: _search,
             ),
             const SizedBox(height: 10),
@@ -210,20 +279,12 @@ class _ClubFilterTabState extends State<_ClubFilterTab> {
               onSubmitted: _search,
             ),
             const SizedBox(height: 10),
-            _SeasonDropdownField(
-              key: ValueKey('season_club_$_resetKey'),
-              selectedYear: _selectedYear,
-              availableYears: opts.seasonYears,
-              onPicked: (y) => setState(() => _selectedYear = y),
-            ),
-            const SizedBox(height: 10),
-            _AutocompleteField(
-              key: ValueKey('station_$_resetKey'),
-              label: l10n.station,
-              icon: Icons.train_rounded,
-              options: opts.stationNames,
-              isLoading: loading,
-              onChanged: (v) => _station = v,
+            _FilterField(
+              controller: _rankCtrl,
+              label: l10n.rankLabel,
+              icon: Icons.emoji_events_rounded,
+              keyboardType: TextInputType.number,
+              digitsOnly: true,
               onSubmitted: _search,
             ),
             const SizedBox(height: 10),
@@ -260,6 +321,49 @@ class _OlrFilterTabState extends State<_OlrFilterTab> {
   String _competitorName = '';
   int _resetKey = 0;
 
+  // Cascading filters: season -> point -> station. Picking a value narrows
+  // the lists below it (and clears what was already chosen there).
+  static const _cascade = [
+    'result_season',
+    'point_name',
+    'result_station_name',
+  ];
+  final _picked = <String, String>{};
+  final _fieldResets = <String, int>{};
+
+  Key _fieldKey(String name) =>
+      ValueKey('${name}_${_resetKey}_${_fieldResets[name] ?? 0}');
+
+  void _setValue(String name, String value) {
+    switch (name) {
+      case 'result_season':
+        _resultSeason = value;
+      case 'point_name':
+        _pointName = value;
+      case 'result_station_name':
+        _resultStationName = value;
+    }
+  }
+
+  void _commitPick(String name, String value) {
+    final v = value.trim();
+    if ((_picked[name] ?? '') == v) return;
+    setState(() {
+      _picked[name] = v;
+      for (final lower in _cascade.sublist(_cascade.indexOf(name) + 1)) {
+        _picked.remove(lower);
+        _fieldResets[lower] = (_fieldResets[lower] ?? 0) + 1;
+        _setValue(lower, '');
+      }
+    });
+    context.read<RacesBloc>().add(
+      RacesFilterOptionsNarrowed({
+        for (final e in _picked.entries)
+          if (e.value.isNotEmpty) e.key: e.value,
+      }),
+    );
+  }
+
   @override
   void dispose() {
     _rankCtrl.dispose();
@@ -288,9 +392,13 @@ class _OlrFilterTabState extends State<_OlrFilterTab> {
       _resultStationName = '';
       _resultSeason = '';
       _competitorName = '';
+      _picked.clear();
+      _fieldResets.clear();
       _resetKey++;
     });
-    context.read<RacesBloc>().add(const RacesStarted());
+    final bloc = context.read<RacesBloc>();
+    bloc.add(const RacesFilterOptionsNarrowed({}));
+    bloc.add(const RacesStarted());
   }
 
   @override
@@ -307,23 +415,38 @@ class _OlrFilterTabState extends State<_OlrFilterTab> {
         return _FilterScrollLayout(
           onSearch: _search,
           filterChildren: [
+            // Single season field: the backend's result_season filter
+            // matches the result's own season, else the race season_year.
             _AutocompleteField(
-              key: ValueKey('pointName_$_resetKey'),
+              key: _fieldKey('result_season'),
+              label: l10n.olrSeasonLabel,
+              icon: Icons.event_repeat_rounded,
+              options: opts.resultSeasons.map((s) => '$s').toList(),
+              isLoading: loading,
+              onChanged: (v) => _resultSeason = v,
+              onPicked: (v) => _commitPick('result_season', v),
+              onSubmitted: _search,
+            ),
+            const SizedBox(height: 10),
+            _AutocompleteField(
+              key: _fieldKey('point_name'),
               label: l10n.pointNameLabel,
               icon: Icons.place_rounded,
               options: opts.pointNames,
               isLoading: loading,
               onChanged: (v) => _pointName = v,
+              onPicked: (v) => _commitPick('point_name', v),
               onSubmitted: _search,
             ),
             const SizedBox(height: 10),
             _AutocompleteField(
-              key: ValueKey('resultStationName_$_resetKey'),
+              key: _fieldKey('result_station_name'),
               label: l10n.olrStationNameLabel,
               icon: Icons.train_rounded,
               options: opts.resultStationNames,
               isLoading: loading,
               onChanged: (v) => _resultStationName = v,
+              onPicked: (v) => _commitPick('result_station_name', v),
               onSubmitted: _search,
             ),
             const SizedBox(height: 10),
@@ -343,18 +466,6 @@ class _OlrFilterTabState extends State<_OlrFilterTab> {
               icon: Icons.emoji_events_rounded,
               keyboardType: TextInputType.number,
               digitsOnly: true,
-              onSubmitted: _search,
-            ),
-            const SizedBox(height: 10),
-            // Single season field: the backend's result_season filter
-            // matches the result's own season, else the race season_year.
-            _AutocompleteField(
-              key: ValueKey('resultSeason_$_resetKey'),
-              label: l10n.olrSeasonLabel,
-              icon: Icons.event_repeat_rounded,
-              options: opts.resultSeasons.map((s) => '$s').toList(),
-              isLoading: loading,
-              onChanged: (v) => _resultSeason = v,
               onSubmitted: _search,
             ),
             const SizedBox(height: 10),
@@ -457,11 +568,12 @@ class _FilterScrollLayoutState extends State<_FilterScrollLayout> {
     final name = result.competitorName.trim();
     if (name.isEmpty) return null;
     if (state.competitorNameFilter.trim().isNotEmpty) return name;
-    final query = (state.resultSearchQuery.isNotEmpty
-            ? state.resultSearchQuery
-            : state.searchQuery)
-        .trim()
-        .toLowerCase();
+    final query =
+        (state.resultSearchQuery.isNotEmpty
+                ? state.resultSearchQuery
+                : state.searchQuery)
+            .trim()
+            .toLowerCase();
     if (query.isNotEmpty && name.toLowerCase().contains(query)) return name;
     return null;
   }
@@ -539,7 +651,8 @@ class _FilterScrollLayoutState extends State<_FilterScrollLayout> {
     // The whole filtered set (e.g. every result of a point) is a long sheet —
     // as a PNG it pixelates once zoomed, so it always exports as a vector
     // PDF. Image stays an option only for a partial selection.
-    final wholeSetSelected = selected.length > 1 &&
+    final wholeSetSelected =
+        selected.length > 1 &&
         !state.resultSearchHasMore &&
         selected.length == results.length;
     final format = wholeSetSelected
@@ -556,9 +669,9 @@ class _FilterScrollLayoutState extends State<_FilterScrollLayout> {
         final captured = await _captureBulkExport(selected, raceType);
         if (captured == null || !mounted) {
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(l10n.saveFailed)),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(l10n.saveFailed)));
           }
           return;
         }
@@ -928,6 +1041,9 @@ class _AutocompleteField extends StatelessWidget {
   final IconData icon;
   final List<String> options;
   final ValueChanged<String> onChanged;
+  // Fires only when a value is committed (picked from the list or cleared),
+  // never per keystroke — used to narrow the dropdowns below this one.
+  final ValueChanged<String>? onPicked;
   final bool isLoading;
   final VoidCallback? onSubmitted;
 
@@ -937,6 +1053,7 @@ class _AutocompleteField extends StatelessWidget {
     required this.icon,
     required this.options,
     required this.onChanged,
+    this.onPicked,
     this.isLoading = false,
     this.onSubmitted,
   });
@@ -975,14 +1092,20 @@ class _AutocompleteField extends StatelessWidget {
         if (q.isEmpty) return options;
         return options.where((o) => o.toLowerCase().startsWith(q));
       },
-      onSelected: onChanged,
+      onSelected: (v) {
+        onChanged(v);
+        onPicked?.call(v);
+      },
       fieldViewBuilder: (ctx, ctrl, focusNode, onFieldSubmitted) => TextField(
         controller: ctrl,
         focusNode: focusNode,
         enabled: !isLoading,
         textAlign: TextAlign.start,
         textInputAction: TextInputAction.search,
-        onChanged: onChanged,
+        onChanged: (v) {
+          onChanged(v);
+          if (v.isEmpty) onPicked?.call('');
+        },
         onSubmitted: (_) {
           onFieldSubmitted();
           onSubmitted?.call();
@@ -997,6 +1120,7 @@ class _AutocompleteField extends StatelessWidget {
           if (ctrl.text.isNotEmpty) {
             ctrl.clear();
             onChanged('');
+            onPicked?.call('');
           }
         },
       ),

@@ -5,8 +5,10 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/app_error_handler.dart';
 import '../../model/pedigree_card_style_fields.dart';
 import '../../model/pedigree_style_parameter.dart';
+import '../../model/pedigree_text_style.dart';
 import '../../viewmodel/pedigree_certificate_cubit.dart';
 import 'pedigree_style_color_picker.dart';
+import 'pedigree_text_style_panel.dart';
 import 'pedigree_tree_canvas.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 
@@ -33,7 +35,7 @@ Future<void> showPedigreeCardStyleSheet(
   required String cardTitle,
 }) async {
   final screenHeight = MediaQuery.sizeOf(context).height;
-  final sheetHeight = (screenHeight * 0.42).clamp(320.0, 420.0);
+  final sheetHeight = (screenHeight * 0.52).clamp(360.0, 500.0);
   // The sheet docks to the bottom of the navigator that hosts it, which can
   // sit above a shell's bottom nav bar — measure that, not the screen.
   final navigatorBox = Navigator.of(context).context.findRenderObject();
@@ -69,6 +71,12 @@ Future<void> showPedigreeCardStyleSheet(
     // Only this card's keys — other cards' colors are never touched.
     for (final key in _cardStyleKeys(cubit.state, position)) {
       cubit.updateStyleValue(key, snapshot[key] ?? '');
+    }
+    final ringBase = styleBaseKeysForPosition(position).ringBase;
+    if (ringBase != null) {
+      for (final key in PedigreeTextStyleKeys.cardKeys(ringBase)) {
+        cubit.updateStyleValue(key, snapshot[key] ?? '');
+      }
     }
   } else {
     // Saved on the bird, so every later review/preview of it opens with
@@ -141,6 +149,9 @@ class _PedigreeCardStyleSheetState extends State<_PedigreeCardStyleSheet> {
   // The style parameter key currently being edited by the swatch row.
   String? _activeKey;
 
+  // false = colors tab, true = text tab.
+  bool _textTab = false;
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -163,12 +174,14 @@ class _PedigreeCardStyleSheetState extends State<_PedigreeCardStyleSheet> {
                 ),
               ),
               _SheetHeader(cardTitle: widget.cardTitle),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
+              _TabToggle(
+                textTab: _textTab,
+                onChanged: (v) => setState(() => _textTab = v),
+              ),
+              const SizedBox(height: 8),
               Expanded(
-                child: BlocBuilder<
-                  PedigreeCertificateCubit,
-                  PedigreeCertificateState
-                >(
+                child: BlocBuilder<PedigreeCertificateCubit, PedigreeCertificateState>(
                   buildWhen: (prev, next) =>
                       prev.styleValues != next.styleValues ||
                       prev.styleCatalog != next.styleCatalog ||
@@ -176,6 +189,22 @@ class _PedigreeCardStyleSheetState extends State<_PedigreeCardStyleSheet> {
                   builder: (context, state) {
                     if (state.styleCatalogLoading) {
                       return const Center(child: CircularProgressIndicator());
+                    }
+                    if (_textTab) {
+                      final ringBase = styleBaseKeysForPosition(
+                        widget.position,
+                      ).ringBase;
+                      if (ringBase == null) {
+                        return const SizedBox.shrink();
+                      }
+                      return PedigreeTextStylePanel(
+                        ringBase: ringBase,
+                        catalog: state.styleCatalog,
+                        values: state.styleValues,
+                        onChanged: (key, value) => context
+                            .read<PedigreeCertificateCubit>()
+                            .updateStyleValue(key, value),
+                      );
                     }
                     final parts = _cardParts(state, widget.position);
                     if (parts.isEmpty) {
@@ -223,6 +252,12 @@ class _PedigreeCardStyleSheetState extends State<_PedigreeCardStyleSheet> {
                         ),
                         const Divider(height: 16),
                         _SwatchRow(
+                          value: state.styleValues[activeKey],
+                          onChanged: (hex) => context
+                              .read<PedigreeCertificateCubit>()
+                              .updateStyleValue(activeKey, hex),
+                        ),
+                        _OpacityRow(
                           value: state.styleValues[activeKey],
                           onChanged: (hex) => context
                               .read<PedigreeCertificateCubit>()
@@ -605,6 +640,128 @@ class _ColorDot extends StatelessWidget {
               color: AppColors.textHint,
             )
           : null,
+    );
+  }
+}
+
+/// Switches the sheet between the color options and the text options.
+class _TabToggle extends StatelessWidget {
+  final bool textTab;
+  final ValueChanged<bool> onChanged;
+
+  const _TabToggle({required this.textTab, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    Widget segment(bool isText, IconData icon, String label) {
+      final selected = textTab == isText;
+      return Expanded(
+        child: GestureDetector(
+          onTap: () => onChanged(isText),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            decoration: BoxDecoration(
+              color: selected ? AppColors.primary : Colors.transparent,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  icon,
+                  size: 16,
+                  color: selected ? Colors.white : AppColors.textSecondary,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: selected ? Colors.white : AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: AppColors.pageBackground,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: [
+          segment(
+            false,
+            Icons.palette_rounded,
+            localizedText(ar: 'الألوان', en: 'Colors'),
+          ),
+          segment(
+            true,
+            Icons.text_fields_rounded,
+            localizedText(ar: 'النص', en: 'Text'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Transparency of the selected color: 100% = solid, lower = see-through.
+/// Stored as `#AARRGGBB`, which the report provider understands.
+class _OpacityRow extends StatelessWidget {
+  final String? value;
+  final ValueChanged<String> onChanged;
+
+  const _OpacityRow({required this.value, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = colorFromHex(value);
+    final percent = color == null ? 100.0 : (color.a * 100).roundToDouble();
+    return Row(
+      children: [
+        Text(
+          localizedText(ar: 'الشفافية', en: 'Opacity'),
+          style: const TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        Expanded(
+          child: Slider(
+            value: percent,
+            min: 0,
+            max: 100,
+            divisions: 20,
+            label: '${percent.round()}%',
+            onChanged: color == null
+                ? null
+                : (v) => onChanged(
+                    colorToHexArgb(color.withValues(alpha: v / 100)),
+                  ),
+          ),
+        ),
+        SizedBox(
+          width: 38,
+          child: Text(
+            color == null ? '—' : '${percent.round()}%',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

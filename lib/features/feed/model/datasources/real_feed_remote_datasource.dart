@@ -205,11 +205,18 @@ class RealFeedRemoteDataSource implements FeedRemoteDataSource {
   }
 
   @override
-  Future<SellerListResult> getSellersList(int page) async {
+  Future<SellerListResult> getSellersList(
+    int page, {
+    String search = '',
+  }) async {
     try {
       final response = await _dio.get(
         ApiConstants.feedSellersList,
-        queryParameters: {'page': page, 'page_size': 20},
+        queryParameters: {
+          'page': page,
+          'page_size': 20,
+          if (search.isNotEmpty) 'search': search,
+        },
       );
       final data = response.data as Map<String, dynamic>;
       final list = (data['results'] as List<dynamic>? ?? []);
