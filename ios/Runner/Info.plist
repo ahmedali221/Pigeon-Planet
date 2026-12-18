@@ -51,6 +51,8 @@
 	<string>Photo library access is needed to save pigeon photos.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Microphone access is needed to record pigeon videos.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Pigeon Planet does not track your location. Location is only requested if you use a feature that needs your current position, such as showing nearby results.</string>
 	<key>NSUserNotificationUsageDescription</key>
 	<string>Notifications keep you informed about auctions, messages, and updates.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
