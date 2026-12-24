@@ -32,6 +32,11 @@ class PedigreeCertificatePreviewPage extends StatelessWidget {
   final String exportKey;
   final Map<String, String> styleValues;
 
+  /// Closes this page and reopens the colour / font / bold editing view of
+  /// the tree page. Without it the editing controls would only be reachable
+  /// on a bird's very first print (later prints skip the review step).
+  final VoidCallback? onEditStyle;
+
   const PedigreeCertificatePreviewPage({
     super.key,
     required this.template,
@@ -41,6 +46,7 @@ class PedigreeCertificatePreviewPage extends StatelessWidget {
     required this.birdImageUrl,
     required this.exportKey,
     this.styleValues = const {},
+    this.onEditStyle,
   });
 
   void _runGenerate(PedigreeCertificateCubit cubit) {
@@ -82,6 +88,7 @@ class PedigreeCertificatePreviewPage extends StatelessWidget {
         subjectBirdId: subjectBirdId,
         exportKey: exportKey,
         onRetry: _runGenerate,
+        onEditStyle: onEditStyle,
       ),
     );
   }
@@ -92,12 +99,14 @@ class _PreviewView extends StatelessWidget {
   final int subjectBirdId;
   final String exportKey;
   final ValueChanged<PedigreeCertificateCubit> onRetry;
+  final VoidCallback? onEditStyle;
 
   const _PreviewView({
     required this.template,
     required this.subjectBirdId,
     required this.exportKey,
     required this.onRetry,
+    this.onEditStyle,
   });
 
   void _openSubscription(BuildContext context) {
@@ -207,6 +216,20 @@ class _PreviewView extends StatelessWidget {
             title: template.displayTitle,
             showCartAction: false,
             actions: [
+              if (onEditStyle != null)
+                IconButton(
+                  icon: const Icon(Icons.text_fields_rounded),
+                  tooltip: localizedText(
+                    ar: 'تنسيق الخط والألوان',
+                    en: 'Font and colors',
+                  ),
+                  onPressed: state.generating
+                      ? null
+                      : () {
+                          Navigator.pop(context);
+                          onEditStyle!();
+                        },
+                ),
               IconButton(
                 icon: const Icon(Icons.wallpaper_rounded),
                 tooltip: localizedText(

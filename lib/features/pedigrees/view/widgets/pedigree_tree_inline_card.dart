@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
 import '../../model/pedigree_birds_repository.dart';
+import '../../model/pedigree_rich_text.dart';
 import '../../model/pedigree_tree_model.dart';
 import '../../viewmodel/pedigree_tree_cubit.dart';
 import 'pedigree_inline_field.dart';
 import 'pedigree_node_actions.dart';
+import 'pedigree_style_color_picker.dart';
 import 'pedigree_tree_canvas.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 import 'package:pigeon_planet/l10n/app_localizations.dart';
@@ -44,6 +46,12 @@ class PedigreeInlineEditableTreeCard extends StatefulWidget {
   final Color? styleRingTextColor;
   final Color? styleNameTextColor;
   final Color? styleDescriptionTextColor;
+
+  /// Per-word colouring of the ring, name and description (see the card
+  /// style sheet's Words tab); null = the plain text.
+  final PedigreeRichText? styleRingRich;
+  final PedigreeRichText? styleNameRich;
+  final PedigreeRichText? styleDescriptionRich;
   final bool hasCustomStyle;
   final Future<void> Function(BuildContext cardContext)? onEditStyle;
 
@@ -63,6 +71,9 @@ class PedigreeInlineEditableTreeCard extends StatefulWidget {
     this.styleRingTextColor,
     this.styleNameTextColor,
     this.styleDescriptionTextColor,
+    this.styleRingRich,
+    this.styleNameRich,
+    this.styleDescriptionRich,
     this.hasCustomStyle = false,
     this.onEditStyle,
   });
@@ -307,6 +318,40 @@ class _PedigreeInlineEditableTreeCardState
     }
   }
 
+  /// [text] as shown on the card: plain, or word by word in the colours picked
+  /// on the style sheet's Words tab.
+  Widget _styledText(String text, PedigreeRichText? rich, TextStyle style) {
+    if (rich == null || !rich.hasStyle) return Text(text, style: style);
+    final spans = <InlineSpan>[];
+    for (var l = 0; l < rich.lines.length; l++) {
+      if (l > 0) spans.add(const TextSpan(text: '\n'));
+      final line = rich.lines[l];
+      for (var w = 0; w < line.length; w++) {
+        final word = line[w];
+        spans.add(
+          TextSpan(
+            text: w == 0 ? word.text : ' ${word.text}',
+            style: TextStyle(
+              color: colorFromHex(word.color),
+              fontWeight: word.bold ? FontWeight.w800 : null,
+            ),
+          ),
+        );
+      }
+    }
+    return Text.rich(TextSpan(style: style, children: spans));
+  }
+
+  Widget _descriptionText(String description, TextStyle style) {
+    if (description.isEmpty) {
+      return Text(
+        localizedText(ar: '+ إضافة وصف', en: '+ Add description'),
+        style: style,
+      );
+    }
+    return _styledText(description, widget.styleDescriptionRich, style);
+  }
+
   @override
   Widget build(BuildContext context) {
     final ring = _ringCtrl.text.trim();
@@ -445,9 +490,10 @@ class _PedigreeInlineEditableTreeCardState
                             )
                           : GestureDetector(
                               onTap: () => _startEditing(_InlineField.ring),
-                              child: Text(
+                              child: _styledText(
                                 ring,
-                                style: TextStyle(
+                                widget.styleRingRich,
+                                TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
                                   color: widget.styleRingTextColor ?? genColor,
@@ -554,7 +600,13 @@ class _PedigreeInlineEditableTreeCardState
                           )
                         : GestureDetector(
                             onTap: () => _startEditing(_InlineField.name),
-                            child: Text(displayName, style: nameStyle),
+                            child: name.isEmpty
+                                ? Text(displayName, style: nameStyle)
+                                : _styledText(
+                                    displayName,
+                                    widget.styleNameRich,
+                                    nameStyle,
+                                  ),
                           ),
                     const SizedBox(height: 2),
                     _editing == _InlineField.description
@@ -571,15 +623,7 @@ class _PedigreeInlineEditableTreeCardState
                         : GestureDetector(
                             onTap: () =>
                                 _startEditing(_InlineField.description),
-                            child: Text(
-                              description.isEmpty
-                                  ? localizedText(
-                                      ar: '+ إضافة وصف',
-                                      en: '+ Add description',
-                                    )
-                                  : description,
-                              style: descStyle,
-                            ),
+                            child: _descriptionText(description, descStyle),
                           ),
                   ],
                 ),
@@ -655,7 +699,10 @@ class _PulsingPaletteButtonState extends State<_PulsingPaletteButton>
   @override
   Widget build(BuildContext context) {
     final highlighted = widget.active || widget.editing;
-    final label = localizedText(ar: 'تخصيص الألوان', en: 'Customize colors');
+    final label = localizedText(
+      ar: 'تخصيص الألوان والخط',
+      en: 'Customize colors & font',
+    );
     return Semantics(
       button: true,
       label: label,

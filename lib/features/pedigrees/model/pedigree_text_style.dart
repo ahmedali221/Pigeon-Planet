@@ -26,27 +26,34 @@ enum PedigreeTextProperty {
   const PedigreeTextProperty(this.suffix);
 }
 
-/// Fonts the report provider really has installed. Any other name silently
-/// falls back to a single default face, so only these are offered.
+/// The fonts offered for certificate text: exactly the ones the report
+/// provider has installed (`GET /api/reports/fastreport/fonts`; any other name
+/// silently falls back to one default face). Mada and Cairo suit Arabic; the
+/// provider's monospace font is deliberately left out: it spaces Arabic
+/// letters apart and breaks joining.
 const List<String> kPedigreeFontFamilies = [
+  'Mada',
+  'Cairo',
+  'Arial',
   'Tahoma',
   'DejaVu Sans',
   'DejaVu Serif',
-  'DejaVu Sans Mono',
 ];
 
 const List<String> kPedigreeHAligns = ['Left', 'Center', 'Right'];
 const List<String> kPedigreeVAligns = ['Top', 'Center', 'Bottom'];
 
-/// Allowed numeric range per property — mirrors the backend validation, so
-/// a slider can never produce a value the server would reject.
+/// Allowed numeric range per property — the provider's documented limits,
+/// mirrored by the backend validation, so a slider can never produce a value
+/// the server would reject. (The provider also accepts 3.5 pt for the font
+/// size; the slider steps in whole points.)
 const Map<PedigreeTextProperty, (double, double)> kPedigreeTextRanges = {
-  PedigreeTextProperty.fontSize: (6, 40),
-  PedigreeTextProperty.offsetX: (-60, 60),
-  PedigreeTextProperty.offsetY: (-60, 60),
-  PedigreeTextProperty.lineGap: (-20, 40),
-  PedigreeTextProperty.wordGap: (-20, 40),
-  PedigreeTextProperty.paragraphGap: (-20, 40),
+  PedigreeTextProperty.fontSize: (4, 40),
+  PedigreeTextProperty.offsetX: (-50, 50),
+  PedigreeTextProperty.offsetY: (-50, 50),
+  PedigreeTextProperty.lineGap: (-5, 20),
+  PedigreeTextProperty.wordGap: (0, 8),
+  PedigreeTextProperty.paragraphGap: (0, 20),
 };
 
 class PedigreeTextStyleKeys {
@@ -57,6 +64,38 @@ class PedigreeTextStyleKeys {
     PedigreeTextPart part,
     PedigreeTextProperty property,
   ) => '${ringBase}_${part.suffix}${property.suffix}';
+
+  /// [values] with every numeric text property pulled into
+  /// [kPedigreeTextRanges]. Styles saved before the provider's limits were
+  /// known may hold a value outside them; the server refuses those, which
+  /// would make the whole style unsaveable.
+  static Map<String, String> clampToRanges(Map<String, String> values) {
+    final result = <String, String>{};
+    values.forEach((key, value) {
+      final range = _rangeOf(key);
+      final number = range == null ? null : double.tryParse(value);
+      if (range == null || number == null) {
+        result[key] = value;
+        return;
+      }
+      final clamped = number.clamp(range.$1, range.$2).toDouble();
+      result[key] = clamped == clamped.roundToDouble()
+          ? clamped.round().toString()
+          : clamped.toString();
+    });
+    return result;
+  }
+
+  static (double, double)? _rangeOf(String key) {
+    for (final entry in kPedigreeTextRanges.entries) {
+      for (final part in PedigreeTextPart.values) {
+        if (key.endsWith('_${part.suffix}${entry.key.suffix}')) {
+          return entry.value;
+        }
+      }
+    }
+    return null;
+  }
 
   /// Every text-style key of one part — used to reset or restore it.
   static List<String> partKeys(String ringBase, PedigreeTextPart part) => [

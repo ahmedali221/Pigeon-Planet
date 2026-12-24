@@ -1,4 +1,6 @@
+import 'pedigree_rich_text.dart';
 import 'pedigree_style_parameter.dart';
+import 'pedigree_text_style.dart';
 
 /// One tree card's three stylable parts — ring number, name, and
 /// description — each optionally mapped to a base style-parameter key
@@ -127,6 +129,19 @@ PedigreeCardStyleBaseKeys styleBaseKeysForPosition(String position) {
     nameBase: '${descriptionField}_Name',
     descriptionBase: descriptionField,
   );
+}
+
+/// Style key of the per-word colouring of one card [part] at [position]
+/// (`Father_Name_RichText`), or null when that card has no such field.
+/// The provider offers it for the ring, name and description of every card.
+String? richTextKeyForPart(String position, PedigreeTextPart part) {
+  final keys = styleBaseKeysForPosition(position);
+  final base = switch (part) {
+    PedigreeTextPart.ring => keys.ringBase,
+    PedigreeTextPart.name => keys.nameBase,
+    PedigreeTextPart.info => keys.descriptionBase,
+  };
+  return base == null ? null : pedigreeRichTextKey(base);
 }
 
 /// One card part (ring/name/description), reduced to only the roles the

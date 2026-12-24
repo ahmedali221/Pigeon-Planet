@@ -10,6 +10,7 @@ import '../model/pedigree_card_style_fields.dart';
 import '../model/pedigree_report_background.dart';
 import '../model/pedigree_report_template.dart';
 import '../model/pedigree_style_parameter.dart';
+import '../model/pedigree_text_style.dart';
 import '../model/pedigrees_repository.dart';
 
 enum PedigreeCertificateStatus { initial, loading, loaded, error }
@@ -451,7 +452,9 @@ class PedigreeCertificateCubit extends Cubit<PedigreeCertificateState> {
         state.copyWith(
           background: background,
           styleValues: {
-            ..._withoutBirdPositions(reportStyle),
+            ..._withoutBirdPositions(
+              PedigreeTextStyleKeys.clampToRanges(reportStyle),
+            ),
             for (final entry in birdIdsByPosition.entries)
               ...PedigreeBirdCardStyleMapper.toPositionKeys(
                 entry.key,

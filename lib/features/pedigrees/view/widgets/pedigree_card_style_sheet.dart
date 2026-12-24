@@ -7,6 +7,7 @@ import '../../model/pedigree_card_style_fields.dart';
 import '../../model/pedigree_style_parameter.dart';
 import '../../model/pedigree_text_style.dart';
 import '../../viewmodel/pedigree_certificate_cubit.dart';
+import 'pedigree_rich_text_editor.dart';
 import 'pedigree_style_color_picker.dart';
 import 'pedigree_text_style_panel.dart';
 import 'pedigree_tree_canvas.dart';
@@ -22,17 +23,21 @@ const _kRoles = [
 /// Opens a compact color sheet for exactly one tree card's stylable parts
 /// (ring/name/description), reached from that card's palette icon during
 /// certificate review. The sheet only covers the lower part of the screen:
-/// the tree pans (no zoom change) so [cardContext]'s card stays visible
+/// the tree pans (no zoom change) so [cardContext]'s card (when given) stays visible
 /// above it, and every color tap is applied to the real card immediately
 /// through [cubit]. "Save" keeps the colors and stores them on the bird
 /// (backend `report_style`); "Cancel" — or dismissing the sheet — puts this
 /// card's colors back to what they were when it opened.
 Future<void> showPedigreeCardStyleSheet(
   BuildContext context, {
-  required BuildContext cardContext,
+  BuildContext? cardContext,
   required PedigreeCertificateCubit cubit,
   required String position,
   required String cardTitle,
+  String ring = '',
+  String name = '',
+  String description = '',
+  PedigreeStyleTab initialTab = PedigreeStyleTab.colors,
 }) async {
   final screenHeight = MediaQuery.sizeOf(context).height;
   final sheetHeight = (screenHeight * 0.52).clamp(360.0, 500.0);
@@ -42,10 +47,12 @@ Future<void> showPedigreeCardStyleSheet(
   final hostBottom = navigatorBox is RenderBox && navigatorBox.hasSize
       ? navigatorBox.localToGlobal(Offset(0, navigatorBox.size.height)).dy
       : screenHeight;
-  final previousTransform = PedigreeTreeCanvas.revealCard(
-    cardContext,
-    visibleBottom: hostBottom - sheetHeight,
-  );
+  final previousTransform = cardContext == null
+      ? null
+      : PedigreeTreeCanvas.revealCard(
+          cardContext,
+          visibleBottom: hostBottom - sheetHeight,
+        );
   final snapshot = Map<String, String>.of(cubit.state.styleValues);
 
   final saved = await showModalBottomSheet<bool>(
@@ -62,6 +69,10 @@ Future<void> showPedigreeCardStyleSheet(
       child: _PedigreeCardStyleSheet(
         position: position,
         cardTitle: cardTitle,
+        ring: ring,
+        name: name,
+        description: description,
+        initialTab: initialTab,
         height: sheetHeight,
       ),
     ),
@@ -78,6 +89,12 @@ Future<void> showPedigreeCardStyleSheet(
         cubit.updateStyleValue(key, snapshot[key] ?? '');
       }
     }
+    for (final part in PedigreeTextPart.values) {
+      final richKey = richTextKeyForPart(position, part);
+      if (richKey != null) {
+        cubit.updateStyleValue(richKey, snapshot[richKey] ?? '');
+      }
+    }
   } else {
     // Saved on the bird, so every later review/preview of it opens with
     // these colors. A failed save keeps them for this session only.
@@ -86,10 +103,69 @@ Future<void> showPedigreeCardStyleSheet(
       AppErrorHandler.showMessage(error, context: context);
     }
   }
-  if (previousTransform != null && cardContext.mounted) {
+  if (previousTransform != null && cardContext != null && cardContext.mounted) {
     PedigreeTreeCanvas.restoreTransform(cardContext, previousTransform);
   }
 }
+
+/// One text part of the card whose words can be coloured one by one.
+class _RichPart {
+  final PedigreeTextPart part;
+  final String key;
+  final String plain;
+  final String label;
+
+  const _RichPart(this.part, this.key, this.plain, this.label);
+}
+
+/// The ring / name / description of this card that have words to colour and a
+/// `<field>_RichText` parameter on the loaded template.
+List<_RichPart> _richParts(
+  PedigreeCertificateState state,
+  String position, {
+  required String ring,
+  required String name,
+  required String description,
+}) {
+  final texts = {
+    PedigreeTextPart.ring: (
+      ring,
+      localizedText(ar: 'رقم الحلقة', en: 'Ring number'),
+    ),
+    PedigreeTextPart.name: (name, localizedText(ar: 'الاسم', en: 'Name')),
+    PedigreeTextPart.info: (
+      description,
+      localizedText(ar: 'الوصف', en: 'Description'),
+    ),
+  };
+  return [
+    for (final part in PedigreeTextPart.values)
+      if (richTextKeyForPart(position, part) case final key?)
+        if (state.styleCatalog.hasParameter(key) &&
+            texts[part]!.$1.trim().isNotEmpty)
+          _RichPart(part, key, texts[part]!.$1, texts[part]!.$2),
+  ];
+}
+
+/// Whether the Words tab has anything to colour for the card at [position]:
+/// its ring, name or description has text and the loaded template has the
+/// matching `<field>_RichText` parameter.
+bool pedigreeCardHasWords(
+  PedigreeCertificateState state,
+  String position, {
+  required String ring,
+  required String name,
+  required String description,
+}) => _richParts(
+  state,
+  position,
+  ring: ring,
+  name: name,
+  description: description,
+).isNotEmpty;
+
+/// The three pages of the card style sheet.
+enum PedigreeStyleTab { colors, font, words }
 
 List<PedigreeCardStylePart> _cardParts(
   PedigreeCertificateState state,
@@ -132,11 +208,19 @@ String _roleLabel(PedigreeStyleRole role) {
 class _PedigreeCardStyleSheet extends StatefulWidget {
   final String position;
   final String cardTitle;
+  final String ring;
+  final String name;
+  final String description;
+  final PedigreeStyleTab initialTab;
   final double height;
 
   const _PedigreeCardStyleSheet({
     required this.position,
     required this.cardTitle,
+    required this.ring,
+    required this.name,
+    required this.description,
+    required this.initialTab,
     required this.height,
   });
 
@@ -149,8 +233,18 @@ class _PedigreeCardStyleSheetState extends State<_PedigreeCardStyleSheet> {
   // The style parameter key currently being edited by the swatch row.
   String? _activeKey;
 
-  // false = colors tab, true = text tab.
-  bool _textTab = false;
+  late PedigreeStyleTab _tab = widget.initialTab;
+
+  // Which text part the Words tab is colouring.
+  PedigreeTextPart _wordsPart = PedigreeTextPart.info;
+
+  List<_RichPart> _parts(PedigreeCertificateState state) => _richParts(
+    state,
+    widget.position,
+    ring: widget.ring,
+    name: widget.name,
+    description: widget.description,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -175,9 +269,19 @@ class _PedigreeCardStyleSheetState extends State<_PedigreeCardStyleSheet> {
               ),
               _SheetHeader(cardTitle: widget.cardTitle),
               const SizedBox(height: 8),
-              _TabToggle(
-                textTab: _textTab,
-                onChanged: (v) => setState(() => _textTab = v),
+              BlocBuilder<PedigreeCertificateCubit, PedigreeCertificateState>(
+                buildWhen: (prev, next) =>
+                    prev.styleCatalog != next.styleCatalog,
+                builder: (context, state) {
+                  final showWords = _parts(state).isNotEmpty;
+                  return _TabToggle(
+                    tab: showWords || _tab != PedigreeStyleTab.words
+                        ? _tab
+                        : PedigreeStyleTab.colors,
+                    showWords: showWords,
+                    onChanged: (v) => setState(() => _tab = v),
+                  );
+                },
               ),
               const SizedBox(height: 8),
               Expanded(
@@ -190,7 +294,38 @@ class _PedigreeCardStyleSheetState extends State<_PedigreeCardStyleSheet> {
                     if (state.styleCatalogLoading) {
                       return const Center(child: CircularProgressIndicator());
                     }
-                    if (_textTab) {
+                    if (_tab == PedigreeStyleTab.words) {
+                      final parts = _parts(state);
+                      if (parts.isNotEmpty) {
+                        final current = parts.firstWhere(
+                          (p) => p.part == _wordsPart,
+                          orElse: () => parts.first,
+                        );
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (parts.length > 1)
+                              _WordsPartPicker(
+                                parts: parts,
+                                selected: current.part,
+                                onChanged: (part) =>
+                                    setState(() => _wordsPart = part),
+                              ),
+                            Expanded(
+                              child: PedigreeRichTextEditor(
+                                key: ValueKey(current.key),
+                                plainText: current.plain,
+                                initialJson: state.styleValues[current.key],
+                                onChanged: (json) => context
+                                    .read<PedigreeCertificateCubit>()
+                                    .updateStyleValue(current.key, json),
+                              ),
+                            ),
+                          ],
+                        );
+                      }
+                    }
+                    if (_tab == PedigreeStyleTab.font) {
                       final ringBase = styleBaseKeysForPosition(
                         widget.position,
                       ).ringBase;
@@ -339,7 +474,10 @@ class _SheetHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                localizedText(ar: 'تخصيص الألوان', en: 'Customize colors'),
+                localizedText(
+                  ar: 'تخصيص الألوان والخط',
+                  en: 'Customize colors & font',
+                ),
                 style: const TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
@@ -644,20 +782,60 @@ class _ColorDot extends StatelessWidget {
   }
 }
 
-/// Switches the sheet between the color options and the text options.
-class _TabToggle extends StatelessWidget {
-  final bool textTab;
-  final ValueChanged<bool> onChanged;
+/// Picks which text part (ring / name / description) the Words tab colours.
+class _WordsPartPicker extends StatelessWidget {
+  final List<_RichPart> parts;
+  final PedigreeTextPart selected;
+  final ValueChanged<PedigreeTextPart> onChanged;
 
-  const _TabToggle({required this.textTab, required this.onChanged});
+  const _WordsPartPicker({
+    required this.parts,
+    required this.selected,
+    required this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
-    Widget segment(bool isText, IconData icon, String label) {
-      final selected = textTab == isText;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        children: [
+          for (final part in parts)
+            ChoiceChip(
+              key: Key('rich_part_${part.part.name}'),
+              label: Text(part.label),
+              selected: part.part == selected,
+              onSelected: (_) => onChanged(part.part),
+              visualDensity: VisualDensity.compact,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Switches the sheet between the color options and the text options.
+class _TabToggle extends StatelessWidget {
+  final PedigreeStyleTab tab;
+  final bool showWords;
+  final ValueChanged<PedigreeStyleTab> onChanged;
+
+  const _TabToggle({
+    required this.tab,
+    required this.showWords,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    Widget segment(PedigreeStyleTab value, IconData icon, String label) {
+      final selected = tab == value;
       return Expanded(
         child: GestureDetector(
-          onTap: () => onChanged(isText),
+          key: Key('style_tab_${value.name}'),
+          onTap: () => onChanged(value),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 150),
             padding: const EdgeInsets.symmetric(vertical: 8),
@@ -699,15 +877,21 @@ class _TabToggle extends StatelessWidget {
       child: Row(
         children: [
           segment(
-            false,
+            PedigreeStyleTab.colors,
             Icons.palette_rounded,
             localizedText(ar: 'الألوان', en: 'Colors'),
           ),
           segment(
-            true,
+            PedigreeStyleTab.font,
             Icons.text_fields_rounded,
-            localizedText(ar: 'النص', en: 'Text'),
+            localizedText(ar: 'الخط', en: 'Font'),
           ),
+          if (showWords)
+            segment(
+              PedigreeStyleTab.words,
+              Icons.format_color_text_rounded,
+              localizedText(ar: 'الكلمات', en: 'Words'),
+            ),
         ],
       ),
     );

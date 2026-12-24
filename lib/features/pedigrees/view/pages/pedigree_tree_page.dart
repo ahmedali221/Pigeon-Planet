@@ -9,6 +9,8 @@ import 'package:pigeon_planet/features/profile/viewmodel/display_name_cubit.dart
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/widgets/ppw_app_bar.dart';
 import '../../model/pedigree_card_style_fields.dart';
+import '../../model/pedigree_rich_text.dart';
+import '../../model/pedigree_text_style.dart';
 import '../../model/pedigree_report_template.dart';
 import '../../model/pedigree_style_parameter.dart';
 import '../../model/pedigree_tree_model.dart';
@@ -19,6 +21,7 @@ import '../widgets/pedigree_background_sheet.dart';
 import '../widgets/pedigree_card_style_sheet.dart';
 import '../widgets/pedigree_certificate.dart';
 import '../widgets/pedigree_style_color_picker.dart';
+import '../widgets/pedigree_style_dock.dart';
 import '../widgets/pedigree_tree_canvas.dart';
 import '../widgets/pedigree_tree_inline_card.dart';
 import '../widgets/pedigree_tree_notes_board.dart';
@@ -60,6 +63,39 @@ class _PedigreeTreePageState extends State<PedigreeTreePage> {
   int? _pendingGeneration;
   final PedigreeCertificateCubit _certificateCubit =
       sl<PedigreeCertificateCubit>();
+
+  // The card the always-visible style dock works on during a review: the last
+  // card tapped (the bird itself at first).
+  String _styleTarget = '';
+  final Map<String, GlobalKey> _cardKeys = {};
+
+  GlobalKey _cardKeyFor(String position) =>
+      _cardKeys.putIfAbsent(position, GlobalKey.new);
+
+  void _selectStyleTarget(String position) {
+    if (_styleTarget == position || !mounted) return;
+    setState(() => _styleTarget = position);
+  }
+
+  void _openStyleSheet(
+    PedigreeTree tree,
+    String position,
+    PedigreeStyleTab tab,
+  ) {
+    final node = tree.nodes[position];
+    if (node == null || node.ringNumber.trim().isEmpty) return;
+    showPedigreeCardStyleSheet(
+      context,
+      cardContext: _cardKeys[position]?.currentContext,
+      cubit: _certificateCubit,
+      position: position,
+      cardTitle: node.ringNumber.trim(),
+      ring: node.ringNumber,
+      name: node.name ?? '',
+      description: node.breed ?? '',
+      initialTab: tab,
+    );
+  }
 
   @override
   void initState() {
@@ -153,6 +189,7 @@ class _PedigreeTreePageState extends State<PedigreeTreePage> {
     setState(() {
       _pendingTemplate = null;
       _pendingGeneration = null;
+      _styleTarget = '';
     });
   }
 
@@ -190,6 +227,15 @@ class _PedigreeTreePageState extends State<PedigreeTreePage> {
           birdImageUrl: birdImageUrl,
           exportKey: exportKey,
           styleValues: styleValues,
+          // Back to the colour / font / bold editing view for this same
+          // template, so styling stays reachable after the first print.
+          onEditStyle: () {
+            if (!mounted) return;
+            setState(() {
+              _pendingTemplate = template;
+              _pendingGeneration = maxGeneration;
+            });
+          },
         ),
       ),
     );
@@ -432,6 +478,31 @@ class _PedigreeTreePageState extends State<PedigreeTreePage> {
     );
   }
 
+  /// The targeted card, or the bird itself when that card is gone (a shallower
+  /// template, another tree).
+  String _effectiveStyleTarget(PedigreeTree? tree) {
+    final cap = _pendingGeneration;
+    if (tree == null ||
+        !tree.nodes.containsKey(_styleTarget) ||
+        (cap != null && _styleTarget.length > cap)) {
+      return '';
+    }
+    return _styleTarget;
+  }
+
+  Widget _buildStyleDock(PedigreeTree tree) {
+    final position = _effectiveStyleTarget(tree);
+    final node = tree.nodes[position];
+    return PedigreeStyleDock(
+      cubit: _certificateCubit,
+      position: position,
+      ring: node?.ringNumber ?? '',
+      name: node?.name ?? '',
+      description: node?.breed ?? '',
+      onOpen: (tab) => _openStyleSheet(tree, position, tab),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -532,6 +603,9 @@ class _PedigreeTreePageState extends State<PedigreeTreePage> {
                       reviewingTemplate: _pendingTemplate,
                       reviewingGeneration: _pendingGeneration,
                       certificateCubit: _certificateCubit,
+                      styleTarget: _effectiveStyleTarget(tree),
+                      onStyleTargetChanged: _selectStyleTarget,
+                      cardKeyFor: _cardKeyFor,
                     ),
               bottomNavigationBar: tree == null
                   ? null
@@ -541,6 +615,7 @@ class _PedigreeTreePageState extends State<PedigreeTreePage> {
                       loading: _preparingExport,
                       onCancel: _cancelCertificateReview,
                       onContinue: () => _continueToPreview(tree!),
+                      dock: _buildStyleDock(tree),
                     )
                   : _SaveExportBar(
                       label: l.save,
@@ -561,11 +636,15 @@ class _CertificateReviewBar extends StatelessWidget {
   final VoidCallback onCancel;
   final VoidCallback onContinue;
 
+  /// The always-visible colours / font / words strip.
+  final Widget dock;
+
   const _CertificateReviewBar({
     required this.templateTitle,
     required this.loading,
     required this.onCancel,
     required this.onContinue,
+    required this.dock,
   });
 
   @override
@@ -601,15 +680,11 @@ class _CertificateReviewBar extends StatelessWidget {
                 Expanded(
                   child: Text(
                     localizedText(
-                      ar:
-                          'مراجعة القالب "$templateTitle" — اضغط على أي طائر '
-                          'لتعديل بياناته، أو أيقونة الألوان 🎨 لتخصيصه، '
-                          'قبل المتابعة',
-                      en:
-                          'Reviewing "$templateTitle" — tap any bird to edit '
-                          'its data, or its palette icon to customize its '
-                          'colors, before continuing',
+                      ar: 'مراجعة القالب "$templateTitle" — اضغط على أي طائر لتعديل بياناته',
+                      en: 'Reviewing "$templateTitle" — tap any bird to edit its data',
                     ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontSize: 12.5,
                       color: AppColors.textPrimary,
@@ -619,6 +694,8 @@ class _CertificateReviewBar extends StatelessWidget {
                 ),
               ],
             ),
+            const SizedBox(height: 8),
+            dock,
             const SizedBox(height: 10),
             Row(
               children: [
@@ -768,6 +845,12 @@ class _TreeBody extends StatelessWidget {
   final int? reviewingGeneration;
   final PedigreeCertificateCubit certificateCubit;
 
+  /// The card the style dock works on (highlighted while reviewing), and how
+  /// a tap on a card moves it.
+  final String styleTarget;
+  final ValueChanged<String> onStyleTargetChanged;
+  final GlobalKey Function(String position) cardKeyFor;
+
   const _TreeBody({
     required this.tree,
     required this.treeKey,
@@ -777,6 +860,9 @@ class _TreeBody extends StatelessWidget {
     required this.reviewingTemplate,
     required this.reviewingGeneration,
     required this.certificateCubit,
+    required this.styleTarget,
+    required this.onStyleTargetChanged,
+    required this.cardKeyFor,
   });
 
   // Mirrors the previous placeholder rule: every filled position, plus (in
@@ -952,21 +1038,34 @@ class _TreeBody extends StatelessWidget {
     final descriptionTextColor = colorFor(
       descriptionPart?.field.keyFor(PedigreeStyleRole.textColor),
     );
-    final hasCustomStyle = [ringPart, namePart, descriptionPart].any(
-      (part) => part != null && _partHasValue(part, styleState.styleValues),
-    );
-
     final node = tree.nodes[position];
+    // Per-word colouring only counts while it still spells its text.
+    PedigreeRichText? richFor(PedigreeTextPart part, String? plain) {
+      final key = richTextKeyForPart(position, part);
+      return key == null
+          ? null
+          : PedigreeRichText.tryParse(styleState.styleValues[key], plain ?? '');
+    }
+
+    final ringRich = richFor(PedigreeTextPart.ring, node?.ringNumber);
+    final nameRich = richFor(PedigreeTextPart.name, node?.name);
+    final descriptionRich = richFor(PedigreeTextPart.info, node?.breed);
+    final hasCustomStyle =
+        [ringPart, namePart, descriptionPart].any(
+          (part) => part != null && _partHasValue(part, styleState.styleValues),
+        ) ||
+        [ringRich, nameRich, descriptionRich].any((r) => r?.hasStyle ?? false);
+
     final cardTitle = node?.ringNumber.trim().isNotEmpty == true
         ? node!.ringNumber.trim()
         : PedigreeNode.positionLabel(position);
 
-    return PedigreeInlineEditableTreeCard(
+    final card = PedigreeInlineEditableTreeCard(
       key: ValueKey(position),
       treeKey: treeKey,
       position: position,
       node: node,
-      selected: selected,
+      selected: selected || position == styleTarget,
       width: width,
       height: height,
       cubit: cubit,
@@ -977,6 +1076,9 @@ class _TreeBody extends StatelessWidget {
       styleRingTextColor: ringTextColor,
       styleNameTextColor: nameTextColor,
       styleDescriptionTextColor: descriptionTextColor,
+      styleRingRich: ringRich,
+      styleNameRich: nameRich,
+      styleDescriptionRich: descriptionRich,
       hasCustomStyle: hasCustomStyle,
       // Gated on ring content (any card actually rendering a header),
       // not on `birdId` — manually-typed ancestors (no linked loft bird)
@@ -989,8 +1091,17 @@ class _TreeBody extends StatelessWidget {
               cubit: certificateCubit,
               position: position,
               cardTitle: cardTitle,
+              ring: node?.ringNumber ?? '',
+              name: node?.name ?? '',
+              description: node?.breed ?? '',
             )
           : null,
+    );
+    // A tap on the card (not a drag over it) aims the style dock at it.
+    return _TapSelect(
+      key: cardKeyFor(position),
+      onSelected: () => onStyleTargetChanged(position),
+      child: card,
     );
   }
 
@@ -1003,5 +1114,39 @@ class _TreeBody extends StatelessWidget {
       if (key != null && styleValues.containsKey(key)) return true;
     }
     return false;
+  }
+}
+
+/// Reports a tap that lands anywhere on [child] — without taking the tap away
+/// from the editors inside it, and ignoring drags (the canvas pans).
+class _TapSelect extends StatefulWidget {
+  final VoidCallback onSelected;
+  final Widget child;
+
+  const _TapSelect({super.key, required this.onSelected, required this.child});
+
+  @override
+  State<_TapSelect> createState() => _TapSelectState();
+}
+
+class _TapSelectState extends State<_TapSelect> {
+  static const _tapSlop = 12.0;
+  Offset? _down;
+
+  @override
+  Widget build(BuildContext context) {
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: (event) => _down = event.position,
+      onPointerUp: (event) {
+        final down = _down;
+        _down = null;
+        if (down != null && (event.position - down).distance < _tapSlop) {
+          widget.onSelected();
+        }
+      },
+      onPointerCancel: (_) => _down = null,
+      child: widget.child,
+    );
   }
 }

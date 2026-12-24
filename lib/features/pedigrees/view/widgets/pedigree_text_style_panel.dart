@@ -276,18 +276,43 @@ class _PedigreeTextStylePanelState extends State<PedigreeTextStylePanel> {
     );
   }
 
+  // Three states, not a switch: the template already renders some parts bold
+  // (ring number, name) and others regular, and the provider never reports
+  // which. A plain on/off switch would show "off" for a part that is in fact
+  // bold, so "default" (no override) is its own choice.
   Widget _boldRow() {
     final current = _value(PedigreeTextProperty.bold);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.only(bottom: 8),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _rowLabel(localizedText(ar: 'خط عريض', en: 'Bold')),
-          Switch(
-            value: current == 'true',
-            activeThumbColor: AppColors.primary,
-            onChanged: (on) =>
-                _set(PedigreeTextProperty.bold, on ? 'true' : 'false'),
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: _rowLabel(localizedText(ar: 'خط عريض', en: 'Bold')),
+          ),
+          Expanded(
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                _choice(
+                  label: localizedText(ar: 'افتراضي', en: 'Default'),
+                  selected: current == null,
+                  onTap: () => _set(PedigreeTextProperty.bold, ''),
+                ),
+                _choice(
+                  label: localizedText(ar: 'عريض', en: 'Bold'),
+                  selected: current == 'true',
+                  onTap: () => _set(PedigreeTextProperty.bold, 'true'),
+                ),
+                _choice(
+                  label: localizedText(ar: 'عادي', en: 'Regular'),
+                  selected: current == 'false',
+                  onTap: () => _set(PedigreeTextProperty.bold, 'false'),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -353,6 +378,10 @@ class _PedigreeTextStylePanelState extends State<PedigreeTextStylePanel> {
     );
   }
 
+  // Left-to-right mark keeps the minus sign in front of the digits when the
+  // slider bubble is drawn inside a right-to-left layout.
+  static String _ltrNumber(double value) => '‎${value.round()}';
+
   Widget _sliderRow({
     required String label,
     required PedigreeTextProperty property,
@@ -370,7 +399,7 @@ class _PedigreeTextStylePanelState extends State<PedigreeTextStylePanel> {
       max: max,
       divisions: (max - min).round(),
       activeColor: parsed == null ? AppColors.textHint : AppColors.primary,
-      label: shown.round().toString(),
+      label: _ltrNumber(shown),
       onChanged: (v) => _set(property, v.round().toString()),
     );
     return Row(
@@ -384,7 +413,10 @@ class _PedigreeTextStylePanelState extends State<PedigreeTextStylePanel> {
         SizedBox(
           width: 34,
           child: Text(
-            parsed == null ? '—' : shown.round().toString(),
+            parsed == null ? '—' : _ltrNumber(shown),
+            // A trailing minus ("50-") is what a right-to-left layout does to
+            // "-50" without this.
+            textDirection: TextDirection.ltr,
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 12,
