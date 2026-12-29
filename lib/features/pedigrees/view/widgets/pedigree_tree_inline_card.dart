@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection.dart';
 import '../../model/pedigree_birds_repository.dart';
 import '../../model/pedigree_rich_text.dart';
+import '../../model/pedigree_text_style.dart';
 import '../../model/pedigree_tree_model.dart';
 import '../../viewmodel/pedigree_tree_cubit.dart';
 import 'pedigree_inline_field.dart';
@@ -52,6 +54,12 @@ class PedigreeInlineEditableTreeCard extends StatefulWidget {
   final PedigreeRichText? styleRingRich;
   final PedigreeRichText? styleNameRich;
   final PedigreeRichText? styleDescriptionRich;
+
+  /// Size / bold / font / alignment picked on the style sheet's Font tab,
+  /// painted on the card as they are chosen; null = the card's own look.
+  final PedigreeTextPreview? styleRingText;
+  final PedigreeTextPreview? styleNameText;
+  final PedigreeTextPreview? styleDescriptionText;
   final bool hasCustomStyle;
   final Future<void> Function(BuildContext cardContext)? onEditStyle;
 
@@ -74,6 +82,9 @@ class PedigreeInlineEditableTreeCard extends StatefulWidget {
     this.styleRingRich,
     this.styleNameRich,
     this.styleDescriptionRich,
+    this.styleRingText,
+    this.styleNameText,
+    this.styleDescriptionText,
     this.hasCustomStyle = false,
     this.onEditStyle,
   });
@@ -320,8 +331,15 @@ class _PedigreeInlineEditableTreeCardState
 
   /// [text] as shown on the card: plain, or word by word in the colours picked
   /// on the style sheet's Words tab.
-  Widget _styledText(String text, PedigreeRichText? rich, TextStyle style) {
-    if (rich == null || !rich.hasStyle) return Text(text, style: style);
+  Widget _styledText(
+    String text,
+    PedigreeRichText? rich,
+    TextStyle style, {
+    TextAlign? align,
+  }) {
+    if (rich == null || !rich.hasStyle) {
+      return _aligned(Text(text, style: style, textAlign: align), align);
+    }
     final spans = <InlineSpan>[];
     for (var l = 0; l < rich.lines.length; l++) {
       if (l > 0) spans.add(const TextSpan(text: '\n'));
@@ -339,8 +357,62 @@ class _PedigreeInlineEditableTreeCardState
         );
       }
     }
-    return Text.rich(TextSpan(style: style, children: spans));
+    return _aligned(
+      Text.rich(TextSpan(style: style, children: spans), textAlign: align),
+      align,
+    );
   }
+
+  /// Text only lines up left/centre/right inside the full box width.
+  Widget _aligned(Widget text, TextAlign? align) =>
+      align == null ? text : SizedBox(width: double.infinity, child: text);
+
+  /// [base] with the Font tab's choices applied. Sizes follow the slider
+  /// relative to its neutral 12 pt, so the change is visible on this small
+  /// card without pretending to match the provider's exact point sizes.
+  TextStyle _previewStyle(TextStyle base, PedigreeTextPreview? preview) {
+    if (preview == null || preview.isEmpty) return base;
+    var style = base;
+    final size = preview.fontSize;
+    if (size != null && base.fontSize != null) {
+      style = style.copyWith(
+        fontSize: base.fontSize! * (size / 12).clamp(0.6, 1.9),
+      );
+    }
+    final bold = preview.bold;
+    if (bold != null) {
+      style = style.copyWith(
+        fontWeight: bold ? FontWeight.w800 : FontWeight.w400,
+      );
+    }
+    return _withFontFamily(style, preview.fontFamily);
+  }
+
+  /// Best-effort face for the provider's font names: Mada ships with the app,
+  /// Cairo comes from Google Fonts, DejaVu Serif is shown as the system serif
+  /// and the other sans faces as the system sans. The PDF uses the real font.
+  TextStyle _withFontFamily(TextStyle style, String? family) {
+    switch (family) {
+      case null:
+        return style;
+      case 'Mada':
+        return style.copyWith(fontFamily: 'Mada');
+      case 'Cairo':
+        return GoogleFonts.cairo(textStyle: style);
+      case 'DejaVu Serif':
+        return style.copyWith(fontFamily: 'serif');
+      default:
+        return style.copyWith(fontFamily: 'sans-serif');
+    }
+  }
+
+  TextAlign? _alignOf(PedigreeTextPreview? preview) =>
+      switch (preview?.hAlign) {
+        'Left' => TextAlign.left,
+        'Center' => TextAlign.center,
+        'Right' => TextAlign.right,
+        _ => null,
+      };
 
   Widget _descriptionText(String description, TextStyle style) {
     if (description.isEmpty) {
@@ -349,7 +421,12 @@ class _PedigreeInlineEditableTreeCardState
         style: style,
       );
     }
-    return _styledText(description, widget.styleDescriptionRich, style);
+    return _styledText(
+      description,
+      widget.styleDescriptionRich,
+      style,
+      align: _alignOf(widget.styleDescriptionText),
+    );
   }
 
   @override
@@ -403,21 +480,38 @@ class _PedigreeInlineEditableTreeCardState
         : AppColors.border;
     final name = _nameCtrl.text.trim();
     final description = _descCtrl.text.trim();
-    final nameStyle = TextStyle(
-      fontSize: 9.5,
-      height: 1.15,
-      fontWeight: FontWeight.w600,
-      color:
-          widget.styleNameTextColor ??
-          (name.isEmpty ? AppColors.textHint : AppColors.textPrimary),
+    final nameStyle = _previewStyle(
+      TextStyle(
+        fontSize: 9.5,
+        height: 1.15,
+        fontWeight: FontWeight.w600,
+        color:
+            widget.styleNameTextColor ??
+            (name.isEmpty ? AppColors.textHint : AppColors.textPrimary),
+      ),
+      widget.styleNameText,
     );
-    final descStyle = TextStyle(
-      fontSize: 8.5,
-      height: 1.15,
-      color:
-          widget.styleDescriptionTextColor ??
-          (description.isEmpty ? AppColors.textHint : AppColors.textPrimary),
+    final descStyle = _previewStyle(
+      TextStyle(
+        fontSize: 8.5,
+        height: 1.15,
+        color:
+            widget.styleDescriptionTextColor ??
+            (description.isEmpty ? AppColors.textHint : AppColors.textPrimary),
+      ),
+      widget.styleDescriptionText,
     );
+    final ringStyle = _previewStyle(
+      TextStyle(
+        fontSize: 11,
+        fontWeight: FontWeight.bold,
+        color: widget.styleRingTextColor ?? genColor,
+        fontFamily: 'monospace',
+      ),
+      widget.styleRingText,
+    );
+    final ringAlign = _alignOf(widget.styleRingText);
+    final nameAlign = _alignOf(widget.styleNameText);
     final displayName = name.isEmpty
         ? localizedText(ar: '+ إضافة اسم', en: '+ Add name')
         : name;
@@ -493,12 +587,8 @@ class _PedigreeInlineEditableTreeCardState
                               child: _styledText(
                                 ring,
                                 widget.styleRingRich,
-                                TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: widget.styleRingTextColor ?? genColor,
-                                  fontFamily: 'monospace',
-                                ),
+                                ringStyle,
+                                align: ringAlign,
                               ),
                             ),
                     ),
@@ -606,6 +696,7 @@ class _PedigreeInlineEditableTreeCardState
                                     displayName,
                                     widget.styleNameRich,
                                     nameStyle,
+                                    align: nameAlign,
                                   ),
                           ),
                     const SizedBox(height: 2),

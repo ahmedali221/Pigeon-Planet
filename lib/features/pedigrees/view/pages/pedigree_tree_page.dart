@@ -1038,6 +1038,11 @@ class _TreeBody extends StatelessWidget {
     final descriptionTextColor = colorFor(
       descriptionPart?.field.keyFor(PedigreeStyleRole.textColor),
     );
+    // Font tab choices (size, bold, font, alignment) shown on the card at once.
+    final ringBase = styleBaseKeysForPosition(position).ringBase;
+    PedigreeTextPreview textPreview(PedigreeTextPart part) =>
+        PedigreeTextPreview.fromValues(styleState.styleValues, ringBase, part);
+
     final node = tree.nodes[position];
     // Per-word colouring only counts while it still spells its text.
     PedigreeRichText? richFor(PedigreeTextPart part, String? plain) {
@@ -1050,11 +1055,15 @@ class _TreeBody extends StatelessWidget {
     final ringRich = richFor(PedigreeTextPart.ring, node?.ringNumber);
     final nameRich = richFor(PedigreeTextPart.name, node?.name);
     final descriptionRich = richFor(PedigreeTextPart.info, node?.breed);
+    final ringText = textPreview(PedigreeTextPart.ring);
+    final nameText = textPreview(PedigreeTextPart.name);
+    final descriptionText = textPreview(PedigreeTextPart.info);
     final hasCustomStyle =
         [ringPart, namePart, descriptionPart].any(
           (part) => part != null && _partHasValue(part, styleState.styleValues),
         ) ||
-        [ringRich, nameRich, descriptionRich].any((r) => r?.hasStyle ?? false);
+        [ringRich, nameRich, descriptionRich].any((r) => r?.hasStyle ?? false) ||
+        [ringText, nameText, descriptionText].any((t) => !t.isEmpty);
 
     final cardTitle = node?.ringNumber.trim().isNotEmpty == true
         ? node!.ringNumber.trim()
@@ -1079,6 +1088,9 @@ class _TreeBody extends StatelessWidget {
       styleRingRich: ringRich,
       styleNameRich: nameRich,
       styleDescriptionRich: descriptionRich,
+      styleRingText: ringText,
+      styleNameText: nameText,
+      styleDescriptionText: descriptionText,
       hasCustomStyle: hasCustomStyle,
       // Gated on ring content (any card actually rendering a header),
       // not on `birdId` — manually-typed ancestors (no linked loft bird)

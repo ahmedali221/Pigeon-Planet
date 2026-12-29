@@ -56,6 +56,66 @@ const Map<PedigreeTextProperty, (double, double)> kPedigreeTextRanges = {
   PedigreeTextProperty.paragraphGap: (0, 20),
 };
 
+/// What the Font tab has changed for one text part, read from the style values
+/// so the tree card can show it at once. Every field is null while the part
+/// keeps the template's own look. The certificate itself is drawn by the
+/// provider; this only drives the on-screen preview.
+class PedigreeTextPreview {
+  /// The slider's size in provider points (see [kPedigreeTextRanges]).
+  final double? fontSize;
+  final String? fontFamily;
+
+  /// null = template default, true = bold, false = regular.
+  final bool? bold;
+
+  /// One of [kPedigreeHAligns], or null.
+  final String? hAlign;
+
+  const PedigreeTextPreview({
+    this.fontSize,
+    this.fontFamily,
+    this.bold,
+    this.hAlign,
+  });
+
+  static const none = PedigreeTextPreview();
+
+  bool get isEmpty =>
+      fontSize == null && fontFamily == null && bold == null && hAlign == null;
+
+  factory PedigreeTextPreview.fromValues(
+    Map<String, String> values,
+    String? ringBase,
+    PedigreeTextPart part,
+  ) {
+    if (ringBase == null) return none;
+    String? read(PedigreeTextProperty property) {
+      final value = values[PedigreeTextStyleKeys.key(ringBase, part, property)];
+      return value == null || value.trim().isEmpty ? null : value.trim();
+    }
+
+    final bold = read(PedigreeTextProperty.bold);
+    final hAlign = read(PedigreeTextProperty.hAlign);
+    return PedigreeTextPreview(
+      fontSize: double.tryParse(read(PedigreeTextProperty.fontSize) ?? ''),
+      fontFamily: read(PedigreeTextProperty.fontFamily),
+      bold: bold == 'true' ? true : (bold == 'false' ? false : null),
+      hAlign: kPedigreeHAligns.contains(hAlign) ? hAlign : null,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is PedigreeTextPreview &&
+      other.fontSize == fontSize &&
+      other.fontFamily == fontFamily &&
+      other.bold == bold &&
+      other.hAlign == hAlign;
+
+  @override
+  int get hashCode => Object.hash(fontSize, fontFamily, bold, hAlign);
+}
+
 class PedigreeTextStyleKeys {
   const PedigreeTextStyleKeys._();
 
