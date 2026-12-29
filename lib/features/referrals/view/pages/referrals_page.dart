@@ -8,14 +8,17 @@ import '../../../../l10n/app_localizations.dart';
 import 'package:pigeon_planet/core/locale/localized_text.dart';
 
 class ReferralsPage extends StatefulWidget {
-  const ReferralsPage({super.key});
+  /// Invite code from a shared link, pre-filled in the redeem field.
+  final String? initialCode;
+
+  const ReferralsPage({super.key, this.initialCode});
 
   @override
   State<ReferralsPage> createState() => _ReferralsPageState();
 }
 
 class _ReferralsPageState extends State<ReferralsPage> {
-  final _redeemCtrl = TextEditingController();
+  late final _redeemCtrl = TextEditingController(text: widget.initialCode);
 
   @override
   void initState() {

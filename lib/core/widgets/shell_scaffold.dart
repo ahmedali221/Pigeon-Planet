@@ -6,7 +6,12 @@ import '../../features/auth/viewmodel/auth_bloc.dart';
 import '../../features/cart/viewmodel/cart_bloc.dart';
 import '../../features/home/view/widgets/home_bottom_nav_bar.dart';
 import '../../features/profile/viewmodel/account_activation_cubit.dart';
+import '../../features/referrals/view/pages/referrals_page.dart';
+import '../../features/referrals/viewmodel/referrals_bloc.dart';
 import '../../l10n/app_localizations.dart';
+import '../di/injection.dart';
+import '../router/app_router.dart';
+import '../services/referral_link_service.dart';
 
 class ShellScaffold extends StatefulWidget {
   final StatefulNavigationShell navigationShell;
@@ -35,6 +40,25 @@ class _ShellScaffoldState extends State<ShellScaffold> {
     super.initState();
     _backController = _ShellBackController(widget.navigationShell);
     _backController.addListener(_onBackHistoryChanged);
+    // An invite link may have arrived before sign-in or while the app runs.
+    ReferralLinkService.pending.addListener(_openPendingInvite);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openPendingInvite());
+  }
+
+  /// Opens the redeem screen with the invite code from a shared link.
+  void _openPendingInvite() {
+    if (!mounted || ReferralLinkService.pending.value == null) return;
+    final code = ReferralLinkService.consume();
+    final navigator = AppRouter.rootNavigatorKey.currentState;
+    if (code == null || navigator == null) return;
+    navigator.push(
+      MaterialPageRoute<void>(
+        builder: (_) => BlocProvider<ReferralsBloc>(
+          create: (_) => sl<ReferralsBloc>(),
+          child: ReferralsPage(initialCode: code),
+        ),
+      ),
+    );
   }
 
   @override
@@ -53,6 +77,7 @@ class _ShellScaffoldState extends State<ShellScaffold> {
 
   @override
   void dispose() {
+    ReferralLinkService.pending.removeListener(_openPendingInvite);
     _backController.removeListener(_onBackHistoryChanged);
     _backController.dispose();
     super.dispose();

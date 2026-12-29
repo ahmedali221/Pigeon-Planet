@@ -232,7 +232,7 @@ class PedigreeRef {
     ),
     PigeonColourOption(
       'ash_red_bar_slate',
-      'Red Bar Slate',
+      'Ash Red Bar Slate',
       'أحمر خط رصاصي',
       Color(0xFFB98E78),
     ),
@@ -245,7 +245,7 @@ class PedigreeRef {
     ),
     PigeonColourOption(
       'ash_red_bar_silver',
-      'Red Bar-Silver',
+      'Ash Red Bar-Silver',
       'أحمر خط فضي',
       Color(0xFFC9B3A3),
     ),

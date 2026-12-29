@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../di/injection.dart';
+import '../services/referral_link_service.dart';
 import '../widgets/shell_scaffold.dart';
 import 'routes.dart';
 import '../../features/auth/view/pages/account_type_page.dart';
@@ -42,6 +43,15 @@ class AppRouter {
       final authState = sl<AuthBloc>().state;
       final loc = state.matchedLocation;
 
+      // Invite link (App Link / Universal Link): remember the code, then run
+      // the normal flow — sign-in first if needed. The shell opens the redeem
+      // screen once the user is in (see ShellScaffold).
+      final inviteCode = ReferralLinkService.codeFromUri(state.uri);
+      if (inviteCode != null) {
+        ReferralLinkService.capture(inviteCode);
+        return AppRoutes.home;
+      }
+
       if (authState is AuthLoading) {
         // If loading was triggered from the auth page (e.g. login button tap),
         // stay put — the login page renders its own button spinner.
@@ -66,6 +76,13 @@ class AppRouter {
     routes: [
       // Animated splash while AuthBloc initialises.
       GoRoute(path: AppRoutes.loading, builder: (_, _) => const SplashPage()),
+
+      // Never shown: the redirect above stores the code and moves on. The
+      // route exists so the invite link matches instead of hitting the error page.
+      GoRoute(
+        path: AppRoutes.referralLink,
+        builder: (_, _) => const SplashPage(),
+      ),
 
       // ── Auth (unauthenticated entry point) ─────────────────────────────────
       GoRoute(path: AppRoutes.auth, builder: (_, _) => const AccountTypePage()),

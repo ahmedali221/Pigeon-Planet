@@ -12,6 +12,7 @@ import 'core/router/app_router.dart';
 import 'core/widgets/guest_signup_dialog.dart';
 import 'core/theme/app_theme.dart';
 import 'core/locale/locale_service.dart';
+import 'core/services/referral_link_service.dart';
 import 'l10n/app_localizations.dart';
 import 'features/auth/viewmodel/auth_bloc.dart';
 import 'features/chat/viewmodel/chat_badge_cubit.dart';
@@ -27,20 +28,51 @@ import 'core/services/local_notification_service.dart';
 import 'core/services/permission_service.dart';
 import 'core/widgets/app_error_handler.dart';
 import 'core/widgets/responsive_media_query.dart';
+import 'core/widgets/startup_error_app.dart';
 import 'core/locale/localized_text.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  tz_data.initializeTimeZones();
-  setupDependencies();
-  await LocaleService.init();
-  sl<AppLifecycleService>().start();
+  try {
+    tz_data.initializeTimeZones();
+    setupDependencies();
+    await LocaleService.init();
+    await ReferralLinkService.init();
+  } catch (error, stack) {
+    // Anything thrown here used to abort main() before runApp(): the user was
+    // left on an empty launch screen with no frame and no way forward. Show a
+    // visible message with a retry instead.
+    debugPrint('Startup failed: $error\n$stack');
+    runApp(
+      StartupErrorApp(
+        onRetry: () async {
+          await sl.reset();
+          main();
+        },
+      ),
+    );
+    return;
+  }
+  try {
+    sl<AppLifecycleService>().start();
+  } catch (error) {
+    debugPrint('AppLifecycleService failed to start: $error');
+  }
   // Device-tray notifications and native OS permission prompts have no web
   // implementation here (no service-worker registered for
   // awesome_notifications in web/index.html) — awaiting them unguarded hangs
   // main() forever on web, since runApp() below never gets a chance to run.
   if (!kIsWeb) {
-    await LocalNotificationService.initialize();
+    // Notifications are optional: a plugin failure or a slow OEM init must
+    // never keep the first frame from being drawn, so it is guarded and
+    // time-boxed (the init keeps running in the background if it is slow).
+    try {
+      await LocalNotificationService.initialize().timeout(
+        const Duration(seconds: 5),
+      );
+    } catch (error) {
+      debugPrint('Notification init skipped: $error');
+    }
     // Ask for permissions only after the first frame is on screen. Awaiting
     // them before runApp() left nothing drawn behind the OS dialog (a black
     // window in dark mode), and if the activity was recreated or the user

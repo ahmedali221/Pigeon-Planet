@@ -60,6 +60,7 @@ class AuctionBoostBloc extends Bloc<AuctionBoostEvent, AuctionBoostState> {
         planId: event.planId,
         proofFile: event.proofFile,
         paymentMethod: event.paymentMethod,
+        promotionGrantId: event.promotionGrantId,
       );
       emit(
         state.copyWith(

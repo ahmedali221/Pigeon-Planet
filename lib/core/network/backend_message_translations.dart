@@ -33,9 +33,9 @@ const Map<String, String> _enToAr = {
   'Deleted parent birds cannot be used.':
       'لا يمكن استخدام طائر محذوف كأب أو أم.',
   'Father must be male when sex is known.':
-      'يجب أن يكون الأب ذكراً عند تحديد جنسه.',
+      'يجب أن يكون الأب ذكراً، لكن الطائر المحدد كأب مسجّل أنثى. صحّح جنس ذلك الطائر الأب (وليس الطائر الحالي) أو اختر أباً آخر.',
   'Mother must be female when sex is known.':
-      'يجب أن تكون الأم أنثى عند تحديد جنسها.',
+      'يجب أن تكون الأم أنثى، لكن الطائر المحدد كأم مسجّل ذكراً. صحّح جنس ذلك الطائر الأم (وليس الطائر الحالي) أو اختر أماً أخرى.',
   'Parent birthday must be before child birthday.':
       'يجب أن يكون تاريخ ميلاد الأب أو الأم قبل تاريخ ميلاد الطائر.',
   'Parent relationship would create a cycle.':

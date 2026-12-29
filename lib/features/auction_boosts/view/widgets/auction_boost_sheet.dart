@@ -8,6 +8,8 @@ import 'package:pigeon_planet/core/locale/localized_text.dart';
 import 'package:pigeon_planet/core/widgets/file_source_sheet.dart';
 import 'package:pigeon_planet/core/widgets/price_text.dart';
 import '../../../point_purchases/view/widgets/platform_payment_method_picker.dart';
+import '../../../promotions/model/user_promotion_grant_model.dart';
+import '../../../promotions/view/widgets/promotion_grant_picker.dart';
 import '../../model/auction_boost_models.dart';
 import '../../viewmodel/auction_boost_bloc.dart';
 import '../../viewmodel/auction_boost_event.dart';
@@ -15,9 +17,9 @@ import '../../viewmodel/auction_boost_state.dart';
 
 /// Lets a seller buy a limited-duration "boost" for one of their own active
 /// auctions — spec §6.1. Mirrors the point-purchases proof-of-payment flow:
-/// pick a plan, attach a payment proof, submit for manager review. Discount
-/// grants are not redeemable here — Boost is a paid app-sold service to the
-/// seller, the same "service provider" surface as market checkout.
+/// pick a plan, attach a payment proof, submit for manager review. A boost is
+/// sold by the platform, so the seller may redeem one of their own discount
+/// grants here (like packages and clocks).
 Future<void> showAuctionBoostSheet(
   BuildContext context, {
   required int auctionId,
@@ -49,11 +51,20 @@ class _AuctionBoostSheetContentState
   PlatformFile? _proofFile;
   String? _paymentMethod;
   bool _paymentMethodsAvailable = false;
+  int? _selectedGrantId;
+  UserPromotionGrantModel? _selectedGrant;
 
   bool get _canSubmit =>
       _selectedPlanId != null &&
       _proofFile != null &&
       (!_paymentMethodsAvailable || _paymentMethod != null);
+
+  BoostPlanModel? _selectedPlan(AuctionBoostState state) {
+    for (final plan in state.plans) {
+      if (plan.id == _selectedPlanId) return plan;
+    }
+    return null;
+  }
 
   Future<void> _pickProof() async {
     final file = await FileSourceSheet.show(
@@ -71,6 +82,7 @@ class _AuctionBoostSheetContentState
             planId: _selectedPlanId!,
             proofFile: _proofFile!,
             paymentMethod: _paymentMethod,
+            promotionGrantId: _selectedGrantId,
           ),
         );
   }
@@ -178,8 +190,15 @@ class _AuctionBoostSheetContentState
                       _PlanTile(
                         plan: plan,
                         selected: _selectedPlanId == plan.id,
-                        onTap: () =>
-                            setState(() => _selectedPlanId = plan.id),
+                        onTap: () => setState(() {
+                          if (_selectedPlanId != plan.id) {
+                            // The grant picker filters by this plan's price,
+                            // so a grant chosen for another plan is dropped.
+                            _selectedGrantId = null;
+                            _selectedGrant = null;
+                          }
+                          _selectedPlanId = plan.id;
+                        }),
                       ),
                     if (state.plans.isEmpty)
                       Padding(
@@ -196,6 +215,18 @@ class _AuctionBoostSheetContentState
                         ),
                       ),
                     const SizedBox(height: 8),
+                    if (_selectedPlan(state) case final plan?) ...[
+                      _GrantSection(
+                        key: ValueKey('grant-${plan.id}'),
+                        grossAmount: double.tryParse(plan.price) ?? 0,
+                        selectedGrantId: _selectedGrantId,
+                        selectedGrant: _selectedGrant,
+                        onSelected: (id) =>
+                            setState(() => _selectedGrantId = id),
+                        onGrantResolved: (grant) =>
+                            setState(() => _selectedGrant = grant),
+                      ),
+                    ],
                     PlatformPaymentMethodPicker(
                       selected: _paymentMethod,
                       onSelected: (v) => setState(() => _paymentMethod = v),
@@ -272,6 +303,72 @@ class _AuctionBoostSheetContentState
           ),
         );
       },
+    );
+  }
+}
+
+/// Discount-grant picker plus the price after the picked discount. A boost
+/// plan has no currency of its own, so only currency-free grants apply.
+class _GrantSection extends StatelessWidget {
+  final double grossAmount;
+  final int? selectedGrantId;
+  final UserPromotionGrantModel? selectedGrant;
+  final ValueChanged<int?> onSelected;
+  final ValueChanged<UserPromotionGrantModel?> onGrantResolved;
+
+  const _GrantSection({
+    super.key,
+    required this.grossAmount,
+    required this.selectedGrantId,
+    required this.selectedGrant,
+    required this.onSelected,
+    required this.onGrantResolved,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final discounted = selectedGrant?.finalAmountAfter(grossAmount);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        PromotionGrantPicker(
+          selectedGrantId: selectedGrantId,
+          onSelected: onSelected,
+          onGrantResolved: onGrantResolved,
+          isEligible: (grant) =>
+              grant.discountCurrency == null &&
+              (grant.discountMinimumOrderPrice == null ||
+                  grossAmount >= grant.discountMinimumOrderPrice!),
+        ),
+        if (discounted != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  localizedText(
+                    ar: 'المبلغ بعد الخصم',
+                    en: 'Amount after discount',
+                  ),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                Text(
+                  context.priceString(discounted),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.success,
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

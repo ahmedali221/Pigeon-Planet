@@ -12,11 +12,13 @@ class AuctionBoostPurchaseSubmitted extends AuctionBoostEvent {
   final int planId;
   final PlatformFile proofFile;
   final String? paymentMethod;
+  final int? promotionGrantId;
 
   AuctionBoostPurchaseSubmitted({
     required this.auctionId,
     required this.planId,
     required this.proofFile,
     this.paymentMethod,
+    this.promotionGrantId,
   });
 }
