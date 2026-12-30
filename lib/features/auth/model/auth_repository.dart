@@ -17,6 +17,7 @@ abstract class AuthRepository {
     required String username,
     String? loftName,
     String? avatarPath,
+    String? referralCode,
   });
 
   Future<Either<Failure, UserModel>> registerProvider({
@@ -27,6 +28,7 @@ abstract class AuthRepository {
     required String loftName,
     required String currency,
     String? avatarPath,
+    String? referralCode,
   });
 
   Future<Either<Failure, UserModel>> switchProfile(String newProfile);

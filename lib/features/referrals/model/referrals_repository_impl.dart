@@ -44,6 +44,17 @@ class ReferralsRepositoryImpl implements ReferralsRepository {
   }
 
   @override
+  Future<Either<Failure, String?>> findInviterName(String code) async {
+    try {
+      return Right(await _dataSource.findInviterName(code));
+    } on ApiException catch (e) {
+      return Left(_map(e));
+    } catch (_) {
+      return const Left(ServerFailure());
+    }
+  }
+
+  @override
   Future<Either<Failure, InviteCampaignModel?>> getInviteCampaign() async {
     try {
       return Right(await _dataSource.getInviteCampaign());

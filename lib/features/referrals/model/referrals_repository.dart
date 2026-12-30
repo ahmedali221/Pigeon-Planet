@@ -10,4 +10,7 @@ abstract class ReferralsRepository {
 
   /// Right(null) = the section is hidden for this profile.
   Future<Either<Failure, InviteCampaignModel?>> getInviteCampaign();
+
+  /// Right(null) = the code is unknown, used or expired.
+  Future<Either<Failure, String?>> findInviterName(String code);
 }

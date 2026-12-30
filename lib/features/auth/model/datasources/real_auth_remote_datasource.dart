@@ -90,6 +90,7 @@ class RealAuthRemoteDataSource implements AuthRemoteDataSource {
     required String username,
     String? loftName,
     String? avatarPath,
+    String? referralCode,
   }) async {
     final currency = _defaultCurrencyForCountry(country);
     await _dio.post(
@@ -102,6 +103,7 @@ class RealAuthRemoteDataSource implements AuthRemoteDataSource {
         currency: currency,
         loftName: loftName,
         avatarPath: avatarPath,
+        referralCode: referralCode,
       ),
     );
     await _tokenStorage.saveCustomerMeta(country: country, currency: currency);
@@ -117,6 +119,7 @@ class RealAuthRemoteDataSource implements AuthRemoteDataSource {
     required String loftName,
     required String currency,
     String? avatarPath,
+    String? referralCode,
   }) async {
     // Dedicated seller-only registration endpoint — creates just a
     // SellerProfile for the new account, unlike the old flow which reused
@@ -139,6 +142,7 @@ class RealAuthRemoteDataSource implements AuthRemoteDataSource {
           if (loftName.isNotEmpty) 'loft_name': loftName,
           ...?avatarUrl != null ? {'avatar_url': avatarUrl} : null,
         },
+        if ((referralCode ?? '').isNotEmpty) 'referral_code': referralCode,
       },
     );
     return _loginAfterRegister(phoneNumber: phoneNumber, password: password);
@@ -173,6 +177,7 @@ class RealAuthRemoteDataSource implements AuthRemoteDataSource {
     required String currency,
     String? loftName,
     String? avatarPath,
+    String? referralCode,
   }) async {
     String? avatarUrl;
     if (avatarPath != null) {
@@ -188,6 +193,7 @@ class RealAuthRemoteDataSource implements AuthRemoteDataSource {
         if ((loftName ?? '').isNotEmpty) 'loft_name': loftName,
         ...?avatarUrl != null ? {'avatar_url': avatarUrl} : null,
       },
+      if ((referralCode ?? '').isNotEmpty) 'referral_code': referralCode,
     };
   }
 

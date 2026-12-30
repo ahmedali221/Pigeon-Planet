@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_countries.dart';
+import '../../../../core/services/referral_link_service.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/ppw_app_bar.dart';
 import '../../../../core/widgets/ppw_button.dart';
@@ -13,6 +14,7 @@ import '../widgets/app_text_field.dart';
 import '../widgets/avatar_picker_widget.dart';
 import '../widgets/country_city_picker.dart';
 import '../widgets/phone_number_field.dart';
+import '../widgets/referral_code_field.dart';
 import '../widgets/register_header.dart';
 
 class RegisterPersonalPage extends StatefulWidget {
@@ -29,6 +31,10 @@ class _RegisterPersonalPageState extends State<RegisterPersonalPage> {
   final _phoneCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
   final _confirmPasswordCtrl = TextEditingController();
+  // Pre-filled when the user arrived through an invite link.
+  final _referralCtrl = TextEditingController(
+    text: ReferralLinkService.pending.value ?? '',
+  );
 
   String _country = '';
   AppCountry? _phoneCountry;
@@ -62,6 +68,7 @@ class _RegisterPersonalPageState extends State<RegisterPersonalPage> {
     _phoneCtrl.dispose();
     _passwordCtrl.dispose();
     _confirmPasswordCtrl.dispose();
+    _referralCtrl.dispose();
     super.dispose();
   }
 
@@ -89,6 +96,7 @@ class _RegisterPersonalPageState extends State<RegisterPersonalPage> {
             country: _country,
             loftName: _loftNameCtrl.text.trim(),
             avatarPath: _avatarPath,
+            referralCode: _referralCtrl.text.trim(),
           ),
         );
   }
@@ -216,6 +224,10 @@ class _RegisterPersonalPageState extends State<RegisterPersonalPage> {
                         () => _passwordCtrl.text,
                       ),
                     ),
+
+                    const SizedBox(height: 16),
+
+                    ReferralCodeField(controller: _referralCtrl),
 
                     const SizedBox(height: 20),
 

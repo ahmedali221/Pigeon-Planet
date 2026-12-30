@@ -238,6 +238,7 @@ class ApiConstants {
   static const String referralCodes = '/referrals/codes/';
   static const String referralRedeem = '/referrals/redeem/';
   static const String referralCampaign = '/referrals/campaign/';
+  static String referralCodeLookup(String code) => '/referrals/codes/$code/';
 
   // ── Chat ──────────────────────────────────────────────────────────────────
   static const String chatConversations = '/chat/conversations/';

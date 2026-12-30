@@ -45,6 +45,15 @@ class RealReferralsRemoteDataSource implements ReferralsRemoteDataSource {
   }
 
   @override
+  Future<String?> findInviterName(String code) async {
+    final response = await _dio.get(
+      ApiConstants.referralCodeLookup(Uri.encodeComponent(code)),
+    );
+    final data = response.data as Map<String, dynamic>;
+    return data['valid'] == true ? data['inviter_name'] as String? : null;
+  }
+
+  @override
   Future<InviteCampaignModel?> getInviteCampaign() async {
     final response = await _dio.get(ApiConstants.referralCampaign);
     return InviteCampaignModel.tryParse(response.data as Map<String, dynamic>);

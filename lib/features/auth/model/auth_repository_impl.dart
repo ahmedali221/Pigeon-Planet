@@ -54,6 +54,7 @@ class AuthRepositoryImpl implements AuthRepository {
     required String username,
     String? loftName,
     String? avatarPath,
+    String? referralCode,
   }) async {
     try {
       final user = await remoteDataSource.registerPersonal(
@@ -63,6 +64,7 @@ class AuthRepositoryImpl implements AuthRepository {
         username: username,
         loftName: loftName,
         avatarPath: avatarPath,
+        referralCode: referralCode,
       );
       return Right(user);
     } on ApiException catch (e) {
@@ -89,6 +91,7 @@ class AuthRepositoryImpl implements AuthRepository {
     required String loftName,
     required String currency,
     String? avatarPath,
+    String? referralCode,
   }) async {
     try {
       final user = await remoteDataSource.registerProvider(
@@ -99,6 +102,7 @@ class AuthRepositoryImpl implements AuthRepository {
         loftName: loftName,
         currency: currency,
         avatarPath: avatarPath,
+        referralCode: referralCode,
       );
       return Right(user);
     } on ApiException catch (e) {

@@ -190,7 +190,10 @@ class _InviteCard extends StatelessWidget {
                 ),
                 _Stat(
                   value: _number(campaign.balance),
-                  label: localizedText(ar: 'رصيدك', en: 'your balance'),
+                  label: localizedText(
+                    ar: 'نقاط دعواتك',
+                    en: 'your invite points',
+                  ),
                   color: AppColors.orange,
                 ),
                 _Stat(
@@ -204,6 +207,19 @@ class _InviteCard extends StatelessWidget {
               ],
             ),
           ),
+          if (campaign.pendingInvites > 0) ...[
+            const SizedBox(height: 8),
+            Text(
+              localizedText(
+                ar: '${_number(campaign.pendingInvites)} دعوة بانتظار تفعيل حساب صديقك',
+                en: '${_number(campaign.pendingInvites)} invite(s) waiting for your friend\'s account to be activated',
+              ),
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
           _Progress(campaign: campaign),
           const SizedBox(height: 12),
@@ -289,8 +305,8 @@ class _InviteCard extends StatelessWidget {
               Flexible(
                 child: Text(
                   localizedText(
-                    ar: 'الترتيب حسب أعلى رصيد نقاط',
-                    en: 'Ranked by highest points balance',
+                    ar: 'الترتيب حسب أعلى نقاط دعوات',
+                    en: 'Ranked by most invite points',
                   ),
                   style: const TextStyle(
                     color: AppColors.textHint,

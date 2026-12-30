@@ -132,6 +132,7 @@ import '../../features/referrals/model/datasources/real_referrals_remote_datasou
 import '../../features/referrals/model/referrals_repository.dart';
 import '../../features/referrals/model/referrals_repository_impl.dart';
 import '../../features/referrals/viewmodel/invite_campaign_cubit.dart';
+import '../../features/referrals/viewmodel/referral_inviter_cubit.dart';
 import '../../features/referrals/viewmodel/referrals_bloc.dart';
 import '../../features/transfers/model/datasources/transfers_remote_datasource.dart';
 import '../../features/transfers/model/datasources/real_transfers_remote_datasource.dart';
@@ -496,6 +497,7 @@ void setupDependencies() {
   );
   sl.registerFactory(() => ReferralsBloc(repository: sl()));
   sl.registerFactory(() => InviteCampaignCubit(repository: sl()));
+  sl.registerFactory(() => ReferralInviterCubit(repository: sl()));
 
   // ── Transfers ─────────────────────────────────────────────────────────────
   sl.registerLazySingleton<TransfersRemoteDataSource>(

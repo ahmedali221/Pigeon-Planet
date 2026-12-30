@@ -17,6 +17,7 @@ abstract class AuthRemoteDataSource {
     required String username,
     String? loftName,
     String? avatarPath,
+    String? referralCode,
   });
 
   Future<UserModel> registerProvider({
@@ -27,6 +28,7 @@ abstract class AuthRemoteDataSource {
     required String loftName,
     required String currency,
     String? avatarPath,
+    String? referralCode,
   });
 
   Future<void> resendOtp({required String phoneNumber});
@@ -94,6 +96,7 @@ class DemoAuthRemoteDataSource implements AuthRemoteDataSource {
     required String username,
     String? loftName,
     String? avatarPath,
+    String? referralCode,
   }) async {
     await Future.delayed(_fakeDelay);
     return UserModel(
@@ -114,6 +117,7 @@ class DemoAuthRemoteDataSource implements AuthRemoteDataSource {
     required String loftName,
     required String currency,
     String? avatarPath,
+    String? referralCode,
   }) async {
     await Future.delayed(_fakeDelay);
     return UserModel(
@@ -155,7 +159,10 @@ class DemoAuthRemoteDataSource implements AuthRemoteDataSource {
   }
 
   @override
-  Future<void> createSellerProfile({String? loftName, String? currency}) async {}
+  Future<void> createSellerProfile({
+    String? loftName,
+    String? currency,
+  }) async {}
 
   @override
   Future<List<int>> fetchMySellerProfileIds() async => [];

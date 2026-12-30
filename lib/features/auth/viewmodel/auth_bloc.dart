@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/services/referral_link_service.dart';
 import '../model/auth_repository.dart';
 import '../model/user_model.dart';
 
@@ -97,11 +98,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       username: event.username,
       loftName: event.loftName,
       avatarPath: event.avatarPath,
+      referralCode: event.referralCode,
     );
-    result.fold(
-      (failure) => emit(AuthFailure(failure.message)),
-      (user) => emit(AuthSuccess(user)),
-    );
+    result.fold((failure) => emit(AuthFailure(failure.message)), (user) {
+      // The invite code was used (or deliberately cleared) on the form, so
+      // the signed-in shell must not open the redeem screen for it again.
+      ReferralLinkService.consume();
+      emit(AuthSuccess(user));
+    });
   }
 
   Future<void> _onRegisterProvider(
@@ -118,11 +122,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       loftName: event.loftName,
       currency: event.currency,
       avatarPath: event.avatarPath,
+      referralCode: event.referralCode,
     );
-    result.fold(
-      (failure) => emit(AuthFailure(failure.message)),
-      (user) => emit(AuthSuccess(user)),
-    );
+    result.fold((failure) => emit(AuthFailure(failure.message)), (user) {
+      ReferralLinkService.consume();
+      emit(AuthSuccess(user));
+    });
   }
 
   Future<void> _onSwitchProfile(

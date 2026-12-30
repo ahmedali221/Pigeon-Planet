@@ -33,6 +33,7 @@ class AuthRegisterPersonalRequested extends AuthEvent {
   final String username;
   final String? loftName;
   final String? avatarPath;
+  final String? referralCode;
 
   const AuthRegisterPersonalRequested({
     required this.phoneNumber,
@@ -41,6 +42,7 @@ class AuthRegisterPersonalRequested extends AuthEvent {
     required this.username,
     this.loftName,
     this.avatarPath,
+    this.referralCode,
   });
 
   @override
@@ -51,6 +53,7 @@ class AuthRegisterPersonalRequested extends AuthEvent {
     username,
     loftName,
     avatarPath,
+    referralCode,
   ];
 }
 
@@ -62,6 +65,7 @@ class AuthRegisterProviderRequested extends AuthEvent {
   final String loftName;
   final String currency;
   final String? avatarPath;
+  final String? referralCode;
 
   const AuthRegisterProviderRequested({
     required this.phoneNumber,
@@ -71,6 +75,7 @@ class AuthRegisterProviderRequested extends AuthEvent {
     required this.loftName,
     required this.currency,
     this.avatarPath,
+    this.referralCode,
   });
 
   @override
@@ -82,6 +87,7 @@ class AuthRegisterProviderRequested extends AuthEvent {
     loftName,
     currency,
     avatarPath,
+    referralCode,
   ];
 }
 

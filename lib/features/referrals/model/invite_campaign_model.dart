@@ -36,6 +36,7 @@ class InviteCampaignModel extends Equatable {
   final List<InvitePrizeModel> prizes;
   final int balance;
   final int qualifiedInvites;
+  final int pendingInvites;
   final String? nextPrizeName;
   final int remainingPoints;
   final double progress;
@@ -46,6 +47,7 @@ class InviteCampaignModel extends Equatable {
     required this.prizes,
     required this.balance,
     required this.qualifiedInvites,
+    required this.pendingInvites,
     required this.nextPrizeName,
     required this.remainingPoints,
     required this.progress,
@@ -67,6 +69,7 @@ class InviteCampaignModel extends Equatable {
       prizes: prizes,
       balance: (json['balance'] as num?)?.toInt() ?? 0,
       qualifiedInvites: (json['qualified_invites'] as num?)?.toInt() ?? 0,
+      pendingInvites: (json['pending_invites'] as num?)?.toInt() ?? 0,
       nextPrizeName: json['next_prize_name'] as String?,
       remainingPoints: (json['remaining_points'] as num?)?.toInt() ?? 0,
       progress: ((json['progress'] as num?)?.toDouble() ?? 0).clamp(0.0, 1.0),
@@ -80,6 +83,7 @@ class InviteCampaignModel extends Equatable {
     prizes,
     balance,
     qualifiedInvites,
+    pendingInvites,
     nextPrizeName,
     remainingPoints,
     progress,

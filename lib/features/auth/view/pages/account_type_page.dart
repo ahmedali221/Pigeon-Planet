@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/services/referral_link_service.dart';
 import '../../../../core/utils/legal_links.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../viewmodel/auth_bloc.dart';
@@ -8,8 +9,38 @@ import 'login_page.dart';
 import 'register_personal_page.dart';
 import 'register_provider_page.dart';
 
-class AccountTypePage extends StatelessWidget {
+class AccountTypePage extends StatefulWidget {
   const AccountTypePage({super.key});
+
+  @override
+  State<AccountTypePage> createState() => _AccountTypePageState();
+}
+
+class _AccountTypePageState extends State<AccountTypePage> {
+  @override
+  void initState() {
+    super.initState();
+    // An invite link opened the app while signed out: go straight to the
+    // sign-up form, where the code is already filled in.
+    ReferralLinkService.pending.addListener(_openSignupForInvite);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openSignupForInvite());
+  }
+
+  @override
+  void dispose() {
+    ReferralLinkService.pending.removeListener(_openSignupForInvite);
+    super.dispose();
+  }
+
+  void _openSignupForInvite() {
+    if (!mounted || ReferralLinkService.pending.value == null) return;
+    // Only from this page itself — not while a form is already on top of it.
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const RegisterPersonalPage()),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
